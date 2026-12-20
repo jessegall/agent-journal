@@ -20,8 +20,8 @@ defineProps<Required<GithubConnectingSetupPage>>();
                 :progress="progress"
                 :import-status="importStatus"
                 :import-steps="importSteps"
-                :next-href="nextHref"
-                :retry-href="retryHref"
+                :next-step="nextStep"
+                :retry-step="retryStep"
             />
         </template>
     </SetupStepPageLayout>

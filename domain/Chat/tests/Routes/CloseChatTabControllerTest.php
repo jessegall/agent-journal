@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\CloseChatTabController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CloseChatTabController::class)]
 final class CloseChatTabControllerTest extends EngineTestCase
@@ -20,6 +20,8 @@ final class CloseChatTabControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/close")->assertRedirect("/chats/{$chat->id}");
 
-        $this->assertFalse($this->domain(InboxesApi::class)->exists($chat->id, InboxFilters::shownTo($viewer)));
+        $this->assertFalse(
+            $this->domain(InboxesApi::class)->findMany(InboxFilters::shownTo($viewer)->only($chat->id))->isNotEmpty(),
+        );
     }
 }

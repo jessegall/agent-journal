@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Files;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Files\SkipFlagsFile;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(SkipFlagsFile::class)]
 final class SkipFlagsFileTest extends EngineTestCase

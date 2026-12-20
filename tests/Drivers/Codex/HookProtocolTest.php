@@ -11,8 +11,8 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase

@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use Illuminate\Filesystem\Filesystem;
+use League\Flysystem\UnableToReadFile;
 use Override;
 use SplFileObject;
 
@@ -54,13 +55,15 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
     public function textEndIn(string $folder, string $name, int $bytesLimit): Option
     {
         foreach ($this->openIn($folder, $name) as $file) {
-            fseek($file, max(0, fstat($file)['size'] - $bytesLimit));
+            $facts = self::factsOf($file, $folder);
+
+            fseek($file, max(0, $facts['size'] - $bytesLimit));
 
             $end = (string) stream_get_contents($file, $bytesLimit);
 
             fclose($file);
 
-            return Option::fromValue(MatchRemover::remove(self::BROKEN_START, $end))->map(static fn (string $text): string => mb_scrub($text, 'UTF-8'));
+            return Option::fromValue(MatchRemover::remove(self::BROKEN_START, $end))->map(mb_scrub(?, 'UTF-8'));
         }
 
         return None::create();
@@ -101,6 +104,18 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
     }
 
     /**
+     * The size, the number and the disk of the opened file.
+     *
+     * @param  resource  $file
+     * @param  string  $folder
+     * @return array{dev: int, ino: int, size: int, ...}
+     */
+    private static function factsOf(mixed $file, string $folder): array
+    {
+        return fstat($file) ?: throw UnableToReadFile::fromLocation($folder);
+    }
+
+    /**
      * Whether the opened file lies in the folder, by the path the system itself keeps of every file it opened.
      *
      * @param  string  $folder
@@ -109,11 +124,12 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
      */
     private function liesIn(string $folder, mixed $file): bool
     {
-        $opened = fstat($file);
+        $opened = self::factsOf($file, $folder);
         $root = realpath($folder).'/';
 
         foreach (scandir(self::OPENED_FILES) as $number) {
             $held = self::OPENED_FILES.'/'.$number;
+
             // PHP remembers where a link led, and the numbers are used again for other files.
             clearstatcache(true, $held);
 

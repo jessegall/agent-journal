@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Dto\ManifestDiagnostic;
 use Domain\Integrations\Enums\ManifestProblem;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Support\IntegrationManifestReader;
 use Illuminate\Filesystem\Filesystem;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(IntegrationManifestReader::class)]
 final class IntegrationManifestReaderTest extends EngineTestCase
@@ -222,7 +222,13 @@ final class IntegrationManifestReaderTest extends EngineTestCase
         $reading = $this->app->make(IntegrationManifestReader::class)->readFolder($this->folder);
 
         $this->assertSame([], $reading->services);
-        $this->assertSame(['github.json signIn github_sign_in'], array_map(self::summaryOf(...), $reading->diagnostics));
+
+        $actual = array_map(self::summaryOf(...), $reading->diagnostics);
+
+        $this->assertSame(
+            ['github.json signIn github_sign_in'],
+            $actual,
+        );
     }
 
     public function test_an_empty_folder_offers_nothing_and_a_missing_or_crowded_one_says_so(): void

@@ -1,56 +1,24 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, DialogChoiceData, ReaderLineData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
+import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, NextStepData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
-export type AddFolderProjectPage = {
-folderListing?: FolderListingData,
-folder?: FolderPickerData,
-connectHref: string,
-commandHref: string,
-connectedHref: string,
-commandStepHref: string,
-layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
-export type AddLocalProjectPage = {
-linkCommand?: LinkCommandData,
-nextHref: string,
-layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
-export type AddNewProjectPage = {
-form?: NewProjectFormData,
-createHref: string,
-createdHref: string,
-layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
-export type AddProjectPage = {
+export type AddProjectDialog = {
 choice?: DialogChoiceData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
-export type AddProjectStepPageLayout = {
+export type AddProjectStepDialog = {
 layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type AgentProjectsData = {
 line: string,
 closeLabel: string,
+readonly title: string,
 readonly projects: ReaderLineData[],
-};
-export type AgentProjectsPage = {
-agentProjects?: AgentProjectsData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
 };
 export type ApplyProjectTransferData = {
 readonly machineListDigest: string,
@@ -89,6 +57,7 @@ readonly folder: string,
 export type ConnectProjectSetupPage = {
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type CreateProjectCheckoutData = {
@@ -136,6 +105,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type DispatchMode = 'direct' | 'worktree';
@@ -208,16 +178,31 @@ readonly isBridgeOn: boolean,
 readonly isBridgeOffered: boolean,
 readonly homeFolder: string,
 };
+export type FolderProjectDialog = {
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+folder?: FolderPickerData,
+connectHref: string,
+commandHref: string,
+connectedStep: NextStepData,
+commandStep: NextStepData,
+layout?: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
 export type FolderSetupPage = {
 folder?: FolderPickerData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 connectHref: string,
 commandHref: string,
-connectedHref: string,
-commandStepHref: string,
+connectedStep?: NextStepData,
+commandStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type GitFolder = {
@@ -289,11 +274,21 @@ readonly unsupported: string[],
 readonly base: Record<string, ListedFile> | null,
 readonly digest: string,
 };
+export type LocalProjectDialog = {
+linkCommand?: LinkCommandData,
+nextStep: NextStepData,
+layout?: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
 export type LocalProjectSetupPage = {
 linkCommand?: LinkCommandData,
-nextHref: string,
+nextStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type MoveProjectStorageData = {
@@ -301,6 +296,16 @@ readonly location: string,
 };
 export type NameProjectVolumeData = {
 readonly purpose: StoragePurpose,
+};
+export type NewProjectDialog = {
+form?: NewProjectFormData,
+createHref: string,
+createdStep: NextStepData,
+layout?: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type NewProjectFormData = {
 nameLabel: string,
@@ -310,9 +315,10 @@ creatingLabel: string,
 export type NewProjectSetupPage = {
 form?: NewProjectFormData,
 createHref: string,
-createdHref: string,
+createdStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type PreparedCheckoutData = {
@@ -325,15 +331,15 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
-export type ProjectAddedPage = {
+export type ProjectAddedDialog = {
 anotherLabel: string,
-projectNames?: string[],
-anotherHref: string,
-nextHref: string,
+anotherStep: NextStepData,
+nextStep: NextStepData,
 layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type ProjectBackupReport = {
 readonly values: Record<string, string>,
@@ -522,10 +528,6 @@ readonly folderLocation: string | null,
 };
 export type ProjectShowPage = {
 reader?: RecordReaderData,
-changes?: CheckoutChangesData,
-deletion?: DeletionData,
-projectDocker?: ProjectDockerData,
-transfers?: ProjectTransfersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 results?: ListResultsData,
@@ -535,6 +537,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ProjectSource = {
@@ -582,16 +585,14 @@ readonly leftPaths: string[],
 readonly root: ProjectResource | null,
 };
 export type ProjectTransferStatus = 'completed' | 'failed' | 'incomplete' | 'previewed' | 'previewing' | 'ready' | 'sending';
-export type ProjectTransfersData = {
-readonly transfers: TransferViewData[],
-};
 export type ProjectsConnectedSetupPage = {
 anotherLabel: string,
 projectNames?: string[],
-anotherHref: string,
-nextHref: string,
+anotherStep?: NextStepData,
+nextStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ProjectsIndexPage = {
@@ -604,6 +605,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ProjectsPageLayout = {
@@ -616,12 +618,14 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ReadySetupPage = {
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ReconnectProjectStorageData = {
@@ -753,7 +757,6 @@ readonly unsupported: string[],
 };
 export type UnusedFilesFilter = 'all' | 'lost' | 'remakeable' | 'unrecognised';
 export type UnusedFilesPage = {
-deletion?: DeletionData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -761,6 +764,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type UnusedVolumeData = {

@@ -29,4 +29,43 @@ final class ToolkitEditorReviewData extends JournalData
         public readonly Option $problem,
         public readonly Option $preview,
     ) {}
+
+    /**
+     * The review of the name and the pins, with neither a problem nor a preview yet.
+     *
+     * @param  string  $requested
+     * @param  string  $key
+     * @param  list<string>  $commands
+     * @return self
+     */
+    public static function of(string $requested, string $key, array $commands): self
+    {
+        return self::from([
+            'requested' => $requested,
+            'key' => $key,
+            'commands' => $commands,
+        ]);
+    }
+
+    /**
+     * The review with why the toolkit cannot be saved.
+     */
+    public function withProblem(string $problem): self
+    {
+        return self::from([
+            ...$this->all(),
+            'problem' => $problem,
+        ]);
+    }
+
+    /**
+     * The review with the fingerprint the toolkit is saved with.
+     */
+    public function withPreview(string $preview): self
+    {
+        return self::from([
+            ...$this->all(),
+            'preview' => $preview,
+        ]);
+    }
 }

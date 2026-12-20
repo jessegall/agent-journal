@@ -1,15 +1,17 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import PageHeader from "./PageHeader.vue";
 
-it("keeps the title, detail, and actions together in the header", () => {
+vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/inertiaPage")).standInInertia());
+
+it("shows the title, how many there are and the buttons on one line", () => {
     const header = mount(PageHeader, {
-        props: { title: "Script" },
-        slots: { detail: "<span data-revision>Revision 2</span>", actions: "<button>Save</button>" },
+        props: { title: "Script", count: 3 },
+        slots: { actions: "<button>Save</button>" },
     });
 
     expect(header.get("header h1").text()).toBe("Script");
-    expect(header.find("header [data-revision]").exists()).toBe(true);
+    expect(header.get("header").text()).toContain("3");
     expect(header.get("header button").text()).toBe("Save");
 });

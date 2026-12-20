@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Events\ConnectCodeRenewed;
 use Domain\Integrations\Models\IntegrationAccount;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RenewConnectCodeCommand::class)]
 final class RenewConnectCodeTest extends EngineTestCase

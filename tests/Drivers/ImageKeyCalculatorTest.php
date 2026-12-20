@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Drivers\ImageKeyCalculator;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ImageKeyCalculator::class)]
 final class ImageKeyCalculatorTest extends EngineTestCase

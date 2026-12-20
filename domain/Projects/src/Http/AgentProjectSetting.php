@@ -8,6 +8,8 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Attributes\Dialog;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderChoiceData;
 use App\Http\Data\ReaderSettingData;
@@ -15,12 +17,14 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\AgentMenuSetting;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Projects\Commands\ChooseProjectCheckout\ChooseProjectCheckoutCommand;
+use Domain\Projects\Http\Dialogs\AgentProjectsDialog;
 use Domain\Projects\Models\ProjectCheckout;
 use Override;
 
 /**
  * The project of a chat's agent in its pop-up: the ones it holds to choose from, and the way to add or remove one.
  */
+#[Dialog(AgentProjectsDialog::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class AgentProjectSetting implements AgentMenuSetting
 {
@@ -71,7 +75,8 @@ final readonly class AgentProjectSetting implements AgentMenuSetting
     {
         $labelKey = $isOnly ? 'projects.agent_setting.none' : 'projects.agent_setting.change';
         $label = __($labelKey);
-        $action = PageActionData::visit($label, route('projects.agents', $agent->id));
+        $dialog = DialogReferenceData::forRecord(AgentProjectsDialog::class, $agent->id);
+        $action = PageActionData::dialog($label, $dialog);
 
         return ReaderChoiceData::ofAction($action, $isOnly);
     }

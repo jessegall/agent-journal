@@ -10,8 +10,8 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Testing\Attributes\ListenerTest;
 use Tests\Drivers\AgentContainerTestCase;
+use Tests\Support\Attributes\ListenerTest;
 
 #[ListenerTest(FinishBackgroundProcess::class)]
 final class FinishBackgroundProcessTest extends AgentContainerTestCase

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxMemberHidden;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(HideInboxCommand::class)]
 final class HideInboxTest extends EngineTestCase

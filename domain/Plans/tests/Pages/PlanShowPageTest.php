@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -25,6 +23,8 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(PlanShowPage::class)]
 final class PlanShowPageTest extends EngineTestCase

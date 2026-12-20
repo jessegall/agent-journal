@@ -8,9 +8,9 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\FileChangesController;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(FileChangesController::class)]
 final class FileChangesControllerTest extends EngineTestCase

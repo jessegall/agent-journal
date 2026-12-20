@@ -10,6 +10,8 @@ use App\Engine\Options\Option;
 use App\Http\Data\PageComponentData;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\PanelMenu;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PanelComponent;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
@@ -101,11 +103,16 @@ final class PagePanelData extends JournalData
         Option $openPage,
         string $closeHref,
     ): self {
-        $openKey = $openPage->map(static fn (string $page): string => $page::key())->getOrCall(Optional::create(...));
-        $openComponent = $openPage->map(static fn (string $page): PageComponentData => $page::panelComponent());
+        $openKey = $openPage
+            ->map(static fn (string $page): string => ChildScreen::of($page)->key)
+            ->getOrCall(Optional::create(...));
+
+        $openComponent = $openPage->map(PanelComponent::of(...));
         $component = $openComponent->getOrCall(Optional::create(...));
 
-        $heading = $openPage->map(static fn (string $page): string => $page::label())->getOrCall(Optional::create(...));
+        $heading = $openPage
+            ->map(static fn (string $page): string => ChildScreen::of($page)->label())
+            ->getOrCall(Optional::create(...));
 
         return new self(
             $key,

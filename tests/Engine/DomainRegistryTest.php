@@ -15,18 +15,12 @@ use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Engine\Sessions\Contracts\RunSubjectResolver;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsDomain;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Bus;
 use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\BookendsDomain;
-use Tests\Engine\Fixtures\BookendTool;
-use Tests\Engine\Fixtures\BoxedBookendTool;
 use Tests\Engine\Fixtures\BoxLabelsDomain;
-use Tests\Engine\Fixtures\BoxRunSubjectResolver;
 use Tests\Engine\Fixtures\CircleFirstDomain;
 use Tests\Engine\Fixtures\CircleSecondDomain;
 use Tests\Engine\Fixtures\CircleThirdDomain;
@@ -37,6 +31,8 @@ use Tests\Engine\Fixtures\Orphaned\OrphanedDomain;
 use Tests\Engine\Fixtures\SelfOptionalDomain;
 use Tests\Engine\Fixtures\SelfRequiringDomain;
 use Tests\Engine\Fixtures\TestDomain;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(DomainRegistry::class)]
 final class DomainRegistryTest extends EngineTestCase
@@ -118,17 +114,6 @@ final class DomainRegistryTest extends EngineTestCase
         $this->assertSame([BookendsDomain::class], $this->classesOf($this->registryOf(BookendsDomain::class)));
     }
 
-    public function test_a_class_that_needs_an_optional_domain_is_left_out_while_that_domain_is_off(): void
-    {
-        $tools = static fn (Domain $domain): array => $domain->tools();
-
-        $without = $this->registryOf(BookendsDomain::class)->classesOf(Domain::class, $tools);
-        $with = $this->registryOf(BookendsDomain::class, TestDomain::class)->classesOf(Domain::class, $tools);
-
-        $this->assertSame([BookendTool::class], $without);
-        $this->assertContains(BoxedBookendTool::class, $with);
-    }
-
     public function test_a_class_that_cannot_load_counts_as_used_unless_it_misses_a_type_of_a_deleted_optional_domain(): void
     {
         $missing = 'Tests\\Engine\\Fixtures\\NoSuchTool';
@@ -152,25 +137,6 @@ final class DomainRegistryTest extends EngineTestCase
         $this->expectExceptionObject(DependencyRefused::namesItself(SelfOptionalDomain::class));
 
         $this->registryOf(SelfOptionalDomain::class)->domains();
-    }
-
-    public function test_the_extensions_of_a_contract_come_from_the_domains_that_run(): void
-    {
-        $registry = $this->registryOf(TestDomain::class, BoxLabelsDomain::class);
-
-        $this->assertSame([BoxRunSubjectResolver::class], $registry->extensionClassesOf(RunSubjectResolver::class));
-
-        $this->assertContainsOnlyInstancesOf(
-            BoxRunSubjectResolver::class,
-            $registry->extensionsOf(RunSubjectResolver::class),
-        );
-    }
-
-    public function test_a_domain_left_out_takes_what_it_offers_along(): void
-    {
-        $registry = $this->registryOf(BoxLabelsDomain::class);
-
-        $this->assertSame([], $registry->extensionClassesOf(RunSubjectResolver::class));
     }
 
     public function test_the_domains_are_made_once(): void

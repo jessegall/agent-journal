@@ -9,9 +9,9 @@ use App\Drivers\Jobs\BuildEveryAgentImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\Models\DriverImage;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(BuildEveryAgentImage::class)]
 final class BuildEveryAgentImageTest extends EngineTestCase

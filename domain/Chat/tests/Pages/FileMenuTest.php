@@ -6,8 +6,6 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
@@ -18,6 +16,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(FileMenu::class)]
 final class FileMenuTest extends EngineTestCase
@@ -38,10 +38,7 @@ final class FileMenuTest extends EngineTestCase
 
         [$primary, $related, $copy] = $this->open($upload->id, $actor)->get()->toArray()['groups'];
 
-        $expected = route('chats.uploads.show', [
-            $chat->id,
-            $upload->id,
-        ]);
+        $expected = route('chats.uploads.show', [$chat->id, $upload->id]);
 
         $this->assertSame($expected, $primary['items'][0]['action']['page']['href']);
 

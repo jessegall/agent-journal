@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
@@ -13,6 +11,8 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(DeleteProjectTool::class)]
 final class DeleteProjectToolTest extends EngineTestCase

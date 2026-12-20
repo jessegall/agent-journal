@@ -13,10 +13,10 @@ use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use App\Engine\Shell\Parsing\ShellLineReader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(RuleBasedClassifier::class)]
 final class RuleBasedClassifierTest extends EngineTestCase

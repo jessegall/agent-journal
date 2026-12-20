@@ -41,7 +41,6 @@ trait SeedsAssignments
         $child = $this->agentOn($accountId);
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
-        $messageId = $this->asActor($parent, fn (): string => $this->write($inbox->id, 'Read the routes.'));
 
         $data = AssignmentReceiptData::new(
             InboxSubject::of('7'),
@@ -49,7 +48,8 @@ trait SeedsAssignments
             hash('sha256', 'Read the routes.'),
         );
 
-        $this->dispatch(new AssignSubagentCommand($parent->id, $child->id, $inbox->id, $messageId, $data));
+        $command = new AssignSubagentCommand($parent->id, $child->id, $inbox->id, 'Read the routes.', $data);
+        $messageId = $this->asActor($parent, fn (): string => $this->dispatch($command)->messageId);
 
         return [$parent, $child, $inbox->id, $messageId];
     }

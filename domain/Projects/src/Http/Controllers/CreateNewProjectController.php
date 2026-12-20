@@ -8,7 +8,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Http\Requests\CreateNewProjectRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Creates a new project with its own Git repository and goes on to the step after it.
@@ -17,7 +16,6 @@ final readonly class CreateNewProjectController
 {
     public function __construct(
         private CommandBus $commands,
-        private Redirector $redirect,
     ) {}
 
     /**
@@ -27,6 +25,6 @@ final readonly class CreateNewProjectController
     {
         $project = $this->commands->dispatch(new CreateProjectCommand($request->projectData()));
 
-        return $this->redirect->to($request->nextAddressFor($project->id));
+        return $request->redirectToNext($project->id);
     }
 }

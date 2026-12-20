@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Commands\CreateDriverRun;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
-use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
@@ -20,7 +20,8 @@ use App\Engine\Sessions\Resources\DriverRunResource;
  *
  * @extends Command<DriverRunResource>
  */
-final readonly class CreateDriverRunCommand extends Command implements InternalCommand
+#[InternalCommand]
+final readonly class CreateDriverRunCommand extends Command
 {
     /**
      * @param  string  $actorId

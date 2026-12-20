@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -26,6 +24,8 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(PlanCard::class)]
 final class PlanCardTest extends EngineTestCase

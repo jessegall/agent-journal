@@ -168,7 +168,12 @@ final class TreeFile
             }
         }
 
-        $import = new Use_([new UseItem(new Name($class))]);
+        $name = new Name($class);
+        $item = new UseItem($name);
+        $import = new Use_([$item]);
+
+        $name->setAttribute('parent', $item);
+        $item->setAttribute('parent', $import);
 
         array_splice($statements, $position, 0, [$import]);
 

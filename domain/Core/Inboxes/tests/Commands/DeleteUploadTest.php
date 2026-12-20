@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -16,6 +14,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteUploadCommand::class)]
 final class DeleteUploadTest extends EngineTestCase

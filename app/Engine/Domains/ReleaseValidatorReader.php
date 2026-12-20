@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\ReleaseValidator;
-use Illuminate\Contracts\Container\Container;
 
 /**
  * Runs the release checks of every enabled domain.
@@ -13,8 +13,7 @@ use Illuminate\Contracts\Container\Container;
 final readonly class ReleaseValidatorReader
 {
     public function __construct(
-        private DomainRegistry $domains,
-        private Container $container,
+        private Journal $journal,
     ) {}
 
     /**
@@ -26,21 +25,10 @@ final readonly class ReleaseValidatorReader
     {
         $problems = [];
 
-        foreach ($this->domains->extensionClassesOf(ReleaseValidator::class) as $validator) {
-            $problems = [...$problems, ...$this->validatorOf($validator)->problems()];
+        foreach ($this->journal->extensions()->implementing(ReleaseValidator::class)->make() as $validator) {
+            $problems = [...$problems, ...$validator->problems()];
         }
 
         return $problems;
-    }
-
-    /**
-     * The check of the class.
-     *
-     * @param  class-string<ReleaseValidator>  $class
-     * @return ReleaseValidator
-     */
-    private function validatorOf(string $class): ReleaseValidator
-    {
-        return $this->container->make($class);
     }
 }

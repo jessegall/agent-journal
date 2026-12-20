@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Live\LiveGroup;
+use App\Http\Support\SafeMarkdown;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -23,6 +22,8 @@ use Domain\Tasks\Http\TaskStatusAction;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(TaskShowPage::class)]
 final class TaskShowPageTest extends EngineTestCase
@@ -50,12 +51,10 @@ final class TaskShowPageTest extends EngineTestCase
                 ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]),
             )
             ->where('reader.icon', 'todos')
-            ->where('reader.sections.0.title', __('tasks.reader.brief'))
-            ->where('reader.sections.0.lines.0.text', 'It drops.')
+            ->where('reader.bodyHtml', SafeMarkdown::htmlOf('It drops.'))
             ->where('timeline.title', __('tasks.reader_log'))
-            ->where('timeline.days.0.label', __('tasks.reader.today'))
-            ->where('timeline.days.0.entries.0.text', 'Started.')
-            ->where('timeline.days.0.entries.0.isImportant', false)
+            ->where('timeline.entries.0.text', 'Started.')
+            ->where('timeline.entries.0.isImportant', false)
             ->has('reader.facts', 1)
             ->where('reader.fields.0.label', __('tasks.reader.added'))
             ->where('reader.fields.1.label', __('tasks.reader.changed')));
@@ -73,12 +72,12 @@ final class TaskShowPageTest extends EngineTestCase
 
         $this->get("/tasks/{$task->id}?lines=2")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('timeline.count', 3)
-            ->has('timeline.days.0.entries', 2)
-            ->where('timeline.days.0.entries.0.text', 'Done.')
+            ->has('timeline.entries', 2)
+            ->where('timeline.entries.0.text', 'Done.')
             ->where('timeline.nextLineCount', 2 + TaskLogView::LINES_PER_STEP));
 
         $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('timeline.days.0.entries', 3)
+            ->has('timeline.entries', 3)
             ->where('timeline.nextLineCount', null));
     }
 
@@ -97,8 +96,8 @@ final class TaskShowPageTest extends EngineTestCase
         $this->get("/tasks/{$task->id}?important=1")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('timeline.isImportantOnly', true)
             ->where('timeline.count', 2)
-            ->has('timeline.days.0.entries', 1)
-            ->where('timeline.days.0.entries.0.text', 'The socket is gone.'));
+            ->has('timeline.entries', 1)
+            ->where('timeline.entries.0.text', 'The socket is gone.'));
     }
 
     public function test_the_task_and_its_list_are_read_again_after_each_event_of_a_task(): void

@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import ChipInput from "@components/form/ChipInput.vue";
-import Select from "@components/form/Select.vue";
+import QuietSelect from "@components/form/QuietSelect.vue";
 import Toggle from "@components/form/Toggle.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { SettingData } from "@/generated/types/core";
@@ -68,7 +68,7 @@ function removeItem(position: number): void {
         :data-setting="setting.key"
     >
         <div class="flex flex-col items-end gap-1.5">
-            <div class="flex min-h-7.5 items-center gap-2">
+            <div class="flex min-h-5 items-center gap-2">
                 <SettingStatus
                     :status="status"
                     :is-changed="setting.isChanged"
@@ -95,12 +95,10 @@ function removeItem(position: number): void {
                         />
                     </template>
                     <template #choice>
-                        <Select
-                            narrow
-                            :aria-label="setting.label"
+                        <QuietSelect
+                            :label="setting.label"
                             :options="setting.choices"
                             :model-value="String(setting.value)"
-                            :invalid="isRefused"
                             @update:model-value="choose"
                         />
                     </template>

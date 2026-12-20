@@ -16,7 +16,8 @@ function choose(note: string): void {
 }
 
 const LIMIT = 5;
-const shown = computed(() => props.notes.slice(0, LIMIT));
+const PLACEHOLDER = /\{\{\s*([\w.]*)$/;
+const shown = computed(() => props.notes.filter((note) => !PLACEHOLDER.test(note)).slice(0, LIMIT));
 const hasMore = computed(() => props.notes.length > LIMIT);
 
 watch(openNote, () => focusNote());

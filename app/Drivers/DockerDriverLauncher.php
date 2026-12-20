@@ -10,7 +10,7 @@ use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
@@ -107,7 +107,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
 
     public function __construct(
         private DockerService $docker,
-        private DomainRegistry $domains,
+        private Journal $journal,
         private DriverImageResolver $images,
         private QueueingDispatcher $jobs,
         private AgentImageResolver $resolver,
@@ -278,6 +278,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $processes = $container->processesFolderIn($this->stdioRoot);
 
         $this->files->ensureDirectoryExists($folder);
+
         $this->files->chmod($folder, self::JOURNAL_FOLDER_MODE);
 
         if ($this->files->exists($processes) && $this->files->type($processes) === 'link') {
@@ -285,6 +286,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         }
 
         $this->files->ensureDirectoryExists($processes);
+
         $this->files->chmod($processes, self::SHARED_FOLDER_MODE);
     }
 
@@ -566,6 +568,6 @@ final readonly class DockerDriverLauncher implements DriverLauncher
      */
     private function extensions(): array
     {
-        return $this->domains->extensionsOf(ContainerExtension::class);
+        return $this->journal->extensions()->implementing(ContainerExtension::class)->make();
     }
 }

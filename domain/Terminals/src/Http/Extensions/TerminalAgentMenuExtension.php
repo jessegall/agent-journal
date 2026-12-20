@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
+use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -24,6 +25,7 @@ use Override;
 /**
  * Adds Run without terminal to the menu of an agent that runs in a terminal, greyed out while that terminal is open.
  */
+#[ExtendsMenu(RecordMenu::KEY)]
 final readonly class TerminalAgentMenuExtension implements MenuExtension
 {
     /**
@@ -32,15 +34,6 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
     private const string GROUP = 'terminals.run';
 
     public function __construct(private RecordTypeRegistry $types, private AgentsApi $agents) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function menuKey(): string
-    {
-        return RecordMenu::KEY;
-    }
 
     /**
      * {@inheritDoc}
@@ -78,7 +71,7 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
      */
     private function agentOf(RecordReference $record): Option
     {
-        return $this->agents->find($record->id);
+        return $this->agents->findById($record->id);
     }
 
     /**

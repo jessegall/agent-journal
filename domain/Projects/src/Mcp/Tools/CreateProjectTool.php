@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('projects_create')]
 #[Description('projects.mcp.tools.create.description')]
 final class CreateProjectTool extends CommandTool
 {
-    protected string $name = 'projects_create';
-
     protected string $command = CreateProjectCommand::class;
 
     /**

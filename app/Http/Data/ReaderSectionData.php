@@ -64,4 +64,19 @@ final class ReaderSectionData extends JournalData
     {
         return $this->lines !== [];
     }
+
+    /**
+     * A section with a line for each text.
+     *
+     * @param  string  $title
+     * @param  list<string>  $texts
+     * @return self
+     */
+    public static function ofTexts(string $title, array $texts): self
+    {
+        return self::from([
+            'title' => $title,
+            'lines' => array_map(static fn (string $text): array => ['text' => $text], $texts),
+        ]);
+    }
 }

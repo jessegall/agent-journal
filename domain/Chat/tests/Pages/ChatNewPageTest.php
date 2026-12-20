@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Drivers\Claude;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\DomainRegistry;
-use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
-use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Options\None;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
@@ -18,21 +17,30 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
+use Domain\Chat\Data\AgentChoiceData;
+use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Http\Pages\ChatNewPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Domain\Projects\ProjectsDomain;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatNewPage::class)]
 final class ChatNewPageTest extends EngineTestCase
@@ -50,29 +58,28 @@ final class ChatNewPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/chats/new?name='.rawurlencode('Garden notes'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.defaultName', 'Garden notes'));
+            ->where('form.name', 'Garden notes'));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.defaultName', null));
+            ->where('form.name', null));
     }
 
     public function test_the_form_offers_each_account_with_its_models_and_efforts(): void
     {
-        config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
-
         $actorId = $this->actor()->actorId();
 
-        $data = CreateAccountData::new(new ClaudeAccountProvider(), 'a-setup-token', 'Main');
-
-        $this->dispatch(new CreateAccountCommand('01JAAAAAAAAAAAAAAAAAAAAAAA', $data));
+        $this->heldAccount(new ClaudeAccountProvider(), 'Main');
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/New')
             ->where('form.accounts.0.label', 'Main')
-            ->where('form.accounts.0.models', new ClaudeAccountProvider()->modelKeys())
-            ->where('form.accounts.0.efforts', new ClaudeAccountProvider()->effortKeys())
-            ->where('form.url', route('chats.store'))
-            ->where('form.defaultProfile', null));
+            ->where('form.accounts.0.models.0', AgentChoiceData::from(Claude\Model::Sonnet)->toArray())
+            ->has('form.accounts.0.efforts', count(Claude\Effort::cases()))
+            ->where('form.start.model', Claude\Model::Sonnet->key())
+            ->where('form.sendHref', route('chats.store'))
+            ->where('form.start.profile', null)
+            ->where('layout.currentKey', ChatTabData::NEW_CHAT)
+            ->has('layout.tabs', 1));
     }
 
     public function test_a_terminals_local_account_is_not_offered_for_a_chat_that_runs_on_the_server(): void
@@ -97,12 +104,10 @@ final class ChatNewPageTest extends EngineTestCase
         $this->readyProject();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.folderLabel', __('chat.pages.new.form_of.folder_label'))
             ->where('form.projects.0.folders.0.value', FolderMode::ProjectFolder->value)
             ->where('form.projects.0.folders.0.note', __('projects.choices.folder.line'))
             ->where('form.projects.0.folders.1.value', FolderMode::SeparateCopy->value)
             ->where('form.projects.0.folders.1.note', __('projects.choices.copy.line'))
-            ->where('form.noProjectLine', __('chat.pages.new.form_of.no_project_line'))
             ->where('form.connectingHref', '/chats/new?connecting=1'));
     }
 
@@ -135,17 +140,17 @@ final class ChatNewPageTest extends EngineTestCase
         $project = $this->readyProject();
 
         $this->get("/chats/new?project={$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.defaultProject', $project->id));
+            ->where('form.start.project', $project->id));
 
         $this->get('/chats/new?project=missing')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.defaultProject', null));
+            ->where('form.start.project', null));
     }
 
     public function test_without_projects_the_form_offers_no_project(): void
     {
         config(['journal.domains' => array_values(array_diff(config('journal.domains'), [ProjectsDomain::class]))]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
 
         $this->actor();
 
@@ -163,11 +168,17 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.projects.0.option.value', $ready->id)
             ->where(
                 'form.projects',
-                fn (Collection $choices): bool => $choices->contains('option.href', route('projects.add.new')),
+                fn (Collection $choices): bool => $choices->contains(
+                    'option.dialog.key',
+                    DialogReferenceData::to(NewProjectDialog::class)->key,
+                ) && $choices->contains('createHref', route('projects.new.store', absolute: false)),
             )
             ->where(
                 'form.projects',
-                fn (Collection $choices): bool => $choices->contains('option.href', route('projects.add.github')),
+                fn (Collection $choices): bool => $choices->contains(
+                    'option.dialog.key',
+                    DialogReferenceData::to(GithubProjectDialog::class)->key,
+                ),
             ));
     }
 
@@ -298,5 +309,68 @@ final class ChatNewPageTest extends EngineTestCase
         $choice = $projects->firstWhere('option.value', $project);
 
         return $choice['folders'][0]['isUnavailable'] === false;
+    }
+
+    public function test_it_opens_with_what_the_newest_chat_runs_on(): void
+    {
+        Queue::fake();
+
+        $this->actor();
+
+        $account = $this->codexAccount('Main');
+
+        $this->codexAccount('Newer');
+
+        $this->post(route('chats.store'), self::valuesOn($account))->assertRedirect();
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.start.account', $account)
+            ->where('form.start.model', Codex\Model::Luna->key())
+            ->where('form.start.effort', Codex\Effort::High->key())
+            ->has('layout.tabs', 2)
+            ->where('layout.tabs.1.key', ChatTabData::NEW_CHAT));
+    }
+
+    public function test_the_chat_starts_with_the_message_and_its_files_and_never_without_both(): void
+    {
+        Queue::fake();
+
+        $this->actor();
+
+        $values = self::valuesOn($this->codexAccount('Main'));
+        $file = UploadedFile::fake()->createWithContent('notes.txt', 'Read me');
+
+        $this->post(route('chats.store'), [
+            ...$values,
+            'files' => [$file],
+        ])->assertRedirect();
+
+        $chats = $this->domain(InboxesApi::class);
+        $chat = $chats->findMany(InboxFilters::all()->limit(1))->first();
+        $message = $chats->findMessages(MessageFilters::inInbox($chat->id)->withQuoteAndFiles()->last(1))->first();
+
+        $this->assertSame($values['body'], $message->body);
+        $this->assertCount(1, $message->attachedUploads());
+
+        $this->withExceptionHandling()->post(route('chats.store'), [
+            ...$values,
+            'body' => '',
+        ])->assertSessionHasErrors('body');
+    }
+
+    /**
+     * What the page sends for a chat on the account.
+     *
+     * @param  string  $accountId
+     * @return array<string, string>
+     */
+    private static function valuesOn(string $accountId): array
+    {
+        return [
+            'body' => 'The export crashes',
+            'account' => $accountId,
+            'model' => Codex\Model::Luna->key(),
+            'effort' => Codex\Effort::High->key(),
+        ];
     }
 }

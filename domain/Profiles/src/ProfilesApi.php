@@ -46,19 +46,6 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi
      * {@inheritDoc}
      */
     #[Override]
-    public function allowsDocker(string $actorId): bool
-    {
-        return Profile::query()
-            ->forAgent($actorId)
-            ->option()
-            ->filter(static fn (Profile $profile): bool => $profile->access->allowsDocker())
-            ->isDefined();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function addAgent(string $profileId, string $actorId): void
     {
         $this->commands->dispatch(new AddProfileAgentCommand($profileId, $actorId));

@@ -6,14 +6,14 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Terminals\Http\Controllers\ShowProfileMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ShowProfileMenuController::class)]
 final class ShowProfileMenuControllerTest extends EngineTestCase

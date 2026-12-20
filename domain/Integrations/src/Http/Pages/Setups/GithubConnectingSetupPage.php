@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\CloneProgressData;
@@ -63,16 +64,16 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
      * Where the step goes once the repository is a project.
      */
     #[Computed]
-    public string $nextHref {
-        get => $this->stageAfter();
+    public ClosureLazy|NextStepData $nextStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at($this->stageAfter()));
     }
 
     /**
      * Where Try again goes: the repositories.
      */
     #[Computed]
-    public string $retryHref {
-        get => route('setup.connect.github.repositories');
+    public ClosureLazy|NextStepData $retryStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connect.github.repositories')));
     }
 
     /**

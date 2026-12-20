@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Mcp;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(UpdateAgentTool::class)]
 final class UpdateAgentToolTest extends EngineTestCase

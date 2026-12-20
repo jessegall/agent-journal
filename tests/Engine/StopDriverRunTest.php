@@ -12,8 +12,8 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(StopDriverRunCommand::class)]
 final class StopDriverRunTest extends EngineTestCase

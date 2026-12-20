@@ -9,13 +9,13 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('tasks_update')]
 #[Description('tasks.mcp.tools.update.description')]
 final class UpdateTaskTool extends CommandTool
 {
-    protected string $name = 'tasks_update';
-
     protected string $command = UpdateTaskCommand::class;
 
     /**
@@ -28,7 +28,9 @@ final class UpdateTaskTool extends CommandTool
             'task' => $schema->string()->description(__('tasks.mcp.tools.update.task.description'))->required(),
             'title' => $schema->string()->description(__('tasks.mcp.tools.update.title.description')),
             'brief' => $schema->string()->description(__('tasks.mcp.tools.update.brief.description')),
-            'status' => $schema->string()->enum(TaskStatus::class)->description(__('tasks.mcp.tools.update.status.description')),
+            'status' => $schema->string()
+                ->enum(TaskStatus::class)
+                ->description(__('tasks.mcp.tools.update.status.description')),
             'outcome' => $schema->string()->description(__('tasks.mcp.tools.update.outcome.description')),
         ];
     }

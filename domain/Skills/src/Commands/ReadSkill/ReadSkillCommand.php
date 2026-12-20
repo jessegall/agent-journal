@@ -12,7 +12,7 @@ use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
 
 /**
- * Opens a skill: records the actor as its reader and gives the skill back.
+ * Opens a skill for the actor and gives it back.
  *
  * @extends SkillCommand<SkillResource>
  */

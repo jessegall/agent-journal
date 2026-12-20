@@ -4,37 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Menus;
 
-use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
-use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\TerminalMenu;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use Override;
 
 /**
  * Shown while a link line waits for the owner to confirm the folder on the project page; it ends by itself once the
  * journal answers, and Esc stops the link.
  */
+#[TerminalKey('link-confirm')]
 #[Pregenerated('domain/Projects/resources/terminal/offline/link-confirm.json')]
-final class LinkConfirmMenu extends TerminalMenu
+final class LinkConfirmMenu extends FolderQuestionMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'link-confirm';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function title(): string
-    {
-        return $this->text('title');
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -42,20 +23,5 @@ final class LinkConfirmMenu extends TerminalMenu
     protected function textPrefix(): string
     {
         return 'projects.menus.link_confirm';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function sections(): array
-    {
-        return [
-            Menu::header($this->title(), '{state.journal}'),
-            Menu::text([$this->text('prompt')]),
-            Menu::strong('{state.folder}'),
-            Menu::note([$this->text('after')]),
-            Menu::keys([MenuAction::goOn(), MenuAction::cancel()]),
-        ];
     }
 }

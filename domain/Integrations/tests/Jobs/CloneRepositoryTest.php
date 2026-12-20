@@ -6,9 +6,6 @@ namespace Domain\Integrations\Tests\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\FakeSecretStorage;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Jobs\CloneRepository;
@@ -30,6 +27,9 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Tests\Support\FakeSecretStorage;
 
 #[Tests(CloneRepository::class)]
 final class CloneRepositoryTest extends EngineTestCase
@@ -117,7 +117,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->runJob($import);
         $this->runJob($import);
 
-        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+        $project = $this->domain(ProjectsApi::class)->findOrFailById($import->projectId->get());
 
         $fill = Project::query()->findOrFail($project->id)->allOperations()
             ->firstWhere('type', StorageOperationType::Fill);
@@ -138,7 +138,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->runJob($import);
 
-        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+        $project = $this->domain(ProjectsApi::class)->findOrFailById($import->projectId->get());
 
         $fill = Project::query()->findOrFail($project->id)->allOperations()
             ->firstWhere('type', StorageOperationType::Fill);
@@ -171,7 +171,7 @@ final class CloneRepositoryTest extends EngineTestCase
     public function test_an_import_whose_volume_could_not_be_made_fails_with_why(): void
     {
         $import = $this->importBeforeItsVolume(exitCode: 0);
-        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+        $project = $this->domain(ProjectsApi::class)->findOrFailById($import->projectId->get());
 
         $preparing = Project::query()->findOrFail($project->id)->allOperations()
             ->firstWhere('type', StorageOperationType::PrepareVolume);
@@ -198,7 +198,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         new CloneRepository($import->id)->failed();
 
-        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+        $project = $this->domain(ProjectsApi::class)->findOrFailById($import->projectId->get());
 
         $fill = Project::query()->findOrFail($project->id)->allOperations()
             ->firstWhere('type', StorageOperationType::Fill);
@@ -221,7 +221,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->agentsDisk();
 
         $again = $this->dispatch(new StartRepositoryReimportCommand($failed->id));
-        $project = $this->domain(ProjectsApi::class)->findOrFail($again->projectId->get());
+        $project = $this->domain(ProjectsApi::class)->findOrFailById($again->projectId->get());
 
         $preparing = Project::query()->findOrFail($project->id)->allOperations()
             ->where('type', StorageOperationType::PrepareVolume)

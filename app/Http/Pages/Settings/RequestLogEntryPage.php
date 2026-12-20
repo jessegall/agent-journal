@@ -8,12 +8,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\RequestLogEntryPanelData;
 use App\Http\Layouts\Settings\RequestLogPageLayout;
 use App\Http\Requests\RequestLogEntryRequest;
 use App\Http\Screens\Attributes\ChildAddress;
-use App\Http\Screens\Contracts\PanelScreen;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -26,7 +26,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[ChildAddress('{entry}', 'settings.request-log.show')]
-final class RequestLogEntryPage extends RequestLogPageLayout implements PanelScreen
+#[PanelComponent('pages/settings/partials/RequestLogEntryPanel')]
+#[ChildScreen('request', 'settings.request-log.show', 'core.pages.settings.request_log.entry_label', Icon::Activity, 10)]
+final class RequestLogEntryPage extends RequestLogPageLayout
 {
     #[Hidden, FromContainer(RequestLogEntryRequest::class)]
     public RequestLogEntryRequest $request;
@@ -36,60 +38,6 @@ final class RequestLogEntryPage extends RequestLogPageLayout implements PanelScr
      */
     #[DataResolver(RequestLogEntryPanelDataResolver::class)]
     public ClosureLazy|RequestLogEntryPanelData $requestLogEntry;
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'request';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function label(): string
-    {
-        return __('core.pages.settings.request_log.entry_label');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function icon(): Icon
-    {
-        return Icon::Activity;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function route(): string
-    {
-        return 'settings.request-log.show';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function position(): int
-    {
-        return 10;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function panelComponent(): PageComponentData
-    {
-        return PageComponentData::ofPage(self::class, 'pages/settings/partials/RequestLogEntryPanel');
-    }
 
     /**
      * {@inheritDoc}

@@ -13,7 +13,7 @@ use Domain\Skills\Models\Skill;
 final readonly class ReadSkillHandler extends CommandHandler
 {
     /**
-     * Records the actor as a reader of the skill.
+     * Opens the skill for the actor.
      */
     public function handle(Skill $skill, Actor $actor): Skill
     {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Engine\Bus\Contracts\DisplayOnly;
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use Domain\Chat\Support\AgentActivityFeed;
@@ -12,7 +12,8 @@ use Domain\Chat\Support\AgentActivityFeed;
 /**
  * Clears what an agent ran when its next turn starts, so its status line never shows the last turn's command.
  */
-final readonly class ClearAgentActivity implements DisplayOnly
+#[DisplayOnly]
+final readonly class ClearAgentActivity
 {
     public function __construct(private AgentActivityFeed $feed) {}
 

@@ -11,10 +11,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 
 /**
- * What a container sees at one path, read-only or writable: a folder of the daemon's machine (an absolute source), a
- * named volume (any other source), one folder inside a volume or inside a folder of the machine, or an empty folder that
- * hides what lies beneath it. A bind never includes the mounts
- * under its source, so a container sees exactly the folder it was given.
+ * What a container sees at one path, read-only or writable: a folder of the machine, a named volume, one folder inside
+ * either of them, or an empty folder that hides what lies beneath it. The mounts under a source are never part of it.
  */
 final class Mount extends JournalDto
 {

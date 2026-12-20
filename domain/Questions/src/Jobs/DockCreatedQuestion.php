@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Jobs;
 
-use App\Engine\Bus\Contracts\DisplayOnly;
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
@@ -18,8 +18,9 @@ use Domain\Questions\Models\Question;
 /**
  * Puts a question an agent raised in the chat the agent works in, where it is drawn as a card to answer.
  */
+#[DisplayOnly]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class DockCreatedQuestion implements DisplayOnly, Job
+final readonly class DockCreatedQuestion implements Job
 {
     public function __construct(public string $questionId, public RunOrigin $origin) {}
 
@@ -31,7 +32,7 @@ final readonly class DockCreatedQuestion implements DisplayOnly, Job
         $inboxId = InboxSubject::inboxIdOf($this->origin->subject);
 
         foreach ($inboxId->filter($inboxes->exists(...)) as $inboxId) {
-            $chat->showRecord($inboxId, RecordReference::to(Question::class, $this->questionId));
+            $chat->dock($inboxId, RecordReference::to(Question::class, $this->questionId));
         }
     }
 }

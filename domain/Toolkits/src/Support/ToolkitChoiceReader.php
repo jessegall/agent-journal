@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Support;
 
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
@@ -16,7 +16,7 @@ use Domain\Toolkits\Contracts\ToolkitHolder;
  */
 final readonly class ToolkitChoiceReader
 {
-    public function __construct(private DomainRegistry $domains) {}
+    public function __construct(private Journal $journal) {}
 
     /**
      * How many records use each of the entries, by key.
@@ -144,6 +144,6 @@ final readonly class ToolkitChoiceReader
      */
     private function sources(): array
     {
-        return $this->domains->extensionsOf(ToolkitChoiceSource::class);
+        return $this->journal->extensions()->implementing(ToolkitChoiceSource::class)->make();
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Resolvers;
 
+use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\Contracts\ToolkitsApi;
 use Domain\Toolkits\Data\AddableToolkitsData;
@@ -24,6 +25,10 @@ final readonly class AddableToolkitsResolver implements PageResolver
     #[Override]
     public function resolve(): AddableToolkitsData
     {
-        return $this->toolkits->addableToolkits();
+        return AddableToolkitsData::from([
+            'title' => __('toolkits.chooser.title'),
+            'openToolkits' => PageActionData::visit(__('toolkits.chooser.open_toolkits'), route('toolkits.index')),
+            'items' => $this->toolkits->catalogue(),
+        ]);
     }
 }

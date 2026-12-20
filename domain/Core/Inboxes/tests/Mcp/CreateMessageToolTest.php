@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -15,6 +13,8 @@ use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateMessageTool::class)]
 final class CreateMessageToolTest extends EngineTestCase
@@ -38,7 +38,7 @@ final class CreateMessageToolTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_message_answers_another_by_its_number(): void
+    public function test_a_message_answers_another(): void
     {
         $inbox = $this->inboxWith($this->actor());
         $question = $this->domain(InboxesApi::class)->send($inbox->id, 'Ready?');
@@ -46,7 +46,7 @@ final class CreateMessageToolTest extends EngineTestCase
         JournalServer::tool(CreateMessageTool::class, [
             'to' => $inbox->id,
             'body' => 'Yes',
-            'repliesToMessage' => $question->number,
+            'repliesToMessage' => $question->id,
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('messages', [
@@ -64,7 +64,7 @@ final class CreateMessageToolTest extends EngineTestCase
         $agents = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agent->actorId()));
         $named = $agents->firstOrFail();
 
-        foreach (["agent:{$named->number}", $named->id, $agent->actorId()] as $recipient) {
+        foreach (["agent:{$named->id}", $named->id, $agent->actorId()] as $recipient) {
             JournalServer::tool(CreateMessageTool::class, [
                 'to' => $recipient,
                 'body' => 'Which fruit?',
@@ -75,5 +75,29 @@ final class CreateMessageToolTest extends EngineTestCase
 
         $this->assertSame(3, $inbox->messages()->count());
         $this->assertTrue($inbox->hasMember($writer));
+    }
+
+    public function test_a_message_to_oneself_is_refused_and_makes_no_inbox(): void
+    {
+        $actor = $this->actor();
+
+        JournalServer::tool(CreateMessageTool::class, [
+            'to' => $actor->actorId(),
+            'body' => 'Hello',
+        ])->assertHasErrors([__('inboxes.inbox_refused.message_to_oneself')]);
+
+        $this->assertDatabaseCount('inboxes', 0);
+    }
+
+    public function test_a_message_without_words_makes_no_inbox(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CreateMessageTool::class, [
+            'to' => $this->newActor()->actorId(),
+            'body' => '',
+        ])->assertHasErrors();
+
+        $this->assertDatabaseCount('inboxes', 0);
     }
 }

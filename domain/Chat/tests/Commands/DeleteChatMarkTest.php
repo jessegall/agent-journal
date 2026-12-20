@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -15,6 +13,8 @@ use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteChatMarkCommand::class)]
 final class DeleteChatMarkTest extends EngineTestCase

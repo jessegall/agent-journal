@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Deferred } from "@inertiajs/vue3";
 import LoadingText from "@components/feedback/LoadingText.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { computed } from "vue";
@@ -37,8 +36,8 @@ const choices = computed(() =>
 );
 
 const outcome = computed(() => {
+    if (props.listing === undefined) return "waiting";
     if (props.isSearching) return "repositories";
-    if (props.listing === undefined) return "none";
     if (props.listing.failure !== null) return "failure";
 
     return props.listing.repositories.length === 0 ? "noMatch" : "repositories";
@@ -46,31 +45,24 @@ const outcome = computed(() => {
 </script>
 
 <template>
-    <div class="h-80" data-repository-area>
-        <Deferred data="listing">
-            <template #fallback>
+    <div class="h-64" data-repository-area>
+        <SwitchCase :value="outcome">
+            <template #waiting>
                 <LoadingText :text="picker.loadingText" />
             </template>
-            <SwitchCase :value="outcome">
-                <template #failure>
-                    <RepositoriesFailure
-                        :text="listing?.failure ?? ''"
-                        :try-again-label="picker.tryAgainLabel"
-                        @retry="emit('retry')"
-                    />
-                </template>
-                <template #noMatch>
-                    <p class="text-small text-text-3">{{ picker.noMatchText }}</p>
-                </template>
-                <template #repositories>
-                    <ChoiceList
-                        :choices="choices"
-                        is-filling
-                        :is-loading="isSearching"
-                        @choose="emit('pick', $event)"
-                    />
-                </template>
-            </SwitchCase>
-        </Deferred>
+            <template #failure>
+                <RepositoriesFailure
+                    :text="listing?.failure ?? ''"
+                    :try-again-label="picker.tryAgainLabel"
+                    @retry="emit('retry')"
+                />
+            </template>
+            <template #noMatch>
+                <p class="text-small text-text-3">{{ picker.noMatchText }}</p>
+            </template>
+            <template #repositories>
+                <ChoiceList :choices="choices" is-filling :is-loading="isSearching" @choose="emit('pick', $event)" />
+            </template>
+        </SwitchCase>
     </div>
 </template>

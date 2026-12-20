@@ -11,6 +11,15 @@ vi.mock("@inertiajs/vue3", async (original) => ({
     router: { reload },
 }));
 
+/** The moment so many days before now. */
+function momentOf(daysBack: number): string {
+    const moment = new Date();
+
+    moment.setDate(moment.getDate() - daysBack);
+
+    return moment.toISOString();
+}
+
 const timeline: TimelineData = {
     title: "Log",
     count: 3,
@@ -20,18 +29,10 @@ const timeline: TimelineData = {
     importantLabel: "Important",
     importantOnlyLabel: "Important only",
     emptyText: "Nothing logged yet.",
-    days: [
-        {
-            label: "Today",
-            entries: [
-                { time: "14:32", writer: "Nora", text: "The mail shows the time.", isImportant: false },
-                { time: "13:50", writer: "Nora", text: "Both read the shop's time zone.", isImportant: true },
-            ],
-        },
-        {
-            label: "Yesterday",
-            entries: [{ time: "15:02", writer: "Nora", text: "Started.", isImportant: false }],
-        },
+    entries: [
+        { writtenAt: momentOf(0), writer: "Nora", text: "The mail shows the time.", isImportant: false },
+        { writtenAt: momentOf(0), writer: "Nora", text: "Both read the shop's time zone.", isImportant: true },
+        { writtenAt: momentOf(1), writer: "Nora", text: "Started.", isImportant: false },
     ],
 };
 
@@ -64,7 +65,7 @@ describe("LogTimeline", () => {
     });
 
     it("says so when the log is empty", () => {
-        const view = mount(LogTimeline, { props: { timeline: { ...timeline, count: 0, days: [] } } });
+        const view = mount(LogTimeline, { props: { timeline: { ...timeline, count: 0, entries: [] } } });
 
         expect(view.text()).toContain("Nothing logged yet.");
     });

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Instructions\Http\Controllers\UploadUserInstructionsController;
 use Illuminate\Http\UploadedFile;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(UploadUserInstructionsController::class)]
 final class UploadUserInstructionsControllerTest extends EngineTestCase

@@ -31,6 +31,8 @@ final class ArrayLineWriter extends RefactorTool
     }
 
     /**
+     * Lays out the arrays of every file but a language file, which has one text on each line.
+     *
      * @param  CodebaseTree  $tree
      * @return void
      */
@@ -38,7 +40,9 @@ final class ArrayLineWriter extends RefactorTool
     private function layOutArrays(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {
-            if ($file->hasNewCode()) {
+            $isLanguageFile = str_contains("/{$file->path}", '/lang/');
+
+            if ($isLanguageFile || $file->hasNewCode()) {
                 continue;
             }
 
@@ -76,6 +80,11 @@ final class ArrayLineWriter extends RefactorTool
                         'an array with keys opens at every level, a list of values joins its line, and one that is too long opens',
                         new ArrayLineWriter(),
                         ['tests/Fixtures/RefactorTools/ArrayLines/Lists.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a language file keeps one text on each line',
+                        new ArrayLineWriter(),
+                        ['tests/Fixtures/RefactorTools/ArrayLines/lang/en/crates.php'],
                     ),
                 ];
             }

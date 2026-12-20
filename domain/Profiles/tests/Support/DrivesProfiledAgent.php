@@ -105,7 +105,9 @@ trait DrivesProfiledAgent
 
         $this->app->make(ShellSegmentCache::class)->register($runner->actorId(), (string) Str::ulid(), [$segment]);
 
-        $this->dispatch(new ListenEventCommand($this->agent->actorId(), new ShellSegmentStopped($segment->id, $exitCode)));
+        $this->dispatch(
+            new ListenEventCommand($this->agent->actorId(), new ShellSegmentStopped($segment->id, $exitCode)),
+        );
     }
 
     /**

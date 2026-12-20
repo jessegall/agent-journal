@@ -30,12 +30,10 @@ final class IntegrationToolData extends JournalData
     ) {}
 
     /**
-     * The name of the list in a card or a reader: what it holds, then its key.
+     * The name of the list in a card or a reader: what it holds.
      */
     public function label(): string
     {
-        $noun = $this->type->label();
-
-        return "{$noun} ({$this->key})";
+        return $this->type->label();
     }
 }

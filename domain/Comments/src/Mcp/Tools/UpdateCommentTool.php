@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('comments_update')]
 #[Description('comments.mcp.tools.update.description')]
 final class UpdateCommentTool extends CommandTool
 {
-    protected string $name = 'comments_update';
-
     protected string $command = UpdateCommentCommand::class;
 
     /**
@@ -24,7 +24,9 @@ final class UpdateCommentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'comment' => $schema->string()->description(__('comments.mcp.tools.update.comment.description'))->required(),
+            'comment' => $schema->string()
+                ->description(__('comments.mcp.tools.update.comment.description'))
+                ->required(),
             'text' => $schema->string()->description(__('comments.mcp.tools.update.text.description')),
             'record' => $schema->string()->description(__('comments.mcp.tools.update.record.description')),
         ];

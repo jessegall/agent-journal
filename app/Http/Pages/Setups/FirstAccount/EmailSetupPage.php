@@ -7,7 +7,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Middleware\RedirectWhenSetUp;
+use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
@@ -19,7 +19,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The first account's second stage: the email the user signs in with.
  */
 #[TypeScript]
-#[Route('/setup/email', 'setup.email', ['guest', RedirectWhenSetUp::class])]
+#[Route('/setup/email', 'setup.email', ['guest', FirstAccountGuard::class])]
 final class EmailSetupPage extends SetupStepPageLayout
 {
     #[Computed]

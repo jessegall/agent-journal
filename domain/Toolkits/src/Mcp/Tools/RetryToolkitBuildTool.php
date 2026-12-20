@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('toolkit_builds_retry')]
 #[Description('toolkits.mcp.tools.retry.description')]
 final class RetryToolkitBuildTool extends CommandTool
 {
-    protected string $name = 'toolkit_builds_retry';
-
     protected string $command = RetryToolkitBuildCommand::class;
 
     /**

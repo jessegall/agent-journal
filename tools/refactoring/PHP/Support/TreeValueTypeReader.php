@@ -645,9 +645,8 @@ final class TreeValueTypeReader
 
             if ($method !== null && $isTyped) {
                 $type = $read($method, $declaration);
-                $isSelf = in_array($type, self::SELF_CLASS_TYPES, true);
 
-                if ($isSelf) {
+                if (in_array($type, self::SELF_CLASS_TYPES, true)) {
                     return $className;
                 }
 

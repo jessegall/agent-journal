@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\RequestLog\Models\RequestLogEntry;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Middleware\ServedRequestRecorder;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ServedRequestRecorder::class)]
 final class ServedRequestRecorderTest extends EngineTestCase
@@ -33,7 +33,10 @@ final class ServedRequestRecorderTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->get(route('setup.accounts', ['search' => 'work', 'token' => 'fake-token']), ['Accept-Language' => 'nl']);
+        $this->get(route('setup.accounts', [
+            'search' => 'work',
+            'token' => 'fake-token',
+        ]), ['Accept-Language' => 'nl']);
 
         $entry = RequestLogEntry::query()->sole();
 

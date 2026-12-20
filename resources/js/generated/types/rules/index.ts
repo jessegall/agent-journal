@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData } from '../core';
 export type CreateRuleData = {
 readonly text: string,
 };
@@ -62,6 +62,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type RuleStatus = 'proposed' | 'active' | 'refused';
@@ -73,6 +74,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type RulesPageLayout = {
@@ -83,6 +85,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type UpdateRuleData = {

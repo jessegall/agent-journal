@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\EndTerminalChatController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(EndTerminalChatController::class)]
 final class EndTerminalChatControllerTest extends EngineTestCase

@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import FileThumbnail from "./FileThumbnail.vue";
-import { filePreview } from "../reader/filePreview.fixture";
+import { filePreview } from "../../testing/filePreview";
 
 describe("FileThumbnail", () => {
     it("shows an image from its own address, loaded only when it scrolls into view", () => {

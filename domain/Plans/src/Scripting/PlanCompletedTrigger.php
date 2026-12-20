@@ -11,6 +11,8 @@ use Domain\Plans\Dto\PlanCompletedPayload;
 use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
+use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Domain\Scripts\ScriptsDomain;
 use Override;
@@ -19,53 +21,10 @@ use Override;
  * A plan that was completed, for agents and users alike.
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
+#[TriggeredBy(PlanCompleted::class, 'Agent', 'User')]
+#[WordOf(PlansDomain::class, 'PlanCompleted', PlanCompletedPayload::class)]
 final readonly class PlanCompletedTrigger implements ScriptTrigger
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'PlanCompleted';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function domain(): string
-    {
-        return PlansDomain::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function source(): string
-    {
-        return PlanCompleted::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function recipients(): array
-    {
-        return ['Agent', 'User'];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function values(): string
-    {
-        return PlanCompletedPayload::class;
-    }
-
     /**
      * {@inheritDoc}
      *

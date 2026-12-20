@@ -6,8 +6,6 @@ namespace Domain\Toolkits\Tests\Commands;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Events\ToolkitEntryArchived;
@@ -15,6 +13,8 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(ArchiveToolkitEntryCommand::class)]
 final class ArchiveToolkitEntryTest extends EngineTestCase

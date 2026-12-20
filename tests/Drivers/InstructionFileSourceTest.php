@@ -12,8 +12,6 @@ use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
@@ -23,6 +21,8 @@ use Domain\Instructions\Data\UpdateUserInstructionData;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 /**
  * What an agent's AGENTS.md holds when a change publishes by itself, while agents edit the pieces too.

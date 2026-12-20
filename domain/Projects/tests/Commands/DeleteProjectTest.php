@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Docker\Dto\ContainerStart;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Data\DeleteProjectData;
@@ -19,6 +17,8 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteProjectCommand::class)]
 final class DeleteProjectTest extends EngineTestCase

@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\TextEditMenuActionData;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -20,7 +20,8 @@ use Override;
 /**
  * The menu of a text field or of selected text: cut, copy, paste and select all in a field, and copy for a selection.
  */
-final readonly class TextMenu implements ContextMenu, LazyMenu
+#[ContextMenu(self::KEY)]
+final readonly class TextMenu implements LazyMenu
 {
     /**
      * The key.
@@ -36,15 +37,6 @@ final readonly class TextMenu implements ContextMenu, LazyMenu
      * The subject of text selected outside a field.
      */
     public const string SELECTION = 'selection';
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
 
     /**
      * {@inheritDoc}

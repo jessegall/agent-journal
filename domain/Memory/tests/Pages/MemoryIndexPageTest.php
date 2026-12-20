@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests\Pages;
 
 use App\Engine\Domains\Navigation;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Http\Pages\MemoryIndexPage;
 use Domain\Memory\MemoryDomain;
 use Domain\Memory\Resources\MemoryResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(MemoryIndexPage::class)]
 final class MemoryIndexPageTest extends EngineTestCase

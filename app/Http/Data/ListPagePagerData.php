@@ -47,29 +47,23 @@ final class ListPagePagerData extends JournalData
     public static function fromPaginator(LengthAwarePaginator $paginator): self
     {
         $lastPage = $paginator->lastPage();
-        $path = $paginator->path();
 
         return self::from([
             'page' => $paginator->currentPage(),
             'lastPage' => $lastPage,
-            'firstPageUrl' => self::linkOf($paginator->url(1), $path),
-            'previousPageUrl' => self::linkOf($paginator->previousPageUrl(), $path),
-            'nextPageUrl' => self::linkOf($paginator->nextPageUrl(), $path),
-            'lastPageUrl' => self::linkOf($paginator->url($lastPage), $path),
+            'firstPageUrl' => self::queryOf($paginator->url(1)),
+            'previousPageUrl' => Option::fromValue($paginator->previousPageUrl())->map(self::queryOf(...)),
+            'nextPageUrl' => Option::fromValue($paginator->nextPageUrl())->map(self::queryOf(...)),
+            'lastPageUrl' => self::queryOf($paginator->url($lastPage)),
         ]);
     }
 
     /**
      * The address as a link of its query alone, which stays on the page that shows the list, also when another page read
-     * it; none for a page that is not there.
-     *
-     * @param  string|null  $url
-     * @param  string|null  $path
-     * @return Option<string>
+     * it.
      */
-    private static function linkOf(string|null $url, string|null $path): Option
+    private static function queryOf(string $url): string
     {
-        return Option::fromValue($url)
-            ->map(static fn (string $address): string => Str::after($address, (string) $path));
+        return '?'.Str::after($url, '?');
     }
 }

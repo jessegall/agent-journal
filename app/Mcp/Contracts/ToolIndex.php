@@ -8,22 +8,16 @@ use App\Engine\Options\Option;
 use Laravel\Mcp\Server\Tool;
 
 /**
- * Every tool of the journal by the name an agent calls it, with who declares it.
+ * Every tool of the journal by the name an agent calls it.
  */
 interface ToolIndex
 {
     /**
-     * Who declares the engine's own tools.
-     */
-    public const string ENGINE = 'engine';
-
-    /**
-     * Who declares each tool class: the engine, or the class of its domain; the engine's tools first and then each
-     * domain's in its own order.
+     * Every tool class: the journal's own first and then each domain's in its own order.
      *
-     * @return array<class-string<Tool>, string>
+     * @return list<class-string<Tool>>
      */
-    public function owners(): array;
+    public function classes(): array;
 
     /**
      * The tool class an agent calls by the name; none for a name the journal does not know.

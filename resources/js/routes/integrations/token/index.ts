@@ -51,3 +51,8 @@ store.post = (args: { provider: string | number, integration?: string | number }
     method: 'post',
 })
 
+const token = {
+    store: Object.assign(store, store),
+}
+
+export default token

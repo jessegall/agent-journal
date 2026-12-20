@@ -20,13 +20,11 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\Events\MessageUpdated;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Generator;
 
@@ -128,7 +126,7 @@ final class MessagesState extends ActorState
             $values = [
                 'name' => $name,
                 'reaction' => $event->reaction->value,
-                'number' => $message->number,
+                'message' => $message->id,
             ];
 
             yield new ReplyToNotice($this->actorId, $event->inboxId, __('agents.prompts.reacted', $values));
@@ -214,9 +212,7 @@ final class MessagesState extends ActorState
      */
     private function owesReplyTo(string $inboxId, string $messageId): bool
     {
-        $isMember = $this->inboxes->find($inboxId, InboxFilters::all()->withMembers())
-            ->filter(fn (InboxContract $inbox): bool => in_array($this->actorId, $inbox->memberActorIds(), true))
-            ->isDefined();
+        $isMember = in_array($this->actorId, $this->inboxes->memberActorIds($inboxId), true);
 
         return $isMember && $this->triggers->isTrigger($messageId, $this->actors->actorOf($this->actorId));
     }

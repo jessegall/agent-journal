@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Data\StorageStepResultData;
@@ -21,6 +19,8 @@ use Domain\Projects\Resources\StorageOperationResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RestoreProjectBackupCommand::class)]
 final class RestoreProjectBackupTest extends EngineTestCase
@@ -43,7 +43,11 @@ final class RestoreProjectBackupTest extends EngineTestCase
         $this->assertSame(StoragePurpose::Restore, $restored->purpose);
         $this->assertNotSame($folder->id, $restored->id);
         $this->assertSame(ProjectStorageStatus::Ready, $folder->fresh()->status);
-        Bus::assertDispatched(RestoreBackupIntoVolume::class, static fn (RestoreBackupIntoVolume $job): bool => $job->operationId === $operation->id);
+
+        Bus::assertDispatched(
+            RestoreBackupIntoVolume::class,
+            static fn (RestoreBackupIntoVolume $job): bool => $job->operationId === $operation->id,
+        );
     }
 
     public function test_a_backup_of_another_project_is_refused_and_reserves_nothing(): void

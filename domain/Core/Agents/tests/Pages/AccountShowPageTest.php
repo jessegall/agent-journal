@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(AccountShowPage::class)]
 final class AccountShowPageTest extends EngineTestCase

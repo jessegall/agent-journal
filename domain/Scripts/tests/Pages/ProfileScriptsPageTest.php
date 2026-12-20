@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Scripts\Http\Pages\ProfileScriptsPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ProfileScriptsPage::class)]
 final class ProfileScriptsPageTest extends EngineTestCase

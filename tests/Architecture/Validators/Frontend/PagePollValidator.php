@@ -28,7 +28,7 @@ final readonly class PagePollValidator extends CodeValidator
     /**
      * A poll of one named value.
      */
-    private const string POLL_OF_VALUE = '/^usePoll\(\w+, \{ only: \["(\w+)"\] \}/';
+    private const string POLL_OF_VALUE = '/^usePoll\(\w+, \{ only: \["(\w+)"\](?:, preserveUrl: true)? \}/';
 
     /**
      * The page values no event announces, each with what writes it outside the journal.
@@ -36,7 +36,7 @@ final readonly class PagePollValidator extends CodeValidator
     private const array UNANNOUNCED_VALUES = [
         'services' => 'Docker starts and stops the containers',
         'serviceLog' => 'a container prints its log',
-        'updateLog' => 'the updater on the host prints its log',
+        'dialog' => 'the updater on the host prints its log, which the open dialog shows',
         'updateBar' => 'the updater on the host works on while the journal restarts',
     ];
 
@@ -73,7 +73,7 @@ final readonly class PagePollValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'page-polls:3';
+        return 'page-polls:4';
     }
 
     /**

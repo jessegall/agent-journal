@@ -9,12 +9,12 @@ use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchComm
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\MemoryDomain;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Schema;
 use Override;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(SwitchedOffDomainReader::class)]
 final class SwitchedOffDomainReaderTest extends EngineTestCase

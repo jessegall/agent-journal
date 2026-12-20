@@ -16,6 +16,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Enums\FilePreviewType;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Requests\UploadRequest;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Illuminate\Support\Number;
@@ -50,23 +51,10 @@ final readonly class FileReaderDataResolver implements PageResolver
             ->withIcon(Icon::File)
             ->withMeta(FilePreviewType::labelOf($upload))
             ->withField(__('chat.files.reader.size'), Number::fileSize($upload->size))
-            ->withField(__('chat.files.reader.uploaded_by'), $this->uploaderOf($upload))
+            ->withField(__('chat.files.reader.uploaded_by'), $this->names->nameOf($upload->actorId))
+            ->withTimeField(__('chat.files.reader.uploaded'), $upload->createdAt->toImmutable())
             ->withField(__('chat.files.reader.used_in'), $this->locationOf($upload))
             ->withContextMenu($reference, $this->menuOf($upload));
-    }
-
-    /**
-     * Who uploaded the file and when.
-     */
-    private function uploaderOf(UploadContract $upload): string
-    {
-        $name = $this->names->nameOf($upload->actorId);
-        $time = $upload->createdAt->isoFormat(__('chat.files.reader.uploaded_at_format'));
-
-        return __('chat.files.reader.uploaded_by_value', [
-            'name' => $name,
-            'time' => $time,
-        ]);
     }
 
     /**
@@ -78,7 +66,17 @@ final readonly class FileReaderDataResolver implements PageResolver
             return __('chat.files.reader.shared_folder');
         }
 
-        return $this->inboxes->findOrFail($upload->inboxId)->label;
+        $inbox = $this->inboxes->findOrFailById($upload->inboxId);
+
+        return self::labelOf($inbox);
+    }
+
+    /**
+     * The name of the chat the file was sent in.
+     */
+    private static function labelOf(InboxContract $inbox): string
+    {
+        return $inbox->label;
     }
 
     /**

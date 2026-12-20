@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CreateRepositoryImportSetupController::class)]
 final class CreateRepositoryImportSetupControllerTest extends EngineTestCase

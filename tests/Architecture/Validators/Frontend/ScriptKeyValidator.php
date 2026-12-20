@@ -178,9 +178,7 @@ final readonly class ScriptKeyValidator extends CodeValidator
         $depth = 0;
 
         foreach ($lines as $index => $line) {
-            $isDeclaration = self::regexMatch(self::FUNCTION_DECLARATION, $line, $declaration) === 1;
-
-            if ($isDeclaration) {
+            if (self::regexMatch(self::FUNCTION_DECLARATION, $line, $declaration) === 1) {
                 $function = $declaration[1];
             }
 

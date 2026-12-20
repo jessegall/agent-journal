@@ -6,6 +6,7 @@ namespace Domain\Scripts\Nodes;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Keywords\GlobalScopeKeyword;
 use Override;
 
@@ -19,7 +20,7 @@ final class GlobalScopeNode extends DeclarationNode
     #[Override]
     public function keyword(): string
     {
-        return GlobalScopeKeyword::words();
+        return Keyword::of(GlobalScopeKeyword::class)->words;
     }
 
     #[Override]

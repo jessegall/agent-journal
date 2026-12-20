@@ -6,6 +6,8 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Screens\Attributes\ChildScreen;
+use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,6 +28,6 @@ final class ChatPanelData extends JournalData
      */
     public static function ofPage(string $page): self
     {
-        return new self($page::key(), $page::emptyNotice());
+        return new self(ChildScreen::of($page)->key, EmptyNotice::of($page));
     }
 }

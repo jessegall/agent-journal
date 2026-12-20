@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Enums\IntegrationReadiness;
@@ -15,6 +13,9 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RenewIntegrationAccountCommand::class)]
 final class RenewIntegrationAccountTest extends EngineTestCase
@@ -90,6 +91,31 @@ final class RenewIntegrationAccountTest extends EngineTestCase
 
         $this->assertSame('integration.approval_changed', $refusal->refusal);
         Http::assertNothingSent();
+    }
+
+    public function test_a_change_that_is_rolled_back_erases_no_token(): void
+    {
+        $secrets = $this->fakeSecrets();
+
+        $this->fakeGithub();
+
+        $connected = $this->connectedAccount($this->actor());
+        $before = $this->accountOf($connected);
+
+        IntegrationAccount::saved(static fn () => throw new RuntimeException());
+
+        try {
+            $this->dispatch(new RenewIntegrationAccountCommand($connected->id, $this->approvalOf($before)));
+
+            $this->fail('The change was kept.');
+        } catch (RuntimeException) {
+            IntegrationAccount::flushEventListeners();
+        }
+
+        $reference = $this->accountOf($connected)->secret_reference->get();
+
+        $this->assertSame($before->secret_reference->get(), $reference);
+        $this->assertTrue($secrets->holds($reference));
     }
 
     /**

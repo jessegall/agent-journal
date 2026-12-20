@@ -11,7 +11,6 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
-use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -105,7 +104,7 @@ use Override;
  */
 #[Table('messages')]
 #[SequenceNumber('number')]
-final class Message extends ChildModel implements ApiRecordProvider, SequentialRecord
+final class Message extends ChildModel implements ApiRecordProvider
 {
     use BelongsToInbox;
     use BelongsToOneActor;
@@ -364,6 +363,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     }
 
     /**
+     * What became of the message for each member it was sent to.
+     *
      * @return HasMany<MessageReceipt, $this>
      */
     public function receipts(): HasMany
@@ -415,6 +416,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     }
 
     /**
+     * What became of the message for the actor.
+     *
      * @param  Actor  $actor
      * @return HasMany<MessageReceipt, $this>
      */

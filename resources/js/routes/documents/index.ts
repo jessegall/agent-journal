@@ -99,6 +99,180 @@ show.head = (args: { document: string | number } | [document: string | number ] 
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/history'
+*/
+export const history = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: history.url(args, options),
+    method: 'get',
+})
+
+history.definition = {
+    methods: ["get","head"],
+    url: '/documents/{document}/history',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/history'
+*/
+history.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { document: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            document: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        document: args.document,
+    }
+
+    return history.definition.url
+            .replace('{document}', parsedArgs.document.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/history'
+*/
+history.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: history.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/history'
+*/
+history.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: history.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/comments'
+*/
+export const comments = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: comments.url(args, options),
+    method: 'get',
+})
+
+comments.definition = {
+    methods: ["get","head"],
+    url: '/documents/{document}/comments',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/comments'
+*/
+comments.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { document: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            document: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        document: args.document,
+    }
+
+    return comments.definition.url
+            .replace('{document}', parsedArgs.document.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/comments'
+*/
+comments.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: comments.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/comments'
+*/
+comments.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: comments.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/details'
+*/
+export const details = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: details.url(args, options),
+    method: 'get',
+})
+
+details.definition = {
+    methods: ["get","head"],
+    url: '/documents/{document}/details',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/details'
+*/
+details.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { document: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            document: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        document: args.document,
+    }
+
+    return details.definition.url
+            .replace('{document}', parsedArgs.document.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/details'
+*/
+details.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: details.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/documents/{document}/details'
+*/
+details.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: details.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/documents/{document}/revisions/{revision}'
 */
 export const revision = (args: { document: string | number, revision: string | number } | [document: string | number, revision: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -157,6 +331,9 @@ revision.head = (args: { document: string | number, revision: string | number } 
 const documents = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    history: Object.assign(history, history),
+    comments: Object.assign(comments, comments),
+    details: Object.assign(details, details),
     revision: Object.assign(revision, revision),
 }
 

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Jobs;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Enums\RecordCardStatus;
@@ -16,6 +14,8 @@ use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Jobs\DockCreatedQuestion;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(DockCreatedQuestion::class)]
 final class DockCreatedQuestionTest extends EngineTestCase

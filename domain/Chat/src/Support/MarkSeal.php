@@ -62,7 +62,9 @@ final readonly class MarkSeal
     private function markIn(string $sealed): Option
     {
         try {
-            $mark = SealedMarkData::from(json_decode($this->encrypter->decryptString($sealed), true, flags: JSON_THROW_ON_ERROR));
+            $mark = SealedMarkData::from(
+                json_decode($this->encrypter->decryptString($sealed), true, flags: JSON_THROW_ON_ERROR),
+            );
         } catch (DecryptException|JsonException|CannotCreateData) {
             return None::create();
         }

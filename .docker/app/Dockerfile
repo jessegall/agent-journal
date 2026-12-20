@@ -37,26 +37,37 @@ RUN install-php-extensions pcntl pdo_pgsql intl zip bcmath opcache mbstring
 
 # Every journal worker runs PHP's console, which compiles its code into its own memory unless opcache is on for it
 COPY .docker/app/php/opcache.ini $PHP_INI_DIR/conf.d/journal-opcache.ini
+COPY .docker/app/php/requests.ini $PHP_INI_DIR/conf.d/journal-requests.ini
 RUN mkdir -p /tmp/opcache && chmod 1777 /tmp/opcache
 
 # git for the tests that build temporary repositories, jq for the tests of the scripts that read JSON
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update && apt-get install -y --no-install-recommends git jq
 
-# phpredis from its development branch with its submodules: its PECL release does not build against PHP 8.6 yet
-RUN git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/phpredis/phpredis /tmp/phpredis \
-    && cd /tmp/phpredis && phpize && ./configure && make -j"$(nproc)" && make install \
+# phpredis from one pinned commit with the submodules that commit names: its PECL release does not build against PHP 8.6 yet
+ARG PHPREDIS_COMMIT=5b37edb9980cdfa61ac048fa4b858aab4a3a3d24
+RUN git init -q /tmp/phpredis && cd /tmp/phpredis \
+    && git fetch -q --depth 1 https://github.com/phpredis/phpredis "${PHPREDIS_COMMIT}" && git checkout -q FETCH_HEAD \
+    && git submodule update -q --init --recursive --depth 1 \
+    && phpize && ./configure && make -j"$(nproc)" && make install \
     && docker-php-ext-enable redis && rm -rf /tmp/phpredis
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-# The Composer packages and their autoloader, from composer.json and composer.lock alone: the autoloader maps each
-# namespace to its folder, so the code itself is never needed here and a code change never reinstalls anything.
+# The Composer packages a running journal needs and their autoloader, from composer.json and composer.lock alone: the
+# autoloader maps each namespace to its folder, so the code itself is never needed here and a code change never reinstalls
+# anything.
 FROM php AS vendor
 
 COPY composer.json composer.lock ./
+RUN --mount=type=cache,target=/root/.cache/composer COMPOSER_CACHE_DIR=/root/.cache/composer \
+    composer install --no-interaction --prefer-dist --no-scripts --no-dev
+
+# The same packages with those for tests and tools, which only the development image holds.
+FROM vendor AS development-vendor
+
 RUN --mount=type=cache,target=/root/.cache/composer COMPOSER_CACHE_DIR=/root/.cache/composer \
     composer install --no-interaction --prefer-dist --no-scripts
 
@@ -113,7 +124,7 @@ COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 COPY --from=node-modules /app/node_modules ./node_modules
-COPY --from=vendor /app/vendor ./vendor
+COPY --from=development-vendor /app/vendor ./vendor
 COPY . .
 
 EXPOSE 54706

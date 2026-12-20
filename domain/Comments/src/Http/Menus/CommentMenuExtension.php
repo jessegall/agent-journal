@@ -4,33 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Menus;
 
-use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use App\Engine\Reflection\Reflector;
+use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use Domain\Comments\Contracts\CommentTarget;
+use Domain\Comments\Attributes\TakesComments;
 use Domain\Comments\Http\CommentForm;
 use Override;
 
 /**
- * Adds Comment to the menu of a record that takes comments, among its leading actions when its target says so.
+ * Adds Comment to the menu of a record that takes comments, among its leading actions when its model says so.
  */
+#[ExtendsMenu(RecordMenu::KEY)]
 final readonly class CommentMenuExtension implements MenuExtension
 {
-    public function __construct(private RecordTypeRegistry $recordTypes, private DomainRegistry $domains) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function menuKey(): string
-    {
-        return RecordMenu::KEY;
-    }
+    public function __construct(private RecordTypeRegistry $recordTypes) {}
 
     /**
      * {@inheritDoc}
@@ -38,16 +31,17 @@ final readonly class CommentMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $target = RecordReference::findInText($request->subject)->flatMap($this->targetOf(...));
+        $comments = RecordReference::findInText($request->subject)->filter($this->isOffered(...))
+            ->flatMap($this->commentsOf(...));
 
-        if ($target->isEmpty()) {
+        if ($comments->isEmpty()) {
             return $menu;
         }
 
         $label = __('comments.comment_form.label');
         $form = CommentForm::forRecord($request->subject);
 
-        if ($target->get()::isLeading()) {
+        if ($comments->get()->isLeading) {
             return $menu->withLeadingForm($label, $form);
         }
 
@@ -55,20 +49,23 @@ final readonly class CommentMenuExtension implements MenuExtension
     }
 
     /**
-     * The comment target of the record's type; none for a type that takes no comments.
+     * Whether others may open the record, as they may not open a draft.
+     */
+    private function isOffered(RecordReference $record): bool
+    {
+        return $this->recordTypes->findRecord($record)->isDefined();
+    }
+
+    /**
+     * What the record's model says about its comments; none for a model that takes none.
      *
      * @param  RecordReference  $record
-     * @return Option<CommentTarget>
+     * @return Option<TakesComments>
      */
-    private function targetOf(RecordReference $record): Option
+    private function commentsOf(RecordReference $record): Option
     {
-        $recordClass = $this->recordTypes->findClassOf($record->type);
-
-        $target = array_find(
-            $this->domains->extensionsOf(CommentTarget::class),
-            static fn (CommentTarget $target): bool => $recordClass->select($target::recordClass())->isDefined(),
+        return $this->recordTypes->findClassOf($record->type)->flatMap(
+            static fn (string $model): Option => Reflector::of($model)->findAttribute(TakesComments::class),
         );
-
-        return Option::fromValue($target);
     }
 }

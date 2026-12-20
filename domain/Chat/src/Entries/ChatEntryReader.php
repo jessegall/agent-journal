@@ -18,6 +18,7 @@ use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Chat\Support\RecordNumberWriter;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -42,6 +43,7 @@ final readonly class ChatEntryReader
         private ChatAgentReader $chatAgents,
         private InboxesApi $inboxes,
         private MarkRegistry $marks,
+        private RecordNumberWriter $numbers,
     ) {}
 
     /**
@@ -57,7 +59,7 @@ final readonly class ChatEntryReader
 
         foreach ($page->records as $record) {
             foreach (self::shownRecordOf($record, $messages) as $shown) {
-                $items[] = $factory->entryOf($shown);
+                $items = [...$items, ...$factory->entryOf($shown)];
             }
         }
 
@@ -123,15 +125,24 @@ final readonly class ChatEntryReader
             ->values()
             ->all();
 
+        $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
         $records = $marks->flatMap(static fn (ChatMark $mark): array => [...$mark->record()])->values()->all();
+        $authorsByActorId = $this->authorsOf($actorIds);
+        $viewerId = $viewer->actorId();
+        $isAgentAway = $this->chatAgents->isAgentAway($inbox);
+        $cardsByRecord = $this->cards->cardsOf($records);
+        $shownTexts = $this->numbers->textsOf($bodies);
+        $isMember = in_array($viewer->actorId(), $inbox->memberActorIds(), true);
 
         return new ChatEntryFactory(
-            $this->authorsOf($actorIds),
-            $viewer->actorId(),
-            $this->chatAgents->isAgentAway($inbox),
-            $this->cards->cardsOf($records),
+            $authorsByActorId,
+            $viewerId,
+            $isAgentAway,
+            $cardsByRecord,
             $this->summaries,
             $this->marks,
+            $shownTexts,
+            $isMember,
         );
     }
 

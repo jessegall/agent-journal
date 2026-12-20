@@ -5,24 +5,17 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Menu;
 use Override;
 
 /**
  * The steps of an install in a Kubernetes cluster.
  */
+#[TerminalKey('install-cluster-progress')]
 #[Pregenerated('installer/menus/install-cluster-progress.json')]
 final class InstallClusterProgressMenu extends InstallStepsMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-cluster-progress';
-    }
-
     /**
      * {@inheritDoc}
      */

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine\Data;
 
 use App\Engine\Data\Pipes\FillMethodValueDataPipe;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Tests\Engine\Fixtures\Lantern;
 use Tests\Engine\Fixtures\LanternResource;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(FillMethodValueDataPipe::class)]
 final class FillMethodValueDataPipeTest extends EngineTestCase

@@ -20,7 +20,7 @@ final class AgentProjectsRequest extends RecordRequest
     #[Override]
     public function record(): AgentContract
     {
-        return $this->makeApi(AgentsApi::class)->findOrFail($this->recordId());
+        return $this->makeApi(AgentsApi::class)->findOrFailById($this->recordId());
     }
 
     /**

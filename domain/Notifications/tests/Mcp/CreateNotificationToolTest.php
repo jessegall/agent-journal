@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateNotificationTool::class)]
 final class CreateNotificationToolTest extends EngineTestCase

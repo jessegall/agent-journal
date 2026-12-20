@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Architecture;
 
 use App\Engine\Reflection\Reflector;
+use Illuminate\Support\Facades\DB;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -63,7 +64,7 @@ final readonly class StaticFactoryScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'static-factories-9';
+        return 'static-factories-10';
     }
 
     /**
@@ -101,6 +102,7 @@ final readonly class StaticFactoryScan extends CodeValidator
                 if ($call->args === []
                     || $call->isPartialFunctionApplication()
                     || $call->class->isSpecialClassName()
+                    || $call->class->toString() === DB::class
                     || self::buildsAFailure($call->class)) {
                     continue;
                 }

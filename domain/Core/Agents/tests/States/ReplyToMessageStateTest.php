@@ -6,8 +6,6 @@ namespace Domain\Core\Agents\Tests\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -18,6 +16,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(ReplyToMessageState::class)]
 final class ReplyToMessageStateTest extends EngineTestCase

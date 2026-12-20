@@ -14,8 +14,6 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
@@ -23,6 +21,8 @@ use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryRootState;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(MemoryRootState::class)]
 final class MemoryRootStateTest extends EngineTestCase
@@ -40,7 +40,7 @@ final class MemoryRootStateTest extends EngineTestCase
 
         $lines = $this->hook($agent, 'SessionStart')->context->getOrElse('');
 
-        $expected = "Memory {$heavy->number} (weight 8): Heavy one.\nMemory {$light->number} (weight 2): Light one.\nMemory {$tie->number} (weight 2): Tie one.\nMemory ";
+        $expected = implode("\n", array_map(self::lineOf(...), [$heavy, $light, $tie]));
 
         $this->assertStringStartsWith($expected, $lines);
         $this->assertSame(4, substr_count($lines, 'Memory '));
@@ -70,13 +70,7 @@ final class MemoryRootStateTest extends EngineTestCase
 
         $lines = $this->hook($agent, 'SessionStart', ['source' => 'compact'])->context->getOrElse('');
 
-        $expected = __('memory.prompts.memory', [
-            'number' => $kept->number,
-            'weight' => 3,
-            'memory' => $text,
-        ]);
-
-        $this->assertSame($expected, $lines);
+        $this->assertSame(self::lineOf($kept), $lines);
 
         $this->assertSame(2, Memory::query()->findOrFail($kept->id)->asResource()->weight);
         $this->assertSame(MemoryStatus::Faded, Memory::query()->findOrFail($gone->id)->asResource()->status);
@@ -150,5 +144,18 @@ final class MemoryRootStateTest extends EngineTestCase
         );
 
         return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+    }
+
+    /**
+     * The line an agent reads of the memory.
+     */
+    private static function lineOf(MemoryResource $memory): string
+    {
+        return __('memory.prompts.memory', [
+            'number' => $memory->number,
+            'id' => $memory->id,
+            'weight' => $memory->weight,
+            'memory' => $memory->text,
+        ]);
     }
 }

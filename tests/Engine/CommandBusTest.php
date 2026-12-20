@@ -8,7 +8,6 @@ use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
-use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -23,6 +22,7 @@ use Tests\Engine\Fixtures\StockBoxesTogetherCommand;
 use Tests\Engine\Fixtures\StockBoxesTogetherHandler;
 use Tests\Engine\Fixtures\StockThenFailTogetherCommand;
 use Tests\Engine\Fixtures\StockTwoBoxesCommand;
+use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(CommandBus::class)]
 final class CommandBusTest extends TestDomainTestCase

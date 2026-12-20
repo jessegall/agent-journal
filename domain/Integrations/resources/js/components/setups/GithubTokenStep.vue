@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type { NextStepData, SetupStepLayoutData } from "@generated/types/core";
+import { postToStep } from "@shared/nextStep";
 import { useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
-import SetupStepBody from "@components/layout/SetupStepBody.vue";
-import type { GithubSetupPage, GithubTokenData } from "@generated/types/integrations";
+import SetupStepBody from "@components/form/SetupStepBody.vue";
+import type { GithubTokenData } from "@generated/types/integrations";
 import { provideSetupSubmission } from "@shared/setupSubmission";
 
 /**
@@ -10,17 +12,13 @@ import { provideSetupSubmission } from "@shared/setupSubmission";
  * goes on to the repositories.
  */
 
-// ----------[ Types ]----------
-
-type StepLayout = NonNullable<GithubSetupPage["layout"]>;
-
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    layout: StepLayout;
+    layout: SetupStepLayoutData;
     token: GithubTokenData;
     connectHref: string;
-    repositoriesHref: string;
+    repositoriesStep: NextStepData;
 }>();
 
 defineOptions({
@@ -31,7 +29,6 @@ defineOptions({
 
 const form = useForm({
     token: "",
-    next: props.repositoriesHref,
 }).dontRemember("token");
 
 // ----------[ Lifecycle ]----------
@@ -45,22 +42,20 @@ provideSetupSubmission(() => ({
 // ----------[ Methods ]----------
 
 function connect(): void {
-    form.post(props.connectHref, { preserveScroll: true, onFinish: () => form.reset("token") });
+    postToStep(form, props.connectHref, props.repositoriesStep, { onFinish: () => form.reset("token") });
 }
 </script>
 
 <template>
-    <div class="p-5">
-        <SetupStepBody :layout="layout" is-form @primary="connect">
-            <Field
-                v-model="form.token"
-                :label="token.tokenLabel"
-                :hint="token.tokenHint"
-                :error="form.errors.token"
-                code
-                secret
-                data-github-token
-            />
-        </SetupStepBody>
-    </div>
+    <SetupStepBody :layout="layout" is-form @primary="connect">
+        <Field
+            v-model="form.token"
+            :label="token.tokenLabel"
+            :hint="token.tokenHint"
+            :error="form.errors.token"
+            code
+            secret
+            data-github-token
+        />
+    </SetupStepBody>
 </template>

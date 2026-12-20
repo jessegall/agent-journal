@@ -42,6 +42,9 @@ final class NumberedEntry extends Model implements Numbered
 
     public static function write(string $groupId, string $text): self
     {
-        return self::query()->create(['group_id' => $groupId, 'text' => $text]);
+        return self::query()->create([
+            'group_id' => $groupId,
+            'text' => $text,
+        ]);
     }
 }

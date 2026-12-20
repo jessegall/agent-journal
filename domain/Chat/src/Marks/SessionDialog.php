@@ -7,6 +7,8 @@ namespace Domain\Chat\Marks;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageComponentData;
+use App\Http\Dialogs\Enums\DialogHeight;
+use Domain\Chat\Attributes\OpensAtHeight;
 use Domain\Chat\Contracts\MarkDialog;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Data\SessionMarkData;
@@ -17,6 +19,7 @@ use Override;
  * Opens the mark of a session start: the exact reply and the instruction file the agent was given; the summary alone for
  * a start whose instruction file could not be read.
  */
+#[OpensAtHeight(DialogHeight::Middle)]
 final readonly class SessionDialog implements MarkDialog
 {
     /**

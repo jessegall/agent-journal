@@ -5,6 +5,22 @@
       "--request-timeout=15s",
       "-n",
       "agent-journal",
+      "get",
+      "secret",
+      "journal-app",
+      "-o",
+      "go-template={{with .data.JOURNAL_SETUP_CODE}}{{base64decode .}}{{end}}"
+    ],
+    "output": "ab12cd34ef56ab78",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
       "create",
       "secret",
       "generic",

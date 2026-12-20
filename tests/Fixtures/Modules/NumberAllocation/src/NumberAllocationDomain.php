@@ -9,10 +9,12 @@ use App\Deprecated\Bus\Contracts\CommandProvider;
 use App\Engine\Domains\Contracts\Domain;
 use Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedEntry\CreateNumberedEntryCommand;
 use Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedGroup\CreateNumberedGroupCommand;
+use App\Engine\Domains\Attributes\Registers;
 
 /**
  * A test module of numbered records: groups numbered across the journal, and entries numbered within their group.
  */
+#[Registers(commands: [CreateNumberedGroupCommand::class, CreateNumberedEntryCommand::class])]
 final class NumberAllocationDomain extends Domain implements CommandProvider
 {
     public function description(): string
@@ -23,10 +25,5 @@ final class NumberAllocationDomain extends Domain implements CommandProvider
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();
-    }
-
-    public function commands(): array
-    {
-        return [CreateNumberedGroupCommand::class, CreateNumberedEntryCommand::class];
     }
 }

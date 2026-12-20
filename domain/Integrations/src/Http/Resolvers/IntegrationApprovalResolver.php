@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Requests\DialogRequest;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\IntegrationTokenFormData;
 use Domain\Integrations\Enums\IntegrationReadiness;
-use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Override;
@@ -27,7 +27,7 @@ final readonly class IntegrationApprovalResolver implements PageResolver
     private const int SIGNED_MINUTES = 10;
 
     public function __construct(
-        private IntegrationRequest $request,
+        private DialogRequest $request,
         private UrlGenerator $urls,
     ) {}
 
@@ -37,7 +37,7 @@ final readonly class IntegrationApprovalResolver implements PageResolver
     #[Override]
     public function resolve(): IntegrationTokenFormData
     {
-        $account = $this->request->record();
+        $account = IntegrationAccount::query()->findOrFail($this->request->recordId());
 
         if ($account->readiness()->isNot(IntegrationReadiness::ApprovalNeeded)) {
             throw new NotFoundHttpException();

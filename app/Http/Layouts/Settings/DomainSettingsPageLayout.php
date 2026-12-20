@@ -16,6 +16,7 @@ use App\Http\Pages\Settings\DomainSettingsPage;
 use App\Http\Pages\Settings\DomainSwitchDataResolver;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Requests\DomainRequest;
+use App\Http\Screens\Attributes\SettingsOf;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Illuminate\Support\Collection;
 use Override;
@@ -127,7 +128,7 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
      */
     private function isPanelOfOpenDomain(string $panel): bool
     {
-        return $this->request->domain()::class === $panel::domain();
+        return $this->request->domain()::class === SettingsOf::of($panel)->domain;
     }
 
     /**

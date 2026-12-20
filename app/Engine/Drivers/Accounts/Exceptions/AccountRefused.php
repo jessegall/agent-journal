@@ -23,6 +23,22 @@ final class AccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a sign-in whose login file was not written whole.
+     */
+    public static function loginNotSaved(): self
+    {
+        return new self('account.login_not_saved', __('core.engine.drivers.accounts.refused.login_not_saved'));
+    }
+
+    /**
+     * Refuses a change that has to remove a login file, while that file is still there.
+     */
+    public static function loginNotRemoved(): self
+    {
+        return new self('account.login_not_removed', __('core.engine.drivers.accounts.refused.login_not_removed'));
+    }
+
+    /**
      * Refuses an account that is not a login for the driver.
      */
     public static function providerMismatch(string $accountId, string $driver): self

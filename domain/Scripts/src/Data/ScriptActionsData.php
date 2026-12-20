@@ -22,13 +22,22 @@ final class ScriptActionsData extends RecordActionsData
      */
     public static function fromScript(Script $script): self
     {
-        $url = route('scripts.update', $script->id);
-        $rename = CreationFormData::rename(DialogReferenceData::to(UpdateScriptCommand::class), $script->name, 'name', $url);
+        $rename = CreationFormData::rename(
+            DialogReferenceData::to(UpdateScriptCommand::class),
+            $script->name,
+            'name',
+            route('scripts.update', $script->id),
+        );
 
         return self::of([])
             ->withPrimaryAction(self::testOf($script))
             ->withForm(__('scripts.actions.rename'), $rename)
-            ->withDelete(DeleteScriptCommand::class, $script->id, __('scripts.actions.delete_question'), __('scripts.actions.deleted'));
+            ->withDelete(
+                DeleteScriptCommand::class,
+                $script->id,
+                __('scripts.actions.delete_question'),
+                __('scripts.actions.deleted'),
+            );
     }
 
     /**

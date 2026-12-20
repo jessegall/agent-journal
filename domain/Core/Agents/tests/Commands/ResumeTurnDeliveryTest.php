@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Engine\Options\Option;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Data\DeliveryVersionData;
@@ -19,6 +17,8 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(ResumeTurnDeliveryCommand::class)]
 final class ResumeTurnDeliveryTest extends EngineTestCase

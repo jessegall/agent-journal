@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
@@ -15,6 +13,8 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateToolkitEntryCommand::class)]
 final class UpdateToolkitEntryTest extends EngineTestCase
@@ -29,12 +29,9 @@ final class UpdateToolkitEntryTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $update = $this->update($search, 1, [
-            'rg@1',
-            'jq@1',
-        ]);
+        $data = $this->update($search, 1, ['rg@1', 'jq@1']);
 
-        $resource = $this->dispatch(new UpdateToolkitEntryCommand($search->id, $update));
+        $resource = $this->dispatch(new UpdateToolkitEntryCommand($search->id, $data));
 
         $updated = $this->entryOf($resource);
 
@@ -43,13 +40,7 @@ final class UpdateToolkitEntryTest extends EngineTestCase
 
         $actual = $updated->firstRevisionsNumbered(2)->get()->reachable_keys;
 
-        $this->assertEqualsCanonicalizing([
-            'rg-files',
-            'jq-files',
-            'jq',
-            'rg',
-            'search',
-        ], $actual);
+        $this->assertEqualsCanonicalizing(['rg-files', 'jq-files', 'jq', 'rg', 'search'], $actual);
 
         $this->assertSame(['rg-files', 'rg', 'search'], $updated->firstRevisionsNumbered(1)->get()->reachable_keys);
         $this->assertRaised(ToolkitEntryUpdated::class);

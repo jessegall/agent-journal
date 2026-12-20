@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Drivers\DisposableAgents\Reply;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Tests\Drivers\NamedReply;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(Reply::class)]
 final class ReplyTest extends EngineTestCase

@@ -12,9 +12,9 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(ReceiveHookCallCommand::class)]
 final class ReceiveHookCallTest extends EngineTestCase

@@ -9,17 +9,18 @@ use App\Engine\Docker\Contracts\DiskSpaceReader;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\Mount;
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Contracts\ProcessReader;
 use Carbon\CarbonImmutable;
+use Domain\Core\Agents\Contracts\DockerAccess;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
-use Domain\Projects\Contracts\DockerAccess;
 use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Data\ReleaseProjectDockerData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -57,7 +58,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     private const int SOCKET_FOLDER_MODE = 0777;
 
     public function __construct(
-        private DomainRegistry $domains,
+        private Journal $journal,
         private CommandBus $commands,
         private ProjectDockerDaemonLauncher $daemons,
         private LinkKeyFinder $keys,
@@ -206,7 +207,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
      */
     public function diskSpace(): DiskSpace
     {
-        return $this->disks->read($this->root);
+        return $this->disks->read(MountSource::of($this->root));
     }
 
     /**
@@ -271,10 +272,9 @@ final readonly class ProjectDockerRunner implements ContainerExtension
      */
     private function isAllowed(string $actorId): bool
     {
-        return array_any(
-            $this->domains->extensionsOf(DockerAccess::class),
-            static fn (DockerAccess $access): bool => $access->allowsDocker($actorId),
-        );
+        $accesses = $this->journal->extensions()->implementing(DockerAccess::class)->make();
+
+        return array_any($accesses, static fn (DockerAccess $access): bool => $access->allowsDocker($actorId));
     }
 
     /**

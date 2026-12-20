@@ -12,8 +12,8 @@ use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RecordShellSegmentSignalCommand::class)]
 final class RecordShellSegmentSignalTest extends EngineTestCase

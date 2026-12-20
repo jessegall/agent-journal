@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDocker;
-use App\Engine\Testing\ShellRun;
 use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDocker;
+use Tests\Support\ShellRun;
 
 /**
  * update.sh, run for real as a shell script in an installation that install.sh made, against a docker that answers
@@ -29,6 +29,11 @@ final class UpdateScriptTest extends EngineTestCase
      * The sample details format serverversion.
      */
     private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
+
+    /**
+     * The call that removes every image of the installation no name points at.
+     */
+    private const string SAMPLE_IMAGE_PRUNE = 'image prune -f --filter label=com.docker.compose.project=journal-fake';
 
     /**
      * The sample compose build.
@@ -191,6 +196,44 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist($this->folder().'/.update/work');
     }
 
+    public function test_an_update_clears_the_images_and_build_files_of_every_earlier_version(): void
+    {
+        $this->installation('old-versions-cleared', 'uninstall-alone');
+
+        $calls = $this->callsOfUpdate();
+
+        $this->assertContains('image rm journal-fake-app:previous', $calls);
+        $this->assertContains('image rm journal-fake-web:previous', $calls);
+        $this->assertContains(self::SAMPLE_IMAGE_PRUNE, $calls);
+        $this->assertContains('builder prune -af --filter until=1h', $calls);
+    }
+
+    public function test_beside_other_projects_only_build_files_unused_for_a_week_are_cleared(): void
+    {
+        $this->installation('old-versions-cleared', 'uninstall-shared');
+
+        $this->assertContains('builder prune -af --filter until=168h', $this->callsOfUpdate());
+    }
+
+    public function test_a_disk_without_room_is_cleared_first_and_then_refused_before_anything_changes(): void
+    {
+        $this->installation('docker-root', 'old-versions-cleared');
+
+        $this->docker()->addExecutable('df', "#!/bin/sh\necho 'Filesystem 1024-blocks Used Available Capacity Mounted on'\necho '/dev/sda1 39000000 38000000 1000000 98% /'\n");
+
+        $this->publishWebChange();
+
+        $before = count($this->docker()->calls());
+        $run = $this->update();
+        $calls = array_slice($this->docker()->calls(), $before);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertContains(self::SAMPLE_IMAGE_PRUNE, $calls);
+        $this->assertNotContains(self::SAMPLE_COMPOSE_BUILD, $calls);
+        $this->assertSame($this->installedCommit, $this->commitFile());
+        $this->assertFileExists($this->folder().'/services/web/old.txt');
+    }
+
     public function test_the_update_script_of_the_new_release_does_the_update(): void
     {
         $this->installation();
@@ -319,6 +362,28 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString('REVERB_ALLOWED_ORIGINS=*', $updated);
+    }
+
+    public function test_an_update_puts_a_journal_that_ran_in_development_mode_into_production(): void
+    {
+        $this->installation();
+
+        $settingsFile = $this->folder().'/.env';
+
+        $installed = str_replace('JOURNAL_ON_SERVER=no', 'JOURNAL_ON_SERVER=yes', (string) file_get_contents($settingsFile));
+
+        file_put_contents($settingsFile, "{$installed}APP_ENV=local\nAPP_DEBUG=true\n");
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+        $updated = (string) file_get_contents($settingsFile);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString("APP_ENV=production\n", $updated);
+        $this->assertStringNotContainsString('APP_ENV=local', $updated);
+        $this->assertStringNotContainsString('APP_DEBUG=true', $updated);
+        $this->assertMatchesRegularExpression('/^JOURNAL_SETUP_CODE=[0-9a-f]{16}$/m', $updated);
     }
 
     public function test_an_update_makes_the_backups_folder_the_rootless_agent_daemon_writes_in(): void
@@ -683,6 +748,23 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
+    }
+
+    /**
+     * Updates the installation to a new release and gives the calls to Docker it took.
+     *
+     * @return list<string>
+     */
+    private function callsOfUpdate(): array
+    {
+        $this->publishWebChange();
+
+        $before = count($this->docker()->calls());
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        return array_slice($this->docker()->calls(), $before);
     }
 
     /**

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Resources\MemoryResource;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(UpdateMemoryTool::class)]
 final class UpdateMemoryToolTest extends EngineTestCase

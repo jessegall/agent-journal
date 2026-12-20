@@ -42,6 +42,6 @@ final readonly class AgentSessionReader implements Contracts\AgentSessionReader
     #[Override]
     public function countOnImages(array $actorIds): int
     {
-        return AgentSession::query()->forActorIds($actorIds)->onChosenToolkits()->count();
+        return AgentSession::query()->forActorIds($actorIds)->onExtendedImage()->count();
     }
 }

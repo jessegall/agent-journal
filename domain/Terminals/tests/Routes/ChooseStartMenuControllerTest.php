@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ChooseStartMenuController::class)]
 final class ChooseStartMenuControllerTest extends EngineTestCase

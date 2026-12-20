@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDocker;
-use App\Engine\Testing\ShellRun;
 use Override;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDocker;
+use Tests\Support\ShellRun;
 
 /**
  * The one-line installer's cluster install, run for real as a shell script against docker, kubectl, helm and k3s that
@@ -77,7 +77,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertContains('k3s kubectl config view --raw', $calls);
         $this->assertLessThan($this->stageAt($calls, 'schema'), $this->stageAt($calls, 'data'));
         $this->assertLessThan($this->stageAt($calls, 'serve'), $this->stageAt($calls, 'schema'));
-        $this->assertStringContainsString(self::NODE_ADDRESS.'/setup', $run->output);
+        $this->assertStringContainsString(self::NODE_ADDRESS.'/setup/open/ab12cd34ef56ab78', $run->output);
     }
 
     public function test_an_address_given_is_where_the_journal_is_opened_such_as_through_a_tunnel(): void

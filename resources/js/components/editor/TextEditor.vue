@@ -1,0 +1,171 @@
+<script setup lang="ts">
+import { Placeholder } from "@tiptap/extensions";
+import { EditorContent, useEditor } from "@tiptap/vue-3";
+import { onMounted, useTemplateRef, watch } from "vue";
+import { findWords, MarkedWords, markWords } from "@shared/markedWords";
+import { MarkdownText } from "@shared/markdownText";
+import { TextFiles } from "@shared/textFiles";
+import { TEXT_EXTENSIONS } from "@shared/textExtensions";
+import EditorToolbar from "./EditorToolbar.vue";
+import InsertMenu from "./InsertMenu.vue";
+import PlaceholderMenu from "./PlaceholderMenu.vue";
+import RecordLinkMenu from "./RecordLinkMenu.vue";
+import SelectionToolbar from "./SelectionToolbar.vue";
+import TextChanges from "./TextChanges.vue";
+import { useTextFiles } from "./useTextFiles";
+
+/**
+ * One page of text that is read and written in the same place: its title, a quiet line about it and its words.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    titlePlaceholder: string;
+    bodyPlaceholder: string;
+    isReadonly?: boolean;
+    quoteLabel?: string;
+    placeholders?: Record<string, string>;
+    filesHref?: string | null;
+    previousBody?: string;
+    markedWords?: string[];
+    pointedWords?: string | null;
+}>();
+
+const emit = defineEmits<{
+    quote: [words: string];
+    files: [line: string | null];
+}>();
+
+const title = defineModel<string>("title", { required: true });
+const body = defineModel<string>("body", { required: true });
+
+// ----------[ State ]----------
+
+const heading = useTemplateRef<HTMLTextAreaElement>("heading");
+const chooser = useTemplateRef<HTMLInputElement>("chooser");
+let markdown: MarkdownText | undefined;
+
+// ----------[ Composables ]----------
+
+const editor = useEditor({
+    extensions: [
+        ...TEXT_EXTENSIONS,
+        MarkedWords,
+        Placeholder.configure({ placeholder: props.bodyPlaceholder }),
+        TextFiles.configure({ choose: () => chooser.value?.click(), add: (files) => addFiles(files) }),
+    ],
+    editable: !props.isReadonly,
+    editorProps: { attributes: { "aria-label": props.bodyPlaceholder, class: "min-h-60 outline-none" } },
+    onUpdate: write,
+});
+
+const {
+    line: filesLine,
+    add: addFiles,
+    forget: forgetFiles,
+} = useTextFiles(
+    () => editor.value,
+    () => props.filesHref ?? null,
+);
+
+// ----------[ Watchers ]----------
+
+watch(body, takeOver);
+
+watch(
+    () => props.isReadonly,
+    (isReadonly) => editor.value?.setEditable(!isReadonly, false),
+);
+
+watch(filesLine, (line) => emit("files", line));
+watch(() => [props.markedWords, props.pointedWords], mark);
+
+// ----------[ Lifecycle ]----------
+
+onMounted(open);
+
+// ----------[ Methods ]----------
+
+function open(): void {
+    if (!editor.value) return;
+
+    markdown = new MarkdownText(editor.value);
+    markdown.open(body.value);
+    mark();
+
+    if (title.value === "" && !props.isReadonly) heading.value?.focus();
+}
+
+function write(): void {
+    body.value = markdown?.write() ?? body.value;
+    forgetFiles();
+}
+
+function mark(): void {
+    if (editor.value) markWords(editor.value, props.markedWords ?? [], props.pointedWords ?? null);
+}
+
+function showWords(words: string): void {
+    const range = editor.value && findWords(editor.value.state.doc, words);
+
+    if (!editor.value || !range) return;
+
+    const { node } = editor.value.view.domAtPos(range.from);
+    const element = node instanceof Element ? node : node.parentElement;
+
+    element?.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function addChosen(): void {
+    addFiles([...(chooser.value?.files ?? [])]);
+    if (chooser.value) chooser.value.value = "";
+}
+
+function startText(): void {
+    if (!editor.value) return;
+
+    editor.value.commands.setTextSelection(0);
+    editor.value.view.focus();
+}
+
+function takeOver(text: string): void {
+    if (markdown?.write() !== text) markdown?.open(text);
+}
+
+// ----------[ Exports ]----------
+
+defineExpose({
+    showWords,
+});
+</script>
+
+<template>
+    <div class="mx-auto w-full max-w-180" data-text-editor>
+        <textarea
+            ref="heading"
+            v-model="title"
+            rows="1"
+            maxlength="200"
+            :readonly="isReadonly"
+            :placeholder="titlePlaceholder"
+            :aria-label="titlePlaceholder"
+            class="block w-full field-sizing-content resize-none bg-transparent text-stat leading-[1.3] font-semibold text-text outline-none placeholder:text-text-4"
+            data-text-title
+            @keydown.enter.prevent="startText"
+        />
+        <div class="mt-2 mb-7 flex items-center gap-2 text-field text-text-3" data-text-author>
+            <slot name="author" />
+        </div>
+        <template v-if="previousBody"><TextChanges :before="previousBody" :after="body" /></template>
+        <template v-else><EditorContent :editor="editor" class="rich-text editor-text" /></template>
+        <template v-if="editor && !isReadonly">
+            <InsertMenu :editor="editor" />
+            <RecordLinkMenu :editor="editor" />
+            <PlaceholderMenu :editor="editor" :placeholders="placeholders ?? {}" />
+            <SelectionToolbar :editor="editor" :quote-label="quoteLabel" @quote="emit('quote', $event)" />
+            <EditorToolbar :editor="editor" />
+            <input ref="chooser" type="file" multiple hidden data-text-files @change="addChosen" />
+        </template>
+    </div>
+</template>

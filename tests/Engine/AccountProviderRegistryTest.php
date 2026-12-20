@@ -9,8 +9,8 @@ use App\Drivers\Codex;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\Exceptions\DriverKeyTaken;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(AccountProviderRegistry::class)]
 final class AccountProviderRegistryTest extends EngineTestCase
@@ -33,12 +33,10 @@ final class AccountProviderRegistryTest extends EngineTestCase
         $this->assertTrue($providers->hooksFor('unknown')->isEmpty());
     }
 
-    public function test_claude_offers_one_sign_in_that_the_journal_runs_itself(): void
+    public function test_only_a_sign_in_without_a_code_to_copy_opens_its_page_by_itself(): void
     {
-        $signIns = new Claude\ClaudeAccountProvider()->signIns();
-
-        $this->assertCount(1, $signIns);
-        $this->assertTrue($signIns[0]->isLogin);
+        $this->assertTrue(new Claude\ClaudeAccountProvider()->opensSignInPage());
+        $this->assertFalse(new Codex\CodexAccountProvider()->opensSignInPage());
     }
 
     public function test_each_provider_finds_its_own_models_and_efforts_by_their_keys(): void

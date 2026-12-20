@@ -17,11 +17,9 @@ const props = withDefaults(
         mark: string;
         subject: string;
         menu?: MenuData | null;
-        round?: boolean;
     }>(),
     {
         menu: null,
-        round: false,
     },
 );
 
@@ -52,8 +50,10 @@ function openMenu(event: MouseEvent): void {
 <template>
     <IconButton
         icon="dots"
-        :size="round ? 'lg' : 'md'"
-        :round="round"
+        size="lg"
+        round
+        bold
+        :icon-size="14"
         :label="label"
         haspopup="menu"
         :expanded="isOpen"

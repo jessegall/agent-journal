@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -19,6 +17,8 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeletePlanCommand::class)]
 final class DeletePlanTest extends EngineTestCase
@@ -38,7 +38,7 @@ final class DeletePlanTest extends EngineTestCase
         $this->assertDatabaseCount('plans', 0);
         $this->assertDatabaseCount('plan_phases', 0);
         $this->assertDatabaseCount('plan_phase_tasks', 0);
-        $this->assertSame($task->id, $this->domain(TasksApi::class)->findOrFail($task->id)->id);
+        $this->assertSame($task->id, $this->domain(TasksApi::class)->findOrFailById($task->id)->id);
         $this->assertRaised(PlanDeleted::class);
     }
 

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\SubagentResultState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -14,6 +12,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[StateTest(SubagentResultState::class)]
@@ -66,7 +66,7 @@ final class SubagentResultStateTest extends EngineTestCase
 
         $replyId = $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
 
-        $this->asActor($parent, fn () => $this->domain(InboxesApi::class)->findMessage($replyId));
+        $this->asActor($parent, fn () => $this->domain(InboxesApi::class)->findMessageById($replyId));
         $this->openRun($parent, self::INBOX_ID);
 
         $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));

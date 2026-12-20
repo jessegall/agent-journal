@@ -6,9 +6,7 @@ namespace Domain\Core\Agents\Http\Layouts;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Data\PageComponentData;
 use App\Http\Screens\Attributes\ParentPage;
-use App\Http\Screens\Contracts\ChildScreen;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Override;
 
@@ -17,13 +15,8 @@ use Override;
  * child screens.
  */
 #[ParentPage(AgentShowPage::class)]
-abstract class AgentPanelPageLayout extends AgentShowPageLayout implements ChildScreen
+abstract class AgentPanelPageLayout extends AgentShowPageLayout
 {
-    /**
-     * The component that draws the panel.
-     */
-    abstract public static function panelComponent(): PageComponentData;
-
     /**
      * The page itself is the open panel.
      *

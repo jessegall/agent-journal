@@ -25,9 +25,12 @@ return [
 
     // ----------[ Accounts ]----------
 
-    'accounts.add_line' => 'Claude or Codex',
+    'accounts.add_line' => 'Claude or Codex, with your own plan',
     'accounts.title' => 'Accounts',
     'accounts.way_line' => 'Sign in with a Claude or Codex account.',
+    'accounts.agents' => '{0} None working, :all in all|[1,*] :count working, :all in all',
+    'accounts.no_agents' => 'None yet',
+    'accounts.empty' => 'No accounts yet. Agents can start once you add one.',
 
     // ----------[ Actions ]----------
 
@@ -43,13 +46,11 @@ return [
 
     // ----------[ Add Account Dialog ]----------
 
-    'add_account_dialog.header_actions.label' => 'Add account',
+    'add_account_dialog.header_actions.label' => 'Add an account',
     'add_account_dialog.of_providers.back_label' => 'Back',
-    'add_account_dialog.of_providers.choose_hint' => 'Choose a way to sign in to continue.',
     'add_account_dialog.of_providers.code_hint' => 'The sign-in page shows it once you have signed in.',
     'add_account_dialog.of_providers.code_label' => 'Code',
     'add_account_dialog.of_providers.code_step_title' => 'Paste the code',
-    'add_account_dialog.of_providers.connect_label' => 'Connect',
     'add_account_dialog.of_providers.connected_title' => 'Connected',
     'add_account_dialog.of_providers.connecting_text' => 'Connecting your account…',
     'add_account_dialog.of_providers.continue_label' => 'Continue',
@@ -57,19 +58,19 @@ return [
     'add_account_dialog.of_providers.device_page_text' => 'Enter it on the sign-in page',
     'add_account_dialog.of_providers.done_label' => 'Done',
     'add_account_dialog.of_providers.failed_title' => 'Sign-in failed',
-    'add_account_dialog.of_providers.method_label' => 'How to sign in',
     'add_account_dialog.of_providers.name_label' => 'Name',
     'add_account_dialog.of_providers.open_link_label' => 'Open sign-in page',
     'add_account_dialog.of_providers.opening_text' => 'Opening the sign-in page…',
     'add_account_dialog.of_providers.provider_label' => 'Provider',
-    'add_account_dialog.of_providers.send_code_label' => 'Send code',
-    'add_account_dialog.of_providers.sign_in_step_line' => 'The sign-in page opened in a new tab. Open it again if you closed it.',
+    'add_account_dialog.of_providers.send_code_label' => 'Connect',
+    'add_account_dialog.of_providers.sign_in_step_line' => 'The sign-in page opened in a new tab.',
     'add_account_dialog.of_providers.sign_in_step_title' => 'Sign in',
     'add_account_dialog.of_providers.starting_text' => 'Starting the sign-in…',
     'add_account_dialog.of_providers.title' => 'Add an account',
     'add_account_dialog.of_providers.try_again_label' => 'Try again',
-    'add_account_dialog.of_providers.waiting_text' => 'Waiting for the sign-in to finish…',
+    'add_account_dialog.of_providers.waiting_text' => 'Waiting for the sign-in to finish',
     'add_account_dialog.sign_in_again_action.label' => 'Sign in again',
+    'add_account_dialog.of_account.title' => 'Sign in to :label',
 
     // ----------[ Addressed Record ]----------
 
@@ -100,10 +101,20 @@ return [
     'frontend.account_name.label' => 'Name',
     'frontend.account_card.models' => 'Models',
     'frontend.account_card.this_week' => 'This week',
+    'frontend.account_card.agents' => 'Agents',
+    'frontend.account_connected.title' => ':provider is connected',
+    'frontend.account_connected.line' => 'Agents can use this account now.',
+    'frontend.account_connected.name_hint' => 'So you can tell your accounts apart.',
+    'frontend.account_login.open_again' => 'Open it again',
+    'frontend.account_sign_in.cancel' => 'Cancel',
+    'frontend.account_agents.more' => 'More agents at work',
+    'frontend.account_card.no_limits' => 'No limits reported yet.',
 
     // ----------[ Instructions ]----------
 
     'instructions.placeholders.agent_name' => 'The name of the agent',
+    'instructions.placeholders.agent_reference' => 'The number and the id of the agent.',
+    'instructions.placeholders.agent_reference_value' => 'agent number :number, id :id',
 
     // ----------[ Landing ]----------
 
@@ -121,14 +132,14 @@ return [
     'mcp.tools.create.effort.description' => 'The effort the agent runs at, one its driver offers.',
     'mcp.tools.create.model.description' => 'The model the agent runs, one its driver offers.',
     'mcp.tools.create.name.description' => 'The agent\'s name.',
-    'mcp.tools.delete.agent.description' => 'The number of the agent.',
+    'mcp.tools.delete.agent.description' => 'The id of the agent.',
     'mcp.tools.delete.description' => 'Deletes an agent; its actor stays.',
-    'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their number, name and model.',
+    'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their id, number, name and model.',
     'mcp.tools.start_wait.answer' => 'You are waiting for this command. End your turn when you have nothing else to do: you are told when it ends.',
     'mcp.tools.start_wait.command.description' => 'The command as you wrote it, such as nohup npm test; its redirections may be left out.',
     'mcp.tools.start_wait.description' => 'Says you wait for a command you started detached in the shell, such as nohup npm test > /tmp/test.log 2>&1 &, so you may end your turn while you hold a started task. The journal wakes you when the command ends. Start it with the shell, not as a background task of your own driver.',
     'mcp.tools.start_wait.title.description' => 'A few words on what it does, such as the test suite.',
-    'mcp.tools.update.agent.description' => 'The number of the agent.',
+    'mcp.tools.update.agent.description' => 'The id of the agent.',
     'mcp.tools.update.description' => 'Changes an agent\'s name.',
     'mcp.tools.update.name.description' => 'The agent\'s new name.',
 
@@ -139,7 +150,7 @@ return [
     'messages.text.attachment_of.get_or_else' => ':heading (:mime_type): open it from there.',
     'messages.text.attachment_of.heading' => 'Attached file :upload, at :path',
     'messages.text.attachment_of.tool_heading' => 'Attached file :upload; read it with the tool uploads_read, inbox :inbox, upload :id',
-    'messages.text.origin' => '[inbox=:inbox, message=:number]',
+    'messages.text.origin' => '[inbox=:inbox, message=:message, from=:writer]',
 
     // ----------[ Model ]----------
 
@@ -217,6 +228,7 @@ return [
     'refused.observed_only' => ':name was started by its parent agent, which chose its name and settings. They cannot be changed here.',
     'refused.running_in_host' => ':name is still working for its parent agent. Stop the parent first, then delete it.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
+    'refused.turn_broken' => 'Something went wrong and the agent stopped. The error is in the system log.',
 
     // ----------[ Resource ]----------
 

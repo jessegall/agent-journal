@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(NewChatLandingWay::class)]
 final class NewChatLandingWayTest extends EngineTestCase

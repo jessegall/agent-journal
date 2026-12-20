@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 /**
  * The actors a script or one of its blocks runs for, such as every agent.
  */
-interface ScriptScope extends ScriptName
+interface ScriptScope
 {
     /**
      * The types of actor it holds, by the keys of their recipients.

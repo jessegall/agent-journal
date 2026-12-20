@@ -16,13 +16,14 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Enums\ChatTerminalPrompt;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatTerminalPage::class)]
 final class ChatTerminalPageTest extends EngineTestCase
@@ -41,7 +42,7 @@ final class ChatTerminalPageTest extends EngineTestCase
         $this->useTool($runId, 'Bash', ToolType::Shell, 'journal task list');
 
         $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', ChatTerminalPage::key())
+            ->where('layout.panel.openKey', ChildScreen::of(ChatTerminalPage::class)->key)
             ->has('items', 3)
             ->where('items.0.prompt', ChatTerminalPrompt::Shell->value)
             ->where('items.0.text', 'ls src')

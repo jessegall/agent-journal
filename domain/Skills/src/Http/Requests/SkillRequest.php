@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Http\Requests;
 
-use App\Http\Requests\RecordRequest;
+use App\Http\Requests\WrittenTextRequest;
 use Domain\Skills\Models\Skill;
 use Override;
 
 /**
  * The request of a page about one skill.
  */
-final class SkillRequest extends RecordRequest
+final class SkillRequest extends WrittenTextRequest
 {
     /**
      * The skill the address names; not found when it does not exist.
@@ -19,7 +19,7 @@ final class SkillRequest extends RecordRequest
     #[Override]
     public function record(): Skill
     {
-        return Skill::query()->findOrFail($this->recordId());
+        return Skill::reachableQuery()->findOrFail($this->recordId());
     }
 
     /**

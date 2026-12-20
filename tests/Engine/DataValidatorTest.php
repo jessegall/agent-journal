@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Data\Validation\DataValidator;
-use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Tests\Engine\Fixtures\LabelBoxData;
+use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(DataValidator::class)]
 final class DataValidatorTest extends TestDomainTestCase

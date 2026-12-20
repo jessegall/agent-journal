@@ -6,6 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -14,18 +15,10 @@ use Override;
 /**
  * The installer looking at this machine: each requirement with what was found, filled in by the installer as it looks.
  */
+#[TerminalKey('install-requirements')]
 #[Pregenerated('installer/menus/install-requirements.json')]
 final class InstallRequirementsMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-requirements';
-    }
-
     /**
      * {@inheritDoc}
      */

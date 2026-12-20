@@ -6,7 +6,7 @@ namespace App\Http\Screens\Data;
 
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ChildScreen;
+use App\Http\Screens\Attributes\ChildScreen;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,12 +25,14 @@ final class ChildScreenTabData extends JournalData
     /**
      * The tab of a child page, for its parent's route values.
      *
-     * @param  class-string<ChildScreen>  $page
+     * @param  class-string  $page
      * @param  array<string, string>  $parameters
      * @return self
      */
     public static function ofPage(string $page, array $parameters): self
     {
-        return new self($page::key(), $page::label(), $page::icon(), route($page::route(), $parameters));
+        $tab = ChildScreen::of($page);
+
+        return new self($tab->key, $tab->label(), $tab->icon, route($tab->route, $parameters));
     }
 }

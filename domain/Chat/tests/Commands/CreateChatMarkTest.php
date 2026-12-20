@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateChatMarkCommand::class)]
 final class CreateChatMarkTest extends EngineTestCase

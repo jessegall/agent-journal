@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Setup\SaveSetupNameController;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(SaveSetupNameController::class)]
 final class SaveSetupNameControllerTest extends EngineTestCase

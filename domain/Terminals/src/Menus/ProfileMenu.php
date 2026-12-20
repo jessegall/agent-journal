@@ -7,6 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Profiles\Contracts\ProfileContract;
@@ -20,6 +21,7 @@ use Override;
  * The profiles a new terminal chat can start on, as a tab of the start screen; choosing one goes back to the start screen
  * with its driver, model and effort.
  */
+#[ChildScreen(self::KEY, self::ROUTE, 'terminals.menus.profile.label', Icon::IdCard, 30)]
 final class ProfileMenu extends StartMenuTab
 {
     /**
@@ -45,57 +47,12 @@ final class ProfileMenu extends StartMenuTab
      * {@inheritDoc}
      */
     #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function label(): string
-    {
-        return __('terminals.menus.profile.label');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function icon(): Icon
-    {
-        return Icon::IdCard;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function route(): string
-    {
-        return self::ROUTE;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function position(): int
-    {
-        return 30;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public static function startLine(ProjectContract $project, Option $choice = new None()): string
     {
         $profiles = Container::getInstance()->make(ProfilesApi::class);
 
         return $choice
-            ->flatMap($profiles->find(...))
+            ->flatMap($profiles->findById(...))
             ->map(self::nameOf(...))
             ->getOrElse(__('terminals.menus.profile.none'));
     }

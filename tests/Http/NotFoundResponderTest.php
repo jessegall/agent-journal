@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
 use App\Http\Responses\NotFoundResponder;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
 use Tests\Engine\Fixtures\Box;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\Tests;
 
 #[Tests(NotFoundResponder::class)]
 final class NotFoundResponderTest extends TestDomainTestCase

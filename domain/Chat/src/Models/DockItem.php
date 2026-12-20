@@ -47,6 +47,7 @@ use Spatie\LaravelData\Optional;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forCardedTypes(list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inShownOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -353,7 +354,7 @@ final class DockItem extends RootModel
     #[Scope]
     protected function forRecordIn(Builder $query, string $inboxId, RecordReference $record): void
     {
-        $query->where('inbox_id', $inboxId)->where('record', $record->toText());
+        $query->inInbox($inboxId)->where('record', $record->toText());
     }
 
     /**

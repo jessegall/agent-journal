@@ -6,10 +6,10 @@ namespace Domain\Chat\Http\Layouts\Concerns;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
@@ -21,9 +21,9 @@ use Domain\Chat\Data\ChatAgentTextData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\ChatEntryListData;
-use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\DockItemEvent;
+use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
@@ -32,7 +32,6 @@ use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentTextResolver;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
-use Domain\Chat\Http\Resolvers\MarkDialogResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Events\AgentEvent;
@@ -40,7 +39,6 @@ use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Inertia\LiveProp;
-use Inertia\OptionalProp;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -108,14 +106,14 @@ trait HasConversation
     public LiveProp|Option $newestEntries;
 
     /**
-     * The agent's latest commands, each broadcast delivering them without a reload, unthrottled.
+     * The agent's latest commands, read again as it does more.
      *
      * @var list<ChatAgentActivityData>
      */
     #[KeptValue('inbox')]
     #[DataCollectionOf(ChatAgentActivityData::class)]
     #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
-    #[DataResolver(ChatAgentActivityDataResolver::class, reloadSignals: [ChatAgentActivityShown::class], throttle: new Some(0))]
+    #[DataResolver(ChatAgentActivityDataResolver::class, reloadSignals: [ChatAgentActivityShown::class])]
     public LiveProp|array $agentActivity;
 
     /**
@@ -128,12 +126,6 @@ trait HasConversation
     #[TypeScriptType(Option::class.'<'.ChatAgentTextData::class.'>')]
     #[DataResolver(ChatAgentTextResolver::class, reloadSignals: [DriverRunEvent::class])]
     public LiveProp|Option $agentText;
-
-    /**
-     * What the one mark whose dialog opened shows the viewer, read only then.
-     */
-    #[DataResolver(MarkDialogResolver::class)]
-    public OptionalProp|MarkDialogData $markDialog;
 
     /**
      * The cards docked above the message box, read again when a card is docked, pinned or closed, or its record changes.
@@ -200,6 +192,7 @@ trait HasConversation
             ->emptyText(__('chat.has_conversation.conversation_of.empty_text'))
             ->composerPlaceholder(__('chat.has_conversation.conversation_of.composer_placeholder'))
             ->sendLabel(__('chat.has_conversation.conversation_of.send_label'))
+            ->markDialog(DialogReferenceData::to(MarkDialog::class))
             ->build();
     }
 }

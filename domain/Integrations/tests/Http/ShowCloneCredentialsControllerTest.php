@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
@@ -17,6 +15,8 @@ use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ShowCloneCredentialsController::class)]
 final class ShowCloneCredentialsControllerTest extends EngineTestCase

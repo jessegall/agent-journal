@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateChatMarkTool::class)]
 final class CreateChatMarkToolTest extends EngineTestCase

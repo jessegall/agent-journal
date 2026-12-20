@@ -16,8 +16,6 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -28,6 +26,8 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(TurnMessagesState::class)]
 final class TurnMessagesStateTest extends EngineTestCase

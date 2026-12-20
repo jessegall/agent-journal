@@ -6,13 +6,13 @@ namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Optional;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateAgentCommand::class)]
 final class CreateAgentTest extends EngineTestCase

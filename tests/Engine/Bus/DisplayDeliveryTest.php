@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Tests\Engine\Bus;
 
 use App\Engine\Bus\DisplayDelivery;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Support\Facades\Log;
 use LogicException;
 use Mockery;
 use Psr\Log\LoggerInterface;
 use Tests\Engine\Bus\Fixtures\DrawnMark;
 use Tests\Engine\Bus\Fixtures\RealWork;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(DisplayDelivery::class)]
 final class DisplayDeliveryTest extends EngineTestCase
@@ -20,7 +21,7 @@ final class DisplayDeliveryTest extends EngineTestCase
     public function test_a_display_that_fails_is_logged_by_its_class_alone_and_the_next_delivery_still_runs(): void
     {
         $log = Mockery::spy(LoggerInterface::class);
-        $displays = new DisplayDelivery($log);
+        $displays = new DisplayDelivery($log, $this->app->make(ReflectorFactory::class));
         $delivered = [];
 
         $displays->attempt(DrawnMark::class, static fn () => throw new LogicException(DrawnMark::SECRET));
@@ -39,7 +40,7 @@ final class DisplayDeliveryTest extends EngineTestCase
 
     public function test_work_that_fails_still_fails(): void
     {
-        $displays = new DisplayDelivery(Log::getLogger());
+        $displays = new DisplayDelivery(Log::getLogger(), $this->app->make(ReflectorFactory::class));
 
         $this->expectException(LogicException::class);
 

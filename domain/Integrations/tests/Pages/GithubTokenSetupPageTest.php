@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(GithubTokenSetupPage::class)]
 final class GithubTokenSetupPageTest extends EngineTestCase

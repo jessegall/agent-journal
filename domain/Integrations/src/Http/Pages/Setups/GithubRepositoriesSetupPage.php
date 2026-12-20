@@ -7,13 +7,14 @@ namespace Domain\Integrations\Http\Pages\Setups;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Resolvers\GithubRepositoriesResolver;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
-use Inertia\DeferProp;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -44,17 +45,17 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
     /**
      * The repositories the account reads, read after the page shows, or why GitHub did not list them.
      *
-     * @var DeferProp|array{repositories: list<GithubRepositoryData>, failure: string|null}
+     * @var OptionalProp|array{repositories: list<GithubRepositoryData>, failure: string|null}
      */
     #[DataResolver(GithubRepositoriesResolver::class)]
-    public DeferProp|array $listing;
+    public OptionalProp|array $listing;
 
     /**
      * Where choosing a repository shows what it would clone.
      */
     #[Computed]
-    public string $previewHref {
-        get => route('setup.connect.github.repositories.preview');
+    public ClosureLazy|NextStepData $previewStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connect.github.repositories.preview')));
     }
 
     /**

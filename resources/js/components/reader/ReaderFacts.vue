@@ -30,7 +30,7 @@ defineProps<{
             <TextOutline :outline="reader.outline" />
         </template>
         <template v-if="reader.settings.length > 0">
-            <div class="flex flex-col px-4 @3xl:px-6" data-reader-settings>
+            <div class="flex flex-col px-2 @3xl:px-4" data-reader-settings>
                 <template v-for="setting in reader.settings" :key="setting.title">
                     <ReaderSettingSelect :setting="setting" />
                 </template>

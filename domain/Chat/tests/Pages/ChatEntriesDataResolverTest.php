@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -20,8 +19,14 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
+use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Models\Question;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ChatEntriesDataResolver::class)]
 final class ChatEntriesDataResolverTest extends EngineTestCase
@@ -59,7 +64,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $newest = $this->entriesOf($inboxId);
         $cursor = ChatEntryCursor::fromText(ChatEntryCursor::olderThan($newest['items'][0]['position']));
-        $inbox = $this->domain(InboxesApi::class)->findOrFail($inboxId, InboxFilters::all()->withMembers());
+        $inbox = $this->domain(InboxesApi::class)->findMany(InboxFilters::all()->withMembers()->only($inboxId))->sole();
         $page = $this->app->make(ChatEntryPager::class)->at($inbox, $cursor);
 
         foreach ($page->messageIds() as $messageId) {
@@ -178,6 +183,37 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->entriesOf($short);
 
         $this->assertSame($this->queryCountOf($short), $this->queryCountOf($long));
+    }
+
+    public function test_a_shared_card_that_is_gone_leaves_no_line_for_somebody_outside_the_chat(): void
+    {
+        $member = $this->actor();
+        $inboxId = $this->chatWith($member);
+
+        $question = $this->dispatch(
+            new CreateQuestionCommand(CreateQuestionData::new('Which database?', 'It matters later.')),
+        );
+
+        $toText = RecordReference::to(Question::class, $question->id)->toText();
+
+        $data = CreateChatMarkData::new(
+            ChatMarkType::Record,
+            $toText,
+        );
+
+        $this->dispatch(new CreateChatMarkCommand($inboxId, $data));
+
+        $outsider = $this->newActor();
+
+        $this->actingAs($outsider);
+        $this->assertCount(1, $this->entriesOf($inboxId)['items']);
+
+        $this->actingAs($member);
+        $this->asActor($member, fn () => $this->dispatch(new DeleteQuestionCommand($question->id)));
+        $this->assertCount(1, $this->entriesOf($inboxId)['items']);
+
+        $this->actingAs($outsider);
+        $this->assertSame([], $this->entriesOf($inboxId)['items']);
     }
 
     /**

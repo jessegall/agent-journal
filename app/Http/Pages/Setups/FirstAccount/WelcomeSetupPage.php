@@ -7,7 +7,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Middleware\RedirectWhenSetUp;
+use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
@@ -18,7 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The greeting of a journal without an account, which starts the first account's setup.
  */
 #[TypeScript]
-#[Route('/setup', 'setup', ['guest', RedirectWhenSetUp::class])]
+#[Route('/setup', 'setup', ['guest', FirstAccountGuard::class])]
 final class WelcomeSetupPage extends SetupStepPageLayout
 {
     /**

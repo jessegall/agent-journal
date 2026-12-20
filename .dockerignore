@@ -24,6 +24,9 @@
 domain/*/tests
 domain/Core/*/tests
 **/*.test.ts
+resources/js/shared/testing
+domain/*/resources/js/testing
+bootstrap/cache
 public/build
 public/build-sharing
 public/hot

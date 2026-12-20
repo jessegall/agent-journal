@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Language;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Attributes\Condition;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Data\ScriptNameData;
 use Domain\Scripts\Data\ScriptTestCaseData;
@@ -16,6 +15,8 @@ use Domain\Scripts\Language\ScriptTester;
 use Domain\Scripts\Tests\Fixtures\StartsWithout;
 use Domain\Scripts\Tests\Fixtures\WorkspaceWordsDomain;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ScriptVocabularyData::class)]
 final class ScriptVocabularyDataTest extends EngineTestCase
@@ -53,7 +54,7 @@ final class ScriptVocabularyDataTest extends EngineTestCase
         $triggers = array_map(static fn (ScriptNameData $trigger): string => $trigger->name, $language->triggers);
 
         $this->assertContains('NOTE', $words);
-        $this->assertContains(implode(' ', StartsWithout::words()), $words);
+        $this->assertContains(Condition::of(StartsWithout::class)->phrase, $words);
         $this->assertContains('Journal.WorkspaceWords.Events.IssueCreated', $triggers);
         $this->assertContains('Journal.Actors.Scope.Workspace', $language->scopes);
     }

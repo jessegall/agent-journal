@@ -15,8 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One entry of the system log, as the panel beside the log shows it, with the labels of its details.
  */
-#[TypeScript]
 #[Buildable]
+#[TypeScript]
 final class SystemLogEntryPanelData extends JournalData
 {
     use SystemLogEntryPanelDataBuilder;

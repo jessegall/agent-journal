@@ -19,12 +19,18 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class IntegrationTokenRequest extends FormRequest
 {
     /**
+     * The waiting account, read once for the request.
+     *
+     * @var Option<IntegrationAccount>
+     */
+    private Option $target;
+
+    /**
      * The service the address names; not found unless it is offered and connects with a token.
      */
     public function service(): IntegrationManifestData
     {
-        return $this->container->make(IntegrationRegistry::class)->find((string) $this->route('provider'))
-            ->filterNot(static fn (IntegrationManifestData $service): bool => $service->offersProjects())
+        return $this->container->make(IntegrationRegistry::class)->findWithToken((string) $this->route('provider'))
             ->getOrThrow(new NotFoundHttpException());
     }
 
@@ -35,13 +41,25 @@ final class IntegrationTokenRequest extends FormRequest
      */
     public function target(): Option
     {
+        return $this->target ??= $this->readTarget();
+    }
+
+    /**
+     * The account of the service the address names, read from the database.
+     *
+     * @return Option<IntegrationAccount>
+     */
+    private function readTarget(): Option
+    {
         $accountId = $this->route('integration');
 
         if ($accountId === null) {
             return None::create();
         }
 
-        $account = IntegrationAccount::query()->forProvider((string) $this->route('provider'))->findOrFail((string) $accountId);
+        $account = IntegrationAccount::query()
+            ->forProvider((string) $this->route('provider'))
+            ->findOrFail((string) $accountId);
 
         return new Some($account);
     }

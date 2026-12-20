@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Drivers\AgentContainer;
 use App\Drivers\DockerProcessLauncher;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Shell\ProcessStartOptions;
-use App\Engine\Testing\Attributes\Tests;
+use Illuminate\Support\Facades\File;
+use Tests\Support\Attributes\Tests;
 
 #[Tests(DockerProcessLauncher::class)]
 final class DockerProcessLauncherTest extends AgentContainerTestCase
@@ -70,6 +72,20 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
 
         $this->assertTrue($before->isEmpty());
         $this->assertSame(self::PRINTED, $this->launcher()->outputOf($process->actorId, $process->id)->get());
+    }
+
+    public function test_a_link_an_agent_put_in_place_of_its_output_gives_nothing(): void
+    {
+        $this->workingAgent();
+
+        $process = $this->startProcess();
+        $root = config()->string('journal.accounts.driver_stdio_root');
+
+        File::put("{$root}/login.json", 'a login');
+
+        symlink("{$root}/login.json", new AgentContainer($process->actorId)->processesFolderIn($root)."/{$process->id}.log");
+
+        $this->assertTrue($this->launcher()->outputOf($process->actorId, $process->id)->isEmpty());
     }
 
     private function launcher(): DockerProcessLauncher

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\KeptProps;
 
 use App\Http\Pages\PageObject;
-use App\Http\Screens\Attributes\KeptProp;
+use App\Http\Screens\Attributes\KeptValue;
 use Override;
 
 /**
@@ -16,7 +16,7 @@ abstract class ListLayout extends PageObject
     /**
      * @var list<string>
      */
-    #[KeptProp]
+    #[KeptValue]
     public array $results = [];
 
     public string $frame = 'list';

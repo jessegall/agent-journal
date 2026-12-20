@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Settings\InstallationId;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(InstallationId::class)]
 final class InstallationIdTest extends EngineTestCase

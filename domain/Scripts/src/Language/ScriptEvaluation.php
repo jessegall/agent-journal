@@ -10,6 +10,8 @@ use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
+use Domain\Scripts\Attributes\WithReplies;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Commands\OpenScriptPage\OpenScriptPageCommand;
 use Domain\Scripts\Contracts\ScriptPage;
 use Domain\Scripts\Contracts\ScriptRecipient;
@@ -134,7 +136,7 @@ final class ScriptEvaluation implements ScriptRun
      */
     private function readsHere(ScriptRecipient $recipient): bool
     {
-        return $this->scriptDelivery->isReadInReply && $recipient->readsReplies();
+        return $this->scriptDelivery->isReadInReply && Reflector::of($recipient)->hasAttribute(WithReplies::class);
     }
 
     /**
@@ -183,7 +185,7 @@ final class ScriptEvaluation implements ScriptRun
      */
     private function addressOf(ScriptPage $page, mixed $value): Option
     {
-        $valuesClass = $page->values();
+        $valuesClass = WordOf::of($page)->values;
         $input = $valuesClass::from(self::firstValueOf($valuesClass, $value));
 
         return $page->addressFor($input);
@@ -209,7 +211,7 @@ final class ScriptEvaluation implements ScriptRun
      */
     private function commandWith(RegisteredDispatch $registered, array $values): RunScriptDispatch
     {
-        $valuesClass = $registered->command->values();
+        $valuesClass = WordOf::of($registered->command)->values;
         $named = self::namedValues($valuesClass, $values);
         $input = $valuesClass::from($named);
 

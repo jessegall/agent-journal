@@ -358,7 +358,14 @@ final class ToolkitBuild extends RootModel
     {
         $failed = $this->failedTools();
 
-        return $this->publishedProbes()->where('is_essential', false)->pluck('tool')->diff($failed)->unique()->sort()->values()->all();
+        return $this->publishedProbes()
+            ->where('is_essential', false)
+            ->pluck('tool')
+            ->diff($failed)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
     }
 
     /**
@@ -660,7 +667,9 @@ final class ToolkitBuild extends RootModel
             return $this->getProbesOfAttempt($number);
         }
 
-        return $this->probes->where('attempt_number', $number)->sortBy([['created_at', 'asc'], ['id', 'asc']])->values();
+        return $this->probes->where('attempt_number', $number)
+            ->sortBy([['created_at', 'asc'], ['id', 'asc']])
+            ->values();
     }
 
     /**

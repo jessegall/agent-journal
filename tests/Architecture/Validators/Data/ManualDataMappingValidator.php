@@ -143,16 +143,29 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     private static function isMapCall(Node $node): bool
     {
         $isArrayMap = $node instanceof FuncCall && $node->name instanceof Name && $node->name->toString() === 'array_map';
-        $isMapMethod = $node instanceof MethodCall && $node->name instanceof Node\Identifier && $node->name->name === 'map';
 
-        return $isArrayMap || ($isMapMethod && ! self::holdsOneValue($node->var));
+        return $isArrayMap || (self::isMapMethod($node) && ! self::holdsOneValue($node->var));
     }
 
     /**
-     * Whether the expression is an Option, whose map() makes one value and no list.
+     * Whether the node is a call of a map() method.
+     *
+     * @phpstan-assert-if-true MethodCall $node
+     */
+    private static function isMapMethod(Node $node): bool
+    {
+        return $node instanceof MethodCall && $node->name instanceof Node\Identifier && $node->name->name === 'map';
+    }
+
+    /**
+     * Whether the expression is an Option, whose map() makes one value and no list: again an Option.
      */
     private static function holdsOneValue(Expr $receiver): bool
     {
+        if (self::isMapMethod($receiver)) {
+            return self::holdsOneValue($receiver->var);
+        }
+
         $types = new DeclaredTypeReader(static fn () => null)->typesOf($receiver);
 
         return array_any($types, ParsedFile::matchesType(?, Option::class));
@@ -369,10 +382,10 @@ final readonly class ManualDataMappingValidator extends CodeValidator
 
                 return [
                     new FixtureCase('items mapped into a data class by hand are listed and other mapping is not', ['tests/Fixtures/ManualDataMapping'], [
-                        "20\tmaps items into ShelfItemData by hand{$tail}",
-                        "29\tmaps items into ShelfItemData by hand{$tail}",
-                        "38\tmaps items into ShelfItemData by hand{$tail}",
-                        "49\tfills a list of ShelfItemData by hand{$tail}",
+                        "21\tmaps items into ShelfItemData by hand{$tail}",
+                        "30\tmaps items into ShelfItemData by hand{$tail}",
+                        "39\tmaps items into ShelfItemData by hand{$tail}",
+                        "50\tfills a list of ShelfItemData by hand{$tail}",
                         "26\tfills a list of ShelfLabelData by hand{$tail}",
                     ]),
                 ];

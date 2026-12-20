@@ -8,11 +8,11 @@ use App\Engine\Docker\DockerService;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(DockerService::class)]
 final class DockerServiceTest extends EngineTestCase

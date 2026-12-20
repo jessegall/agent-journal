@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('inboxes_add_member')]
 #[Description('inboxes.mcp.tools.add_inbox_member.description')]
 final class AddInboxMemberTool extends CommandTool
 {
-    protected string $name = 'inboxes_add_member';
-
     protected string $command = AddInboxMemberCommand::class;
 
     /**

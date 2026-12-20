@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ShowConnectScriptController::class)]
 final class ShowConnectScriptControllerTest extends EngineTestCase
@@ -31,6 +33,20 @@ final class ShowConnectScriptControllerTest extends EngineTestCase
             ->assertOk()
             ->assertSee(route('integrations.connect'), false)
             ->assertSee($authorization, false);
+    }
+
+    public function test_the_script_fails_when_the_journal_does_not_take_the_token(): void
+    {
+        $account = $this->waitingAccount($this->actor());
+        $script = (string) $this->get(route('integrations.script', $this->codeOf($account->id)))->getContent();
+
+        $withoutQuestions = Str::replaceLast('main "$@"', 'send_token || report_failure', $script);
+        $commands = 'gh() { echo a-token; }'.PHP_EOL.'curl() { cat > /dev/null; return 22; }'.PHP_EOL;
+
+        $result = Process::input($commands.$withoutQuestions)->run('sh');
+
+        $this->assertSame(1, $result->exitCode());
+        $this->assertStringNotContainsString('a-token', $result->output().$result->errorOutput());
     }
 
     public function test_the_command_is_one_short_line_with_the_code(): void

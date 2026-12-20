@@ -1,0 +1,102 @@
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
+import { beforeEach, expect, it } from "vitest";
+import { defineComponent, nextTick, ref } from "vue";
+import type { NewChatFormData } from "@generated/types/chat";
+import { useNewChat } from "./useNewChat";
+
+const low = { key: "low", label: "Low" };
+const high = { key: "high", label: "High" };
+const ultra = { key: "ultra", label: "Ultra" };
+
+const claude = {
+    id: "claude",
+    driver: "claude",
+    models: [{ key: "sonnet", label: "Sonnet" }],
+    efforts: [low, high],
+    defaultEffort: "low",
+};
+const codex = {
+    id: "codex",
+    driver: "codex",
+    models: [{ key: "luna", label: "Luna" }],
+    efforts: [low, high, ultra],
+    defaultEffort: "low",
+};
+
+const profile = { value: "reviewer", label: "Reviewer", driver: "claude", model: "sonnet", effort: "high" };
+
+function projectOf(value: string) {
+    return { option: { value, label: value }, folders: [] };
+}
+
+function chatOn(account: string, model: string, effort: string) {
+    const form = ref({
+        name: null,
+        accounts: [claude, codex],
+        projects: [projectOf("garden")],
+        profiles: [profile],
+        start: { account, model, effort, profile: null, project: null },
+        sendHref: "/chats",
+    } as unknown as NewChatFormData);
+
+    let chat!: ReturnType<typeof useNewChat>;
+
+    const page = mount(
+        defineComponent({
+            setup() {
+                chat = useNewChat(() => form.value);
+
+                return () => null;
+            },
+        }),
+    );
+
+    return { chat, form, page };
+}
+
+beforeEach(() => sessionStorage.clear());
+
+it("takes the highest effort an account has, and goes back to the wanted one with an account that has it", () => {
+    const { chat } = chatOn("codex", "luna", "low");
+
+    chat.chooseEffort("ultra");
+    chat.chooseModel("claude", "sonnet");
+    expect(chat.values.effort).toBe("high");
+
+    chat.chooseModel("codex", "luna");
+    expect(chat.values.effort).toBe("ultra");
+});
+
+it("takes the model and effort of a profile on an account of its driver", () => {
+    const { chat } = chatOn("codex", "luna", "low");
+
+    chat.chooseProfile("reviewer");
+
+    expect(chat.values.account).toBe("claude");
+    expect(chat.values.model).toBe("sonnet");
+    expect(chat.values.effort).toBe("high");
+});
+
+it("chooses a project that comes after you began to add one, and no other", async () => {
+    const { chat, form } = chatOn("claude", "sonnet", "low");
+
+    form.value = { ...form.value, projects: [...form.value.projects, projectOf("beacon")] } as NewChatFormData;
+    await nextTick();
+    expect(chat.values.project).toBe("");
+
+    chat.isAwaitingProject.value = true;
+    form.value = { ...form.value, projects: [...form.value.projects, projectOf("orchard")] } as NewChatFormData;
+    await nextTick();
+    expect(chat.values.project).toBe("orchard");
+});
+
+it("keeps what you typed when the page is opened again", async () => {
+    const first = chatOn("claude", "sonnet", "low");
+
+    first.chat.values.body = "The export crashes";
+    await nextTick();
+    first.page.unmount();
+
+    expect(chatOn("claude", "sonnet", "low").chat.values.body).toBe("The export crashes");
+});

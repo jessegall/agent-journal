@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
@@ -14,6 +12,8 @@ use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionUpdated;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateQuestionCommand::class)]
 final class UpdateQuestionTest extends EngineTestCase

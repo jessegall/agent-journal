@@ -32,6 +32,7 @@ use Override;
  * @property Carbon|null $updated_at
  *
  * @method static \App\Engine\Domains\ModelQuery<static> between(\App\Engine\Records\RecordReference $one, \App\Engine\Records\RecordReference $different)
+ * @method static \App\Engine\Domains\ModelQuery<static> endingAt(\App\Engine\Records\RecordReference $record, string $type)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
@@ -39,6 +40,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> startingAt(\App\Engine\Records\RecordReference $record)
  *
  * @mixin \Eloquent
  */
@@ -177,6 +179,31 @@ final class Link extends RootModel
     protected function forRecord(Builder $query, RecordReference $record): void
     {
         $query->where(self::endIs('source', $record))->orWhere(self::endIs('target', $record));
+    }
+
+    /**
+     * Limits the links to those that go from the record.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $record
+     */
+    #[Scope]
+    protected function startingAt(Builder $query, RecordReference $record): void
+    {
+        $query->where(self::endIs('source', $record));
+    }
+
+    /**
+     * Limits the links to those that go from a record of the type to the record.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $record
+     * @param  string  $type
+     */
+    #[Scope]
+    protected function endingAt(Builder $query, RecordReference $record, string $type): void
+    {
+        $query->where(self::endIs('target', $record))->where('source_type', $type);
     }
 
     /**

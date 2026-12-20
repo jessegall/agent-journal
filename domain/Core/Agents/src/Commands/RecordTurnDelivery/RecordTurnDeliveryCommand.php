@@ -6,9 +6,9 @@ namespace Domain\Core\Agents\Commands\RecordTurnDelivery;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
-use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -20,7 +20,8 @@ use Domain\Core\Inboxes\Models\Inbox;
  * @extends Command<TurnDeliveryResource>
  */
 #[Atomic]
-final readonly class RecordTurnDeliveryCommand extends Command implements InternalCommand
+#[InternalCommand]
+final readonly class RecordTurnDeliveryCommand extends Command
 {
     /**
      * @param  string  $actorId

@@ -6,6 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -14,18 +15,10 @@ use Override;
  * Shows the address of a page before it opens in the browser; the menu library fills in the project and the address,
  * and opens the page when Open is chosen.
  */
+#[TerminalKey('open-page')]
 #[Pregenerated('resources/terminal/browser/open-page.json')]
 final class OpenPageMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'open-page';
-    }
-
     /**
      * {@inheritDoc}
      */

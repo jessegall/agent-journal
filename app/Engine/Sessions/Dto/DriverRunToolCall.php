@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Drivers\Dto\WebPage;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 
@@ -20,6 +21,7 @@ final class DriverRunToolCall extends JournalDto
      * @param  Option<string>  $output  everything the tool answered, as JSON text; none while it has not finished
      * @param  Option<string>  $printed  none while it has not finished, and when it printed nothing
      * @param  Option<string>  $workingFolder  the folder the run works in, when it is known
+     * @param  list<WebPage>  $webPages  the pages a search on the web found
      */
     public function __construct(
         public readonly DriverRunHookCallResource $request,
@@ -27,6 +29,7 @@ final class DriverRunToolCall extends JournalDto
         public readonly Option $output,
         public readonly Option $printed,
         public readonly Option $workingFolder,
+        public readonly array $webPages = [],
     ) {}
 
     /**

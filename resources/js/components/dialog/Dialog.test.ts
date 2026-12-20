@@ -49,13 +49,13 @@ describe("Dialog", () => {
         expect(document.body.querySelector('[aria-hidden="true"].bg-scrim')).not.toBeNull();
     });
 
-    it("is sm 460, md 540 or lg 560 wide", () => {
+    it("is sm 460, md 540 or lg 680 wide", () => {
         dialog({ size: "sm" });
         expect(shell().className).toContain("max-w-115");
 
         document.body.innerHTML = "";
         dialog({ size: "lg" });
-        expect(shell().className).toContain("max-w-140");
+        expect(shell().className).toContain("max-w-170");
     });
 
     it("draws nothing while it is closed", () => {
@@ -145,8 +145,8 @@ describe("Dialog", () => {
         expect(shell().getAttribute("aria-label")).toBe("New note");
         expect(shell().getAttribute("aria-labelledby")).toBeNull();
     });
-    it("rises as a bottom sheet below 760 px only when asked", async () => {
-        dialog({ mobileSheet: true });
+    it("stands at the bottom edge of a phone", async () => {
+        dialog();
         await Promise.resolve();
 
         const overlay = document.body.querySelector("[data-dialog-overlay]") as HTMLElement;
@@ -155,8 +155,8 @@ describe("Dialog", () => {
         expect(shell().className).toContain("max-[759px]:rounded-b-none");
     });
 
-    it("keeps the ordinary position without a mobile sheet", async () => {
-        dialog();
+    it("keeps its place inside one pane", async () => {
+        dialog({ position: "pane" });
         await Promise.resolve();
 
         const overlay = document.body.querySelector("[data-dialog-overlay]") as HTMLElement;

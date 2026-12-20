@@ -61,7 +61,6 @@ function dock(items: DockItemData[], chatKey = "chat-1"): ChatDockData {
         label: "Dock",
         foldLabel: "Fold the dock",
         unfoldLabel: "Unfold the dock",
-        openLabel: "Open",
     };
 }
 

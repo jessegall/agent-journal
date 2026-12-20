@@ -123,7 +123,6 @@ return [
     'frontend.editor.save' => 'Save',
     'frontend.editor.search_tools' => 'Search tools',
     'frontend.editor.take_out' => 'Take out :name',
-    'frontend.editor.waiting' => 'Reading the toolkits',
     'frontend.image.add' => 'Add',
     'frontend.image.add_named' => 'Add :name',
     'frontend.image.add_toolkit' => 'Add toolkit',
@@ -148,7 +147,6 @@ return [
     'frontend.image.show' => 'Show',
     'frontend.image.take_out' => 'Take out :name',
     'frontend.image.up' => 'Move up',
-    'frontend.image.waiting' => 'Reading the toolkits',
     'frontend.tool.add' => 'Add to toolkit',
     'frontend.tool.add_command' => 'Add command',
     'frontend.tool.back' => 'Back',
@@ -179,7 +177,6 @@ return [
     'frontend.tool.taken' => ':name comes from another tool. Name the command differently.',
     'frontend.tool.title' => 'New tool',
     'frontend.tool.twice' => ':name stands twice. Name the command differently.',
-    'frontend.tool.waiting' => 'Reading the install steps',
 
     // ----------[ Image ]----------
 

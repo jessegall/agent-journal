@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Catalog\ToolkitResolver;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\EntryReferenceData;
@@ -15,13 +13,18 @@ use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Tests\Support\ListedEntrySource;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ToolkitResolver::class)]
 final class ToolkitResolverTest extends EngineTestCase
 {
     public function test_a_kit_resolves_into_its_entries_with_every_step_before_what_needs_it(): void
     {
-        $source = $this->searchCatalogue()->kit('web@1', ['jq@1'], ['search@1'])->tool('jq@1', 'jq-files@1', ['jq'])->step('jq-files@1');
+        $source = $this->searchCatalogue()
+            ->kit('web@1', ['jq@1'], ['search@1'])
+            ->tool('jq@1', 'jq-files@1', ['jq'])
+            ->step('jq-files@1');
 
         $manifest = $this->resolve($source, 'web@1');
 
@@ -109,7 +112,11 @@ final class ToolkitResolverTest extends EngineTestCase
     {
         foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
             $name = $provider->executableName();
-            $source = new ListedEntrySource()->kit('box@1', ['shell@1'])->tool('shell@1', 'files@1', [$name])->step('files@1');
+
+            $source = new ListedEntrySource()
+                ->kit('box@1', ['shell@1'])
+                ->tool('shell@1', 'files@1', [$name])
+                ->step('files@1');
 
             $this->assertRefused($source, 'toolkit.program_name', $name, 'box@1');
         }
@@ -117,8 +124,15 @@ final class ToolkitResolverTest extends EngineTestCase
 
     public function test_a_reserved_or_badly_named_program_is_refused(): void
     {
-        $reserved = new ListedEntrySource()->kit('box@1', ['shell@1'])->tool('shell@1', 'files@1', ['sh'])->step('files@1');
-        $badName = new ListedEntrySource()->kit('box@1', ['shell@1'])->tool('shell@1', 'files@1', ['Run Me'])->step('files@1');
+        $reserved = new ListedEntrySource()
+            ->kit('box@1', ['shell@1'])
+            ->tool('shell@1', 'files@1', ['sh'])
+            ->step('files@1');
+
+        $badName = new ListedEntrySource()
+            ->kit('box@1', ['shell@1'])
+            ->tool('shell@1', 'files@1', ['Run Me'])
+            ->step('files@1');
 
         $this->assertRefused($reserved, 'toolkit.program_name', 'sh', 'box@1');
         $this->assertRefused($badName, 'toolkit.program_name', 'Run Me', 'box@1');
@@ -186,7 +200,10 @@ final class ToolkitResolverTest extends EngineTestCase
      */
     private function searchCatalogue(): ListedEntrySource
     {
-        return new ListedEntrySource()->kit('search@1', ['rg@1'])->tool('rg@1', 'rg-files@1', ['rg'])->step('rg-files@1');
+        return new ListedEntrySource()
+            ->kit('search@1', ['rg@1'])
+            ->tool('rg@1', 'rg-files@1', ['rg'])
+            ->step('rg-files@1');
     }
 
     /**

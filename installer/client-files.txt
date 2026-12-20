@@ -16,6 +16,7 @@ continue/waiting-for-owner.json	domain/Terminals/resources/terminal/continue/wai
 curl-values.jq	domain/Terminals/resources/terminal/curl-values.jq
 host/file-list.sh	domain/Projects/resources/file-list/list.sh
 journal-channel.sh	resources/terminal-drivers/claude/journal-channel.sh
+journal-command.sh	domain/Projects/resources/terminal/journal-command.sh
 journal-hook.sh	app/Drivers/resources/journal-hook.sh
 launcher.sh	domain/Terminals/resources/terminal/launcher.sh
 lib/claude-login.sh	resources/terminal-drivers/claude/lib/claude-login.sh
@@ -23,6 +24,7 @@ lib/client-update.sh	domain/Terminals/resources/terminal/lib/client-update.sh
 lib/connection-check.sh	domain/Terminals/resources/terminal/lib/connection-check.sh
 lib/drivers/claude.sh	resources/terminal-drivers/claude/lib/drivers/claude.sh
 lib/drivers/codex.sh	resources/terminal-drivers/codex/lib/drivers/codex.sh
+lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh
 lib/menu.sh	resources/terminal/lib/menu.sh
 lib/project-skills.sh	domain/Terminals/resources/terminal/lib/project-skills.sh
 lib/project-tools-commands.sh	domain/Projects/resources/terminal/lib/project-tools-commands.sh
@@ -45,7 +47,9 @@ offline/leftover-logins.json	domain/Terminals/resources/terminal/offline/leftove
 offline/link-confirm.json	domain/Projects/resources/terminal/offline/link-confirm.json
 offline/running-conversations.json	domain/Terminals/resources/terminal/offline/running-conversations.json
 offline/switch-key.json	domain/Terminals/resources/terminal/offline/switch-key.json
+offline/unknown-folder.json	domain/Projects/resources/terminal/offline/unknown-folder.json
 private-files	domain/Projects/resources/terminal/private-files
+project-command.sh	domain/Projects/resources/terminal/project-command.sh
 project-tools.sh	domain/Projects/resources/terminal/project-tools.sh
 run-process.sh	domain/Terminals/resources/terminal/run-process.sh
 run-provider.sh	domain/Terminals/resources/terminal/run-provider.sh

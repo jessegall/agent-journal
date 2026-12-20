@@ -9,9 +9,6 @@ use App\Drivers\Claude\Effort;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Instructions\InstructionComposer;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\Attributes\WritesRecords;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -22,6 +19,9 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateProfileCommand::class)]
 final class UpdateProfileTest extends EngineTestCase

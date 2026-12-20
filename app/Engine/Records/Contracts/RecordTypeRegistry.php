@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Records\Contracts;
 
-use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
-use App\Engine\Records\Exceptions\RecordNumberUnknown;
+use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Records\RecordReference;
 
 /**
  * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the
- * engine's service provider from each domain's recordTypes().
+ * engine's service provider from the models each domain registers.
  */
 interface RecordTypeRegistry
 {
@@ -42,6 +42,15 @@ interface RecordTypeRegistry
     public function findRecord(RecordReference $reference): Option;
 
     /**
+     * The record the reference names as the actor who acts now is shown it, the drafts of that actor too; none when it is
+     * gone or that actor may not see it.
+     *
+     * @param  RecordReference  $reference
+     * @return Option<RootModel>
+     */
+    public function findShownRecord(RecordReference $reference): Option;
+
+    /**
      * The records the references name, in the order of the references, each type read at once; one that is gone, or that no
      * domain offers, is left out.
      *
@@ -51,40 +60,26 @@ interface RecordTypeRegistry
     public function findRecords(array $references): array;
 
     /**
-     * The reference the user or an agent writes, type:id or type:number. A number is looked up; it is refused when the type
-     * has no numbers or no record of that number.
+     * The reference an agent writes, type:id; refused when it names the record by its number.
      */
     public function referenceOf(string $text): RecordReference;
 
     /**
-     * The id of the record of the class an agent names by its number or its id; a number is refused when
-     * no record has it. A value of a class without numbers is the id already.
+     * The id of the record of the class an agent names, with its type before it or not; a number is refused.
      *
-     * @param  class-string<RootModel>  $class
+     * @param  class-string<DomainModel>  $class
      * @param  string|int  $given
      * @return string
      */
     public function idOf(string $class, string|int $given): string;
 
     /**
-     * The id of the actor a text names: a record that is an actor by its number or reference, such as 17 or agent:17, or
-     * by its own id; the text itself for anything else, as it may be the actor's id.
+     * The id of the actor a text names: a record that is an actor by its id, or the actor by its own; a number is refused.
      *
      * @param  string|int  $given
      * @return string
      *
-     * @throws RecordNumberUnknown
+     * @throws RecordNamedByNumber
      */
     public function actorIdOf(string|int $given): string;
-
-    /**
-     * The id of the child an agent names by its number under its root or by its id; a number is refused when the root has
-     * no child of that number. A value of a class without numbers is the id already.
-     *
-     * @param  class-string<ChildModel>  $class
-     * @param  string  $rootId
-     * @param  string|int  $given
-     * @return string
-     */
-    public function childIdOf(string $class, string $rootId, string|int $given): string;
 }

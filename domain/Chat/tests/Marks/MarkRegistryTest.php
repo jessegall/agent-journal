@@ -7,8 +7,6 @@ namespace Domain\Chat\Tests\Marks;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dto\MarkContent;
@@ -26,6 +24,8 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(MarkRegistry::class)]
 final class MarkRegistryTest extends EngineTestCase

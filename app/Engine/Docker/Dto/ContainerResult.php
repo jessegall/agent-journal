@@ -22,14 +22,6 @@ final class ContainerResult extends JournalDto
     ) {}
 
     /**
-     * Whether the container still ran when its time was up.
-     */
-    public function isTimedOut(): bool
-    {
-        return $this->exitCode->isEmpty();
-    }
-
-    /**
      * Whether the container ended with the code.
      */
     public function hasExitedWith(int $code): bool

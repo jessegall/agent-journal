@@ -124,7 +124,7 @@ final class DataBuilderWriter extends CodeGenerator
         $leftOut = LeftOutValue::ofParameter($parameter);
         $isData = $class->extends !== null && CodebaseTree::resolvedNameOf($class->extends) === 'App\\Engine\\Data\\JournalData';
 
-        return $leftOut === LeftOutValue::None || ($isData && $leftOut !== null);
+        return $leftOut !== null && ($isData || $leftOut->is(LeftOutValue::None));
     }
 
     /**

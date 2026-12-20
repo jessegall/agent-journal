@@ -113,7 +113,7 @@ final readonly class ImportExpander
 
     /**
      * The text an import stands for: the named file expanded in turn, none for one of the driver's own files, and the
-     * import as it is once the depth is used up; refused for a file no import may read.
+     * import as it is once the depth is used up or for a file that does not exist; refused for a file no import may read.
      *
      * @param  ImportWalk  $walk
      * @param  string  $target
@@ -132,32 +132,33 @@ final readonly class ImportExpander
             return new None();
         }
 
+        $asWritten = new Some($walk->prefix.$target);
+
         if ($depth === 0) {
-            return new Some($walk->prefix.$target);
+            return $asWritten;
         }
 
-        $text = $this->readImport($walk, $path->value, $chain);
-        $expanded = $this->expandText($walk->into($path->value), $text, $depth - 1);
+        $into = $walk->into($path->value);
 
-        return new Some($expanded);
+        return $this->readImport($walk, $path->value, $chain)
+            ->map(fn (string $text): string => $this->expandText($into, $text, $depth - 1))
+            ->orElse($asWritten);
     }
 
     /**
-     * The imported file's text; refused with its chain when it is private, missing or out of reach.
+     * The imported file's text, none when it does not exist; refused with its chain when it is private or out of reach.
      *
      * @param  ImportWalk  $walk
      * @param  string  $path
      * @param  list<string>  $chain
-     * @return string
+     * @return Option<string>
      */
-    private function readImport(ImportWalk $walk, string $path, array $chain): string
+    private function readImport(ImportWalk $walk, string $path, array $chain): Option
     {
         try {
-            $read = $this->files->readImported($walk->actor, $path, $walk->format->privateFiles);
+            return $this->files->readImported($walk->actor, $path, $walk->format->privateFiles);
         } catch (CheckoutFileRefused $refusal) {
             throw ImportRefused::unreadable($chain, $refusal);
         }
-
-        return $read->getOrThrow(ImportRefused::missing($chain));
     }
 }

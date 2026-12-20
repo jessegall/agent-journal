@@ -6,8 +6,6 @@ namespace Domain\Profiles\Tests\Pages;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\DialogReferenceData;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -16,6 +14,8 @@ use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ProfilesIndexPage::class)]
 final class ProfilesIndexPageTest extends EngineTestCase
@@ -67,8 +67,8 @@ final class ProfilesIndexPageTest extends EngineTestCase
         $models = [];
 
         foreach ($providers as $provider) {
-            foreach ($provider->modelKeys() as $model) {
-                $models[] = CreationOptionData::under($provider->key(), $model)->toArray();
+            foreach ($provider->models() as $model) {
+                $models[] = CreationOptionData::under($provider->key(), $model->key(), $model->label())->toArray();
             }
         }
 

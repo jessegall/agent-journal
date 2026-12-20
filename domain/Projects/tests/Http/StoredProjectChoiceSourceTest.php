@@ -6,8 +6,6 @@ namespace Domain\Projects\Tests\Http;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -29,6 +27,8 @@ use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(StoredProjectChoiceSource::class)]
 final class StoredProjectChoiceSourceTest extends EngineTestCase

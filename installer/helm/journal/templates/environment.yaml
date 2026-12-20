@@ -51,6 +51,7 @@ data:
   client.sh: {{ .Files.Get "files/client.sh" | quote }}
   folders.sh: {{ .Files.Get "files/folders.sh" | quote }}
   daemon.sh: {{ .Files.Get "files/daemon.sh" | quote }}
+  agents-network.sh: {{ .Files.Get "files/lib/agents-network.sh" | quote }}
 ---
 apiVersion: v1
 kind: ConfigMap

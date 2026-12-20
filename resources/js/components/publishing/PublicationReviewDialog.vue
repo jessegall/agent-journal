@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import PageActionButton from "@components/button/PageActionButton.vue";
-import ReadingDialog from "@components/dialog/ReadingDialog.vue";
+import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import AgentChanges from "@components/publishing/AgentChanges.vue";
 import type { PublicationReviewData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
@@ -13,7 +13,7 @@ import { translate } from "@shared/translate";
 // ----------[ Setup ]----------
 
 defineProps<{
-    review?: PublicationReviewData;
+    content?: PublicationReviewData;
 }>();
 
 const emit = defineEmits<{
@@ -21,35 +21,27 @@ const emit = defineEmits<{
 }>();
 
 const TITLE = translate("core.frontend.publishing.publication_review_dialog.title");
-const READING = translate("core.frontend.publishing.publication_review_dialog.reading");
 const CLOSE = translate("core.frontend.publishing.publication_review_dialog.close");
 </script>
 
 <template>
-    <ReadingDialog
-        :title="TITLE"
-        only="review"
-        :waiting-text="READING"
-        :close-label="CLOSE"
-        size="lg"
-        @close="emit('close')"
-    >
-        <template v-if="review">
-            <div class="space-y-3 px-5 py-4">
-                <template v-if="review.agents.length">
-                    <template v-for="agent in review.agents" :key="agent.actorId">
+    <OpenedDialog :title="TITLE" :close-label="CLOSE" size="lg" body-height="tall">
+        <template v-if="content">
+            <div class="space-y-3 px-4 pt-3.5 pb-4">
+                <template v-if="content.agents.length">
+                    <template v-for="agent in content.agents" :key="agent.actorId">
                         <AgentChanges :agent="agent" />
                     </template>
                 </template>
                 <template v-else>
-                    <p class="text-small text-text-3">{{ review.upToDate }}</p>
+                    <p class="text-small text-text-3">{{ content.upToDate }}</p>
                 </template>
             </div>
         </template>
         <template #actions>
-            <template v-if="review?.publish">
-                <PageActionButton :action="review.publish" is-primary @click="emit('close')" />
+            <template v-if="content?.publish">
+                <PageActionButton :action="content.publish" is-primary @click="emit('close')" />
             </template>
         </template>
-    </ReadingDialog>
+    </OpenedDialog>
 </template>

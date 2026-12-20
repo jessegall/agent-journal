@@ -97,6 +97,7 @@ final class MemoryRootState extends ActorState
     private function lineOf(Memory $memory): string
     {
         return __('memory.prompts.memory', [
+            'id' => $memory->id,
             'number' => $memory->number,
             'weight' => $memory->weight,
             'memory' => $memory->text,

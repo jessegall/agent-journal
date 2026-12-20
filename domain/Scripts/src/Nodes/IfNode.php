@@ -7,6 +7,7 @@ namespace Domain\Scripts\Nodes;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\IfKeyword;
@@ -44,7 +45,7 @@ final class IfNode extends ScriptNode
     #[Override]
     public function keyword(): string
     {
-        return IfKeyword::words();
+        return Keyword::of(IfKeyword::class)->words;
     }
 
     /**

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
+use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ChooseGithubAccountSetupController::class)]
 final class ChooseGithubAccountSetupControllerTest extends EngineTestCase
@@ -22,8 +24,11 @@ final class ChooseGithubAccountSetupControllerTest extends EngineTestCase
 
         $account = $this->connectedAccount($this->actor());
 
-        $this->get(route('projects.add.github.accounts.choose', ['integration' => $account->id]))
-            ->assertRedirect(route('projects.add.github.repositories'))
+        $this->from(route('projects.index'))->post(
+            route('setup.connect.github.account.choose', ['integration' => $account->id]),
+        )
+            ->assertRedirect(route('projects.index'))
+            ->assertInertiaFlash('dialog.key', DialogReferenceData::to(GithubRepositoriesDialog::class)->key)
             ->assertSessionHas('setup.github.accountId', $account->id);
     }
 
@@ -33,6 +38,6 @@ final class ChooseGithubAccountSetupControllerTest extends EngineTestCase
 
         $this->expectException(IntegrationAccountRefused::class);
 
-        $this->get(route('projects.add.github.accounts.choose', ['integration' => $account->id]));
+        $this->post(route('setup.connect.github.account.choose', ['integration' => $account->id]));
     }
 }

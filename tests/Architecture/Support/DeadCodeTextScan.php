@@ -16,11 +16,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DeadCodeTextScan implements FileScan
 {
-    /**
-     * The reading guide.
-     */
-    public const string READING_GUIDE = '.ai/guidelines/reading-records.md';
-
     #[Override]
     public function key(): string
     {
@@ -35,14 +30,6 @@ final readonly class DeadCodeTextScan implements FileScan
         preg_match_all("/\\bconfig\\(\\s*['\"]([a-z][a-z0-9_.-]*)['\"]/", $file->code, $config);
         preg_match_all("/\\b(?:route|to_route)\\(\\s*['\"]([a-z][a-z0-9_.-]*)['\"]/", $file->code, $routes);
 
-        $types = [];
-
-        if (str_ends_with($file->path, '/'.self::READING_GUIDE)) {
-            preg_match_all('/`([A-Z][A-Za-z0-9]+)`/', $file->code, $quoted);
-
-            $types = $quoted[1];
-        }
-
-        return array_values(array_unique([...$found[0], ...$config[1], ...$routes[1], ...$types]));
+        return array_values(array_unique([...$found[0], ...$config[1], ...$routes[1]]));
     }
 }

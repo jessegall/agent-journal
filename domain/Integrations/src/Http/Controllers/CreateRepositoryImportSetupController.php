@@ -11,7 +11,6 @@ use Domain\Integrations\Data\SetupGithubData;
 use Domain\Integrations\Http\Requests\ConfirmRepositoryRequest;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Starts the import of the repository the preview showed, and goes on to the address the form names to show it
@@ -21,7 +20,6 @@ final readonly class CreateRepositoryImportSetupController
 {
     public function __construct(
         private CommandBus $commands,
-        private Redirector $redirect,
     ) {}
 
     /**
@@ -35,7 +33,7 @@ final readonly class CreateRepositoryImportSetupController
 
         $setupGithub->withImport($import->id)->keepIn($request->session());
 
-        return $this->redirect->to($request->nextAddress());
+        return $request->redirectToNext();
     }
 
     /**

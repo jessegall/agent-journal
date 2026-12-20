@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Drivers\Enums\DeliveryMethod;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ChooseSettingsMenuController::class)]
 final class ChooseSettingsMenuControllerTest extends EngineTestCase
@@ -147,7 +147,10 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
             'values' => $list->json('values'),
         ])->assertSuccessful();
 
-        $elsewhere = $this->withToken('first-token')->withHeaders(['Journal-Typing' => 'no'])->getJson(self::SETTINGS)->assertOk();
+        $elsewhere = $this->withToken('first-token')
+            ->withHeaders(['Journal-Typing' => 'no'])
+            ->getJson(self::SETTINGS)
+            ->assertOk();
 
         $this->assertSame(DeliveryMethod::Queue->value, $elsewhere->json('values.wake'));
     }

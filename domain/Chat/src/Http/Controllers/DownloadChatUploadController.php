@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
+use App\Engine\Options\Option;
 use Domain\Chat\Http\Requests\ChatUploadRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\UploadFilters;
@@ -21,7 +22,7 @@ final readonly class DownloadChatUploadController
     {
         $filters = UploadFilters::inInbox($request->inboxId());
 
-        return $this->inboxes->findUpload($request->uploadId(), $filters)
+        return Option::fromValue($this->inboxes->findUploads($filters->only($request->uploadId()))->first())
             ->getOrThrow(new NotFoundHttpException())
             ->download();
     }

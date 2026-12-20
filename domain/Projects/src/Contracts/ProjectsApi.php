@@ -22,14 +22,6 @@ use Illuminate\Container\Attributes\Bind;
 interface ProjectsApi extends ResourceApi
 {
     /**
-     * The project a linked folder's key belongs to, with its connection.
-     *
-     * @param  string  $key
-     * @return Option<ProjectContract>
-     */
-    public function findByLinkKey(string $key): Option;
-
-    /**
      * Where a transfer of the project stands; none when the project has no transfer of that id.
      *
      * @param  string  $projectId
@@ -57,14 +49,6 @@ interface ProjectsApi extends ResourceApi
         string $inboxId,
         DispatchMode $mode,
     ): ProjectCheckoutContract;
-
-    /**
-     * The checkout of the subagent the assignment in the inbox started; none once it is gone.
-     *
-     * @param  string  $inboxId
-     * @return Option<ProjectCheckoutContract>
-     */
-    public function subagentCheckout(string $inboxId): Option;
 
     /**
      * Creates a project named after the repository at the remote, with the work of filling it from there.

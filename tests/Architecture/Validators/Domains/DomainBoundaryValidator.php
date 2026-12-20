@@ -12,6 +12,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Namespace_;
+use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -50,7 +51,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-boundary:4';
+        return 'domain-boundary:5';
     }
 
     /**
@@ -141,11 +142,12 @@ final readonly class DomainBoundaryValidator extends CodeValidator
         $passedOn = $method->returnType instanceof Name ? [$method->returnType] : [];
 
         foreach ($method->params as $parameter) {
-            $isContract = $parameter->type instanceof Name
-                && str_contains(self::fullNameOf($parameter->type), '\\Contracts\\');
+            $types = $parameter->type instanceof UnionType ? $parameter->type->types : [$parameter->type];
 
-            if ($isContract) {
-                $passedOn[] = $parameter->type;
+            foreach ($types as $type) {
+                if ($type instanceof Name && str_contains(self::fullNameOf($type), '\\Contracts\\')) {
+                    $passedOn[] = $type;
+                }
             }
         }
 

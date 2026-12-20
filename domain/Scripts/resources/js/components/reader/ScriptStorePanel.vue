@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import PageActionButton from "@components/button/PageActionButton.vue";
 import CaptionBar from "@components/layout/CaptionBar.vue";
-import PanelTitle from "@components/layout/PanelTitle.vue";
 import ScriptStoreItem from "./ScriptStoreItem.vue";
 import type { ScriptStorePanelData } from "@generated/types/scripts";
 
@@ -23,7 +22,6 @@ defineOptions({
 
 <template>
     <section class="flex min-h-0 flex-1 flex-col" data-script-store>
-        <PanelTitle :title="store.title" />
         <template v-if="store.items.length > 0">
             <ScriptStoreItem :store="store" />
         </template>

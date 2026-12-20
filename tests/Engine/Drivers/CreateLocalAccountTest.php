@@ -9,9 +9,9 @@ use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCo
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateLocalAccountCommand::class)]
 final class CreateLocalAccountTest extends EngineTestCase

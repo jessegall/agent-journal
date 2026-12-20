@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
@@ -14,18 +15,10 @@ use Override;
  * Lets the user choose where the journal runs: on this machine, reached at localhost, or on a server, reached at its
  * own address.
  */
+#[TerminalKey('install-where')]
 #[Pregenerated('installer/menus/install-where.json')]
 final class InstallWhereMenu extends ValueChoiceMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-where';
-    }
-
     /**
      * {@inheritDoc}
      */

@@ -6,8 +6,6 @@ namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
@@ -18,6 +16,8 @@ use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ScriptStorePage::class)]
 final class ScriptStorePageTest extends EngineTestCase

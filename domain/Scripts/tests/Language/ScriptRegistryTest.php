@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Language;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Journal;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Exceptions\ScriptKeywordRefused;
 use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Tests\Fixtures\EchoKeyword;
@@ -17,6 +16,8 @@ use Domain\Scripts\Tests\Fixtures\SecondEchoKeyword;
 use Domain\Scripts\Tests\Fixtures\TwinWordsDomain;
 use Illuminate\Filesystem\Filesystem;
 use Psr\Log\NullLogger;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ScriptRegistry::class)]
 final class ScriptRegistryTest extends EngineTestCase
@@ -38,7 +39,9 @@ final class ScriptRegistryTest extends EngineTestCase
     {
         $registry = $this->registryOf(TwinWordsDomain::class);
 
-        $this->expectExceptionObject(ScriptKeywordRefused::duplicateWords('ECHO', EchoKeyword::class, SecondEchoKeyword::class));
+        $this->expectExceptionObject(
+            ScriptKeywordRefused::duplicateWords('ECHO', EchoKeyword::class, SecondEchoKeyword::class),
+        );
 
         $registry->keywords();
     }
@@ -48,9 +51,15 @@ final class ScriptRegistryTest extends EngineTestCase
      */
     private function registryOf(string ...$domains): ScriptRegistry
     {
-        $reflectors = $this->app->make(ReflectorFactory::class);
-        $registry = new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors, $this->app->make(SwitchedOffDomainReader::class), new NullLogger());
+        $registry = new DomainRegistry(
+            array_values($domains),
+            new Filesystem(),
+            self::NO_CORE_DOMAINS,
+            $this->app->make(ReflectorFactory::class),
+            $this->app->make(SwitchedOffDomainReader::class),
+            new NullLogger(),
+        );
 
-        return new ScriptRegistry($registry);
+        return new ScriptRegistry(new Journal($registry, $this->app->make(ReflectorFactory::class)));
     }
 }

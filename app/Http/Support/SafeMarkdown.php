@@ -11,6 +11,7 @@ use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Extension\CommonMark\Node\Block\IndentedCode;
+use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
 use League\CommonMark\Node\Node;
@@ -19,7 +20,8 @@ use League\CommonMark\Parser\MarkdownParser;
 use League\CommonMark\Renderer\HtmlRenderer;
 
 /**
- * Markdown made into HTML that shows the text and runs nothing: raw HTML escaped and unsafe links dropped.
+ * Markdown made into HTML that shows the text and runs nothing: raw HTML escaped, unsafe links dropped and an image of
+ * another site shown as a link to it.
  */
 final readonly class SafeMarkdown
 {
@@ -42,7 +44,11 @@ final readonly class SafeMarkdown
      */
     public static function htmlOf(string $markdown, LineBreakStyle $lineBreaks = LineBreakStyle::Joined): string
     {
-        return (string) str($markdown)->markdown(self::optionsWith($lineBreaks), [new HeadingPermalinkExtension()]);
+        return (string) str($markdown)->markdown(self::optionsWith($lineBreaks), [
+            new HeadingPermalinkExtension(),
+            new ExternalLinkExtension(),
+            new OutsideImageExtension(self::journalHost()),
+        ]);
     }
 
     /**
@@ -167,12 +173,23 @@ final readonly class SafeMarkdown
         $environment->addExtension(new CommonMarkCoreExtension());
         $environment->addExtension(new GithubFlavoredMarkdownExtension());
         $environment->addExtension(new HeadingPermalinkExtension());
+        $environment->addExtension(new ExternalLinkExtension());
+        $environment->addExtension(new OutsideImageExtension(self::journalHost()));
 
         return $environment;
     }
 
     /**
-     * The options with what a single line break becomes.
+     * The host the journal is opened at.
+     */
+    private static function journalHost(): string
+    {
+        return (string) parse_url(route('home'), PHP_URL_HOST);
+    }
+
+    /**
+     * The options with what a single line break becomes. A link that leaves the journal opens in a new tab, which learns
+     * nothing of the page it came from.
      *
      * @param  LineBreakStyle  $lineBreaks
      * @return array<string, mixed>
@@ -182,6 +199,10 @@ final readonly class SafeMarkdown
         return [
             ...self::OPTIONS,
             'renderer' => ['soft_break' => $lineBreaks->html()],
+            'external_link' => [
+                'internal_hosts' => [self::journalHost()],
+                'open_in_new_window' => true,
+            ],
         ];
     }
 }

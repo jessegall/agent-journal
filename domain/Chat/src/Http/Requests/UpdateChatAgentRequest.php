@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * What the agent of a chat goes on with: its account, model and effort.
+ */
+final class UpdateChatAgentRequest extends FormRequest
+{
+    /**
+     * The rules of the choices.
+     *
+     * @return array<string, list<string>>
+     */
+    public function rules(): array
+    {
+        return [
+            'account' => ['required', 'string'],
+            'model' => ['required', 'string', 'max:64'],
+            'effort' => ['required', 'string', 'max:16'],
+        ];
+    }
+
+    /**
+     * The account the agent goes on with.
+     */
+    public function accountId(): string
+    {
+        return $this->string('account')->toString();
+    }
+
+    /**
+     * The model it goes on with.
+     */
+    public function modelKey(): string
+    {
+        return $this->string('model')->toString();
+    }
+
+    /**
+     * The effort it goes on with.
+     */
+    public function effortKey(): string
+    {
+        return $this->string('effort')->toString();
+    }
+}

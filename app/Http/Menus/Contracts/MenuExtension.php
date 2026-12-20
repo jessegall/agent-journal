@@ -8,15 +8,10 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 
 /**
- * What a domain adds to the menu of another owner, a record's menu included.
+ * What a domain adds to the menu its ExtendsMenu names, a record's menu included.
  */
 interface MenuExtension
 {
-    /**
-     * The key of the menu it adds to, such as record.
-     */
-    public static function menuKey(): string;
-
     /**
      * The menu with what it adds, for the subject and the actor of the request.
      */

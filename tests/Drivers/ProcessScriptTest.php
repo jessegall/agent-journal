@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Drivers\DockerProcessLauncher;
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
 
 /**
  * The script in the agent image that runs a process for DockerProcessLauncher, run for real beside the segment script.

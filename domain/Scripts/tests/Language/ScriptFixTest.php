@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Language;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Data\ScriptCompilationData;
 use Domain\Scripts\Data\ScriptFixData;
 use Domain\Scripts\Language\ScriptFix;
 use Domain\Scripts\Language\ScriptFormatter;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ScriptFix::class)]
 final class ScriptFixTest extends EngineTestCase
@@ -56,7 +56,13 @@ final class ScriptFixTest extends EngineTestCase
     {
         $label = ScriptFix::writeAtLineEnd(1, '')->label;
         $problems = ScriptCompilationData::ofSource($source)->problems;
-        $problem = array_find($problems, static fn ($problem): bool => $problem->fix->filter(static fn (ScriptFixData $fix): bool => $fix->label === $label)->isDefined());
+
+        $problem = array_find(
+            $problems,
+            static fn ($problem): bool => $problem->fix->filter(
+                static fn (ScriptFixData $fix): bool => $fix->label === $label,
+            )->isDefined(),
+        );
 
         return $problem->fix->get();
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
@@ -20,10 +20,12 @@ use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Contracts\AgentMenuSetting;
 use Domain\Chat\Data\ChatAgentBarData;
+use Domain\Chat\Data\ChatAgentChoicesData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Support\AgentAccountReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -48,8 +50,9 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private PresenceReader $presence,
         private ChatAgentReader $chatAgents,
         private AgentsApi $agents,
-        private DomainRegistry $domains,
+        private Journal $journal,
         private ProjectChoiceReader $projectChoices,
+        private AgentAccountReader $accounts,
     ) {}
 
     /**
@@ -93,6 +96,10 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 
         $status = $agentStatus->map($this->restingStatusOf(...))->getOrElse(RestingStatus::Idle);
 
+        $location = $foundAgent->flatMap(
+            fn (AgentContract $agent): Option => $this->projectChoices->locationOf($agent->actorId),
+        );
+
         return ChatAgentBarData::builder()
             ->isWorking($stop->isDefined())
             ->restingLabel($status->label())
@@ -104,7 +111,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             ->waitingFor($agentStatus->flatMap($this->waitingForOf(...)))
             ->stoppingLabel(__('chat.agent_bar.stopping_label'))
             ->isOffline($status->is(RestingStatus::Offline))
-            ->location($foundAgent->flatMap(fn (AgentContract $agent): Option => $this->projectChoices->locationOf($agent->actorId)))
+            ->location($location)
             ->build();
     }
 
@@ -166,14 +173,21 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $mark = $this->drivers->markOf($agent->driver);
         $href = route('agents.show', $agent->id);
-        $settings = [...$agent->settings(), ...$this->settingsOf($agent)];
+        $settings = $this->settingsOf($agent);
+        $accounts = $this->accounts->accountsFor($agent);
+        $inboxId = $this->request->recordId();
+
+        $choices = Option::when(
+            $accounts->isNotEmpty(),
+            static fn (): ChatAgentChoicesData => ChatAgentChoicesData::of($agent, $inboxId, $accounts),
+        );
 
         $isLocal = ! $agent->driver::worksInAgentContainer();
         $lineKey = $isLocal ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line';
 
         $line = __($lineKey, [
             'driver' => $mark->label,
-            'model' => $agent->model->key(),
+            'model' => $agent->model->label(),
         ]);
 
         $context = $this->runs->contextPercentOf([$agent->actorId])->map(UsageData::ofContext(...));
@@ -190,6 +204,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             ->line($line)
             ->href($href)
             ->settings($settings)
+            ->choices($choices)
             ->contextMenu($contextMenu)
             ->settingsNote($agent->driver::settingsNote())
             ->context($context)
@@ -198,7 +213,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
-     * Every setting that has a choice for the agent.
+     * Every setting of another domain that has a choice for the agent.
      *
      * @param  AgentContract  $agent
      * @return list<ReaderSettingData>
@@ -207,7 +222,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $settings = [];
 
-        foreach ($this->domains->extensionsOf(AgentMenuSetting::class) as $extension) {
+        foreach ($this->journal->extensions()->implementing(AgentMenuSetting::class)->make() as $extension) {
             array_push($settings, ...$extension->settingOf($agent));
         }
 

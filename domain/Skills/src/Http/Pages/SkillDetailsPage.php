@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Skills\Http\Pages;
+
+use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\EditorDetailData;
+use App\Http\Layouts\EditorPageLayout;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PanelComponent;
+use Domain\Skills\Events\SkillEvent;
+use Domain\Skills\Http\Layouts\SkillPanelPageLayout;
+use Domain\Skills\Http\Resolvers\SkillDetailsResolver;
+use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The summary, the status and the facts of a skill beside its text.
+ */
+#[TypeScript]
+#[PanelComponent('components/editor/EditorDetails', EditorPageLayout::class)]
+#[ChildScreen('details', 'skills.details', 'core.editor.details', Icon::Settings, 30)]
+final class SkillDetailsPage extends SkillPanelPageLayout
+{
+    /**
+     * @var LiveProp|list<EditorDetailData>
+     */
+    #[DataCollectionOf(EditorDetailData::class)]
+    #[DataResolver(SkillDetailsResolver::class, reloadSignals: [SkillEvent::class])]
+    public LiveProp|array $details;
+}

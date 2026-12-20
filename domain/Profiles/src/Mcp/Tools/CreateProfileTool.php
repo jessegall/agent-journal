@@ -10,13 +10,13 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Mcp\ProfileSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('profiles_create')]
 #[Description('profiles.mcp.tools.create.description')]
 final class CreateProfileTool extends CommandTool
 {
-    protected string $name = 'profiles_create';
-
     protected string $command = CreateProfileCommand::class;
 
     public function __construct(private readonly AccountProviderRegistry $providers) {}

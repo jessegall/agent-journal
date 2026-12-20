@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
@@ -17,6 +15,8 @@ use Domain\Integrations\Http\Pages\Setups\GithubConnectingSetupPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(GithubConnectingSetupPage::class)]
 final class GithubConnectingSetupPageTest extends EngineTestCase
@@ -110,6 +110,6 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('importStatus', RepositoryImportStatus::Failed->value)
                 ->where('importSteps.0.status', StepStatus::Failed->value)
-                ->where('retryHref', route('setup.connect.github.repositories')));
+                ->where('retryStep.href', route('setup.connect.github.repositories')));
     }
 }

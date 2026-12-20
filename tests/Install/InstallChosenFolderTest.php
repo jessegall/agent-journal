@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDocker;
-use App\Engine\Testing\ShellRun;
 use Override;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDocker;
+use Tests\Support\ShellRun;
 
 /**
  * The installer's questions about the folder chosen, run for real in a shell against a docker that answers from a
@@ -589,11 +589,7 @@ final class InstallChosenFolderTest extends EngineTestCase
     {
         $json = (string) file_get_contents("{$docker->home}/values-{$number}");
 
-        return json_decode(
-            $json,
-            true,
-            flags: JSON_THROW_ON_ERROR,
-        );
+        return json_decode($json, true, flags: JSON_THROW_ON_ERROR);
     }
 
     /**

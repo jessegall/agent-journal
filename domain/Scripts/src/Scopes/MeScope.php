@@ -5,23 +5,16 @@ declare(strict_types=1);
 namespace Domain\Scripts\Scopes;
 
 use App\Engine\Actors\Contracts\Actor;
+use Domain\Scripts\Attributes\ScopeName;
 use Domain\Scripts\Contracts\ScriptScope;
 use Override;
 
 /**
  * Whoever wrote the script, an agent or a user, and nobody else.
  */
+#[ScopeName('Me')]
 final readonly class MeScope implements ScriptScope
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'Me';
-    }
-
     /**
      * {@inheritDoc}
      */

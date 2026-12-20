@@ -3,6 +3,7 @@ import { router, useProp } from "@inertiajs/vue3";
 import { computed, onUnmounted, ref, shallowRef, watch } from "vue";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
 import CreationDialog from "@components/dialog/CreationDialog.vue";
+import DialogHost from "@components/dialog/DialogHost.vue";
 import Icon from "@components/icon/Icon.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import DangerButton from "@components/button/DangerButton.vue";
@@ -68,6 +69,7 @@ function closeOnNewPath(): void {
 
 <template>
     <slot />
+    <DialogHost />
     <template v-if="shownChoice?.form">
         <CreationDialog
             :key="openedForms"

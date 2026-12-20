@@ -6,23 +6,16 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use Override;
 
 /**
  * The installer's confirmation whether the journal in the folder chosen may be deleted for the new one.
  */
+#[TerminalKey('install-replace')]
 #[Pregenerated('installer/menus/install-replace.json')]
 final class ReplaceInstallMenu extends InstallDeletionMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-replace';
-    }
-
     /**
      * {@inheritDoc}
      */

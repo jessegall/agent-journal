@@ -29,7 +29,10 @@ final readonly class CreateRepositoryPublicationHandler extends CommandHandler
         Actor $actor,
         CreateRepositoryPublicationData $data,
     ): Generator {
-        $project = $this->projects->findOrFail($command->projectId, ProjectFilters::all()->withRepository());
+        $project = $this->projects->findMany(
+            ProjectFilters::all()->withRepository()->only($command->projectId),
+        )->sole();
+
         $publication = RepositoryPublication::create($account, $actor, $project, $data);
 
         yield new PublishRepository($publication->id);

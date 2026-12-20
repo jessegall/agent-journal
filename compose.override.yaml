@@ -86,7 +86,17 @@ services:
         image: ${COMPOSE_PROJECT_NAME}-development
         # One worker works jobs back to back and sleeps only when the queue is empty; restart-on-change.sh starts it
         # again after a change to PHP the app runs, as Octane reloads, and keeps the container up while it does.
-        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--backoff=5"]
+        command:
+            [
+                "sh",
+                ".docker/dev/restart-on-change.sh",
+                "php",
+                "artisan",
+                "queue:work",
+                "--sleep=3",
+                "--tries=3",
+                "--backoff=5",
+            ]
         volumes:
             - .:/app
             - ./storage/app/process-output:/app/storage/app/process-output
@@ -119,7 +129,18 @@ services:
         env_file: !reset []
         image: ${COMPOSE_PROJECT_NAME}-development
         # A change to PHP starts a worker again once its build is over.
-        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=1"]
+        command:
+            [
+                "sh",
+                ".docker/dev/restart-on-change.sh",
+                "php",
+                "artisan",
+                "queue:work",
+                "images",
+                "--tries=1",
+                "--timeout=1830",
+                "--sleep=1",
+            ]
         volumes:
             - .:/app
             - ./storage/app/process-output:/app/storage/app/process-output
@@ -129,7 +150,18 @@ services:
         # The mounted project's .env is read by Laravel itself, as in the other services.
         env_file: !reset []
         image: ${COMPOSE_PROJECT_NAME}-development
-        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=1"]
+        command:
+            [
+                "sh",
+                ".docker/dev/restart-on-change.sh",
+                "php",
+                "artisan",
+                "queue:work",
+                "signins",
+                "--tries=1",
+                "--timeout=1830",
+                "--sleep=1",
+            ]
         volumes:
             - .:/app
             - ./storage/app/process-output:/app/storage/app/process-output

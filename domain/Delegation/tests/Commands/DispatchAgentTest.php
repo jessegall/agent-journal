@@ -6,8 +6,6 @@ namespace Domain\Delegation\Tests\Commands;
 
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Data\DispatchAgentData;
@@ -17,6 +15,8 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DispatchAgentCommand::class)]
 final class DispatchAgentTest extends EngineTestCase
@@ -53,7 +53,7 @@ final class DispatchAgentTest extends EngineTestCase
 
         $child = $this->newestSubagentIn('7');
 
-        $this->assertSame([$child->number, $host->number], [$receipt->agent, $receipt->parent]);
+        $this->assertSame([$child->id, $host->id], [$receipt->agentId, $receipt->parentId]);
 
         $this->assertSame([DispatchMode::Direct, true, ProjectCheckoutStatus::Ready], [
             $receipt->workspaceMode,

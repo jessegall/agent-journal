@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Http\Pages;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
 use Domain\Notifications\Http\Layouts\NotificationsPageLayout;
 use Domain\Notifications\Http\Requests\NotificationRequest;
+use Domain\Notifications\Models\Notification;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -19,6 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One notification beside the list. Opening it changes nothing.
  */
 #[TypeScript]
+#[Policy(Notification::class, Authorize::Read)]
 #[Route('/notifications/{notification}', 'notifications.show')]
 final class NotificationShowPage extends NotificationsPageLayout
 {

@@ -8,8 +8,8 @@ use App\Drivers\Claude\Model;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Options\None;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(DriverStartOptions::class)]
 final class DriverStartOptionsTest extends EngineTestCase

@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Memory;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
@@ -41,7 +39,27 @@ use Override;
 /**
  * The Memory domain: text an agent needs after its context is compacted, kept while its weight lasts.
  */
-final readonly class MemoryDomain implements Domain, ExtensionProvider, ScreenProvider
+#[Registers(
+    models: ['memory' => Memory::class],
+    commands: [
+        CreateMemoryCommand::class,
+        UpdateMemoryCommand::class,
+        DeleteMemoryCommand::class,
+        WeighMemoriesCommand::class,
+        FadeMemoriesCommand::class,
+    ],
+    tools: [
+        IndexMemoriesTool::class,
+        CreateMemoryTool::class,
+        UpdateMemoryTool::class,
+        DeleteMemoryTool::class,
+        WeighMemoriesTool::class,
+    ],
+    states: [MemoryRootState::class, MemoryMarksState::class, MemoryWorkState::class, WeighMemoriesState::class],
+    pages: [MemoryIndexPage::class, MemoryShowPage::class],
+    extensions: [EditedMemoryMark::class, SavedMemoryMark::class, WeighedMemoriesMark::class, MemoryCard::class],
+)]
+final readonly class MemoryDomain implements Domain
 {
     #[Override]
     public function title(): string
@@ -59,33 +77,9 @@ final readonly class MemoryDomain implements Domain, ExtensionProvider, ScreenPr
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class],
+            required: [InboxesDomain::class, AgentsDomain::class],
             optional: [ChatDomain::class],
         );
-    }
-
-    #[Override]
-    public function commands(): array
-    {
-        return [
-            CreateMemoryCommand::class,
-            UpdateMemoryCommand::class,
-            DeleteMemoryCommand::class,
-            WeighMemoriesCommand::class,
-            FadeMemoriesCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [
-            IndexMemoriesTool::class,
-            CreateMemoryTool::class,
-            UpdateMemoryTool::class,
-            DeleteMemoryTool::class,
-            WeighMemoriesTool::class,
-        ];
     }
 
     #[Override]
@@ -104,24 +98,6 @@ final readonly class MemoryDomain implements Domain, ExtensionProvider, ScreenPr
     public function routes(): array
     {
         return [];
-    }
-
-    #[Override]
-    public function screens(): array
-    {
-        return [MemoryIndexPage::class, MemoryShowPage::class];
-    }
-
-    #[Override]
-    public function recordTypes(): array
-    {
-        return ['memory' => Memory::class];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(Memory::class);
     }
 
     #[Override]
@@ -156,20 +132,8 @@ final readonly class MemoryDomain implements Domain, ExtensionProvider, ScreenPr
     }
 
     #[Override]
-    public function states(): array
-    {
-        return [MemoryRootState::class, MemoryMarksState::class, MemoryWorkState::class, WeighMemoriesState::class];
-    }
-
-    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::none();
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [EditedMemoryMark::class, SavedMemoryMark::class, WeighedMemoriesMark::class, MemoryCard::class];
     }
 }

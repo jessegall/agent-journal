@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexMessagesTool::class)]
 final class IndexMessagesToolTest extends EngineTestCase
@@ -31,7 +31,7 @@ final class IndexMessagesToolTest extends EngineTestCase
             'inbox' => $inbox->id,
             'page_size' => 1,
         ])
-            ->assertSee(['"message":1', '"body":"Waiting"', '"total":2'])
+            ->assertSee(['"number":1', '"body":"Waiting"', '"total":2'])
             ->assertDontSee('"body":"Mine"');
 
         JournalServer::tool(IndexMessagesTool::class, [

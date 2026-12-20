@@ -11,6 +11,8 @@ use Domain\Questions\Dto\QuestionCreatedPayload;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsDomain;
+use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Domain\Scripts\ScriptsDomain;
 use Override;
@@ -19,53 +21,10 @@ use Override;
  * A question that was created, with the chat it was created in, for agents and users alike.
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
+#[TriggeredBy(QuestionCreated::class, 'Agent', 'User')]
+#[WordOf(QuestionsDomain::class, 'QuestionCreated', QuestionCreatedPayload::class)]
 final readonly class QuestionCreatedTrigger implements ScriptTrigger
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'QuestionCreated';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function domain(): string
-    {
-        return QuestionsDomain::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function source(): string
-    {
-        return QuestionCreated::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function recipients(): array
-    {
-        return ['Agent', 'User'];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function values(): string
-    {
-        return QuestionCreatedPayload::class;
-    }
-
     /**
      * {@inheritDoc}
      *

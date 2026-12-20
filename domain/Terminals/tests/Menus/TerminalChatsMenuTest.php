@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Terminals\Menus\TerminalChatsMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(TerminalChatsMenu::class)]
 final class TerminalChatsMenuTest extends EngineTestCase

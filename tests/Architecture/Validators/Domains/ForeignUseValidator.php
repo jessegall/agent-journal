@@ -46,7 +46,7 @@ final readonly class ForeignUseValidator extends CodeValidator
      * What a domain offers: its root classes, events, contracts with the traits that fill them, the values its API takes
      * and gives back, the layouts and requests a child page extends, its script words, and its models as a type.
      */
-    private const string OFFERED = '/^(?:\w+|(?:\w+\\\\)?(?:Events|Contracts|Concerns|Data|Dto|Resources|Enums|Exceptions|Models|Attributes)\\\\.+|Http\\\\(?:Layouts|Requests)\\\\.+)$/';
+    private const string OFFERED = '/^(?:\w+|(?:\w+\\\\)?(?:Events|Contracts|Concerns|Data|Dto|Resources|Enums|Exceptions|Models|Attributes)\\\\.+|Http\\\\(?:Layouts|Requests|Dialogs)\\\\.+)$/';
 
     /**
      * The one read of another domain's form request a domain may make: the id of the record its address names.

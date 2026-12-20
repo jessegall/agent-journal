@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Menus;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
+use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -20,17 +21,9 @@ use Override;
 /**
  * Adds the other folder choice to the menu of an agent's folder that could not be prepared.
  */
+#[ExtendsMenu(RecordMenu::KEY)]
 final readonly class ProjectCheckoutMenuExtension implements MenuExtension
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function menuKey(): string
-    {
-        return RecordMenu::KEY;
-    }
-
     /**
      * {@inheritDoc}
      */

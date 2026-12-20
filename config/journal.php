@@ -41,6 +41,12 @@ return [
     'on_server' => env('JOURNAL_ON_SERVER', 'no') === 'yes',
 
     /*
+     * The code in the address a server's installer prints, without which nobody makes the first account; empty on your own
+     * machine, where nothing asks for it. The installer writes JOURNAL_SETUP_CODE.
+     */
+    'setup_code' => env('JOURNAL_SETUP_CODE'),
+
+    /*
      * Whether the code runs with no database at all, as when the frontend's routes and types are written on the
      * machine; every listed domain then counts as on. Set by those commands alone with JOURNAL_WITHOUT_DATABASE=yes.
      */

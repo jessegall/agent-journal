@@ -30,7 +30,9 @@ final readonly class KeepOnlyChatTabController
     #[SeparateCommands('Each other tab is closed on its own, and one that is already closed changes nothing.')]
     public function __invoke(ChatRequest $request): RedirectResponse
     {
-        $others = $this->inboxes->findMany(InboxFilters::shownTo($this->current->actor())->except($request->recordId()));
+        $others = $this->inboxes->findMany(
+            InboxFilters::shownTo($this->current->actor())->except($request->recordId()),
+        );
 
         foreach ($others as $other) {
             $this->closeTabOf($other);

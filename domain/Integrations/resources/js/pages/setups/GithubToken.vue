@@ -19,7 +19,7 @@ defineProps<Required<GithubTokenSetupPage>>();
                 :layout="layout"
                 :token="token"
                 :connect-href="connectHref"
-                :repositories-href="repositoriesHref"
+                :repositories-step="repositoriesStep"
             />
         </template>
     </SetupStepPageLayout>

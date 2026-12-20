@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Models;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ToolkitBuild::class)]
 final class ToolkitBuildTest extends EngineTestCase

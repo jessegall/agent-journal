@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentDeleted;
 use Domain\Comments\Resources\CommentResource;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteCommentCommand::class)]
 final class DeleteCommentTest extends EngineTestCase

@@ -14,12 +14,17 @@ use Override;
 final class NotificationRequest extends RecordRequest
 {
     /**
+     * The notification, read once for the request.
+     */
+    private Notification $notification;
+
+    /**
      * The notification the address names; not found when it does not exist.
      */
     #[Override]
     public function record(): Notification
     {
-        return Notification::query()->findOrFail($this->recordId());
+        return $this->notification ??= Notification::query()->findOrFail($this->recordId());
     }
 
     /**

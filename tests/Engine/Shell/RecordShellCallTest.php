@@ -14,9 +14,9 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Testing\Attributes\ListenerTest;
 use Illuminate\Support\Str;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\ListenerTest;
 
 #[ListenerTest(RecordShellCall::class)]
 final class RecordShellCallTest extends TestDomainTestCase

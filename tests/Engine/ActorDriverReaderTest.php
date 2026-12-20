@@ -8,11 +8,11 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\ActorDriverReader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ActorDriverReader::class)]
 final class ActorDriverReaderTest extends EngineTestCase

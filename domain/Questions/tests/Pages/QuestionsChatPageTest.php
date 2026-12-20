@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Live\LiveGroup;
+use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Http\Pages\QuestionsChatPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(QuestionsChatPage::class)]
 final class QuestionsChatPageTest extends EngineTestCase
@@ -30,7 +31,7 @@ final class QuestionsChatPageTest extends EngineTestCase
         $this->get(
             route('chats.questions', ['inbox' => $chat->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', QuestionsChatPage::key())
+            ->where('layout.panel.openKey', ChildScreen::of(QuestionsChatPage::class)->key)
             ->has('items', 1)
             ->where('items.0.key', $question->id)
             ->where('items.0.href', route('questions.show', $question->id)));

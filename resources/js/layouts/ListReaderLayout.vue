@@ -25,25 +25,26 @@ const LIST_WIDTH = 460;
     <div class="@container/page flex h-full min-h-0 flex-col">
         <slot name="phone-tabs" />
         <div class="flex min-h-40 flex-1 flex-col @2xl:flex-row">
-            <section
-                v-if="!listHidden"
-                data-list-pane
-                class="min-h-0 shrink-0 flex-col border-border @2xl:flex @2xl:max-h-none @2xl:border-b-0"
-                :class="{
-                    'flex max-h-[45%] border-b': narrowShows === 'both' && $slots.reader,
-                    hidden: narrowShows === 'reader',
-                    'flex @max-2xl:flex-1': narrowShows === 'list',
-                    '@2xl:w-(--list-width) @2xl:border-r': $slots.reader,
-                    'flex flex-1': !$slots.reader,
-                }"
-                :style="{ '--list-width': `min(${LIST_WIDTH}px, 50%)` }"
-            >
-                <slot name="header" />
-                <div scroll-region class="min-h-0 flex-1 overflow-y-auto">
-                    <slot name="list" />
-                </div>
-                <slot name="footer" />
-            </section>
+            <template v-if="!listHidden">
+                <section
+                    data-list-pane
+                    class="min-h-0 shrink-0 flex-col border-border @2xl:flex @2xl:max-h-none @2xl:border-b-0"
+                    :class="{
+                        'flex max-h-[45%] border-b': narrowShows === 'both' && $slots.reader,
+                        hidden: narrowShows === 'reader',
+                        'flex @max-2xl:flex-1': narrowShows === 'list',
+                        '@2xl:w-(--list-width) @2xl:border-r': $slots.reader,
+                        'flex flex-1': !$slots.reader,
+                    }"
+                    :style="{ '--list-width': `min(${LIST_WIDTH}px, 50%)` }"
+                >
+                    <slot name="header" />
+                    <div scroll-region class="min-h-0 flex-1 overflow-y-auto">
+                        <slot name="list" />
+                    </div>
+                    <slot name="footer" />
+                </section>
+            </template>
             <template v-if="$slots.reader">
                 <section
                     scroll-region

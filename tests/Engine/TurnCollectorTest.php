@@ -6,10 +6,12 @@ namespace Tests\Engine;
 
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\TurnCollector;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(TurnCollector::class)]
 final class TurnCollectorTest extends EngineTestCase
@@ -40,5 +42,25 @@ final class TurnCollectorTest extends EngineTestCase
         $collector->output(new DriverOutput(DriverOutputType::TurnFailed, new Some('Interrupted')));
 
         $this->assertTrue($collector->reply()->isEmpty());
+    }
+
+    public function test_the_reply_holds_every_text_written_in_the_turn_once(): void
+    {
+        $collector = new TurnCollector();
+
+        $collector->openRun(new RunOrigin('run', 'actor', 'inbox:chat'), []);
+
+        $texts = ['First', 'Second'];
+
+        foreach ($texts as $text) {
+            $collector->startText(DriverTextType::Thinking);
+            $collector->addWords('A thought');
+            $collector->startText(DriverTextType::Reply);
+            $collector->addWords($text);
+        }
+
+        $collector->output(new DriverOutput(DriverOutputType::TurnCompleted, new Some('Second')));
+
+        $this->assertSame(implode("\n\n", $texts), $collector->reply()->get());
     }
 }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateMemoryTool::class)]
 final class CreateMemoryToolTest extends EngineTestCase

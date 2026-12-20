@@ -64,7 +64,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
             foreach ($class->getMethods() as $method) {
                 $isPassed = in_array($method->name->toString(), CallableMethodReader::passedMethodsOf(NodeIndex::findInstanceOf($file->statements, CallLike::class)), true);
 
-                if ($isPassed || $method->stmts === null || self::isListenerHandle($method) || self::fillsAnInheritedSignature($file, $className, $method)) {
+                if ($isPassed || $method->stmts === null || self::isFilledByFramework($method) || self::fillsAnInheritedSignature($file, $className, $method)) {
                     continue;
                 }
 
@@ -206,20 +206,21 @@ final readonly class UnusedParameterValidator extends CodeValidator
     }
 
     /**
-     * Whether the method is reached by its parameters' types: a listener's handle, or a state's on<Moment> hook.
+     * Whether the framework fills the parameters by their types or places: a listener's handle, a state's on<Moment> hook
+     * or the action of a controller.
      */
-    private static function isListenerHandle(ClassMethod $method): bool
+    public static function isFilledByFramework(ClassMethod $method): bool
     {
         $name = $method->name->toString();
         $isHook = self::regexMatch('/^on[A-Z]/', $name) === 1;
 
-        return $isHook || ($name === 'handle' && count($method->params) === 1);
+        return $isHook || $name === '__invoke' || ($name === 'handle' && count($method->params) === 1);
     }
 
     /**
      * Whether the method's body reads the parameter, or the parameter is a promoted property.
      */
-    private static function isRead(ClassMethod $method, Param $parameter): bool
+    public static function isRead(ClassMethod $method, Param $parameter): bool
     {
         $name = $parameter->var instanceof Variable ? $parameter->var->name : null;
 

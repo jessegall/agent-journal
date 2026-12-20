@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\UnarchiveChatController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(UnarchiveChatController::class)]
 final class UnarchiveChatControllerTest extends EngineTestCase
@@ -22,6 +22,6 @@ final class UnarchiveChatControllerTest extends EngineTestCase
 
         $this->from('/chats')->post("/chats/{$chat->id}/unarchive")->assertRedirect('/chats');
 
-        $this->assertFalse($inboxes->findOrFail($chat->id)->isArchived);
+        $this->assertFalse($inboxes->findOrFailById($chat->id)->isArchived);
     }
 }

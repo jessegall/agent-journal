@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
@@ -13,6 +11,8 @@ use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateSkillCommand::class)]
 final class UpdateSkillTest extends EngineTestCase

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Questions\Http\Menus\QuestionChatMenuExtension;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(QuestionChatMenuExtension::class)]
 final class QuestionChatMenuExtensionTest extends EngineTestCase

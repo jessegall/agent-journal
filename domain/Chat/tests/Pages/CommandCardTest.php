@@ -16,9 +16,8 @@ use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\IconStatus;
+use App\Http\Screens\Attributes\ChildScreen;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\CommandCardData;
 use Domain\Chat\Enums\ProcessOutcome;
@@ -28,6 +27,8 @@ use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CommandCard::class)]
 final class CommandCardTest extends EngineTestCase
@@ -49,7 +50,7 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame('make', $card->title);
         $this->assertSame("<b>ok</b>\n", $card->output->get());
         $this->assertSame(RecordCardStatus::Ended, $card->status);
-        $this->assertSame(route(ChatTerminalPage::route(), ['inbox' => $chatId]), $card->href);
+        $this->assertSame(route(ChildScreen::of(ChatTerminalPage::class)->route, ['inbox' => $chatId]), $card->href);
 
         $this->assertSame([IconStatus::Done, ProcessOutcome::Success->label()], [
             $card->iconStatus->get(),

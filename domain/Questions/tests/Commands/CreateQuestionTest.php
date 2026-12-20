@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Events\QuestionCreated;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateQuestionCommand::class)]
 final class CreateQuestionTest extends EngineTestCase

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Domains\EngineServiceProvider;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use LogicException;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(EngineServiceProvider::class)]
 final class EngineServiceProviderTest extends EngineTestCase

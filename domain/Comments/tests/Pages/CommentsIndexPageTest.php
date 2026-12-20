@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Domain\Comments\Resources\CommentResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(CommentsIndexPage::class)]
 final class CommentsIndexPageTest extends EngineTestCase

@@ -26,7 +26,10 @@ final readonly class ShowCloneCredentialsController
      */
     public function __invoke(CloneCredentialsRequest $request): Response
     {
-        $import = RepositoryImport::query()->cloningWithToken($request->tokenDigest())->option()->getOrCall(static fn (): never => abort(404));
+        $import = RepositoryImport::query()
+            ->cloningWithToken($request->tokenDigest())
+            ->option()
+            ->getOrCall(static fn (): never => abort(404));
 
         abort_unless($request->isFor($import->repository), 404);
 

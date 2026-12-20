@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Pages\Setups\ReadySetupPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ReadySetupPage::class)]
 final class ReadySetupPageTest extends EngineTestCase

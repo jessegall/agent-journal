@@ -6,8 +6,8 @@ namespace App\Engine\DomainSwitches\Commands\UpdateDomainSwitch;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Domains\Contracts\CoreDomain;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\RunningWorkReader;
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
@@ -58,12 +58,10 @@ final readonly class UpdateDomainSwitchHandler extends CommandHandler
         $required = array_map(get_class(...), $this->domains->requirementsOf($domain));
 
         $affected = [$domain, ...$this->domains->dependantsOf($domain)];
+        $label = $domain->title();
+        $isCore = DomainFolder::isCore($domain);
+        $runningWork = $this->work->linesOf(array_map(get_class(...), $affected));
 
-        return new SwitchedDomain(
-            $domain->title(),
-            $domain instanceof CoreDomain,
-            $required,
-            $this->work->linesOf($affected),
-        );
+        return new SwitchedDomain($label, $isCore, $required, $runningWork);
     }
 }

@@ -6,8 +6,9 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
+use App\Http\Pages\Setups\Data\SetupStepLayoutData;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,13 +25,33 @@ final class DialogChoiceData extends JournalData
         get => __('core.dialog_choice.close_label');
     }
 
+    public function __construct(
+        public readonly SetupStepLayoutData $layout,
+    ) {}
+
     /**
+     * The title with its line and a card for each way on.
+     *
+     * @param  string  $heading
      * @param  string  $line
      * @param  list<SetupOptionData>  $options
+     * @return self
      */
-    public function __construct(
-        public readonly string $line,
-        #[DataCollectionOf(SetupOptionData::class)]
-        public readonly array $options,
-    ) {}
+    public static function offering(string $heading, string $line, array $options): self
+    {
+        $none = Optional::create();
+
+        $layout = SetupStepLayoutData::ofStep(
+            $heading,
+            $line,
+            $none,
+            $none,
+            $options,
+            isCentred: false,
+            isWide: false,
+            isFinished: false,
+        );
+
+        return new self($layout);
+    }
 }

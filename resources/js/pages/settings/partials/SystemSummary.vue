@@ -22,7 +22,7 @@ defineOptions({
 </script>
 
 <template>
-    <div class="flex max-w-190 flex-col gap-6 px-8 pt-6" data-system-summary>
+    <div class="flex max-w-190 flex-col gap-6 px-4 @2xl/page:px-8 pt-6" data-system-summary>
         <VersionSummary :version="version" />
         <div class="flex flex-col gap-2" data-setups>
             <SettingGroup :title="setups.title">

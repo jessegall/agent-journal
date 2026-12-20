@@ -6,16 +6,15 @@ namespace App\Engine\Drivers\Accounts\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Models;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\RootModel;
-use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
-use App\Engine\Drivers\Accounts\Dto\LoginFilePresence;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
 use App\Engine\Drivers\Accounts\Events\AccountRenewed;
@@ -23,6 +22,7 @@ use App\Engine\Drivers\Accounts\Events\AccountUpdated;
 use App\Engine\Drivers\Accounts\Events\AccountUsageLimitsRecorded;
 use App\Engine\Drivers\Accounts\Events\AccountUsageRecorded;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Drivers\Accounts\Models\Concerns\Api\AccountRelationApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\DriverEffort;
@@ -35,6 +35,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -52,6 +53,8 @@ use Override;
  * @property int $used_tokens
  * @property ClearableOption<string> $subscription
  * @property DataCollection<int, UsageLimitData> $usage_limits
+ * @property string $owner_actor_id
+ * @property-read Models\Actor $ownerActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -71,6 +74,7 @@ use Override;
 #[Table('accounts')]
 final class Account extends RootModel
 {
+    use AccountRelationApi;
     use BelongsToOneActor;
 
     protected $attributes = [
@@ -101,35 +105,6 @@ final class Account extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The login in this folder as an account, named after its provider when no label is given; refused when the folder
-     * holds no login of its provider.
-     */
-    public static function create(
-        string $id,
-        LoginFilePresence $login,
-        DefaultAccountLabel $default,
-        CreateAccountData $data,
-    ): self {
-        self::assertLoginHeld($id, $data->provider, $login);
-
-        $account = new self();
-
-        $account->fillFromData($data);
-
-        $account->id = $id;
-
-        if (! $account->hasAttribute('label')) {
-            $account->label = $default->label();
-        }
-
-        $account->save();
-
-        $account->raise(new AccountCreated($account->id, $account->provider));
-
-        return $account;
-    }
-
-    /**
      * The actor's local account for the driver: the login on their own machine, which the journal does not hold.
      */
     public static function createLocal(string $id, Actor $actor, CreateLocalAccountData $data): self
@@ -137,11 +112,11 @@ final class Account extends RootModel
         $account = new self();
 
         $account->setActor($actor);
+        $account->setOwnerActor($actor);
 
         $account->fillFromData($data);
 
         $account->id = $id;
-
         $account->label = __('core.engine.drivers.accounts.local_label_prefix').$data->provider->label();
 
         $account->save();
@@ -169,6 +144,7 @@ final class Account extends RootModel
 
         $account->id = $login->id;
         $account->provider = $login->provider;
+        $account->owner_actor_id = $login->actor_id;
         $account->label = $accountName->getOrCall($default->label(...));
 
         $account->save();
@@ -241,7 +217,27 @@ final class Account extends RootModel
         $this->raise(new AccountRenewed($this->id, $this->provider));
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The owner actor of the account.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function ownerActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
+    }
+
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the actor manages the account, and so may change and remove it.
+     */
+    public function isOwnedBy(Actor $actor): bool
+    {
+        return $this->owner_actor_id === $actor->actorId();
+    }
 
     /**
      * Whether the account is a local one: the login on its owner's own machine, which the journal does not hold.
@@ -259,6 +255,22 @@ final class Account extends RootModel
     public function lowestEffort(): DriverEffort
     {
         return $this->provider->lowestEffort();
+    }
+
+    /**
+     * The key of the model a new agent on the account starts with.
+     */
+    public function firstModelKey(): string
+    {
+        return $this->provider->modelKeys()[0];
+    }
+
+    /**
+     * The key of the effort a new agent on the account starts with.
+     */
+    public function defaultEffortKey(): string
+    {
+        return $this->provider->defaultEffort()->key();
     }
 
     /**
@@ -316,16 +328,6 @@ final class Account extends RootModel
         }
     }
 
-    /**
-     * Refuses an account whose folder holds no login of its provider.
-     */
-    private static function assertLoginHeld(string $id, AccountProvider $provider, LoginFilePresence $login): void
-    {
-        if (! $login->isHeld) {
-            throw AccountRefused::loginMissing($id, $provider->key());
-        }
-    }
-
     // ----------[ Internals ]----------
 
     /**
@@ -369,9 +371,7 @@ final class Account extends RootModel
      */
     private function offeredValue(mixed $value, string $property): mixed
     {
-        $isDeliveryMethod = $property === 'deliveryMethod';
-
-        if ($isDeliveryMethod) {
+        if ($property === 'deliveryMethod') {
             $this->assertDeliveryMethodOffered($value);
         }
 

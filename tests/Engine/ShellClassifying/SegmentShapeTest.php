@@ -7,9 +7,9 @@ namespace Tests\Engine\ShellClassifying;
 use App\Engine\Shell\Classifying\Embedding\SegmentShape;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(SegmentShape::class)]
 final class SegmentShapeTest extends EngineTestCase

@@ -9,7 +9,7 @@ use App\Http\Data\ReaderSettingData;
 use Domain\Core\Agents\Contracts\AgentContract;
 
 /**
- * A setting another domain adds to the pop-up of a chat's agent, below its model and effort.
+ * A setting another domain adds to the menu of a chat's agent, above its model and effort.
  */
 interface AgentMenuSetting
 {

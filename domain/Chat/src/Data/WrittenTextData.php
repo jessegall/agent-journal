@@ -11,10 +11,12 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Http\Data\TextBlockData;
 use App\Http\Support\LineBreakStyle;
+use Closure;
 use Illuminate\Support\Str;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * A text of an agent's turn as far as it is written.
+ * What an agent wrote in its turn so far: the text in hand, and the reply texts before it.
  */
 final class WrittenTextData extends JournalData
 {
@@ -34,32 +36,71 @@ final class WrittenTextData extends JournalData
     private const string SENTENCE_END = '/[.!?:]\s*$/';
 
     /**
+     * @param  string  $runId
      * @param  DriverTextType  $type
-     * @param  int  $number  the number of the text within its turn
-     * @param  int  $position  the place of the last words in the text, from one
+     * @param  int  $position  the place of the last words in the turn, from one
      * @param  string  $words
+     * @param  list<string>  $previousReplies
      */
     public function __construct(
+        #[Ulid]
+        public readonly string $runId,
         public readonly DriverTextType $type,
-        public readonly int $number,
         public readonly int $position,
         public readonly string $words,
+        public readonly array $previousReplies,
     ) {}
 
     /**
-     * The text with the words of the piece at its end; only those for the first piece of a text.
+     * What is written in the run once the piece is added: to the text in hand, or as the start of the next one.
      *
+     * @param  string  $runId
      * @param  Option<self>  $written
      * @param  TurnTextPiece  $piece
      * @return self
      */
-    public static function following(Option $written, TurnTextPiece $piece): self
+    public static function following(string $runId, Option $written, TurnTextPiece $piece): self
     {
-        $before = $written
-            ->filterNot(static fn (): bool => $piece->isFirst())
-            ->map(static fn (self $text): string => $text->words);
+        $position = $written->map(static fn (self $text): int => $text->position)->getOrElse(0);
 
-        return new self($piece->type, $piece->number, $piece->position, implode([...$before, $piece->words]));
+        $before = $written->filterNot(static fn (): bool => $piece->isFirst())->map(
+            static fn (self $text): string => $text->words,
+        );
+
+        $previous = $written
+            ->map(static fn (self $text): array => $text->repliesBefore($piece))
+            ->getOrElse([]);
+
+        return new self($runId, $piece->type, $position + 1, implode([...$before, $piece->words]), $previous);
+    }
+
+    /**
+     * The reply texts that were whole before the piece: all of them when it starts a new one.
+     *
+     * @param  TurnTextPiece  $piece
+     * @return list<string>
+     */
+    private function repliesBefore(TurnTextPiece $piece): array
+    {
+        if ($piece->isFirst()) {
+            return $this->replies();
+        }
+
+        return $this->previousReplies;
+    }
+
+    /**
+     * The same texts with each one changed.
+     *
+     * @param  Closure(string): string  $change
+     * @return self
+     */
+    public function mapTexts(Closure $change): self
+    {
+        return clone ($this, [
+            'words' => $change($this->words),
+            'previousReplies' => array_map($change, $this->previousReplies),
+        ]);
     }
 
     /**
@@ -82,18 +123,40 @@ final class WrittenTextData extends JournalData
     }
 
     /**
-     * The reply without its opening command, drawn as its message will be; nothing for a thought.
+     * The reply of the turn without its opening commands, drawn as its message will be.
      *
      * @return list<TextBlockData>
      */
     public function blocks(): array
     {
-        if ($this->type->isNot(DriverTextType::Reply)) {
-            return [];
+        $texts = array_map(self::withoutCommand(...), $this->replies());
+
+        return TextBlockData::paragraphsOf(implode("\n\n", $texts), 'text', LineBreakStyle::Kept);
+    }
+
+    /**
+     * Every reply text of the turn, the one in hand last.
+     *
+     * @return list<string>
+     */
+    private function replies(): array
+    {
+        $isReply = $this->type->is(DriverTextType::Reply);
+
+        if ($isReply) {
+            return [...$this->previousReplies, $this->words];
         }
 
-        $pieces = preg_split(self::REPLY_COMMAND, $this->words) ?: [];
+        return $this->previousReplies;
+    }
 
-        return TextBlockData::paragraphsOf(implode($pieces), "text-{$this->number}", LineBreakStyle::Kept);
+    /**
+     * The reply text without the command it opens with.
+     */
+    private static function withoutCommand(string $reply): string
+    {
+        $segments = preg_split(self::REPLY_COMMAND, $reply) ?: [];
+
+        return implode($segments);
     }
 }

@@ -23,7 +23,7 @@ const { choose } = useHostedActions();
 
 <template>
     <BaseButton
-        class="row-span-3 flex min-h-19 w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[12px] border border-dashed border-border-3 p-3.5 text-center hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        class="flex min-h-17 w-full cursor-pointer items-center gap-2.5 self-start rounded-[12px] border border-dashed border-border-3 p-3.5 text-left hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         data-add-account
         @click="choose(action)"
     >

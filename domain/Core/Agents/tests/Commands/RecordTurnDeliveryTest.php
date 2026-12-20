@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
@@ -18,6 +16,8 @@ use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RecordTurnDeliveryCommand::class)]
 final class RecordTurnDeliveryTest extends EngineTestCase
@@ -89,7 +89,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $writer = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
         $sent = $this->asActor($writer, fn () => $inboxes->send($this->inboxId(), 'First'));
-        $message = $this->asActor($writer, fn () => $inboxes->findMessage($sent->id)->get());
+        $message = $this->asActor($writer, fn () => $inboxes->findMessageById($sent->id)->get());
         $observation = $this->observedOf([$message->id], TurnDeliveryStatus::Accepted);
         $filters = MessageFilters::inInbox($this->inboxId())->unreadBy($reader);
 

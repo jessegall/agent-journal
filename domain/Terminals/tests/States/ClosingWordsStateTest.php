@@ -13,8 +13,6 @@ use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
@@ -25,6 +23,8 @@ use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Event;
 use RuntimeException;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(ClosingWordsState::class)]
 final class ClosingWordsStateTest extends EngineTestCase

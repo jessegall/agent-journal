@@ -23,6 +23,14 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a turn that stopped on an error nobody expected.
+     */
+    public static function turnBroken(): self
+    {
+        return new self('agent.turn_broken', __('agents.refused.turn_broken'));
+    }
+
+    /**
      * Refuses deleting an agent a run keeps busy without force.
      */
     public static function busy(string $name, string $reason): self

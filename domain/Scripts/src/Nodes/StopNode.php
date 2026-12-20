@@ -7,6 +7,7 @@ namespace Domain\Scripts\Nodes;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\States\StateResponse;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\StopKeyword;
@@ -24,7 +25,7 @@ final class StopNode extends ScriptNode
     #[Override]
     public function keyword(): string
     {
-        return StopKeyword::words();
+        return Keyword::of(StopKeyword::class)->words;
     }
 
     #[Override]
@@ -42,8 +43,10 @@ final class StopNode extends ScriptNode
     #[Override]
     public function validateWith(ScriptValidation $validation): void
     {
-        $validation->refuseUnderEvent($this->line, StopKeyword::words());
+        $keyword = Keyword::of(StopKeyword::class);
 
-        $validation->requireActorTypes(new StopKeyword()->recipients(), StopKeyword::words(), $this->line);
+        $validation->refuseUnderEvent($this->line, $keyword->words);
+
+        $validation->requireActorTypes($keyword->recipients, $keyword->words, $this->line);
     }
 }

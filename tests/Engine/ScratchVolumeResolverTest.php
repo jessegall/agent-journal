@@ -10,10 +10,10 @@ use App\Engine\Projects\Exceptions\StorageFormatRefused;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Projects\StorageFormat;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Override;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ScratchVolumeResolver::class)]
 final class ScratchVolumeResolverTest extends EngineTestCase

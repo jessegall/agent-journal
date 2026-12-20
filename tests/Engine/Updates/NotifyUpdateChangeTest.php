@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Updates;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
 use App\Engine\Updates\Events\UpdateChanged;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(NotifyUpdateChangeCommand::class)]
 final class NotifyUpdateChangeTest extends EngineTestCase

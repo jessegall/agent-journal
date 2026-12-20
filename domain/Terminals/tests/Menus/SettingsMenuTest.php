@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Terminals\Menus\SettingsMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(SettingsMenu::class)]
 final class SettingsMenuTest extends EngineTestCase
@@ -31,10 +31,7 @@ final class SettingsMenuTest extends EngineTestCase
     {
         $screen = new SettingsMenu('Ada', 'Claude', [], [], 'off')->toMenuResponse();
 
-        $expected = [
-            MenuAction::edit()->hint()->label,
-            MenuAction::goBack()->hint()->label,
-        ];
+        $expected = [MenuAction::edit()->hint()->label, MenuAction::goBack()->hint()->label];
 
         $actual = array_column($screen->sections[3]->keys, 'label');
 

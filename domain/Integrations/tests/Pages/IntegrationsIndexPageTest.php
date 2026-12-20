@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Pages;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
+use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
+use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(IntegrationsIndexPage::class)]
 final class IntegrationsIndexPageTest extends EngineTestCase
@@ -57,12 +60,15 @@ final class IntegrationsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.actions.primary.href', route('integrations.add'))
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(AddIntegrationDialog::class)->key)
             ->missing('frame.actions.options')
             ->where('frame.empty.title', __('integrations.empty_notice.title'))
             ->where('landing.ways.0.title', __('integrations.label'))
-            ->where('landing.ways.0.line', fn (string $line): bool => str_contains($line, __('integrations.provider.github.line')))
-            ->where('landing.ways.0.action.href', route('projects.add.github')));
+            ->where(
+                'landing.ways.0.line',
+                fn (string $line): bool => str_contains($line, __('integrations.provider.github.line')),
+            )
+            ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(GithubProjectDialog::class)->key));
     }
 
     public function test_the_landing_page_offers_each_service_once_as_a_card(): void

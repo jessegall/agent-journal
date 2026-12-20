@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use Illuminate\Database\Eloquent\Model;
@@ -41,7 +42,7 @@ final readonly class FluentChainValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'fluent-chains:1';
+        return 'fluent-chains:2';
     }
 
     /**
@@ -62,7 +63,7 @@ final readonly class FluentChainValidator extends CodeValidator
         $fluent = [];
 
         foreach ($file->reflectors() as $type) {
-            if (! $type->isClass() || $type->isSubclassOf(Model::class) || $type->isReadOnly()) {
+            if (! $type->isClass() || $type->isSubclassOf(Model::class) || $type->isSubclassOf(JournalDto::class) || $type->isReadOnly()) {
                 continue;
             }
 

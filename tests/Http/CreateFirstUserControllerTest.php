@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Setup\CreateFirstUserController;
 use App\Models\User;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CreateFirstUserController::class)]
 final class CreateFirstUserControllerTest extends EngineTestCase

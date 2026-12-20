@@ -37,6 +37,7 @@ final class AccountCardData extends JournalData implements Contextual
      * @param  string  $line  the provider with the subscription, when it is known
      * @param  string  $state
      * @param  Option<AccountLimitsData>  $accountLimits  none while no limit was reported
+     * @param  AccountAgentsData  $agents
      * @param  string  $models
      * @param  string  $weeklyTokens
      * @param  Option<MenuReferenceData>  $contextMenu
@@ -50,6 +51,7 @@ final class AccountCardData extends JournalData implements Contextual
         public readonly string $line,
         public readonly string $state,
         public readonly Option $accountLimits,
+        public readonly AccountAgentsData $agents,
         public readonly string $models,
         public readonly string $weeklyTokens,
         public readonly Option $contextMenu,
@@ -59,7 +61,7 @@ final class AccountCardData extends JournalData implements Contextual
     /**
      * The card of the account, with the mark of its driver.
      */
-    public static function ofAccount(Account $account, DriverMarkData $mark): self
+    public static function fromAccount(Account $account, DriverMarkData $mark, AccountAgentsData $agents): self
     {
         return self::builder()
             ->id($account->id)
@@ -68,7 +70,8 @@ final class AccountCardData extends JournalData implements Contextual
             ->line(self::lineOf($account))
             ->state(self::stateOf($account))
             ->accountLimits(AccountLimitsData::ofAccount($account))
-            ->models(implode(', ', $account->provider->modelNames()))
+            ->agents($agents)
+            ->models($account->provider->modelLine())
             ->weeklyTokens(self::weeklyTokensOf($account))
             ->contextMenu(MenuReferenceData::to(AccountMenu::class, $account->id))
             ->renameUrl(ReaderActionAddress::of(UpdateAccountCommand::class, $account->id))

@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
-use App\Engine\Bus\Exceptions\ActorTypeRefused;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(StartAgentWaitCommand::class)]
 final class StartAgentWaitTest extends EngineTestCase
@@ -55,15 +54,6 @@ final class StartAgentWaitTest extends EngineTestCase
             && $created->segmentId === self::SEGMENT
             && $created->command === self::COMMAND
             && $created->title === self::TITLE);
-    }
-
-    public function test_a_user_cannot_start_a_wait(): void
-    {
-        $this->actor();
-
-        $data = StartAgentWaitData::new(self::COMMAND, self::TITLE);
-
-        $this->assertThrows(fn () => $this->dispatch(new StartAgentWaitCommand($data)), ActorTypeRefused::class);
     }
 
     public function test_a_command_named_without_its_redirections_is_found(): void

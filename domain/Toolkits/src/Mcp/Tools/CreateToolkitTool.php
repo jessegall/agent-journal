@@ -9,13 +9,13 @@ use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Mcp\ToolkitSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('toolkits_create')]
 #[Description('toolkits.mcp.tools.create.description')]
 final class CreateToolkitTool extends CommandTool
 {
-    protected string $name = 'toolkits_create';
-
     protected string $command = CreateToolkitEntryCommand::class;
 
     /**

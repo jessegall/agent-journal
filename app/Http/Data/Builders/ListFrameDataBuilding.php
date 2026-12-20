@@ -135,17 +135,6 @@ final class ListFrameDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the dialogs set.
-     *
-     * @param  array<mixed>  $dialogs
-     * @return self
-     */
-    public function dialogs(array $dialogs): self
-    {
-        return $this->with('dialogs', $dialogs);
-    }
-
-    /**
      * The builder with the is list hidden set.
      *
      * @param  bool  $isListHidden

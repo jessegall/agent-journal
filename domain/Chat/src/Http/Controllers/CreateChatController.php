@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Some;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Http\Requests\CreateChatRequest;
 use Illuminate\Http\RedirectResponse;
@@ -30,6 +31,7 @@ final readonly class CreateChatController
             $request->chat(),
             $request->project(),
             $request->profileId(),
+            message: new Some($request->message()),
         );
 
         $conversation = $this->commands->dispatch($command);

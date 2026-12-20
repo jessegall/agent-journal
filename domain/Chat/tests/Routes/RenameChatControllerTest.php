@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\RenameChatController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(RenameChatController::class)]
 final class RenameChatControllerTest extends EngineTestCase
@@ -21,7 +21,7 @@ final class RenameChatControllerTest extends EngineTestCase
 
         $this->from('/chats')->post("/chats/{$chat->id}/rename", ['label' => 'Garden'])->assertRedirect('/chats');
 
-        $this->assertSame('Garden', $inboxes->findOrFail($chat->id)->label);
+        $this->assertSame('Garden', $inboxes->findOrFailById($chat->id)->label);
     }
 
     public function test_a_chat_keeps_its_name_when_none_is_given(): void

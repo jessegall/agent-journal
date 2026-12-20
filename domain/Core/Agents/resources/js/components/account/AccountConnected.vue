@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import OutcomeNotice from "../feedback/OutcomeNotice.vue";
 import Field from "@components/form/Field.vue";
+import DriverIcon from "@components/icon/DriverIcon.vue";
+import IconTile from "@components/icon/IconTile.vue";
+import NameBlock from "@components/text/NameBlock.vue";
+import { translate } from "@shared/translate";
 import type { AddAccountDialogData } from "@generated/types/agents";
 
 /**
@@ -11,7 +14,7 @@ import type { AddAccountDialogData } from "@generated/types/agents";
 
 defineProps<{
     dialog: AddAccountDialogData;
-    providerLabel?: string;
+    provider?: AddAccountDialogData["providers"][number];
     isNamed: boolean;
     error?: string;
 }>();
@@ -24,14 +27,25 @@ const name = defineModel<string>({ required: true });
 </script>
 
 <template>
-    <div class="flex flex-1 flex-col px-4 py-3.5">
-        <OutcomeNotice tone="success" role="status" :title="dialog.connectedTitle">
-            <b class="font-medium [overflow-wrap:anywhere] text-text">{{ providerLabel }}</b>
-            <template v-if="isNamed" #after>
-                <form class="mt-3 w-full max-w-xs text-left" data-account-name @submit.prevent="emit('finish')">
-                    <Field v-model="name" :label="dialog.nameLabel" :error="error" />
-                </form>
-            </template>
-        </OutcomeNotice>
-    </div>
+    <template v-if="provider">
+        <div class="flex items-center gap-3" role="status">
+            <IconTile class="size-8"><DriverIcon :mark="provider.mark" :size="18" /></IconTile>
+            <NameBlock>
+                <template #title>
+                    {{ translate("agents.frontend.account_connected.title", { provider: provider.mark.label }) }}
+                </template>
+                <template #subline>{{ translate("agents.frontend.account_connected.line") }}</template>
+            </NameBlock>
+        </div>
+    </template>
+    <template v-if="isNamed">
+        <form data-account-name @submit.prevent="emit('finish')">
+            <Field
+                v-model="name"
+                :label="dialog.nameLabel"
+                :hint="translate('agents.frontend.account_connected.name_hint')"
+                :error="error"
+            />
+        </form>
+    </template>
 </template>

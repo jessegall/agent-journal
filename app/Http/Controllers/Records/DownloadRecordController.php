@@ -32,7 +32,7 @@ final readonly class DownloadRecordController
     {
         $reference = new RecordReference($type, $id);
 
-        $record = $this->records->findRecord($reference)
+        $record = $this->records->findShownRecord($reference)
             ->flatMap(self::downloadableOf(...))
             ->getOrThrow(new NotFoundHttpException());
 

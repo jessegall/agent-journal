@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Plans;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -30,7 +28,6 @@ use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\Http\PlanCard;
-use Domain\Plans\Http\PlanCommentTarget;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
 use Domain\Plans\Mcp\Tools\CreatePlanTool;
@@ -48,7 +45,37 @@ use Override;
 /**
  * The Plans domain: goals with phases holding tasks in order.
  */
-final readonly class PlansDomain implements Domain, ExtensionProvider, ScreenProvider
+#[Registers(
+    models: ['plan' => Plan::class],
+    commands: [
+        CreatePlanCommand::class,
+        UpdatePlanCommand::class,
+        DeletePlanCommand::class,
+        CreatePhaseCommand::class,
+        DeletePhaseCommand::class,
+        AddPhaseTaskCommand::class,
+        RemovePlanTaskCommand::class,
+    ],
+    tools: [
+        IndexPlansTool::class,
+        CreatePlanTool::class,
+        UpdatePlanTool::class,
+        DeletePlanTool::class,
+        CreatePhaseTool::class,
+        DeletePhaseTool::class,
+        AddPhaseTaskTool::class,
+        RemovePlanTaskTool::class,
+    ],
+    pages: [
+        PlansIndexPage::class,
+        PlanShowPage::class,
+        PlanTasksPage::class,
+        ChatPlansPage::class,
+        ChatPlanPage::class,
+    ],
+    extensions: [PlanCompletedTrigger::class, PlanCard::class],
+)]
+final readonly class PlansDomain implements Domain
 {
     #[Override]
     public function title(): string
@@ -66,38 +93,9 @@ final readonly class PlansDomain implements Domain, ExtensionProvider, ScreenPro
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [TasksDomain::class, AgentsDomain::class],
+            required: [InboxesDomain::class, TasksDomain::class, AgentsDomain::class],
             optional: [ChatDomain::class, CommentsDomain::class, ScriptsDomain::class],
         );
-    }
-
-    #[Override]
-    public function commands(): array
-    {
-        return [
-            CreatePlanCommand::class,
-            UpdatePlanCommand::class,
-            DeletePlanCommand::class,
-            CreatePhaseCommand::class,
-            DeletePhaseCommand::class,
-            AddPhaseTaskCommand::class,
-            RemovePlanTaskCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [
-            IndexPlansTool::class,
-            CreatePlanTool::class,
-            UpdatePlanTool::class,
-            DeletePlanTool::class,
-            CreatePhaseTool::class,
-            DeletePhaseTool::class,
-            AddPhaseTaskTool::class,
-            RemovePlanTaskTool::class,
-        ];
     }
 
     #[Override]
@@ -119,37 +117,7 @@ final readonly class PlansDomain implements Domain, ExtensionProvider, ScreenPro
     }
 
     #[Override]
-    public function screens(): array
-    {
-        return [
-            PlansIndexPage::class,
-            PlanShowPage::class,
-            PlanTasksPage::class,
-            ChatPlansPage::class,
-            ChatPlanPage::class,
-        ];
-    }
-
-    #[Override]
-    public function recordTypes(): array
-    {
-        return ['plan' => Plan::class];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(Plan::class);
-    }
-
-    #[Override]
     public function settings(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function states(): array
     {
         return [];
     }
@@ -157,12 +125,14 @@ final readonly class PlansDomain implements Domain, ExtensionProvider, ScreenPro
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('plans.index', __('plans.navigation.label'), Icon::Flag, section: NavigationSection::Work, position: 20));
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [PlanCompletedTrigger::class, PlanCard::class, PlanCommentTarget::class];
+        return Navigation::of(
+            new NavigationItem(
+                'plans.index',
+                __('plans.navigation.label'),
+                Icon::Flag,
+                section: NavigationSection::Work,
+                position: 20,
+            ),
+        );
     }
 }

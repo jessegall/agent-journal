@@ -76,9 +76,7 @@ final readonly class PhpTextMover
         $left = [];
 
         foreach ($placedTexts as [$text, $position]) {
-            $isMoved = $this->moveText($this->files[$text->path], $text, $position);
-
-            if (! $isMoved) {
+            if (! $this->moveText($this->files[$text->path], $text, $position)) {
                 $left[] = $text;
             }
         }

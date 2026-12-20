@@ -1,0 +1,58 @@
+[
+  {
+    "arguments": [
+      "image",
+      "rm",
+      "journal-fake-app:previous"
+    ],
+    "output": "Untagged: journal-fake-app:previous\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "image",
+      "rm",
+      "journal-fake-web:previous"
+    ],
+    "output": "Untagged: journal-fake-web:previous\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "image",
+      "prune",
+      "-f",
+      "--filter",
+      "label=com.docker.compose.project=journal-fake"
+    ],
+    "output": "Total reclaimed space: 0B\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "builder",
+      "prune",
+      "-af",
+      "--filter",
+      "until=1h"
+    ],
+    "output": "Total:\t0B\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "builder",
+      "prune",
+      "-af",
+      "--filter",
+      "until=168h"
+    ],
+    "output": "Total:\t0B\n",
+    "error": "",
+    "exit": 0
+  }
+]

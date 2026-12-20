@@ -45,7 +45,7 @@ function answer(): void {
 </script>
 
 <template>
-    <p class="text-body whitespace-pre-wrap text-text-2" v-text="question.context" />
+    <p class="mb-3 text-body whitespace-pre-wrap text-text-2" v-text="question.context" />
     <template v-if="question.isOpen">
         <form class="flex flex-col gap-2" data-question-answer-form @submit.prevent="answer">
             <Textarea

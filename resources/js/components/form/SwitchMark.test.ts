@@ -9,7 +9,7 @@ describe("SwitchMark", () => {
         const off = mount(SwitchMark, { props: { checked: false } });
 
         expect(on.classes()).toContain("bg-brand");
-        expect(on.get("span span").classes()).toContain("translate-x-3");
+        expect(on.get("span span").classes()).toContain("translate-x-2.5");
         expect(off.classes()).toContain("bg-border-3");
         expect(off.attributes("aria-hidden")).toBe("true");
     });

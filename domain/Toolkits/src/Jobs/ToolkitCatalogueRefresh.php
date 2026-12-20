@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Toolkits\Catalog\InstalledCatalogueReader;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Illuminate\Contracts\Cache\Repository;
@@ -15,6 +16,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * Imports the catalogue this release ships once after it was installed, updated or switched on again, and skips the
  * minutes after that while the release stays the same.
  */
+#[RunEvery(1)]
 final class ToolkitCatalogueRefresh implements BusMessage, ShouldQueue
 {
     /**

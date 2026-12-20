@@ -7,9 +7,9 @@ namespace Domain\Toolkits\Http\Layouts;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Options\Option;
+use App\Http\AppContext\BreadcrumbData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use Domain\Toolkits\Data\ToolkitArchiveFormData;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Override;
@@ -22,6 +22,12 @@ use Override;
  */
 abstract class ToolsPageLayout extends ToolkitsPageLayout
 {
+    #[Override]
+    final public function title(): string
+    {
+        return __('toolkits.views.tools');
+    }
+
     #[Override]
     protected function query(): ListSource
     {
@@ -59,7 +65,7 @@ abstract class ToolsPageLayout extends ToolkitsPageLayout
     #[Override]
     protected function actions(): PageActionSetData
     {
-        return PageActionSetData::withOptions(self::newToolAction(), [ToolkitArchiveFormData::action()]);
+        return PageActionSetData::withOptions(self::newToolAction(), [self::archiveAction()]);
     }
 
     #[Override]
@@ -72,5 +78,11 @@ abstract class ToolsPageLayout extends ToolkitsPageLayout
     protected function viewRoute(): string
     {
         return 'toolkits.tools';
+    }
+
+    #[Override]
+    protected function stepsAbove(): array
+    {
+        return [BreadcrumbData::to(__('toolkits.title'), route('toolkits.index'))];
     }
 }

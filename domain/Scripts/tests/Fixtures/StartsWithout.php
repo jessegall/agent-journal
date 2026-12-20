@@ -4,21 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Fixtures;
 
-use Domain\Scripts\Language\ComparisonSignature;
+use Domain\Scripts\Attributes\Condition;
 use Domain\Scripts\Contracts\ScriptComparison;
+use Domain\Scripts\Language\ComparisonSignature;
 use Override;
 
 /**
  * A test comparison that shares its first word with STARTS WITH.
  */
+#[Condition('STARTS', 'WITHOUT')]
 final readonly class StartsWithout implements ScriptComparison
 {
-    #[Override]
-    public static function words(): array
-    {
-        return ['STARTS', 'WITHOUT'];
-    }
-
     #[Override]
     public function operands(): ComparisonSignature
     {

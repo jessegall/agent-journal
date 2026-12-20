@@ -1,6 +1,3 @@
-@scoped(['resources/js/**', 'domain/*/resources/js/**'])
-# Inertia + Vue
+# Inertia and Vue
 
-- A Vue 3 component needs no single root element.
-- IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
-@endscoped
+- Load the `inertia` skill for work in Vue, then `inertia-vue-development` for what it does not say.

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Listeners;
 
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
@@ -22,6 +20,8 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(CreateCheckoutOfNewAgent::class)]
 final class CreateCheckoutOfNewAgentTest extends EngineTestCase
@@ -119,7 +119,8 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $conversation = $this->dispatch(new CreateChatCommand($this->accountId(), $data, new Some($project->id)));
 
         $agentActorId = $this->domain(InboxesApi::class)
-            ->findOrFail($conversation->inbox->id, InboxFilters::all()->withMembers())
+            ->findMany(InboxFilters::all()->withMembers()->only($conversation->inbox->id))
+            ->sole()
             ->memberActorIds();
 
         $checkout = $project->allCheckouts()->sole();

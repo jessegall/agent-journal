@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
@@ -75,7 +76,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-requirement:5';
+        return 'domain-requirement:6';
     }
 
     /**
@@ -108,12 +109,20 @@ final readonly class DomainRequirementValidator extends CodeValidator
                 ? self::domainsNamedBy(DomainDependencyReader::optionalOf($class))
                 : array_map(self::domainOf(...), DomainDependencyReader::marksOf($class));
 
+            $attributeNames = array_map(
+                static fn (Attribute $attribute): Name => $attribute->name,
+                array_merge([], ...array_column($class->attrGroups, 'attrs')),
+            );
+
             foreach (NodeIndex::findInstanceOf($class, Name::class) as $name) {
                 $used = DomainDependencyReader::fullNameOf($name);
                 $usedDomain = self::domainOf($used);
 
                 if ($usedDomain !== '' && $usedDomain !== $domain) {
-                    $facts[] = self::fact('uses', $domain, [$usedDomain], $marks, "{$relative}:{$name->getStartLine()}");
+                    // PHP loads the class of an attribute only when somebody reads it, so it may be of an optional domain.
+                    $usedMarks = in_array($name, $attributeNames, true) ? [...$marks, $usedDomain] : $marks;
+
+                    $facts[] = self::fact('uses', $domain, [$usedDomain], $usedMarks, "{$relative}:{$name->getStartLine()}");
                 }
             }
 

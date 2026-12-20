@@ -7,12 +7,12 @@ namespace Tests\Http;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\HomeController;
 use Illuminate\Filesystem\Filesystem;
 use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\TestDomain;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(HomeController::class)]
 final class HomeControllerTest extends EngineTestCase
@@ -50,6 +50,8 @@ final class HomeControllerTest extends EngineTestCase
         $coreFolder = base_path('tests/Engine/Fixtures/NoCoreDomains');
 
         $reflectors = $this->app->make(ReflectorFactory::class);
+
+        $this->restartDomains();
 
         $this->app->instance(DomainRegistry::class, new DomainRegistry($classes, new Filesystem(), $coreFolder, $reflectors, $this->app->make(SwitchedOffDomainReader::class), new NullLogger()));
     }

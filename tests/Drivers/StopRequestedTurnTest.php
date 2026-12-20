@@ -11,7 +11,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\ListenerTest;
+use Tests\Support\Attributes\ListenerTest;
 
 #[ListenerTest(StopRequestedTurn::class)]
 final class StopRequestedTurnTest extends AgentContainerTestCase

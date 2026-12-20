@@ -8,9 +8,9 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Settings;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\States\MemoryRootState;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(SettingType::class)]
 final class SettingTypeTest extends EngineTestCase

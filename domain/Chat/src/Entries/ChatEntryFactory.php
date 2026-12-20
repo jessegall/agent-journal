@@ -6,6 +6,7 @@ namespace Domain\Chat\Entries;
 
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;
@@ -33,6 +34,8 @@ final readonly class ChatEntryFactory
      * @param  array<string, RecordCardData>  $cardsByRecord  the cards of the records the marks name, by their reference
      * @param  MarkSummary  $summaries
      * @param  MarkRegistry  $marks
+     * @param  array<string, string>  $shownTexts  the text each message shows, by its id
+     * @param  bool  $isMember  whether the viewer is in the chat
      */
     public function __construct(
         private array $authorsByActorId,
@@ -41,15 +44,20 @@ final readonly class ChatEntryFactory
         private array $cardsByRecord,
         private MarkSummary $summaries,
         private MarkRegistry $marks,
+        private array $shownTexts,
+        private bool $isMember,
     ) {}
 
     /**
-     * Makes the chat entry of a message or a mark.
+     * Makes the chat entry of a message or a mark; none for a mark the viewer may not see.
+     *
+     * @param  MessageContract|ChatMark  $record
+     * @return Option<ChatEntryData>
      */
-    public function entryOf(MessageContract|ChatMark $record): ChatEntryData
+    public function entryOf(MessageContract|ChatMark $record): Option
     {
         if ($record instanceof MessageContract) {
-            return $this->entryOfMessage($record);
+            return new Some($this->entryOfMessage($record));
         }
 
         return $this->entryOfMark($record);
@@ -66,6 +74,7 @@ final readonly class ChatEntryFactory
 
         return ChatEntryData::ofMessage(
             $message,
+            $this->shownTexts[$message->id],
             $author,
             $isByViewer,
             $replyTo,
@@ -89,12 +98,21 @@ final readonly class ChatEntryFactory
     }
 
     /**
-     * Makes the chat entry of a mark.
+     * Makes the chat entry of a mark: the card of its record, or a plain line. Somebody outside the chat sees the cards
+     * shared in it alone, so a card that is gone leaves them no line.
+     *
+     * @param  ChatMark  $mark
+     * @return Option<ChatEntryData>
      */
-    private function entryOfMark(ChatMark $mark): ChatEntryData
+    private function entryOfMark(ChatMark $mark): Option
     {
-        return $mark->record()->flatMap($this->cardOf(...))->map($this->entryOfCard($mark, ?))
-            ->getOrCall(fn (): ChatEntryData => $this->entryOfPlainMark($mark));
+        $card = $mark->record()->flatMap($this->cardOf(...))->map($this->entryOfCard($mark, ?));
+
+        if (! $this->isMember) {
+            return $card;
+        }
+
+        return new Some($card->getOrCall(fn (): ChatEntryData => $this->entryOfPlainMark($mark)));
     }
 
     /**
@@ -176,6 +194,7 @@ final readonly class ChatEntryFactory
         $icon = $mark->shownIcon();
         $details = $this->summaries->publicDetails($mark->asResource());
         $isBoundary = $this->marks->isBoundary($mark->asResource());
+        $dialogHeight = $this->marks->dialogHeightOf($mark->asResource());
 
         $position = ChronologicalPosition::of($mark)->toText();
 
@@ -190,6 +209,7 @@ final readonly class ChatEntryFactory
             $icon,
             $details,
             $isBoundary,
+            $dialogHeight,
         );
     }
 

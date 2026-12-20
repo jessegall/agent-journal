@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Http\Data\NotificationBellPropsData;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(NotificationBellPropsData::class)]
 final class NotificationBellPropsDataTest extends EngineTestCase
@@ -28,7 +28,11 @@ final class NotificationBellPropsDataTest extends EngineTestCase
         $read = $this->notificationFor($actor->actorId());
 
         $this->dispatch(
-            new UpdateNotificationCommand([$read->id], UpdateNotificationData::new(status: NotificationStatus::Read)),
+            new UpdateNotificationCommand(
+                [$read->id],
+                UpdateNotificationData::new(status: NotificationStatus::Read),
+                $read->recipient,
+            ),
         )[0];
 
         $this->notificationFor('01JAAAAAAAAAAAAAAAAAAAAAAA');

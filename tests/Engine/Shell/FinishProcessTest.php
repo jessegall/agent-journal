@@ -10,8 +10,8 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Testing\Attributes\CommandTest;
 use Tests\Drivers\AgentContainerTestCase;
+use Tests\Support\Attributes\CommandTest;
 
 #[CommandTest(FinishProcessCommand::class)]
 final class FinishProcessTest extends AgentContainerTestCase

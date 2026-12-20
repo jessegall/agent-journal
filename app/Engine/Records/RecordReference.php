@@ -6,6 +6,7 @@ namespace App\Engine\Records;
 
 use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
+use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -63,7 +64,7 @@ final readonly class RecordReference implements InstanceComparator
     /**
      * The reference to the record of the class with the id, for a record that is not read.
      *
-     * @param  class-string<RootModel>  $class
+     * @param  class-string<DomainModel>  $class
      * @param  string  $id
      * @return self
      */

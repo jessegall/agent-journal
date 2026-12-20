@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Engine\Utils\SensitiveTextMasker;
 use App\Http\Support\ServedContentReader;
 use Illuminate\Http\JsonResponse;
@@ -13,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Symfony\Component\HttpFoundation\HeaderBag;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ServedContentReader::class)]
 final class ServedContentReaderTest extends EngineTestCase
@@ -26,7 +26,10 @@ final class ServedContentReaderTest extends EngineTestCase
 
         $sent = json_decode(ServedContentReader::bodyOfRequest($request)->get(), true);
 
-        $this->assertSame(['name' => 'Work', 'login' => ['password' => SensitiveTextMasker::MASK]], $sent);
+        $this->assertSame([
+            'name' => 'Work',
+            'login' => ['password' => SensitiveTextMasker::MASK],
+        ], $sent);
     }
 
     public function test_a_file_is_kept_as_its_name_and_size(): void
@@ -40,9 +43,23 @@ final class ServedContentReaderTest extends EngineTestCase
         $this->assertStringNotContainsString('private words', $sent);
     }
 
+    public function test_an_upload_that_was_moved_to_its_place_is_named_without_its_size(): void
+    {
+        $file = UploadedFile::fake()->create('files.tar', 3);
+        $request = Request::create('/files', 'POST', files: ['archive' => $file]);
+
+        unlink($file->getPathname());
+
+        $this->assertSame(['archive' => 'files.tar'], json_decode(ServedContentReader::bodyOfRequest($request)->get(), true));
+    }
+
     public function test_a_cookie_and_a_key_in_the_headers_are_masked(): void
     {
-        $headers = new HeaderBag(['Cookie' => 'fake-session', 'Authorization' => 'Bearer fake-key', 'Accept' => 'text/html']);
+        $headers = new HeaderBag([
+            'Cookie' => 'fake-session',
+            'Authorization' => 'Bearer fake-key',
+            'Accept' => 'text/html',
+        ]);
 
         $kept = json_decode(ServedContentReader::headersOf($headers)->get(), true);
 
@@ -55,10 +72,19 @@ final class ServedContentReaderTest extends EngineTestCase
 
     public function test_json_that_came_back_is_kept_and_a_page_is_not(): void
     {
-        $json = ServedContentReader::bodyOfResponse(new JsonResponse(['token' => 'fake-token', 'count' => 2]));
-        $page = ServedContentReader::bodyOfResponse(new Response('<html></html>'));
+        $json = ServedContentReader::bodyOfResponse(new JsonResponse([
+            'token' => 'fake-token',
+            'count' => 2,
+        ]));
 
-        $this->assertSame(['token' => SensitiveTextMasker::MASK, 'count' => 2], json_decode($json->get(), true));
+        $page = ServedContentReader::bodyOfResponse(new Response('<html></html>'));
+        $actual = json_decode($json->get(), true);
+
+        $this->assertSame([
+            'token' => SensitiveTextMasker::MASK,
+            'count' => 2,
+        ], $actual);
+
         $this->assertTrue($page->isEmpty());
     }
 

@@ -66,6 +66,16 @@ final readonly class PageSelectionValidator extends CodeValidator
     private const string APP_CONTEXT = 'App\Http\AppContext\AppContextData';
 
     /**
+     * The base of a dialog, which any page can open and whose values its component reads again by their names.
+     */
+    private const string DIALOG_OBJECT = 'App\Http\Dialogs\DialogObject';
+
+    /**
+     * The props Inertia and the journal send with every page: the errors of a form, and the open dialog.
+     */
+    private const array SENT_WITH_EVERY_PAGE = ['errors', 'dialog'];
+
+    /**
      * The interface of a class that gives props every page shares.
      */
     private const string SHARED_PROPS = 'Inertia\ProvidesInertiaProperties';
@@ -139,7 +149,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'page-selections:3';
+        return 'page-selections:4';
     }
 
     /**
@@ -303,7 +313,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     }
 
     /**
-     * The props every page shares: the app context's and those of each class that gives shared props.
+     * The props every page shares: the app context's, those of each class that gives shared props and the dialogs'.
      *
      * @param  array<string, array<string, mixed>>  $classes
      * @return array<string, array{isLazy: bool, resolver: string|null, owner: string}>
@@ -312,8 +322,16 @@ final readonly class PageSelectionValidator extends CodeValidator
     {
         $shared = self::propsOf(self::APP_CONTEXT, $classes);
 
+        foreach (self::SENT_WITH_EVERY_PAGE as $name) {
+            $shared[$name] = [
+                'isLazy' => false,
+                'resolver' => null,
+                'owner' => self::PAGE_OBJECT,
+            ];
+        }
+
         foreach ($classes as $name => $class) {
-            if ($class['isShared'] ?? false) {
+            if (($class['isShared'] ?? false) || self::descendsFrom(self::DIALOG_OBJECT, $name, $classes)) {
                 $shared = [...$shared, ...self::propsOf($name, $classes)];
             }
         }
@@ -648,7 +666,7 @@ final readonly class PageSelectionValidator extends CodeValidator
         foreach ($classes as $name => $class) {
             $component = self::componentIn($name, $classes);
 
-            if ($component !== null && self::isPageObject($name, $classes)) {
+            if ($component !== null && self::descendsFrom(self::PAGE_OBJECT, $name, $classes)) {
                 $targets[] = [
                     'name' => $name,
                     'component' => $component,
@@ -678,17 +696,18 @@ final readonly class PageSelectionValidator extends CodeValidator
     }
 
     /**
-     * Whether the class descends from the page object base.
+     * Whether the class descends from the base.
      *
+     * @param  string  $base
      * @param  string  $name
      * @param  array<string, array<string, mixed>>  $classes
      * @return bool
      */
-    private static function isPageObject(string $name, array $classes): bool
+    private static function descendsFrom(string $base, string $name, array $classes): bool
     {
         $parents = array_map(static fn (array $class): string|null => $class['parent'], self::chainOf($name, $classes));
 
-        return in_array(self::PAGE_OBJECT, $parents, true);
+        return in_array($base, $parents, true);
     }
 
     /**

@@ -2,8 +2,8 @@
 import { computed } from "vue";
 
 /**
- * A small count pinned to the corner of the control it sits in, for a slot of that control: nothing at zero, and the
- * count capped as `99+` from a hundred. It is hidden from assistive technology; the control's own label says the count.
+ * How many items wait for you, white on red: nothing at zero, and `99+` from a hundred. The label of what it stands on
+ * says the count to a screen reader.
  */
 
 // ----------[ Setup ]----------
@@ -26,7 +26,7 @@ const text = computed(() => (props.count > props.max ? `${props.max}+` : String(
 <template>
     <template v-if="count > 0">
         <span
-            class="pointer-events-none absolute -top-1 -right-1 min-w-4 rounded-badge border border-border-3 bg-bg px-1 text-center text-meta leading-4 font-semibold text-text"
+            class="inline-block h-4 min-w-4 shrink-0 rounded-full bg-danger-fill px-1 text-center text-[10px] leading-4 font-semibold text-on-danger tabular-nums"
             aria-hidden="true"
         >
             {{ text }}

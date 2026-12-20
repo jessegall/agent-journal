@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import DriverMark from "@components/icon/DriverMark.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import NameBlock from "@components/text/NameBlock.vue";
 import type { ChatAgentData } from "@generated/types/chat";
+import ChatAgentUsage from "./ChatAgentUsage.vue";
 
 /**
- * The head of a chat's agent menu: the agent with its driver's mark, its line and its own menu.
+ * The head of a chat's agent menu: the agent with its own menu, how full it is, and what other domains let you set.
  */
 
 // ----------[ Setup ]----------
@@ -28,4 +30,14 @@ defineProps<{
             <ItemMenuButton :mark="agent.contextMenu.mark" :subject="agent.name" />
         </template>
     </div>
+    <template v-if="agent.context || agent.accountLimits">
+        <ChatAgentUsage :context="agent.context" :account-limits="agent.accountLimits" />
+    </template>
+    <template v-if="agent.settings.length > 0">
+        <div class="flex flex-col border-b border-line px-1 py-1" data-agent-settings>
+            <template v-for="setting in agent.settings" :key="setting.title">
+                <ReaderSettingSelect :setting="setting" />
+            </template>
+        </div>
+    </template>
 </template>

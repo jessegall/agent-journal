@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -14,6 +13,8 @@ use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\ChatPlanPage;
 use Domain\Plans\Models\Plan;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatPlanPage::class)]
 final class ChatPlanPageTest extends EngineTestCase
@@ -29,7 +30,7 @@ final class ChatPlanPageTest extends EngineTestCase
 
         $this->get($uri)
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('layout.panel.openKey', ChatPlanPage::key())
+                ->where('layout.panel.openKey', ChildScreen::of(ChatPlanPage::class)->key)
                 ->has('record.title'));
     }
 

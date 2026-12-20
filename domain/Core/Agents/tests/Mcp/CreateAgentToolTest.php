@@ -6,10 +6,10 @@ namespace Domain\Core\Agents\Tests\Mcp;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateAgentTool::class)]
 final class CreateAgentToolTest extends EngineTestCase

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests;
 
 use App\Engine\Sessions\Dto\SourceImage;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Dto\BuildWork;
 use Domain\Toolkits\Images\InstallStepRenderer;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(InstallStepRenderer::class)]
 final class InstallStepRendererTest extends EngineTestCase

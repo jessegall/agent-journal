@@ -9,8 +9,19 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Attributes\Dialog;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Http\Dialogs\GithubAccountsDialog;
+use Domain\Integrations\Http\Dialogs\GithubCommandDialog;
+use Domain\Integrations\Http\Dialogs\GithubConnectingDialog;
+use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
+use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
+use Domain\Integrations\Http\Dialogs\GithubRepositoryPreviewDialog;
+use Domain\Integrations\Http\Dialogs\GithubTokenDialog;
+use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Projects\Contracts\SetupOption;
@@ -19,6 +30,15 @@ use Override;
 /**
  * Connecting a project by cloning its GitHub repository.
  */
+#[Dialog(
+    GithubProjectDialog::class,
+    GithubAccountsDialog::class,
+    GithubCommandDialog::class,
+    GithubTokenDialog::class,
+    GithubRepositoriesDialog::class,
+    GithubRepositoryPreviewDialog::class,
+    GithubConnectingDialog::class,
+)]
 final readonly class GithubSetupOption extends SetupOption
 {
     public function __construct(
@@ -50,6 +70,21 @@ final readonly class GithubSetupOption extends SetupOption
      * {@inheritDoc}
      */
     #[Override]
+    public function menu(): Option
+    {
+        return Option::when(
+            $this->hasConnectedAccount(),
+            static fn (): MenuReferenceData => MenuReferenceData::to(
+                GithubRepositoriesMenu::class,
+                GithubRepositoriesMenu::SUBJECT,
+            ),
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function choice(): string
     {
         return 'github';
@@ -68,13 +103,11 @@ final readonly class GithubSetupOption extends SetupOption
      * {@inheritDoc}
      */
     #[Override]
-    protected function dialogRoute(): string
+    protected function dialog(): DialogReferenceData
     {
-        if ($this->hasConnectedAccount()) {
-            return 'projects.add.github.accounts';
-        }
+        $dialog = $this->hasConnectedAccount() ? GithubAccountsDialog::class : GithubProjectDialog::class;
 
-        return 'projects.add.github';
+        return DialogReferenceData::to($dialog);
     }
 
     /**

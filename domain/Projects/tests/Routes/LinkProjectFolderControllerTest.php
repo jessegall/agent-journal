@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\LinkProjectFolderController;
 use Domain\Projects\Models\Project;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(LinkProjectFolderController::class)]
 final class LinkProjectFolderControllerTest extends EngineTestCase

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Menus;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Projects\Menus\ConfirmGetMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(ConfirmGetMenu::class)]
 final class ConfirmGetMenuTest extends EngineTestCase
@@ -35,7 +35,13 @@ final class ConfirmGetMenuTest extends EngineTestCase
     public function test_the_keys_choose_move_on_and_cancel(): void
     {
         $keys = $this->app->make(ConfirmGetMenu::class)->toMenuResponse()->sections[2];
-        $expected = [MenuAction::choose()->selection(), MenuAction::next()->selection(), MenuAction::cancel()->selection()];
+
+        $expected = [
+            MenuAction::choose()->selection(),
+            MenuAction::next()->selection(),
+            MenuAction::cancel()->selection(),
+        ];
+
         $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
 
         $this->assertSame(

@@ -8,7 +8,8 @@ main() {
     login=$(signed_in_login) || exit 1
     require_terminal
     confirm_connect "$login" || exit 0
-    send_token
+    send_token || report_failure
+    echo
 }
 
 require_github_cli() {
@@ -45,7 +46,11 @@ send_token() {
         --data-urlencode "token@-" "{!! $connectAddress !!}" 3<<'CODE'
 Authorization: Bearer {!! $code !!}
 CODE
-    echo
+}
+
+report_failure() {
+    echo "GitHub is not connected: the journal did not take the sign-in. Make a new command in the journal and run that one." >&2
+    exit 1
 }
 
 main "$@"

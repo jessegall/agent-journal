@@ -6,10 +6,10 @@ namespace Tests\Engine\Actors;
 
 use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Events\UserTwoStepConfirmed;
 use App\Models\User;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(ConfirmTwoStepCommand::class)]
 final class ConfirmTwoStepTest extends EngineTestCase

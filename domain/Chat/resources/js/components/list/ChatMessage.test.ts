@@ -72,6 +72,7 @@ const agentMessage: ChatEntryData = {
     reactions: [],
     isBoundary: false,
     textBlocks: [],
+    dialogHeight: null,
 };
 
 describe("ChatMessage", () => {

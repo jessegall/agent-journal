@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use Domain\Scripts\Attributes\ScopeName;
 use Domain\Scripts\Contracts\RegisteredName;
 use Domain\Scripts\Contracts\ScriptScope;
 use Override;
@@ -43,7 +44,7 @@ final readonly class RegisteredScope implements RegisteredName
     #[Override]
     public function key(): string
     {
-        return $this->scope::key();
+        return ScopeName::of($this->scope)->key;
     }
 
     /**

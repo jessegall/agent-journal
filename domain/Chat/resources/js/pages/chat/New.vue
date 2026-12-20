@@ -1,249 +1,128 @@
 <script setup lang="ts">
-import { router, useForm } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
-import { translate } from "@shared/translate";
+import { computed } from "vue";
 import TerminalCommand from "@components/display/TerminalCommand.vue";
-import NewChatAgent from "./partials/NewChatAgent.vue";
-import NewChatFolder from "./partials/NewChatFolder.vue";
-import NewChatProjects from "./partials/NewChatProjects.vue";
-import NewChatSettings from "./partials/NewChatSettings.vue";
-import NewChatStart from "./partials/NewChatStart.vue";
-import NewChatWays from "./partials/NewChatWays.vue";
+import { translate } from "@shared/translate";
+import { useDialog } from "@shared/useDialog";
+import type { ChatNewPage } from "@generated/types/chat";
+import NewChatComposer from "../../components/form/NewChatComposer.vue";
+import AgentMenu from "../../components/menu/AgentMenu.vue";
+import ProjectMenu from "../../components/menu/ProjectMenu.vue";
+import { useLocalProjectStart } from "../../composables/useLocalProjectStart";
+import { useNewChat } from "../../composables/useNewChat";
+import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import LocalProjectConnecting from "./partials/LocalProjectConnecting.vue";
-import type { ChatNewPage, LocalProjectStartData } from "@generated/types/chat";
-import type { CreationOptionData } from "@generated/types/core";
+import NewChatLine from "./partials/NewChatLine.vue";
 
 /**
- * The page that starts a new chat, as the design draws it: first the project it starts in, or none, with the other ways
- * to get one beside it; then its name, which may be left to its first message, and the profile with the account, model and effort, then
- * Start chat. The form grows downward from a fixed space at the top.
+ * A new chat: one field for its first message, with where it works and what it runs on inside it. It opens with what your
+ * newest chat used, so you can write and send at once.
  */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<ChatNewPage>>();
+const props = defineProps<Required<Pick<ChatNewPage, "layout" | "form">>>();
 
-const FIRST_ACCOUNT = props.form.accounts[0];
-const NO_PROJECT_ICON = "dash" as const;
-const CONNECT_ICON = "plus" as const;
-const LOCAL_ICON = "laptop" as const;
-const KEEPS_FORM = { only: ["form"], preserveState: true, preserveScroll: true };
-
-// ----------[ State ]----------
-
-const isAwaitingChat = ref(findConnectingStart() !== undefined);
-const chosenProjectValue = ref<string | null>(props.form.defaultProject);
-const isPickingProject = ref(props.form.defaultProject === null);
-
-const values = useForm({
-    label: props.form.defaultName ?? "",
-    profile: props.form.defaultProfile ?? "",
-    project: props.form.defaultProject ?? "",
-    folder: "",
-    account: FIRST_ACCOUNT?.id ?? "",
-    model: FIRST_ACCOUNT?.models[0] ?? "",
-    effort: FIRST_ACCOUNT?.defaultEffort ?? "",
+defineOptions({
+    inheritAttrs: false,
 });
 
-const localProject = useForm({});
-const cancellation = useForm({});
+// ----------[ Composables ]----------
+
+const dialog = useDialog();
+const chat = useNewChat(() => props.form);
+const local = useLocalProjectStart(() => props.form);
+const { values, project, refusal, isAwaitingProject } = chat;
+const { shownStart, cancellation } = local;
 
 // ----------[ Computed ]----------
 
-const projectItems = computed(() => [
-    { value: "", label: props.form.noProjectLabel, line: props.form.noProjectLine, icon: NO_PROJECT_ICON },
-    ...openableProjects.value.map((choice) => ({
-        value: choice.option.value,
-        label: choice.option.label,
-        line: choice.option.note ?? "",
-        icon: choice.option.icon ?? "folder",
-        disabled: choice.option.isUnavailable,
-    })),
-]);
+const startCommand = computed(() => project.value?.startCommand ?? null);
+const isUnavailable = computed(() => project.value?.option.isUnavailable ?? false);
+const isSendable = computed(() => props.form.accounts.length > 0 && !isUnavailable.value && !startCommand.value);
 
-const openableProjects = computed(() => props.form.projects.filter((choice) => choice.option.href === null));
+const line = computed<{ text: string; action?: string; command?: string; isRefusal?: boolean } | null>(() => {
+    if (props.form.accounts.length === 0) {
+        const text = translate("chat.frontend.new_chat.no_account");
 
-const connectWays = computed(() =>
-    props.form.projects
-        .filter((choice) => choice.option.href !== null)
-        .map((choice) => ({
-            value: choice.option.value,
-            label: choice.option.label,
-            href: choice.option.href ?? undefined,
-            icon: choice.option.icon ?? CONNECT_ICON,
-        })),
-);
+        return { text, action: translate("chat.frontend.agent_menu.add_account") };
+    }
 
-const localWays = computed(() =>
-    props.form.localStarts.map((start) => ({
-        value: start.option.value,
-        label: start.option.label,
-        icon: start.option.icon ?? LOCAL_ICON,
-        start,
-    })),
-);
+    if (isUnavailable.value) return { text: project.value?.option.note ?? "" };
 
-const isProjectChosen = computed(() => chosenProjectValue.value !== null && !isPickingProject.value);
+    if (startCommand.value) {
+        return { text: translate("chat.frontend.new_chat.start_command"), command: startCommand.value };
+    }
 
-const isWorkspaceShown = computed(
-    () => isProjectChosen.value && workspaceItems.value.length > 0 && !startCommand.value,
-);
-
-const chosenProject = computed(() => props.form.projects.find((choice) => choice.option.value === values.project));
-const connecting = computed(findConnectingStart);
-const shownStart = computed(() => connecting.value ?? (isAwaitingChat.value ? props.form.localStarts[0] : undefined));
-const startCommand = computed(() => chosenProject.value?.startCommand ?? null);
-const workspaceItems = computed(() => (chosenProject.value?.folders ?? []).map(workspaceItemOf));
-const isStartable = computed(() => props.form.accounts.length > 0 && !chosenProject.value?.option.isUnavailable);
-const refusal = computed(() => Object.values(values.errors)[0]);
-
-// ----------[ Watchers ]----------
-
-watch(chosenProject, chooseOfferedWorkspace, { immediate: true });
-watch(() => props.form.startedChatHref, openStartedChat, { immediate: true });
-
-// ----------[ Lifecycle ]----------
-
-chooseProfile(values.profile);
+    return refusal.value ? { text: refusal.value, isRefusal: true } : null;
+});
 
 // ----------[ Methods ]----------
 
-function workspaceItemOf(option: CreationOptionData) {
-    return {
-        value: option.value,
-        label: option.label,
-        disabled: option.isUnavailable,
-        hint: option.note ?? undefined,
-    };
-}
-
-function chooseProject(value: string): void {
-    chosenProjectValue.value = value;
-    values.project = value;
-    isPickingProject.value = false;
-}
-
-function rename(label: string): void {
-    values.label = label;
-}
-
-function chooseOfferedWorkspace(): void {
-    const offered = (chosenProject.value?.folders ?? []).filter((folder) => !folder.isUnavailable);
-    const isStillOffered = offered.some((folder) => folder.value === values.folder);
-
-    if (!isStillOffered) values.folder = offered[0]?.value ?? "";
-}
-
-function chooseProfile(value: string | null): void {
-    values.profile = value ?? "";
-    const chosen = props.form.profiles.find((choice) => choice.value === value);
-    const account = props.form.accounts.find((choice) => choice.id === values.account);
-
-    if (chosen === undefined || account === undefined) return;
-
-    if (account.models.includes(chosen.model)) values.model = chosen.model;
-
-    if (account.efforts.includes(chosen.effort)) values.effort = chosen.effort;
-}
-
-function connectLocalProject(localStart: LocalProjectStartData): void {
-    localProject
-        .transform(() => ({ next: props.form.connectingHref }))
-        .post(localStart.createHref, { ...KEEPS_FORM, onSuccess: () => (isAwaitingChat.value = true) });
-}
-
-function cancelConnecting(): void {
-    if (connecting.value === undefined) return;
-
-    isAwaitingChat.value = false;
-    cancellation.delete(connecting.value.cancelHref, KEEPS_FORM);
-}
-
-function findConnectingStart(): LocalProjectStartData | undefined {
-    return props.form.isConnecting ? props.form.localStarts.find(isConnecting) : undefined;
-}
-
-function isConnecting(start: LocalProjectStartData): boolean {
-    return Boolean(start.command || start.renewal);
-}
-
-function openStartedChat(href: string | null): void {
-    if (href && isAwaitingChat.value) router.visit(href);
-}
-
-function start(): void {
-    values.post(props.form.url);
+function addAccount(): void {
+    dialog.open(props.form.accountDialog);
 }
 </script>
 
 <template>
-    <div class="h-full min-h-0 overflow-y-auto px-4" data-new-chat-page>
-        <section
-            class="mx-auto flex w-full max-w-125 flex-col gap-5 pt-22 pb-12"
-            aria-labelledby="new-chat-title"
-            data-new-chat-form
+    <ChatPageLayout :layout="layout">
+        <div
+            class="mx-auto flex min-h-0 w-full max-w-170 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-[26vh] pb-6 max-[760px]:justify-end max-[760px]:px-2 max-[760px]:pt-2 max-[760px]:pb-2"
+            data-new-chat-page
         >
-            <h1 id="new-chat-title" class="m-0 text-title font-medium text-text">{{ form.title }}</h1>
+            <NewChatComposer
+                v-model:body="values.body"
+                v-model:files="values.files"
+                :is-sending="values.processing"
+                :is-sendable="isSendable"
+                @send="chat.send"
+            >
+                <ProjectMenu
+                    :projects="form.projects"
+                    :local-starts="form.localStarts"
+                    :chosen="values.project"
+                    :folder="values.folder"
+                    :disabled="values.processing"
+                    @choose="chat.chooseProject"
+                    @choose-folder="values.folder = $event"
+                    @adding="isAwaitingProject = true"
+                    @connect="local.connect"
+                />
+                <AgentMenu
+                    :accounts="form.accounts"
+                    :chosen="values"
+                    :profiles="form.profiles"
+                    :profile="values.profile"
+                    :disabled="values.processing"
+                    @choose-model="chat.chooseModel"
+                    @choose-effort="chat.chooseEffort"
+                    @choose-profile="chat.chooseProfile"
+                    @add-account="addAccount"
+                />
+            </NewChatComposer>
             <template v-if="shownStart">
                 <LocalProjectConnecting
                     :start="shownStart"
                     :is-cancelling="cancellation.processing"
-                    @cancel="cancelConnecting"
+                    @cancel="local.cancel"
                 />
             </template>
-            <form v-show="!shownStart" class="flex flex-col gap-5" @submit.prevent="start">
-                <NewChatProjects
-                    v-model:open="isPickingProject"
-                    :label="form.projectLabel"
-                    :items="projectItems"
-                    :chosen="chosenProjectValue"
-                    @choose="chooseProject"
-                >
-                    <template v-if="isWorkspaceShown">
-                        <NewChatFolder
-                            v-model="values.folder"
-                            :label="form.folderLabel"
-                            :items="workspaceItems"
-                            :disabled="values.processing"
-                        />
-                    </template>
-                </NewChatProjects>
-                <template v-if="isPickingProject">
-                    <NewChatWays
-                        :label="form.moreWaysLabel"
-                        :connect-ways="connectWays"
-                        :local-ways="localWays"
-                        @connect="connectLocalProject"
+            <template v-else-if="line">
+                <div class="flex flex-col gap-2">
+                    <NewChatLine
+                        :text="line.text"
+                        :action="line.action"
+                        :is-refusal="line.isRefusal"
+                        @act="addAccount"
                     />
-                </template>
-                <template v-if="isProjectChosen && startCommand">
-                    <div class="flex flex-col gap-2" data-new-chat-start-command>
-                        <p class="m-0 text-small text-text-2">{{ form.startCommandLine }}</p>
+                    <template v-if="line.command">
                         <TerminalCommand
-                            :command="startCommand"
+                            :command="line.command"
                             :copy-label="translate('core.frontend.display.copyable_text.copy')"
                             :copied-label="translate('core.frontend.display.copyable_text.copied')"
                         />
-                    </div>
-                </template>
-                <template v-else-if="isProjectChosen">
-                    <NewChatSettings :form="form" :values="values" @rename="rename" @choose-profile="chooseProfile">
-                        <NewChatAgent
-                            v-model:account="values.account"
-                            v-model:model="values.model"
-                            v-model:effort="values.effort"
-                            :form="form"
-                            :disabled="values.processing"
-                        />
-                    </NewChatSettings>
-                    <NewChatStart
-                        :label="form.startLabel"
-                        :refusal="refusal"
-                        :pending="values.processing"
-                        :disabled="!isStartable"
-                    />
-                </template>
-            </form>
-        </section>
-    </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </ChatPageLayout>
 </template>

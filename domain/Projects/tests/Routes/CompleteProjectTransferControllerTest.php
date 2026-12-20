@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Http\Controllers\CompleteProjectTransferController;
 use Domain\Projects\Tests\Support\SeedsTransfers;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CompleteProjectTransferController::class)]
 final class CompleteProjectTransferControllerTest extends EngineTestCase
@@ -24,7 +24,10 @@ final class CompleteProjectTransferControllerTest extends EngineTestCase
         $key = $this->linkProject($project);
         $transfer = $this->transferOf($project, "head\tnone", TransferDirection::Get);
 
-        $this->withToken($key)->post(route('projects.transfers.done', $transfer->id))->assertOk()->assertSeeText('status=completed');
+        $this->withToken($key)
+            ->post(route('projects.transfers.done', $transfer->id))
+            ->assertOk()
+            ->assertSeeText('status=completed');
 
         $this->assertSame(ProjectTransferStatus::Completed, $project->fresh()->getTransfer($transfer->id)->status);
     }
@@ -37,7 +40,9 @@ final class CompleteProjectTransferControllerTest extends EngineTestCase
         $key = $this->linkProject($project);
         $transfer = $this->transferOf($project, "head\tnone", TransferDirection::Get);
 
-        $this->withToken($key)->post(route('projects.transfers.done', $transfer->id), ['left' => "README\nsrc/app.php\n"])->assertOk();
+        $this->withToken($key)
+            ->post(route('projects.transfers.done', $transfer->id), ['left' => "README\nsrc/app.php\n"])
+            ->assertOk();
 
         $stored = $project->fresh()->getTransfer($transfer->id);
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDocker;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Override;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDocker;
 
 /**
  * The menu library's screen between two screens, run for real in a terminal of its own: a held screen stays in place,

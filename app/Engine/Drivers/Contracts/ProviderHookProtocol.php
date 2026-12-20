@@ -59,7 +59,7 @@ interface ProviderHookProtocol
     public static function runsRewrittenShellLines(): bool;
 
     /**
-     * Whether a submitted prompt is the driver's own feedback, such as a reminder or a notice it put in, never what the
+     * Whether a submitted prompt is the driver's own feedback, such as a notice it put in, never what the
      * user typed.
      */
     public static function isDriverFeedback(string $prompt): bool;

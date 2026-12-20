@@ -7,6 +7,9 @@ namespace App\Http\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Options\Option;
+use App\Engine\Reflection\Reflector;
+use App\Http\Attributes\DialogComponent;
+use App\Http\Attributes\StepComponent;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -36,5 +39,24 @@ final class PageComponentData extends JournalData
     public static function ofPage(string $page, string $path): self
     {
         return new self(DomainFolder::find($page), $path);
+    }
+
+    /**
+     * The component an attribute of the class or of a class it extends names by its path, which belongs to the class the
+     * attribute stands on; none when no class names one.
+     *
+     * @param  class-string  $class
+     * @param  class-string<DialogComponent|StepComponent>  $attribute
+     * @return Option<self>
+     */
+    public static function namedBy(string $class, string $attribute): Option
+    {
+        return Reflector::of($class)->findClassWithAttribute($attribute)->map(
+            static function (Reflector $declaring) use ($attribute): self {
+                $path = $declaring->attribute($attribute)->path;
+
+                return self::ofPage($declaring->name(), $path);
+            },
+        );
     }
 }

@@ -20,8 +20,8 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class CoreDomainWordValidator extends CodeValidator
 {
     /**
-     * Words of a domain that are also core's own concepts: memory as a machine's memory and rule as a validation rule
-     * are programming terms.
+     * Words of a domain that are also core's own concepts: memory as a machine's memory, rule as a validation rule and
+     * comment as a comment in code are programming terms.
      */
     private const array CORE_WORDS = [
         'actor',
@@ -35,6 +35,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
         'memory',
         'rule',
         'skill',
+        'comment',
     ];
 
     /**
@@ -52,6 +53,10 @@ final readonly class CoreDomainWordValidator extends CodeValidator
         'auto-fill',
         'task_name',
         'planType',
+        'system-reminder',
+        'TaskList',
+        'TaskItem',
+        'taskList',
     ];
 
     /**
@@ -67,7 +72,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
     /**
      * The frontend folders written by generators, and the scenario driver's recording of an agent program's protocol.
      */
-    private const string GENERATED = '#/resources/js/(generated|routes|actions|wayfinder|types)/|/app/Drivers/Scenario/resources/#';
+    private const string GENERATED = '#/resources/js/(generated|routes|actions|wayfinder|types)/#';
 
     // ----------[ Rule ]----------
 

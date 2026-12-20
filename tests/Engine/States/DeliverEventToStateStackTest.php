@@ -9,10 +9,10 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\States\Listeners\DeliverEventToStateStack;
 use App\Engine\States\Listeners\RootStatePusher;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\ListenerTest;
 use Tests\Engine\Fixtures\BoxPackingState;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\ListenerTest;
 
 #[ListenerTest(DeliverEventToStateStack::class)]
 final class DeliverEventToStateStackTest extends TestDomainTestCase

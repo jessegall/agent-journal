@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use Closure;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\ProjectFilters;
 use Domain\Terminals\Exceptions\FolderKeyUnknown;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Request;
@@ -73,7 +74,9 @@ final readonly class LinkedFolderThrottleMiddleware
      */
     private function findProject(Request $request): ProjectContract
     {
-        foreach ($this->projects->findByLinkKey((string) $request->bearerToken()) as $project) {
+        $filters = ProjectFilters::holdingFolderOf((string) $request->bearerToken())->withConnection();
+
+        foreach ($this->projects->findMany($filters) as $project) {
             return $project;
         }
 

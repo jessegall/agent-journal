@@ -2,7 +2,7 @@
 import { router, useForm, usePage } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
-import ReadingDialog from "@components/dialog/ReadingDialog.vue";
+import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import { translate } from "@shared/translate";
 import ToolForm from "../tool/ToolForm.vue";
 import { emptyTool, reviewOf, toolValues, type ToolDraft } from "../../composables/toolDraft";
@@ -16,7 +16,7 @@ import type { ToolEditorData } from "@generated/types/toolkits";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    toolEditor?: ToolEditorData;
+    content?: ToolEditorData;
 }>();
 
 defineOptions({
@@ -38,14 +38,14 @@ const page = usePage();
 
 // ----------[ Computed ]----------
 
-const review = computed(() => (props.toolEditor && draft.value ? reviewOf(draft.value, props.toolEditor) : null));
+const review = computed(() => (props.content && draft.value ? reviewOf(draft.value, props.content) : null));
 const refusal = computed(() => Object.values(page.props.errors ?? {})[0] ?? "");
 const line = computed(() => refusal.value || review.value?.line || "");
 const isBad = computed(() => refusal.value !== "" || review.value?.hasErrors === true);
 
 // ----------[ Watchers ]----------
 
-watch(() => props.toolEditor, start, { immediate: true });
+watch(() => props.content, start, { immediate: true });
 
 // ----------[ Methods ]----------
 
@@ -54,11 +54,11 @@ function start(editor: ToolEditorData | undefined): void {
 }
 
 function save(): void {
-    if (!props.toolEditor || !draft.value || !review.value?.isReady) return;
+    if (!props.content || !draft.value || !review.value?.isReady) return;
 
-    const toolsHref = props.toolEditor.toolsHref;
+    const toolsHref = props.content.toolsHref;
 
-    useForm(toolValues(draft.value)).post(props.toolEditor.saveHref, {
+    useForm(toolValues(draft.value)).post(props.content.saveHref, {
         preserveScroll: true,
         preserveState: true,
         onStart: () => (isSaving.value = true),
@@ -74,18 +74,15 @@ function showTools(toolsHref: string): void {
 </script>
 
 <template>
-    <ReadingDialog
+    <OpenedDialog
+        body-height="tall"
         :title="translate('toolkits.frontend.tool.title')"
-        only="toolEditor"
-        transient
-        :waiting-text="translate('toolkits.frontend.tool.waiting')"
         :close-label="translate('toolkits.frontend.tool.cancel')"
-        @close="emit('close')"
     >
-        <template v-if="toolEditor && draft">
-            <ToolForm v-model="draft" :editor="toolEditor" />
+        <template v-if="content && draft">
+            <ToolForm v-model="draft" :editor="content" />
         </template>
-        <template #summary>
+        <template #secondary>
             <p
                 class="line-clamp-2 text-small"
                 :class="isBad ? 'text-danger' : 'text-text-2'"
@@ -100,5 +97,5 @@ function showTools(toolsHref: string): void {
                 {{ translate("toolkits.frontend.tool.create") }}
             </PrimaryButton>
         </template>
-    </ReadingDialog>
+    </OpenedDialog>
 </template>

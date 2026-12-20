@@ -1,0 +1,12 @@
+[
+  {
+    "arguments": [
+      "info",
+      "--format",
+      "{{.DockerRootDir}}"
+    ],
+    "output": "/\n",
+    "error": "",
+    "exit": 0
+  }
+]

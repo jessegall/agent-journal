@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('skills_delete')]
 #[Description('skills.mcp.tools.delete.description')]
 final class DeleteSkillTool extends CommandTool
 {
-    protected string $name = 'skills_delete';
-
     protected string $command = DeleteSkillCommand::class;
 
     /**

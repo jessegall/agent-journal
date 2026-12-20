@@ -26,7 +26,11 @@ trait ResolvesMessages
      */
     protected function messagesIn(string $inboxId): array
     {
-        return $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($inboxId)->last(self::READ_LIMIT))->reverse()->values()->all();
+        return $this->domain(InboxesApi::class)
+            ->findMessages(MessageFilters::inInbox($inboxId)->last(self::READ_LIMIT))
+            ->reverse()
+            ->values()
+            ->all();
     }
 
     /**
@@ -38,7 +42,12 @@ trait ResolvesMessages
      */
     protected function messagesWrittenBy(string $inboxId, string $actorId): array
     {
-        return array_values(array_filter($this->messagesIn($inboxId), static fn (MessageContract $message): bool => $message->actorId === $actorId));
+        $messages = array_filter(
+            $this->messagesIn($inboxId),
+            static fn (MessageContract $message): bool => $message->actorId === $actorId,
+        );
+
+        return array_values($messages);
     }
 
     /**
@@ -50,6 +59,9 @@ trait ResolvesMessages
      */
     protected function bodiesWrittenBy(string $inboxId, string $actorId): array
     {
-        return array_map(static fn (MessageContract $message): string => $message->body, $this->messagesWrittenBy($inboxId, $actorId));
+        return array_map(
+            static fn (MessageContract $message): string => $message->body,
+            $this->messagesWrittenBy($inboxId, $actorId),
+        );
     }
 }

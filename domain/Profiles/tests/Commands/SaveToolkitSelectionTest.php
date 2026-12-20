@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Profiles\Data\SaveToolkitSelectionData;
 use Domain\Profiles\Enums\SelectionMode;
@@ -27,6 +25,8 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Override;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(SaveToolkitSelectionCommand::class)]
 final class SaveToolkitSelectionTest extends EngineTestCase

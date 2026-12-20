@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Jobs;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Jobs\UndockDocument;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(UndockDocument::class)]
 final class UndockDocumentTest extends EngineTestCase

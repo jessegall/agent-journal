@@ -2,9 +2,9 @@
 import TypeLine from "@components/text/TypeLine.vue";
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
-import PageActionButton from "@components/button/PageActionButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import ListItem from "@components/list/ListItem.vue";
+import ListItemActions from "@components/list/ListItemActions.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
 import type { ListPageItemData } from "@/generated/types/core";
 
@@ -64,12 +64,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 </template>
                 <template v-if="$slots.trail || offersActions" #trail>
                     <slot name="trail">
-                        <PageActionButton
-                            v-for="action in item.actions"
-                            :key="action.label"
-                            :action="action"
-                            data-list-item-action
-                        />
+                        <ListItemActions :actions="item.actions" />
                     </slot>
                     <template v-if="item.contextMenu"><span class="size-7 shrink-0" aria-hidden="true" /></template>
                 </template>
@@ -80,7 +75,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 class="absolute top-1/2 right-2 -translate-y-1/2 opacity-0 group-focus-within/item:opacity-100 group-hover/item:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:opacity-100"
                 :class="{ 'opacity-100': selected }"
             >
-                <ItemMenuButton :mark="item.contextMenu.mark" :subject="item.label" round />
+                <ItemMenuButton :mark="item.contextMenu.mark" :subject="item.label" />
             </span>
         </template>
     </div>

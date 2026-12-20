@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Scripts;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDocker;
 use Override;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDocker;
 
 #[ScriptTest('domain/Terminals/resources/terminal/lib/connection-check.sh')]
 final class LeftoverLoginsScriptTest extends EngineTestCase

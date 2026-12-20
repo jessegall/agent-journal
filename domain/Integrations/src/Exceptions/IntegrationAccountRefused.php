@@ -97,7 +97,11 @@ final class IntegrationAccountRefused extends DomainRefusal
      */
     public static function tokenRefused(string $provider): self
     {
-        return new self('integration.token_refused', __('integrations.account_refused.token_refused', ['provider' => $provider]), 'token');
+        return new self(
+            'integration.token_refused',
+            __('integrations.account_refused.token_refused', ['provider' => $provider]),
+            'token',
+        );
     }
 
     /**

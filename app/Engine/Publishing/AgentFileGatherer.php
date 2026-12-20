@@ -4,25 +4,18 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing;
 
-use App\Engine\Domains\DomainRegistry;
-use App\Engine\Instructions\InstructionFileSource;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Contracts\AgentFileSource;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
-use Illuminate\Contracts\Container\Container;
 
 /**
  * Collects the files every source gives an agent, the engine's own and those of enabled domains, each destination once.
  */
 final readonly class AgentFileGatherer
 {
-    /**
-     * The sources the engine registers itself, so their files stay when a domain is off.
-     */
-    private const array ENGINE_SOURCES = [InstructionFileSource::class];
-
-    public function __construct(private DomainRegistry $domains, private Container $container) {}
+    public function __construct(private Journal $journal) {}
 
     /**
      * The agent's files by destination; refused when two claim one destination, also when they differ only in capitals.
@@ -71,8 +64,6 @@ final readonly class AgentFileGatherer
      */
     private function sources(): array
     {
-        $domainSources = $this->domains->extensionClassesOf(AgentFileSource::class);
-
-        return array_map($this->container->make(...), [...self::ENGINE_SOURCES, ...$domainSources]);
+        return $this->journal->extensions()->implementing(AgentFileSource::class)->make();
     }
 }

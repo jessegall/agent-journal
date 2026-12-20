@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Domains\Paginated;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
@@ -36,7 +37,7 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     public function resolve(): ChatSubagentsData
     {
         $filters = AgentFilters::startedIn($this->request->runSubject());
-        $page = $this->agents->paginate(self::PAGE_SIZE_LIMIT, $filters)->through(self::itemOf(...));
+        $page = $this->agents->findMany($filters, new Paginated(self::PAGE_SIZE_LIMIT))->through(self::itemOf(...));
 
         return ChatSubagentsData::from([
             'items' => $page->items(),
@@ -66,6 +67,6 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
             return __('chat.pages.subagents.native_line');
         }
 
-        return "{$agent->model->key()} · {$agent->effort->key()}";
+        return "{$agent->model->label()} · {$agent->effort->label()}";
     }
 }

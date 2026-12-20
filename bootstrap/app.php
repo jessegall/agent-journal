@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Http\Exceptions\RecordHidden;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\KeepSensitiveResponsesPrivate;
 use App\Http\Middleware\RecordActorSign;
 use App\Http\Middleware\ResumeUnfinishedSetup;
+use App\Http\Middleware\SecurityHeaderMiddleware;
 use App\Http\Middleware\ServedRequestRecorder;
 use App\Http\Responses\FieldLabeller;
 use App\Http\Responses\NotFoundResponder;
@@ -37,14 +39,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withEvents(discover: false)
     ->withMiddleware(function (Middleware $middleware): void {
-        // The app listens on 127.0.0.1 only, so whatever forwards to it is the server's own HTTPS proxy.
-        $middleware->trustProxies(at: '*');
+        // Whatever forwards to the app has a private address: the front door, and an HTTPS proxy or an Ingress before it.
+        // What is left is the visitor's own address, which the sign-in limit counts by.
+        $middleware->trustProxies(at: ['private_ranges']);
 
         // Only a form's fields are trimmed: a driver's call keeps its text as it was sent.
         $middleware->remove([TrimStrings::class, ConvertEmptyStringsToNull::class]);
 
         // A request made while an update holds the journal waits for it, in place of a refusal.
         $middleware->replace(PreventRequestsDuringMaintenance::class, HoldRequestsDuringUpdate::class);
+
+        $middleware->append(SecurityHeaderMiddleware::class);
 
         $middleware->web(
             append: [
@@ -73,6 +78,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // A page whose record does not exist shows the not-found page; a machine client keeps the plain answer.
         $exceptions->render(function (NotFoundHttpException $notFound, Request $request) {
             $missing = $notFound->getPrevious();
+
+            if ($notFound instanceof RecordHidden && ! $request->expectsJson()) {
+                return app(NotFoundResponder::class)($request);
+            }
 
             $isOtherFailure = ! $missing instanceof ModelNotFoundException || $request->expectsJson();
 

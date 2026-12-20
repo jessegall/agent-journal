@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Engine\AffectedTests;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\AffectedTestSelection;
 use Tests\Support\AffectedTests\ConfigChange;
 use Tests\Support\AffectedTests\PackageChange;
 use Tests\Support\AffectedTests\RankedTest;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 /**
  * Checks which tests the affected-test selection picks for a change in a small code tree; it runs none of them.

@@ -4,29 +4,38 @@ declare(strict_types=1);
 
 namespace Domain\Skills;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Publishing\Contracts\PublishedChangeProvider;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
+use App\Engine\Publishing\Attributes\Publishes;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
+use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
+use Domain\Skills\Commands\DraftSkill\DraftSkillCommand;
+use Domain\Skills\Commands\PublishSkill\PublishSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
+use Domain\Skills\Commands\RestoreSkill\RestoreSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
+use Domain\Skills\Events\SkillPublished;
+use Domain\Skills\Events\SkillRestored;
+use Domain\Skills\Events\SkillTextWritten;
 use Domain\Skills\Events\SkillUpdated;
+use Domain\Skills\Http\Pages\SkillCommentsPage;
+use Domain\Skills\Http\Pages\SkillDetailsPage;
+use Domain\Skills\Http\Pages\SkillHistoryPage;
+use Domain\Skills\Http\Pages\SkillRevisionPage;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Instructions\ReplacedSkillPreviewExtension;
@@ -45,7 +54,45 @@ use Override;
 /**
  * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body.
  */
-final readonly class SkillsDomain implements Domain, ExtensionProvider, PublishedChangeProvider, ScreenProvider
+#[Publishes(
+    SkillCreated::class,
+    SkillPublished::class,
+    SkillUpdated::class,
+    SkillTextWritten::class,
+    SkillRestored::class,
+    SkillDeleted::class,
+)]
+#[Registers(
+    models: ['skill' => Skill::class],
+    commands: [
+        CreateSkillCommand::class,
+        DraftSkillCommand::class,
+        PublishSkillCommand::class,
+        RestoreSkillCommand::class,
+        ReadSkillCommand::class,
+        RecordSkillReadingCommand::class,
+        UpdateSkillCommand::class,
+        DeleteSkillCommand::class,
+    ],
+    tools: [
+        IndexSkillsTool::class,
+        CreateSkillTool::class,
+        ReadSkillTool::class,
+        UpdateSkillTool::class,
+        DeleteSkillTool::class,
+    ],
+    states: [SkillsRootState::class, ReadSkillsState::class],
+    pages: [
+        SkillsIndexPage::class,
+        SkillShowPage::class,
+        SkillHistoryPage::class,
+        SkillCommentsPage::class,
+        SkillDetailsPage::class,
+        SkillRevisionPage::class,
+    ],
+    extensions: [ReadSkillMark::class, SkillFileSource::class, ReplacedSkillPreviewExtension::class],
+)]
+final readonly class SkillsDomain implements Domain
 {
     #[Override]
     public function title(): string
@@ -63,33 +110,9 @@ final readonly class SkillsDomain implements Domain, ExtensionProvider, Publishe
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class],
-            optional: [ChatDomain::class],
+            required: [InboxesDomain::class, AgentsDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class],
         );
-    }
-
-    #[Override]
-    public function commands(): array
-    {
-        return [
-            CreateSkillCommand::class,
-            ReadSkillCommand::class,
-            RecordSkillReadingCommand::class,
-            UpdateSkillCommand::class,
-            DeleteSkillCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [
-            IndexSkillsTool::class,
-            CreateSkillTool::class,
-            ReadSkillTool::class,
-            UpdateSkillTool::class,
-            DeleteSkillTool::class,
-        ];
     }
 
     #[Override]
@@ -111,24 +134,6 @@ final readonly class SkillsDomain implements Domain, ExtensionProvider, Publishe
     }
 
     #[Override]
-    public function screens(): array
-    {
-        return [SkillsIndexPage::class, SkillShowPage::class];
-    }
-
-    #[Override]
-    public function recordTypes(): array
-    {
-        return ['skill' => Skill::class];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(Skill::class);
-    }
-
-    #[Override]
     public function settings(): array
     {
         return [
@@ -144,26 +149,16 @@ final readonly class SkillsDomain implements Domain, ExtensionProvider, Publishe
     }
 
     #[Override]
-    public function states(): array
-    {
-        return [SkillsRootState::class, ReadSkillsState::class];
-    }
-
-    #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('skills.index', __('skills.navigation.label'), Icon::Book, section: NavigationSection::Knowledge, position: 40));
-    }
-
-    #[Override]
-    public function publishedChangeEvents(): array
-    {
-        return [SkillCreated::class, SkillUpdated::class, SkillDeleted::class];
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [ReadSkillMark::class, SkillFileSource::class, ReplacedSkillPreviewExtension::class];
+        return Navigation::of(
+            new NavigationItem(
+                'skills.index',
+                __('skills.navigation.label'),
+                Icon::Book,
+                section: NavigationSection::Knowledge,
+                position: 40,
+            ),
+        );
     }
 }

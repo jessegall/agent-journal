@@ -4,18 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
 use Domain\Tasks\Resources\TaskResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ActorTasksPage::class)]
 final class ActorTasksPageTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_page_lists_only_the_tasks_of_the_actor_its_route_names(): void
     {
         $owner = $this->actor();
@@ -25,8 +31,22 @@ final class ActorTasksPageTest extends EngineTestCase
 
         $this->get("/tasks/actors/{$owner->actorId()}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
+            ->where('breadcrumbs.0.href', route('tasks.index'))
             ->has('results.items', 1)
             ->where('results.items.0.key', $assignedTask->id));
+    }
+
+    public function test_the_tasks_of_an_agent_lead_back_to_the_agent(): void
+    {
+        $this->actor();
+
+        $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
+        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+
+        $this->get(route('tasks.actor', $agent->actorId()))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('breadcrumbs.0.href', route('agents.index'))
+            ->where('breadcrumbs.1.label', 'Ada')
+            ->where('breadcrumbs.1.href', route('agents.show', $agent->id)));
     }
 
     private function taskOf(Actor $actor): TaskResource

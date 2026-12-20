@@ -1,6 +1,49 @@
 {
     "source": "Captured from Claude Code 2.1.323 on 2026-11-17 under isolated settings (claude -p, --setting-sources local), redacted; notification and stop failure are still the documented shape, since a headless run raises neither; subagent launch, start and launched captured from Claude Code 2.1.351 on 2026-12-17 (claude -p, Agent tool), redacted",
     "payloads": {
+        "web search finished": {
+            "session_id": "session-redacted",
+            "transcript_path": "/redacted/transcript.jsonl",
+            "cwd": "/redacted",
+            "prompt_id": "prompt-redacted",
+            "permission_mode": "bypassPermissions",
+            "effort": {
+                "level": "medium"
+            },
+            "hook_event_name": "PostToolUse",
+            "tool_name": "WebSearch",
+            "tool_input": {
+                "query": "Vite latest release announcement",
+                "mode": "standard"
+            },
+            "tool_response": {
+                "query": "Vite latest release announcement",
+                "results": [
+                    {
+                        "tool_use_id": "srvtoolu_redacted",
+                        "content": [
+                            {
+                                "title": "announcing vite7",
+                                "url": "https://vite.dev/blog/announcing-vite7"
+                            },
+                            {
+                                "title": "announcing vite8 1",
+                                "url": "https://vite.dev/blog/announcing-vite8-1"
+                            },
+                            {
+                                "title": "vite.dev",
+                                "url": "https://vite.dev/blog"
+                            }
+                        ]
+                    },
+                    "summary-redacted"
+                ],
+                "durationSeconds": 4.779382111,
+                "searchCount": 1
+            },
+            "tool_use_id": "toolu_redacted",
+            "duration_ms": 4780
+        },
         "session start": {
             "session_id": "session-redacted",
             "transcript_path": "/redacted/transcript.jsonl",

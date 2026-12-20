@@ -17,7 +17,7 @@ const review: PageActionData = {
     label: "Review",
     icon: null,
     href: null,
-    dialog: { key: "changes" },
+    dialog: { key: "changes", recordId: null, component: null },
     options: [],
     isDrafted: false,
     optionsLabel: null,

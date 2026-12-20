@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Settings\RequestLogEntryPage;
 use App\Http\Pages\Settings\RequestLogSettingsPage;
 use App\Http\Screens\PageAddressReader;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(PageAddressReader::class)]
 final class PageAddressReaderTest extends EngineTestCase

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Bus\MessagesSent;
-use App\Engine\Testing\Attributes\Tests;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Live\RecordsChanged;
 use App\Models\User;
@@ -16,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\Tests;
 
 #[Tests(RecordChangeBroadcaster::class)]
 final class RecordChangeBroadcasterTest extends TestDomainTestCase

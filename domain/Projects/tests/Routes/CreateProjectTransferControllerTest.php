@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Http\Controllers\CreateProjectTransferController;
 use Domain\Projects\Jobs\PreviewProjectTransfer;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CreateProjectTransferController::class)]
 final class CreateProjectTransferControllerTest extends EngineTestCase

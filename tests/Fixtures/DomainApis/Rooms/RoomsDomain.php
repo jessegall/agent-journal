@@ -6,14 +6,12 @@ namespace Tests\Fixtures\DomainApis\Rooms;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\DomainApi;
+use Illuminate\Container\Attributes\Bind;
 
-abstract class RoomsDomain implements Domain
-{
-    public function api(): string
-    {
-        return RoomsApi::class;
-    }
-}
+abstract class RoomsDomain implements Domain {}
+
+#[Bind(RoomsApi::class)]
+interface Rooms extends DomainApi {}
 
 final readonly class RoomsApi implements DomainApi
 {

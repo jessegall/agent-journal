@@ -16,12 +16,12 @@ use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\ShellSegmentCache;
-use App\Engine\Testing\Attributes\ToolTest;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\StartProcessTool;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Drivers\AgentContainerTestCase;
+use Tests\Support\Attributes\ToolTest;
 
 #[ToolTest(StartProcessTool::class)]
 final class StartProcessToolTest extends AgentContainerTestCase

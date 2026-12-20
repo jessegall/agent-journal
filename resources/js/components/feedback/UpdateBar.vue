@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import IconButton from "@components/button/IconButton.vue";
+import CloseButton from "@components/button/CloseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
 import Spinner from "@components/feedback/Spinner.vue";
-import TextLink from "@components/text/TextLink.vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import { runTime } from "@shared/format";
 import type { UpdateBarData } from "@/generated/types/core";
 
@@ -117,14 +117,14 @@ function barClass(number: number): string {
                 <span class="flex-none text-text-3">{{ bar.stepLabel }}</span>
                 <span class="flex-none text-text-3 tabular-nums" data-update-elapsed>{{ elapsed }}</span>
             </template>
-            <template v-if="bar.logHref">
-                <TextLink :href="bar.logHref" variant="quiet" class="flex-none">{{ bar.logLabel }}</TextLink>
+            <template v-if="bar.logAction">
+                <PageActionButton :action="bar.logAction" class="flex-none" />
             </template>
             <template v-if="bar.status === 'done'">
                 <span class="flex-none text-text-3">{{ bar.doneNote }}</span>
             </template>
             <template v-if="!isWorking">
-                <IconButton icon="close" size="xs" :label="bar.closeLabel" @click="hide" />
+                <CloseButton size="xs" :label="bar.closeLabel" @click="hide" />
             </template>
         </div>
     </template>

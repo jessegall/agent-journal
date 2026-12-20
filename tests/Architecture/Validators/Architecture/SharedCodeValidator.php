@@ -50,25 +50,14 @@ final readonly class SharedCodeValidator extends CodeValidator
      * Methods that list what is the class's own: the arguments a tool or a request takes, the columns a model sets, the
      * fields of a page's creation form, and a rule's or a tool's own tests and folders.
      */
-    private const array LISTING_METHODS = [
-        'schema',
-        'rules',
-        'create',
-        'casts',
-        'creationForms',
-        'commands',
-        'extensions',
-        'screens',
-        'tests',
-        'paths',
-    ];
+    private const array LISTING_METHODS = ['schema', 'rules', 'create', 'casts', 'creationForms', 'tests', 'paths'];
 
     /**
-     * Classes that only list what is their own: a domain, its API and its tools, a page, a request, a refusal, a menu, a
+     * Classes that only list what is their own: a domain, its API and its tools, a page, a dialog, a request, a refusal, a menu, a
      * placeholder, a search, a trigger, a setup option, a comparison, a keyword of the script language and a value
      * class.
      */
-    private const string LISTING_CLASS = '/(?:Domain|Api|Tool|Page|Layout|Request|Refused|Provider|Menu|Placeholder|Search|Trigger|SetupOption|Comparison|Keyword|Data|Dto|Resource)$/';
+    private const string LISTING_CLASS = '/(?:Domain|Api|Tool|Page|Dialog|Layout|Request|Refused|Provider|Menu|Placeholder|Search|Trigger|SetupOption|Comparison|Keyword|Data|Dto|Resource)$/';
 
     // ----------[ Rule ]----------
 
@@ -78,7 +67,7 @@ final readonly class SharedCodeValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'shared-code:3';
+        return 'shared-code:4';
     }
 
     /**

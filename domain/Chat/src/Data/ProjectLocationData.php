@@ -13,7 +13,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProjectLocationData extends JournalData
 {
+    /**
+     * @param  string  $value  the value of its choice on the page of a new chat
+     * @param  string  $label
+     * @param  string  $href
+     */
     public function __construct(
+        public readonly string $value,
         public readonly string $label,
         public readonly string $href,
     ) {}

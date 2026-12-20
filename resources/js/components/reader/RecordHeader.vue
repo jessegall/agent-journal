@@ -38,7 +38,7 @@ defineProps<{
         </template>
         <h2 class="min-w-0 truncate text-empty font-semibold text-text">{{ title }}</h2>
         <template v-if="contextMenu">
-            <ItemMenuButton :mark="contextMenu.mark" :subject="title" :menu="menu" round />
+            <ItemMenuButton :mark="contextMenu.mark" :subject="title" :menu="menu" />
         </template>
         <span class="flex-1" />
         <div class="flex flex-none items-center gap-1" data-reader-actions><slot /></div>

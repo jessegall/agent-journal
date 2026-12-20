@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ContextMenuKeys;
 
-use App\Http\Menus\Contracts\ContextMenu;
-use Override;
+use App\Http\Menus\Attributes\ContextMenu;
 
 /**
  * The menu of a note.
  */
-final readonly class SecondNoteMenu implements ContextMenu
+#[ContextMenu(self::KEY)]
+final readonly class SecondNoteMenu
 {
+    /**
+     * The key of the menu.
+     */
     public const string KEY = 'notes.entry';
-
-    #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
 }

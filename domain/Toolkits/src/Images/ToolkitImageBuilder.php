@@ -218,7 +218,10 @@ final readonly class ToolkitImageBuilder
             return false;
         }
 
-        return array_any($sources, static fn (SourceImage $source): bool => str_starts_with($path, "{$source->folder}/"));
+        return array_any(
+            $sources,
+            static fn (SourceImage $source): bool => str_starts_with($path, "{$source->folder}/"),
+        );
     }
 
     /**

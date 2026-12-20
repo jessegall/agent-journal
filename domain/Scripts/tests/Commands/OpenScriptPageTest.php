@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
-use App\Engine\Bus\Exceptions\ActorTypeRefused;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\Broadcasts\ScriptPageOpened;
 use Domain\Scripts\Commands\OpenScriptPage\OpenScriptPageCommand;
 use Domain\Scripts\Data\OpenScriptPageData;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(OpenScriptPageCommand::class)]
 final class OpenScriptPageTest extends EngineTestCase
@@ -34,16 +33,24 @@ final class OpenScriptPageTest extends EngineTestCase
             && $opened->address === self::ADDRESS);
     }
 
-    public function test_an_agent_cannot_open_a_page(): void
+    public function test_the_address_goes_to_the_pages_of_who_acts_and_of_nobody_else(): void
     {
+        Event::fake([ScriptPageOpened::class]);
+
         $this->actor();
 
-        $agentId = $this->agentOn($this->codexAccount('Pages'))->actorId;
-        $command = new OpenScriptPageCommand(OpenScriptPageData::new(self::ADDRESS));
+        $other = $this->newActor();
 
-        $this->assertThrows(
-            fn () => $this->asActor($agentId, fn () => $this->dispatch($command)),
-            ActorTypeRefused::class,
+        $this->asActor(
+            $other,
+            fn () => $this->dispatch(new OpenScriptPageCommand(OpenScriptPageData::new(self::ADDRESS))),
+        );
+
+        Event::assertDispatchedTimes(ScriptPageOpened::class, 1);
+
+        Event::assertDispatched(
+            ScriptPageOpened::class,
+            static fn (ScriptPageOpened $opened): bool => $opened->userId === $other->actorId(),
         );
     }
 }

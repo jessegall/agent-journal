@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Layouts;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\FinishedPage;
+use App\Engine\Domains\Paginated;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Events\PresenceEvent;
@@ -81,7 +82,7 @@ abstract class ChatsPageLayout extends ListPageLayout
             ->withMembers()
             ->withUnreadCount($actor);
 
-        $page = $this->inboxes->paginate(self::PAGE_SIZE, $filters);
+        $page = $this->inboxes->findMany($filters, new Paginated(self::PAGE_SIZE));
 
         $this->agents = $this->agentMarks->marksOf(new Collection($page->items()));
 

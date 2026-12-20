@@ -8,13 +8,13 @@ use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('links_delete')]
 #[Description('core.mcp.tools.delete_link.description')]
 final class DeleteLinkTool extends CommandTool
 {
-    protected string $name = 'links_delete';
-
     protected string $command = DeleteLinkCommand::class;
 
     /**

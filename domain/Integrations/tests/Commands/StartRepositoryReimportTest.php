@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
@@ -17,6 +15,8 @@ use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(StartRepositoryReimportCommand::class)]
 final class StartRepositoryReimportTest extends EngineTestCase
@@ -28,7 +28,7 @@ final class StartRepositoryReimportTest extends EngineTestCase
         $failed = $this->failedImport();
 
         $again = $this->dispatch(new StartRepositoryReimportCommand($failed->id));
-        $project = $this->domain(ProjectsApi::class)->findOrFail($failed->projectId->get());
+        $project = $this->domain(ProjectsApi::class)->findOrFailById($failed->projectId->get());
 
         $this->assertNotSame($failed->id, $again->id);
         $this->assertSame($failed->projectId->get(), $again->projectId->get());

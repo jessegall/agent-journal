@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
@@ -14,6 +12,8 @@ use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Http\Pages\ReminderShowPage;
 use Domain\Reminders\Resources\ReminderResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ReminderShowPage::class)]
 final class ReminderShowPageTest extends EngineTestCase
@@ -26,7 +26,8 @@ final class ReminderShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $reminder->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.subtitle', 'Check the release')
+            ->where('reader.title', 'Check the release')
+            ->where('reader.meta', __('reminders.from_reminder.title', ['number' => $reminder->number]))
             ->where('reader.fields.1.value', '2026-12-11T09:00:00+00:00')
             ->where('reader.fields.1.isTime', true)
             ->where('reader.menu.groups.0.items.0.label', __('reminders.actions.mark_done')));

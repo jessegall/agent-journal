@@ -11,9 +11,14 @@ const BOTTOM_DISTANCE_LIMIT = 24;
 const AWAY_MILLISECONDS = 30_000;
 
 /**
+ * How far the list glides, in heights of its own; a longer way is jumped.
+ */
+const GLIDE_LIMIT = 2;
+
+/**
  * Keeps a scrolling list at its bottom, from the moment it shows and as new content arrives, gliding down a short way and
- * jumping a long one, unless the reader scrolled up: scrolling up away from the bottom stops following, and scrolling back down, or leaving the list
- * with the pointer for thirty seconds, starts it again.
+ * jumping a long one, unless the reader scrolled up: scrolling up away from the bottom stops following, and scrolling back
+ * down, or leaving the list with the pointer for thirty seconds, starts it again.
  */
 export function useFollowBottom(
     list: Ref<HTMLElement | null>,
@@ -41,7 +46,7 @@ export function useFollowBottom(
         const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
         const isReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-        return distance < element.clientHeight && !isReducedMotion ? "smooth" : "instant";
+        return distance < element.clientHeight * GLIDE_LIMIT && !isReducedMotion ? "smooth" : "instant";
     }
 
     function startAwayTimer(): void {

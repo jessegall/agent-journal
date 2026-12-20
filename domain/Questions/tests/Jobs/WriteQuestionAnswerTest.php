@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Questions\Tests\Jobs;
 
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -15,6 +13,8 @@ use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\Models\Question;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(WriteQuestionAnswer::class)]
 final class WriteQuestionAnswerTest extends EngineTestCase

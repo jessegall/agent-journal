@@ -7,8 +7,6 @@ namespace Domain\Profiles\Tests\States;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
@@ -16,6 +14,8 @@ use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
 use Illuminate\Validation\ValidationException;
 use Override;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(ProfileRootState::class)]
 final class ProfileRootStateTest extends EngineTestCase
@@ -169,7 +169,10 @@ final class ProfileRootStateTest extends EngineTestCase
         $this->changeFile();
         $this->recordChange();
 
-        $frames = ActorFrame::query()->forActor($this->agent->actorId())->forTypes(['profiles.validate_changes'])->get();
+        $frames = ActorFrame::query()
+            ->forActor($this->agent->actorId())
+            ->forTypes(['profiles.validate_changes'])
+            ->get();
 
         $this->assertCount(1, $frames);
     }

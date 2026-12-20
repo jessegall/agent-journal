@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\Domains\Contracts\CoreDomain;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Http\Actions\ReaderActionAddress;
@@ -54,7 +54,7 @@ final readonly class DomainSwitchDataResolver implements PageResolver
 
         return DomainSwitchData::from([
             'label' => $domain->title(),
-            'isCore' => $domain instanceof CoreDomain,
+            'isCore' => DomainFolder::isCore($domain),
             'isOn' => $isOn,
             'line' => $this->lineOf($domain, $isOn),
             'confirmTitle' => __('core.pages.settings.domain_switch.confirm_title', ['label' => $domain->title()]),
@@ -70,7 +70,7 @@ final readonly class DomainSwitchDataResolver implements PageResolver
      */
     private function lineOf(Domain $domain, bool $isOn): string
     {
-        if ($domain instanceof CoreDomain) {
+        if (DomainFolder::isCore($domain)) {
             return __('core.pages.settings.domain_switch.always_on');
         }
 

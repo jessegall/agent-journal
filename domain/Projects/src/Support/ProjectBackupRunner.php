@@ -9,6 +9,7 @@ use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Settings\Contracts\InstallationId;
@@ -64,7 +65,7 @@ final readonly class ProjectBackupRunner
     /**
      * What the script printed backing up the source under the name.
      */
-    public function backUp(string $source, string $name): ProjectBackupReport
+    public function backUp(MountSource $source, string $name): ProjectBackupReport
     {
         $environment = new EnvironmentVariableBag()
             ->with('JOB', 'backup')
@@ -73,7 +74,7 @@ final readonly class ProjectBackupRunner
             ->with('NAME', $name);
 
         return $this->reportOf($environment, [
-            Mount::readOnly($source, self::SOURCE_FOLDER),
+            $source->readOnlyAt(self::SOURCE_FOLDER),
             Mount::writable($this->backupsFolder, self::BACKUPS_FOLDER),
         ]);
     }
@@ -82,7 +83,7 @@ final readonly class ProjectBackupRunner
      * What the script printed restoring the backup, opened with the key, into a new volume and comparing it with the
      * source; the volume is deleted afterwards.
      */
-    public function testRestore(string $source, ProjectBackupResource $backup, string $key): ProjectBackupReport
+    public function testRestore(MountSource $source, ProjectBackupResource $backup, string $key): ProjectBackupReport
     {
         $reservation = VolumeReservation::of(
             $this->installation->value(),
@@ -94,7 +95,7 @@ final readonly class ProjectBackupRunner
         $volume = $this->docker->ensureVolume($reservation);
         $removal = new VolumeRemoval(VolumeInspectionData::fromVolumeInspection($volume));
 
-        $sourceMount = Mount::readOnly($source, self::SOURCE_FOLDER);
+        $sourceMount = $source->readOnlyAt(self::SOURCE_FOLDER);
 
         try {
             return $this->restoreInto(

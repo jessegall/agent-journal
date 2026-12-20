@@ -6,12 +6,14 @@ namespace Domain\Notifications\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\SequentialRecord;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
@@ -32,6 +34,7 @@ use Domain\Notifications\Events\NotificationEvent;
 use Domain\Notifications\Events\NotificationUpdated;
 use Domain\Notifications\Exceptions\NotificationRefused;
 use Domain\Notifications\Resources\NotificationResource;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -55,6 +58,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -67,8 +72,9 @@ use Override;
  */
 #[Table('notifications')]
 #[SequenceNumber('number')]
+#[Searchable('title', 'text')]
 #[ReloadSignal(NotificationEvent::class)]
-final class Notification extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
+final class Notification extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -119,11 +125,23 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     /**
      * Changes the notification by the given values and raises its update event.
      */
-    public function updateWith(UpdateNotificationData $data): void
+    public function updateWith(Actor $actor, UpdateNotificationData $data): void
     {
+        $this->assertHeldBy($this->recipient, $actor);
+
         $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
         $this->save();
         $this->raise(new NotificationUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Deletes the notification out of the actor's mailbox.
+     */
+    public function deleteFor(Actor $actor): void
+    {
+        $this->assertHeldBy($this->recipient, $actor);
+
+        $this->delete();
     }
 
     /**
@@ -142,12 +160,16 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     // ----------[ Getters ]----------
 
     /**
-     * {@inheritDoc}
+     * The notifications of the signed-in actor's own mailbox.
+     *
+     * @return ModelQuery<static>
      */
     #[Override]
-    public static function searchedAttributes(): array
+    public static function offeredQuery(): ModelQuery
     {
-        return ['title', 'text'];
+        $current = Container::getInstance()->make(CurrentActor::class);
+
+        return self::query()->addressedTo($current->actor()->actorId());
     }
 
     /**
@@ -156,7 +178,11 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'notifications.show', "#{$this->number} {$this->title}")->withLine($this->status->value);
+        return SearchHit::of(
+            $this,
+            'notifications.show',
+            "#{$this->number} {$this->title}",
+        )->withLine($this->status->value);
     }
 
     /**

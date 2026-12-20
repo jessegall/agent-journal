@@ -41,8 +41,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> lastUsedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> onChosenToolkits()
  * @method static \App\Engine\Domains\ModelQuery<static> onDriver(class-string<\App\Engine\Drivers\Contracts\Driver> $driver)
+ * @method static \App\Engine\Domains\ModelQuery<static> onExtendedImage()
  * @method static \App\Engine\Domains\ModelQuery<static> onImage(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -199,12 +199,12 @@ final class AgentSession extends RootModel
     }
 
     /**
-     * Limits the sessions to those on an image with chosen toolkits, not on a driver's own image alone.
+     * Limits the sessions to those on an image made from a driver's own, with more tools in it.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function onChosenToolkits(Builder $query): void
+    protected function onExtendedImage(Builder $query): void
     {
         $query->whereNotNull('driver_image')->whereNotNull('driver_image->selectionDigest');
     }

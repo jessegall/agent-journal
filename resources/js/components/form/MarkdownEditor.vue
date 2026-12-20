@@ -41,6 +41,11 @@ const emit = defineEmits<{
 
 const value = defineModel<string>({ required: true });
 
+const LOOK = EditorView.theme({
+    ".cm-scroller": { fontFamily: "inherit", lineHeight: "inherit" },
+    ".cm-line": { padding: "0 10px" },
+});
+
 // ----------[ State ]----------
 
 const host = ref<HTMLElement | null>(null);
@@ -58,6 +63,7 @@ onMounted(() => {
         extensions: [
             minimalSetup,
             EditorView.lineWrapping,
+            LOOK,
             emptyText(props.placeholder),
             markdownLanguage,
             syntaxHighlighting(markdownColors),

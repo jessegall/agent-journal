@@ -7,6 +7,7 @@ namespace App\Http\TerminalMenus\Offline;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -16,18 +17,10 @@ use Override;
  * Docker runs but refuses the user: the command that adds them to its group, and that the install line runs again after
  * a new login.
  */
+#[TerminalKey('docker-access')]
 #[Pregenerated('installer/menus/docker-access.json')]
 final class DockerAccessMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'docker-access';
-    }
-
     /**
      * {@inheritDoc}
      */

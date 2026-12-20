@@ -6,6 +6,8 @@ namespace Domain\Core\Agents\Http;
 
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -67,8 +69,8 @@ final readonly class AgentAccountForm
      */
     private function fields(): array
     {
-        $models = $this->optionsOf(static fn (AccountProvider $provider): array => $provider->modelKeys());
-        $efforts = $this->optionsOf(static fn (AccountProvider $provider): array => $provider->effortKeys());
+        $models = $this->optionsOf(static fn (AccountProvider $provider): array => $provider->models());
+        $efforts = $this->optionsOf(static fn (AccountProvider $provider): array => $provider->efforts());
         $model = (string) $this->agent->model->key();
         $effort = (string) $this->agent->effort->key();
 
@@ -114,16 +116,16 @@ final readonly class AgentAccountForm
     /**
      * What the driver of each account has, offered while that account is chosen.
      *
-     * @param  callable(AccountProvider): list<string>  $keysOf
+     * @param  callable(AccountProvider): list<DriverModel|DriverEffort>  $choicesOf
      * @return list<CreationOptionData>
      */
-    private function optionsOf(callable $keysOf): array
+    private function optionsOf(callable $choicesOf): array
     {
         $options = [];
 
         foreach ($this->accounts as $account) {
-            foreach ($keysOf($account->provider) as $key) {
-                $options[] = CreationOptionData::under($account->id, $key);
+            foreach ($choicesOf($account->provider) as $choice) {
+                $options[] = CreationOptionData::under($account->id, $choice->key(), $choice->label());
             }
         }
 

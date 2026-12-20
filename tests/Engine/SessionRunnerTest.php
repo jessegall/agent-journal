@@ -31,14 +31,14 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDriver;
-use App\Engine\Testing\WorkingLauncher;
 use Closure;
 use Override;
 use RuntimeException;
 use Tests\Drivers\CountedDelivery;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDriver;
+use Tests\Support\WorkingLauncher;
 
 #[EngineTest(SessionRunner::class)]
 final class SessionRunnerTest extends EngineTestCase
@@ -90,7 +90,7 @@ final class SessionRunnerTest extends EngineTestCase
         $texts = explode("\n\n", $reply->get()->text);
 
         $this->assertSame(['begin', 'taken'], $counted->moments);
-        $this->assertSame([self::REFUSED_STOP_TEXT, 'apple'], $texts);
+        $this->assertSame(['apple', self::REFUSED_STOP_TEXT], $texts);
         $this->assertSame('inbox:chat', $reply->get()->origin->subject);
     }
 

@@ -98,7 +98,7 @@
             <directory>domain/Delegation/tests</directory>
         </testsuite>
     </testsuites>
-    <!-- Tests that play recordings or start a host run only when asked for: composer test:wire. -->
+    <!-- Tests on a real Docker run only when asked for: composer test:docker. -->
     <groups>
         <exclude>
             <group>end-to-end</group>

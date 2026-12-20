@@ -5,17 +5,19 @@ declare(strict_types=1);
 namespace App\Http\Menus;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\ClassSelection;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\JournalClass;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
+use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReplyData;
 use App\Http\Menus\Exceptions\ContextMenuRefused;
 use App\Http\Menus\Exceptions\MenuRefused;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
 use Override;
 
@@ -24,31 +26,20 @@ use Override;
  */
 final readonly class ContextMenuRegistry implements Contracts\ContextMenuRegistry
 {
-    /**
-     * The core menus.
-     */
-    private const array CORE_MENUS = [
-        RecordMenu::class,
-        SetupMenu::class,
-        PageMenu::class,
-        PanelMenu::class,
-        CodeBlockMenu::class,
-        TextMenu::class,
-    ];
-
-    public function __construct(private DomainRegistry $domains, private Container $container) {}
+    public function __construct(private Journal $journal) {}
 
     /**
      * The menu of the key; none when no menu has it.
      *
      * @param  string  $key
-     * @return Option<ContextMenu>
+     * @return Option<object>
      */
     public function get(string $key): Option
     {
-        $classes = $this->classesByKey();
+        $menus = $this->journal->extensions()->withAttribute(ContextMenu::class);
+        $keyed = $menus->keyedBy(ContextMenu::class, 'key', ContextMenuRefused::duplicateKey(...));
 
-        return Option::fromValue($classes[$key] ?? null)->map($this->container->make(?));
+        return Option::fromArraysValue($keyed, $key)->map(static fn (JournalClass $menu): object => $menu->make());
     }
 
     /**
@@ -94,29 +85,6 @@ final readonly class ContextMenuRegistry implements Contracts\ContextMenuRegistr
         }
 
         return MenuReplyData::unavailable($opening, $request->key, $request->subject);
-    }
-
-    /**
-     * The class of every menu by its key; two menus of one key are refused, naming both.
-     *
-     * @return array<string, class-string<ContextMenu>>
-     */
-    private function classesByKey(): array
-    {
-        $provided = $this->domains->extensionClassesOf(ContextMenu::class);
-        $classes = [];
-
-        foreach ([...self::CORE_MENUS, ...$provided] as $class) {
-            $key = $class::key();
-
-            if (isset($classes[$key])) {
-                throw ContextMenuRefused::duplicateKey($key, $classes[$key], $class);
-            }
-
-            $classes[$key] = $class;
-        }
-
-        return $classes;
     }
 
     /**
@@ -178,10 +146,10 @@ final readonly class ContextMenuRegistry implements Contracts\ContextMenuRegistr
      */
     private function extensionsTo(string $key): array
     {
-        $classes = $this->domains->extensionClassesOf(MenuExtension::class);
+        $extensions = $this->journal->extensions()->implementing(MenuExtension::class)->groupedBy(ExtendsMenu::class, 'menuKey');
 
-        $matching = array_filter($classes, static fn (string $class): bool => $class::menuKey() === $key);
-
-        return array_values(array_map($this->container->make(?), $matching));
+        return Option::fromArraysValue($extensions, $key)
+            ->map(static fn (ClassSelection $group): array => $group->make())
+            ->getOrElse([]);
     }
 }

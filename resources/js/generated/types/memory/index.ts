@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type CreateMemoryData = {
 readonly text: string,
@@ -31,6 +31,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type MemoryListFilter = 'active' | 'faded' | 'all';
@@ -55,6 +56,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type MemoryReaderData = {
@@ -97,6 +99,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type MemoryStatus = 'active' | 'faded';
@@ -106,5 +109,5 @@ readonly weight?: number,
 readonly status?: MemoryStatus,
 };
 export type WeighMemoriesData = {
-readonly weights: number[],
+readonly weights: Record<string, number>,
 };

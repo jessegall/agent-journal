@@ -76,6 +76,19 @@ export function dayTime(at: string, now: Date): string {
 }
 
 /**
+ * The day of a moment in the viewer's zone: Today, Yesterday, or its date.
+ */
+export function dayName(at: string, now: Date): string {
+    const date = new Date(at);
+    const daysBack = calendarDaysBetween(date, now);
+
+    if (daysBack === 0) return translate("core.frontend.shared.format.this_day");
+    if (daysBack === 1) return translate("core.frontend.shared.format.day_before");
+
+    return dateOf(date, now);
+}
+
+/**
  * The time a message shows in its controls and its name: its time of day when it was written today, else its day and
  * time.
  */

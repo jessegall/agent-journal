@@ -8,7 +8,7 @@ use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Settings;
-use App\Engine\Testing\Attributes\EngineTest;
+use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(Settings::class)]
 final class SettingsTest extends TestDomainTestCase

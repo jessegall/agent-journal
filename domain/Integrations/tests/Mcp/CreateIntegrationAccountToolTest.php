@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateIntegrationAccountTool::class)]
 final class CreateIntegrationAccountToolTest extends EngineTestCase

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Domains\Contracts\CoreDomain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
+use App\Engine\Domains\Attributes\Registers;
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
@@ -13,15 +13,12 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -42,10 +39,11 @@ use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
+use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
-use Domain\Core\Agents\Listeners\RecordUsageLimits;
+use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
@@ -72,7 +70,60 @@ use Override;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements CoreDomain, ExtensionProvider, ScreenProvider
+#[Registers(
+    models: ['agent' => Agent::class],
+    commands: [
+        AssignSubagentCommand::class,
+        ObserveNativeSubagentCommand::class,
+        CreateAgentCommand::class,
+        StartConversationCommand::class,
+        UpdateAgentCommand::class,
+        DeleteAgentCommand::class,
+        StartAgentWaitCommand::class,
+        MoveAgentsToAccountCommand::class,
+        SwitchAgentAccountCommand::class,
+        HoldAgentNoticeCommand::class,
+        RecordTurnDeliveryCommand::class,
+        ResumeTurnDeliveryCommand::class,
+    ],
+    tools: [
+        IndexAgentsTool::class,
+        CreateAgentTool::class,
+        UpdateAgentTool::class,
+        DeleteAgentTool::class,
+        StartAgentWaitTool::class,
+    ],
+    states: [
+        AgentsRootState::class,
+        MessagesState::class,
+        SubagentState::class,
+        SubagentResultState::class,
+        TurnMessagesState::class,
+        ReplyToMessageState::class,
+        PublishedTextState::class,
+        HeldNoticesState::class,
+        StopTurnState::class,
+        ShellLineState::class,
+        ClassifyCommandsState::class,
+        WaitingState::class,
+    ],
+    pages: [
+        AgentsIndexPage::class,
+        AgentShowPage::class,
+        AccountsIndexPage::class,
+        AccountSignInPage::class,
+        AccountShowPage::class,
+        AccountsSetupPage::class,
+    ],
+    extensions: [
+        AgentDriverSource::class,
+        AgentNamePlaceholder::class,
+        AgentReferencePlaceholder::class,
+        InboxSubject::class,
+        AccountMenu::class,
+    ],
+)]
+final readonly class AgentsDomain implements Domain
 {
     /**
      * {@inheritDoc}
@@ -104,53 +155,6 @@ final readonly class AgentsDomain implements CoreDomain, ExtensionProvider, Scre
     }
 
     /**
-     * The one class other domains read and write it through.
-     *
-     * @return class-string<Contracts\AgentsApi>
-     */
-    public function api(): string
-    {
-        return AgentsApi::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function commands(): array
-    {
-        return [
-            AssignSubagentCommand::class,
-            ObserveNativeSubagentCommand::class,
-            CreateAgentCommand::class,
-            StartConversationCommand::class,
-            UpdateAgentCommand::class,
-            DeleteAgentCommand::class,
-            StartAgentWaitCommand::class,
-            MoveAgentsToAccountCommand::class,
-            SwitchAgentAccountCommand::class,
-            HoldAgentNoticeCommand::class,
-            RecordTurnDeliveryCommand::class,
-            ResumeTurnDeliveryCommand::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function tools(): array
-    {
-        return [
-            IndexAgentsTool::class,
-            CreateAgentTool::class,
-            UpdateAgentTool::class,
-            DeleteAgentTool::class,
-            StartAgentWaitTool::class,
-        ];
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -159,7 +163,7 @@ final readonly class AgentsDomain implements CoreDomain, ExtensionProvider, Scre
         return [
             AccountEvent::class => [MoveAgentsWithoutAccount::class],
             ProcessFinished::class => [ReplyAfterCommandsEnded::class],
-            HookCalled::class => [ObserveNativeSubagent::class, RecordUsageLimits::class],
+            HookCalled::class => [ObserveNativeSubagent::class, RecordUsageReport::class],
             DriverRunEnded::class => [EndNativeSubagent::class],
         ];
     }
@@ -180,40 +184,6 @@ final readonly class AgentsDomain implements CoreDomain, ExtensionProvider, Scre
     public function routes(): array
     {
         return [];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function screens(): array
-    {
-        return [
-            AgentsIndexPage::class,
-            AgentShowPage::class,
-            AccountsIndexPage::class,
-            AccountSignInPage::class,
-            AccountShowPage::class,
-            AccountsSetupPage::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function recordTypes(): array
-    {
-        return ['agent' => Agent::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(Agent::class);
     }
 
     /**
@@ -247,28 +217,6 @@ final readonly class AgentsDomain implements CoreDomain, ExtensionProvider, Scre
      * {@inheritDoc}
      */
     #[Override]
-    public function states(): array
-    {
-        return [
-            AgentsRootState::class,
-            MessagesState::class,
-            SubagentState::class,
-            SubagentResultState::class,
-            TurnMessagesState::class,
-            ReplyToMessageState::class,
-            PublishedTextState::class,
-            HeldNoticesState::class,
-            StopTurnState::class,
-            ShellLineState::class,
-            ClassifyCommandsState::class,
-            WaitingState::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(
@@ -287,14 +235,5 @@ final readonly class AgentsDomain implements CoreDomain, ExtensionProvider, Scre
                 position: 30,
             ),
         );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function extensions(): array
-    {
-        return [AgentDriverSource::class, AgentNamePlaceholder::class, InboxSubject::class, AccountMenu::class];
     }
 }

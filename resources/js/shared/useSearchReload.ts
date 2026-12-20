@@ -1,8 +1,8 @@
-import { router } from "@inertiajs/vue3";
 import { ref, type Ref } from "vue";
+import { useHostValues } from "@shared/useHostValues";
 
 /**
- * Reads the page's prop again for the words searched for, cancels the read for the words before it, and says whether a
+ * Reads a value of the page or the open dialog again for the words searched for, cancels the read for the words before it, and says whether a
  * read is on its way.
  */
 export function useSearchReload(propertyName: string): {
@@ -10,6 +10,7 @@ export function useSearchReload(propertyName: string): {
     cancel: () => void;
     isSearching: Ref<boolean>;
 } {
+    const host = useHostValues();
     let cancelRead: (() => void) | null = null;
     const isSearching = ref(false);
 
@@ -19,7 +20,7 @@ export function useSearchReload(propertyName: string): {
 
     function search(words: string): void {
         cancel();
-        router.reload({
+        host.reload({
             only: [propertyName],
             data: { words },
             preserveUrl: true,

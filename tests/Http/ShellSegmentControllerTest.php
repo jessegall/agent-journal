@@ -14,9 +14,9 @@ use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\ShellSegmentController;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ShellSegmentController::class)]
 final class ShellSegmentControllerTest extends EngineTestCase

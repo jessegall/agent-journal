@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkToolRefusal;
@@ -14,6 +12,8 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(MarkToolRefusal::class)]
 final class MarkToolRefusalTest extends EngineTestCase

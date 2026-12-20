@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Options\None;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\TransferChangeData;
 use Domain\Projects\Data\TransferPreviewData;
@@ -17,6 +15,8 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ChooseTransferMenuController::class)]
 final class ChooseTransferMenuControllerTest extends EngineTestCase
@@ -54,10 +54,7 @@ final class ChooseTransferMenuControllerTest extends EngineTestCase
 
         $actual = $project->fresh()->getTransfer($transfer->id)->chosenPaths();
 
-        $this->assertEqualsCanonicalizing([
-            'README',
-            'notes.md',
-        ], $actual);
+        $this->assertEqualsCanonicalizing(['README', 'notes.md'], $actual);
     }
 
     public function test_the_git_history_goes_along_only_once_it_is_chosen(): void

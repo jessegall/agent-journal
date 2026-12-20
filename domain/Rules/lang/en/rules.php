@@ -64,10 +64,10 @@ return [
     'mcp.tools.create.description' => 'Creates a rule with the next rule number.',
     'mcp.tools.create.text.description' => 'The instruction, in plain words.',
     'mcp.tools.delete.description' => 'Deletes a rule.',
-    'mcp.tools.delete.rule.description' => 'The number of the rule.',
-    'mcp.tools.index.description' => 'Lists the rules a page at a time, newest first, with their number, text and status.',
+    'mcp.tools.delete.rule.description' => 'The id of the rule.',
+    'mcp.tools.index.description' => 'Lists the rules a page at a time, newest first, with their id, number, text and status.',
     'mcp.tools.update.description' => 'Changes a rule; what is left out stays.',
-    'mcp.tools.update.rule.description' => 'The number of the rule.',
+    'mcp.tools.update.rule.description' => 'The id of the rule.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.text.description' => 'The instruction, in plain words.',
 

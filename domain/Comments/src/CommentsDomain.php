@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Comments;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
+use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Comments\Http\Menus\CommentMenuExtension;
@@ -23,12 +21,25 @@ use Domain\Comments\Mcp\Tools\DeleteCommentTool;
 use Domain\Comments\Mcp\Tools\IndexCommentsTool;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
 use Domain\Comments\Models\Comment;
+use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
 /**
  * The Comments domain: a remark written on a record of any domain, such as a task or a document.
  */
-final readonly class CommentsDomain implements Domain, ExtensionProvider, ScreenProvider
+#[Registers(
+    models: ['comment' => Comment::class],
+    commands: [
+        CreateCommentCommand::class,
+        UpdateCommentCommand::class,
+        ResolveCommentCommand::class,
+        DeleteCommentCommand::class,
+    ],
+    tools: [IndexCommentsTool::class, CreateCommentTool::class, UpdateCommentTool::class, DeleteCommentTool::class],
+    pages: [CommentsIndexPage::class, CommentShowPage::class],
+    extensions: [CommentMenuExtension::class, CommentsReaderExtension::class],
+)]
+final readonly class CommentsDomain implements Domain
 {
     #[Override]
     public function title(): string
@@ -45,19 +56,7 @@ final readonly class CommentsDomain implements Domain, ExtensionProvider, Screen
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration();
-    }
-
-    #[Override]
-    public function commands(): array
-    {
-        return [CreateCommentCommand::class, UpdateCommentCommand::class, DeleteCommentCommand::class];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [IndexCommentsTool::class, CreateCommentTool::class, UpdateCommentTool::class, DeleteCommentTool::class];
+        return new DependencyDeclaration(required: [InboxesDomain::class]);
     }
 
     #[Override]
@@ -79,31 +78,7 @@ final readonly class CommentsDomain implements Domain, ExtensionProvider, Screen
     }
 
     #[Override]
-    public function screens(): array
-    {
-        return [CommentsIndexPage::class, CommentShowPage::class];
-    }
-
-    #[Override]
-    public function recordTypes(): array
-    {
-        return ['comment' => Comment::class];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(Comment::class);
-    }
-
-    #[Override]
     public function settings(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function states(): array
     {
         return [];
     }
@@ -112,11 +87,5 @@ final readonly class CommentsDomain implements Domain, ExtensionProvider, Screen
     public function navigation(): Navigation
     {
         return Navigation::none();
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [CommentMenuExtension::class, CommentsReaderExtension::class];
     }
 }

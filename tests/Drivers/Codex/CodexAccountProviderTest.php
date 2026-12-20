@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\CodexAccountProvider;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CodexAccountProvider::class)]
 final class CodexAccountProviderTest extends EngineTestCase

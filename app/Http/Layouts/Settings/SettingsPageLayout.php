@@ -19,7 +19,6 @@ use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Pages\Settings\SettingSearchSectionData;
 use App\Http\Pages\Settings\SettingSearchSectionsResolver;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
-use App\Http\Screens\Contracts\PanelScreen;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
@@ -224,7 +223,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     /**
      * The panel the page has open; none for the section alone.
      *
-     * @return Option<class-string<PanelScreen>>
+     * @return Option<class-string>
      */
     protected function openPanelPage(): Option
     {

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Listeners;
 
 use App\Engine\Options\None;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(ObserveNativeSubagent::class)]
 final class ObserveNativeSubagentTest extends EngineTestCase

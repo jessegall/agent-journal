@@ -19,9 +19,9 @@ use Override;
 final readonly class HookProtocol extends JsonHookProtocol
 {
     /**
-     * What a prompt holds when Claude put its own reminder in it.
+     * What a prompt holds when Claude put a notice of its own in it.
      */
-    private const string REMINDER_MARK = '<system-reminder>';
+    private const string NOTICE_MARK = '<system-reminder>';
 
     /**
      * The start of a prompt Claude made itself: the report of a background task, or a line of the journal's channel.
@@ -62,6 +62,7 @@ final readonly class HookProtocol extends JsonHookProtocol
         'Grep' => 'pattern',
         'WebFetch' => 'url',
         'WebSearch' => 'query',
+        'ToolSearch' => 'query',
         'Task' => 'description',
         'Agent' => 'description',
     ];
@@ -76,13 +77,13 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
-     * Claude puts its reminders into a prompt, and reports a finished background task or a line of the journal's channel
+     * Claude puts notices into a prompt, and reports a finished background task or a line of the journal's channel
      * as a prompt of its own.
      */
     #[Override]
     public static function isDriverFeedback(string $prompt): bool
     {
-        return str_contains($prompt, self::REMINDER_MARK) || preg_match(self::DRIVER_PROMPT_PATTERN, $prompt) === 1;
+        return str_contains($prompt, self::NOTICE_MARK) || preg_match(self::DRIVER_PROMPT_PATTERN, $prompt) === 1;
     }
 
     /**
@@ -144,6 +145,15 @@ final readonly class HookProtocol extends JsonHookProtocol
             'permissionDecision' => 'allow',
             'updatedInput' => $input,
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function webPagesOf(HookPayload $hook): array
+    {
+        return $hook->responseWebPages();
     }
 
     /**

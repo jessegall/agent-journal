@@ -1,4 +1,12 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, AccountSignInData, AccountLoginResource, PageActionData, SetupStepLayoutData, SetupHeaderData, DialogReferenceData, CreationFormData, Icon, IconStatus, RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+export type AccountAgentData = {
+readonly name: string,
+readonly href: string,
+};
+export type AccountAgentsData = {
+readonly line: string,
+readonly working: AccountAgentData[],
+};
 export type AccountCardData = {
 readonly id: string,
 readonly name: string,
@@ -6,6 +14,7 @@ readonly mark: DriverMarkData,
 readonly line: string,
 readonly state: string,
 readonly accountLimits: AccountLimitsData | null,
+readonly agents: AccountAgentsData,
 readonly models: string,
 readonly weeklyTokens: string,
 readonly contextMenu: MenuReferenceData | null,
@@ -14,43 +23,42 @@ readonly renameUrl: string,
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,
-readonly signIns: AccountSignInData[],
+readonly company: string,
+readonly opensSignInPage: boolean,
 };
 export type AccountShowPage = {
 shownAccountId: string,
 accounts: AccountCardData[],
-accountLogins: AccountLoginResource[],
-connectedAccounts: ConnectedAccountData[],
-addAccount?: AddAccountDialogData,
 title: string,
 addAction?: PageActionData,
+emptyLine: string,
 addLine: string,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AccountSignInPage = {
 accountLogins: AccountLoginResource[],
 openingText: string,
 failedTitle: string,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AccountsIndexPage = {
 accounts: AccountCardData[],
-accountLogins: AccountLoginResource[],
-connectedAccounts: ConnectedAccountData[],
-addAccount?: AddAccountDialogData,
 title: string,
 addAction?: PageActionData,
+emptyLine: string,
 addLine: string,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AccountsPageLayout = {
 accounts: AccountCardData[],
-accountLogins: AccountLoginResource[],
-connectedAccounts: ConnectedAccountData[],
-addAccount?: AddAccountDialogData,
 title: string,
 addAction?: PageActionData,
+emptyLine: string,
 addLine: string,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AccountsSetupPage = {
@@ -69,22 +77,23 @@ driver: string,
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type AddAccountDialog = {
+form?: AddAccountDialogData,
+logins: AccountLoginResource[],
+connectedAccounts: ConnectedAccountData[],
+};
 export type AddAccountDialogData = {
-readonly dialog: DialogReferenceData,
 readonly title: string,
 readonly providers: AccountProviderChoiceData[],
 readonly providerLabel: string,
-readonly methodLabel: string,
-readonly chooseHint: string,
 readonly continueLabel: string,
 readonly backLabel: string,
-readonly connectLabel: string,
 readonly connectedTitle: string,
 readonly nameLabel: string,
 readonly doneLabel: string,
-readonly url: string,
 readonly loginUrl: string,
 readonly startingText: string,
 readonly openingText: string,
@@ -101,6 +110,7 @@ readonly waitingText: string,
 readonly connectingText: string,
 readonly failedTitle: string,
 readonly tryAgainLabel: string,
+readonly isRenewal: boolean,
 };
 export type AgentActionsData = {
 readonly actions: PageActionData[],
@@ -140,9 +150,7 @@ readonly lineType: string | null,
 };
 export type AgentPanelPageLayout = {
 reader?: RecordReaderData,
-deletion?: DeletionData,
 panel?: PagePanelData,
-addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -150,6 +158,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AgentReaderData = {
@@ -196,9 +205,7 @@ readonly isNative: boolean,
 };
 export type AgentShowPage = {
 reader?: RecordReaderData,
-deletion?: DeletionData,
 panel?: PagePanelData,
-addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -206,13 +213,12 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AgentShowPageLayout = {
 reader?: RecordReaderData,
-deletion?: DeletionData,
 panel?: PagePanelData,
-addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -220,6 +226,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AgentStatus = {
@@ -229,7 +236,6 @@ readonly runsElsewhere: boolean,
 readonly awaited: string | null,
 };
 export type AgentsIndexPage = {
-addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -237,10 +243,10 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AgentsPageLayout = {
-addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -248,6 +254,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AssignmentReceiptData = {

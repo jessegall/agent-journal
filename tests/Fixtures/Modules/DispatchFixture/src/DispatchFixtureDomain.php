@@ -18,10 +18,20 @@ use Tests\Fixtures\Modules\DispatchFixture\Commands\ReturnDispatchResult\ReturnD
 use Tests\Fixtures\Modules\DispatchFixture\Commands\RunChildDispatch\RunChildDispatchCommand;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\RunCommandPair\RunCommandPairCommand;
 use Tests\Fixtures\Modules\DispatchFixture\Middleware\RecordFixtureDispatch;
+use App\Engine\Domains\Attributes\Registers;
 
 /**
  * A second test module standing in for another owner of commands: one exported, one private.
  */
+#[Registers(commands: [
+    ReadDispatchResultCommand::class,
+    PrivateDispatchCommand::class,
+    ReturnDispatchResultCommand::class,
+    RunChildDispatchCommand::class,
+    FinishDispatchCommand::class,
+    QueueDispatchCommand::class,
+    RunCommandPairCommand::class,
+])]
 final class DispatchFixtureDomain extends Domain implements CommandMiddlewareProvider, CommandProvider
 {
     public function description(): string
@@ -32,19 +42,6 @@ final class DispatchFixtureDomain extends Domain implements CommandMiddlewarePro
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();
-    }
-
-    public function commands(): array
-    {
-        return [
-            ReadDispatchResultCommand::class,
-            PrivateDispatchCommand::class,
-            ReturnDispatchResultCommand::class,
-            RunChildDispatchCommand::class,
-            FinishDispatchCommand::class,
-            QueueDispatchCommand::class,
-            RunCommandPairCommand::class,
-        ];
     }
 
     public function commandMiddleware(): array

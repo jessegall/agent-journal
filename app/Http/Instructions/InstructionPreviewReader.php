@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorDriverReader;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Instructions\Dto\Instruction;
@@ -17,7 +17,6 @@ use App\Http\Data\CreationOptionData;
 use App\Http\Data\InstructionPreviewData;
 use App\Http\Pages\Contracts\InstructionPreviewExtension;
 use App\Http\Requests\InstructionPreviewRequest;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Number;
 use Override;
 
@@ -34,8 +33,7 @@ final readonly class InstructionPreviewReader implements Contracts\InstructionPr
     public function __construct(
         private InstructionComposer $composer,
         private ActorDriverReader $drivers,
-        private DomainRegistry $domains,
-        private Container $container,
+        private Journal $journal,
         private InstructionPreviewRequest $request,
         private ActorNameReader $names,
         private ActorResolver $actors,
@@ -112,15 +110,9 @@ final readonly class InstructionPreviewReader implements Contracts\InstructionPr
      */
     private function withExtensionsTo(InstructionPreviewData $preview, Actor $agent): InstructionPreviewData
     {
-        $classes = $this->domains->extensionClassesOf(InstructionPreviewExtension::class);
-
         $added = $preview;
 
-        foreach ($classes as $class) {
-            /**
-             * @var InstructionPreviewExtension $extension
-             */
-            $extension = $this->container->make($class);
+        foreach ($this->journal->extensions()->implementing(InstructionPreviewExtension::class)->make() as $extension) {
             $added = $extension->addTo($added, $agent);
         }
 

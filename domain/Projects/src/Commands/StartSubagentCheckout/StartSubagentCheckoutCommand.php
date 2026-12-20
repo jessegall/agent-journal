@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Commands\StartSubagentCheckout;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Commands\ProjectCommand;
@@ -19,7 +19,8 @@ use Domain\Projects\Resources\ProjectCheckoutResource;
  *
  * @extends ProjectCommand<ProjectCheckoutResource>
  */
-final readonly class StartSubagentCheckoutCommand extends ProjectCommand implements InternalCommand
+#[InternalCommand]
+final readonly class StartSubagentCheckoutCommand extends ProjectCommand
 {
     public function __construct(
         #[Target(DriverRun::class)]

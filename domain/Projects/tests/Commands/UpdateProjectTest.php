@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
@@ -19,6 +17,8 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateProjectCommand::class)]
 final class UpdateProjectTest extends EngineTestCase

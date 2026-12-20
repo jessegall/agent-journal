@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -14,6 +12,8 @@ use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateInboxCommand::class)]
 final class CreateInboxTest extends EngineTestCase

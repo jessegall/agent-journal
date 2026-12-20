@@ -7,12 +7,17 @@ namespace Domain\Projects\Http\Setups;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Attributes\Dialog;
+use App\Http\Data\DialogReferenceData;
 use Domain\Projects\Contracts\SetupOption;
+use Domain\Projects\Http\Dialogs\NewProjectDialog;
+use Domain\Projects\Http\Dialogs\ProjectAddedDialog;
 use Override;
 
 /**
  * The way to start a new project whose files the journal keeps, with its own Git repository.
  */
+#[Dialog(NewProjectDialog::class, ProjectAddedDialog::class)]
 final readonly class NewProjectSetupOption extends SetupOption
 {
     public function __construct()
@@ -51,9 +56,9 @@ final readonly class NewProjectSetupOption extends SetupOption
      * {@inheritDoc}
      */
     #[Override]
-    protected function dialogRoute(): string
+    protected function dialog(): DialogReferenceData
     {
-        return 'projects.add.new';
+        return DialogReferenceData::to(NewProjectDialog::class);
     }
 
     /**
@@ -72,5 +77,14 @@ final readonly class NewProjectSetupOption extends SetupOption
     protected function line(): string
     {
         return __('projects.setups.new_option.option.line');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function createHref(): Option
+    {
+        return new Some(route('projects.new.store', absolute: false));
     }
 }

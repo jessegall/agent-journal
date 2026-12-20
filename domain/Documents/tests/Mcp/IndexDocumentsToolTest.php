@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexDocumentsTool::class)]
 final class IndexDocumentsToolTest extends EngineTestCase

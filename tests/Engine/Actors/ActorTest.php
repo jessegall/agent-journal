@@ -6,9 +6,9 @@ namespace Tests\Engine\Actors;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(Actor::class)]
 final class ActorTest extends EngineTestCase

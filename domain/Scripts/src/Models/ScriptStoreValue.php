@@ -188,8 +188,12 @@ final class ScriptStoreValue extends RootModel
      * @param  Option<string>  $actorId
      */
     #[Scope]
-    protected function of(Builder $query, string $name, Option $scriptId = new None(), Option $actorId = new None()): void
-    {
+    protected function of(
+        Builder $query,
+        string $name,
+        Option $scriptId = new None(),
+        Option $actorId = new None(),
+    ): void {
         $scriptIdValue = $scriptId->getOrElse(null);
         $actorIdValue = $actorId->getOrElse(null);
 

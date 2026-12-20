@@ -1,5 +1,5 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, RecordReaderData, ListPageItemData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
-import { ChatChoicesData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, BreadcrumbData, RecordReaderData, ListPageItemData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ChatSwitcherData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ActorTasksPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -8,36 +8,37 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatTaskPage = {
 record?: RecordReaderData,
-chatChoices?: ChatChoicesData,
+chatSwitcher?: ChatSwitcherData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
-markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatTasksPage = {
 items: ListPageItemData[],
-chatChoices?: ChatChoicesData,
+chatSwitcher?: ChatSwitcherData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
-markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type CreateTaskData = {
@@ -145,6 +146,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type TaskStatus = 'open' | 'started' | 'blocked' | 'testing' | 'completed' | 'cancelled';
@@ -157,6 +159,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type TasksPageLayout = {
@@ -167,11 +170,12 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type TimelineData = {
 readonly title: string,
-readonly days: TimelineDayData[],
+readonly entries: TimelineEntryData[],
 readonly count: number,
 readonly isImportantOnly: boolean,
 readonly nextLineCount: number | null,
@@ -180,12 +184,8 @@ readonly importantLabel: string,
 readonly importantOnlyLabel: string,
 readonly emptyText: string,
 };
-export type TimelineDayData = {
-readonly label: string,
-readonly entries: TimelineEntryData[],
-};
 export type TimelineEntryData = {
-readonly time: string | null,
+readonly writtenAt: string,
 readonly writer: string,
 readonly text: string,
 readonly isImportant: boolean,

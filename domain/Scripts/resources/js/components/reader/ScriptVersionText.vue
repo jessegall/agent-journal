@@ -39,7 +39,7 @@ const lines = computed(() => {
             <template v-if="version.isCurrent">
                 <span class="pr-4 text-small text-tone-good">{{ currentLabel }}</span>
             </template>
-            <slot v-else />
+            <template v-else><slot /></template>
         </div>
         <template v-if="isOpen">
             <pre

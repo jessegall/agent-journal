@@ -33,7 +33,6 @@ final class ListFrameData extends JournalData
      * @param  PageComponentData|Optional  $topComponent  what the page shows above its items
      * @param  PhoneTabsData|Optional  $phoneTabs
      * @param  list<CreationFormData>  $forms
-     * @param  list<PageDialogData>  $dialogs
      * @param  bool  $isListHidden
      * @param  Option<MenuData>  $menu
      */
@@ -48,8 +47,6 @@ final class ListFrameData extends JournalData
         public readonly PhoneTabsData|Optional $phoneTabs,
         #[DataCollectionOf(CreationFormData::class)]
         public readonly array $forms,
-        #[DataCollectionOf(PageDialogData::class)]
-        public readonly array $dialogs,
         public readonly bool $isListHidden,
         public readonly Option $menu,
     ) {}

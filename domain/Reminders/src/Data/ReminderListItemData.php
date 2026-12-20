@@ -24,7 +24,7 @@ final class ReminderListItemData extends ListPageItemData
         public readonly string $state,
         Option $href,
     ) {
-        parent::__construct(key: $key, label: $label, line: new None(), icon: Icon::Reminder, href: $href);
+        parent::__construct(key: $key, label: $label, line: new None(), icon: Icon::Clock, href: $href);
     }
 
     /**

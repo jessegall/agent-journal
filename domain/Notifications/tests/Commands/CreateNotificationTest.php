@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Events\NotificationCreated;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateNotificationCommand::class)]
 final class CreateNotificationTest extends EngineTestCase

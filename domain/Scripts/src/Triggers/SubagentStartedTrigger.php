@@ -6,47 +6,13 @@ namespace Domain\Scripts\Triggers;
 
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Dto\SessionPayload;
-use Override;
 
 /**
  * The hook SubagentStarted: a native subagent of the agent's driver started.
  */
-final readonly class SubagentStartedTrigger extends HookTrigger
-{
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return HookType::SubagentStarted->name;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function domain(): string
-    {
-        return AgentsDomain::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function source(): HookType
-    {
-        return HookType::SubagentStarted;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function values(): string
-    {
-        return SessionPayload::class;
-    }
-}
+#[TriggeredBy(HookType::SubagentStarted, 'Agent')]
+#[WordOf(AgentsDomain::class, HookType::SubagentStarted->name, SessionPayload::class)]
+final readonly class SubagentStartedTrigger extends HookTrigger {}

@@ -7,22 +7,19 @@ namespace Domain\Profiles\Http\Layouts;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\Dialog;
 use App\Http\Attributes\RecordReader;
-use App\Http\Data\InstructionPreviewData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageComponentData;
-use App\Http\Data\PublicationReviewData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
+use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Profiles\Http\Requests\ProfileRequest;
-use Domain\Profiles\Http\Resolvers\ProfilePreviewResolver;
-use Domain\Profiles\Http\Resolvers\ProfileReviewResolver;
 use Inertia\LiveProp;
-use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -34,6 +31,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  * The page object of one profile beside the list, with the panels any domain adds to a profile as child screens; the
  * profile alone opens none.
  */
+#[Dialog(ProfileReviewDialog::class)]
 abstract class ProfileShowPageLayout extends ProfilesPageLayout
 {
     use HasPublicationReview;
@@ -48,18 +46,6 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     #[KeptValue('profile')]
     #[RecordReader(ProfileRequest::class)]
     public LiveProp|RecordReaderData $reader;
-
-    /**
-     * What each agent of the profile would get differently, read only when the review opens.
-     */
-    #[DataResolver(ProfileReviewResolver::class)]
-    public OptionalProp|PublicationReviewData $review;
-
-    /**
-     * What an agent of the profile reads, read only when Preview opens or another agent is chosen.
-     */
-    #[DataResolver(ProfilePreviewResolver::class)]
-    public OptionalProp|InstructionPreviewData $preview;
 
     /**
      * The panel beside the profile, with the child screens of a profile as its tabs.
@@ -94,10 +80,9 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     /**
      * {@inheritDoc}
      */
-    #[Override]
-    final protected function dialogs(): array
+    final protected function reviewDialog(): DialogReferenceData
     {
-        return [InstructionPreviewData::pageDialog(), $this->reviewDialog()];
+        return DialogReferenceData::forRecord(ProfileReviewDialog::class, $this->request->recordId());
     }
 
     /**

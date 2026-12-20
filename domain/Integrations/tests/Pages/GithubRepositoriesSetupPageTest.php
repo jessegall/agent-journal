@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use Domain\Integrations\Http\Pages\Setups\GithubRepositoriesSetupPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(GithubRepositoriesSetupPage::class)]
 final class GithubRepositoriesSetupPageTest extends EngineTestCase
@@ -49,7 +49,7 @@ final class GithubRepositoriesSetupPageTest extends EngineTestCase
                 ->component('setups/GithubRepositories')
                 ->where('layout.line', str_ends_with(?, self::FAKE_LOGIN))
                 ->missing('listing')
-                ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
+                ->reloadOnly('listing', fn (AssertableInertia $reload) => $reload
                     ->where('listing.repositories.0.fullName', self::READABLE_REPOSITORY)
                     ->where('listing.repositories.1.line', str_starts_with(?, 'Private'))
                     ->where('listing.repositories.0.icon', Icon::Github->value)

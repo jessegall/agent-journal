@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Support\ToolLabelReader;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ToolLabelReader::class)]
 final class ToolLabelReaderTest extends EngineTestCase
@@ -33,7 +33,11 @@ final class ToolLabelReaderTest extends EngineTestCase
     {
         $labels = $this->domain(ToolLabelReader::class);
 
-        $this->assertStringStartsWith('2', $labels->summaryOf('mcp__journal__search', '[{"record":"task:1"},{"record":"doc:2"}]')->get());
+        $this->assertStringStartsWith(
+            '2',
+            $labels->summaryOf('mcp__journal__search', '[{"record":"task:1"},{"record":"doc:2"}]')->get(),
+        );
+
         $this->assertStringStartsWith('0', $labels->summaryOf('mcp__journal__search', 'No such thing')->get());
         $this->assertTrue($labels->summaryOf('mcp__journal__tasks_create', '{}')->isEmpty());
         $this->assertTrue($labels->summaryOf('Bash', 'done')->isEmpty());

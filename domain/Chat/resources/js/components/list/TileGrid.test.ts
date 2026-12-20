@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { fileTile } from "../reader/filePreview.fixture";
+import { fileTile } from "../../testing/filePreview";
 
 const visits: string[] = [];
 

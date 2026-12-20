@@ -6,6 +6,7 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Dto\FolderAccessReading;
@@ -17,6 +18,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 /**
  * Reads what scripts/folder-access.sh on the server did with the folders that wait for access, and records it.
  */
+#[RunEvery(1)]
 final class ReadFolderAccess implements BusMessage, ShouldQueue
 {
     /**

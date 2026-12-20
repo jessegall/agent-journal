@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Keys\MenuKey;
 use App\Http\TerminalMenus\Menu;
@@ -15,6 +16,7 @@ use Override;
  * The settings of a running conversation: its account, model and effort, chosen on the same lists as at the start, while
  * its driver keeps working.
  */
+#[TerminalKey('settings')]
 final class SettingsMenu extends TerminalMenu
 {
     /**
@@ -33,15 +35,6 @@ final class SettingsMenu extends TerminalMenu
         public readonly string $switchKey,
         public readonly bool $isWorking = false,
     ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'settings';
-    }
 
     /**
      * {@inheritDoc}

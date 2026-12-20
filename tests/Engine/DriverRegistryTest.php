@@ -8,9 +8,9 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDriver;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDriver;
 
 #[EngineTest(DriverRegistry::class)]
 final class DriverRegistryTest extends EngineTestCase

@@ -6,47 +6,13 @@ namespace Domain\Scripts\Triggers;
 
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Dto\ToolPayload;
-use Override;
 
 /**
  * The hook ToolRequested.
  */
-final readonly class ToolRequestedTrigger extends HookTrigger
-{
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return HookType::ToolRequested->name;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function domain(): string
-    {
-        return AgentsDomain::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function source(): HookType
-    {
-        return HookType::ToolRequested;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function values(): string
-    {
-        return ToolPayload::class;
-    }
-}
+#[TriggeredBy(HookType::ToolRequested, 'Agent')]
+#[WordOf(AgentsDomain::class, HookType::ToolRequested->name, ToolPayload::class)]
+final readonly class ToolRequestedTrigger extends HookTrigger {}

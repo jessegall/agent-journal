@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('tasks_create')]
 #[Description('tasks.mcp.tools.create.description')]
 final class CreateTaskTool extends CommandTool
 {
-    protected string $name = 'tasks_create';
-
     protected string $command = CreateTaskCommand::class;
 
     /**

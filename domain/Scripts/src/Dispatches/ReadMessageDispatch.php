@@ -6,6 +6,7 @@ namespace Domain\Scripts\Dispatches;
 
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptCommand;
 use Domain\Scripts\Dto\ReadMessageInput;
 use Override;
@@ -13,36 +14,10 @@ use Override;
 /**
  * A script marks a message read, as the actor it runs for.
  */
+#[WordOf(InboxesDomain::class, 'ReadMessage', ReadMessageInput::class)]
 final readonly class ReadMessageDispatch implements ScriptCommand
 {
     public function __construct(private InboxesApi $inboxes) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'ReadMessage';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function domain(): string
-    {
-        return InboxesDomain::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function values(): string
-    {
-        return ReadMessageInput::class;
-    }
 
     /**
      * {@inheritDoc}
@@ -52,6 +27,6 @@ final readonly class ReadMessageDispatch implements ScriptCommand
     #[Override]
     public function run(object $values): void
     {
-        $this->inboxes->findMessage($values->messageId);
+        $this->inboxes->findMessageById($values->messageId);
     }
 }

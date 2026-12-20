@@ -12,25 +12,18 @@ use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfileFilters;
 use Domain\Profiles\ProfilesDomain;
+use Domain\Scripts\Attributes\BindsRecord;
 use Domain\Scripts\Contracts\ScriptBinding;
 use Override;
 
 /**
  * Scripts that belong to a profile: they run for the agents on it, and only its creator changes them.
  */
+#[BindsRecord(Profile::class)]
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ProfileScriptBinding implements ScriptBinding
 {
     public function __construct(private ProfilesApi $profiles) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function record(): string
-    {
-        return Profile::class;
-    }
 
     /**
      * {@inheritDoc}

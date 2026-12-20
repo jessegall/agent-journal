@@ -12,6 +12,7 @@ use App\Engine\Updates\Dto\UpdateStatus;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Enums\UpdateStep;
 use App\Http\Data\UpdateBarData;
+use App\Http\Dialogs\UpdateLogDialog;
 use App\Http\Pages\Contracts\PageResolver;
 use Carbon\CarbonImmutable;
 use Override;
@@ -50,8 +51,7 @@ final readonly class UpdateBarDataResolver implements PageResolver
         $number = $isWorking ? $stepNumber : 0;
         $stepLabel = Option::when($isWorking, $workingStepLabel);
         $startedAt = $status->started->map(self::isoTimeOf(...));
-        $updatesHref = route('settings', ['log' => 'open']);
-        $logHref = Option::when($barStatus->is(UpdateBarStatus::Failed), $updatesHref);
+        $logAction = Option::when($barStatus->is(UpdateBarStatus::Failed), UpdateLogDialog::openAction(...));
 
         return UpdateBarData::builder()
             ->status($barStatus)
@@ -61,8 +61,7 @@ final readonly class UpdateBarDataResolver implements PageResolver
             ->stepNumber($number)
             ->stepLabel($stepLabel)
             ->startedAt($startedAt)
-            ->logHref($logHref)
-            ->logLabel(__('core.pages.settings.update_bar.log_label'))
+            ->logAction($logAction)
             ->doneNote(__('core.pages.settings.update_bar.done_note'))
             ->closeLabel(__('core.pages.settings.update_bar.close_label'))
             ->build();

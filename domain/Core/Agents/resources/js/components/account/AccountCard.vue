@@ -8,6 +8,7 @@ import { translate } from "@shared/translate";
 import { provideMenuCapability } from "@shared/menuActions";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 import { accountCard } from "../../menuActions";
+import AccountAgents from "./AccountAgents.vue";
 import AccountFact from "./AccountFact.vue";
 import AccountName from "./AccountName.vue";
 import type { AccountCardData } from "@generated/types/agents";
@@ -47,7 +48,7 @@ const cardMenu = useMenuTarget(() => ({
         <header class="flex min-w-0 items-center gap-2.5">
             <IconTile><DriverMark :mark="account.mark" /></IconTile>
             <AccountName ref="name" :account="account">
-                <ItemMenuButton :mark="cardMenu.mark" :subject="account.name" round />
+                <ItemMenuButton :mark="cardMenu.mark" :subject="account.name" />
             </AccountName>
             <span class="flex-none self-start pt-1.25 text-small text-text-3">{{ account.state }}</span>
         </header>
@@ -55,8 +56,12 @@ const cardMenu = useMenuTarget(() => ({
             <template v-if="account.accountLimits">
                 <UsageLimits :usage="account.accountLimits" />
             </template>
+            <template v-else>
+                <p class="m-0 text-small text-text-3">{{ translate("agents.frontend.account_card.no_limits") }}</p>
+            </template>
         </div>
         <div class="grid content-start border-t border-line pt-2">
+            <AccountAgents :agents="account.agents" :mark="account.mark" />
             <AccountFact :label="translate('agents.frontend.account_card.models')" :title="account.models">
                 {{ account.models }}
             </AccountFact>

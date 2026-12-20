@@ -4,34 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages;
 
-use App\Http\Attributes\DataResolver;
-use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\HasRecordReader;
-use App\Http\Screens\Attributes\Route;
-use Domain\Documents\Events\DocumentEvent;
-use Domain\Documents\Http\Layouts\DocumentsPageLayout;
-use Domain\Documents\Http\Requests\DocumentRevisionRequest;
-use Domain\Documents\Http\Resolvers\DocumentRevisionReaderResolver;
-use Inertia\LiveProp;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
+use App\Http\Layouts\Concerns\HasTextVersions;
+use App\Http\Layouts\EditorPageLayout;
+use App\Http\Screens\Attributes\ChildAddress;
+use App\Http\Screens\Attributes\PanelComponent;
+use App\Http\Screens\Attributes\SharedTab;
+use Domain\Documents\Http\Layouts\DocumentPanelPageLayout;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One saved revision of a document beside the list, with the way back to the document's current text.
+ * An earlier version of a document, read in the place of its newest text, with the history beside it.
  */
 #[TypeScript]
-#[Route('/documents/{document}/revisions/{revision}', 'documents.revision')]
-final class DocumentRevisionPage extends DocumentsPageLayout
+#[SharedTab(DocumentHistoryPage::class)]
+#[ChildAddress('revisions/{revision}', 'documents.revision')]
+#[PanelComponent('components/editor/VersionList', EditorPageLayout::class)]
+final class DocumentRevisionPage extends DocumentPanelPageLayout
 {
-    use HasRecordReader;
-
-    #[Hidden, FromContainer(DocumentRevisionRequest::class)]
-    public DocumentRevisionRequest $request;
-
-    /**
-     * The revision's text, who saved it and when.
-     */
-    #[DataResolver(DocumentRevisionReaderResolver::class, reloadSignals: [DocumentEvent::class])]
-    public LiveProp|RecordReaderData $reader;
+    use HasTextVersions;
 }

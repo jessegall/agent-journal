@@ -9,6 +9,7 @@ use App\Engine\Data\CommandData;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -16,15 +17,24 @@ use Spatie\LaravelData\Optional;
  */
 final class UpdateSkillData extends CommandData
 {
+    /**
+     * @param  string|Optional  $name
+     * @param  string|Optional  $description
+     * @param  string|Optional  $body
+     * @param  bool|Optional  $isRequired
+     * @param  int|Optional  $textVersion  the version of the text the changes were written on; left out by who read none
+     */
     public function __construct(
         #[Trimmed]
         #[Filled, Max(120)]
         public readonly string|Optional $name = new Optional(),
-        #[Max(400)]
+        #[Present, Max(400)]
         public readonly string|Optional $description = new Optional(),
+        #[Present]
         public readonly string|Optional $body = new Optional(),
         #[MapInputName('required')]
         public readonly bool|Optional $isRequired = new Optional(),
+        public readonly int|Optional $textVersion = new Optional(),
     ) {}
 
     /**
@@ -35,19 +45,16 @@ final class UpdateSkillData extends CommandData
         string|Optional $description = new Optional(),
         string|Optional $body = new Optional(),
         bool|Optional $isRequired = new Optional(),
+        int|Optional $textVersion = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 
     /**
-     * The new name, or the current one when the name does not change.
+     * Whether somebody wrote in the text on its page, which sends the version it started from.
      */
-    public function nameOr(string $current): string
+    public function isWritten(): bool
     {
-        if ($this->name instanceof Optional) {
-            return $current;
-        }
-
-        return $this->name;
+        return ! $this->textVersion instanceof Optional;
     }
 }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Memory\MemoryDomain;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ToolMarkRegistry::class)]
 final class ToolMarkRegistryTest extends EngineTestCase

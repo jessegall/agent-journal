@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\ArchiveChatController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ArchiveChatController::class)]
 final class ArchiveChatControllerTest extends EngineTestCase
@@ -20,6 +20,6 @@ final class ArchiveChatControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/archive")->assertRedirect("/chats/{$chat->id}");
 
-        $this->assertTrue($inboxes->findOrFail($chat->id)->isArchived);
+        $this->assertTrue($inboxes->findOrFailById($chat->id)->isArchived);
     }
 }

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import CloseButton from "@components/button/CloseButton.vue";
 import IconButton from "@components/button/IconButton.vue";
-import Input from "@components/form/Input.vue";
 import Textarea from "@components/form/Textarea.vue";
+import ComposerAttach from "./ComposerAttach.vue";
 import ComposerFiles from "./ComposerFiles.vue";
 import ComposerLine from "./ComposerLine.vue";
 import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
@@ -40,15 +41,12 @@ const files = defineModel<File[]>("files", { default: () => [] });
 
 const REPLYING_TO_LABEL = translate("chat.frontend.form.composer.replying_to");
 const CANCEL_REPLY_LABEL = translate("chat.frontend.form.composer.cancel_the_reply");
-const ATTACH_LABEL = translate("chat.frontend.form.composer.attach_files");
-const ATTACH_ICON_SIZE = 18;
 const STOP_HINT = translate("chat.frontend.form.composer.press_escape_again_to");
 const STOP_READY_AFTER_MS = 500;
 const STOP_HINT_MS = 3000;
 
 // ----------[ State ]----------
 
-const picker = useTemplateRef<InstanceType<typeof Input>>("picker");
 const field = useTemplateRef<InstanceType<typeof Textarea>>("field");
 const isStopReady = ref(false);
 const isHintShown = ref(false);
@@ -95,10 +93,6 @@ onBeforeUnmount(() => {
 });
 
 // ----------[ Methods ]----------
-
-function pickFiles(): void {
-    picker.value?.openFilePicker();
-}
 
 function addPicked(picked: File[]): void {
     files.value = [...files.value, ...picked];
@@ -189,8 +183,7 @@ defineExpose({
                 <span class="flex-none">{{ REPLYING_TO_LABEL }}</span>
                 <span class="flex-none font-medium text-text-2">{{ replyTo.authorName }}</span>
                 <span class="min-w-0 flex-1 truncate">{{ replyTo.text }}</span>
-                <IconButton
-                    icon="close"
+                <CloseButton
                     size="xs"
                     :label="CANCEL_REPLY_LABEL"
                     data-chat-cancel-reply
@@ -205,17 +198,7 @@ defineExpose({
             <ComposerFiles :files="files" @remove-file="removeFile" />
         </template>
         <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5" :class="{ 'gap-y-2': isExpanded }">
-            <IconButton
-                class="col-start-1"
-                :class="{ 'row-start-2': isExpanded }"
-                icon="attach"
-                size="lg"
-                :icon-size="ATTACH_ICON_SIZE"
-                :label="ATTACH_LABEL"
-                data-chat-attach
-                @click.stop="pickFiles"
-            />
-            <Input ref="picker" file multiple class="hidden" data-chat-file-picker @files="addPicked" />
+            <span class="col-start-1" :class="{ 'row-start-2': isExpanded }"><ComposerAttach @add="addPicked" /></span>
             <Textarea
                 ref="field"
                 v-model="body"

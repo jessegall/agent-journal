@@ -50,10 +50,7 @@ function choose(control: MenuItemData): void {
 <template>
     <div
         class="flex h-6 items-center gap-0.5 transition-opacity duration-(--duration-hover) group-focus-within/message:opacity-100 group-hover/message:opacity-100"
-        :class="[
-            message.isByViewer ? '-mr-1 self-end' : '-ml-1 self-start',
-            isShown || isChoosing ? 'opacity-100' : 'opacity-0',
-        ]"
+        :class="[message.isByViewer ? 'self-end' : 'self-start', isShown || isChoosing ? 'opacity-100' : 'opacity-0']"
         data-chat-message-actions
     >
         <template v-if="isChoosing">
@@ -76,7 +73,7 @@ function choose(control: MenuItemData): void {
             <ItemMenuButton :mark="menuMark" :subject="message.author.name" />
             <span
                 class="text-meta whitespace-nowrap text-text-3 tabular-nums"
-                :class="message.isByViewer ? 'px-1.5' : 'order-first pr-1.5 pl-1'"
+                :class="message.isByViewer ? 'px-1.5' : 'order-first pr-1.5'"
                 data-chat-time
             >
                 {{ time }}

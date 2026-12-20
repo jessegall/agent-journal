@@ -27,7 +27,7 @@ final class UploadRequest extends RecordRequest
     public function record(): UploadContract
     {
         return $this->upload ??= $this->makeApi(InboxesApi::class)
-            ->findUpload($this->recordId())
+            ->findUploadById($this->recordId())
             ->getOrThrow(new NotFoundHttpException());
     }
 

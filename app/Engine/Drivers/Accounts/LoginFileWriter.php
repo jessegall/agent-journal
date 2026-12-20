@@ -7,10 +7,12 @@ namespace App\Engine\Drivers\Accounts;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
+use SensitiveParameter;
 
 /**
  * The provider logins in the journal's accounts folder: one folder per account, holding the provider's login file.
@@ -82,13 +84,17 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
      * {@inheritDoc}
      */
     #[Override]
-    public function write(string $accountId, AccountProvider $provider, string $login): void
+    public function write(string $accountId, AccountProvider $provider, #[SensitiveParameter] string $login): void
     {
         $path = $this->loginPathOf($accountId, $provider);
 
         $this->files->ensureDirectoryExists(dirname($path));
-        $this->files->put($path, $login);
-        $this->files->chmod($path, self::LOGIN_FILE_MODE);
+
+        $isWhole = $this->files->put($path, $login) === strlen($login);
+
+        if (! $isWhole || ! $this->files->chmod($path, self::LOGIN_FILE_MODE)) {
+            throw AccountRefused::loginNotSaved();
+        }
     }
 
     /**
@@ -101,7 +107,9 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
 
         $this->write($accountId, $provider, $login);
 
-        $this->files->deleteDirectory("{$this->root}/{$loginId}");
+        if (! $this->files->deleteDirectory("{$this->root}/{$loginId}")) {
+            throw AccountRefused::loginNotRemoved();
+        }
     }
 
     /**
@@ -110,7 +118,11 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     #[Override]
     public function erase(string $accountId, AccountProvider $provider): void
     {
-        $this->files->delete($this->loginPathOf($accountId, $provider));
+        $path = $this->loginPathOf($accountId, $provider);
+
+        if ($this->files->exists($path) && ! $this->files->delete($path)) {
+            throw AccountRefused::loginNotRemoved();
+        }
     }
 
     /**

@@ -10,9 +10,9 @@ use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublication
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateAgentPublicationCommand::class)]
 final class UpdateAgentPublicationTest extends EngineTestCase

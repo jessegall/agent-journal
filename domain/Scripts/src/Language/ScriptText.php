@@ -32,7 +32,11 @@ final readonly class ScriptText
             return $text;
         }
 
-        return (string) preg_replace_callback(self::PLACEHOLDER, static fn (array $match): string => self::valueText($run->valueAt(explode('.', $match[1]))), $text);
+        return (string) preg_replace_callback(
+            self::PLACEHOLDER,
+            static fn (array $match): string => self::valueText($run->valueAt(explode('.', $match[1]))),
+            $text,
+        );
     }
 
     /**

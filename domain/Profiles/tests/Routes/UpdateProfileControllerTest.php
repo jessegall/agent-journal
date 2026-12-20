@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Http\Controllers\UpdateProfileController;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(UpdateProfileController::class)]
 final class UpdateProfileControllerTest extends EngineTestCase

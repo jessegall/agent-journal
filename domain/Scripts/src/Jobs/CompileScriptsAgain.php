@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Jobs;
 
+use App\Engine\Actors\Attributes\ActorKey;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Options\Option;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Contracts\ScriptRecipient;
@@ -24,6 +26,7 @@ use Illuminate\Database\Eloquent\Collection;
  * Once the words the journal holds changed, compiles again, as its writer, each script whose words it no longer or again
  * holds, or that was saved before scripts compiled; while the words stay the same it reads no script.
  */
+#[RunEvery(1)]
 final class CompileScriptsAgain implements ShouldQueue
 {
     use Queueable;
@@ -85,7 +88,8 @@ final class CompileScriptsAgain implements ShouldQueue
             static fn (ScriptRecipient $found): bool => $found->includes($actor),
         );
 
-        return Option::fromValue($recipient)->map(static fn (ScriptRecipient $found): string => $found::key());
+        return Option::fromValue($recipient)
+            ->map(static fn (ScriptRecipient $found): string => ActorKey::of($found)->key);
     }
 
     /**

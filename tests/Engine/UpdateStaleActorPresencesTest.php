@@ -11,8 +11,8 @@ use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPrese
 use App\Engine\Presence\Events\ActorPresenceWentOffline;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateStaleActorPresencesCommand::class)]
 final class UpdateStaleActorPresencesTest extends EngineTestCase

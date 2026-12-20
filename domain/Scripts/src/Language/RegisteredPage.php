@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptPage;
 use Override;
 
@@ -14,7 +15,7 @@ final readonly class RegisteredPage extends GroupedName
 {
     public function __construct(public ScriptPage $page)
     {
-        parent::__construct($page);
+        parent::__construct(WordOf::of($page));
     }
 
     #[Override]

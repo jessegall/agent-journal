@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateScriptTool::class)]
 final class CreateScriptToolTest extends EngineTestCase

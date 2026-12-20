@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanCreated;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreatePlanCommand::class)]
 final class CreatePlanTest extends EngineTestCase

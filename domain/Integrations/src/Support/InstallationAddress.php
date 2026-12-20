@@ -59,7 +59,10 @@ final readonly class InstallationAddress
      */
     private function isOriginOnly(array|false $parsedUrl): bool
     {
-        return is_array($parsedUrl) && isset($parsedUrl['scheme'], $parsedUrl['host']) && $this->hasNothingElse($parsedUrl);
+        return is_array($parsedUrl) && isset(
+            $parsedUrl['scheme'],
+            $parsedUrl['host'],
+        ) && $this->hasNothingElse($parsedUrl);
     }
 
     /**
@@ -70,8 +73,15 @@ final readonly class InstallationAddress
      */
     private function hasNothingElse(array $parsedUrl): bool
     {
-        $extraPath = Option::fromArraysValue($parsedUrl, 'path')->filter(static fn (mixed $path): bool => $path !== '/');
-        $hasNoExtras = ! isset($parsedUrl['user']) && ! isset($parsedUrl['pass']) && ! isset($parsedUrl['query']) && ! isset($parsedUrl['fragment']);
+        $extraPath = Option::fromArraysValue($parsedUrl, 'path')->filter(
+            static fn (mixed $path): bool => $path !== '/',
+        );
+
+        $hasNoExtras = ! isset($parsedUrl['user']) && ! isset($parsedUrl['pass']) && ! isset(
+            $parsedUrl['query'],
+        ) && ! isset(
+            $parsedUrl['fragment'],
+        );
 
         return $hasNoExtras && $extraPath->isEmpty();
     }

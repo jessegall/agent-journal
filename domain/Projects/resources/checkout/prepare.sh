@@ -12,6 +12,8 @@ COMMON=${COMMON:-/projects/common/.git}
 
 main() {
     local folder
+    [ "$(id -u)" = "${AGENT_OWNER%:*}" ] || go_on_as_agent
+    turn_off_repository_hooks
     case "${MODE:-read}" in
         status)
             print_changes "$SOURCE"
@@ -44,6 +46,22 @@ main() {
     print_state "$folder"
 }
 
+# The repositories are written by agents and their settings can name programs, so Git only works here as the agents' own
+# user. That user first gets the volume the copy or the worktree is made in.
+go_on_as_agent() {
+    case "${MODE:-read}" in
+        copy) chown "$AGENT_OWNER" "$COPY" ;;
+        worktree) [ -f "$SOURCE/.git" ] || chown "$AGENT_OWNER" "$SOURCE" ;;
+    esac
+    HOME=/tmp exec setpriv --reuid="${AGENT_OWNER%:*}" --regid="${AGENT_OWNER#*:}" --clear-groups "$0"
+}
+
+# What a repository's settings would run: a watcher of its files and its hooks.
+turn_off_repository_hooks() {
+    export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=false
+    export GIT_CONFIG_KEY_1=core.hooksPath GIT_CONFIG_VALUE_1=/dev/null
+}
+
 # A separate copy needs a repository with at least one commit.
 require_commit() {
     git -C "$1" rev-parse --git-dir > /dev/null 2>&1 || exit 3
@@ -58,7 +76,6 @@ make_copy() {
         git -C "$COPY" checkout --quiet -b "$(free_branch)"
         git -C "$COPY" update-ref "$COPY_START" HEAD
     fi
-    chown -R "$AGENT_OWNER" "$COPY"
 }
 
 # A worktree of the repository in the empty SOURCE on BRANCH at BASE, locked so no prune removes it; one added before
@@ -69,8 +86,7 @@ add_worktree() {
     if [ ! -f "$SOURCE/.git" ]; then
         contents=$(ls -A "$SOURCE") || exit 5
         [ -z "$contents" ] || exit 5
-        chown "$AGENT_OWNER" "$SOURCE"
-        as_agent git --git-dir="$COMMON" -c core.hooksPath=/dev/null worktree add --quiet \
+        git --git-dir="$COMMON" worktree add --quiet \
             --lock --reason "$LOCK_REASON" -b "$BRANCH" "$SOURCE" "$BASE" || exit 5
     fi
     verify_worktree
@@ -112,11 +128,6 @@ is_linked_worktree() {
     folder=$(git -C "$1" rev-parse --absolute-git-dir 2>/dev/null) || return 1
     common=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir) || return 1
     [ "$folder" != "$common" ]
-}
-
-# Runs the command as the agents' folder user, so that user owns what Git writes.
-as_agent() {
-    HOME=/tmp setpriv --reuid="${AGENT_OWNER%:*}" --regid="${AGENT_OWNER#*:}" --clear-groups "$@"
 }
 
 # The branch name from BRANCH, with a number behind it when the original has that branch already.

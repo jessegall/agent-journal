@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -13,6 +11,8 @@ use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Mcp\Tools\ReadUploadTool;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(ReadUploadTool::class)]
 final class ReadUploadToolTest extends EngineTestCase

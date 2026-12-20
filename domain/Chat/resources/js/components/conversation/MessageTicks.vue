@@ -21,7 +21,7 @@ const isWaiting = computed(() => props.delivery.state === "waiting");
 
 <template>
     <span
-        class="inline-flex items-center pr-1 text-text-3"
+        class="inline-flex items-center text-text-3"
         role="img"
         :title="delivery.label"
         :aria-label="delivery.label"

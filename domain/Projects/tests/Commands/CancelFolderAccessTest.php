@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\RequestFolderAccessData;
@@ -15,6 +13,8 @@ use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CancelFolderAccessCommand::class)]
 final class CancelFolderAccessTest extends EngineTestCase

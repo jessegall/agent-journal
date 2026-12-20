@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
@@ -14,6 +12,8 @@ use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(WeighMemoriesCommand::class)]
 final class WeighMemoriesTest extends EngineTestCase
@@ -26,12 +26,12 @@ final class WeighMemoriesTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $weighMemoriesData = WeighMemoriesData::new([
-            $first->number => 9,
-            $second->number => 0,
+        $data = WeighMemoriesData::new([
+            $first->id => 9,
+            $second->id => 0,
         ]);
 
-        $this->dispatch(new WeighMemoriesCommand([$first->id, $second->id], $weighMemoriesData));
+        $this->dispatch(new WeighMemoriesCommand([$first->id, $second->id], $data));
 
         $this->assertDatabaseHas('memories', [
             'id' => $first->id,
@@ -56,7 +56,7 @@ final class WeighMemoriesTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->dispatch(new WeighMemoriesCommand(
             [$memory->id],
-            WeighMemoriesData::new([$memory->number => 10]),
+            WeighMemoriesData::new([$memory->id => 10]),
         )), ValidationException::class);
 
         $this->assertDatabaseHas('memories', [
@@ -72,7 +72,7 @@ final class WeighMemoriesTest extends EngineTestCase
 
         $command = new WeighMemoriesCommand(
             [$memory->id],
-            WeighMemoriesData::new([$memory->number => 1]),
+            WeighMemoriesData::new([$memory->id => 1]),
         );
 
         $this->actor();

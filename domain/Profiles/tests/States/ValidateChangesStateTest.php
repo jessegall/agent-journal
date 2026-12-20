@@ -6,14 +6,14 @@ namespace Domain\Profiles\Tests\States;
 
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Notifications\Events\NotificationCreated;
 use Domain\Notifications\Models\Notification;
 use Domain\Profiles\States\ValidateChangesState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
 use Override;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(ValidateChangesState::class)]
 final class ValidateChangesStateTest extends EngineTestCase

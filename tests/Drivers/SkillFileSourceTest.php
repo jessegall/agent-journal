@@ -14,10 +14,10 @@ use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Instructions\Http\Dialogs\InstructionPreviewDialog;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
@@ -36,6 +36,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Symfony\Component\Yaml\Yaml;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(SkillFileSource::class)]
 final class SkillFileSourceTest extends EngineTestCase
@@ -102,8 +104,12 @@ final class SkillFileSourceTest extends EngineTestCase
             'path' => '.claude/skills/Code Review/SKILL.md',
         ]);
 
-        $this->get("/instructions?agent={$agent->actorId()}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload->where('preview.notes', [$note])));
+        $this->assertDialog(
+            '/instructions',
+            DialogReferenceData::to(InstructionPreviewDialog::class),
+            fn (AssertableInertia $dialog) => $dialog->where('dialog.notes', [$note]),
+            ['agent' => $agent->actorId()],
+        );
     }
 
     public function test_an_agent_edit_waits_for_review_when_changes_publish_by_themselves(): void

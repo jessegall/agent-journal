@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Middleware;
+
+use App\Http\Responses\SetupLockedResponder;
+use App\Http\Support\SetupCode;
+use App\Models\User;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Redirector;
+use Symfony\Component\HttpFoundation;
+
+/**
+ * Lets somebody make the first account with the code the installer printed, while the journal has no account.
+ */
+final readonly class FirstAccountGuard
+{
+    public function __construct(
+        private Redirector $redirect,
+        private SetupCode $setupCode,
+        private SetupLockedResponder $locked,
+    ) {}
+
+    /**
+     * Goes to sign-in once an account exists, and says where the code is found when the browser does not have it.
+     */
+    public function handle(Request $request, Closure $next): HttpFoundation\Response
+    {
+        if (User::query()->exists()) {
+            return $this->redirect->route('login');
+        }
+
+        if ($this->setupCode->allows($request)) {
+            return $next($request);
+        }
+
+        return ($this->locked)($request);
+    }
+}

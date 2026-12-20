@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Commands;
 
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
@@ -15,6 +13,8 @@ use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resources\CommentResource;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateCommentCommand::class)]
 final class UpdateCommentTest extends EngineTestCase

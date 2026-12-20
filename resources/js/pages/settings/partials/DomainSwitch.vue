@@ -18,8 +18,8 @@ defineOptions({
 </script>
 
 <template>
-    <div class="max-w-190 px-8 pt-6" data-domain-switch>
-        <div class="rounded-card border border-line">
+    <div class="max-w-190 px-4 @2xl/page:px-8 pt-6" data-domain-switch>
+        <div class="border-t border-line">
             <DomainSwitchItem :domain-switch="domainSwitch" />
         </div>
     </div>

@@ -1,5 +1,6 @@
 import { usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
+import { initialsOf } from "@shared/initials";
 import type { ShellData, ViewerData } from "@/generated/types/all";
 
 /**
@@ -19,13 +20,4 @@ export function useViewer() {
     const initials = computed(() => initialsOf(name.value));
 
     return { isGuest, name, roleLine, initials };
-}
-
-function initialsOf(name: string): string {
-    return name
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((word) => word.charAt(0))
-        .join("")
-        .toUpperCase();
 }

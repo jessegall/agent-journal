@@ -3,8 +3,7 @@ import { nextTick, useTemplateRef, watch } from "vue";
 
 /**
  * What a command printed, as plain text: it follows the newest line while you are at the bottom and stays where you
- * scrolled to otherwise; a line says so while nothing was printed. In a dialog it may grow taller and lines up with the
- * dialog's 16-pixel edge.
+ * scrolled to otherwise; a line says so while nothing was printed.
  */
 
 // ----------[ Setup ]----------
@@ -12,7 +11,6 @@ import { nextTick, useTemplateRef, watch } from "vue";
 const props = defineProps<{
     text: string | null;
     emptyText: string;
-    dialog?: boolean;
 }>();
 
 const BOTTOM_SLACK = 8;
@@ -42,19 +40,15 @@ function scrollToBottom(): void {
 </script>
 
 <template>
-    <pre
-        v-if="text"
-        ref="box"
-        class="overflow-y-auto pb-1 break-words whitespace-pre-wrap text-term-out"
-        :class="dialog ? 'max-h-[236px] px-4' : 'max-h-48 px-3'"
-        data-command-output
-        v-text="text"
-    />
-    <p
-        v-else
-        class="pb-1 text-small text-text-3"
-        :class="dialog ? 'px-4' : 'px-3'"
-        data-command-output-empty
-        v-text="emptyText"
-    />
+    <template v-if="text">
+        <pre
+            ref="box"
+            class="max-h-48 overflow-y-auto px-3 pb-1 break-words whitespace-pre-wrap"
+            data-command-output
+            v-text="text"
+        />
+    </template>
+    <template v-else>
+        <p class="px-3 pb-1 text-small text-text-3" data-command-output-empty v-text="emptyText" />
+    </template>
 </template>

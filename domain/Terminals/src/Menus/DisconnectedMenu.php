@@ -8,6 +8,7 @@ use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuHeaderData;
 use App\Http\TerminalMenus\Enums\MenuRole;
@@ -20,18 +21,10 @@ use Override;
  * The journal command after the journal ended its run, such as when the agent was deleted: reconnect, go on without the
  * journal, or quit.
  */
+#[TerminalKey('disconnected')]
 #[Pregenerated('domain/Terminals/resources/terminal/offline/disconnected.json')]
 final class DisconnectedMenu extends ChoiceListMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'disconnected';
-    }
-
     /**
      * {@inheritDoc}
      */

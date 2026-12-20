@@ -1,5 +1,5 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListPageItemData } from '../core';
-import { RecordCardStatus, RecordCardValueData, ChatChoicesData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, ListPageItemData } from '../core';
+import { RecordCardStatus, RecordCardValueData, ChatSwitcherData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
 };
@@ -97,22 +97,23 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type QuestionStatus = 'open' | 'answered' | 'withdrawn';
 export type QuestionsChatPage = {
 items: ListPageItemData[],
-chatChoices?: ChatChoicesData,
+chatSwitcher?: ChatSwitcherData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
-markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type QuestionsIndexPage = {
@@ -123,6 +124,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type QuestionsPageLayout = {
@@ -133,6 +135,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type UpdateQuestionData = {

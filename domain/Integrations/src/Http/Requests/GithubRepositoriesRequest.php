@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
+use App\Engine\Options\Option;
 use Domain\Integrations\Http\Resolvers\GithubRepositoriesResolver;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -13,11 +14,15 @@ use Illuminate\Foundation\Http\FormRequest;
 final class GithubRepositoriesRequest extends FormRequest
 {
     /**
-     * The words searched for; empty for every repository.
+     * The words searched for; none for every repository.
+     *
+     * @return Option<string>
      */
-    public function words(): string
+    public function words(): Option
     {
-        return $this->string(GithubRepositoriesResolver::WORDS)->toString();
+        $words = $this->string(GithubRepositoriesResolver::WORDS)->trim()->toString();
+
+        return Option::fromValue($words);
     }
 
     /**

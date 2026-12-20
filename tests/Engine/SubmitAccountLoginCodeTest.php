@@ -14,9 +14,9 @@ use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(SubmitAccountLoginCodeCommand::class)]
 final class SubmitAccountLoginCodeTest extends EngineTestCase

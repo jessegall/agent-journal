@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Mcp;
 
 use App\Drivers\Claude\TerminalDriver;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexAgentsTool::class)]
 final class IndexAgentsToolTest extends EngineTestCase
@@ -27,8 +27,8 @@ final class IndexAgentsToolTest extends EngineTestCase
         $newer = $this->agentOn($account);
 
         JournalServer::tool(IndexAgentsTool::class, ['page_size' => 1])
-            ->assertSee(["\"agent\":{$newer->number}", '"total":2'])
-            ->assertDontSee("\"agent\":{$older->number}");
+            ->assertSee(["\"number\":{$newer->number}", '"total":2'])
+            ->assertDontSee("\"number\":{$older->number}");
 
         JournalServer::tool(IndexAgentsTool::class, ['filter' => 'journal'])->assertSee('"total":2');
         JournalServer::tool(IndexAgentsTool::class, ['filter' => 'terminal'])->assertSee('"total":0');

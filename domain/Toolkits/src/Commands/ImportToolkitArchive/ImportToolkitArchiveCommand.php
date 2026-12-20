@@ -4,28 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\ImportToolkitArchive;
 
+use App\Engine\Bus\Attributes\SerializedBy;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\UserAuthenticatedCommand;
-use Domain\Toolkits\Contracts\CatalogueSerializedCommand;
+use App\Engine\Bus\Command;
 use Domain\Toolkits\Models\ToolkitArchive;
 use Domain\Toolkits\Resources\ToolkitArchiveResource;
-use Override;
+use Domain\Toolkits\ToolkitsDomain;
 
 /**
  * Saves the programs of a checked release archive as tools.
  *
- * @extends UserAuthenticatedCommand<ToolkitArchiveResource>
+ * @extends Command<ToolkitArchiveResource>
  */
-final readonly class ImportToolkitArchiveCommand extends UserAuthenticatedCommand implements CatalogueSerializedCommand
+#[SerializedBy(ToolkitsDomain::class)]
+final readonly class ImportToolkitArchiveCommand extends Command
 {
     public function __construct(
         #[Target(ToolkitArchive::class)]
         public string $archiveId,
     ) {}
-
-    #[Override]
-    public static function lockName(): string
-    {
-        return self::LOCK;
-    }
 }

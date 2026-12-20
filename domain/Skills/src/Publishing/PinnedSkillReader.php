@@ -26,7 +26,7 @@ final readonly class PinnedSkillReader
      */
     public function requiredSkillIdsOf(string $actorId): array
     {
-        $required = Skill::query()->required()->oldestNumberFirst()->get()->values()->all();
+        $required = Skill::offeredQuery()->readable()->required()->oldestNumberFirst()->get()->values()->all();
         $snapshot = $this->files->snapshotInUse($actorId);
 
         if ($snapshot->isEmpty()) {

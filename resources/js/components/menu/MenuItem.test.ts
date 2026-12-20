@@ -4,18 +4,17 @@ import { describe, expect, it } from "vitest";
 import MenuItem from "./MenuItem.vue";
 
 describe("MenuItem", () => {
-    it("shows a checked item as a switch when asked, still saying its state as a menu checkbox", () => {
-        const item = mount(MenuItem, { props: { checked: false, switch: true }, slots: { default: "Can dispatch" } });
+    it("keeps the room of the tick on an item that is not chosen", () => {
+        const item = mount(MenuItem, { props: { radio: true, checked: false }, slots: { default: "Opus" } });
 
-        expect(item.attributes("role")).toBe("menuitemcheckbox");
-        expect(item.attributes("aria-checked")).toBe("false");
-        expect(item.find("[data-switch-mark]").exists()).toBe(true);
+        expect(item.attributes("role")).toBe("menuitemradio");
+        expect(item.find(".size-3\\.5").exists()).toBe(true);
+        expect(item.findComponent({ name: "Icon" }).exists()).toBe(false);
     });
 
     it("shows a checked item with a tick by default", () => {
         const item = mount(MenuItem, { props: { checked: true }, slots: { default: "Opus" } });
 
-        expect(item.find("[data-switch-mark]").exists()).toBe(false);
         expect(item.findComponent({ name: "Icon" }).exists()).toBe(true);
     });
 });

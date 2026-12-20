@@ -14,8 +14,8 @@ use App\Engine\Sessions\Data\SessionVersionData;
 use App\Engine\Sessions\Events\AgentSessionForgotten;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(StartFreshSessionCommand::class)]
 final class StartFreshSessionTest extends EngineTestCase

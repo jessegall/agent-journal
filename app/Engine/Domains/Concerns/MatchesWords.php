@@ -40,18 +40,7 @@ trait MatchesWords
     {
         $literal = addcslashes($words, '%_\\');
 
-        $query->where(static function (Builder $holding) use ($attributes, $literal): void {
-            foreach ($attributes as $attribute) {
-                $relation = strstr($attribute, '.', before_needle: true);
-
-                if ($relation === false) {
-                    $holding->orWhereLike($attribute, "%{$literal}%");
-                } else {
-                    $column = substr($attribute, strlen($relation) + 1);
-                    $holding->orWhereHas($relation, static fn (Builder $parts) => $parts->whereLike($column, "%{$literal}%"));
-                }
-            }
-        });
+        $query->where(self::anyHolds(?, $attributes, "%{$literal}%"));
     }
 
     /**
@@ -67,5 +56,30 @@ trait MatchesWords
         $isNamed = 'case when '.static::WORDS_COLUMN.' ilike ? then 0 else 1 end';
 
         $query->orderByRaw($isNamed, ["%{$literal}%"])->latest('id');
+    }
+
+    /**
+     * Keeps the rows that match the pattern in any of the attributes.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $attributes
+     * @param  string  $pattern
+     * @return void
+     */
+    private static function anyHolds(Builder $query, array $attributes, string $pattern): void
+    {
+        foreach ($attributes as $attribute) {
+            $relation = strstr($attribute, '.', before_needle: true);
+
+            if ($relation === false) {
+                $query->orWhereLike($attribute, $pattern);
+
+                continue;
+            }
+
+            $column = substr($attribute, strlen($relation) + 1);
+
+            $query->orWhereHas($relation, static fn (Builder $related) => $related->whereLike($column, $pattern));
+        }
     }
 }

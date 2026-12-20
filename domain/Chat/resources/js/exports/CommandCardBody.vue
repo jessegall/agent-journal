@@ -20,7 +20,7 @@ defineOptions({
 </script>
 
 <template>
-    <CommandOutput :text="card.output" :empty-text="card.emptyText" />
+    <CommandOutput class="text-text-2" :text="card.output" :empty-text="card.emptyText" />
     <template v-if="card.stop">
         <ActionRow><PageActionButton :action="card.stop" data-command-stop /></ActionRow>
     </template>

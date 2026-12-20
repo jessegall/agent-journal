@@ -9,10 +9,10 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Testing\Attributes\ToolTest;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadProcessTool;
 use Tests\Drivers\AgentContainerTestCase;
+use Tests\Support\Attributes\ToolTest;
 
 #[ToolTest(ReadProcessTool::class)]
 final class ReadProcessToolTest extends AgentContainerTestCase

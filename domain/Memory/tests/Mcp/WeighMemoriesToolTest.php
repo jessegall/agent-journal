@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(WeighMemoriesTool::class)]
 final class WeighMemoriesToolTest extends EngineTestCase
@@ -28,11 +28,11 @@ final class WeighMemoriesToolTest extends EngineTestCase
 
         JournalServer::tool(WeighMemoriesTool::class, ['memories' => [
             [
-                'number' => $first->number,
+                'memory' => $first->id,
                 'weight' => 8,
             ],
             [
-                'number' => $second->number,
+                'memory' => $second->id,
                 'weight' => 0,
             ],
         ]])->assertHasNoErrors();

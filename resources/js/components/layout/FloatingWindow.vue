@@ -196,13 +196,14 @@ defineExpose({
             <slot name="controls" />
         </header>
         <div class="min-h-0 flex-1 overflow-auto"><slot /></div>
-        <div
-            v-if="!isAtBottom"
-            role="separator"
-            :aria-label="props.resizeLabel"
-            class="absolute right-0 bottom-0 size-3 cursor-se-resize"
-            data-window-resize
-            @pointerdown.stop="startResize"
-        />
+        <template v-if="!isAtBottom">
+            <div
+                role="separator"
+                :aria-label="props.resizeLabel"
+                class="absolute right-0 bottom-0 size-3 cursor-se-resize"
+                data-window-resize
+                @pointerdown.stop="startResize"
+            />
+        </template>
     </section>
 </template>

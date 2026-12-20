@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Tests\Support\ChoosesLinkActions;
 use Domain\Projects\Tests\Support\SeedsLinks;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateProjectLinkCommand::class)]
 final class UpdateProjectLinkCommandTest extends EngineTestCase

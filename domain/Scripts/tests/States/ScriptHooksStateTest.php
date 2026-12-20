@@ -10,14 +10,14 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\States\ScriptHooksState;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(ScriptHooksState::class)]
 final class ScriptHooksStateTest extends EngineTestCase

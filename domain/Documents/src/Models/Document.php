@@ -7,13 +7,17 @@ namespace Domain\Documents\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
+use App\Engine\Domains\Attributes\TextColumns;
+use App\Engine\Domains\Concerns\HasDrafts;
+use App\Engine\Domains\Concerns\KeepsRevisions;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\SequentialRecord;
+use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
@@ -24,6 +28,9 @@ use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\DownloadableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Comments\Attributes\TakesComments;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\DocumentActionsData;
 use Domain\Documents\Data\DocumentListItemData;
@@ -32,7 +39,10 @@ use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\DocumentDeleted;
+use Domain\Documents\Events\DocumentDrafted;
 use Domain\Documents\Events\DocumentEvent;
+use Domain\Documents\Events\DocumentPublished;
+use Domain\Documents\Events\DocumentRestored;
 use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Exceptions\DocumentRefused;
 use Domain\Documents\Models\Concerns\Api\DocumentRelationApi;
@@ -58,31 +68,53 @@ use Override;
  * @property DocumentStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, DocumentRevision> $newestRevisions
- * @property-read int|null $newest_revisions_count
+ * @property ClearableOption<string> $drafter_id
+ * @property int $text_version
  * @property-read Collection<int, DocumentRevision> $revisions
  * @property-read int|null $revisions_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> draftedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> openTo(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> published()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withRevisionCount()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Documents\Enums\DocumentStatus $statuses)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
+ * @method static \App\Engine\Domains\ModelQuery<static> written()
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenBy(list<string> $actorIds)
  *
  * @mixin \Eloquent
  */
 #[Table('documents')]
 #[SequenceNumber('number')]
+#[TakesComments(isLeading: true)]
 #[ReloadSignal(DocumentEvent::class)]
-final class Document extends RootModel implements ActionableRecord, AddressedRecord, DownloadableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
+#[Searchable('title', 'abstract', 'body')]
+#[TextColumns('title', 'body', 'abstract')]
+#[Mentionable(['document', 'doc'], [
+    'number' => ColumnMatch::Number,
+    'title' => ColumnMatch::CloseText,
+])]
+final class Document extends RootModel implements ActionableRecord, AddressedRecord, DownloadableRecord, ListedRecord, ReadableRecord, SearchableRecord, WrittenText
 {
     use BelongsToOneActor;
     use DocumentRelationApi;
+    use HasDrafts;
+
+    /**
+     * @use KeepsRevisions<DocumentRevision>
+     */
+    use KeepsRevisions;
+
     use MatchesNumber;
     use MatchesWords;
 
@@ -92,21 +124,14 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     protected const string WORDS_COLUMN = 'title';
 
     /**
-     * The most revisions the history of the reader lists.
-     */
-    private const int HISTORY_LINE_MAXIMUM = 50;
-
-    /**
-     * The columns that hold a document's text; a save that changes one makes a revision.
-     */
-    private const array TEXT_COLUMNS = ['title', 'abstract', 'body'];
-
-    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['status' => DocumentStatus::Open];
+    protected $attributes = [
+        'status' => DocumentStatus::Open,
+        'text_version' => 1,
+    ];
 
     /**
      * {@inheritDoc}
@@ -118,6 +143,7 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
             'status' => DocumentStatus::class,
             'abstract' => ClearableOption::class,
             'body' => ClearableOption::class,
+            'drafter_id' => ClearableOption::class,
         ];
     }
 
@@ -140,24 +166,64 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
         return $document;
     }
 
+    /**
+     * The empty draft the actor left, or a new one with the next document number; it gets no revision while it is empty.
+     */
+    public static function draft(Actor $actor): self
+    {
+        foreach (self::query()->draftedBy($actor)->withoutText()->option() as $left) {
+            return $left;
+        }
+
+        $document = new self();
+
+        $document->setActor($actor);
+
+        $document->drafter_id = $actor->actorId();
+
+        $document->save();
+        $document->refresh();
+        $document->raise(new DocumentDrafted($document->id, $document->number));
+
+        return $document;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the document by the given values and raises its update event.
+     * Ends the draft, so everybody and every agent finds the document; refused without a title.
      */
-    public function updateWith(Actor $actor, UpdateDocumentData $data): void
+    public function publish(): void
     {
-        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
+        $this->assertTitled();
 
-        $isTextChanged = $this->isDirty(self::TEXT_COLUMNS);
+        $this->drafter_id->clear();
 
         $this->save();
 
-        if ($isTextChanged) {
-            $this->createRevision($actor);
-        }
+        $this->raise(new DocumentPublished($this->id, $this->number));
+    }
 
+    /**
+     * Changes the document by the given values and raises its update event; refused when somebody changed the text since
+     * the version the changes were written on. A new revision keeps the text it replaces in the history.
+     */
+    public function updateWith(Actor $actor, UpdateDocumentData $data, bool $isNewRevision = false): void
+    {
+        $this->assertNewestText($data->textVersion);
+        $this->fillFromData($data, $this->assertChange(...));
+        $this->saveText($actor, $isNewRevision);
         $this->raise(new DocumentUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Gives the document the text of the revision again, as a revision of its own, so the text it had stays in the history.
+     */
+    public function restore(Actor $actor, DocumentRevision $revision): void
+    {
+        $this->setTextOf($revision);
+        $this->saveText($actor, isNewRevision: true);
+        $this->raise(new DocumentRestored($this->id, $this->number));
     }
 
     /**
@@ -185,42 +251,7 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
         return $this->hasMany(DocumentRevision::class);
     }
 
-    /**
-     * The revision of the document with the number.
-     *
-     * @param  int  $number
-     * @return HasMany<DocumentRevision, $this>
-     */
-    public function numberedRevisions(int $number): HasMany
-    {
-        return $this->revisions()->withNumber($number);
-    }
-
-    /**
-     * The newest revisions of the document, the newest first, with only what its history line shows.
-     *
-     * @return HasMany<DocumentRevision, $this>
-     */
-    public function newestRevisions(): HasMany
-    {
-        return $this->revisions()->newestNumberFirst()->select([
-            'id',
-            'document_id',
-            'number',
-            'created_at',
-        ])->limit(self::HISTORY_LINE_MAXIMUM);
-    }
-
     // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['title', 'abstract', 'body'];
-    }
 
     /**
      * {@inheritDoc}
@@ -228,7 +259,11 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'documents.show', "#{$this->number} {$this->title}")->withLine($this->status->value);
+        return SearchHit::of(
+            $this,
+            'documents.show',
+            "#{$this->number} {$this->title}",
+        )->withLine($this->status->value);
     }
 
     /**
@@ -305,6 +340,16 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
         return DocumentActionsData::from($this);
     }
 
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a status the document can no longer get.
+     */
+    private function assertChange(mixed $value): void
+    {
+        $this->status->assertGiven($value, $this->endedRefusalOf(...));
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -327,19 +372,6 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     protected function withStatuses(Builder $query, DocumentStatus ...$statuses): void
     {
         $query->whereIn('status', $statuses);
-    }
-
-    /**
-     * Limits the documents to those with one of the numbers or one of the ids.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<int>  $numbers
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function named(Builder $query, array $numbers, array $ids): void
-    {
-        $query->where(static fn (Builder $named) => $named->whereIn('number', $numbers)->orWhereIn('id', $ids));
     }
 
     /**

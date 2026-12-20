@@ -38,14 +38,6 @@ final class UpdateRepositoryImportData extends CommandData
     }
 
     /**
-     * The value with only its status given.
-     */
-    public static function fromRepositoryImportStatus(RepositoryImportStatus $status): self
-    {
-        return self::new($status);
-    }
-
-    /**
      * The end of an import whose repository was cloned whole.
      */
     public static function cloned(): self
@@ -67,5 +59,13 @@ final class UpdateRepositoryImportData extends CommandData
     public static function fromImportDestination(ImportDestination $destination): self
     {
         return self::new(RepositoryImportStatus::Failed, $destination->outcome);
+    }
+
+    /**
+     * The value with only its status given.
+     */
+    public static function fromRepositoryImportStatus(RepositoryImportStatus $status): self
+    {
+        return self::new(status: $status);
     }
 }

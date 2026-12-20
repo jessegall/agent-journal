@@ -5,24 +5,29 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Engine\Options\Some;
+use App\Engine\Reflection\Reflector;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Exceptions\SearchRefused;
 use App\Engine\Search\Search;
 use App\Engine\Search\SearchHit;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\SearchTool;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
+use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(SearchTool::class)]
 final class SearchToolTest extends EngineTestCase
 {
+    use SeedsNotifications;
+
     public function test_the_hits_name_their_records(): void
     {
         $this->actor();
@@ -41,7 +46,10 @@ final class SearchToolTest extends EngineTestCase
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
         $document = $this->dispatch(new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', body: 'A socket.')));
 
-        JournalServer::tool(SearchTool::class, ['words' => 'socket', 'type' => 'document'])
+        JournalServer::tool(SearchTool::class, [
+            'words' => 'socket',
+            'type' => 'document',
+        ])
             ->assertSee("document:{$document->id}")
             ->assertDontSee("task:{$task->id}");
     }
@@ -53,7 +61,10 @@ final class SearchToolTest extends EngineTestCase
         $body = "First.\nThe Socket closes.\nLast.";
         $document = $this->dispatch(new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', body: $body)));
 
-        JournalServer::tool(SearchTool::class, ['words' => 'socket', 'record' => "document:{$document->number}"])
+        JournalServer::tool(SearchTool::class, [
+            'words' => 'socket',
+            'record' => "document:{$document->id}",
+        ])
             ->assertSee(['"attribute":"body","lineNumber":2', 'The Socket closes.'])
             ->assertDontSee('First.');
     }
@@ -65,7 +76,11 @@ final class SearchToolTest extends EngineTestCase
         $named = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
         $briefed = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix it', brief: 'The socket.')));
 
-        JournalServer::tool(SearchTool::class, ['words' => 'socket', 'type' => 'task', 'attribute' => 'brief'])
+        JournalServer::tool(SearchTool::class, [
+            'words' => 'socket',
+            'type' => 'task',
+            'attribute' => 'brief',
+        ])
             ->assertSee("task:{$briefed->id}")
             ->assertDontSee("task:{$named->id}");
     }
@@ -81,7 +96,10 @@ final class SearchToolTest extends EngineTestCase
         $inboxes->send($inbox->id, 'The socket drops.');
         $inboxes->send($other->id, 'Another socket.');
 
-        JournalServer::tool(SearchTool::class, ['words' => 'socket', 'record' => "inbox:{$inbox->id}"])
+        JournalServer::tool(SearchTool::class, [
+            'words' => 'socket',
+            'record' => "inbox:{$inbox->id}",
+        ])
             ->assertSee(['"attribute":"messages.body"', 'The socket drops.', '"part":2'])
             ->assertDontSee(['Hello.', 'Another socket.']);
     }
@@ -101,10 +119,19 @@ final class SearchToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(SearchTool::class, ['words' => 'a', 'type' => 'task', 'attribute' => 'colour'])
-            ->assertHasErrors([SearchRefused::unknownAttribute('task', 'colour', Task::searchedAttributes())->getMessage()]);
+        JournalServer::tool(SearchTool::class, [
+            'words' => 'a',
+            'type' => 'task',
+            'attribute' => 'colour',
+        ])
+            ->assertHasErrors([
+                SearchRefused::unknownAttribute('task', 'colour', Reflector::of(Task::class)->attribute(Searchable::class)->attributes)->getMessage(),
+            ]);
 
-        JournalServer::tool(SearchTool::class, ['words' => 'a', 'attribute' => 'title'])
+        JournalServer::tool(SearchTool::class, [
+            'words' => 'a',
+            'attribute' => 'title',
+        ])
             ->assertHasErrors([SearchRefused::attributeWithoutType('title')->getMessage()]);
     }
 
@@ -119,5 +146,24 @@ final class SearchToolTest extends EngineTestCase
                 $this->assertSame([], $search->find(new SearchQuery('socket', 1, new Some($type), new Some($attribute))));
             }
         }
+    }
+
+    public function test_the_notifications_of_others_take_no_place_of_an_visible_one(): void
+    {
+        $actor = $this->actor();
+        $visible = $this->notificationFor($actor->actorId());
+        $other = $this->newActor()->actorId();
+
+        foreach (range(1, 20) as $ignored) {
+            $hidden = $this->notificationFor($other);
+        }
+
+        JournalServer::tool(SearchTool::class, [
+            'words' => 'worker',
+            'type' => 'notification',
+            'limit' => 1,
+        ])
+            ->assertSee("notification:{$visible->id}")
+            ->assertDontSee("notification:{$hidden->id}");
     }
 }

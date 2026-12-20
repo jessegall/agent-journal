@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Options\Option;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ChatMenu::class)]
 final class ChatMenuTest extends EngineTestCase
@@ -34,7 +34,11 @@ final class ChatMenuTest extends EngineTestCase
         $this->assertSame(route('chats.archive', $chat->id), $related['items'][1]['action']['page']['href']);
 
         $this->assertSame(
-            [__('chat.chat_actions.pin_tab'), __('chat.chat_actions.close_tab'), __('chat.chat_actions.close_other_tabs')],
+            [
+                __('chat.chat_actions.pin_tab'),
+                __('chat.chat_actions.close_tab'),
+                __('chat.chat_actions.close_other_tabs'),
+            ],
             array_column($tab['items'], 'label'),
         );
 

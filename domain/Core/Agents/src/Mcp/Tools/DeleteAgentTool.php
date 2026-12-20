@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('agents_delete')]
 #[Description('agents.mcp.tools.delete.description')]
 final class DeleteAgentTool extends CommandTool
 {
-    protected string $name = 'agents_delete';
-
     protected string $command = DeleteAgentCommand::class;
 
     /**

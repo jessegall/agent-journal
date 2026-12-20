@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Layouts\Concerns;
+
+use App\Engine\Options\Option;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\EditorVersionData;
+use App\Http\Support\TextVersionReader;
+use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+
+/**
+ * A panel page of an editor that lists every version of its text, with the one that is read marked.
+ */
+trait HasTextVersions
+{
+    #[Hidden, FromContainer(TextVersionReader::class)]
+    public TextVersionReader $versionReader;
+
+    /**
+     * Every version, the newest first, read again after each change of the text.
+     *
+     * @var LiveProp|list<EditorVersionData>
+     */
+    #[Computed]
+    #[DataCollectionOf(EditorVersionData::class)]
+    public LiveProp|array $versions {
+        get => DataResolver::liveReadOf($this->readVersions(...), $this->reloadSignals());
+    }
+
+    /**
+     * The versions as they are now.
+     *
+     * @return list<EditorVersionData>
+     */
+    private function readVersions(): array
+    {
+        $request = $this->textRequest();
+        $shown = Option::when($request->namesRevision(), static fn (): int => $request->revision()->number);
+
+        return $this->versionReader->versionsOf($request->record(), $this->routeName(), $this->routeValues(), $shown);
+    }
+}

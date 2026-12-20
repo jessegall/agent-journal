@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Scripts;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
 
 #[ScriptTest('resources/terminal-drivers/codex/run-with-waiter.sh')]
 final class RunWithWaiterScriptTest extends EngineTestCase

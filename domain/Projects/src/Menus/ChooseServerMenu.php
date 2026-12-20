@@ -6,6 +6,7 @@ namespace Domain\Projects\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -15,18 +16,10 @@ use Override;
  * The journal command in a folder linked to more than one journal: which one to start; the journal command fills in the
  * project's name and a row for each linked journal.
  */
+#[TerminalKey('choose-server')]
 #[Pregenerated('domain/Projects/resources/terminal/offline/choose-server.json')]
 final class ChooseServerMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'choose-server';
-    }
-
     /**
      * {@inheritDoc}
      */

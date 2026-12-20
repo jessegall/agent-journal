@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Commands;
 
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateCommentCommand::class)]
 final class CreateCommentTest extends EngineTestCase

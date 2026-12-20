@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\StartPushAttempt;
 
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Integrations\Commands\RepositoryPublicationCommand;
 use Domain\Integrations\Data\StartPushAttemptData;
 use Domain\Integrations\Models\RepositoryPublication;
@@ -16,7 +16,8 @@ use Domain\Integrations\Resources\RepositoryPublicationResource;
  *
  * @extends RepositoryPublicationCommand<RepositoryPublicationResource>
  */
-final readonly class StartPushAttemptCommand extends RepositoryPublicationCommand implements InternalCommand
+#[InternalCommand]
+final readonly class StartPushAttemptCommand extends RepositoryPublicationCommand
 {
     public function __construct(
         #[Target(RepositoryPublication::class)]

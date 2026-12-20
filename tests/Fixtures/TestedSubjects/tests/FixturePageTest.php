@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestedSubjects\tests;
 
-use App\Engine\Testing\Attributes\Tests;
+use Tests\Support\Attributes\Tests;
 use Tests\Fixtures\TestedSubjects\src\Http\Pages\FixturePage;
 
 /**

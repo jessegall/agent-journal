@@ -10,12 +10,12 @@ use Domain\Profiles\Images\ProfileImageReader;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 
+#[Name('toolkit_images_index')]
 #[Description('profiles.mcp.tools.images.description')]
 final class IndexToolkitImagesTool extends JournalTool
 {
-    protected string $name = 'toolkit_images_index';
-
     /**
      * Gives the commands every image has, then the image of every profile: its toolkits, the commands they add and where
      * its build is.

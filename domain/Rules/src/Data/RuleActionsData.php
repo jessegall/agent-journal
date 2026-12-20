@@ -29,11 +29,28 @@ final class RuleActionsData extends RecordActionsData
             'notice' => __('rules.actions.saved'),
         ]);
 
-        $text = CreationFieldData::multiline('text', __('rules.actions.text_label'), __('rules.actions.text_placeholder'), Option::fromValue($rule->text));
-        $edit = CreationFormData::of(DialogReferenceData::to(UpdateRuleCommand::class), __('rules.actions.edit'), [$text], __('rules.actions.save'), $address);
+        $text = CreationFieldData::multiline(
+            'text',
+            __('rules.actions.text_label'),
+            __('rules.actions.text_placeholder'),
+            Option::fromValue($rule->text),
+        );
+
+        $edit = CreationFormData::of(
+            DialogReferenceData::to(UpdateRuleCommand::class),
+            __('rules.actions.edit'),
+            [$text],
+            __('rules.actions.save'),
+            $address,
+        );
 
         return self::offered(RuleAction::offeredFor($rule->status), $rule->id)
             ->withForm(__('rules.actions.edit'), $edit)
-            ->withDelete(DeleteRuleCommand::class, $rule->id, __('rules.actions.delete_question'), __('rules.actions.deleted'));
+            ->withDelete(
+                DeleteRuleCommand::class,
+                $rule->id,
+                __('rules.actions.delete_question'),
+                __('rules.actions.deleted'),
+            );
     }
 }

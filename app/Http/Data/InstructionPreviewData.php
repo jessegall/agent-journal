@@ -20,11 +20,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class InstructionPreviewData extends JournalData
 {
     /**
-     * The dialog component.
-     */
-    private const string DIALOG_COMPONENT = 'components/instructions/InstructionPreviewDialog';
-
-    /**
      * @param  list<CreationOptionData>  $agents
      * @param  Option<string>  $agentId  the agent shown; none when there is no agent
      * @param  string  $access
@@ -46,27 +41,11 @@ final class InstructionPreviewData extends JournalData
     ) {}
 
     /**
-     * The action that opens the preview.
-     */
-    public static function openAction(): PageActionData
-    {
-        return PageActionData::dialog(__('core.instructions.preview.open'), DialogReferenceData::to(self::class));
-    }
-
-    /**
      * The same preview with a line above its pieces.
      */
     public function withNote(string $note): self
     {
         return clone ($this, ['notes' => [...$this->notes, $note]]);
-    }
-
-    /**
-     * The dialog that shows the preview with a choice of the agent.
-     */
-    public static function pageDialog(): PageDialogData
-    {
-        return PageDialogData::ofCoreComponent(DialogReferenceData::to(self::class), self::DIALOG_COMPONENT);
     }
 
     /**

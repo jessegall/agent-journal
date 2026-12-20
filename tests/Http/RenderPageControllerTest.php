@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\RenderPageController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 /**
  * A page opened from another one comes without the props both have, and is whole again with those of the page shown.

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateMessageCommand::class)]
 final class CreateMessageTest extends EngineTestCase
@@ -69,6 +69,9 @@ final class CreateMessageTest extends EngineTestCase
             'reply_id' => $reply->id,
         ]);
 
-        $this->assertRaised(MessageCreated::class, fn (MessageCreated $event) => $event->repliesToMessageId->get() === $question->id);
+        $this->assertRaised(
+            MessageCreated::class,
+            fn (MessageCreated $event) => $event->repliesToMessageId->get() === $question->id,
+        );
     }
 }

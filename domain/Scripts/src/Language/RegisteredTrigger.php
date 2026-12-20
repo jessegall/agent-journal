@@ -7,6 +7,8 @@ namespace Domain\Scripts\Language;
 use App\Engine\Bus\Command;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Enums\HookType;
+use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Override;
 
@@ -17,7 +19,7 @@ final readonly class RegisteredTrigger extends GroupedName
 {
     public function __construct(public ScriptTrigger $trigger)
     {
-        parent::__construct($trigger);
+        parent::__construct(WordOf::of($trigger));
     }
 
     /**
@@ -38,7 +40,7 @@ final readonly class RegisteredTrigger extends GroupedName
      */
     public function isHook(): bool
     {
-        return self::isHookSource($this->trigger->source());
+        return self::isHookSource(TriggeredBy::of($this->trigger)->source);
     }
 
     /**
@@ -46,7 +48,7 @@ final readonly class RegisteredTrigger extends GroupedName
      */
     public function happensFor(string $actorType): bool
     {
-        return in_array($actorType, $this->trigger->recipients(), true);
+        return in_array($actorType, TriggeredBy::of($this->trigger)->recipients, true);
     }
 
     /**

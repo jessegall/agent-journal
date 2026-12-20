@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Contracts\ChatRecordSource;
 use Domain\Chat\Data\RecordCardData;
-use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
@@ -30,7 +31,7 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
         private ChatRequest $chat,
         private RecordPanelRegistry $panels,
         private RecordCardRegistry $cards,
-        private DomainRegistry $domains,
+        private Journal $journal,
     ) {}
 
     /**
@@ -47,13 +48,13 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
     /**
      * The records of the tab as list items.
      *
-     * @param  class-string<ChatRecordsPanelPageLayout>  $page
+     * @param  class-string  $page
      * @return list<ListPageItemData>
      */
     private function itemsOfPage(string $page): array
     {
         $inboxId = $this->chat->recordId();
-        $records = $this->recordsOf($page::recordClass(), $inboxId);
+        $records = $this->recordsOf(ListsRecords::of($page)->model, $inboxId);
         $cards = $this->cards->cardsOf($records);
         $items = [];
 
@@ -78,14 +79,10 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
      */
     private function recordsOf(string $recordClass, string $inboxId): array
     {
-        $sources = $this->domains->extensionsOf(ChatRecordSource::class);
+        $sources = $this->journal->extensions()->implementing(ChatRecordSource::class);
+        $ofRecord = Option::fromArraysValue($sources->groupedBy(ForRecord::class, 'model'), $recordClass);
 
-        $source = array_find(
-            $sources,
-            static fn (ChatRecordSource $source): bool => $source::recordClass() === $recordClass,
-        );
-
-        if ($source === null) {
+        if ($ofRecord->isEmpty()) {
             $shown = DockItem::query()->openIn($inboxId)->inShownOrder();
 
             return self::dockedRecordsOf($recordClass, $shown->pluck('record')->values()->all());
@@ -93,11 +90,17 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
 
         $everDocked = DockItem::query()->inInbox($inboxId)->pluck('record');
         $docked = self::dockedRecordsOf($recordClass, $everDocked->values()->all());
-        $ids = array_unique([...$source->recordIdsIn($inboxId), ...array_column($docked, 'id')]);
+
+        $used = array_map(
+            static fn (ChatRecordSource $source): array => $source->recordIdsIn($inboxId),
+            $ofRecord->get()->make(),
+        );
+
+        $ids = array_unique([...array_merge(...$used), ...array_column($docked, 'id')]);
 
         rsort($ids);
 
-        return array_map(static fn (string $id): RecordReference => RecordReference::to($recordClass, $id), $ids);
+        return array_map(RecordReference::to($recordClass, ?), $ids);
     }
 
     /**

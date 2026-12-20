@@ -234,15 +234,12 @@ final readonly class ServicesDataResolver implements PageResolver
         }
 
         $silentSeconds = (int) $reportedAt->get()->diffInSeconds(CarbonImmutable::now(), true);
-        $silentMinutes = intdiv($silentSeconds, 60);
 
         if ($silentSeconds < self::SILENT_AFTER_SECONDS) {
             return new None();
         }
 
-        $line = trans_choice('core.pages.settings.services.silent', $silentMinutes, ['minutes' => $silentMinutes]);
-
-        return Option::fromValue($line);
+        return Option::fromValue(__('core.pages.settings.services.silent'));
     }
 
     /**

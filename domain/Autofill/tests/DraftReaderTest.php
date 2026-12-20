@@ -4,28 +4,35 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Tests;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Autofill\Support\DraftReader;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Autofill\Tests\Support\SeedsDrafts;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(DraftReader::class)]
 final class DraftReaderTest extends EngineTestCase
 {
-    use SeedsAccounts;
+    use SeedsDrafts;
 
-    public function test_without_an_account_drafting_is_off_with_a_link_to_the_accounts(): void
+    public function test_an_agent_can_draft_once_an_account_is_connected(): void
     {
-        $reason = $this->app->make(DraftReader::class)->offReason()->get();
+        $reader = $this->app->make(DraftReader::class);
 
-        $this->assertSame(__('autofill.drafting_off.text'), $reason->text);
-        $this->assertSame(route('accounts.index'), $reason->link->href);
-    }
+        $this->assertFalse($reader->canDraft());
 
-    public function test_with_an_account_drafting_is_on(): void
-    {
+        $this->actor();
         $this->codexAccount('Work');
 
-        $this->assertTrue($this->app->make(DraftReader::class)->offReason()->isEmpty());
+        $this->assertTrue($reader->canDraft());
+    }
+
+    public function test_a_draft_is_read_by_who_asked_for_it_alone(): void
+    {
+        $reader = $this->app->make(DraftReader::class);
+        $owner = $this->actor();
+        $draft = $this->waitingDraft();
+
+        $this->assertTrue($reader->find($owner, $draft->id)->isDefined());
+        $this->assertTrue($reader->find($this->newActor(), $draft->id)->isEmpty());
     }
 }

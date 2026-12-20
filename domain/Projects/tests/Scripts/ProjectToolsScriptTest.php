@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Scripts;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Tests\Support\BreaksGitLog;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\CopiesClient;
 
 /**
@@ -49,7 +49,11 @@ final class ProjectToolsScriptTest extends EngineTestCase
         File::deleteDirectory($root);
 
         $this->assertSame(2, $result->exitCode());
-        $this->assertStringContainsString(__('projects.terminal_texts.tools.history_holds_private_file'), $result->errorOutput());
+
+        $this->assertStringContainsString(
+            __('projects.terminal_texts.tools.history_holds_private_file'),
+            $result->errorOutput(),
+        );
     }
 
     public function test_a_history_git_cannot_read_is_not_sent(): void

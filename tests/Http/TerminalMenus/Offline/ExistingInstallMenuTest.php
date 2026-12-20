@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Http\TerminalMenus\Offline;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(ExistingInstallMenu::class)]
 final class ExistingInstallMenuTest extends EngineTestCase
@@ -27,13 +27,7 @@ final class ExistingInstallMenuTest extends EngineTestCase
         $choices = $sections[3];
         $actual = array_column(array_map($this->describe(...), $sections), 'type');
 
-        $this->assertSame([
-            'header',
-            'text',
-            'notice',
-            'list',
-            'keys',
-        ], $actual);
+        $this->assertSame(['header', 'text', 'notice', 'list', 'keys'], $actual);
 
         $this->assertSame($this->selectionsOf([
             MenuAction::goBack(),

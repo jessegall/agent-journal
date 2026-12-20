@@ -59,7 +59,7 @@ function send(): void {
 
 <template>
     <SettingItem :title="domainSwitch.label" :hint="domainSwitch.line" :marked="marked" start data-domain-switch-row>
-        <div class="flex min-h-7.5 items-center">
+        <div class="flex min-h-5 items-center">
             <template v-if="domainSwitch.isCore">
                 <Chip variant="filled" data-domain-always-on>
                     <Icon name="lock" :size="12" />

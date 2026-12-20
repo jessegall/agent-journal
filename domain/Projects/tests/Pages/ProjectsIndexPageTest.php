@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
@@ -15,6 +13,8 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectSourceType;
+use Domain\Projects\Http\Dialogs\AddProjectDialog;
+use Domain\Projects\Http\Dialogs\FolderProjectDialog;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectResource;
@@ -22,6 +22,8 @@ use Domain\Projects\Tests\Support\SeedsLinks;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ProjectsIndexPage::class)]
 final class ProjectsIndexPageTest extends EngineTestCase
@@ -85,7 +87,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('projects.actions.label'))
-            ->where('frame.actions.primary.href', route('projects.add'))
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(AddProjectDialog::class)->key)
             ->missing('choice'));
     }
 
@@ -97,7 +99,10 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->where('frame.empty.title', __('projects.empty_notice.title'))
             ->where(
                 'landing.ways',
-                fn (Collection $ways): bool => $ways->contains('action.href', route('projects.add.folder')),
+                fn (Collection $ways): bool => $ways->contains(
+                    'action.dialog.key',
+                    DialogReferenceData::to(FolderProjectDialog::class)->key,
+                ),
             )
             ->where('landing.sections', [])
             ->where('frame.actions.menu.actions.0.href', route('projects.unused-files')));

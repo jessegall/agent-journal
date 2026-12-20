@@ -4,15 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Models;
 
-use App\Engine\Actors\Models\Actor;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Models;
+use App\Engine\Domains\Attributes\TextColumns;
+use App\Engine\Domains\Concerns\HasDrafts;
+use App\Engine\Domains\Concerns\KeepsRevisions;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
+use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
@@ -22,6 +29,9 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\DownloadableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Comments\Attributes\TakesComments;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Data\UserInstructionActionsData;
@@ -29,14 +39,21 @@ use Domain\Instructions\Data\UserInstructionListItemData;
 use Domain\Instructions\Data\UserInstructionReaderData;
 use Domain\Instructions\Events\UserInstructionCreated;
 use Domain\Instructions\Events\UserInstructionDeleted;
+use Domain\Instructions\Events\UserInstructionDrafted;
 use Domain\Instructions\Events\UserInstructionEvent;
+use Domain\Instructions\Events\UserInstructionMoved;
+use Domain\Instructions\Events\UserInstructionPublished;
+use Domain\Instructions\Events\UserInstructionRestored;
+use Domain\Instructions\Events\UserInstructionTextWritten;
 use Domain\Instructions\Events\UserInstructionUpdated;
 use Domain\Instructions\Models\Concerns\Api\UserInstructionRelationApi;
 use Domain\Instructions\Resources\UserInstructionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
@@ -52,21 +69,46 @@ use Override;
  * @property bool $is_enabled
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Actor|null $textActor
+ * @property ClearableOption<string> $drafter_id
+ * @property int $text_version
+ * @property float $position
+ * @property-read Collection<int, UserInstructionRevision> $revisions
+ * @property-read int|null $revisions_count
+ * @property-read Models\Actor|null $textActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> draftedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> enabled()
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inReadingOrder()
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> openTo(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> placedAfter(float $position)
+ * @method static \App\Engine\Domains\ModelQuery<static> published()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
+ * @method static \App\Engine\Domains\ModelQuery<static> written()
  *
  * @mixin \Eloquent
  */
+#[TakesComments]
 #[Table('user_instructions')]
+#[Searchable('name', 'body')]
+#[TextColumns('name', 'body')]
 #[ReloadSignal(UserInstructionEvent::class)]
-final class UserInstruction extends RootModel implements ActionableRecord, DownloadableRecord, ListedRecord, ReadableRecord, SearchableRecord
+#[Mentionable(['instruction'], ['name' => ColumnMatch::CloseText])]
+final class UserInstruction extends RootModel implements ActionableRecord, DownloadableRecord, ListedRecord, ReadableRecord, SearchableRecord, WrittenText
 {
+    use HasDrafts;
+
+    /**
+     * @use KeepsRevisions<UserInstructionRevision>
+     */
+    use KeepsRevisions;
+
     use MatchesWords;
     use TracksText;
     use UserInstructionRelationApi;
@@ -81,7 +123,10 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['is_enabled' => true];
+    protected $attributes = [
+        'is_enabled' => true,
+        'text_version' => 1,
+    ];
 
     /**
      * {@inheritDoc}
@@ -91,7 +136,9 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     {
         return [
             'is_enabled' => 'boolean',
+            'position' => 'float',
             'text_actor_id' => ClearableOption::class,
+            'drafter_id' => ClearableOption::class,
         ];
     }
 
@@ -100,32 +147,110 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     /**
      * A new piece with the given values.
      */
-    public static function create(CreateUserInstructionData $data): self
+    public static function create(Actor $actor, CreateUserInstructionData $data): self
     {
         $instruction = new self();
 
         $instruction->fillFromData($data);
 
+        $instruction->position = self::lastPosition() + 1;
+
         $instruction->trackText();
 
         $instruction->save();
+        $instruction->createRevision($actor);
 
         $instruction->raise(new UserInstructionCreated($instruction->id));
 
         return $instruction;
     }
 
+    /**
+     * The empty draft the actor left, or a new one; it has no version while it is empty.
+     */
+    public static function draft(Actor $actor): self
+    {
+        foreach (self::query()->draftedBy($actor)->withoutText()->option() as $left) {
+            return $left;
+        }
+
+        $draft = new self();
+
+        $draft->drafter_id = $actor->actorId();
+        $draft->position = self::lastPosition() + 1;
+
+        $draft->save();
+        $draft->refresh();
+        $draft->raise(new UserInstructionDrafted($draft->id));
+
+        return $draft;
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * Ends the draft, so everybody finds the instruction and agents can get it; refused without a name.
+     */
+    public function publish(): void
+    {
+        $this->assertTitled();
+
+        $this->drafter_id->clear();
+
+        $this->save();
+
+        $this->raise(new UserInstructionPublished($this->id));
+    }
+
+    /**
+     * Gives the instruction the text of the version again, as a version of its own, so the text it had stays in the history.
+     */
+    public function restore(Actor $actor, UserInstructionRevision $revision): void
+    {
+        $this->setTextOf($revision);
+        $this->trackText();
+        $this->saveText($actor, isNewRevision: true);
+        $this->raise(new UserInstructionRestored($this->id));
+    }
 
     /**
      * Changes the piece by the given values and raises its update event.
      */
-    public function updateWith(UpdateUserInstructionData $data): void
+    public function updateWith(Actor $actor, UpdateUserInstructionData $data, bool $isNewRevision = false): void
     {
+        $this->assertNewestText($data->textVersion);
         $this->fillFromData($data);
         $this->trackText();
+        $this->saveText($actor, $isNewRevision);
+
+        if ($data->isWritten()) {
+            $this->raise(new UserInstructionTextWritten($this->id));
+        } else {
+            $this->raise(new UserInstructionUpdated($this->id));
+        }
+    }
+
+    /**
+     * Puts the instruction right after the other one, or before all others when there is none.
+     *
+     * @param  Option<self>  $previous
+     */
+    public function moveAfter(Option $previous = new None()): void
+    {
+        $start = $previous->map(static fn (self $other): float => $other->position);
+        $others = self::query()->whereKeyNot($this->id);
+        $next = $start->map($others->placedAfter(...))->getOrElse($others);
+        $end = Option::fromValue($next->min('position'));
+
+        $this->position = match (true) {
+            $start->isDefined() && $end->isDefined() => ($start->get() + (float) $end->get()) / 2,
+            $start->isDefined() => $start->get() + 1,
+            default => (float) $end->getOrElse(1) - 1,
+        };
+
         $this->save();
-        $this->raise(new UserInstructionUpdated($this->id));
+
+        $this->raise(new UserInstructionMoved($this->id));
     }
 
     /**
@@ -144,25 +269,26 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     // ----------[ Relations ]----------
 
     /**
+     * Every version of the text.
+     *
+     * @return HasMany<UserInstructionRevision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(UserInstructionRevision::class);
+    }
+
+    /**
      * The text actor of the user instruction.
      *
-     * @return BelongsTo<Actor, $this>
+     * @return BelongsTo<Models\Actor, $this>
      */
     public function textActor(): BelongsTo
     {
-        return $this->belongsTo(Actor::class);
+        return $this->belongsTo(Models\Actor::class);
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['name', 'body'];
-    }
 
     /**
      * {@inheritDoc}
@@ -248,7 +374,7 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     {
         $text = "# {$this->name}\n\n{$this->body}";
 
-        return Instruction::ofUser($this->instructionKey(), $text, $this->text_actor_id);
+        return Instruction::ofUser($this->instructionKey(), $text, $this->text_actor_id, $this->position);
     }
 
     /**
@@ -260,6 +386,14 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The place of the last instruction; 0 when there is none.
+     */
+    private static function lastPosition(): float
+    {
+        return (float) self::query()->max('position');
+    }
 
     /**
      * {@inheritDoc}
@@ -281,6 +415,29 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * The instructions in the order agents read them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inReadingOrder(Builder $query): void
+    {
+        $query->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * The instructions that stand after the place.
+     *
+     * @param  Builder<self>  $query
+     * @param  float  $position
+     */
+    #[Scope]
+    protected function placedAfter(Builder $query, float $position): void
+    {
+        $query->where('position', '>', $position);
     }
 
     /**

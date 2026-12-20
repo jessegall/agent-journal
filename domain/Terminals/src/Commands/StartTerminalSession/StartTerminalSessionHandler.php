@@ -49,9 +49,8 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     public function handle(StartTerminalSessionCommand $command, ProjectContract $project, Actor $actor): Generator
     {
         $startedChat = TerminalChat::query()->withStartCode($command->chat->startCode)->option();
-        $isStartedBefore = $startedChat->isDefined();
 
-        if ($isStartedBefore) {
+        if ($startedChat->isDefined()) {
             return $startedChat->get()->getDriverRun();
         }
 
@@ -79,9 +78,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         Option $local = new None(),
         Option $chosen = new None(),
     ): Generator {
-        $isLocalNeeded = $local->isEmpty();
-
-        if ($isLocalNeeded) {
+        if ($local->isEmpty()) {
             $data = CreateLocalAccountData::new($command->provider);
 
             $this->commands->dispatch(new CreateLocalAccountCommand($command->localAccountId, $data));

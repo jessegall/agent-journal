@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Keywords;
 
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Language\KeywordSyntax;
 use Domain\Scripts\Nodes\GlobalStoreNode;
@@ -12,30 +13,13 @@ use Override;
 /**
  * The words GLOBAL STORE.
  */
+#[Keyword('GLOBAL STORE', GlobalStoreNode::class)]
 final readonly class GlobalStoreKeyword implements ScriptKeyword
 {
-    #[Override]
-    public static function words(): string
-    {
-        return 'GLOBAL STORE';
-    }
-
     #[Override]
     public function syntax(): KeywordSyntax
     {
         return KeywordSyntax::topLevelLine()->withNewName()->withAlias()->withAssignedValue('start');
-    }
-
-    #[Override]
-    public function recipients(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function node(): string
-    {
-        return GlobalStoreNode::class;
     }
 
     #[Override]

@@ -65,7 +65,10 @@ final readonly class ScriptLayoutValidator
 
         $fix = ScriptFix::format($this->script->text);
 
-        return array_map(static fn (ScriptSyntaxError $problem): ScriptSyntaxError => $problem->withFix($fix), $problems);
+        return array_map(
+            static fn (ScriptSyntaxError $problem): ScriptSyntaxError => $problem->withFix($fix),
+            $problems,
+        );
     }
 
     /**

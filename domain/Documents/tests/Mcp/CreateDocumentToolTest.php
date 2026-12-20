@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateDocumentTool::class)]
 final class CreateDocumentToolTest extends EngineTestCase

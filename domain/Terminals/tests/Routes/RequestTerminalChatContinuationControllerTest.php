@@ -6,11 +6,11 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(RequestTerminalChatContinuationController::class)]
 final class RequestTerminalChatContinuationControllerTest extends EngineTestCase

@@ -7,6 +7,7 @@ namespace App\Drivers;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
+use App\Engine\Drivers\Dto\WebPage;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -79,7 +80,19 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             $hook->toolInputJson(),
             $hook->responseJson(),
             $hook->printedText(),
+            $this->webPagesOf($hook),
         );
+    }
+
+    /**
+     * The pages on the web the tool found; none for a driver that does not say them.
+     *
+     * @param  HookPayload  $hook
+     * @return list<WebPage>
+     */
+    protected function webPagesOf(HookPayload $hook): array
+    {
+        return [];
     }
 
     /**

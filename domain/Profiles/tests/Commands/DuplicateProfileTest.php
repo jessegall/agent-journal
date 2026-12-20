@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;
@@ -14,6 +12,8 @@ use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DuplicateProfileCommand::class)]
 final class DuplicateProfileTest extends EngineTestCase
@@ -40,7 +40,7 @@ final class DuplicateProfileTest extends EngineTestCase
         $this->recordEvents();
 
         $copy = $this->dispatch(new DuplicateProfileCommand($profile->id));
-        $copied = $profiles->find($copy->id)->get();
+        $copied = $profiles->findById($copy->id)->get();
 
         $this->assertSame(__('profiles.duplicate.name', ['name' => 'Worker']), $copied->name);
         $this->assertSame($profile->number + 1, $copied->number);

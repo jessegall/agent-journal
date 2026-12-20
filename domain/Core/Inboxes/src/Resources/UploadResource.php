@@ -10,11 +10,11 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Utils\ShownFileHeaderBuilder;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
-use Domain\Core\Inboxes\Support\ShownFileHeaderBuilder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
@@ -207,7 +207,7 @@ final class UploadResource extends JournalResource implements UploadContract
             return $this->download();
         }
 
-        $headers = ShownFileHeaderBuilder::of($this);
+        $headers = ShownFileHeaderBuilder::of($this->mimeType);
 
         return Upload::disk()->response($this->storedPath, $this->name, $headers);
     }

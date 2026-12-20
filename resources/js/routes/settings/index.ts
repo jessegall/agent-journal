@@ -35,6 +35,37 @@ uninstall.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \App\Http\Controllers\Settings\RequestFactoryResetController::__invoke
+* @route '/settings/factory-reset'
+*/
+export const factoryReset = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: factoryReset.url(options),
+    method: 'post',
+})
+
+factoryReset.definition = {
+    methods: ["post"],
+    url: '/settings/factory-reset',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Settings\RequestFactoryResetController::__invoke
+* @route '/settings/factory-reset'
+*/
+factoryReset.url = (options?: RouteQueryOptions) => {
+    return factoryReset.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Settings\RequestFactoryResetController::__invoke
+* @route '/settings/factory-reset'
+*/
+factoryReset.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: factoryReset.url(options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
 * @route '/settings/{setting}'
 */

@@ -6,12 +6,12 @@ namespace Tests\Http;
 
 use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\SignIn\SignInController;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(SignInController::class)]
 final class SignInControllerTest extends EngineTestCase

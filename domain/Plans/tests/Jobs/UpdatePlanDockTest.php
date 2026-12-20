@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Jobs;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UpdateDockItemData;
@@ -17,6 +15,8 @@ use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Jobs\UpdatePlanDock;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(UpdatePlanDock::class)]
 final class UpdatePlanDockTest extends EngineTestCase

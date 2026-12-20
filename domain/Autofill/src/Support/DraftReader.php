@@ -6,13 +6,9 @@ namespace Domain\Autofill\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\DialogDraftData;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Data\DraftingOffData;
-use App\Http\Data\PageLinkData;
 use App\Http\Data\WayData;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use Domain\Autofill\Models\Draft;
@@ -45,21 +41,9 @@ final readonly class DraftReader implements DialogDraftReader
      * {@inheritDoc}
      */
     #[Override]
-    public function offReason(): Option
+    public function canDraft(): bool
     {
-        if (Account::query()->held()->exists()) {
-            return None::create();
-        }
-
-        $linkLabel = __('autofill.drafting_off.link_label');
-        $link = PageLinkData::of($linkLabel, route('accounts.index'), false);
-
-        $reason = DraftingOffData::from([
-            'text' => __('autofill.drafting_off.text'),
-            'link' => $link,
-        ]);
-
-        return new Some($reason);
+        return Account::query()->held()->exists();
     }
 
     /**

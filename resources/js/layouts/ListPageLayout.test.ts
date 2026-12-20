@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
 import type { CreationFormData, ListLandingData, ListPageItemData } from "@/generated/types/core";
-import { listPageLayout } from "./listPage.fixture";
+import { listPageLayout } from "@shared/testing/listPage";
 
 const visits: string[] = [];
 const visitOptions: { only?: string[] }[] = [];
@@ -80,7 +80,7 @@ describe("ListPageLayout", () => {
                     label: "Add agent",
                     icon: null,
                     href: null,
-                    dialog: { key: "agent" },
+                    dialog: { key: "agent", recordId: null, component: null },
                     options: [
                         {
                             label: "Write it yourself",
@@ -133,13 +133,6 @@ describe("ListPageLayout", () => {
                 },
             },
             filters: FILTERS,
-            dialogs: [
-                {
-                    dialog: { key: "agent" },
-                    component: { owner: null, path: "components/feedback/EmptyState" },
-                    values: {},
-                },
-            ],
             ...notices,
             landing,
         });
@@ -155,11 +148,6 @@ describe("ListPageLayout", () => {
         expect(view.get("[data-list-landing]").text()).toContain("Working now");
 
         await view.get("[data-page-primary-options] button").trigger("click");
-        await view.get("[data-page-primary-options] [role='menuitem']").trigger("click");
-        // The frame holds no form named agent, but declares a dialog of that name.
-        await vi.dynamicImportSettled();
-        await flushPromises();
-        expect(view.text()).toContain("A new agent");
         expect(view.find("[data-page-primary-options]").exists()).toBe(true);
         view.unmount();
     });
@@ -344,7 +332,7 @@ describe("ListPageLayout", () => {
             label: "New note",
             icon: null,
             href: null,
-            dialog: { key: "notes.create" },
+            dialog: { key: "notes.create", recordId: null, component: null },
             options: [],
             isDrafted: false,
             optionsLabel: null,
@@ -357,7 +345,7 @@ describe("ListPageLayout", () => {
             key: null,
         };
         const form: CreationFormData = {
-            dialog: { key: "notes.create" },
+            dialog: { key: "notes.create", recordId: null, component: null },
             title: "New note",
             fields: [
                 {
@@ -380,7 +368,6 @@ describe("ListPageLayout", () => {
             cancel: "Cancel",
             url: "/notes",
             draftUrl: null,
-            draftingOff: null,
         };
         const props = listPageLayout({
             title: "Notes",

@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('task_logs_create')]
 #[Description('tasks.mcp.tools.create_log.description')]
 final class CreateTaskLogTool extends CommandTool
 {
-    protected string $name = 'task_logs_create';
-
     protected string $command = CreateTaskLogCommand::class;
 
     #[Override]

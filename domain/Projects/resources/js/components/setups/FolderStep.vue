@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import type { NextStepData, SetupStepLayoutData } from "@generated/types/core";
+import { postToStep } from "@shared/nextStep";
 import { useForm } from "@inertiajs/vue3";
 import { computed } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import PathPickerDialog from "@components/dialog/PathPickerDialog.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import FieldNote from "@components/form/FieldNote.vue";
-import SetupStepBody from "@components/layout/SetupStepBody.vue";
-import type { AddProjectStepPageLayout, FolderPickerData } from "@generated/types/projects";
+import SetupStepBody from "@components/form/SetupStepBody.vue";
+import type { FolderPickerData } from "@generated/types/projects";
 import { useFolderPicker } from "../../composables/useFolderPicker";
 import { usePageError } from "@shared/usePageError";
 
@@ -16,19 +18,15 @@ import { usePageError } from "@shared/usePageError";
  * way runs one command in the folder instead.
  */
 
-// ----------[ Types ]----------
-
-type StepLayout = NonNullable<AddProjectStepPageLayout["layout"]>;
-
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    layout: StepLayout;
+    layout: SetupStepLayoutData;
     folder: FolderPickerData;
     connectHref: string;
     commandHref: string;
-    connectedHref: string;
-    commandStepHref: string;
+    connectedStep: NextStepData;
+    commandStep: NextStepData;
 }>();
 
 defineOptions({
@@ -48,7 +46,7 @@ const shownFailure = computed(() => picker.failure.value ?? connectError.value ?
 
 function choose(option: { choice: string }): void {
     if (option.choice === "command") {
-        useForm({ next: props.commandStepHref }).post(props.commandHref);
+        postToStep(useForm<Record<string, never>>({}), props.commandHref, props.commandStep);
 
         return;
     }
@@ -58,50 +56,48 @@ function choose(option: { choice: string }): void {
 
 function connect(folder: string): void {
     picker.close();
-    useForm({ folder, next: props.connectedHref }).post(props.connectHref, { preserveState: true });
+    postToStep(useForm<{ folder: string }>({ folder }), props.connectHref, props.connectedStep);
 }
 </script>
 
 <template>
-    <div class="p-5">
-        <SetupStepBody :layout="layout" @option="choose">
-            <template v-if="!folder.isBridgeOn && folder.isBridgeOffered">
-                <NoteBox data-bridge-note>{{ folder.bridgeNote }}</NoteBox>
-            </template>
-            <template v-if="shownFailure">
-                <div class="flex flex-col gap-2" data-folder-failure>
-                    <FieldNote tone="error" role="alert">{{ shownFailure }}</FieldNote>
-                    <SecondaryButton
-                        size="small"
-                        class="self-start"
-                        data-folder-try-again
-                        @click="picker.open(folder.homeFolder)"
-                    >
-                        {{ folder.tryAgainLabel }}
-                    </SecondaryButton>
-                </div>
-            </template>
-            <PathPickerDialog
-                :open="picker.isPicking.value"
-                :title="folder.pickerTitle"
-                :root-path="folder.homeFolder"
-                :root-label="folder.rootLabel"
-                :children="picker.children.value"
-                :loading-paths="picker.loadingPaths.value"
-                :matches="picker.matches.value"
-                :matches-label="picker.matchesLabel.value"
-                :no-match-text="picker.noMatchText.value"
-                :search-label="folder.searchLabel"
-                :loading-text="folder.loadingText"
-                :empty-text="folder.emptyText"
-                :no-chosen-text="folder.noChosenText"
-                :select-label="folder.selectLabel"
-                :cancel-label="folder.cancelLabel"
-                @expand="picker.expand"
-                @search="picker.search"
-                @select="connect"
-                @close="picker.close"
-            />
-        </SetupStepBody>
-    </div>
+    <SetupStepBody :layout="layout" @option="choose">
+        <template v-if="!folder.isBridgeOn && folder.isBridgeOffered">
+            <NoteBox data-bridge-note>{{ folder.bridgeNote }}</NoteBox>
+        </template>
+        <template v-if="shownFailure">
+            <div class="flex flex-col gap-2" data-folder-failure>
+                <FieldNote tone="error" role="alert">{{ shownFailure }}</FieldNote>
+                <SecondaryButton
+                    size="small"
+                    class="self-start"
+                    data-folder-try-again
+                    @click="picker.open(folder.homeFolder)"
+                >
+                    {{ folder.tryAgainLabel }}
+                </SecondaryButton>
+            </div>
+        </template>
+        <PathPickerDialog
+            :open="picker.isPicking.value"
+            :title="folder.pickerTitle"
+            :root-path="folder.homeFolder"
+            :root-label="folder.rootLabel"
+            :children="picker.children.value"
+            :loading-paths="picker.loadingPaths.value"
+            :matches="picker.matches.value"
+            :matches-label="picker.matchesLabel.value"
+            :no-match-text="picker.noMatchText.value"
+            :search-label="folder.searchLabel"
+            :loading-text="folder.loadingText"
+            :empty-text="folder.emptyText"
+            :no-chosen-text="folder.noChosenText"
+            :select-label="folder.selectLabel"
+            :cancel-label="folder.cancelLabel"
+            @expand="picker.expand"
+            @search="picker.search"
+            @select="connect"
+            @close="picker.close"
+        />
+    </SetupStepBody>
 </template>

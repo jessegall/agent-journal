@@ -6,8 +6,6 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
@@ -21,6 +19,8 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(DockMenuExtension::class)]
 final class DockMenuExtensionTest extends EngineTestCase

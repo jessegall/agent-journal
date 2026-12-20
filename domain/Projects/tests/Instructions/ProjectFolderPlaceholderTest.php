@@ -9,9 +9,9 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Instructions\ProjectFolderPlaceholder;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ProjectFolderPlaceholder::class)]
 final class ProjectFolderPlaceholderTest extends EngineTestCase
@@ -24,21 +24,38 @@ final class ProjectFolderPlaceholderTest extends EngineTestCase
     public function test_an_agent_on_the_users_machine_is_given_its_folder_there(): void
     {
         $actor = $this->actor();
-        $tokenHash = DriverRun::hashOf('terminal-token');
-        $workingFolder = Some::create(self::MACHINE_FOLDER);
 
-        $this->dispatch(new CreateDriverRunCommand($actor->actorId(), 'chat', $tokenHash, TerminalDriver::class, workingFolder: $workingFolder));
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $actor->actorId(),
+                'chat',
+                DriverRun::hashOf('terminal-token'),
+                TerminalDriver::class,
+                workingFolder: Some::create(self::MACHINE_FOLDER),
+            ),
+        );
 
-        $this->assertSame(self::MACHINE_FOLDER, $this->app->make(ProjectFolderPlaceholder::class)->valueFor($actor)->get());
+        $actual = $this->app->make(ProjectFolderPlaceholder::class)->valueFor($actor)->get();
+
+        $this->assertSame(
+            self::MACHINE_FOLDER,
+            $actual,
+        );
     }
 
     public function test_an_agent_in_its_container_without_a_project_is_given_no_folder(): void
     {
         $actor = $this->actor();
-        $tokenHash = DriverRun::hashOf('run-token');
-        $workingFolder = Some::create(self::MACHINE_FOLDER);
 
-        $this->dispatch(new CreateDriverRunCommand($actor->actorId(), 'chat', $tokenHash, StreamJsonDriver::class, workingFolder: $workingFolder));
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $actor->actorId(),
+                'chat',
+                DriverRun::hashOf('run-token'),
+                StreamJsonDriver::class,
+                workingFolder: Some::create(self::MACHINE_FOLDER),
+            ),
+        );
 
         $this->assertTrue($this->app->make(ProjectFolderPlaceholder::class)->valueFor($actor)->isEmpty());
     }

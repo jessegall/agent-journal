@@ -13,19 +13,21 @@ use App\Engine\Settings\Settings;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Enums\SetupRunChange;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Enums\VersionStatus;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Dialogs\UpdateLogDialog;
 use App\Http\Enums\IconStatus;
 use App\Http\Live\LiveGroup;
 use App\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(SettingsPage::class)]
 final class SettingsPageTest extends EngineTestCase
@@ -57,7 +59,9 @@ final class SettingsPageTest extends EngineTestCase
             ->where('danger.actions.0.title', __('core.pages.settings.danger.reset_settings.title'))
             ->where('danger.actions.1.title', __('core.pages.settings.danger.factory_reset.title'))
             ->where('danger.actions.1.action.isDangerous', true)
-            ->where('danger.actions.1.action.confirm', __('core.pages.settings.danger.factory_reset.confirm'))
+            ->where('danger.actions.1.action.dialog.key', DialogReferenceData::to(RequestFactoryResetCommand::class)->key)
+            ->where('danger.forms.0.url', route('settings.factory-reset'))
+            ->where('danger.forms.0.fields.0.type', 'password')
             ->where('searchLabel', __('core.pages.settings.search_label'))
             ->where('panel.tabs', [])
             ->missing('searchSections')
@@ -136,12 +140,10 @@ final class SettingsPageTest extends EngineTestCase
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('version.fields.0.value', VersionStatus::Failed->label())
             ->where('version.fields.2.value', __('core.engine.updates.commit_formatter.unknown_commit'))
-            ->where('version.logDialog.openLabel', __('core.pages.settings.version.log_dialog.open_label'))
-            ->where('version.logDialog.title', __('core.pages.settings.version.log_dialog.title'))
-            ->where('version.logDialog.closeLabel', __('core.pages.settings.version.log_dialog.close_label'))
-            ->missing('updateLog')
-            ->reloadOnly('updateLog', fn (AssertableInertia $reload) => $reload
-                ->where('updateLog', $printed)));
+            ->where('version.logAction.dialog.key', DialogReferenceData::to(UpdateLogDialog::class)->key));
+
+        $this->assertDialog('/settings', DialogReferenceData::to(UpdateLogDialog::class), fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.log', $printed));
     }
 
     public function test_the_system_section_offers_no_log_before_the_first_update(): void
@@ -151,7 +153,7 @@ final class SettingsPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('version.logDialog', null)
+            ->where('version.logAction', null)
             ->etc());
     }
 
@@ -250,10 +252,11 @@ final class SettingsPageTest extends EngineTestCase
             ->where('danger.actions.2.title', __('core.pages.settings.danger.uninstall.title'))
             ->where('danger.actions.2.action.dialog.key', DialogReferenceData::to(RequestUninstallCommand::class)->key)
             ->where('danger.actions.2.action.isDangerous', true)
-            ->where('danger.forms.0.dialog.key', DialogReferenceData::to(RequestUninstallCommand::class)->key)
-            ->where('danger.forms.0.url', route('settings.uninstall'))
-            ->where('danger.forms.0.fields.0.name', 'name')
-            ->has('danger.forms.0.fields', 1)
+            ->where('danger.forms.1.dialog.key', DialogReferenceData::to(RequestUninstallCommand::class)->key)
+            ->where('danger.forms.1.url', route('settings.uninstall'))
+            ->where('danger.forms.1.fields.0.name', 'name')
+            ->where('danger.forms.1.fields.1.name', 'password')
+            ->has('danger.forms.1.fields', 2)
             ->etc());
 
         mkdir($folder, 0777, true);
@@ -261,7 +264,7 @@ final class SettingsPageTest extends EngineTestCase
         file_put_contents("{$folder}/docker-alone", "yes\n");
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('danger.forms.0.fields.1.name', 'docker')
+            ->where('danger.forms.1.fields.2.name', 'docker')
             ->etc());
     }
 
@@ -272,15 +275,25 @@ final class SettingsPageTest extends EngineTestCase
         config(['journal.updates.folder' => $folder]);
 
         $this->actor();
+
         $this->withExceptionHandling();
 
-        $this->post(route('settings.uninstall'), ['name' => 'Another'])->assertSessionHasErrors('name');
+        $this->post(route('settings.uninstall'), [
+            'name' => 'Another',
+            'password' => 'secret-words',
+        ])->assertSessionHasErrors('name');
+
+        $this->post(route('settings.uninstall'), [
+            'name' => config('app.name'),
+            'password' => 'wrong',
+        ])->assertSessionHasErrors('password');
 
         $this->assertFileDoesNotExist("{$folder}/uninstall");
 
         $this->post(route('settings.uninstall'), [
             'name' => config('app.name'),
             'docker' => '1',
+            'password' => 'secret-words',
         ])->assertRedirect();
 
         $this->assertSame("no\n", file_get_contents("{$folder}/uninstall"));
@@ -288,6 +301,31 @@ final class SettingsPageTest extends EngineTestCase
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('danger.actions.2.line', __('core.pages.settings.danger.uninstall.uninstalling'))
             ->etc());
+    }
+
+    public function test_a_factory_reset_asks_for_the_password_and_has_no_other_address(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        config([
+            'journal.updates.folder' => $folder,
+            'journal.setup_code' => 'the-code',
+        ]);
+
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->post('/actions/RequestFactoryResetCommand')->assertNotFound();
+        $this->post('/actions/RequestUninstallCommand', ['removesDocker' => '1'])->assertNotFound();
+        $this->post(route('settings.factory-reset'), ['password' => 'wrong'])->assertSessionHasErrors('password');
+
+        $this->assertSame([], glob("{$folder}/*") ?: []);
+
+        $this->post(route('settings.factory-reset'), ['password' => 'secret-words'])
+            ->assertRedirect()
+            ->assertCookie('setup_code', 'the-code');
+
+        $this->assertNotSame([], glob("{$folder}/*") ?: []);
     }
 
     public function test_the_search_reads_every_section_with_its_settings_and_each_domain_with_its_switch(): void

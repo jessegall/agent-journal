@@ -8,8 +8,6 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Dispatches\CreateMessageDispatch;
 use Domain\Scripts\Language\Grammar\ScriptParser;
@@ -18,6 +16,8 @@ use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\ForEachNode;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ScriptRunner::class)]
 final class ScriptRunnerTest extends EngineTestCase

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(MoveAgentsToAccountCommand::class)]
 final class MoveAgentsToAccountTest extends EngineTestCase

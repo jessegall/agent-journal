@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -14,6 +12,8 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateChatMarkCommand::class)]
 final class UpdateChatMarkTest extends EngineTestCase

@@ -7,6 +7,9 @@ namespace App\Engine\Search\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
+use App\Engine\Search\Exceptions\SearchRefused;
 
 /**
  * What to look for, and where: everywhere, in one type of record, in one attribute of it or inside one record.
@@ -16,7 +19,7 @@ final class SearchQuery extends JournalDto
     /**
      * @param  string  $words
      * @param  int  $limit  the most hits to give
-     * @param  Option<string>  $type  the type of record to look in, such as task
+     * @param  Option<string>  $type  the type of record to look in, such as document
      * @param  Option<string>  $attribute  the attribute to look in, such as title or messages.body
      * @param  Option<string>  $recordId  the one record of the type to look inside
      */
@@ -27,4 +30,50 @@ final class SearchQuery extends JournalDto
         public readonly Option $attribute = new None(),
         public readonly Option $recordId = new None(),
     ) {}
+
+    /**
+     * The same search inside one record.
+     */
+    public function within(RecordReference $record): self
+    {
+        return clone ($this, [
+            'type' => new Some($record->type),
+            'recordId' => new Some($record->id),
+        ]);
+    }
+
+    /**
+     * Refuses a type that is not searched, and an attribute its type does not have.
+     *
+     * @param  array<string, list<string>>  $attributes
+     * @return void
+     */
+    public function assertWithin(array $attributes): void
+    {
+        foreach ($this->attribute as $attribute) {
+            $type = $this->type->getOrThrow(SearchRefused::attributeWithoutType($attribute));
+            $offered = self::searchedAttributesOf($type, $attributes);
+
+            if (! in_array($attribute, $offered, true)) {
+                throw SearchRefused::unknownAttribute($type, $attribute, $offered);
+            }
+        }
+
+        foreach ($this->type as $type) {
+            self::searchedAttributesOf($type, $attributes);
+        }
+    }
+
+    /**
+     * The attributes that are searched of the type; refused for a type that is not searched.
+     *
+     * @param  string  $type
+     * @param  array<string, list<string>>  $attributes
+     * @return list<string>
+     */
+    private static function searchedAttributesOf(string $type, array $attributes): array
+    {
+        return Option::fromArraysValue($attributes, $type)
+            ->getOrThrow(SearchRefused::unknownType($type, array_keys($attributes)));
+    }
 }

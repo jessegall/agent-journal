@@ -277,9 +277,7 @@ final readonly class MenuActionParityValidator extends CodeValidator
      */
     private static function ownerOf(string $path): string
     {
-        $isDomain = self::regexMatch(self::DOMAIN_FOLDER, $path, $match) === 1;
-
-        if ($isDomain) {
+        if (self::regexMatch(self::DOMAIN_FOLDER, $path, $match) === 1) {
             return strtolower($match[1]);
         }
 

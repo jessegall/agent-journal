@@ -4,31 +4,32 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Authorization\Policy;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\MessagesSent;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Reflection\Reflector;
-use App\Http\Controllers\RenderPageController;
+use App\Http\Actions\PageCommandDispatcher;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Live\LiveGroupCollector;
 use App\Http\Live\RecordChangeBroadcaster;
+use App\Http\Middleware\AuthorizeRequest;
+use App\Http\Pages\PageObject;
 use App\Http\Screens\ChildScreenRegistry;
-use App\Http\Screens\Contracts\ChildScreen;
-use App\Http\Screens\Contracts\ScreenProvider;
-use App\Http\Screens\Contracts\SharedTab;
-use App\Http\Screens\CoreScreenProvider;
 use App\Http\Screens\PageRouteRegistrar;
 use App\Http\Support\AgentFilesDeletionReader;
 use App\Http\Support\Contracts;
+use App\Http\Support\RouteClass;
 use App\Http\TerminalMenus\Console\TerminalFileWriter;
 use App\Mcp;
-use App\Mcp\JournalServer;
 use App\Mcp\ToolIndex;
 use Illuminate\Contracts\Events\Dispatcher;
-use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Fortify\Fortify;
 use Override;
 
 /**
@@ -43,6 +44,7 @@ final class HttpServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
+        Actions\Contracts\PageCommandDispatcher::class => PageCommandDispatcher::class,
         Instructions\Contracts\InstructionPreviewReader::class => Instructions\InstructionPreviewReader::class,
         Menus\Contracts\ContextMenuRegistry::class => Menus\ContextMenuRegistry::class,
         Publishing\Contracts\PublicationReviewReader::class => Publishing\PublicationReviewReader::class,
@@ -51,15 +53,17 @@ final class HttpServiceProvider extends ServiceProvider
     ];
 
     /**
-     * Binds the registries the domains fill while the journal boots.
+     * Binds what the pages and the tools read from the domains.
      */
     #[Override]
     public function register(): void
     {
-        $this->app->singleton(ChildScreenRegistry::class);
+        // Fortify's own addresses change and show the two-step secret without the password; the journal has its own.
+        Fortify::ignoreRoutes();
+
         $this->app->scoped(LiveGroupCollector::class);
 
-        $this->app->singleton(ToolIndex::class, self::toolIndexOf(...));
+        $this->app->scoped(ToolIndex::class);
 
         $this->app->bind(Mcp\Contracts\ToolIndex::class, ToolIndex::class);
 
@@ -69,23 +73,13 @@ final class HttpServiceProvider extends ServiceProvider
     }
 
     /**
-     * The index of the journal's tools: the engine's own and those of every enabled domain.
-     */
-    private static function toolIndexOf(Application $app): ToolIndex
-    {
-        $domains = $app->make(DomainRegistry::class);
-
-        return new ToolIndex(JournalServer::ENGINE_TOOLS, $domains, $app);
-    }
-
-    /**
-     * Registers the screens and their routes, behind those of the controllers, and broadcasts every domain event's change of its groups.
+     * Registers the routes of the pages, behind those of the controllers, and broadcasts every domain event's change of its groups.
      */
     public function boot(
         Router $router,
         Dispatcher $events,
         DomainRegistry $domains,
-        ChildScreenRegistry $childScreens,
+        Journal $journal,
         PageRouteRegistrar $pages,
         Factory $views,
     ): void {
@@ -94,18 +88,19 @@ final class HttpServiceProvider extends ServiceProvider
         $events->listen(BusMessage::class, RecordChangeBroadcaster::class);
         $events->listen(MessagesSent::class, [RecordChangeBroadcaster::class, 'broadcast']);
 
-        $this->registerScreens($domains, $childScreens);
-
-        $this->app->booted(fn () => $this->registerRoutes($router, $domains, $pages));
+        $this->app->booted(fn () => $this->registerRoutes($router, $domains, $journal, $pages));
     }
 
     /**
      * Adds the routes of every page to those of the controllers, and leaves out those that need a domain that is off.
      */
-    private function registerRoutes(Router $router, DomainRegistry $domains, PageRouteRegistrar $pages): void
-    {
-        $pages->register(new CoreScreenProvider()->screens(), ['web']);
-        $pages->register($domains->classesOf(ScreenProvider::class, self::screensOf(...)), ['web', 'auth']);
+    private function registerRoutes(
+        Router $router,
+        DomainRegistry $domains,
+        Journal $journal,
+        PageRouteRegistrar $pages,
+    ): void {
+        $pages->register($journal->pages()->implementing(PageObject::class));
 
         $router->setRoutes($this->loadedRoutesOf($router, $domains));
     }
@@ -121,48 +116,39 @@ final class HttpServiceProvider extends ServiceProvider
     }
 
     /**
-     * Adds the child screens among the screens of every enabled domain to the page each of them extends.
-     */
-    private function registerScreens(DomainRegistry $domains, ChildScreenRegistry $childScreens): void
-    {
-        $screens = $domains->classesOf(ScreenProvider::class, self::screensOf(...));
-
-        foreach ($screens as $screen) {
-            $reflector = Reflector::of($screen);
-            $hasTab = $reflector->implements(ChildScreen::class) && ! $reflector->implements(SharedTab::class);
-
-            if ($hasTab) {
-                $childScreens->add($screen);
-            }
-        }
-    }
-
-    /**
-     * The domain's screens.
-     *
-     * @param  ScreenProvider  $domain
-     * @return list<class-string>
-     */
-    private static function screensOf(ScreenProvider $domain): array
-    {
-        return $domain->screens();
-    }
-
-    /**
-     * The routes of the router without those of a page or a controller that needs a domain that is off.
+     * The routes of the router without those of a page or a controller that needs a domain that is off. One that names a
+     * policy passes it first, and the address that runs a command by its name stands behind every address of its own.
      */
     private function loadedRoutesOf(Router $router, DomainRegistry $domains): RouteCollection
     {
         $loaded = new RouteCollection();
+        $byName = [];
 
         foreach ($router->getRoutes()->getRoutes() as $route) {
-            $class = $route->defaults[RenderPageController::PAGE] ?? $route->getControllerClass();
+            $class = RouteClass::of($route);
+            $isLoaded = $class->map($domains->loads(...))->getOrElse(true);
 
-            $isLoaded = $class === null || $domains->loads($class);
+            if (! $isLoaded) {
+                continue;
+            }
 
-            if ($isLoaded) {
+            $isGuarded = $class
+                ->map(static fn (string $entry): bool => Reflector::of($entry)->hasAttribute(Policy::class))
+                ->getOrElse(false);
+
+            if ($isGuarded) {
+                $route->middleware(AuthorizeRequest::class);
+            }
+
+            if ($route->getName() === ReaderActionAddress::ROUTE) {
+                $byName[] = $route;
+            } else {
                 $loaded->add($route);
             }
+        }
+
+        foreach ($byName as $route) {
+            $loaded->add($route);
         }
 
         return $loaded;

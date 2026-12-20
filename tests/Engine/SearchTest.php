@@ -7,14 +7,14 @@ namespace Tests\Engine;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\ModelSearch;
 use App\Engine\Search\Search;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(Search::class)]
 final class SearchTest extends EngineTestCase
@@ -56,7 +56,7 @@ final class SearchTest extends EngineTestCase
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
         $record = Task::query()->findOrFail($task->id);
 
-        [$hit] = new ModelSearch(Task::class)->search(new SearchQuery('socket', 5));
+        [$hit] = new ModelSearch(Task::class, ['title'])->find(new SearchQuery('socket', 5));
 
         $this->assertEquals($record->searchHit()->title, $hit->title);
         $this->assertTrue($hit->isNamed);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Instructions\Attributes\PlaceholderKey;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -16,18 +17,10 @@ use Override;
 /**
  * The folder the agent finds its project in.
  */
+#[PlaceholderKey('project.folder')]
 final readonly class ProjectFolderPlaceholder implements InstructionPlaceholder
 {
     public function __construct(private DriverRunStore $runs) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function key(): string
-    {
-        return 'project.folder';
-    }
 
     /**
      * {@inheritDoc}

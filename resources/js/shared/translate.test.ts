@@ -1,11 +1,11 @@
 import { expect, it, vi } from "vitest";
+import { translate } from "./translate";
 
 vi.mock("@generated/texts", () => ({
-    texts: { "core.frontend.pager": "Page :page of :page_count" },
+    texts: { "core.frontend.feedback.step_bars.step_of": "{1} :count step|[2,*] :count steps" },
 }));
 
-import { translate } from "@shared/translate";
-
-it("puts each value in the place of its argument, the longest name first", () => {
-    expect(translate("core.frontend.pager" as never, { page: 2, page_count: 9 })).toBe("Page 2 of 9");
+it("gives a counted text in the form for its count", () => {
+    expect(translate("core.frontend.feedback.step_bars.step_of", { count: 1 })).toBe("1 step");
+    expect(translate("core.frontend.feedback.step_bars.step_of", { count: 5 })).toBe("5 steps");
 });

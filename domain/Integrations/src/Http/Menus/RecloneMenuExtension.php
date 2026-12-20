@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Menus;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
+use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -20,17 +21,9 @@ use Override;
 /**
  * Adds Clone again to the menu of a project whose newest clone failed, cloning the repository's newest commit.
  */
+#[ExtendsMenu(RecordMenu::KEY)]
 final readonly class RecloneMenuExtension implements MenuExtension
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function menuKey(): string
-    {
-        return RecordMenu::KEY;
-    }
-
     /**
      * {@inheritDoc}
      */

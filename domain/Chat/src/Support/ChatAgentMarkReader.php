@@ -109,7 +109,7 @@ final readonly class ChatAgentMarkReader
         $line = __('chat.agent_mark.line', [
             'state' => $status->label(),
             'driver' => $mark->label,
-            'model' => $agent->model->key(),
+            'model' => $agent->model->label(),
         ]);
 
         return ChatAgentMarkData::from([

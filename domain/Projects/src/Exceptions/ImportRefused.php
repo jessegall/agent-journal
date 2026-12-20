@@ -50,17 +50,6 @@ final class ImportRefused extends DomainRefusal
     }
 
     /**
-     * The imported file does not exist.
-     *
-     * @param  list<string>  $chain
-     * @return self
-     */
-    public static function missing(array $chain): self
-    {
-        return self::because($chain, __('projects.import_refused.missing'));
-    }
-
-    /**
      * The folder refused to give the imported file, for the reason it says.
      *
      * @param  list<string>  $chain

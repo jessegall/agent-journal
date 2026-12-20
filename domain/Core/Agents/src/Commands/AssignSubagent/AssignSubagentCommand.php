@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\AssignSubagent;
 
+use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
-use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
- * Makes the child agent the journal subagent of the parent and keeps the receipt of the work; a repeated request gives
+ * Makes the child agent the journal subagent of the parent, sends it the work and keeps the receipt; a repeated request gives
  * back the first receipt.
  *
  * @extends Command<AgentAssignmentResource>
  */
-final readonly class AssignSubagentCommand extends Command implements InternalCommand
+#[Atomic]
+#[InternalCommand]
+final readonly class AssignSubagentCommand extends Command
 {
     public function __construct(
         #[Target(Agent::class)]
@@ -27,7 +30,7 @@ final readonly class AssignSubagentCommand extends Command implements InternalCo
         public string $childId,
         #[Target(Inbox::class)]
         public string $inboxId,
-        public string $messageId,
+        public string $work,
         public AssignmentReceiptData $data,
     ) {}
 }

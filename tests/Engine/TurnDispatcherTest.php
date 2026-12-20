@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Sessions\TurnDispatcher;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue;
@@ -16,6 +14,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(TurnDispatcher::class)]
 final class TurnDispatcherTest extends EngineTestCase

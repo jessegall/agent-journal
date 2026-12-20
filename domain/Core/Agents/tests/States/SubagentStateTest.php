@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\States;
 
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -21,6 +19,8 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(SubagentState::class)]
 final class SubagentStateTest extends EngineTestCase
@@ -40,12 +40,9 @@ final class SubagentStateTest extends EngineTestCase
 
     public function test_a_turn_in_the_assignment_inbox_starts_with_the_brief(): void
     {
-        [, $child, $inboxId] = $this->assignedFamily();
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
 
-        $brief = __('agents.prompts.subagent_brief', [
-            'inbox' => $inboxId,
-            'number' => 1,
-        ]);
+        $brief = self::briefPrompt($inboxId, $briefId);
 
         $this->openRun($child, $inboxId);
 
@@ -54,12 +51,9 @@ final class SubagentStateTest extends EngineTestCase
 
     public function test_a_turn_about_another_subject_gets_no_brief(): void
     {
-        [, $child, $inboxId] = $this->assignedFamily();
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
 
-        $brief = __('agents.prompts.subagent_brief', [
-            'inbox' => $inboxId,
-            'number' => 1,
-        ]);
+        $brief = self::briefPrompt($inboxId, $briefId);
 
         $this->openRun($child, '8');
 
@@ -71,10 +65,7 @@ final class SubagentStateTest extends EngineTestCase
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $followUpId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
 
-        $followUp = __('agents.prompts.subagent_brief', [
-            'inbox' => $inboxId,
-            'number' => 2,
-        ]);
+        $followUp = self::briefPrompt($inboxId, $followUpId);
 
         $this->openRun($child, $inboxId);
 
@@ -94,15 +85,13 @@ final class SubagentStateTest extends EngineTestCase
     {
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
 
-        $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
+        $followUpId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
+
         $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $briefId));
 
         $this->openRun($child, $inboxId);
 
-        $needle = __('agents.prompts.subagent_brief', [
-            'inbox' => $inboxId,
-            'number' => 2,
-        ]);
+        $needle = self::briefPrompt($inboxId, $followUpId);
 
         $haystack = $this->sessionStartOf($child)->context->getOrElse('');
 
@@ -117,10 +106,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, $inboxId);
 
-        $needle = __('agents.prompts.subagent_brief', [
-            'inbox' => $inboxId,
-            'number' => 1,
-        ]);
+        $needle = self::briefPrompt($inboxId, $briefId);
 
         $haystack = $this->sessionStartOf($child)->context->getOrElse('');
 
@@ -129,7 +115,7 @@ final class SubagentStateTest extends EngineTestCase
 
     public function test_deleting_the_parent_ends_the_work(): void
     {
-        [$parent, $child, $inboxId] = $this->assignedFamily();
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
         $agents = $this->domain(AgentsApi::class);
         $agentId = $agents->findMany(AgentFilters::forActors($parent->actorId()))->sole()->id;
 
@@ -142,10 +128,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, $inboxId);
 
-        $needle = __('agents.prompts.subagent_brief', [
-            'inbox' => $inboxId,
-            'number' => 1,
-        ]);
+        $needle = self::briefPrompt($inboxId, $briefId);
 
         $haystack = $this->sessionStartOf($child)->context->getOrElse('');
 
@@ -192,5 +175,16 @@ final class SubagentStateTest extends EngineTestCase
         $data = CreateMessageData::new('Done.');
 
         return $this->dispatch(new CreateMessageCommand($inboxId, $data, Some::create($messageId)));
+    }
+
+    /**
+     * What the subagent is told of its work in the inbox, whose newest part is the message.
+     */
+    private static function briefPrompt(string $inboxId, string $messageId): string
+    {
+        return __('agents.prompts.subagent_brief', [
+            'inbox' => $inboxId,
+            'message' => $messageId,
+        ]);
     }
 }

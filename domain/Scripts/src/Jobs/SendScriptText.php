@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Jobs;
 
+use App\Engine\Actors\Attributes\ActorKey;
 use App\Engine\Bus\Contracts\Job;
 use Domain\Scripts\Contracts\ScriptRecipient;
 use Domain\Scripts\Data\ScriptDeliveryData;
@@ -36,6 +37,8 @@ final readonly class SendScriptText implements Job, ShouldQueue
     {
         $recipient = $container->make($this->recipient);
 
-        $chain->attempt($recipient::key(), fn () => $recipient->send($this->actorId, $this->delivery, $this->text));
+        $key = ActorKey::of($recipient)->key;
+
+        $chain->attempt($key, fn () => $recipient->send($this->actorId, $this->delivery, $this->text));
     }
 }

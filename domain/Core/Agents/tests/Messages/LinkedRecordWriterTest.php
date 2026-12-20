@@ -6,11 +6,11 @@ namespace Domain\Core\Agents\Tests\Messages;
 
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Messages\LinkedRecordWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(LinkedRecordWriter::class)]
 final class LinkedRecordWriterTest extends EngineTestCase

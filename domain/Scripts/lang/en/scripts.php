@@ -270,7 +270,6 @@ return [
     // ----------[ Pages ]----------
 
     'pages.chat.label' => 'Chat',
-    'pages.chat_start.label' => 'Chat',
     'pages.compilation.label' => 'Check',
     'pages.flow.label' => 'Flow',
     'pages.store.label' => 'Store',

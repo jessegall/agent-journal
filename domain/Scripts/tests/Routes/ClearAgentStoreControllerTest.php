@@ -6,13 +6,13 @@ namespace Domain\Scripts\Tests\Routes;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Http\Controllers\ClearAgentStoreController;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ClearAgentStoreController::class)]
 final class ClearAgentStoreControllerTest extends EngineTestCase

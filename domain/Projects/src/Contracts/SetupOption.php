@@ -8,6 +8,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 
 /**
@@ -31,7 +33,13 @@ abstract readonly class SetupOption
      */
     final public function option(): SetupOptionData
     {
-        return $this->cardTo($this->setupRoute());
+        return SetupOptionData::linkTo(
+            route($this->setupRoute()),
+            $this->choice(),
+            $this->icon,
+            $this->title(),
+            $this->line(),
+        );
     }
 
     /**
@@ -39,7 +47,7 @@ abstract readonly class SetupOption
      */
     final public function dialogOption(): SetupOptionData
     {
-        return $this->cardTo($this->dialogRoute());
+        return SetupOptionData::opening($this->dialog(), $this->choice(), $this->icon, $this->title(), $this->line());
     }
 
     /**
@@ -64,6 +72,26 @@ abstract readonly class SetupOption
     }
 
     /**
+     * Where a name alone makes a project this way; none when the way needs more.
+     *
+     * @return Option<string>
+     */
+    public function createHref(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * The menu of what can be added this way at once, such as repositories to clone; none when the way needs more.
+     *
+     * @return Option<MenuReferenceData>
+     */
+    public function menu(): Option
+    {
+        return new None();
+    }
+
+    /**
      * The choice the way's card stands for.
      */
     abstract protected function choice(): string;
@@ -74,9 +102,9 @@ abstract readonly class SetupOption
     abstract protected function setupRoute(): string;
 
     /**
-     * The name of the route of the way's first step in the add project dialog.
+     * The first step of this way in the add project dialog.
      */
-    abstract protected function dialogRoute(): string;
+    abstract protected function dialog(): DialogReferenceData;
 
     /**
      * The title of the way's card.
@@ -89,22 +117,16 @@ abstract readonly class SetupOption
     abstract protected function line(): string;
 
     /**
-     * The card of the way, going to the address of the named route.
-     */
-    private function cardTo(string $routeName): SetupOptionData
-    {
-        $href = route($routeName);
-
-        return SetupOptionData::linkTo($href, $this->choice(), $this->icon, $this->title(), $this->line());
-    }
-
-    /**
      * The item of the way in a list of projects, under the label.
      */
     private function listOptionNamed(string $label): CreationOptionData
     {
-        $href = route($this->dialogRoute());
-
-        return CreationOptionData::linkTo("connect-{$this->choice()}", $label, $this->line(), $href, $this->icon);
+        return CreationOptionData::opening(
+            "connect-{$this->choice()}",
+            $label,
+            $this->line(),
+            $this->dialog(),
+            $this->icon,
+        );
     }
 }

@@ -70,7 +70,7 @@ final readonly class FileFunctionValidator extends CodeValidator
     /**
      * The test support.
      */
-    private const string TEST_SUPPORT = 'app/Engine/Testing/';
+    private const string TEST_SUPPORT = 'tests/Support/';
 
     // ----------[ Rule ]----------
 

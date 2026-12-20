@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Menus;
 
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -12,18 +13,10 @@ use Override;
 /**
  * The journal command in a folder no journal is linked to: how to link it.
  */
+#[TerminalKey('folder-not-connected')]
 #[Pregenerated('domain/Projects/resources/terminal/offline/folder-not-connected.json')]
 final class FolderNotConnectedMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'folder-not-connected';
-    }
-
     /**
      * {@inheritDoc}
      */

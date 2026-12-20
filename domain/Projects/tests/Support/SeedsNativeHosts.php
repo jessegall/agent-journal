@@ -126,7 +126,7 @@ trait SeedsNativeHosts
 
         $child = $this->newestSubagentIn('7');
 
-        $this->assertSame($receipt->agent, $child->number);
+        $this->assertSame($receipt->agentId, $child->id);
 
         return $child;
     }

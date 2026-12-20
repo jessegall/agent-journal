@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use App\Http\TerminalMenus\Menu;
@@ -15,6 +16,7 @@ use Override;
  * A list with one choice for an item of the start screen, such as Choose a driver: each option with whether it is the
  * current one, a line about what follows from the choice, and the start screen's values it sends back.
  */
+#[TerminalKey('start-choice')]
 final class StartChoiceMenu extends TerminalMenu
 {
     /**
@@ -37,15 +39,6 @@ final class StartChoiceMenu extends TerminalMenu
         public readonly array $keys,
         public readonly array $chosen,
     ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'start-choice';
-    }
 
     /**
      * {@inheritDoc}

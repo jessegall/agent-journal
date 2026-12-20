@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Data;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionData;
 use Domain\Integrations\Data\IntegrationAccountActionsData;
+use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(IntegrationAccountActionsData::class)]
 final class IntegrationAccountActionsDataTest extends EngineTestCase
@@ -26,7 +29,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
 
         $actions = IntegrationAccountActionsData::from($account);
 
-        $this->assertSame(route('integrations.approve', $account->id), $actions->primaryActions[0]->href->get());
+        $this->assertSame($account->id, $actions->primaryActions[0]->dialog->get()->recordId->get());
         $this->assertNotSame([], $actions->forms);
         $this->assertSame(__('integrations.form.disconnect'), $actions->delete->get()->label);
         $this->assertStringContainsString($recipient, $actions->delete->get()->confirm->get());
@@ -48,5 +51,36 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
         $this->assertTrue($actions->delete->isDefined());
         $this->assertFalse($account->canClone());
         $this->assertContains(__('integrations.account.unavailable'), $reader->facts);
+    }
+
+    public function test_the_owner_alone_is_offered_to_approve_and_disconnect(): void
+    {
+        $this->fakeGithub();
+
+        $owner = $this->actor();
+        $account = IntegrationAccount::query()->findOrFail($this->connectedAccount($owner)->id);
+        $approve = DialogReferenceData::forRecord(ReadApprovalDialog::class, $account->id);
+
+        $this->assertTrue(self::offers(IntegrationAccountActionsData::from($account), $approve));
+
+        $this->actor();
+
+        $actions = IntegrationAccountActionsData::from($account);
+
+        $this->assertFalse(self::offers($actions, $approve));
+        $this->assertTrue($actions->delete->isEmpty());
+    }
+
+    /**
+     * Whether one of the leading actions opens the dialog.
+     */
+    private static function offers(IntegrationAccountActionsData $actions, DialogReferenceData $dialog): bool
+    {
+        $opens = static fn (DialogReferenceData $opened): bool => $opened->key === $dialog->key;
+
+        return array_any(
+            $actions->primaryActions,
+            static fn (PageActionData $action): bool => $action->dialog->filter($opens)->isDefined(),
+        );
     }
 }

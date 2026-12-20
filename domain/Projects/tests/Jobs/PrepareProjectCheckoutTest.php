@@ -6,9 +6,7 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\Attributes\WritesRecords;
-use App\Engine\Testing\EngineTestCase;
+use App\Engine\Docker\Dto\MountSource;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
@@ -24,6 +22,9 @@ use Domain\Projects\Support\WorktreeLayout;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\EngineTestCase;
 
 #[Tests(PrepareProjectCheckout::class)]
 final class PrepareProjectCheckoutTest extends EngineTestCase
@@ -83,8 +84,10 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
             $added->environment->valueOf('LOCK_REASON')->get(),
         ]);
 
+        $expected = WorktreeLayout::mountsOf(MountSource::of('/projects/atlas'), $storage->location, $storage->id, false);
+
         $this->assertEquals(
-            WorktreeLayout::mountsOf('/projects/atlas', $storage->location, $storage->id, false),
+            $expected,
             $added->mounts,
         );
 

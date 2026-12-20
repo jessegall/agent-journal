@@ -47,7 +47,6 @@ final readonly class ChatDockDataResolver implements PageResolver
             'label' => __('chat.dock.label'),
             'foldLabel' => __('chat.dock.fold_label'),
             'unfoldLabel' => __('chat.dock.unfold_label'),
-            'openLabel' => __('chat.dock.open_label'),
         ]);
     }
 }

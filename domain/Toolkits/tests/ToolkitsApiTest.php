@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Contracts;
 use Domain\Toolkits\Enums\ProbeStatus;
@@ -13,6 +11,8 @@ use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Domain\Toolkits\ToolkitsApi;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ToolkitsApi::class)]
 final class ToolkitsApiTest extends EngineTestCase

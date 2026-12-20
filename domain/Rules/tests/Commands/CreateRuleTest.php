@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Events\RuleCreated;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateRuleCommand::class)]
 final class CreateRuleTest extends EngineTestCase

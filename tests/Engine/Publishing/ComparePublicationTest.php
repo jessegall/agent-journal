@@ -10,10 +10,10 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Events\PublicationCompared;
 use App\Engine\Publishing\Models\AgentPublication;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(ComparePublicationCommand::class)]
 final class ComparePublicationTest extends EngineTestCase

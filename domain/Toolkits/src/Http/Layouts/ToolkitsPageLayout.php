@@ -7,25 +7,18 @@ namespace Domain\Toolkits\Http\Layouts;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\Dialog;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Toolkits\Data\ToolEditorData;
-use Domain\Toolkits\Data\ToolkitArchiveFormData;
-use Domain\Toolkits\Data\ToolkitEditorData;
-use Domain\Toolkits\Data\ToolkitEditorReviewData;
 use Domain\Toolkits\Enums\EntryType;
-use Domain\Toolkits\Events\ToolkitArchiveEvent;
-use Domain\Toolkits\Http\Resolvers\ToolEditorResolver;
-use Domain\Toolkits\Http\Resolvers\ToolkitArchiveFormResolver;
-use Domain\Toolkits\Http\Resolvers\ToolkitEditorResolver;
-use Domain\Toolkits\Http\Resolvers\ToolkitEditorReviewResolver;
+use Domain\Toolkits\Http\Dialogs\ArchiveDialog;
+use Domain\Toolkits\Http\Dialogs\CreateToolkitDialog;
+use Domain\Toolkits\Http\Dialogs\ToolDialog;
 use Domain\Toolkits\Support\EntryUsageReader;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
-use Inertia\LiveProp;
-use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -38,32 +31,9 @@ use Spatie\LaravelData\Attributes\Hidden;
  *
  * @extends ListPageLayout<TModel>
  */
+#[Dialog(CreateToolkitDialog::class, ToolDialog::class, ArchiveDialog::class)]
 abstract class ToolkitsPageLayout extends ListPageLayout
 {
-    /**
-     * What the dialog of a toolkit starts with, read when it opens.
-     */
-    #[DataResolver(ToolkitEditorResolver::class)]
-    public OptionalProp|ToolkitEditorData $editor;
-
-    /**
-     * The toolkit as it is filled in now, read on every change of it.
-     */
-    #[DataResolver(ToolkitEditorReviewResolver::class)]
-    public OptionalProp|ToolkitEditorReviewData $editorReview;
-
-    /**
-     * What the form of a new tool starts with, read when it opens.
-     */
-    #[DataResolver(ToolEditorResolver::class)]
-    public OptionalProp|ToolEditorData $toolEditor;
-
-    /**
-     * The archive the viewer is making tools of, read again while its check runs.
-     */
-    #[DataResolver(ToolkitArchiveFormResolver::class, reloadSignals: [ToolkitArchiveEvent::class])]
-    public LiveProp|ToolkitArchiveFormData $archive;
-
     #[Hidden, FromContainer(EntryUsageReader::class)]
     public EntryUsageReader $usage;
 
@@ -71,18 +41,9 @@ abstract class ToolkitsPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final public function title(): string
+    public function title(): string
     {
         return __('toolkits.title');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    final protected function dialogs(): array
-    {
-        return [...ToolkitEditorData::dialogs(), ToolEditorData::dialog(), ToolkitArchiveFormData::dialog()];
     }
 
     /**
@@ -129,7 +90,10 @@ abstract class ToolkitsPageLayout extends ListPageLayout
      */
     final protected static function newToolkitAction(): PageActionData
     {
-        return ToolkitEditorData::action(ToolkitEditorData::CREATE)->withIcon(Icon::Add);
+        return PageActionData::dialog(
+            __('toolkits.actions.create'),
+            DialogReferenceData::to(CreateToolkitDialog::class),
+        )->withIcon(Icon::Add);
     }
 
     /**
@@ -137,7 +101,18 @@ abstract class ToolkitsPageLayout extends ListPageLayout
      */
     final protected static function newToolAction(): PageActionData
     {
-        return ToolEditorData::action()->withIcon(Icon::Add);
+        return PageActionData::dialog(
+            __('toolkits.actions.new_tool'),
+            DialogReferenceData::to(ToolDialog::class),
+        )->withIcon(Icon::Add);
+    }
+
+    /**
+     * The action that opens the dialog that makes tools of a release archive.
+     */
+    final protected static function archiveAction(): PageActionData
+    {
+        return PageActionData::dialog(__('toolkits.actions.archive'), DialogReferenceData::to(ArchiveDialog::class));
     }
 
     /**

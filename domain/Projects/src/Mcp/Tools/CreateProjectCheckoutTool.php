@@ -9,13 +9,13 @@ use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Enums\FolderMode;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('project_checkouts_create')]
 #[Description('projects.mcp.tools.checkouts_create.description')]
 final class CreateProjectCheckoutTool extends CommandTool
 {
-    protected string $name = 'project_checkouts_create';
-
     protected string $command = CreateProjectCheckoutCommand::class;
 
     /**

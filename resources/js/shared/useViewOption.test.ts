@@ -5,8 +5,8 @@ import { defineComponent, h, nextTick } from "vue";
 import { useViewOption } from "./useViewOption";
 
 const CHOICES = [
-    { key: "cards", label: "Cards" },
-    { key: "flush", label: "Flush" },
+    { value: "cards", label: "Cards" },
+    { value: "flush", label: "Flush" },
 ] as const;
 
 function mountWithOption() {

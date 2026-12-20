@@ -1,33 +1,34 @@
-import { RecordReaderData, ListPageItemData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
-import { ChatChoicesData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { RecordReaderData, BreadcrumbData, ListPageItemData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, EditorTextData, ChildScreenTabData, PagePanelData, EditorDetailData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
+import { ChatSwitcherData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { CommentPanelData } from '../comments';
 export type ChatDocumentPage = {
 record?: RecordReaderData,
-chatChoices?: ChatChoicesData,
+chatSwitcher?: ChatSwitcherData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
-markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatDocumentsPage = {
 items: ListPageItemData[],
-chatChoices?: ChatChoicesData,
+chatSwitcher?: ChatSwitcherData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
-markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type CreateDocumentData = {
@@ -61,6 +62,45 @@ readonly level: number,
 readonly fromLine: number,
 readonly toLine: number,
 };
+export type DocumentCommentsPage = {
+comments?: CommentPanelData,
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type DocumentDetailsPage = {
+details?: EditorDetailData[],
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type DocumentEditorPageLayout = {
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type DocumentHistoryPage = {
+versions: unknown | unknown[],
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type DocumentListFilter = 'all' | 'open' | 'settled';
 export type DocumentListItemData = {
 readonly key: string,
@@ -75,7 +115,15 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 };
-export type DocumentPart = 'abstract' | 'chapters' | 'chapter' | 'lines' | 'whole';
+export type DocumentPanelPageLayout = {
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type DocumentReaderData = {
 readonly title: string,
 readonly icon?: Icon,
@@ -111,6 +159,7 @@ readonly chapters: DocumentChapterData[],
 export type DocumentResource = {
 readonly id: string,
 readonly actorId: string,
+readonly drafterId: string | null,
 readonly number: number,
 readonly title: string,
 readonly abstract: string | null,
@@ -118,18 +167,17 @@ readonly body: string | null,
 readonly status: DocumentStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly newestRevisions: DocumentRevisionResource[],
+readonly textVersion: number,
 readonly revisions: DocumentRevisionResource[],
 };
 export type DocumentRevisionPage = {
-reader?: RecordReaderData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
+versions: unknown | unknown[],
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type DocumentRevisionResource = {
@@ -143,15 +191,14 @@ readonly body: string | null,
 readonly createdAt: string,
 readonly root: DocumentResource | null,
 };
+export type DocumentScope = 'abstract' | 'chapters' | 'chapter' | 'lines' | 'whole';
 export type DocumentShowPage = {
-reader?: RecordReaderData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type DocumentStatus = 'open' | 'settled';
@@ -163,6 +210,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type DocumentsPageLayout = {
@@ -173,10 +221,11 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ReadDocumentData = {
-readonly part: DocumentPart,
+readonly scope: DocumentScope,
 readonly chapter: string | null,
 readonly fromLine: number | null,
 readonly toLine: number | null,
@@ -186,4 +235,5 @@ readonly title?: string,
 readonly abstract?: string,
 readonly body?: string,
 readonly status?: DocumentStatus,
+readonly textVersion?: number,
 };

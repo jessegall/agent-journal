@@ -6,8 +6,8 @@ namespace Tests\Engine;
 
 use App\Engine\Records\Exceptions\RecordReferenceMalformed;
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(RecordReference::class)]
 final class RecordReferenceTest extends EngineTestCase

@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('documents_create')]
 #[Description('documents.mcp.tools.create.description')]
 final class CreateDocumentTool extends CommandTool
 {
-    protected string $name = 'documents_create';
-
     protected string $command = CreateDocumentCommand::class;
 
     /**
@@ -25,7 +25,9 @@ final class CreateDocumentTool extends CommandTool
     {
         return [
             'title' => $schema->string()->description(__('documents.mcp.tools.create.title.description'))->required(),
-            'abstract' => $schema->string()->description(__('documents.mcp.tools.create.abstract.description'))->required(),
+            'abstract' => $schema->string()
+                ->description(__('documents.mcp.tools.create.abstract.description'))
+                ->required(),
             'body' => $schema->string()->description(__('documents.mcp.tools.create.body.description'))->required(),
         ];
     }

@@ -11,14 +11,14 @@ const GLIDE_EASING = "cubic-bezier(0.22, 0.7, 0.3, 1)";
 export function useGlidingTurns(
     list: Ref<HTMLElement | null>,
     content: () => unknown,
-): { placeBefore: (turn: HTMLElement) => number } {
-    let places = new Map<HTMLElement, number>();
+): { positionBefore: (turn: HTMLElement) => number } {
+    let positions = new Map<HTMLElement, number>();
     let first: Element | undefined;
 
-    function notePlaces(): void {
+    function recordPositions(): void {
         const turns = turnsOf(list.value);
 
-        places = new Map(turns.map((turn) => [turn, shownTop(turn)]));
+        positions = new Map(turns.map((turn) => [turn, shownTop(turn)]));
         first = turns[0];
     }
 
@@ -27,17 +27,17 @@ export function useGlidingTurns(
 
         if (turns[0] !== first || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-        for (const turn of turns) glideFrom(turn, places.get(turn));
+        for (const turn of turns) glideFrom(turn, positions.get(turn));
     }
 
-    function placeBefore(turn: HTMLElement): number {
-        return places.get(turn) ?? turn.offsetTop;
+    function positionBefore(turn: HTMLElement): number {
+        return positions.get(turn) ?? turn.offsetTop;
     }
 
-    watch(content, notePlaces, { flush: "pre" });
+    watch(content, recordPositions, { flush: "pre" });
     watch(content, glide, { flush: "post" });
 
-    return { placeBefore };
+    return { positionBefore };
 }
 
 function turnsOf(list: HTMLElement | null): HTMLElement[] {

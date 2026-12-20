@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type { NextStepData, SetupStepLayoutData } from "@generated/types/core";
+import { postToStep } from "@shared/nextStep";
 import { useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
-import SetupStepBody from "@components/layout/SetupStepBody.vue";
-import type { AddNewProjectPage, NewProjectFormData } from "@generated/types/projects";
+import SetupStepBody from "@components/form/SetupStepBody.vue";
+import type { NewProjectFormData } from "@generated/types/projects";
 import { provideSetupSubmission } from "@shared/setupSubmission";
 
 /**
@@ -10,17 +12,13 @@ import { provideSetupSubmission } from "@shared/setupSubmission";
  * Git repository and goes on to the step after it.
  */
 
-// ----------[ Types ]----------
-
-type StepLayout = NonNullable<AddNewProjectPage["layout"]>;
-
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    layout: StepLayout;
+    layout: SetupStepLayoutData;
     form: NewProjectFormData;
     createHref: string;
-    createdHref: string;
+    createdStep: NextStepData;
 }>();
 
 defineOptions({
@@ -31,7 +29,6 @@ defineOptions({
 
 const project = useForm({
     name: "",
-    next: props.createdHref,
 });
 
 // ----------[ Lifecycle ]----------
@@ -45,20 +42,18 @@ provideSetupSubmission(() => ({
 // ----------[ Methods ]----------
 
 function create(): void {
-    project.post(props.createHref, { preserveScroll: true });
+    postToStep(project, props.createHref, props.createdStep);
 }
 </script>
 
 <template>
-    <div class="p-5">
-        <SetupStepBody :layout="layout" is-form @primary="create">
-            <Field
-                v-model="project.name"
-                :label="form.nameLabel"
-                :hint="form.nameHint"
-                :error="project.errors.name"
-                data-new-project-name
-            />
-        </SetupStepBody>
-    </div>
+    <SetupStepBody :layout="layout" is-form @primary="create">
+        <Field
+            v-model="project.name"
+            :label="form.nameLabel"
+            :hint="form.nameHint"
+            :error="project.errors.name"
+            data-new-project-name
+        />
+    </SetupStepBody>
 </template>

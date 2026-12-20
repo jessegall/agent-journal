@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\DisconnectedMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(DisconnectedMenu::class)]
 final class DisconnectedMenuTest extends EngineTestCase
@@ -24,10 +24,7 @@ final class DisconnectedMenuTest extends EngineTestCase
         $list = $this->app->make(DisconnectedMenu::class)->toMenuResponse()->sections[2];
         $actual = array_map(static fn ($item): string => $item->key, $list->items);
 
-        $this->assertSame([
-            'reconnect',
-            'without_journal',
-        ], $actual);
+        $this->assertSame(['reconnect', 'without_journal'], $actual);
 
         $this->assertSame(MenuAction::tryAgain()->selection(), $list->items[0]->onSelect);
         $this->assertSame('work_without_journal', $list->items[1]->onSelect['type']);

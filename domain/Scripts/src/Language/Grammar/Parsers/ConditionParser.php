@@ -7,6 +7,7 @@ namespace Domain\Scripts\Language\Grammar\Parsers;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\Condition;
 use Domain\Scripts\Contracts\ScriptComparison;
 use Domain\Scripts\Contracts\ScriptCondition;
 use Domain\Scripts\Contracts\ScriptPredicate;
@@ -102,7 +103,7 @@ final readonly class ConditionParser
         $left = $cursor->operand();
 
         foreach ($this->conditionAt($cursor) as $condition) {
-            $cursor->expectWords(implode(' ', $condition::words()));
+            $cursor->expectWords(Condition::of($condition)->phrase);
 
             return $this->conditionOf($left, $condition, $cursor);
         }
@@ -136,16 +137,30 @@ final readonly class ConditionParser
     private function conditionAt(ParseCursor $cursor): Option
     {
         $conditions = $this->registry->conditions();
-        $matching = array_values(array_filter($conditions, static fn (ScriptCondition $condition): bool => $cursor->isAtWords(implode(' ', $condition::words()))));
 
-        usort($matching, static fn (ScriptCondition $first, ScriptCondition $second): int => count($second::words()) <=> count($first::words()));
+        $matching = array_filter(
+            $conditions,
+            static fn (ScriptCondition $condition): bool => $cursor->isAtWords(Condition::of($condition)->phrase),
+        );
+
+        usort(
+            $matching,
+            static fn (
+                ScriptCondition $first,
+                ScriptCondition $second,
+            ): int => count(Condition::of($second)->words) <=> count(Condition::of($first)->words),
+        );
 
         if ($matching !== []) {
             return new Some($matching[0]);
         }
 
         foreach ($cursor->text() as $word) {
-            $started = array_filter($conditions, static fn (ScriptCondition $condition): bool => $condition::words()[0] === $word);
+            $started = array_filter(
+                $conditions,
+                static fn (ScriptCondition $condition): bool => Condition::of($condition)->words[0] === $word,
+            );
+
             $nextWords = array_map(self::nextWordOf(...), $started);
 
             if ($started !== []) {
@@ -164,7 +179,7 @@ final readonly class ConditionParser
      */
     private static function nextWordOf(ScriptCondition $condition): string
     {
-        $following = array_slice($condition::words(), 1, 1);
+        $following = array_slice(Condition::of($condition)->words, 1, 1);
 
         return implode($following);
     }

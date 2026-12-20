@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
 use Domain\Questions\Resources\QuestionResource;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(UpdateQuestionTool::class)]
 final class UpdateQuestionToolTest extends EngineTestCase

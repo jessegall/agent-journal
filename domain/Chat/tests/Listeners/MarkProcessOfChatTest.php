@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Drivers\ShellCall;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Listeners\MarkProcessOfChat;
 use Domain\Chat\Support\MarkRegistry;
@@ -14,6 +12,8 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(MarkProcessOfChat::class)]
 final class MarkProcessOfChatTest extends EngineTestCase

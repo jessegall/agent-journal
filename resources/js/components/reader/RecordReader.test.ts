@@ -67,20 +67,19 @@ describe("RecordReader", () => {
 
     it("shows the record's number and actions with no status, and opens an action's form", async () => {
         const form = {
-            dialog: { key: "notes.start" },
+            dialog: { key: "notes.start", recordId: null, component: null },
             title: "Start note 7",
             fields: [],
             submit: "Start",
             cancel: "Cancel",
             url: "/notes/t1/start",
             draftUrl: null,
-            draftingOff: null,
         };
         const start = {
             label: "Start",
             icon: null,
             href: null,
-            dialog: { key: "notes.start" },
+            dialog: { key: "notes.start", recordId: null, component: null },
             options: [],
             isDrafted: false,
             optionsLabel: null,

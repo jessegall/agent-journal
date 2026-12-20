@@ -1,5 +1,5 @@
 import { defineAsyncComponent, type Component } from "vue";
-import type { PageActionData, PageComponentData } from "@/generated/types/core";
+import type { PageComponentData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 
 type ComponentModule = { default: Component };
@@ -26,15 +26,6 @@ const madeComponents = new Map<string, Component>();
 export class MissingPageComponent extends Error {
     static at(path: string): MissingPageComponent {
         return new MissingPageComponent(translate("core.frontend.page_components.the_page_names_a", { path }));
-    }
-}
-
-/** An action of a page opens a dialog its page object does not declare. */
-export class UndeclaredDialog extends Error {
-    static openedBy(action: PageActionData): UndeclaredDialog {
-        return new UndeclaredDialog(
-            translate("core.frontend.page_components.the_page_opens_a", { name: action.label }),
-        );
     }
 }
 

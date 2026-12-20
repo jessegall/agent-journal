@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import PanelTitle from "@components/layout/PanelTitle.vue";
 import { useForm } from "@inertiajs/vue3";
 import { ref } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -44,7 +43,6 @@ function turnBack(version: ScriptVersionData): void {
 
 <template>
     <section class="flex min-h-0 flex-1 flex-col overflow-y-auto" data-script-versions>
-        <PanelTitle :title="versions.title" />
         <template v-for="version in versions.versions" :key="version.number">
             <ScriptVersionText
                 :version="version"

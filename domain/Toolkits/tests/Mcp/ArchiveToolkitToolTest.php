@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Toolkits\Mcp\Tools\ArchiveToolkitTool;
 use Domain\Toolkits\Models\ToolkitEntry;
@@ -13,6 +11,8 @@ use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Override;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(ArchiveToolkitTool::class)]
 final class ArchiveToolkitToolTest extends EngineTestCase

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Data\CreateDraftData;
@@ -14,6 +12,8 @@ use Domain\Autofill\Models\Draft;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateDraftCommand::class)]
 final class CreateDraftTest extends EngineTestCase

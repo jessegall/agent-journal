@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Requests;
 
-use App\Http\Requests\Concerns\HasNextAddress;
+use App\Http\Requests\Concerns\HasNextStep;
 use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -13,7 +13,7 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class CreateNewProjectRequest extends FormRequest
 {
-    use HasNextAddress;
+    use HasNextStep;
 
     /**
      * The name is required.
@@ -23,7 +23,7 @@ final class CreateNewProjectRequest extends FormRequest
     public function rules(): array
     {
         return [
-            ...self::nextAddressRules(),
+            ...self::nextStepRules(),
             'name' => ['required', 'string', 'max:120'],
         ];
     }

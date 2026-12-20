@@ -9,12 +9,12 @@ use App\Engine\Options\Option;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Enums\SetupRunChange;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\SetupMenu;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(SetupMenu::class)]
 final class SetupMenuTest extends EngineTestCase

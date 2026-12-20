@@ -12,8 +12,6 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\CurrentInbox;
@@ -35,6 +33,8 @@ use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Menus\ProfileMenu;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(StartTerminalSessionCommand::class)]
 final class StartTerminalSessionTest extends EngineTestCase
@@ -164,7 +164,8 @@ final class StartTerminalSessionTest extends EngineTestCase
         $chat = TerminalChat::query()->withStartCode(self::START)->firstOrFail();
 
         $members = $this->domain(InboxesApi::class)
-            ->findOrFail($chat->inbox_id, InboxFilters::all()->withMembers())
+            ->findMany(InboxFilters::all()->withMembers()->only($chat->inbox_id))
+            ->sole()
             ->memberActorIds();
 
         sort($members);

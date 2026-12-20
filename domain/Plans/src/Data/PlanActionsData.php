@@ -24,6 +24,11 @@ final class PlanActionsData extends RecordActionsData
 
         return self::offered(PlanStatusAction::offeredFor($plan->status), $plan->id)
             ->withAction($tasks)
-            ->withDelete(DeletePlanCommand::class, $plan->id, __('plans.actions.delete_question'), __('plans.actions.deleted'));
+            ->withDelete(
+                DeletePlanCommand::class,
+                $plan->id,
+                __('plans.actions.delete_question'),
+                __('plans.actions.deleted'),
+            );
     }
 }

@@ -6,13 +6,13 @@ namespace Tests\Engine;
 
 use App\Engine\Bus\LockedRootRegistry;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
-use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\FindBookCommand;
 use Tests\Engine\Fixtures\NameReadersCommand;
 use Tests\Engine\Fixtures\ShelveBookCommand;
 use Tests\Engine\Fixtures\StockBoxCommand;
+use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(ResolveBindingsMiddleware::class)]
 final class ResolveBindingsMiddlewareTest extends TestDomainTestCase

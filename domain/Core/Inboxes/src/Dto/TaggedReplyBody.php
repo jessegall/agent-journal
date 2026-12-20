@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * Words that open with the reply command: the inbox and the number of the message they answer, the answer, and the words
+ * Words that open with the reply command: the inbox and the id of the message they answer, the answer, and the words
  * as the agent wrote them, command included.
  */
 final class TaggedReplyBody extends JournalDto
@@ -16,7 +16,8 @@ final class TaggedReplyBody extends JournalDto
     public function __construct(
         #[Ulid]
         public readonly string $inboxId,
-        public readonly int $messageNumber,
+        #[Ulid]
+        public readonly string $messageId,
         public readonly string $body,
         public readonly string $written,
     ) {}

@@ -66,6 +66,6 @@ final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataReso
      */
     private function agent(): AgentContract
     {
-        return $this->agents->findOrFail($this->request->recordId());
+        return $this->agents->findOrFailById($this->request->recordId());
     }
 }

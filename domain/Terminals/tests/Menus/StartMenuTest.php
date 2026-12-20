@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use Domain\Terminals\Dto\StartSettings;
 use Domain\Terminals\Enums\StartNotice;
 use Domain\Terminals\Menus\StartMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(StartMenu::class)]
 final class StartMenuTest extends EngineTestCase

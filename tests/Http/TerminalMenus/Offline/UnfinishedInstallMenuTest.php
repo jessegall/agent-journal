@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Http\TerminalMenus\Offline;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\UnfinishedInstallMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(UnfinishedInstallMenu::class)]
 final class UnfinishedInstallMenuTest extends EngineTestCase
@@ -40,7 +40,13 @@ final class UnfinishedInstallMenuTest extends EngineTestCase
     public function test_the_keys_move_choose_and_go_back(): void
     {
         $keys = $this->app->make(UnfinishedInstallMenu::class)->toMenuResponse()->sections[3];
-        $expected = [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::goBack()->selection()];
+
+        $expected = [
+            MenuAction::move()->selection(),
+            MenuAction::choose()->selection(),
+            MenuAction::goBack()->selection(),
+        ];
+
         $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
 
         $this->assertSame(

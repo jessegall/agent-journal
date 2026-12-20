@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Options\None;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
 use Domain\Scripts\Resources\ScriptResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ScriptsIndexPage::class)]
 final class ScriptsIndexPageTest extends EngineTestCase

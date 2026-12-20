@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Requests;
 
-use App\Http\Requests\RecordRequest;
+use App\Http\Requests\WrittenTextRequest;
 use Domain\Documents\Models\Document;
 use Override;
 
 /**
  * The request of a page about one document.
  */
-final class DocumentRequest extends RecordRequest
+final class DocumentRequest extends WrittenTextRequest
 {
     /**
      * The document the address names; not found when it does not exist.
@@ -19,7 +19,7 @@ final class DocumentRequest extends RecordRequest
     #[Override]
     public function record(): Document
     {
-        return Document::query()->findOrFail($this->recordId());
+        return Document::reachableQuery()->findOrFail($this->recordId());
     }
 
     /**

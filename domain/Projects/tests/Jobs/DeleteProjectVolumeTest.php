@@ -6,8 +6,6 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\VolumeInspection;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -33,6 +31,8 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(DeleteProjectVolume::class)]
 final class DeleteProjectVolumeTest extends EngineTestCase
@@ -326,10 +326,10 @@ final class DeleteProjectVolumeTest extends EngineTestCase
      */
     private function script(array $values): string
     {
-        return Process::env($values)->run([
-            'sh',
-            base_path('domain/Projects/resources/checkout/prepare.sh'),
-        ])->throw()->output();
+        return Process::env([
+            ...$values,
+            'AGENT_OWNER' => '0:0',
+        ])->run(['sh', base_path('domain/Projects/resources/checkout/prepare.sh')])->throw()->output();
     }
 
     /**

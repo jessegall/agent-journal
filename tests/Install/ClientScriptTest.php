@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDocker;
-use App\Engine\Testing\ShellRun;
 use Override;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDocker;
+use Tests\Support\ShellRun;
 
 /**
  * The journal command's client on a machine without jq, run for real in a shell: the jq the installer brought is kept

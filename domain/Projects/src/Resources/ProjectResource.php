@@ -177,6 +177,15 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function checkout(): ProjectCheckoutResource
+    {
+        return $this->checkouts->getOrThrow(RelationNotSelected::named('checkouts'))->firstOrFail();
+    }
+
+    /**
      * What the user reads once the project is created.
      */
     #[Override]

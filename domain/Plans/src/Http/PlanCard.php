@@ -6,6 +6,7 @@ namespace Domain\Plans\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ReloadSignal;
+use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\RecordCard;
 use Domain\Plans\Data\PlanCardData;
@@ -20,36 +21,10 @@ use Override;
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ReloadSignal(PlanEvent::class, TaskEvent::class)]
+#[CardOf(Plan::class, PlanCardData::class, isOfferedForDock: true)]
 final readonly class PlanCard extends RecordCard
 {
     public function __construct(private PlanProgressReader $progress) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function recordClass(): string
-    {
-        return Plan::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function isOfferedForDock(): bool
-    {
-        return true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function cardDataClass(): string
-    {
-        return PlanCardData::class;
-    }
 
     /**
      * The plans with these ids, with the progress of their tasks counted at once.

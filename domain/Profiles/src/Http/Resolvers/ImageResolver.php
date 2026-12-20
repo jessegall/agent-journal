@@ -109,7 +109,7 @@ final readonly class ImageResolver implements PageResolver
     private function savesOf(ToolkitSelection $selection): array
     {
         $choices = $selection->getNewestChoices(self::SAVES_LIMIT);
-        $names = $this->names->namesOf($choices->pluck('actor_id')->unique()->values()->all());
+        $names = $this->names->namesOfOwners($choices);
         $pins = $choices->map(static fn (ToolkitChoice $choice): array => $choice->manifest->pins())->all();
         $images = $this->toolkits->imagesOf($pins);
         $saves = [];

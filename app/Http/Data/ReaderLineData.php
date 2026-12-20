@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Projects\Dto\FolderEntry;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Number;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -25,6 +26,7 @@ final class ReaderLineData extends JournalData
         public readonly string|Optional $line = new Optional(),
         public readonly UsageData|Optional $usage = new Optional(),
         public readonly string|Optional $href = new Optional(),
+        public readonly CarbonImmutable|Optional $time = new Optional(),
     ) {}
 
     /**
@@ -43,6 +45,18 @@ final class ReaderLineData extends JournalData
         return self::from([
             'text' => $text,
             'line' => $line,
+            'href' => $href,
+        ]);
+    }
+
+    /**
+     * A line about a record with a time under it, shown in the viewer's own time zone, the whole of it a link to the record.
+     */
+    public static function linkingToWithTime(string $text, CarbonImmutable $time, string $href): self
+    {
+        return self::from([
+            'text' => $text,
+            'time' => $time,
             'href' => $href,
         ]);
     }

@@ -6,6 +6,7 @@ namespace Domain\Scripts\Nodes;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\SetKeyword;
@@ -29,7 +30,7 @@ final class SetNode extends ScriptNode
     #[Override]
     public function keyword(): string
     {
-        return SetKeyword::words();
+        return Keyword::of(SetKeyword::class)->words;
     }
 
     #[Override]
@@ -53,7 +54,7 @@ final class SetNode extends ScriptNode
     {
         $this->value->validateWith($validation);
 
-        $validation->refuseBeforeCommand($this->line, SetKeyword::words());
+        $validation->refuseBeforeCommand($this->line, Keyword::of(SetKeyword::class)->words);
 
         $validation->setStore($this->name, $this->line, $this->value->typeIn($validation));
     }

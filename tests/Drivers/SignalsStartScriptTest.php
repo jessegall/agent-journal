@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
 
 /**
  * The start of the signals Redis, beside a mock Redis that prints how it is started.
@@ -35,6 +35,8 @@ final class SignalsStartScriptTest extends EngineTestCase
         $password = File::get("{$folder}/password");
 
         $this->assertMatchesRegularExpression('/^[0-9a-f]{48}$/', $password);
+        $this->assertSame('allkeys-lru', $lines[array_search('--maxmemory-policy', $lines) + 1]);
+        $this->assertSame('1mb', $lines[array_search('--proto-max-bulk-len', $lines) + 1]);
         $this->assertSame(['default', 'off'], array_slice($lines, array_search('default', $lines), 2));
         $this->assertSame(['nopass', '~signals', '-@all', '+xadd'], array_slice($lines, array_search('nopass', $lines), 4));
         $this->assertSame(['~signals', '-@all', '+xread', '+xdel'], array_slice($lines, array_search(">{$password}", $lines) + 1, 4));

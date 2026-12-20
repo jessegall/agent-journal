@@ -9,11 +9,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
@@ -84,6 +87,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> readableBy(\App\Engine\Actors\Contracts\Actor $viewer, \Domain\Core\Inboxes\Contracts\InboxContract $inbox)
  * @method static \App\Engine\Domains\ModelQuery<static> summaries()
  * @method static \App\Engine\Domains\ModelQuery<static> withOccurrence(string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
@@ -408,6 +412,21 @@ final class ChatMark extends RootModel
     }
 
     /**
+     * The call of the tool the mark shows, as its run kept it; none for another mark or once the run is cleared away.
+     *
+     * @param  DriverRunStore  $runs
+     * @return Option<DriverRunToolCall>
+     */
+    public function toolCallIn(DriverRunStore $runs): Option
+    {
+        $subject = InboxSubject::of($this->inbox_id);
+
+        return $this->tool_call_id->flatMap(
+            static fn (string $callId): Option => $runs->toolCallOf($subject, [ToolType::Read], $callId),
+        );
+    }
+
+    /**
      * The details the mark's dialog shows, in the order the mark keeps them.
      *
      * @return list<ChatMarkDetailData>
@@ -650,5 +669,27 @@ final class ChatMark extends RootModel
     protected function inInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * Keeps the marks of the chat the viewer may read: all of them for a member, and for anyone else their own and the
+     * cards of records.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $viewer
+     * @param  InboxContract  $inbox
+     */
+    #[Scope]
+    protected function readableBy(Builder $query, Actor $viewer, InboxContract $inbox): void
+    {
+        $query->inInbox($inbox->id);
+
+        if (in_array($viewer->actorId(), $inbox->memberActorIds(), true)) {
+            return;
+        }
+
+        $query->where(static function (Builder $readable) use ($viewer): void {
+            $readable->where('actor_id', $viewer->actorId())->orWhere('type', ChatMarkType::Record);
+        });
     }
 }

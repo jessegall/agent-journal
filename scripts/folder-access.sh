@@ -98,13 +98,24 @@ plan_folders() {
     read_requests "$3" | while read -r action grant path; do
         sed -i.bak "/^$grant /d" project-exports/.wanted && rm -f project-exports/.wanted.bak
         [ "$action" = give ] || continue
-        if reason=$(require_shareable_folder "$path" "$installation"); then
+        if reason=$(require_shareable_folder "$path" "$installation" && require_separate_folder "$path"); then
             printf '%s %s %s\n' "$grant" "$(read_file_identity "$path")" "$path" >> project-exports/.wanted
         else
             printf '%s %s\n' "$grant" "$reason" >> project-exports/.refusals
         fi
     done
     cat project-exports/.wanted
+}
+
+# Fails with why for a folder inside or around one the agents already have: an agent could put a link in place of the inner
+# one, and the server would follow it at the next start.
+require_separate_folder() {
+    local held
+    { read_setting JOURNAL_PROJECTS_FOLDER; cut -d ' ' -f 3- project-exports/.wanted; } | while IFS= read -r held; do
+        [ -n "$held" ] && [ "$held" != "$1" ] && overlap_folders "$1" "$held" || continue
+        print_text access.nested folder "$held"
+        return 1
+    done
 }
 
 # Waits until no agent's container runs in the agents' Docker; a request that was cancelled meanwhile ends the wait.

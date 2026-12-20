@@ -58,6 +58,11 @@ final class BlankStringReader
     private const array EMPTY_TEXTS = ['contents', 'source'];
 
     /**
+     * The constant for what a text holds until somebody writes in it.
+     */
+    private const string EMPTY_CONSTANT = 'EMPTY_TEXT';
+
+    /**
      * The place a literal stands in, by the kind of the node that holds it, for the places one kind says.
      */
     private const array POSITIONS = [
@@ -115,13 +120,18 @@ final class BlankStringReader
     }
 
     /**
-     * Whether the literal is given by name as a text that may be empty, such as contents: ''.
+     * Whether the literal is a text that may be empty by its name: an argument such as contents: '', or the constant
+     * EMPTY_TEXT.
      */
     private static function isEmptyText(String_ $literal): bool
     {
-        $argument = $literal->getAttribute('parent');
+        $holder = $literal->getAttribute('parent');
 
-        return $argument instanceof Arg && in_array($argument->name?->toString(), self::EMPTY_TEXTS, true);
+        if ($holder instanceof Const_) {
+            return $holder->name->toString() === self::EMPTY_CONSTANT;
+        }
+
+        return $holder instanceof Arg && in_array($holder->name?->toString(), self::EMPTY_TEXTS, true);
     }
 
     /**

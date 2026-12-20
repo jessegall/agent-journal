@@ -12,7 +12,6 @@ final readonly class TaggedReplyDropped implements MessageEvent
     public function __construct(
         public string $inboxId,
         public string $messageId,
-        public int $messageNumber,
         public string $writerId,
     ) {}
 }

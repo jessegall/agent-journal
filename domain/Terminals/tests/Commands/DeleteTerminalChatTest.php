@@ -6,8 +6,6 @@ namespace Domain\Terminals\Tests\Commands;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -17,6 +15,8 @@ use Domain\Terminals\Events\TerminalChatDeleted;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteTerminalChatCommand::class)]
 final class DeleteTerminalChatTest extends EngineTestCase
@@ -37,10 +37,18 @@ final class DeleteTerminalChatTest extends EngineTestCase
         $account = Account::query()->findOrFail($accountId);
 
         $this->assertDatabaseMissing('terminal_chats', ['id' => $chat->id]);
-        $this->assertTrue($this->domain(AgentRunnerResolver::class)->claimingRunnerOf($chat->agent_actor_id)->isEmpty());
+
+        $this->assertTrue(
+            $this->domain(AgentRunnerResolver::class)->claimingRunnerOf($chat->agent_actor_id)->isEmpty(),
+        );
+
         $this->assertSame($accountId, $agent->account_id);
         $this->assertSame($account->provider->agentDriver(), $agent->driver);
-        $this->assertRaised(TerminalChatDeleted::class, fn (TerminalChatDeleted $event): bool => $event->inboxId === $chat->inbox_id);
+
+        $this->assertRaised(
+            TerminalChatDeleted::class,
+            fn (TerminalChatDeleted $event): bool => $event->inboxId === $chat->inbox_id,
+        );
     }
 
     public function test_without_an_account_the_journal_holds_nothing_changes(): void

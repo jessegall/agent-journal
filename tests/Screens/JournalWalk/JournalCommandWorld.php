@@ -16,6 +16,7 @@ enum JournalCommandWorld: string
     use ComparesSelf;
 
     case NotLinked = 'a folder without a journal';
+    case UnknownFolder = 'a folder with a link the user did not make on this machine';
     case FirstChat = 'a linked folder without a chat';
     case SeveralJournals = 'a folder linked to two journals';
     case AllowedChat = 'a folder with an earlier chat its owner allows to go on';
@@ -51,6 +52,7 @@ enum JournalCommandWorld: string
         $moves = match ($this) {
             self::NotLinked, self::FirstChat, self::SwitchKey, self::ProjectFiles, self::RunningChat => [],
             self::AllowedChat => ['start' => 'key:text:c'],
+            self::UnknownFolder => ['start' => 'key:escape'],
             self::LeftoverLogins, self::EndedChat => ['start' => 'item:start'],
             self::UnsentFiles => ['project-files' => 'item:send'],
             self::RunningChats => ['settings' => 'key:escape'],
@@ -77,6 +79,7 @@ enum JournalCommandWorld: string
     {
         return match ($this) {
             self::NotLinked => ['folder-not-connected'],
+            self::UnknownFolder => ['unknown-folder'],
             self::FirstChat => ['start', 'start-choice model', 'connection', 'project-files', 'profiles', 'chats'],
             self::SeveralJournals => ['choose-server'],
             self::AllowedChat => ['chats', 'waiting-for-owner'],

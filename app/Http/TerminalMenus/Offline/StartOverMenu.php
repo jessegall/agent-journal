@@ -6,23 +6,16 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use Override;
 
 /**
  * Confirms before an unfinished install is deleted to start over in its folder.
  */
+#[TerminalKey('install-start-over')]
 #[Pregenerated('installer/menus/install-start-over.json')]
 final class StartOverMenu extends InstallDeletionMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-start-over';
-    }
-
     /**
      * {@inheritDoc}
      */

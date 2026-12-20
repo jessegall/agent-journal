@@ -40,4 +40,12 @@ final class InboxRefused extends DomainRefusal
     {
         return new self('inbox.upload_shared', __('inboxes.inbox_refused.upload_shared', ['upload_id' => $uploadId]));
     }
+
+    /**
+     * Refuses a message an actor sends to itself.
+     */
+    public static function messageToOneself(): self
+    {
+        return new self('inbox.message_to_oneself', __('inboxes.inbox_refused.message_to_oneself'));
+    }
 }

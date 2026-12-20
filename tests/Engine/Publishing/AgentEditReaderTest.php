@@ -9,9 +9,9 @@ use App\Engine\Options\Some;
 use App\Engine\Publishing\AgentEditReader;
 use App\Engine\Publishing\Commands\CreateRemovedText\CreateRemovedTextCommand;
 use App\Engine\Publishing\Dto\EditedText;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(AgentEditReader::class)]
 final class AgentEditReaderTest extends EngineTestCase

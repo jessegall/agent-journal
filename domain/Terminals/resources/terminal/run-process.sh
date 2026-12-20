@@ -1,7 +1,7 @@
 #!/bin/sh
-# Runs a background process the journal started for the agent of a terminal chat, in the chat's folder, and reports it
-# with the process's own key: its start, the end of what it printed while it runs, and its end with its exit code.
-# Usage: run-process.sh <journal address> <chat folder> <process id> <key> <command>
+# Runs a process the journal started for a terminal chat's agent in the chat's folder, and reports its start, its output
+# and its exit code with the process's own key, read from the input so no other program of the machine sees it.
+#   run-process.sh <journal address> <chat folder> <process id> <command>
 set -u
 
 OUTPUT_BYTES_LIMIT=262144
@@ -11,10 +11,10 @@ main() {
     origin=$1
     folder=$2
     process=$3
-    key=$4
+    read -r key
     log=$(log_file "$folder" "$process")
     post_signal "$origin" "$process" "$key" "{\"signal\":\"started\",\"at\":$(now)}"
-    start_command "$folder" "$5" "$log"
+    start_command "$folder" "$4" "$log"
     pid=$!
     printf '%s\n' "$pid" > "$log.pid"
     post_output_while_running "$origin" "$process" "$key" "$pid" "$log"

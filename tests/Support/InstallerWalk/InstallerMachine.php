@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Support\InstallerWalk;
 
-use App\Engine\Testing\RecordedDocker;
 use Illuminate\Filesystem\Filesystem;
 use Override;
 use RuntimeException;
 use Tests\Install\ReleaseRepository;
+use Tests\Support\RecordedDocker;
 use Tests\Support\ScreenWalk\ScreenReader;
 use Tests\Support\ScreenWalk\TouredMachine;
 use Tests\Support\ScreenWalk\TourWalk;
@@ -196,13 +196,7 @@ final class InstallerMachine implements TouredMachine
         $keepsSavedStep = $this->files->exists($this->docker->home.'/.local/state/journal/install-place.json');
         $keepsUserFiles = $this->files->exists($this->defaultFolder().'/notes.txt');
 
-        return new MachineState(
-            $folders,
-            $dockerCalls,
-            $hasDocker,
-            $keepsSavedStep,
-            $keepsUserFiles,
-        );
+        return new MachineState($folders, $dockerCalls, $hasDocker, $keepsSavedStep, $keepsUserFiles);
     }
 
     /**

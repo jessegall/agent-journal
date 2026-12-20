@@ -39,7 +39,7 @@ const hasContent = computed(
 
 // ----------[ Lifecycle ]----------
 
-provideActionScope({ forms: () => props.reader.menu?.forms ?? [] });
+provideActionScope(() => props.reader.menu?.forms ?? []);
 </script>
 
 <template>

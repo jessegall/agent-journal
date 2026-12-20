@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RefactorTools\TypedTestAttributes;
 
-use App\Engine\Testing\Attributes\PageTest;
+use Tests\Support\Attributes\PageTest;
 
 /**
  * The test of the page.

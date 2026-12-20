@@ -24,7 +24,20 @@ install_client() {
         rm -rf -- "${clients:?}/$commit"
         mv "$staged" "$clients/$commit" || return 1
     fi
-    printf '%s\n' "$commit" > "$clients/current.new" && mv "$clients/current.new" "$clients/current"
+    printf '%s\n' "$commit" > "$clients/current.new" && mv "$clients/current.new" "$clients/current" || return 1
+    renew_journal_command "$clients/$commit"
+}
+
+# Puts the client's journal command in place of an older one of the journal on this machine; another program of that name
+# stays as it is.
+renew_journal_command() {
+    local command
+    for command in "$HOME/.local/bin/journal" "$HOME/bin/journal" "$(command -v journal)"; do
+        [ -f "$command" ] && [ ! -L "$command" ] && [ -w "$command" ] || continue
+        grep -q 'Journal project launcher' "$command" 2> /dev/null || continue
+        cp "$1/journal-command.sh" "$command.new.$$" && chmod 755 "$command.new.$$" && mv -f "$command.new.$$" "$command"
+    done
+    return 0
 }
 
 # Keeps the jq the installer brought beside the client, so the journal command finds it on a machine without one.

@@ -101,7 +101,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
         if ($isInInbox) {
             yield new ContextLine(__('agents.prompts.subagent_brief', [
                 'inbox' => $this->inboxId,
-                'number' => $this->owedMessageNumber,
+                'message' => $this->owedMessageId,
             ]));
         }
     }

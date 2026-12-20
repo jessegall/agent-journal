@@ -11,9 +11,10 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\KeptValue;
+use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Attributes\ParentPage;
-use App\Http\Screens\Contracts\ChildScreen;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Scripts\Data\ScriptCompilationData;
@@ -38,7 +39,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  * any domain may add.
  */
 #[ParentPage(ScriptCompilationPage::class)]
-abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildScreen
+abstract class ScriptPanelPageLayout extends ScriptsPageLayout
 {
     use HasRecordReader;
 
@@ -73,11 +74,6 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildS
     }
 
     /**
-     * The component that draws the panel.
-     */
-    abstract public static function panelComponent(): PageComponentData;
-
-    /**
      * The editor takes the whole page.
      */
     #[Override]
@@ -106,8 +102,8 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildS
             'key' => 'script',
             'label' => __('scripts.panel.panel_of.label'),
             'tabs' => $this->childScreens->tabsOf(self::class, ['script' => $this->request->recordId()]),
-            'openKey' => static::key(),
-            'component' => static::panelComponent(),
+            'openKey' => ChildScreen::of(static::class)->key,
+            'component' => PanelComponent::of(static::class),
         ]);
     }
 }

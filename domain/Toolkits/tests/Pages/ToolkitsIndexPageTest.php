@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Enums\ArchiveStatus;
+use Domain\Toolkits\Http\Dialogs\ArchiveDialog;
+use Domain\Toolkits\Http\Dialogs\CreateToolkitDialog;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Models\ToolkitArchive;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
@@ -22,6 +23,8 @@ use Domain\Toolkits\Tests\Support\VerifiesArchives;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Override;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ToolkitsIndexPage::class)]
 final class ToolkitsIndexPageTest extends EngineTestCase
@@ -88,7 +91,9 @@ final class ToolkitsIndexPageTest extends EngineTestCase
                 'search' => 'PYTHON',
             ])));
 
-        $this->get(route('toolkits.index', ['search' => 'python-toolkit']))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            route('toolkits.index', ['search' => 'python-toolkit']),
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1));
     }
 
@@ -103,25 +108,24 @@ final class ToolkitsIndexPageTest extends EngineTestCase
 
     public function test_the_dialog_of_a_new_toolkit_offers_everything_an_image_lacks_toolkits_first(): void
     {
-        $this->get(route('toolkits.index', ['mode' => 'create']))->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('editor')
-            ->reloadOnly('editor', fn (AssertableInertia $reload) => $reload
-                ->where('editor.name', null)
-                ->where('editor.held', [])
-                ->where('editor.picks', fn ($picks): bool => collect($picks)->pluck('name')->all() === [
-                    'Python',
-                    'Search',
-                    'Python',
-                    'fd',
-                    'pip',
-                    'ripgrep',
-                ])));
+        $this->assertDialog(route('toolkits.index'), DialogReferenceData::to(
+            CreateToolkitDialog::class,
+        ), fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.editor.name', null)
+            ->where('dialog.editor.held', [])
+            ->where('dialog.editor.picks', fn ($picks): bool => collect($picks)->pluck('name')->all() === [
+                'Python',
+                'Search',
+                'Python',
+                'fd',
+                'pip',
+                'ripgrep',
+            ]));
     }
 
     public function test_a_toolkit_is_made_from_the_review_of_what_is_filled_in_and_opens_its_page(): void
     {
         $review = $this->reviewOf([
-            'mode' => 'create',
             'named' => 'Data work',
             'picks' => ['rg@1', 'python-toolkit@1'],
         ]);
@@ -151,19 +155,16 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     public function test_the_review_says_what_stops_a_toolkit_and_gives_a_second_one_of_a_name_its_toolkit_key(): void
     {
         $this->assertNull($this->reviewOf([
-            'mode' => 'create',
             'named' => '',
             'picks' => ['rg@1'],
         ])['preview']);
 
         $this->assertNull($this->reviewOf([
-            'mode' => 'create',
             'named' => 'Empty',
             'picks' => [],
         ])['preview']);
 
         $this->assertSame('search-2', $this->reviewOf([
-            'mode' => 'create',
             'named' => 'Search',
             'picks' => ['fd@1'],
         ])['key']);
@@ -205,19 +206,21 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     /**
      * The review the dialog reads for what is filled in.
      *
-     * @param  array{mode: string, named: string, picks: list<string>}  $filled
+     * @param  array{named: string, picks: list<string>}  $filled
      * @return array<string, mixed>
      */
     private function reviewOf(array $filled): array
     {
         $review = [];
 
-        $this->get(route('toolkits.index', $filled))->assertInertia(
-            static function (AssertableInertia $page) use (&$review): void {
-                $page->reloadOnly('editorReview', static function (AssertableInertia $reload) use (&$review): void {
-                    $review = $reload->toArray()['props']['editorReview'];
-                });
+        $this->assertDialog(
+            route('toolkits.index'),
+            DialogReferenceData::to(CreateToolkitDialog::class),
+            static function (AssertableInertia $dialog) use (&$review): void {
+                $review = $dialog->toArray()['props']['dialog']['review'];
             },
+            $filled,
+            'review',
         );
 
         return $review;
@@ -229,23 +232,32 @@ final class ToolkitsIndexPageTest extends EngineTestCase
 
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.secondary.0.label', __('toolkits.actions.archive'))
-            ->missing('archive.verification'));
+            ->missing('dialog'));
 
-        $this->post(ReaderActionAddress::withoutRecord(VerifyToolkitArchiveCommand::class), $data->toArray())->assertSessionHasNoErrors();
+        $this->post(
+            ReaderActionAddress::withoutRecord(VerifyToolkitArchiveCommand::class),
+            $data->toArray(),
+        )->assertSessionHasNoErrors();
 
         $archive = ToolkitArchive::query()->sole();
 
-        $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('archive.verification.archive.status', ArchiveStatus::Checked->value)
-            ->where('archive.verification.archive.url', $data->url)
-            ->where('archive.verification.line', __('toolkits.archive.checked', ['commands' => 'duckdb'])));
+        $this->assertDialog(route('toolkits.index'), DialogReferenceData::to(ArchiveDialog::class), fn (
+            AssertableInertia $dialog,
+        ) => $dialog
+            ->where('dialog.archive.verification.archive.status', ArchiveStatus::Checked->value)
+            ->where('dialog.archive.verification.archive.url', $data->url)
+            ->where('dialog.archive.verification.line', __('toolkits.archive.checked', ['commands' => 'duckdb'])));
 
         $this->post(ReaderActionAddress::of(ImportToolkitArchiveCommand::class, $archive->id))
             ->assertInertiaFlash('notice', trans_choice('toolkits.archive.saved', 1));
 
         $this->get(route('toolkits.tools', ['search' => 'duckdb']))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('results.items', 1)
-            ->missing('archive.verification'));
+            ->has('results.items', 1));
+
+        $this->assertDialog(route('toolkits.tools'), DialogReferenceData::to(ArchiveDialog::class), fn (
+            AssertableInertia $dialog,
+        ) => $dialog
+            ->missing('dialog.archive.verification'));
     }
 
     public function test_the_archive_dialog_says_at_each_field_what_is_wrong_with_it(): void

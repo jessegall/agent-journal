@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Drivers\Claude;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -28,11 +31,11 @@ use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\UsageData;
 use App\Http\Menus\PageMenu;
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\PageRouteRegistrar;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -40,14 +43,17 @@ use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
+use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ToolLabelReader;
+use Domain\Chat\Tests\Fixtures\NotesPanelDomain;
 use Domain\Chat\Tests\Fixtures\NotesPanelPage;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -56,18 +62,23 @@ use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatShowPage::class)]
 final class ChatShowPageTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsDockItems;
     use SeedsToolCalls;
 
@@ -263,7 +274,10 @@ final class ChatShowPageTest extends EngineTestCase
 
             DB::enableQueryLog();
 
-            $page->reloadOnly('agentBar', static fn (AssertableInertia $bar) => $bar->has('agentBar.agent.settings', 3)->etc());
+            $page->reloadOnly(
+                'agentBar',
+                static fn (AssertableInertia $bar) => $bar->has('agentBar.agent.settings', 1)->etc(),
+            );
 
             DB::disableQueryLog();
 
@@ -317,7 +331,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.tabs.0.agent.status', ChatAgentStatus::Offline->value)
             ->where('agentBar.agent.line', __('chat.agent_bar.local_line', [
                 'driver' => new ClaudeAccountProvider()->label(),
-                'model' => 'haiku',
+                'model' => Claude\Model::Haiku->label(),
             ])));
 
         $this->dispatch(new RecordActorPresenceCommand($participant->actorId()));
@@ -409,7 +423,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $participant = $this->dispatch(
             new CreateAgentCommand(
-                $this->accountId(),
+                $this->heldAccount(new ClaudeAccountProvider(), 'Main'),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );
@@ -419,13 +433,12 @@ final class ChatShowPageTest extends EngineTestCase
         $modelCount = count(new ClaudeAccountProvider()->models());
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('agentBar.agent.settings', 3)
-            ->has('agentBar.agent.settings.0.choices', $modelCount)
-            ->where('agentBar.agent.settings.0.choices.1.label', 'haiku')
-            ->where('agentBar.agent.settings.0.choices.1.isCurrent', true)
-            ->where('agentBar.agent.settings.1.choices.0.label', 'low')
-            ->where('agentBar.agent.settings.1.choices.0.isCurrent', true)
-            ->where('agentBar.agent.settings.1.choices.1.isCurrent', false));
+            ->has('agentBar.agent.settings', 1)
+            ->has('agentBar.agent.choices.accounts', 1)
+            ->has('agentBar.agent.choices.accounts.0.models', $modelCount)
+            ->where('agentBar.agent.choices.model', 'haiku')
+            ->where('agentBar.agent.choices.effort', 'low')
+            ->where('agentBar.agent.choices.saveHref', route('chats.agent.update', $chat->id)));
     }
 
     public function test_the_tabs_reload_when_a_message_in_any_chat_is_written_or_read(): void
@@ -481,7 +494,7 @@ final class ChatShowPageTest extends EngineTestCase
                 ->where('newestEntries.items.0.id', $message->id)));
     }
 
-    public function test_the_agents_activity_starts_empty_and_is_delivered_unthrottled_by_its_broadcast(): void
+    public function test_the_agents_activity_starts_empty_and_is_read_again_after_its_broadcast(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
@@ -491,7 +504,6 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->assertStringContainsString('.ChatAgentActivityShown', $listeners);
         $this->assertSame([], $page['props']['agentActivity']);
-        $this->assertSame(0, $page['liveProps']['agentActivity']['throttle']);
     }
 
     public function test_a_page_that_opens_while_the_agent_writes_shows_the_text_so_far_until_its_turn_ends(): void
@@ -511,7 +523,9 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($runId));
 
-        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentText', null));
+        $this->get("/chats/{$chat->id}")->assertInertia(
+            fn (AssertableInertia $page) => $page->where('agentText', null),
+        );
     }
 
     public function test_the_activity_shows_safe_words_in_the_chat_of_the_run_and_nothing_in_another_chat_of_the_agent(): void
@@ -715,30 +729,50 @@ final class ChatShowPageTest extends EngineTestCase
             ->has('entries.items.0')
             ->missing('entries.items.0.segments')
             ->missing('entries.items.0.snapshot')
-            ->missing('markDialog'));
+            ->missing('dialog'));
     }
 
-    public function test_a_mark_opens_only_when_its_dialog_reads_it_and_a_mark_of_another_chat_is_not_found(): void
+    public function test_a_mark_opens_only_when_its_dialog_reads_it_and_a_mark_that_is_gone_is_not_found(): void
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(label: 'Talk', members: [$actor]);
-        $other = $inboxes->create(label: 'Other', members: [$actor]);
-
         $data = CreateChatMarkData::new(ChatMarkType::Using, 'Bash');
-
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
-        $foreign = $this->dispatch(new CreateChatMarkCommand($other->id, $data));
 
-        $this->get("/chats/{$chat->id}?record={$mark->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('markDialog')
-            ->reloadOnly('markDialog', fn (AssertableInertia $reload) => $reload
-                ->where('markDialog.id', $mark->id)
-                ->where('markDialog.component', null)));
+        $dialog = DialogReferenceData::forRecord(MarkDialog::class, $mark->id);
 
-        $this->assertThrows(fn () => $this->get("/chats/{$chat->id}?record={$foreign->id}")->assertInertia(
-            fn (AssertableInertia $page) => $page->reloadOnly('markDialog', fn (AssertableInertia $reload) => $reload),
-        ), ModelNotFoundException::class);
+        $this->assertDialog("/chats/{$chat->id}", $dialog, fn (AssertableInertia $read) => $read
+            ->where('dialog.id', $mark->id)
+            ->where('dialog.component', null));
+
+        $missing = DialogReferenceData::forRecord(MarkDialog::class, Str::ulid()->toString());
+
+        $this->assertThrows(
+            fn () => $this->assertDialog("/chats/{$chat->id}", $missing, fn (AssertableInertia $read) => $read),
+            NotFoundHttpException::class,
+        );
+    }
+
+    public function test_the_mark_of_a_web_search_opens_with_the_pages_it_found(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $runId = $this->workInRun($actor, $chat->id)->id;
+
+        $response = ['results' => [['content' => [[
+            'title' => 'Vite 8',
+            'url' => 'https://vite.dev/blog',
+        ]]]]];
+
+        $this->finishTool($runId, 'toolu_1', ['query' => 'Vite news'], $response, 'WebSearch', ToolType::Read);
+
+        $mark = ChatMark::query()->inInbox($chat->id)->firstOrFail();
+        $dialog = DialogReferenceData::forRecord(MarkDialog::class, $mark->id);
+
+        $this->assertDialog("/chats/{$chat->id}", $dialog, fn (AssertableInertia $read) => $read
+            ->where('dialog.webPages.0.title', 'Vite 8')
+            ->where('dialog.webPages.0.site', 'vite.dev'));
     }
 
     public function test_a_tab_counts_the_messages_the_viewer_has_not_read(): void
@@ -775,20 +809,22 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.openPanel', null)
             ->where('layout.panel.closeHref', $chatHref)
             ->has('layout.panel.tabs', $this->panelTabCount())
-            ->where('layout.panel.tabs.0.key', ChatActivityPage::key())
+            ->where('layout.panel.tabs.0.key', ChildScreen::of(ChatActivityPage::class)->key)
             ->where('layout.panel.tabs.0.href', $activityHref)
-            ->where('layout.panel.tabs.1.key', ChatTerminalPage::key())
-            ->where('layout.panel.tabs.2.key', ChatFileEditsPage::key())
+            ->where('layout.panel.tabs.1.key', ChildScreen::of(ChatTerminalPage::class)->key)
+            ->where('layout.panel.tabs.2.key', ChildScreen::of(ChatFileEditsPage::class)->key)
             ->where('layout.panel.tabs.2.href', $fileEditsHref)
-            ->where('layout.panel.tabs.3.key', ChatSubagentsPage::key())
+            ->where('layout.panel.tabs.3.key', ChildScreen::of(ChatSubagentsPage::class)->key)
             ->missing('items'));
     }
 
     public function test_a_panel_another_domain_registers_opens_at_its_address_among_the_panels(): void
     {
-        $this->domain(ChildScreenRegistry::class)->add(NotesPanelPage::class);
+        $this->runDomain(NotesPanelDomain::class);
 
-        $this->domain(PageRouteRegistrar::class)->register([NotesPanelPage::class], ['web', 'auth']);
+        $pages = $this->domain(Journal::class)->pages()->ownedBy([NotesPanelDomain::class]);
+
+        $this->domain(PageRouteRegistrar::class)->register($pages);
 
         Route::getRoutes()->refreshNameLookups();
 
@@ -798,12 +834,12 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
 
-        $notesHref = route(NotesPanelPage::route(), ['inbox' => $chat->id]);
+        $notesHref = route(ChildScreen::of(NotesPanelPage::class)->route, ['inbox' => $chat->id]);
 
         $this->get($notesHref)->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/Chat')
-            ->where('layout.panel.openKey', NotesPanelPage::key())
-            ->where('layout.panel.tabs.1.key', NotesPanelPage::key())
+            ->where('layout.panel.openKey', ChildScreen::of(NotesPanelPage::class)->key)
+            ->where('layout.panel.tabs.1.key', ChildScreen::of(NotesPanelPage::class)->key)
             ->where('layout.panel.tabs.1.href', $notesHref)
             ->where('items.0.text', 'ls'));
     }
@@ -839,12 +875,12 @@ final class ChatShowPageTest extends EngineTestCase
                 ->where('menuReply.menu.key', PageMenu::KEY)
                 ->where('menuReply.menu.groups.0.key', 'panels')
                 ->has('menuReply.menu.groups.0.items', $this->panelTabCount())
-                ->where('menuReply.menu.groups.0.items.0.label', ChatActivityPage::label())
-                ->where('menuReply.menu.groups.0.items.1.label', ChatTerminalPage::label())));
+                ->where('menuReply.menu.groups.0.items.0.label', ChildScreen::of(ChatActivityPage::class)->label())
+                ->where('menuReply.menu.groups.0.items.1.label', ChildScreen::of(ChatTerminalPage::class)->label())));
 
         $this->get($activityHref)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', ChatActivityPage::key())
-            ->where('layout.panel.heading', ChatActivityPage::label())
+            ->where('layout.panel.openKey', ChildScreen::of(ChatActivityPage::class)->key)
+            ->where('layout.panel.heading', ChildScreen::of(ChatActivityPage::class)->label())
             ->has('layout.panel.tabs', $this->panelTabCount()));
     }
 
@@ -908,15 +944,16 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_chat_whose_driver_keeps_its_model_says_where_to_change_it_in_place_of_the_choices(): void
     {
         $terminalChat = $this->chatWithAgentOn(TerminalDriver::class);
-        $headlessChat = $this->chatWithAgentOn(StreamJsonDriver::class);
+        $headlessChat = $this->chatWithAgentOn(StreamJsonDriver::class, $this->heldAccount(new ClaudeAccountProvider(), 'Main'));
         $note = TerminalDriver::settingsNote()->get();
 
         $this->get("/chats/{$terminalChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('agentBar.agent.settings', 0)
+            ->where('agentBar.agent.choices', null)
             ->where('agentBar.agent.settingsNote', $note));
 
         $this->get("/chats/{$headlessChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('agentBar.agent.settings', 3)
+            ->has('agentBar.agent.choices.accounts')
             ->where('agentBar.agent.settingsNote', null));
     }
 
@@ -924,13 +961,16 @@ final class ChatShowPageTest extends EngineTestCase
      * A chat of the signed-in actor with an agent on the driver, and the agent's actor.
      *
      * @param  class-string<Driver>  $driver
+     * @param  Option|string|null  $accountId
      * @return array{chat: string, agent: Actor}
      */
-    private function chatWithAgentOn(string $driver): array
+    private function chatWithAgentOn(string $driver, Option|string|null $accountId = null): array
     {
+        $orCall = Option::ensure($accountId)->getOrCall($this->accountId(...));
+
         $participant = $this->dispatch(
             new CreateAgentCommand(
-                $this->accountId(),
+                $orCall,
                 CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );

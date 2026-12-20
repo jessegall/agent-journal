@@ -6,6 +6,7 @@ namespace Domain\Scripts\Nodes;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\RequireKeyword;
@@ -21,12 +22,16 @@ use Override;
  */
 final class RequireNode extends ScriptNode
 {
-    public function __construct(public readonly ConditionNode $condition, public readonly string $conditionText, public readonly int $line) {}
+    public function __construct(
+        public readonly ConditionNode $condition,
+        public readonly string $conditionText,
+        public readonly int $line,
+    ) {}
 
     #[Override]
     public function keyword(): string
     {
-        return RequireKeyword::words();
+        return Keyword::of(RequireKeyword::class)->words;
     }
 
     #[Override]

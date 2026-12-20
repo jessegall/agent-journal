@@ -82,6 +82,7 @@ final readonly class ShellScriptValidator extends CodeValidator
             public function fixtures(): array
             {
                 $bad = 'tests/Fixtures/ShellScriptValidator/bad.sh';
+                $outputs = 'tests/Fixtures/ShellScriptValidator/outputs.sh';
                 $hook = 'tests/Fixtures/ShellScriptValidator/hooks/pre-commit';
 
                 return [
@@ -101,6 +102,17 @@ final readonly class ShellScriptValidator extends CodeValidator
                         [$hook],
                         ["{$hook}:has no main function", "{$hook}:does not end with main \"\$@\""],
                     ),
+                    new FixtureCase(
+                        'a git command whose failure a quiet grep hides and JSON made of text fail',
+                        [$outputs],
+                        [
+                            "{$outputs}:line 5: check Git's status before searching its output",
+                            "{$outputs}:line 6: check Git's status before searching its output",
+                            "{$outputs}:line 13: use a JSON encoder instead of text substitution",
+                            "{$outputs}:line 14: use a JSON encoder instead of text substitution",
+                        ],
+                    ),
+                    new FixtureCase('a git command read first and JSON made by an encoder pass', ['tests/Fixtures/ShellScriptValidator/encoded.sh'], []),
                     new FixtureCase('a script of named steps ending in main passes', ['tests/Fixtures/ShellScriptValidator/good.sh'], []),
                 ];
             }

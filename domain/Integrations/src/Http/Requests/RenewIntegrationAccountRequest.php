@@ -26,12 +26,12 @@ final class RenewIntegrationAccountRequest extends RecordRequest
     }
 
     /**
-     * The account the address names; not found when it does not exist.
+     * The account the address names, read once for the visit; not found when it does not exist.
      */
     #[Override]
     public function record(): IntegrationAccount
     {
-        return IntegrationAccount::query()->findOrFail($this->recordId());
+        return once(fn (): IntegrationAccount => IntegrationAccount::query()->findOrFail($this->recordId()));
     }
 
     /**

@@ -15,15 +15,12 @@ const props = defineProps<{
     options: readonly {
         value: TValue;
         title: string;
-        aside: string;
-        description: string;
-        warning?: boolean;
+        line: string;
     }[];
 }>();
 
 defineSlots<{
     icon?: (props: { value: TValue }) => unknown;
-    aside?: (props: { value: TValue; aside: string; warning: boolean }) => unknown;
 }>();
 
 const emit = defineEmits<{
@@ -63,8 +60,7 @@ function isTabStop(value: TValue, index: number): boolean {
             <OptionCard
                 :title="option.title"
                 :data-option="option.value"
-                :aside="option.aside"
-                :description="option.description"
+                :line="option.line"
                 :is-chosen="selected === option.value"
                 :is-tab-stop="isTabStop(option.value, index)"
                 @choose="selected = option.value"
@@ -75,9 +71,6 @@ function isTabStop(value: TValue, index: number): boolean {
             >
                 <template #icon>
                     <slot name="icon" :value="option.value" />
-                </template>
-                <template v-if="$slots.aside" #aside>
-                    <slot name="aside" :value="option.value" :aside="option.aside" :warning="option.warning === true" />
                 </template>
             </OptionCard>
         </template>

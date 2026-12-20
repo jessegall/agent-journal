@@ -8,17 +8,29 @@ import type { SectionLinkData } from "@/generated/types/core";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     link: SectionLinkData;
 }>();
+
+const emit = defineEmits<{
+    open: [];
+}>();
+
+// ----------[ Methods ]----------
+
+function isElsewhere(): boolean {
+    return !props.link.isCurrent;
+}
 </script>
 
 <template>
     <Link
         :href="link.href"
         preserve-scroll
+        :on-before="isElsewhere"
         :aria-current="link.isCurrent ? 'page' : undefined"
         class="flex h-8 items-center gap-2 rounded-[7px] px-2.5 text-body text-text-2 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-[current=page]:bg-sel aria-[current=page]:font-medium aria-[current=page]:text-text"
+        @click="emit('open')"
     >
         <template v-if="link.isCurrent">
             <span

@@ -18,7 +18,7 @@ return [
     'actions.checking_files' => 'Checking files…',
     'actions.connect' => 'Connect folder',
     'actions.connect_submit' => 'Connect',
-    'actions.delete_question' => 'Delete this project? Its folder on your machine stays.',
+    'actions.delete_question' => 'Delete this project?',
     'actions.deleted' => 'Project deleted.',
     'actions.docker_turned_off' => 'Docker is off for this project. Its images and data are kept.',
     'actions.docker_turned_on' => 'Docker is on for this project from the next turn of its agents.',
@@ -31,7 +31,6 @@ return [
     'actions.keep_files' => 'Keep files',
     'actions.label' => 'New project',
     'actions.link' => 'Link folder',
-    'actions.link_submit' => 'Create link',
     'actions.make_place' => 'Create folder',
     'actions.making_place' => 'Creating folder…',
     'actions.move' => 'Move to server',
@@ -52,7 +51,8 @@ return [
 
     // ----------[ Add Project Dialog ]----------
 
-    'add_project_dialog.line' => 'Where is your project?',
+    'add_project_dialog.line' => 'You can add more later.',
+    'add_project_dialog.question' => 'Where is your project?',
     'add_project_dialog.title' => 'Add project',
 
     // ----------[ Addressed Record ]----------
@@ -129,7 +129,7 @@ return [
     'choices.local_start.connecting_title' => 'Connecting a local project',
     'choices.local_start.start_label' => 'Start',
     'choices.local_start_command_line' => 'Run this in your project\'s folder. It links the folder and starts the chat there.',
-    'choices.local_start_label' => 'Start chat for local project',
+    'choices.local_start_label' => 'On your computer',
     'choices.local_start_line' => 'Run one command in your project\'s folder',
     'choices.preparing_line' => 'Preparing the files',
     'choices.unready_line' => 'The files are not ready. Open the project to see why.',
@@ -204,10 +204,8 @@ return [
 
     'frontend.checkout.checkout_changes_dialog.close' => 'Close',
     'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'Nothing changed since the last commit.',
-    'frontend.checkout.checkout_changes_dialog.reading' => 'Loading changed files…',
     'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
     'frontend.docker.project_docker_dialog.close' => 'Close',
-    'frontend.docker.project_docker_dialog.reading' => 'Reading Docker',
     'frontend.docker.project_docker_dialog.title' => 'Docker',
     'frontend.form.folder_field.cancel' => 'Cancel',
     'frontend.form.folder_field.choose_a_folder' => 'Choose a folder',
@@ -219,7 +217,6 @@ return [
     'frontend.transfer.transfer_dialog.close' => 'Close',
     'frontend.transfer.transfer_dialog.copied' => 'Copied',
     'frontend.transfer.transfer_dialog.copy' => 'Copy',
-    'frontend.transfer.transfer_dialog.reading' => 'Loading files…',
     'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
 
     // ----------[ Get Files Dialog ]----------
@@ -230,7 +227,6 @@ return [
 
     'import_refused.because' => 'The instructions import :chain, which cannot be read: :reason Fix that line to start the agent.',
     'import_refused.cycle' => 'it imports itself.',
-    'import_refused.missing' => 'that file does not exist.',
     'import_refused.outside' => 'it lies outside the project folder.',
     'import_refused.private' => 'it is a private file.',
 
@@ -247,22 +243,22 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.backups_create.description' => 'Back up everything in a project\'s own folder, encrypted, with its key kept elsewhere. The backup is written after the call; agents stop writing in the folder while it is made.',
-    'mcp.tools.backups_create.project.description' => 'The project, by its number or id.',
+    'mcp.tools.backups_create.project.description' => 'The id of the project.',
     'mcp.tools.backups_restore.backup.description' => 'The backup, by its id.',
     'mcp.tools.backups_restore.description' => 'Restore a backup of a project into a new volume beside its current files, for you to look at. The current files stay as they are, and the restore is made after the call.',
     'mcp.tools.checkouts_create.description' => 'Gives you the project folder itself, or a separate copy of it on a branch of your own, to work in.',
     'mcp.tools.checkouts_create.mode.description' => 'project-folder to work in the folder itself, separate-copy for a full copy on a branch of your own that is never merged by itself.',
-    'mcp.tools.checkouts_create.project.description' => 'The number of the project.',
+    'mcp.tools.checkouts_create.project.description' => 'The id of the project.',
     'mcp.tools.create.description' => 'Creates a project with the next project number.',
     'mcp.tools.create.folder.description' => 'The full path of its folder on the host.',
     'mcp.tools.create.name.description' => 'The project\'s name.',
     'mcp.tools.delete.description' => 'Deletes a project.',
-    'mcp.tools.delete.project.description' => 'The number of the project.',
-    'mcp.tools.index.description' => 'Lists the projects a page at a time, newest first, with their number and name.',
+    'mcp.tools.delete.project.description' => 'The id of the project.',
+    'mcp.tools.index.description' => 'Lists the projects a page at a time, newest first, with their id, number and name.',
     'mcp.tools.update.description' => 'Changes a project; what is left out stays.',
     'mcp.tools.update.folder.description' => 'The full path of its folder on the host.',
     'mcp.tools.update.name.description' => 'The project\'s name.',
-    'mcp.tools.update.project.description' => 'The number of the project.',
+    'mcp.tools.update.project.description' => 'The id of the project.',
 
     // ----------[ Menus ]----------
 
@@ -285,6 +281,9 @@ return [
     'menus.transfer_comparing.title' => 'Comparing your files',
     'menus.transfer_moving.line' => 'This can take a minute.',
     'menus.transfer_moving.title' => 'Moving your files',
+    'menus.unknown_folder.after' => 'Only go on when you linked this folder yourself. The journal at this address can start agents and run commands on your computer.',
+    'menus.unknown_folder.prompt' => 'Start the journal in this folder?',
+    'menus.unknown_folder.title' => 'First start in this folder',
 
     // ----------[ Navigation ]----------
 
@@ -374,7 +373,7 @@ return [
 
     'project_delete_dialog.agents' => 'Agents in this project',
     'project_delete_dialog.backups' => '{0} No backup.|{1} 1 backup is kept.|[2,*] :count backups are kept.',
-    'project_delete_dialog.line' => 'The agents below stop working in it, and everything listed below is deleted. Backups are kept.',
+    'project_delete_dialog.line' => 'The agents below stop working in it, and everything listed below is deleted. Backups and folders on your machine stay.',
     'project_delete_dialog.no_agent' => 'No agents in this project.',
     'project_delete_dialog.volume' => 'Only in “:files”',
 
@@ -391,7 +390,7 @@ return [
     'reader.in_use' => 'In use',
     'reader.kept_on_machine' => 'The files stay on :machine. Agents work on them through a driver in your terminal there.',
     'reader.last_backup' => 'Last backup :time',
-    'reader.no_files' => 'This project has no files yet. Use :create for a folder on the server, or :connect to link a folder of your machine.',
+    'reader.no_files' => 'No files yet. Choose :create for a folder on the server, or :connect for one on your computer.',
     'reader.notice.no_reason' => 'No reason was given.',
     'reader.notice.reconnect' => 'Reconnect it, or choose another folder.',
     'reader.notice.storage' => ':storage: :status',
@@ -484,10 +483,10 @@ return [
 
     // ----------[ Setups ]----------
 
-    'setups.folder_option.option.line' => 'Connect a project on your machine.',
-    'setups.folder_option.option.title' => 'Connect your local project',
+    'setups.folder_option.option.line' => 'Use a folder you already have.',
+    'setups.folder_option.option.title' => 'On your computer',
     'setups.new_option.new_chat_label' => 'New project',
-    'setups.new_option.option.line' => 'An empty project with its own Git repository.',
+    'setups.new_option.option.line' => 'Start with an empty folder.',
     'setups.new_option.option.title' => 'New project',
 
     // ----------[ Source ]----------
@@ -563,10 +562,12 @@ return [
 
     // ----------[ Terminal Texts ]----------
 
-    'terminal_texts.stub.no_link' => 'journal: this project has no confirmed server link.',
+    'terminal_texts.stub.changed_address' => 'journal: :folder now names another journal than the one you linked, at :address. If you changed it yourself, link the folder again from its project page.',
+    'terminal_texts.stub.not_connected' => 'journal: this folder is not linked to a journal; paste its line from the Projects page here.',
     'terminal_texts.stub.not_linked' => 'journal: :server is not a server linked to this project.',
     'terminal_texts.stub.server_name' => 'journal: --server needs a linked server name.',
     'terminal_texts.stub.several_journals' => 'journal: this folder is linked to more than one journal; pass --server followed by its name.',
+    'terminal_texts.stub.unknown_folder' => 'journal: :folder is linked to :address, but not by you on this computer. Run journal there in a terminal to look at it first.',
     'terminal_texts.tools.arrival_not_told' => 'The journal could not be told the files arrived.',
     'terminal_texts.tools.choice_not_taken' => 'The journal did not take the choice. Look again and get.',
     'terminal_texts.tools.choose_preview_send_get' => 'Choose preview, send or get.',
@@ -642,4 +643,9 @@ return [
     'volume_fault.label.not_current' => 'Contains unsaved work. Review it on the project page before deleting.',
     'volume_fault.label.not_recorded' => 'No project uses it',
     'volume_fault.label.other_labels' => 'Does not match its project',
+
+    // ----------[ Project Added Dialog ]----------
+
+    'project_added_dialog.line' => 'Agents can work in it now.',
+    'project_added_dialog.title' => ':name is added',
 ];

@@ -9,6 +9,7 @@ use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
 use App\Engine\Updates\Enums\UpdateBarStatus;
+use App\Http\Data\PageActionData;
 use App\Http\Data\UpdateBarData;
 
 /**
@@ -20,7 +21,7 @@ final class UpdateBarDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['status', 'headline', 'stepNumber', 'logLabel', 'doneNote', 'closeLabel'];
+    private const array REQUIRED = ['status', 'headline', 'stepNumber', 'doneNote', 'closeLabel'];
 
     /**
      * The builder with the status set.
@@ -100,25 +101,14 @@ final class UpdateBarDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the log href set.
+     * The builder with the log action set.
      *
-     * @param  Option<string>|string  $logHref
+     * @param  Option<PageActionData>|PageActionData  $logAction
      * @return self
      */
-    public function logHref(mixed $logHref): self
+    public function logAction(mixed $logAction): self
     {
-        return $this->with('logHref', $logHref);
-    }
-
-    /**
-     * The builder with the log label set.
-     *
-     * @param  string  $logLabel
-     * @return self
-     */
-    public function logLabel(string $logLabel): self
-    {
-        return $this->with('logLabel', $logLabel);
+        return $this->with('logAction', $logAction);
     }
 
     /**

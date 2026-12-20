@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ShowClientCommitController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ShowClientCommitController::class)]
 final class ShowClientCommitControllerTest extends EngineTestCase

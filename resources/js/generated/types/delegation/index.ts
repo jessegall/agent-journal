@@ -11,8 +11,8 @@ readonly requestDigest: string,
 readonly inputDigest: string,
 };
 export type DispatchedAgentData = {
-readonly agent: number,
-readonly parent: number,
+readonly agentId: string,
+readonly parentId: string,
 readonly inboxId: string,
 readonly workspaceMode: DispatchMode,
 readonly isReadOnly: boolean,

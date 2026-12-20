@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Events\ProjectDockerChanged;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Override;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(GrantProjectDockerCommand::class)]
 final class GrantProjectDockerTest extends EngineTestCase

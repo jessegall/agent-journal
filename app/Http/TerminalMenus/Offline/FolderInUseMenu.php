@@ -6,23 +6,16 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use Override;
 
 /**
  * The installer found other files in the folder chosen, which it never deletes.
  */
+#[TerminalKey('install-folder-in-use')]
 #[Pregenerated('installer/menus/install-folder-in-use.json')]
 final class FolderInUseMenu extends InstallChoiceMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-folder-in-use';
-    }
-
     /**
      * {@inheritDoc}
      */

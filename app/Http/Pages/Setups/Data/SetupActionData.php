@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Enums\SetupRunChange;
+use App\Http\Data\DialogReferenceData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,10 +26,12 @@ final class SetupActionData extends JournalData
     /**
      * @param  string  $label
      * @param  Option<string>  $href
+     * @param  Option<DialogReferenceData>  $dialog  the dialog it opens in place of an address
      */
     public function __construct(
         public readonly string $label,
         public readonly Option $href,
+        public readonly Option $dialog = new None(),
     ) {}
 
     /**
@@ -39,6 +43,17 @@ final class SetupActionData extends JournalData
         $marked = $href.$separator.self::BACK_PARAMETER.'=1';
 
         return new self(__('core.pages.setups.action.back.label'), Option::fromValue($marked));
+    }
+
+    /**
+     * Back to the dialog before this one.
+     */
+    public static function backTo(DialogReferenceData $dialog): self
+    {
+        return self::from([
+            'label' => __('core.pages.setups.action.back.label'),
+            'dialog' => $dialog,
+        ]);
     }
 
     /**

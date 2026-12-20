@@ -6,12 +6,12 @@ namespace Domain\Terminals\Tests\Commands;
 
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\PresenceReader;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Events\TerminalChatDisconnected;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DisconnectTerminalChatCommand::class)]
 final class DisconnectTerminalChatTest extends EngineTestCase
@@ -30,6 +30,10 @@ final class DisconnectTerminalChatTest extends EngineTestCase
 
         $this->assertFalse($chat->fresh()->is_connected);
         $this->assertFalse($this->domain(PresenceReader::class)->isOnline($chat->agent_actor_id));
-        $this->assertRaised(TerminalChatDisconnected::class, fn (TerminalChatDisconnected $event): bool => $event->agentActorId === $chat->agent_actor_id);
+
+        $this->assertRaised(
+            TerminalChatDisconnected::class,
+            fn (TerminalChatDisconnected $event): bool => $event->agentActorId === $chat->agent_actor_id,
+        );
     }
 }

@@ -29,6 +29,7 @@ use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\CallableMethodReader;
+use Tests\Architecture\Validators\CodeStyle\UnusedParameterValidator;
 use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\FollowedMethodValidator;
@@ -77,18 +78,18 @@ final class UnusedParameterRemover extends RefactorTool
                 $passed = CallableMethodReader::passedMethodsOf($file->nodesOf(CallLike::class));
 
                 foreach ($class->getMethods() as $method) {
-                    $isKept = $method->stmts === null || self::isRoutedByItsParameters($method) || in_array($method->name->toString(), $passed, true)
+                    $isKept = $method->stmts === null || UnusedParameterValidator::isFilledByFramework($method) || in_array($method->name->toString(), $passed, true)
                         || self::isDeclaredAbove($tree, $class, $method);
 
                     if ($isKept) {
                         continue;
                     }
 
-                    $hasUnread = array_any($method->params, static fn (Param $parameter): bool => ! self::isRead($method, $parameter));
+                    $hasUnread = array_any($method->params, static fn (Param $parameter): bool => ! UnusedParameterValidator::isRead($method, $parameter));
                     $untied = $hasUnread && ! $method->isStatic() ? self::untiedCallsOf($tree, [$method->name->toString()]) : [];
 
                     foreach (array_reverse($method->params, true) as $index => $parameter) {
-                        if (self::isRead($method, $parameter)) {
+                        if (UnusedParameterValidator::isRead($method, $parameter)) {
                             continue;
                         }
 
@@ -229,7 +230,7 @@ final class UnusedParameterRemover extends RefactorTool
      */
     private static function unreadPositionsOf(ClassMethod $declaration, array $family): array
     {
-        $isKept = $family === [] || array_any($family, static fn (array $member): bool => self::isRoutedByItsParameters($member[1]));
+        $isKept = $family === [] || array_any($family, static fn (array $member): bool => UnusedParameterValidator::isFilledByFramework($member[1]));
 
         if ($isKept) {
             return [];
@@ -239,7 +240,7 @@ final class UnusedParameterRemover extends RefactorTool
 
         foreach (array_keys($declaration->params) as $index) {
             $isUnread = array_all($family, static fn (array $member): bool => isset($member[1]->params[$index])
-                && ! self::isRead($member[1], $member[1]->params[$index]));
+                && ! UnusedParameterValidator::isRead($member[1], $member[1]->params[$index]));
 
             if ($isUnread) {
                 $unread[] = $index;
@@ -532,35 +533,6 @@ final class UnusedParameterRemover extends RefactorTool
     private static function isFillingInVendorMethod(ClassMethod $method): bool
     {
         return $method->name->toString() === '__construct' || FollowedMethodValidator::hasAttribute($method->attrGroups, 'Override');
-    }
-
-    /**
-     * Whether the method is reached by its parameters' types: a listener's handle, or a state's on<Moment> hook.
-     */
-    private static function isRoutedByItsParameters(ClassMethod $method): bool
-    {
-        $name = $method->name->toString();
-        $isHook = preg_match('/^on[A-Z]/', $name) === 1;
-
-        return $isHook || ($name === 'handle' && count($method->params) === 1);
-    }
-
-    /**
-     * Whether the method's body reads the parameter, or the parameter is a promoted property.
-     */
-    private static function isRead(ClassMethod $method, Param $parameter): bool
-    {
-        if ($parameter->flags !== 0) {
-            return true;
-        }
-
-        foreach (self::nameOf($parameter) as $name) {
-            $reads = new NodeFinder()->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
-
-            return $reads !== [];
-        }
-
-        return true;
     }
 
     /**

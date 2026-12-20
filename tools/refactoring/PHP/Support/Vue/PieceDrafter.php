@@ -218,10 +218,7 @@ final class PieceDrafter
     {
         $isSlot = str_starts_with($attribute->name, '#') || str_starts_with($attribute->name, 'v-slot');
 
-        $condition = in_array($attribute->name, [
-            'ref',
-            ':ref',
-        ], true);
+        $condition = in_array($attribute->name, ['ref', ':ref'], true);
 
         throw_if($condition, MarkupLeft::because('the script of its file holds one of its elements'));
 

@@ -12,13 +12,13 @@ use Domain\Toolkits\Data\ToolkitVersionData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('toolkits_archive')]
 #[Description('toolkits.mcp.tools.archive.description')]
 final class ArchiveToolkitTool extends CommandTool
 {
-    protected string $name = 'toolkits_archive';
-
     protected string $command = ArchiveToolkitEntryCommand::class;
 
     public function __construct(private readonly ToolkitDrafter $drafter) {}

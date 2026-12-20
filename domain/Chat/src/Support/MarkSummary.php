@@ -41,8 +41,9 @@ final readonly class MarkSummary
     }
 
     /**
-     * The details the mark's line and dialog show: the safe words its action wrote beside it, what a tool answered in its
-     * own few words, and a refusal as a plain line; a tool's input and any other detail are left out.
+     * The details the mark's line and dialog show: the safe words its action wrote beside it, the few
+     * words of a request that are no secret, what a tool answered in its own few words, and a refusal as a plain line; any
+     * other detail is left out.
      *
      * @param  ChatMarkResource  $mark
      * @return list<ChatMarkDetailData>
@@ -71,7 +72,7 @@ final readonly class MarkSummary
     }
 
     /**
-     * What anyone in the chat reads of the detail: a tool's answer in a few words, or that the request was refused; none for
+     * What anyone in the chat reads of the detail: what a tool was given or gave back in a few words, or that the request was refused; none for
      * any other detail.
      *
      * @param  ChatMarkDetailData  $detail
@@ -80,6 +81,7 @@ final readonly class MarkSummary
     private function publicValueOf(ChatMarkDetailData $detail): Option
     {
         return match ($detail->label) {
+            __('chat.mark.detail_label'),
             __('chat.listeners.mark_tool_use.result_label') => new Some($this->previews->title($detail->value)),
             __('chat.mark.refusal_label') => new Some(__('chat.mark_summary.request_refused')),
             default => new None(),

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Mcp\Tools\DeleteReminderTool;
 use Domain\Reminders\Resources\ReminderResource;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(DeleteReminderTool::class)]
 final class DeleteReminderToolTest extends EngineTestCase

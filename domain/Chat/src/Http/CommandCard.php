@@ -12,8 +12,10 @@ use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Engine\Shell\Models\Process;
+use App\Http\Screens\Attributes\ChildScreen;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\Contracts\RecordCard;
 use Domain\Chat\Data\CommandCardData;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
@@ -24,27 +26,10 @@ use Override;
  * The card of a command an agent ran, read with the end of each output at once.
  */
 #[ReloadSignal(ProcessEvent::class)]
+#[CardOf(Process::class, CommandCardData::class, showsOnlyWhereMarked: true)]
 final readonly class CommandCard extends RecordCard
 {
     public function __construct(private ProcessReader $processes) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function recordClass(): string
-    {
-        return Process::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function cardDataClass(): string
-    {
-        return CommandCardData::class;
-    }
 
     /**
      * {@inheritDoc}
@@ -128,15 +113,6 @@ final readonly class CommandCard extends RecordCard
      */
     private static function terminalOf(string $inboxId): string
     {
-        return route(ChatTerminalPage::route(), ['inbox' => $inboxId]);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function showsOnlyWhereMarked(): bool
-    {
-        return true;
+        return route(ChildScreen::of(ChatTerminalPage::class)->route, ['inbox' => $inboxId]);
     }
 }

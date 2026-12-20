@@ -5,43 +5,22 @@ declare(strict_types=1);
 namespace Domain\Chat\Contracts;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Reflection\Reflector;
+use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\Data\RecordCardData;
 
 /**
- * The card of a type of record, as a chat and its dock show it, with the event groups after which it is read again as its
+ * The card of the records its CardOf names, as a chat and its dock show it, with the event groups after which it is read again as its
  * reload signals.
  */
 abstract readonly class RecordCard
 {
     /**
-     * The class of the records it is the card of.
-     *
-     * @return class-string<RootModel>
+     * Whose card it is and what it shows.
      */
-    abstract public static function recordClass(): string;
-
-    /**
-     * The class of the card's data, made from a record.
-     *
-     * @return class-string<RecordCardData>
-     */
-    abstract protected function cardDataClass(): string;
-
-    /**
-     * Whether a user can dock the record from its menu.
-     */
-    public static function isOfferedForDock(): bool
+    final public function recordClass(): CardOf
     {
-        return false;
-    }
-
-    /**
-     * Whether the card shows only in a chat that holds a mark of its record, such as a question in the chat it was
-     * put in.
-     */
-    public static function showsOnlyWhereMarked(): bool
-    {
-        return false;
+        return Reflector::of($this)->attribute(CardOf::class);
     }
 
     /**
@@ -60,7 +39,7 @@ abstract readonly class RecordCard
      */
     public function cardsOf(array $recordIds): array
     {
-        $dataClass = $this->cardDataClass();
+        $dataClass = $this->recordClass()->data;
         $cards = [];
 
         foreach ($this->recordsOf($recordIds) as $record) {
@@ -78,6 +57,6 @@ abstract readonly class RecordCard
      */
     protected function recordsOf(array $recordIds): iterable
     {
-        return static::recordClass()::query()->findMany($recordIds);
+        return $this->recordClass()->model::query()->findMany($recordIds);
     }
 }

@@ -109,9 +109,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $isInFixtures = str_contains($file->path, 'tests/Architecture/Fixtures/');
-
-        if ($isInFixtures) {
+        if (str_contains($file->path, 'tests/Architecture/Fixtures/')) {
             return [];
         }
 

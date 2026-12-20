@@ -7,8 +7,8 @@ namespace Tests\Engine;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
 use App\Engine\Presence\Models\ActorPresence;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RecordActorPresenceCommand::class)]
 final class RecordActorPresenceTest extends EngineTestCase

@@ -1,14 +1,18 @@
-import { router, usePage } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
+import { useHostValues } from "@shared/useHostValues";
 import { useSearchReload } from "@shared/useSearchReload";
 import type { FolderListingData, FolderMatchesData } from "@generated/types/projects";
 
+type FolderValues = { folderListing?: FolderListingData; folderMatches?: FolderMatchesData };
+
 /**
  * The state of a folder picker: the folders it opened, those it is reading, its search and why the machine could not
- * show them. It reads the page's folderListing and folderMatches props a folder at a time.
+ * show them. It reads the folderListing and folderMatches of the page or the dialog it stands in, a folder at a
+ * time.
  */
 export function useFolderPicker() {
-    const page = usePage<{ folderListing?: FolderListingData; folderMatches?: FolderMatchesData }>();
+    const host = useHostValues();
+    const values = computed(() => host.values.value as FolderValues);
     const isPicking = ref(false);
     const rootPath = ref("");
     const children = ref<Record<string, string[]>>({});
@@ -23,7 +27,7 @@ export function useFolderPicker() {
      * The folders that match the words searched for; none while nothing is searched.
      */
     function matchedFolders(): string[] | null {
-        const found = page.props.folderMatches;
+        const found = values.value.folderMatches;
 
         const isFound = searchedWords.value !== "" && found?.words === searchedWords.value;
 
@@ -48,7 +52,7 @@ export function useFolderPicker() {
      */
     function expand(path: string): void {
         loadingPaths.value = [...loadingPaths.value, path];
-        router.reload({
+        host.reload({
             only: ["folderListing"],
             data: path === "" ? {} : { path },
             preserveErrors: true,
@@ -62,7 +66,7 @@ export function useFolderPicker() {
      * Keeps the folders the reload read, or closes the picker with why they could not be read.
      */
     function keep(path: string): void {
-        const listing = page.props.folderListing;
+        const listing = values.value.folderListing;
 
         if (listing === undefined) return;
         if (listing.failure !== null) {
@@ -93,7 +97,7 @@ export function useFolderPicker() {
         isPicking.value = false;
     }
 
-    const folderMatches = computed(() => (matches.value === null ? undefined : page.props.folderMatches));
+    const folderMatches = computed(() => (matches.value === null ? undefined : values.value.folderMatches));
     const matchesLabel = computed(() => folderMatches.value?.label ?? "");
     const noMatchText = computed(() => folderMatches.value?.failure ?? folderMatches.value?.noMatchText ?? "");
 

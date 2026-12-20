@@ -39,18 +39,23 @@ export function useReplySpace(
 function missingHeight(list: HTMLElement, space: HTMLElement, turn: HTMLElement | null): number {
     if (turn === null) return 0;
 
-    const above = turn.offsetTop - previousTop(turn);
+    const above = layoutTop(turn) - previousTop(turn, list);
     const shownAbove = Math.min(above, list.clientHeight * SHARE_ABOVE);
-    const written = space.offsetTop - turn.offsetTop;
+    const written = layoutTop(space) - layoutTop(turn);
 
     return Math.max(0, list.clientHeight - shownAbove - written);
 }
 
 /** Where the turn before this one starts; the top of the chat for the first one. */
-function previousTop(turn: HTMLElement): number {
+function previousTop(turn: HTMLElement, list: HTMLElement): number {
     let previous = turn.previousElementSibling;
 
     while (previous !== null && !previous.matches("[data-turn]")) previous = previous.previousElementSibling;
 
-    return previous instanceof HTMLElement ? previous.offsetTop : 0;
+    return previous instanceof HTMLElement ? layoutTop(previous) : list.getBoundingClientRect().top - list.scrollTop;
+}
+
+/** Where the element stands on the screen to a part of a pixel, leaving out a glide it is in the middle of. */
+function layoutTop(element: HTMLElement): number {
+    return element.getBoundingClientRect().top - new DOMMatrix(getComputedStyle(element).transform).m42;
 }

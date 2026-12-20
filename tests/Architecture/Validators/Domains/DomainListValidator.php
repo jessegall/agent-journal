@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
-use App\Engine\Domains\Contracts\CoreDomain;
 use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
@@ -39,7 +38,7 @@ final readonly class DomainListValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-list:3';
+        return 'domain-list:4';
     }
 
     /**
@@ -67,7 +66,7 @@ final readonly class DomainListValidator extends CodeValidator
             $name = $class->namespacedName?->toString() ?? '';
 
             if (DomainDependencyReader::isDomain($class)) {
-                $facts[] = [self::implementsCoreDomain($class) ? 'core' : 'domain', $name];
+                $facts[] = ['domain', $name];
             }
         }
 
@@ -88,26 +87,15 @@ final readonly class DomainListValidator extends CodeValidator
             if ($type === 'listed') {
                 $listed[$class] = true;
             } else {
-                $domains[$class] = $type === 'core';
+                $domains[] = $class;
             }
         }
 
         $faults = [];
 
-        foreach ($domains as $domain => $isMarkedCore) {
-            $isListed = isset($listed[$domain]);
-            $isCore = self::isCore($domain);
-
-            if (! $isCore && ! $isListed) {
+        foreach ($domains as $domain) {
+            if (! self::isCore($domain) && ! isset($listed[$domain])) {
                 $faults[] = self::shortNameOf($domain)."\tis not listed in config/journal.php";
-            }
-
-            if ($isCore && ! $isMarkedCore) {
-                $faults[] = self::shortNameOf($domain)."\tis in domain/Core and does not implement CoreDomain";
-            }
-
-            if ($isMarkedCore && ! $isCore) {
-                $faults[] = self::shortNameOf($domain)."\timplements CoreDomain outside domain/Core";
             }
         }
 
@@ -128,7 +116,7 @@ final readonly class DomainListValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'List every domain outside domain/Core in config/journal.php, and no core domain; a domain in domain/Core, and only there, implements CoreDomain.';
+        return 'List every domain outside domain/Core in config/journal.php, and no core domain.';
     }
 
     /**
@@ -150,22 +138,6 @@ final readonly class DomainListValidator extends CodeValidator
         }
 
         return $classes;
-    }
-
-    /**
-     * Whether the class implements CoreDomain.
-     */
-    private static function implementsCoreDomain(Class_ $class): bool
-    {
-        foreach ($class->implements as $interface) {
-            $resolved = $interface->getAttribute('resolvedName', $interface);
-
-            if ($resolved instanceof Name && $resolved->toString() === CoreDomain::class) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -202,11 +174,9 @@ final readonly class DomainListValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a domain left out of the list, a core domain in it and a core domain without its marker are found',
+                        'a domain left out of the list and a core domain in it are found',
                         ['tests/Fixtures/DomainList'],
                         [
-                            "BarnsDomain\tis in domain/Core and does not implement CoreDomain",
-                            "FencesDomain\timplements CoreDomain outside domain/Core",
                             "GiraffesDomain\tis not listed in config/journal.php",
                             "StablesDomain\tis a core domain, which always runs, and is listed in config/journal.php",
                         ],

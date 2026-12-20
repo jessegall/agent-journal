@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(InboxesIndexPage::class)]
 final class InboxesIndexPageTest extends EngineTestCase

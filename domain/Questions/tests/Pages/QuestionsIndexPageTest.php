@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Http\Pages\QuestionsIndexPage;
 use Domain\Questions\Resources\QuestionResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(QuestionsIndexPage::class)]
 final class QuestionsIndexPageTest extends EngineTestCase

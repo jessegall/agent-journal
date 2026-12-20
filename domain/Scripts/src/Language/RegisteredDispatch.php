@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptCommand;
 use Override;
 
@@ -14,7 +15,7 @@ final readonly class RegisteredDispatch extends GroupedName
 {
     public function __construct(public ScriptCommand $command)
     {
-        parent::__construct($command);
+        parent::__construct(WordOf::of($command));
     }
 
     #[Override]

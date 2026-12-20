@@ -104,8 +104,16 @@ abstract class PlansPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::text('title', __('plans.creation_forms.label.title'), __('plans.creation_forms.placeholder.title')),
-            CreationFieldData::multiline('brief', __('plans.creation_forms.label.brief'), __('plans.creation_forms.placeholder.brief')),
+            CreationFieldData::text(
+                'title',
+                __('plans.creation_forms.label.title'),
+                __('plans.creation_forms.placeholder.title'),
+            ),
+            CreationFieldData::multiline(
+                'brief',
+                __('plans.creation_forms.label.brief'),
+                __('plans.creation_forms.placeholder.brief'),
+            ),
         ];
 
         $title = __('plans.creation_forms.title');
@@ -136,10 +144,7 @@ abstract class PlansPageLayout extends ListPageLayout
         $started = Plan::query()->withStatuses(PlanStatus::Started)->count();
         $drafts = Plan::query()->withStatuses(PlanStatus::Draft)->count();
 
-        return new Some(__('plans.landing.line', [
-            'started' => $started,
-            'drafts' => $drafts,
-        ]));
+        return new Some(trans_choice('plans.landing.line', $drafts, ['started' => $started]));
     }
 
     /**

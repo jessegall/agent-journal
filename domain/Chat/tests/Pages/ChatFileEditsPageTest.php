@@ -9,12 +9,13 @@ use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatFileEditsPage::class)]
 final class ChatFileEditsPageTest extends EngineTestCase
@@ -49,7 +50,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->get(
             route('chats.file-edits', ['inbox' => $chat->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', ChatFileEditsPage::key())
+            ->where('layout.panel.openKey', ChildScreen::of(ChatFileEditsPage::class)->key)
             ->where('layout.panel.menu.key', 'panel')
             ->where('layout.panel.menu.groups.0.items.0.action.page.href', route('chats.show', ['inbox' => $chat->id]))
             ->has('items', 1)

@@ -10,10 +10,10 @@ use App\Engine\Publishing\Dto\AgentFile;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(DockerFilePublisher::class)]
 final class DockerFilePublisherTest extends EngineTestCase

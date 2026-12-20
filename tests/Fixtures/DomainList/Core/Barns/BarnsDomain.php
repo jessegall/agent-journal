@@ -7,7 +7,7 @@ namespace Tests\Fixtures\DomainList\Core\Barns;
 use App\Engine\Domains\DependencyDeclaration;
 
 /**
- * A core domain without the CoreDomain marker.
+ * A core domain.
  */
 final class BarnsDomain
 {

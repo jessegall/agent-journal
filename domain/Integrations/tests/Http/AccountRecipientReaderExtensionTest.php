@@ -6,13 +6,13 @@ namespace Domain\Integrations\Tests\Http;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\RecordReaderData;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Models\Project;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(AccountRecipientReaderExtension::class)]
 final class AccountRecipientReaderExtensionTest extends EngineTestCase

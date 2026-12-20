@@ -25,7 +25,6 @@ use App\Http\Data\ListSearchData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
-use App\Http\Data\PageDialogData;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\PhoneTabsData;
@@ -119,8 +118,8 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * One page of the list's items, with its pager, read again after each event that changes the records.
      */
-    #[KeptValue]
     #[Computed]
+    #[KeptValue]
     public LiveProp|ClosureLazy|ListResultsData $results {
         get => $this->withEvents($this->readResults(...));
     }
@@ -140,8 +139,8 @@ abstract class ListPageLayout extends PageObject implements Screen
      *
      * @var LiveProp|ClosureLazy|Option<ListLandingData>
      */
-    #[KeptValue]
     #[Computed]
+    #[KeptValue]
     public LiveProp|ClosureLazy|Option $landing {
         get => $this->withEvents($this->landing(...));
     }
@@ -149,8 +148,8 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * The list's filters and its address without one.
      */
-    #[KeptValue]
     #[Computed]
+    #[KeptValue]
     public ClosureLazy|ListFiltersData $filters {
         get => Lazy::closure($this->buildFilters(...));
     }
@@ -170,8 +169,8 @@ abstract class ListPageLayout extends PageObject implements Screen
      *
      * @var LiveProp|Option<PageActionData>
      */
-    #[KeptValue]
     #[Computed]
+    #[KeptValue]
     public LiveProp|Option $pendingAction {
         get => $this->readPendingAction();
     }
@@ -388,7 +387,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The way to the other views of the same section, such as from the toolkits to the tools; none unless the page has
+     * The way to the other views of the same section, such as from the skills to the scripts; none unless the page has
      * them.
      *
      * @return list<PageActionData>
@@ -404,17 +403,6 @@ abstract class ListPageLayout extends PageObject implements Screen
      * @return list<CreationFormData>
      */
     protected function creationForms(): array
-    {
-        return [];
-    }
-
-    /**
-     * The dialogs the page's actions open that are more than a form, each with the component that draws it; none unless the
-     * page declares them.
-     *
-     * @return list<PageDialogData>
-     */
-    protected function dialogs(): array
     {
         return [];
     }
@@ -698,10 +686,9 @@ abstract class ListPageLayout extends PageObject implements Screen
     private function draftedForms(): array
     {
         $address = $this->dialogDrafts->address();
-        $draftingOff = $this->dialogDrafts->offReason();
 
         return array_map(
-            static fn (CreationFormData $form): CreationFormData => $form->draftedAt($address, $draftingOff),
+            static fn (CreationFormData $form): CreationFormData => $form->draftedAt($address),
             $this->creationForms(),
         );
     }
@@ -737,7 +724,6 @@ abstract class ListPageLayout extends PageObject implements Screen
             ->topComponent($topComponent)
             ->phoneTabs($this->phoneTabs()->getOrElse(Optional::create()))
             ->forms($forms)
-            ->dialogs($this->dialogs())
             ->isListHidden($this->isListHidden())
             ->menu($this->withMenuExtensions($pageMenu))
             ->build();

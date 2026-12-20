@@ -6,6 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -13,18 +14,10 @@ use Override;
 /**
  * The installer waiting for a Docker step, such as its download or its start, which it marks finished when Docker answers.
  */
+#[TerminalKey('wait-for-docker')]
 #[Pregenerated('installer/menus/wait-for-docker.json')]
 final class WaitForDockerMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'wait-for-docker';
-    }
-
     /**
      * {@inheritDoc}
      */

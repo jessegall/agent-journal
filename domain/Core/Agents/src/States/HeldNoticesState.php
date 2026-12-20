@@ -9,6 +9,7 @@ use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -21,6 +22,7 @@ use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Events\MessageDeleted;
+use Domain\Core\Inboxes\Models\Message;
 use Generator;
 use Override;
 
@@ -159,7 +161,7 @@ final class HeldNoticesState extends ActorState
      */
     public function onMessageDeleted(MessageDeleted $event): array
     {
-        $this->forget("message:{$event->messageId}");
+        $this->forgetMessage($event->messageId);
 
         return [];
     }
@@ -191,7 +193,7 @@ final class HeldNoticesState extends ActorState
         $versions = [];
 
         foreach ($this->heldVersions as $source => $version) {
-            $versions[substr($source, strlen('message:'))] = $version;
+            $versions[RecordReference::fromText($source)->id] = $version;
         }
 
         $this->heldNotices = [];
@@ -222,11 +224,11 @@ final class HeldNoticesState extends ActorState
     }
 
     /**
-     * Lets go of the notice of a message the agent read.
+     * Lets go of the notice of a message that was read or deleted.
      */
     private function forgetMessage(string $messageId): void
     {
-        $this->forget("message:{$messageId}");
+        $this->forget(RecordReference::to(Message::class, $messageId)->toText());
     }
 
     /**

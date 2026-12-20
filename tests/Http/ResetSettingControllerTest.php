@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Settings\Settings;
-use App\Engine\Testing\Attributes\Tests;
 use App\Http\Controllers\Settings\ResetSettingController;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\Tests;
 
 #[Tests(ResetSettingController::class)]
 final class ResetSettingControllerTest extends TestDomainTestCase

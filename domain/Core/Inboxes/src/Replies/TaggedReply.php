@@ -12,7 +12,7 @@ use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Illuminate\Support\Str;
 
 /**
- * Reads the reply command at the start of an agent's final words or of any line in them, ![reply:inbox=I,message=N] and
+ * Reads the reply command at the start of an agent's final words or of any line in them, ![reply:inbox=I,message=M] and
  * one space or line break, and gives the message each answers with the words after it, up to the next command.
  */
 final readonly class TaggedReply
@@ -21,11 +21,6 @@ final readonly class TaggedReply
      * The opening of the command.
      */
     private const string OPENING = '![reply:';
-
-    /**
-     * A positive number without leading zeros.
-     */
-    private const string NUMBER_PATTERN = '/\A[1-9][0-9]*\z/';
 
     /**
      * A value of unreserved bytes and percent escapes.
@@ -163,8 +158,7 @@ final readonly class TaggedReply
      */
     private function replyOf(array $values, string $rest, string $words): Option
     {
-        $namesMessage = Str::isUlid($values['inbox'])
-            && preg_match(self::NUMBER_PATTERN, $values['message']) === 1;
+        $namesMessage = Str::isUlid($values['inbox']) && Str::isUlid($values['message']);
 
         $isSeparated = str_starts_with($rest, ' ') || str_starts_with($rest, "\n");
         $body = substr($rest, 1);
@@ -176,7 +170,7 @@ final readonly class TaggedReply
 
         $words = [
             'inboxId' => strtolower($values['inbox']),
-            'messageNumber' => (int) $values['message'],
+            'messageId' => strtolower($values['message']),
             'body' => $body,
             'written' => $words,
         ];

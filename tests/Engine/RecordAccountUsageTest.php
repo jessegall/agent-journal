@@ -8,9 +8,9 @@ use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCo
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Events\AccountUsageRecorded;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RecordAccountUsageCommand::class)]
 final class RecordAccountUsageTest extends EngineTestCase

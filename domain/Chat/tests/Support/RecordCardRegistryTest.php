@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
-use App\Engine\Domains\DomainRegistry;
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Enums\RecordCardStatus;
@@ -26,6 +23,8 @@ use Override;
 use Tests\Fixtures\DockCards\BookmarksDomain;
 use Tests\Fixtures\DockCards\CreateBookmarkCommand;
 use Tests\Fixtures\DockCards\CreateBookmarkData;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(RecordCardRegistry::class)]
 final class RecordCardRegistryTest extends EngineTestCase
@@ -82,7 +81,7 @@ final class RecordCardRegistryTest extends EngineTestCase
 
         config(['journal.domains' => $withoutChat]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
 
         $this->migrateBookmarks();
         $this->actor();

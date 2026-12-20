@@ -31,14 +31,9 @@ final readonly class ShowProjectLinkScriptController
     private const string SCRIPT_VIEW_PATH = 'resources/views/project-link-script.blade.php';
 
     /**
-     * The project stub path.
+     * The script of the journal command.
      */
-    private const string PROJECT_STUB_PATH = 'domain/Projects/resources/host-scripts/journal-stub.sh';
-
-    /**
-     * The launcher path.
-     */
-    private const string LAUNCHER_PATH = 'domain/Projects/resources/host-scripts/journal-launcher.sh';
+    private const string COMMAND_PATH = 'domain/Projects/resources/terminal/journal-command.sh';
 
     public function __construct(
         private Factory $views,
@@ -63,8 +58,7 @@ final readonly class ShowProjectLinkScriptController
             'journalAddress' => url('/'),
             'code' => $code,
             'serverName' => ConnectionFolderResolver::nameOf(url('/')),
-            'projectCommand' => $this->files->get(base_path(self::PROJECT_STUB_PATH)),
-            'journalCommand' => $this->files->get(base_path(self::LAUNCHER_PATH)),
+            'journalCommand' => $this->files->get(base_path(self::COMMAND_PATH)),
             'repository' => $this->repository,
             'branch' => $this->branch,
             'opensJournal' => $request->boolean(self::OPENS),

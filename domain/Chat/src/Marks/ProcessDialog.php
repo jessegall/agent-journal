@@ -9,7 +9,9 @@ use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Http\Data\PageComponentData;
+use App\Http\Dialogs\Enums\DialogHeight;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Attributes\OpensAtHeight;
 use Domain\Chat\Contracts\MarkDialog;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Data\ProcessMarkData;
@@ -21,6 +23,7 @@ use Override;
  * Opens the mark of a command: the command line, how long it ran, the last lines it printed and what
  * became of it, read again while it runs; the summary alone for a process that is gone or not of the mark's run.
  */
+#[OpensAtHeight(DialogHeight::Tall)]
 final readonly class ProcessDialog implements MarkDialog
 {
     /**

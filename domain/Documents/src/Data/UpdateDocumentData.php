@@ -9,6 +9,7 @@ use App\Engine\Data\CommandData;
 use Domain\Documents\Enums\DocumentStatus;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -16,14 +17,23 @@ use Spatie\LaravelData\Optional;
  */
 final class UpdateDocumentData extends CommandData
 {
+    /**
+     * @param  string|Optional  $title
+     * @param  string|Optional  $abstract
+     * @param  string|Optional  $body
+     * @param  DocumentStatus|Optional  $status
+     * @param  int|Optional  $textVersion  the version of the text the changes were written on; left out by who read none
+     */
     public function __construct(
         #[Trimmed]
         #[Filled, Max(200)]
         public readonly string|Optional $title = new Optional(),
-        #[Max(400)]
+        #[Present, Max(400)]
         public readonly string|Optional $abstract = new Optional(),
+        #[Present]
         public readonly string|Optional $body = new Optional(),
         public readonly DocumentStatus|Optional $status = new Optional(),
+        public readonly int|Optional $textVersion = new Optional(),
     ) {}
 
     /**
@@ -34,6 +44,7 @@ final class UpdateDocumentData extends CommandData
         string|Optional $abstract = new Optional(),
         string|Optional $body = new Optional(),
         DocumentStatus|Optional $status = new Optional(),
+        int|Optional $textVersion = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

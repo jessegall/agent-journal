@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestedSubjects\tests;
 
-use App\Engine\Testing\Attributes\StateTest;
+use Tests\Support\Attributes\StateTest;
 use Tests\Fixtures\TestedSubjects\src\States\FixtureState;
 
 /**

@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Domains\Attributes\Registers;
 use Override;
+use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
-use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -29,9 +31,9 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class RecordTypeNameValidator extends CodeValidator
 {
     /**
-     * The method in which a domain or the engine registers its record types by their names.
+     * The argument of Registers that names each record type with its class.
      */
-    private const string REGISTERING_METHOD = 'recordTypes';
+    private const string REGISTERING_ARGUMENT = 'models';
 
     /**
      * A text that starts with a record type's name and a colon, with the name as its first group.
@@ -56,7 +58,7 @@ final readonly class RecordTypeNameValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'record-type-name:1';
+        return 'record-type-name:2';
     }
 
     /**
@@ -69,11 +71,7 @@ final readonly class RecordTypeNameValidator extends CodeValidator
         $path = substr($file->path, strlen(base_path()) + 1);
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            $registering = $class->getMethod(self::REGISTERING_METHOD);
-
-            if ($registering !== null) {
-                array_push($facts, ...self::registeredIn($registering));
-            }
+            array_push($facts, ...self::registeredOn($class));
 
             foreach (self::writtenIn($class) as [$type, $line]) {
                 $facts[] = [
@@ -113,20 +111,30 @@ final readonly class RecordTypeNameValidator extends CodeValidator
     public function message(): string
     {
         return 'Name the record by its class: RecordReference::to(Project::class, $id), or the subject class its domain offers, '
-            .'and read one with RecordReference::fromText(). Only recordTypes() writes the name.';
+            .'and read one with RecordReference::fromText(). Only the models of a domain\'s Registers write the name.';
     }
 
     /**
-     * The names the method registers.
+     * The names the class registers.
      *
-     * @param  ClassMethod  $method
+     * @param  Class_  $class
      * @return list<array{type: string, location: string}>
      */
-    private static function registeredIn(ClassMethod $method): array
+    private static function registeredOn(Class_ $class): array
     {
         $facts = [];
 
-        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], ArrayItem::class) as $item) {
+        $attributes = array_filter(
+            NodeIndex::findInstanceOf($class->attrGroups, Attribute::class),
+            static fn (Attribute $attribute): bool => $attribute->name->getLast() === class_basename(Registers::class),
+        );
+
+        $models = array_filter(
+            array_merge([], ...array_column($attributes, 'args')),
+            static fn (Arg $argument): bool => $argument->name?->toString() === self::REGISTERING_ARGUMENT,
+        );
+
+        foreach (NodeIndex::findInstanceOf(array_values($models), ArrayItem::class) as $item) {
             if ($item->key instanceof String_) {
                 $facts[] = [
                     'type' => $item->key->value,

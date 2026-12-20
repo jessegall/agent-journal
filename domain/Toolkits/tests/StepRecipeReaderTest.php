@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Data\EntryReferenceData;
@@ -13,14 +11,17 @@ use Domain\Toolkits\Dto\ReleaseFile;
 use Domain\Toolkits\Dto\StagedFile;
 use Domain\Toolkits\Images\StepRecipeReader;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(StepRecipeReader::class)]
 final class StepRecipeReaderTest extends EngineTestCase
 {
     #[TestWith(['search-tools'])]
     #[TestWith(['python-runtime'])]
-    public function test_a_shipped_step_holds_or_fetches_every_file_its_recipe_copies_on_each_platform(string $key): void
-    {
+    public function test_a_shipped_step_holds_or_fetches_every_file_its_recipe_copies_on_each_platform(
+        string $key,
+    ): void {
         $this->dispatch(new ImportToolkitCatalogueCommand());
 
         $pin = EntryReferenceData::from([
@@ -37,7 +38,10 @@ final class StepRecipeReaderTest extends EngineTestCase
         sort($copied[1]);
 
         foreach (['linux/amd64', 'linux/arm64'] as $platform) {
-            $fetched = array_map(static fn (ReleaseFile $file): string => $file->target, $recipe->releaseFilesFor($platform));
+            $fetched = array_map(
+                static fn (ReleaseFile $file): string => $file->target,
+                $recipe->releaseFilesFor($platform),
+            );
 
             $present = [...$reviewed, ...$fetched];
 

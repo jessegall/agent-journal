@@ -13,5 +13,5 @@
 @scoped(['tests/**', 'domain/*/tests/**'])
 ## Testing
 
-- A test seeds through the engine's test case and the domains' APIs, never through a model factory. See "Tests work through the engine's test case".
+- A test seeds through the engine's test case and the domains' APIs, never through a model factory. See "Tests".
 @endscoped

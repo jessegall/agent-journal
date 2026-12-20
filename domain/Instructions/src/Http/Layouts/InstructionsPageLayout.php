@@ -13,23 +13,20 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Data\InstructionPreviewData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Data\PublicationReviewData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Pages\Concerns\HasPublicationReview;
-use App\Http\Publishing\PublicationReviewResolver;
-use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
-use Domain\Instructions\Http\Resolvers\InstructionPreviewResolver;
+use App\Http\Publishing\PublicationReviewDialog;
+use Domain\Instructions\Commands\DraftUserInstruction\DraftUserInstructionCommand;
+use Domain\Instructions\Http\Dialogs\InstructionPreviewDialog;
 use Domain\Instructions\Models\UserInstruction;
-use Domain\Instructions\Support\InstructionFormFactory;
-use Inertia\OptionalProp;
+use Domain\Instructions\Support\InstructionUploadForm;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -39,6 +36,7 @@ use Spatie\LaravelData\Attributes\Hidden;
  *
  * @extends ListPageLayout<UserInstruction>
  */
+#[Dialog(InstructionPreviewDialog::class, PublicationReviewDialog::class)]
 abstract class InstructionsPageLayout extends ListPageLayout
 {
     use HasPublicationReview;
@@ -48,18 +46,6 @@ abstract class InstructionsPageLayout extends ListPageLayout
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
-
-    /**
-     * What each agent would get differently, read only when Review changes opens.
-     */
-    #[DataResolver(PublicationReviewResolver::class)]
-    public OptionalProp|PublicationReviewData $review;
-
-    /**
-     * Exactly what an agent reads, read only when Preview opens or another agent is chosen.
-     */
-    #[DataResolver(InstructionPreviewResolver::class)]
-    public OptionalProp|InstructionPreviewData $preview;
 
     /**
      * {@inheritDoc}
@@ -76,7 +62,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(UserInstruction::query()->newestFirst());
+        return new ListQuery(UserInstruction::reachableQuery()->written()->newestFirst());
     }
 
     /**
@@ -98,9 +84,17 @@ abstract class InstructionsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('instructions.actions.label'), DialogReferenceData::to(CreateUserInstructionCommand::class));
-        $upload = PageActionData::dialog(__('instructions.actions.upload'), InstructionFormFactory::uploadDialog());
-        $preview = InstructionPreviewData::openAction();
+        $primary = PageActionData::post(
+            __('instructions.actions.label'),
+            ReaderActionAddress::withoutRecord(DraftUserInstructionCommand::class, ReaderActionAddress::QUIET),
+        );
+
+        $upload = PageActionData::dialog(__('instructions.actions.upload'), InstructionUploadForm::dialog());
+
+        $preview = PageActionData::dialog(
+            __('core.instructions.preview.open'),
+            DialogReferenceData::to(InstructionPreviewDialog::class),
+        );
 
         return PageActionSetData::withMenu($primary, [$upload, $preview]);
     }
@@ -109,20 +103,9 @@ abstract class InstructionsPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function dialogs(): array
-    {
-        return [InstructionPreviewData::pageDialog(), $this->reviewDialog()];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     final protected function creationForms(): array
     {
-        $address = ReaderActionAddress::withoutRecord(CreateUserInstructionCommand::class);
-
-        return [InstructionFormFactory::create($address), InstructionFormFactory::upload(route('instructions.upload'))];
+        return [InstructionUploadForm::at(route('instructions.upload'))];
     }
 
     /**

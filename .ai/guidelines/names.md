@@ -1,13 +1,30 @@
-# Names are checked by a scan, never approved by list
+# Names
 
-- No name is written down as approved. `NameGrammarValidator` reads every name of the project through ScanCache (PHP, frontend, shell scripts, file names) and refuses each that breaks the grammar of `NameGrammar` or holds a word of `tools/refactoring/naming/forbidden-words.txt`. Run it at every phase end and whenever the user asks: `composer test:architecture -- --filter=NameGrammarValidator`.
-- `php tools/refactor name-words since=<commit>` lists the words that are new since a commit, and without `since` every word with its count, so a word that slipped through is found. A word we do not want goes into `forbidden-words.txt`; a verb with a better word goes in as `verb:<word>`; a bad shape goes into the grammar.
-- A name says what a thing is, never what will be done with it (`PendingStep`, not `StepToRun`); an action starts with its verb; an event says what happened; a yes or no reads as a question; an action that tells someone notifies.
-- A local handed to a call takes the name of the parameter it fills, never an invented one: `$data = new UpdateNotificationData(...)` passed as the command's `$data`, not `$read`. Where two locals would take the same name, each keeps the fewest leading words of its old name that tell them apart in front (`$loginPath` and `$sessionsPath` filling `$source` become `$loginSource` and `$sessionsSource`); where two calls would give it different names, it is left (`LocalArgumentNameValidator`, `php tools/refactor local-argument-renames --apply`).
-- A local that holds a chain of filters of a domain's API is called `$filters`; where one method holds two, each keeps the
-  word that tells it apart in front: `$hereFilters` and `$olderFilters` (the same rule and tool).
-- A class that does work is named for its role in programming terms and ends in a role noun (Reader, Resolver, Registry, Store, Listener, Controller and the like), never for the things it handles: `DriverRunReader`, never `ChatRuns`. Values, Settings and pages are left out (`ClassTermValidator`).
-- Rename with `php tools/refactor rename --map=<word>:<new word>,... [--type=] [--namespace=] [--path=] [--verb]`, every rename of the work in one map, read the list it prints, then add `--apply`: it renames PHP, TypeScript and Vue names from each language's syntax tree, never by search and replace. Shell names are renamed by hand.
+Plain English everywhere: ordinary words and the usual terms of programming. Never an invented, rare or poetic word. Load the
+`plain-english` skill before you write or change a name.
 
-- `Utils` is the name of a folder only, for calculations several owners share; no class, method or file is called that.
-- Name stored records for what they represent, such as Account or AccountResource. Name values drawn in lists as items, such as AccountListItemData. The names check refuses `row` and `rows`.
+## Finding a name
+
+Answer in order and stop at the first yes.
+
+1. Does the codebase already name this thing? Use that word.
+2. Does it have a settled word for something with the same job? Use its noun and its method.
+3. Is there a common programming term? Use it.
+4. Does one ordinary noun say what it is, or one verb what it does? Use it.
+5. Otherwise write one plain sentence that says what it is, and make the name of its nouns and verbs.
+
+Then check that the word means nothing else here, and read the call aloud.
+
+## Shapes
+
+- A class is a short noun for what it is or the role it plays, and one that does work ends in that role: `PageResolver`, `TaskReader`.
+  Never a verb phrase, a clause or the things it handles. A trait or an attribute may be a verb phrase: `HasComments`.
+- A value says what it holds, never what will be done with it. An action starts with its verb. An event says what happened. A yes
+  or no reads as a question. An id says id: `actorId`, `memberIds`.
+- A contract is named for what it offers, never for how its class does it.
+- A scope and a read are named for what they select by: `forActor`, `forRecord`.
+- A local handed to a call has the name of the parameter it fills.
+- `Utils` is only a folder, for calculations several owners share. What draws in a list is an item, never a row.
+- Claude Code, Codex and whatever else runs an agent is a driver, never a program.
+
+`NameGrammarValidator` checks every name. A word we do not want goes into `tools/refactoring/naming/forbidden-words.txt`.

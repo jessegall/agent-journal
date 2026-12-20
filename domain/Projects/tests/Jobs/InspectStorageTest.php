@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Jobs;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\InspectStorage;
@@ -15,6 +13,8 @@ use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(InspectStorage::class)]
 final class InspectStorageTest extends EngineTestCase
@@ -62,7 +62,11 @@ final class InspectStorageTest extends EngineTestCase
         $this->checked($project);
 
         $this->assertSame(ProjectStorageStatus::Ready, $storage->fresh()->status);
-        $this->assertSame("/srv/journal/project-exports/{$storage->id}", $docker->startedContainers[0]->mounts[0]->source->get());
+
+        $this->assertSame(
+            "/srv/journal/project-exports/{$storage->id}",
+            $docker->startedContainers[0]->mounts[0]->source->get(),
+        );
     }
 
     public function test_a_folder_the_server_gave_that_docker_does_not_reach_is_not_checked(): void

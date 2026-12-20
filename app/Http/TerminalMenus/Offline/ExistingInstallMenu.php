@@ -8,6 +8,7 @@ use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
 use Override;
@@ -15,18 +16,10 @@ use Override;
 /**
  * The installer found a journal in the folder chosen: its name and folder, and whether it changed since it was looked at.
  */
+#[TerminalKey('install-existing')]
 #[Pregenerated('installer/menus/install-existing.json')]
 final class ExistingInstallMenu extends InstallChoiceMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-existing';
-    }
-
     /**
      * {@inheritDoc}
      */

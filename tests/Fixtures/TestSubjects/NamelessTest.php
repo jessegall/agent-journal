@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestSubjects;
 
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\EngineTestCase;
 
 final class NamelessTest extends EngineTestCase
 {

@@ -4,139 +4,19 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
-use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
-use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Bus\Attributes\Handles;
-use App\Engine\Bus\Contracts\InternalCommand;
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Exceptions\CommandNameTaken;
 use App\Engine\Bus\Exceptions\HandlerMissing;
-use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\DomainRegistry;
-use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
-use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
-use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
-use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
-use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
-use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
-use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
-use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
-use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
-use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
-use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
-use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
-use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
-use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
-use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
-use App\Engine\Projects\Commands\DeleteScratchVolume\DeleteScratchVolumeCommand;
-use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
-use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
-use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
-use App\Engine\Publishing\Commands\CreateRemovedText\CreateRemovedTextCommand;
-use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
-use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublicationCommand;
-use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
-use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Reflection\Reflector;
-use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
-use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
-use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
-use App\Engine\Sessions\Commands\RecordDriverImage\RecordDriverImageCommand;
-use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
-use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
-use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
-use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
-use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
-use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
-use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
-use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
-use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
-use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
-use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
-use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
-use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
-use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
-use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
-use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
-use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
-use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
-use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
-use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
-use Illuminate\Support\Collection;
 
 /**
- * Which handler runs which command, read from the #[Handles] of every handler the domains list.
+ * Which handler runs which command, read from the #[Handles] of the handler beside each command the journal lists.
  */
 final class HandlerRegistry
 {
-    /**
-     * The engine's own commands, beside the domains' commands.
-     *
-     * @var list<class-string<Command>>
-     */
-    private const array ENGINE_COMMANDS = [
-        CreateFirstUserCommand::class,
-        ConfirmTwoStepCommand::class,
-        CreateLinkCommand::class,
-        DeleteLinkCommand::class,
-        RecordAgentSessionCommand::class,
-        RecordDriverImageCommand::class,
-        StartFreshSessionCommand::class,
-        CreateAccountCommand::class,
-        CreateLocalAccountCommand::class,
-        DeleteAccountCommand::class,
-        UpdateAccountCommand::class,
-        RecordAccountUsageCommand::class,
-        RecordUsageLimitsCommand::class,
-        StartAccountLoginCommand::class,
-        ShowAccountLoginChallengeCommand::class,
-        FinishAccountLoginCommand::class,
-        SubmitAccountLoginCodeCommand::class,
-        CancelAccountLoginCommand::class,
-        UpdateSettingCommand::class,
-        ResetSettingCommand::class,
-        ResetSettingsCommand::class,
-        CreateDriverRunCommand::class,
-        EndDriverRunCommand::class,
-        ComparePublicationCommand::class,
-        DeleteScratchVolumeCommand::class,
-        ReserveScratchVolumeCommand::class,
-        CreatePublicationVersionCommand::class,
-        CreateRemovedTextCommand::class,
-        PublishAgentFilesCommand::class,
-        UpdateAgentPublicationCommand::class,
-        StopDriverRunCommand::class,
-        RecordHookCallCommand::class,
-        ReceiveHookCallCommand::class,
-        RecordFileChangesCommand::class,
-        RecordToolRefusalCommand::class,
-        FinishProcessCommand::class,
-        CreateBackgroundProcessCommand::class,
-        StopProcessCommand::class,
-        RecordShellSegmentsCommand::class,
-        RecordShellSegmentSignalCommand::class,
-        RecordActorPresenceCommand::class,
-        UpdateStaleActorPresencesCommand::class,
-        MarkActorOfflineCommand::class,
-        RecordSetupProgressCommand::class,
-        RecordServedRequestCommand::class,
-        RecordSystemLogEntryCommand::class,
-        UpdateDomainSwitchCommand::class,
-        LearnShellClassificationCommand::class,
-        ListenHookCommand::class,
-        ListenEventCommand::class,
-        PushRootStatesCommand::class,
-        NotifyUpdateChangeCommand::class,
-        RequestFactoryResetCommand::class,
-        RequestUninstallCommand::class,
-        RequestUpdateCommand::class,
-    ];
-
     /**
      * @var array<class-string<Command>, class-string<CommandHandler>>
      */
@@ -147,7 +27,7 @@ final class HandlerRegistry
      */
     private array $commandsByName;
 
-    public function __construct(private readonly DomainRegistry $domains) {}
+    public function __construct(private readonly Journal $journal) {}
 
     /**
      * The handler class of a command.
@@ -168,9 +48,7 @@ final class HandlerRegistry
      */
     public function commandNamed(string $name): Option
     {
-        $commands = $this->commandsByName ??= self::byName(array_keys($this->all()));
-
-        return Option::fromValue($commands[$name] ?? null);
+        return Option::fromArraysValue($this->commandsByName ??= $this->byName(), $name);
     }
 
     /**
@@ -190,13 +68,9 @@ final class HandlerRegistry
      */
     private function handlersByCommand(): array
     {
-        $domainCommands = $this->domains->classesOf(Domain::class, self::commandsOf(...));
-
-        $commands = [...self::ENGINE_COMMANDS, ...$domainCommands];
-
         $handlers = [];
 
-        foreach ($commands as $command) {
+        foreach ($this->journal->commands()->names() as $command) {
             $handlers[$command] = self::handlerBeside($command);
         }
 
@@ -241,37 +115,27 @@ final class HandlerRegistry
     }
 
     /**
-     * The commands the domain has.
-     *
-     * @param  Domain  $domain
-     * @return list<class-string<Command>>
-     */
-    private static function commandsOf(Domain $domain): array
-    {
-        return $domain->commands();
-    }
-
-    /**
      * The commands a page or tool may run by their short class name, refusing two of one name; an internal command is
      * left out.
      *
-     * @param  list<class-string<Command>>  $commands
      * @return array<string, class-string<Command>>
      */
-    private static function byName(array $commands): array
+    private function byName(): array
     {
         $named = [];
-        $offered = new Collection($commands)->reject(Reflector::isStrictSubtype(?, InternalCommand::class));
 
-        foreach ($offered as $command) {
-            $name = class_basename($command);
-            $taken = $named[$name] ?? null;
-
-            if ($taken !== null) {
-                throw CommandNameTaken::for($name, $taken, $command);
+        foreach ($this->journal->commands()->all() as $command) {
+            if ($command->hasAttribute(InternalCommand::class)) {
+                continue;
             }
 
-            $named[$name] = $command;
+            $name = class_basename($command->name);
+
+            foreach (Option::fromArraysValue($named, $name) as $taken) {
+                throw CommandNameTaken::for($name, $taken, $command->name);
+            }
+
+            $named[$name] = $command->name;
         }
 
         return $named;

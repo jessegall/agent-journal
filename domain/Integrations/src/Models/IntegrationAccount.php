@@ -7,15 +7,16 @@ namespace Domain\Integrations\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Models;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
@@ -27,6 +28,8 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Integrations\Data\IntegrationAccountActionsData;
 use Domain\Integrations\Data\IntegrationAccountListItemData;
 use Domain\Integrations\Data\IntegrationAccountReaderData;
@@ -54,6 +57,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
@@ -77,11 +81,13 @@ use Override;
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $connection_hash
  * @property ClearableOption<string> $reads_hash
+ * @property string $owner_actor_id
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
  * @property-read Collection<int, RepositoryImport> $newestImports
  * @property-read int|null $newest_imports_count
+ * @property-read Models\Actor $ownerActor
  * @property-read string $recipient_name
  * @property-read string $service_name
  * @property-read Collection<int, RepositoryImport> $waitingImports
@@ -91,8 +97,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> forAnyActor(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -103,10 +110,12 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[Searchable('login')]
 #[SequenceNumber('number')]
 #[Table('integration_accounts')]
 #[ReloadSignal(IntegrationAccountEvent::class)]
-final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
+#[Mentionable(['connection', 'integration'], ['number' => ColumnMatch::Number])]
+final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use HoldsOneTimeCode;
@@ -215,6 +224,8 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
 
         $account->setActor($actor);
 
+        $account->setOwnerActor($actor);
+
         $account->provider = $service->key;
         $account->connection_hash = $service->connectionHash();
 
@@ -246,11 +257,23 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
-     * Connects the account with the identity of its token and the reference of the sealed token, and spends its code.
+     * Connects the account with the identity of its token and the reference of the sealed token, and spends its code; who
+     * gave the token manages the account from then on, when that is known.
+     *
+     * @param  UpdateIntegrationAccountData  $data
+     * @param  SealedIntegrationToken  $sealed
+     * @param  Option<Actor>  $owner
      */
-    public function updateWith(UpdateIntegrationAccountData $data, SealedIntegrationToken $sealed): void
-    {
+    public function updateWith(
+        UpdateIntegrationAccountData $data,
+        SealedIntegrationToken $sealed,
+        Option $owner = new None(),
+    ): void {
         $this->assertAcceptsCode($data->code);
+
+        foreach ($owner as $actor) {
+            $this->setOwnerActor($actor);
+        }
 
         $this->status = IntegrationAccountStatus::Connected;
         $this->login = $sealed->identity->login;
@@ -290,6 +313,16 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->raise(new IntegrationAccountRenewed($this->id, $this->number, $this->actor_id));
 
         return $previous;
+    }
+
+    /**
+     * Deletes the account of its owner.
+     */
+    public function deleteFor(Actor $actor): void
+    {
+        $this->assertHeldBy($this->owner_actor_id, $actor);
+
+        $this->delete();
     }
 
     /**
@@ -348,7 +381,25 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         return $this->imports()->waiting();
     }
 
+    /**
+     * The owner actor of the integration account.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function ownerActor(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class);
+    }
+
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the actor manages the account, and so may change and remove it.
+     */
+    public function isOwnedBy(Actor $actor): bool
+    {
+        return $this->owner_actor_id === $actor->actorId();
+    }
 
     /**
      * Whether the account waits for a token a user pastes on its service's token page, as the service has no command
@@ -376,15 +427,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['login'];
-    }
 
     /**
      * {@inheritDoc}
@@ -481,10 +523,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function title(): string
     {
-        $values = [
-            'number' => $this->number,
-            'service' => $this->service_name,
-        ];
+        $values = ['service' => $this->service_name];
 
         foreach ($this->login as $login) {
             return __('integrations.account.title_with_login', [
@@ -858,18 +897,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
-    }
-
-    /**
-     * Limits the query to the accounts of any of these actors.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $actorIds
-     */
-    #[Scope]
-    protected function forAnyActor(Builder $query, array $actorIds): void
-    {
-        $query->whereIn('actor_id', $actorIds);
     }
 
     /**

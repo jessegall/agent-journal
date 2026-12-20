@@ -100,7 +100,7 @@ final class AgentsRootState extends ActorState
     public function onTaggedReplyDropped(TaggedReplyDropped $event): Generator
     {
         if ($event->writerId === $this->actorId) {
-            $text = __('agents.prompts.reply_dropped', ['number' => $event->messageNumber]);
+            $text = __('agents.prompts.reply_dropped', ['message' => $event->messageId]);
 
             $values = ['heldNotices' => ["reply-dropped:{$event->messageId}" => $text]];
 

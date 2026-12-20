@@ -6,6 +6,7 @@ namespace Domain\Documents\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ReloadSignal;
+use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\RecordCard;
 use Domain\Documents\Data\DocumentCardData;
@@ -18,29 +19,12 @@ use Override;
  */
 #[ReloadSignal(DocumentEvent::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[CardOf(Document::class, DocumentCardData::class, isOfferedForDock: true)]
 final readonly class DocumentCard extends RecordCard
 {
     #[Override]
-    public static function recordClass(): string
-    {
-        return Document::class;
-    }
-
-    #[Override]
-    public static function isOfferedForDock(): bool
-    {
-        return true;
-    }
-
-    #[Override]
-    protected function cardDataClass(): string
-    {
-        return DocumentCardData::class;
-    }
-
-    #[Override]
     protected function recordsOf(array $recordIds): iterable
     {
-        return Document::query()->withRevisionCount()->findMany($recordIds);
+        return Document::offeredQuery()->withRevisionCount()->findMany($recordIds);
     }
 }

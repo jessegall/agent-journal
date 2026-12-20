@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('phases_delete')]
 #[Description('plans.mcp.tools.delete_phase.description')]
 final class DeletePhaseTool extends CommandTool
 {
-    protected string $name = 'phases_delete';
-
     protected string $command = DeletePhaseCommand::class;
 
     /**

@@ -6,6 +6,7 @@ namespace App\Http\Publishing\Contracts;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PublicationReviewData;
 
@@ -25,8 +26,9 @@ interface PublicationReviewReader
     /**
      * The action that opens the review, named after how many of the user's agents it reaches; none while nothing waits.
      *
+     * @param  DialogReferenceData  $dialog
      * @param  Option<list<string>>  $among
      * @return Option<PageActionData>
      */
-    public function pendingAction(Option $among = new None()): Option;
+    public function pendingAction(DialogReferenceData $dialog, Option $among = new None()): Option;
 }

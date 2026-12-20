@@ -6,6 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Menu;
 use Override;
@@ -13,18 +14,10 @@ use Override;
 /**
  * The installer finding no Docker: install it for the user, or show how to install it.
  */
+#[TerminalKey('install-docker')]
 #[Pregenerated('installer/menus/install-docker.json')]
 final class InstallDockerMenu extends ChoiceListMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-docker';
-    }
-
     /**
      * {@inheritDoc}
      */

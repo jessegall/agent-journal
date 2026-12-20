@@ -8,9 +8,9 @@ use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVer
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Publishing\PublishedFileReader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(AgentPublication::class)]
 final class AgentPublicationTest extends EngineTestCase

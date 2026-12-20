@@ -4,56 +4,62 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Command;
 use App\Engine\Domains\RootModel;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
+use App\Engine\Reflection\Reflector;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\RunReaderActionController;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
-use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Models\Document;
-use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
-use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
-use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
-use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Models\Memory;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Models\Plan;
+use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\SeedsStorage;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Models\Rule;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Models\Script;
-use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
-use Domain\Skills\Models\Skill;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(RunReaderActionController::class)]
 final class RunReaderActionControllerTest extends EngineTestCase
 {
+    use SeedsProfiles;
+    use SeedsStorage;
+
     public function test_a_command_only_the_journal_dispatches_is_not_found_by_its_name(): void
     {
         $this->actor();
 
-        foreach ([
-            CreateChatMarkCommand::class,
-            ShowRecordCommand::class,
-            CreateIntegrationAccountCommand::class,
-            UpdateIntegrationAccountCommand::class,
-            StartCloneAttemptCommand::class,
-            UpdateRepositoryImportCommand::class,
-        ] as $command) {
+        $commands = $this->internalCommands();
+
+        $this->assertContains(CreateChatMarkCommand::class, $commands);
+        $this->assertContains(DeleteAccountCommand::class, $commands);
+
+        foreach ($commands as $command) {
             $this->withExceptionHandling()->post(ReaderActionAddress::of($command, 'nothing'))->assertNotFound();
         }
 
@@ -288,24 +294,6 @@ final class RunReaderActionControllerTest extends EngineTestCase
                 ],
             ],
             'memory' => [CreateMemoryCommand::class, Memory::class, ['text' => 'Small steps.']],
-            'skill' => [
-                CreateSkillCommand::class,
-                Skill::class,
-                [
-                    'name' => 'Rules',
-                    'description' => 'Before a rule.',
-                    'body' => 'Write plainly.',
-                ],
-            ],
-            'document' => [
-                CreateDocumentCommand::class,
-                Document::class,
-                [
-                    'title' => 'Notes',
-                    'abstract' => 'The setup.',
-                    'body' => 'It connects.',
-                ],
-            ],
             'script' => [
                 CreateScriptCommand::class,
                 Script::class,
@@ -326,5 +314,81 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $delete = Task::query()->findOrFail($taskId)->recordActions()->delete;
 
         return $delete->get()->href->get();
+    }
+
+    public function test_a_second_user_goes_on_with_the_shared_work_of_the_first(): void
+    {
+        Storage::fake('uploads');
+
+        $first = $this->actor();
+        $project = $this->readyProject();
+        $profile = $this->profile();
+        $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new('Use the blue one.', 5)));
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$first]);
+        $run = $this->workInRun($first, $chat->id);
+
+        $this->post("/chats/{$chat->id}/messages", [
+            'body' => 'See the file',
+            'files' => [UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short')],
+        ]);
+
+        $second = $this->actor();
+        $entry = $this->get("/chats/{$chat->id}")->assertOk()->inertiaProps('entries.items.0');
+
+        $this->assertSame('notes.txt', $entry['attachments'][0]['name']);
+        $this->get($entry['attachments'][0]['href'])->assertDownload('notes.txt');
+
+        $this->post("/chats/{$chat->id}/messages", ['body' => 'I go on from here'])->assertSessionHasNoErrors();
+
+        $changes = [
+            ReaderActionAddress::of(CreateProjectCheckoutCommand::class, $project->id, [
+                'mode' => FolderMode::SeparateCopy->value,
+            ]),
+            ReaderActionAddress::of(UpdateProfileCommand::class, $profile->id, ['name' => 'Builder']),
+            ReaderActionAddress::of(UpdateMemoryCommand::class, $memory->id, ['text' => 'Use the red one.']),
+            ReaderActionAddress::of(StopDriverRunCommand::class, $run->id),
+        ];
+
+        foreach ($changes as $address) {
+            $this->post($address)->assertRedirect()->assertSessionHasNoErrors();
+        }
+
+        $this->assertDatabaseHas('messages', [
+            'actor_id' => $second->actorId(),
+            'body' => 'I go on from here',
+        ]);
+
+        $this->assertDatabaseHas('project_checkouts', [
+            'project_id' => $project->id,
+            'actor_id' => $second->actorId(),
+        ]);
+
+        $this->assertDatabaseHas('profiles', [
+            'id' => $profile->id,
+            'name' => 'Builder',
+        ]);
+
+        $this->assertDatabaseHas('memories', [
+            'id' => $memory->id,
+            'text' => 'Use the red one.',
+        ]);
+
+        $this->assertTrue($run->refresh()->is_stop_requested);
+    }
+
+    /**
+     * The commands of the app and the domains that only the journal dispatches.
+     *
+     * @return list<class-string<Command>>
+     */
+    private function internalCommands(): array
+    {
+        $classes = array_keys(require base_path('vendor/composer/autoload_classmap.php'));
+        $commands = preg_grep('/^(App|Domain)\\\\.*Command$/', $classes);
+
+        return array_values(array_filter(
+            $commands,
+            static fn (string $command): bool => Reflector::of($command)->hasAttribute(InternalCommand::class),
+        ));
     }
 }

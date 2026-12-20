@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Instructions\Attributes\PlaceholderKey;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
@@ -13,14 +14,9 @@ use Override;
 /**
  * The name of the agent the instructions are for; none for an actor that is no agent.
  */
+#[PlaceholderKey('agent.name')]
 final readonly class AgentNamePlaceholder implements InstructionPlaceholder
 {
-    #[Override]
-    public function key(): string
-    {
-        return 'agent.name';
-    }
-
     #[Override]
     public function description(): string
     {

@@ -105,7 +105,8 @@ write_cluster_keys() {
     redis_password=$(random_hex 16)
     signals_password=$(random_hex 24)
     write_cluster_key "$namespace" "$folder" journal-app \
-        "APP_KEY=base64:$(random_base64 32)" "REVERB_APP_ID=$(random_hex 4)" "REVERB_APP_SECRET=$(random_hex 16)"
+        "APP_KEY=base64:$(random_base64 32)" "REVERB_APP_ID=$(random_hex 4)" "REVERB_APP_SECRET=$(random_hex 16)" \
+        "JOURNAL_SETUP_CODE=$(random_hex 8)"
     write_cluster_key "$namespace" "$folder" journal-runtime "DB_USERNAME=journal" "DB_PASSWORD=$(random_hex 16)"
     write_cluster_key "$namespace" "$folder" journal-migrator "DB_USERNAME=journal_migrate" "DB_PASSWORD=$(random_hex 16)"
     write_cluster_key "$namespace" "$folder" journal-bootstrap "POSTGRES_PASSWORD=$(random_hex 16)"
@@ -114,6 +115,12 @@ write_cluster_keys() {
     write_cluster_key "$namespace" "$folder" journal-signals "password=$signals_password" \
         "signals.conf=user journal on >$signals_password ~signals -@all +xread +xdel"
     write_cluster_key "$namespace" "$folder" journal-credentials "INTEGRATION_CREDENTIALS_KEY=$(random_base64 32)"
+}
+
+# The code the first account is made with, as the journal's keys hold it; nothing for keys made before there was one.
+read_cluster_setup_code() {
+    kubectl --request-timeout=15s -n "$1" get secret journal-app -o go-template='{{with .data.JOURNAL_SETUP_CODE}}{{base64decode .}}{{end}}' \
+        2> /dev/null || :
 }
 
 # One Secret from the values given, through a private file, so no value stands on a command line.

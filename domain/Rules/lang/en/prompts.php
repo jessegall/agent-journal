@@ -3,5 +3,5 @@
 declare(strict_types=1);
 
 return [
-    'rule' => 'Rule :number: :text',
+    'rule' => 'Rule :number (rule::id): :text',
 ];

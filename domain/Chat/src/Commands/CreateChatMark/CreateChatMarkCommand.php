@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\CreateChatMark;
 
 use App\Engine\Bus\Attributes\Child;
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -24,7 +24,8 @@ use Domain\Core\Inboxes\Models\Inbox;
  *
  * @extends ChatCommand<ChatMarkResource>
  */
-final readonly class CreateChatMarkCommand extends ChatCommand implements AuthenticatedCommand, InternalCommand
+#[InternalCommand]
+final readonly class CreateChatMarkCommand extends ChatCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 

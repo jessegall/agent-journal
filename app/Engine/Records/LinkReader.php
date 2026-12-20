@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Records;
 
 use App\Engine\Records\Models\Link;
-use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 /**
@@ -17,9 +16,30 @@ final readonly class LinkReader implements Contracts\LinkReader
      * {@inheritDoc}
      */
     #[Override]
-    public function of(RecordReference $record): Collection
+    public function subjectsOf(RecordReference $record): array
     {
-        return Link::query()->forRecord($record)->get();
+        return Link::query()
+            ->startingAt($record)
+            ->oldest('id')
+            ->get()
+            ->map(static fn (Link $link): RecordReference => $link->endBeside($record))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function idsWithSubject(RecordReference $subject, string $class): array
+    {
+        return Link::query()
+            ->endingAt($subject, new $class()->getMorphClass())
+            ->oldest('id')
+            ->get()
+            ->map(static fn (Link $link): string => $link->source_id)
+            ->values()
+            ->all();
     }
 
     /**

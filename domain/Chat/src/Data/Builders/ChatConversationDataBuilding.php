@@ -7,6 +7,7 @@ namespace Domain\Chat\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Http\Data\DialogReferenceData;
 use Domain\Chat\Data\ChatConversationData;
 
 /**
@@ -18,7 +19,7 @@ final class ChatConversationDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['key', 'title', 'emptyText', 'composerPlaceholder', 'sendLabel'];
+    private const array REQUIRED = ['key', 'title', 'emptyText', 'composerPlaceholder', 'sendLabel', 'markDialog'];
 
     /**
      * The builder with the key set.
@@ -95,6 +96,17 @@ final class ChatConversationDataBuilding extends ValueBuilding
     public function sendLabel(string $sendLabel): self
     {
         return $this->with('sendLabel', $sendLabel);
+    }
+
+    /**
+     * The builder with the mark dialog set.
+     *
+     * @param  DialogReferenceData  $markDialog
+     * @return self
+     */
+    public function markDialog(DialogReferenceData $markDialog): self
+    {
+        return $this->with('markDialog', $markDialog);
     }
 
     /**

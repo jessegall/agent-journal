@@ -6,24 +6,17 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use Override;
 
 /**
  * The folder chosen holds an install that did not finish: it goes on there with its settings and data, or another
  * folder is chosen.
  */
+#[TerminalKey('install-unfinished')]
 #[Pregenerated('installer/menus/install-unfinished.json')]
 final class UnfinishedInstallMenu extends InstallChoiceMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-unfinished';
-    }
-
     /**
      * {@inheritDoc}
      */

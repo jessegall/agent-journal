@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Http\TerminalMenus\Offline;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\StartOverMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(StartOverMenu::class)]
 final class StartOverMenuTest extends EngineTestCase
@@ -37,7 +37,13 @@ final class StartOverMenuTest extends EngineTestCase
     public function test_the_keys_choose_move_on_and_cancel(): void
     {
         $keys = $this->app->make(StartOverMenu::class)->toMenuResponse()->sections[2];
-        $expected = [MenuAction::choose()->selection(), MenuAction::next()->selection(), MenuAction::cancel()->selection()];
+
+        $expected = [
+            MenuAction::choose()->selection(),
+            MenuAction::next()->selection(),
+            MenuAction::cancel()->selection(),
+        ];
+
         $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
 
         $this->assertSame(

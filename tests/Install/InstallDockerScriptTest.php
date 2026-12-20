@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDocker;
-use App\Engine\Testing\ShellRun;
 use Override;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDocker;
+use Tests\Support\ShellRun;
 
 /**
  * The installer's steps that install Docker Engine, run for real in a shell with mocks of the screens, the user's id,
@@ -75,11 +75,7 @@ final class InstallDockerScriptTest extends EngineTestCase
 
         $actual = file("{$docker->home}/engine.log", FILE_IGNORE_NEW_LINES);
 
-        $this->assertSame([
-            'source-added-for-ubuntu',
-            'packages-installed',
-            'docker-enable',
-        ], $actual);
+        $this->assertSame(['source-added-for-ubuntu', 'packages-installed', 'docker-enable'], $actual);
     }
 
     public function test_a_step_that_fails_stops_the_engine_before_docker_is_started(): void
@@ -92,10 +88,7 @@ final class InstallDockerScriptTest extends EngineTestCase
 
         $actual = file("{$docker->home}/engine.log", FILE_IGNORE_NEW_LINES);
 
-        $this->assertSame([
-            'source-added-for-ubuntu',
-            'packages-installed',
-        ], $actual);
+        $this->assertSame(['source-added-for-ubuntu', 'packages-installed'], $actual);
     }
 
     public function test_compose_is_installed_from_dockers_source_with_what_it_prints_in_the_log(): void
@@ -108,10 +101,7 @@ final class InstallDockerScriptTest extends EngineTestCase
 
         $actual = file("{$docker->home}/compose.log", FILE_IGNORE_NEW_LINES);
 
-        $this->assertSame([
-            'source-added-for-ubuntu',
-            'compose-installed',
-        ], $actual);
+        $this->assertSame(['source-added-for-ubuntu', 'compose-installed'], $actual);
     }
 
     public function test_root_gets_the_agents_profile_added_without_a_password_screen(): void

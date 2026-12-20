@@ -28,6 +28,7 @@ const props = withDefaults(
         strong?: boolean;
         href?: string;
         iconSize?: number;
+        bold?: boolean;
     }>(),
     {
         size: "md",
@@ -41,6 +42,7 @@ const props = withDefaults(
         busy: false,
         strong: false,
         iconSize: undefined,
+        bold: false,
     },
 );
 
@@ -100,7 +102,7 @@ const PlainSlot = (
                 ]"
             >
                 <template #default="{ isBusy }">
-                    <Icon :name="icon" :size="shownIconSize" :class="{ invisible: isBusy }" />
+                    <Icon :name="icon" :size="shownIconSize" :bold="bold" :class="{ invisible: isBusy }" />
                     <slot name="badge" />
                 </template>
             </BaseButton>

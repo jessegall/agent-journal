@@ -44,7 +44,7 @@ const detail = computed(() => {
 });
 
 const barColour = computed(() => {
-    if (isFull.value) return "bg-danger";
+    if (isFull.value) return "bg-danger-fill";
 
     return isHigh.value ? "bg-tone-warn" : "bg-text-3";
 });

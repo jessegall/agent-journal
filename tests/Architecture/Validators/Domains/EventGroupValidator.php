@@ -466,11 +466,11 @@ final readonly class EventGroupValidator extends CodeValidator
 
                 $this->assertSame([MembershipEvent::class.':'], self::locationsOf($groups->sharedPropertyFaults($events, $contracts)));
 
-                $wiringFaults = EventGroupValidator::wiringFaults([ForeignRecordRecorded::class => [RecordEvent::class.'@handle']]);
-
-                $named = self::named($wiringFaults, [
-                    ForeignRecordRecorded::class,
+                $wiringFaults = EventGroupValidator::wiringFaults([
+                    ForeignRecordRecorded::class => [RecordEvent::class.'@handle'],
                 ]);
+
+                $named = self::named($wiringFaults, [ForeignRecordRecorded::class]);
 
                 $this->assertSame(
                     [ForeignRecordRecorded::class],

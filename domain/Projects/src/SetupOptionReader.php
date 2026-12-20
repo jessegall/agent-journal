@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects;
 
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use Domain\Projects\Contracts\SetupOption;
 use Override;
@@ -14,7 +14,7 @@ use Override;
  */
 final readonly class SetupOptionReader implements Contracts\SetupOptionReader
 {
-    public function __construct(private DomainRegistry $domains) {}
+    public function __construct(private Journal $journal) {}
 
     /**
      * {@inheritDoc}
@@ -38,15 +38,14 @@ final readonly class SetupOptionReader implements Contracts\SetupOptionReader
      * {@inheritDoc}
      */
     #[Override]
-    public function projectListOptions(): array
+    public function projectListWays(): array
     {
-        $options = [];
+        $offered = array_filter(
+            $this->offered(),
+            static fn (SetupOption $way): bool => $way->projectListOption()->isDefined(),
+        );
 
-        foreach ($this->offered() as $way) {
-            array_push($options, ...$way->projectListOption());
-        }
-
-        return $options;
+        return array_values($offered);
     }
 
     /**
@@ -56,7 +55,7 @@ final readonly class SetupOptionReader implements Contracts\SetupOptionReader
      */
     private function offered(): array
     {
-        $options = $this->domains->extensionsOf(SetupOption::class);
+        $options = $this->journal->extensions()->implementing(SetupOption::class)->make();
 
         return array_values(array_filter($options, static fn (SetupOption $option): bool => $option->isOffered()));
     }

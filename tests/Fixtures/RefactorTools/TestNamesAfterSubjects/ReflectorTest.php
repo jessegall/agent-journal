@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\RefactorTools\TestNamesAfterSubjects;
 
 use App\Engine\Reflection\Reflector;
-use App\Engine\Testing\Attributes\EngineTest;
+use Tests\Support\Attributes\EngineTest;
 
 /**
  * Named after the class it proves.

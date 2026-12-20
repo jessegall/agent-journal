@@ -67,7 +67,7 @@ final readonly class TerminalChatsMenuReader
         $agents = $this->chatAgents->agentsOf($chats);
         $selections = $this->chatAgents->selectionsOf($agents);
         $inboxIds = array_map(self::inboxIdOf(...), $chats);
-        $inboxes = $this->inboxes->findMany($inboxIds);
+        $inboxes = $this->inboxes->findManyById($inboxIds);
         $items = [];
 
         foreach ($chats as $chat) {

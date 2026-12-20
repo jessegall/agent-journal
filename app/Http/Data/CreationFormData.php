@@ -27,7 +27,6 @@ final class CreationFormData extends JournalData
      * @param  string  $cancel
      * @param  string  $url
      * @param  Option<string>  $draftUrl  where an agent drafts the form from a sentence; null when nobody does
-     * @param  Option<DraftingOffData>  $draftingOff  why no agent can draft it now; null while one can
      */
     public function __construct(
         public readonly DialogReferenceData $dialog,
@@ -38,22 +37,17 @@ final class CreationFormData extends JournalData
         public readonly string $cancel,
         public readonly string $url,
         public readonly Option $draftUrl,
-        public readonly Option $draftingOff,
     ) {}
 
     /**
-     * The form that says where an agent drafts it; null for a form nobody drafts.
+     * The form with where an agent drafts it; none for a form nobody can draft now.
      *
      * @param  Option<string>  $address
-     * @param  Option<DraftingOffData>  $draftingOff
      * @return self
      */
-    public function draftedAt(Option $address = new None(), Option $draftingOff = new None()): self
+    public function draftedAt(Option $address): self
     {
-        return clone ($this, [
-            'draftUrl' => $address,
-            'draftingOff' => $draftingOff,
-        ]);
+        return clone ($this, ['draftUrl' => $address]);
     }
 
     /**

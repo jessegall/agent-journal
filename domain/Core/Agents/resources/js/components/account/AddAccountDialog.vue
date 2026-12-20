@@ -1,26 +1,18 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import Dialog from "@components/dialog/Dialog.vue";
-import DialogTitle from "@components/dialog/DialogTitle.vue";
-import StepBars from "@components/feedback/StepBars.vue";
+import StepDialogFrame from "@components/dialog/StepDialogFrame.vue";
 import AccountSignIn from "./AccountSignIn.vue";
-import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
+import type { AddAccountDialog as AddAccountValues } from "@generated/types/agents";
 
 /**
- * Signing in to a new account in a dialog. Mount it when it opens, so it starts at the first step.
+ * Signing in to a new account, or to one again, with how far it is beside the title.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
-    addAccount: AddAccountDialogData;
-    accountLogins: AccountsIndexPage["accountLogins"];
-    connectedAccounts: AccountsIndexPage["connectedAccounts"];
+    content?: Required<AddAccountValues>;
 }>();
-
-defineOptions({
-    inheritAttrs: false,
-});
 
 const emit = defineEmits<{
     close: [];
@@ -32,19 +24,19 @@ const progress = ref({ step: 1, count: 3 });
 </script>
 
 <template>
-    <Dialog :open="true" :title="addAccount.title" @close="emit('close')">
-        <template #header>
-            <div class="flex items-center gap-2.5">
-                <DialogTitle>{{ addAccount.title }}</DialogTitle>
-                <StepBars :count="progress.count" :step="progress.step" />
-            </div>
+    <StepDialogFrame
+        :title="content?.form.title"
+        :progress="content?.form.isRenewal ? null : progress"
+        step-key="sign-in"
+    >
+        <template v-if="content">
+            <AccountSignIn
+                :dialog="content.form"
+                :logins="content.logins"
+                :connected-accounts="content.connectedAccounts"
+                @step="(step, count) => (progress = { step, count })"
+                @done="emit('close')"
+            />
         </template>
-        <AccountSignIn
-            :dialog="addAccount"
-            :logins="accountLogins"
-            :connected-accounts="connectedAccounts"
-            @step="(step, count) => (progress = { step, count })"
-            @done="emit('close')"
-        />
-    </Dialog>
+    </StepDialogFrame>
 </template>

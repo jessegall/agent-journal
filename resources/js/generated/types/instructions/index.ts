@@ -1,25 +1,78 @@
-import { RecordReaderData, PublicationReviewData, InstructionPreviewData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { CommentPanelData } from '../comments';
+import { EditorTextData, ChildScreenTabData, PagePanelData, BreadcrumbData, EditorDetailData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 export type CreateUserInstructionData = {
 readonly name: string,
 readonly body: string,
 readonly isEnabled: boolean,
 };
+export type InstructionCommentsPage = {
+comments?: CommentPanelData,
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type InstructionDetailsPage = {
+details?: EditorDetailData[],
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type InstructionEditorPageLayout = {
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type InstructionHistoryPage = {
+versions: unknown | unknown[],
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type InstructionPanelPageLayout = {
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type InstructionRevisionPage = {
+versions: unknown | unknown[],
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type InstructionShowPage = {
-reader?: RecordReaderData,
-review?: PublicationReviewData,
-preview?: InstructionPreviewData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type InstructionsIndexPage = {
-review?: PublicationReviewData,
-preview?: InstructionPreviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -27,11 +80,10 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type InstructionsPageLayout = {
-review?: PublicationReviewData,
-preview?: InstructionPreviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -39,25 +91,51 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ShippedInstructionDetailsPage = {
+details?: EditorDetailData[],
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ShippedInstructionPageLayout = {
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ShippedInstructionPanelPageLayout = {
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ShippedInstructionShowPage = {
-reader?: RecordReaderData,
-review?: PublicationReviewData,
-preview?: InstructionPreviewData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type UpdateUserInstructionData = {
 readonly name?: string,
 readonly body?: string,
 readonly isEnabled?: boolean,
+readonly textVersion?: number,
 };
 export type UserInstructionActionsData = {
 readonly actions: PageActionData[],
@@ -102,10 +180,24 @@ readonly iconStatus?: IconStatus,
 export type UserInstructionResource = {
 readonly id: string,
 readonly textActorId: string | null,
+readonly drafterId: string | null,
 readonly name: string,
 readonly body: string,
 readonly textDigest: string | null,
 readonly isEnabled: boolean,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly textVersion: number,
+readonly position: number,
+readonly revisions: UserInstructionRevisionResource[],
+};
+export type UserInstructionRevisionResource = {
+readonly id: string,
+readonly userInstructionId: string,
+readonly actorId: string,
+readonly number: number,
+readonly name: string,
+readonly body: string,
+readonly createdAt: string,
+readonly root: UserInstructionResource | null,
 };

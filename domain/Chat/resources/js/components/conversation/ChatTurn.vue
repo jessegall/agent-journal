@@ -12,7 +12,7 @@ import type { ChatEntryData, ChatShowPage } from "@generated/types/chat";
 
 /**
  * What one turn of a conversation shows: a card, marks, a compaction as a quiet line, or a message of the viewer, with
- * what it waits for under it while it waits, or of somebody else. Opening a mark selects it by its id.
+ * what it waits for under it while it waits, or of somebody else. A pressed mark is named by its id.
  */
 
 // ----------[ Setup ]----------
@@ -28,9 +28,8 @@ const emit = defineEmits<{
     replyTo: [entry: ChatEntryData];
     quote: [entry: ChatEntryData];
     react: [entry: ChatEntryData, reaction: string];
+    openMark: [id: string];
 }>();
-
-const openMark = defineModel<string | null>("openMark", { required: true });
 
 // ----------[ Computed ]----------
 
@@ -53,10 +52,10 @@ const isWaiting = computed(() => props.turn.entry.delivery.state === "waiting");
             <RecordCard :card="turn.entry.card!" @changed="emit('readAgain', turn.entry)" />
         </template>
         <template #marks>
-            <ChatMarkGroup :marks="turn.marks" @open="openMark = $event.id" />
+            <ChatMarkGroup :marks="turn.marks" @open="emit('openMark', $event.id)" />
         </template>
         <template #mark>
-            <ChatMarkLine :mark="turn.entry" @open="openMark = turn.entry.id" />
+            <ChatMarkLine :mark="turn.entry" @open="emit('openMark', turn.entry.id)" />
         </template>
         <template #boundary>
             <ChatDivider :text="turn.entry.text" :data-context-menu="turn.entry.contextMenu?.mark" data-chat-boundary />

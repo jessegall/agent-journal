@@ -6,7 +6,9 @@ namespace Domain\Autofill\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Data\DataCollection;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -27,6 +29,7 @@ use Domain\Autofill\Models\Concerns\Api\DraftRelationApi;
 use Domain\Autofill\Resources\DraftResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -160,6 +163,19 @@ final class Draft extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The drafts of the signed-in actor.
+     *
+     * @return ModelQuery<static>
+     */
+    #[Override]
+    public static function offeredQuery(): ModelQuery
+    {
+        $current = Container::getInstance()->make(CurrentActor::class);
+
+        return self::query()->ownedBy($current->actor()->actorId());
+    }
+
+    /**
      * The draft as other code reads it.
      */
     #[Override]
@@ -200,7 +216,11 @@ final class Draft extends RootModel
      */
     public function prompt(): string
     {
-        $lines = array_map(static fn (DraftFieldData $field): string => "- {$field->name}: {$field->label}", $this->fields->all());
+        $lines = array_map(
+            static fn (DraftFieldData $field): string => "- {$field->name}: {$field->label}",
+            $this->fields->all(),
+        );
+
         $fields = implode("\n", $lines);
 
         return __('autofill.prompts.draft', [

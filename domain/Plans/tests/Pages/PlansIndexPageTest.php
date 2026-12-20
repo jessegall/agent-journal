@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
-use App\Engine\Domains\DomainRegistry;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Autofill\AutofillDomain;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -28,10 +26,14 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(PlansIndexPage::class)]
 final class PlansIndexPageTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_plans_show_newest_number_first(): void
     {
         $this->plan();
@@ -51,7 +53,7 @@ final class PlansIndexPageTest extends EngineTestCase
 
         config(['journal.domains' => array_values(array_diff(config('journal.domains'), [AutofillDomain::class]))]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('landing.ways', 1)
@@ -61,6 +63,8 @@ final class PlansIndexPageTest extends EngineTestCase
     public function test_the_page_offers_a_new_plan_and_sends_its_form(): void
     {
         $this->actor();
+
+        $this->codexAccount('Work');
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('plans.actions.label'))

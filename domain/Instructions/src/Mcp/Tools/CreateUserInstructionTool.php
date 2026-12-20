@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('instructions_create')]
 #[Description('instructions.mcp.tools.create.description')]
 final class CreateUserInstructionTool extends CommandTool
 {
-    protected string $name = 'instructions_create';
-
     protected string $command = CreateUserInstructionCommand::class;
 
     /**

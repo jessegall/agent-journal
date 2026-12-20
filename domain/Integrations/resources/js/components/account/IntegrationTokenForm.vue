@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import StepButtons from "@components/layout/StepButtons.vue";
 import { useForm } from "@inertiajs/vue3";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Field from "@components/form/Field.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
-import { dialogPageClose } from "@shared/dialogPage";
+import { useDialog } from "@shared/useDialog";
 import type { IntegrationTokenFormData } from "@generated/types/integrations";
 
 /**
@@ -21,13 +22,15 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const CLOSE_DIALOG = dialogPageClose();
-
 // ----------[ State ]----------
 
 const submission = useForm({
     token: "",
 }).dontRemember("token");
+
+// ----------[ Composables ]----------
+
+const { close } = useDialog();
 
 // ----------[ Methods ]----------
 
@@ -50,16 +53,16 @@ function send(): void {
             secret
             data-integration-token
         />
-        <div class="flex justify-end gap-2">
-            <GhostButton @click="CLOSE_DIALOG?.()">{{ tokenForm.cancel }}</GhostButton>
+        <StepButtons class="ml-auto">
+            <GhostButton @click="close">{{ tokenForm.cancel }}</GhostButton>
             <PrimaryButton
-                type="submit"
                 :pending="submission.processing"
                 :disabled="!submission.token"
                 data-integration-token-submit
+                @click="send"
             >
                 {{ tokenForm.submit }}
             </PrimaryButton>
-        </div>
+        </StepButtons>
     </form>
 </template>

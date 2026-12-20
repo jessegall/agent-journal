@@ -6,11 +6,11 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,11 +22,16 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatTabData extends JournalData implements Contextual
 {
     /**
+     * The key of the tab of a chat that is not started yet.
+     */
+    public const string NEW_CHAT = 'new';
+
+    /**
      * @param  string  $key
      * @param  string  $label
      * @param  string  $href
-     * @param  string  $closeUrl
-     * @param  string  $moveUrl
+     * @param  Option<string>  $closeUrl  none for a chat that is not started yet
+     * @param  Option<string>  $moveUrl  none for a chat that is not started yet
      * @param  int  $count  the messages the viewer has not read
      * @param  bool  $isWaiting  whether a card docked in the chat waits for the viewer
      * @param  bool  $isPinned  whether the viewer pinned the tab, so it stands first and stays
@@ -35,12 +40,11 @@ final class ChatTabData extends JournalData implements Contextual
      * @param  Option<MenuReferenceData>  $contextMenu  the chat's menu, which the tab opens on a right click
      */
     public function __construct(
-        #[Ulid]
         public readonly string $key,
         public readonly string $label,
         public readonly string $href,
-        public readonly string $closeUrl,
-        public readonly string $moveUrl,
+        public readonly Option $closeUrl,
+        public readonly Option $moveUrl,
         public readonly int $count,
         public readonly bool $isWaiting,
         public readonly bool $isPinned,
@@ -48,6 +52,20 @@ final class ChatTabData extends JournalData implements Contextual
         public readonly Option $agent,
         public readonly Option $contextMenu,
     ) {}
+
+    /**
+     * The tab of a chat that is not started yet, which stands last.
+     */
+    public static function ofNewChat(): self
+    {
+        return self::from([
+            'key' => self::NEW_CHAT,
+            'label' => __('chat.unnamed'),
+            'href' => route('chats.new'),
+            'count' => 0,
+            'openedRank' => 0,
+        ]);
+    }
 
     /**
      * The tab of an inbox's chat, read with its unread count, with its agent; the open chat's tab shows no unread count,
@@ -78,8 +96,8 @@ final class ChatTabData extends JournalData implements Contextual
             $inbox->id,
             $inbox->label,
             $href,
-            $closeUrl,
-            $moveUrl,
+            new Some($closeUrl),
+            new Some($moveUrl),
             $unreadCount,
             $isWaiting,
             $isPinned,

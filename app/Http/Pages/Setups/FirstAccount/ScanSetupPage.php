@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
+use App\Http\Middleware\TwoStepSetupGuard;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use App\Models\User;
@@ -26,7 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * for the six-digit code that turns two-step sign-in on.
  */
 #[TypeScript]
-#[Route('/setup/scan', 'setup.scan', ['auth', RecordSetupStep::class])]
+#[Route('/setup/scan', 'setup.scan', ['auth', TwoStepSetupGuard::class, RecordSetupStep::class])]
 final class ScanSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(CurrentActor::class)]

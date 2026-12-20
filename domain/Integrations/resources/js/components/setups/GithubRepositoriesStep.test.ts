@@ -8,6 +8,7 @@ type Reload = { data: { words: string }; onCancelToken: (token: { cancel: () => 
 const reloads: Reload[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {}, url: "/" }),
     router: { reload: (options: Reload) => reloads.push(options), visit: vi.fn() },
     Deferred: defineComponent({
         setup:
@@ -34,7 +35,7 @@ describe("GithubRepositoriesStep", () => {
                     isFinished: false,
                 } as never,
                 picker: { searchLabel: "Search", loadingText: "", tryAgainLabel: "", noMatchText: "" } as never,
-                previewHref: "/preview",
+                previewStep: { href: "/preview", dialog: null },
             },
         });
         const cancel = vi.fn();
@@ -45,6 +46,6 @@ describe("GithubRepositoriesStep", () => {
         search.vm.$emit("search", "sock");
 
         expect(cancel).toHaveBeenCalledOnce();
-        expect(reloads.map((reload) => reload.data.words)).toEqual(["so", "sock"]);
+        expect(reloads.map((reload) => reload.data.words)).toEqual(["", "so", "sock"]);
     });
 });

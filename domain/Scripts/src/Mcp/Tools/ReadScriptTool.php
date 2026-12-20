@@ -11,13 +11,13 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('scripts_read')]
 #[Description('scripts.mcp.tools.read.description')]
 final class ReadScriptTool extends JournalTool
 {
-    protected string $name = 'scripts_read';
-
     /**
      * Gives the script with the check of its working copy.
      */

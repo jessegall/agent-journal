@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
 use Domain\Profiles\Data\ArrangeToolkitSelectionData;
 use Domain\Profiles\Exceptions\ProfileRefused;
@@ -15,6 +13,8 @@ use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Override;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(ArrangeToolkitSelectionCommand::class)]
 final class ArrangeToolkitSelectionTest extends EngineTestCase

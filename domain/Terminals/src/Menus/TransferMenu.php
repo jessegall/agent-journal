@@ -7,6 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuButtonData;
 use App\Http\TerminalMenus\Data\MenuListData;
@@ -18,6 +19,7 @@ use Override;
  * One transfer of files between a linked folder and the journal, at the step it is at: comparing, choosing files, on its
  * way, done or failed.
  */
+#[TerminalKey('transfer')]
 final class TransferMenu extends TerminalMenu
 {
     /**
@@ -34,15 +36,6 @@ final class TransferMenu extends TerminalMenu
         public readonly array $chosen,
         public readonly Option $address = new None(),
     ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'transfer';
-    }
 
     /**
      * {@inheritDoc}

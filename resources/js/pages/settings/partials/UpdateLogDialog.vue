@@ -1,52 +1,38 @@
 <script setup lang="ts">
-import { usePage, usePoll } from "@inertiajs/vue3";
-import { computed } from "vue";
-import ReadingDialog from "@components/dialog/ReadingDialog.vue";
+import { usePoll } from "@inertiajs/vue3";
+import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
-import type { UpdateLogDialogData } from "@/generated/types/core";
+import type { UpdateLogData } from "@/generated/types/core";
+import { translate } from "@shared/translate";
 
 /**
- * What the last update printed, read when the dialog opens and again every few seconds while it is open.
+ * What the last update printed, read again every few seconds while it is open.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
-    dialog: UpdateLogDialogData;
-}>();
-
-const emit = defineEmits<{
-    close: [];
+    content?: UpdateLogData;
 }>();
 
 const POLL_INTERVAL = 2000;
 
-// ----------[ Composables ]----------
-
-const page = usePage<{ updateLog?: string | null }>();
-
-// ----------[ Computed ]----------
-
-const updateLog = computed(() => page.props.updateLog);
-
 // ----------[ Lifecycle ]----------
 
-usePoll(POLL_INTERVAL, { only: ["updateLog"] }, { background: "pause" });
+usePoll(POLL_INTERVAL, { only: ["dialog"], preserveUrl: true }, { background: "pause" });
 </script>
 
 <template>
-    <ReadingDialog
-        :title="dialog.title"
+    <OpenedDialog
+        :title="translate('core.frontend.settings.update_log_dialog.title')"
+        :close-label="translate('core.frontend.settings.update_log_dialog.close')"
         size="lg"
-        only="updateLog"
-        :waiting-text="dialog.readingText"
-        :close-label="dialog.closeLabel"
-        @close="emit('close')"
+        body-height="tall"
     >
-        <div class="h-[60vh]" data-update-log>
-            <TerminalScreen :content="updateLog">
-                <pre class="m-0 px-3 py-2 whitespace-pre-wrap text-term-out" v-text="updateLog"></pre>
+        <div class="h-full" data-update-log>
+            <TerminalScreen :content="content?.log ?? undefined">
+                <pre class="m-0 px-3 py-2 whitespace-pre-wrap text-term-out" v-text="content?.log"></pre>
             </TerminalScreen>
         </div>
-    </ReadingDialog>
+    </OpenedDialog>
 </template>

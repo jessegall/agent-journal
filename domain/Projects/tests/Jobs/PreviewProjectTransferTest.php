@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\TransferChangeData;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Jobs\PreviewProjectTransfer;
@@ -15,6 +13,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(PreviewProjectTransfer::class)]
 final class PreviewProjectTransferTest extends EngineTestCase

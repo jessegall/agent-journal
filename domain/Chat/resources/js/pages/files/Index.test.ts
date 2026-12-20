@@ -2,8 +2,8 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
-import { filePreview, fileTile } from "../../components/reader/filePreview.fixture";
-import { listPageLayout } from "@layouts/listPage.fixture";
+import { filePreview, fileTile } from "../../testing/filePreview";
+import { listPageLayout } from "@shared/testing/listPage";
 
 vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),

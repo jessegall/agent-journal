@@ -56,7 +56,7 @@ function item(key: string, isPinned = false): DockItemData {
 
 describe("DockedCard", () => {
     it("closes through the page and says so, so the dock can move the focus on", async () => {
-        const shown = mount(hosted(DockedCard), { props: { item: item("1"), openLabel: "Open" } });
+        const shown = mount(hosted(DockedCard), { props: { item: item("1") } });
 
         await shown.get("[data-dock-close]").trigger("click");
         await flushPromises();

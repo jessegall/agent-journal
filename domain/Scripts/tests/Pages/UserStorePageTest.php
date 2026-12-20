@@ -6,8 +6,6 @@ namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
@@ -16,6 +14,8 @@ use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Scripts\Http\Pages\UserStorePage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(UserStorePage::class)]
 final class UserStorePageTest extends EngineTestCase

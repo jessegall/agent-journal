@@ -9,12 +9,16 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\EntryReferenceData;
@@ -31,6 +35,8 @@ use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Events\ToolkitEntryRevisionReleased;
 use Domain\Toolkits\Events\ToolkitEntryUpdated;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Http\Dialogs\CopyToolkitDialog;
+use Domain\Toolkits\Http\Dialogs\EditToolkitDialog;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitEntryRelationApi;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
@@ -67,7 +73,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(\Domain\Toolkits\Enums\EntryOrigin $origin)
  * @method static \App\Engine\Domains\ModelQuery<static> forType(\Domain\Toolkits\Enums\EntryType $type)
  * @method static \App\Engine\Domains\ModelQuery<static> forTypes(list<\Domain\Toolkits\Enums\EntryType> $types)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> loadingRevisions(list<int> $numbers)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> offeringAnyProgram(list<string> $programs)
@@ -83,7 +91,10 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('toolkit_entries')]
+#[Searchable('name', 'key', 'words')]
 #[ReloadSignal(ToolkitEntryEvent::class)]
+#[Dialog(CopyToolkitDialog::class, EditToolkitDialog::class)]
+#[Mentionable(['toolkit'], ['name' => ColumnMatch::ExactText])]
 final class ToolkitEntry extends RootModel implements ActionableRecord, ReadableRecord, SearchableRecord
 {
     use MatchesWords;
@@ -323,15 +334,6 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
             ->map(fn (ToolkitRevision $revision): FrozenEntryData => $revision->frozen($this))
             ->values()
             ->all();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['name', 'key', 'words'];
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Responses\Contracts;
 
+use App\Engine\Options\Option;
+use App\Http\Data\DialogReferenceData;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -18,17 +20,33 @@ interface PageActionResponder
 
     /**
      * Goes back to the page and shows the notice.
+     *
+     * @param  Option<string>|string  $notice
+     * @return RedirectResponse
      */
-    public function backWithNotice(string $notice): RedirectResponse;
+    public function backWithNotice(Option|string $notice): RedirectResponse;
 
     /**
      * Goes back and shows the notice, for an action that deleted the record; from the record's own page, which is gone, it
      * goes to the list above it.
+     *
+     * @param  string  $recordId
+     * @param  Option<string>|string  $notice
+     * @return RedirectResponse
      */
-    public function afterDelete(string $recordId, string $notice): RedirectResponse;
+    public function afterDelete(string $recordId, Option|string $notice): RedirectResponse;
 
     /**
      * Goes to another page and shows the notice, such as the page of the record the action created.
+     *
+     * @param  string  $address
+     * @param  Option<string>|string  $notice
+     * @return RedirectResponse
      */
-    public function redirectWithNotice(string $address, string $notice): RedirectResponse;
+    public function redirectWithNotice(string $address, Option|string $notice): RedirectResponse;
+
+    /**
+     * Back to the page, with the dialog open over it.
+     */
+    public function backWithDialog(DialogReferenceData $dialog): RedirectResponse;
 }

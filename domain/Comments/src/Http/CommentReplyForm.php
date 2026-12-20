@@ -26,8 +26,18 @@ final readonly class CommentReplyForm
             'parentCommentId' => $comment->id,
         ];
 
-        $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, $values);
-
-        return CreationFormData::of(DialogReferenceData::to(self::class), __('comments.reply_form.label'), [CreationFieldData::multiline('text', __('comments.reply_form.label'), __('comments.reply_form.placeholder'))], __('comments.reply_form.label'), $url);
+        return CreationFormData::of(
+            DialogReferenceData::to(self::class),
+            __('comments.reply_form.label'),
+            [
+                CreationFieldData::multiline(
+                    'text',
+                    __('comments.reply_form.label'),
+                    __('comments.reply_form.placeholder'),
+                ),
+            ],
+            __('comments.reply_form.label'),
+            ReaderActionAddress::withoutRecord(CreateCommentCommand::class, $values),
+        );
     }
 }

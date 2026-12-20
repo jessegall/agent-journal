@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-import { mount, type VueWrapper } from "@vue/test-utils";
+import type { VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { hosted } from "@shared/testing/pageActionHost";
+import { closeOpenedDialog, mountDialogOnPage } from "@shared/testing/openedDialog";
 import type { PageActionData } from "@generated/types/core";
 import type { ArchiveVerificationData, ToolkitArchiveFormData } from "@generated/types/toolkits";
 
@@ -12,15 +12,17 @@ vi.mock("@inertiajs/vue3", () => ({
     router: {
         visit: (href: string, options: { method: string }) => visit(href, options),
         on: () => () => undefined,
+        reload: () => undefined,
+        replaceProp: () => undefined,
     },
     useForm: (values: Record<string, unknown>) => ({
         post: (href: string) => post(href, values),
     }),
-    usePage: () => ({ props: { errors: {} } }),
+    usePage: () => ({ props: { errors: {} }, url: "/" }),
     useProp: () => ({ value: { value: null } }),
 }));
 
-const { default: ToolkitArchiveDialog } = await import("./ToolkitArchiveDialog.vue");
+const component = { owner: "Toolkits", path: "components/dialog/ToolkitArchiveDialog" };
 
 const sha256 = "a".repeat(64);
 
@@ -75,17 +77,13 @@ describe("ToolkitArchiveDialog", () => {
         post.mockClear();
         visit.mockClear();
     });
-    afterEach(() => dialog.unmount());
+    afterEach(() => closeOpenedDialog(dialog));
 
     const find = (selector: string) => document.body.querySelector<HTMLElement>(selector);
     const button = (selector: string) => find(selector) as HTMLButtonElement;
 
     async function open(verification: ArchiveVerificationData | undefined): Promise<void> {
-        dialog = mount(hosted(ToolkitArchiveDialog), {
-            attachTo: document.body,
-            props: { archive: archiveWith(verification) },
-        });
-        await dialog.vm.$nextTick();
+        dialog = await mountDialogOnPage(component, { archive: archiveWith(verification) });
     }
 
     async function fill(selector: string, text: string): Promise<void> {
@@ -117,13 +115,16 @@ describe("ToolkitArchiveDialog", () => {
         });
     });
 
-    it("saves what was checked, and no longer once something in the form changed", async () => {
+    it("saves what was checked", async () => {
         await open(checked);
 
         button("[data-archive-save]").click();
 
         expect(visit).toHaveBeenCalledWith("/actions/import", expect.objectContaining({ method: "post" }));
+    });
 
+    it("saves nothing once something changed after the check", async () => {
+        await open(checked);
         await fill('[data-entry-column="command"]', "duck");
 
         expect(button("[data-archive-save]").disabled).toBe(true);

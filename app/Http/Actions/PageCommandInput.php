@@ -8,10 +8,13 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandInput;
 use App\Engine\Data\Validation\DataValidator;
+use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Options\Option;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\ReflectedParameter;
 use Illuminate\Http\Request;
 use Override;
+use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Data;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -20,7 +23,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class PageCommandInput implements CommandInput
 {
-    public function __construct(private Request $request, private DataValidator $validator) {}
+    public function __construct(
+        private Request $request,
+        private DataValidator $validator,
+        private ReflectorFactory $reflectors,
+    ) {}
 
     /**
      * The record for the command's target, which is a choice of the form or the one the address names; the value an
@@ -33,6 +40,10 @@ final readonly class PageCommandInput implements CommandInput
             return $this->request->string($parameter->name())->toString();
         }
 
+        if ($this->isSentBoolean($parameter)) {
+            return $this->request->boolean($parameter->name());
+        }
+
         $name = CommandBuilder::argumentOf($parameter->name());
 
         if (! $parameter->hasAttribute(Target::class)) {
@@ -40,6 +51,14 @@ final readonly class PageCommandInput implements CommandInput
         }
 
         return $this->targetFor($parameter, $name);
+    }
+
+    /**
+     * Whether the form sent a yes or no for the parameter.
+     */
+    private function isSentBoolean(ReflectedParameter $parameter): bool
+    {
+        return $parameter->isBoolean() && $this->request->filled($parameter->name());
     }
 
     /**
@@ -76,9 +95,31 @@ final readonly class PageCommandInput implements CommandInput
     #[Override]
     public function dataOf(string $class): Data
     {
-        $values = self::sentValuesOf($this->request->all());
+        $values = self::sentValuesOf([...$this->request->all(), ...$this->emptiedTextsOf($class)]);
 
         return $this->validator->create($class, $values);
+    }
+
+    /**
+     * The texts the form sent empty that the Data lets be empty, each marked Present, so emptying one is a change.
+     *
+     * @param  class-string<Data>  $class
+     * @return array<string, string>
+     */
+    private function emptiedTextsOf(string $class): array
+    {
+        $sent = $this->request->all();
+        $emptied = [];
+
+        foreach ($this->reflectors->make($class)->properties() as $property) {
+            $isEmptied = array_key_exists($property->name(), $sent) && $sent[$property->name()] === null;
+
+            if ($isEmptied && $property->hasAttribute(Present::class)) {
+                $emptied[$property->name()] = WrittenText::EMPTY_TEXT;
+            }
+        }
+
+        return $emptied;
     }
 
     /**

@@ -55,9 +55,7 @@ final readonly class TerminalTextsFile implements PregeneratedFile
 
         foreach ($this->languageFileNames() as $name) {
             foreach ((array) $this->translator->get($name) as $key => $text) {
-                $isScriptText = str_starts_with((string) $key, self::KEY_PREFIX);
-
-                if ($isScriptText) {
+                if (str_starts_with((string) $key, self::KEY_PREFIX)) {
                     $lines[] = self::nameOf((string) $key)."\t{$text}";
                 }
             }

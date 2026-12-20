@@ -6,11 +6,12 @@ namespace Tests\Fixtures\RefactorTools\PageRoutes\src;
 
 use Countable;
 use Override;
-use App\Http\Screens\Contracts\ScreenProvider;
+use App\Engine\Domains\Attributes\Registers;
 use Tests\Fixtures\RefactorTools\PageRoutes\src\ShelfIndexPage;
 use Tests\Fixtures\RefactorTools\PageRoutes\src\ShelfBooksPage;
 
-final readonly class ShelvesDomain implements Countable, ScreenProvider
+#[Registers(pages: [ShelfIndexPage::class, ShelfBooksPage::class])]
+final readonly class ShelvesDomain implements Countable
 {
     #[Override]
     public function count(): int
@@ -23,10 +24,5 @@ final readonly class ShelvesDomain implements Countable, ScreenProvider
         return [
             dirname(__DIR__).'/routes/web.php',
         ];
-    }
-    #[Override]
-    public function screens(): array
-    {
-        return [ShelfIndexPage::class, ShelfBooksPage::class];
     }
 }

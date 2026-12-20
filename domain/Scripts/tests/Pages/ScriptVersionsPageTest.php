@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Options\None;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Http\Pages\ScriptVersionsPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ScriptVersionsPage::class)]
 final class ScriptVersionsPageTest extends EngineTestCase

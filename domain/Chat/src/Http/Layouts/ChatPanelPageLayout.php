@@ -6,10 +6,7 @@ namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Data\PageComponentData;
-use App\Http\Data\PageNoticeData;
 use App\Http\Screens\Attributes\ParentPage;
-use App\Http\Screens\Contracts\ChildScreen;
 use Domain\Chat\Http\Pages\ChatShowPage;
 use Override;
 
@@ -18,18 +15,8 @@ use Override;
  * domain class's child pages; the page sends what the panel shows as its own items.
  */
 #[ParentPage(ChatShowPage::class)]
-abstract class ChatPanelPageLayout extends ChatPageLayout implements ChildScreen
+abstract class ChatPanelPageLayout extends ChatPageLayout
 {
-    /**
-     * What the panel shows while it holds nothing yet; its icon is the panel tab's too.
-     */
-    abstract public static function emptyNotice(): PageNoticeData;
-
-    /**
-     * The component that draws the panel's items.
-     */
-    abstract public static function panelComponent(): PageComponentData;
-
     /**
      * The page itself is the open panel.
      *

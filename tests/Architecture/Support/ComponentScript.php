@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use LogicException;
+
 /**
  * The script of a component as its imports, its description and its statements.
  */
@@ -27,7 +29,7 @@ final readonly class ComponentScript
     /**
      * The token.
      */
-    private const string TOKEN = '~/\*.*?\*/|//[^\n]*|"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|`(?:\\\\.|[^`\\\\])*`|.~s';
+    private const string TOKEN = '~/\*.*?\*/|//[^\n]*|(?<=[=(,:!&|?\[]\s|[=(,:!&|?\[])/(?![/*])(?:\\\\.|\[(?:\\\\.|[^\]\\\\\n])*\]|[^/\\\\\n\[])+/[a-z]*|"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|`(?:\\\\.|[^`\\\\])*`|.~s';
 
     /**
      * @param  string  $imports  the imports as they are written
@@ -238,6 +240,10 @@ final readonly class ComponentScript
                 $comment = '';
                 $code = '';
             }
+        }
+
+        if (trim($code) !== '') {
+            throw new LogicException("No end was found to the statement at line {$line} of a script.");
         }
 
         if (trim($comment) !== '') {

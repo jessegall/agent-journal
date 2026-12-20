@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use BackedEnum;
-use Domain\Scripts\Contracts\ScriptEnum;
+use Domain\Scripts\Attributes\EnumWord;
 use Override;
 use UnitEnum;
 
@@ -15,7 +15,7 @@ use UnitEnum;
  */
 final readonly class RegisteredEnum extends GroupedName
 {
-    public function __construct(public ScriptEnum $enum)
+    public function __construct(public EnumWord $enum)
     {
         parent::__construct($enum);
     }
@@ -38,7 +38,7 @@ final readonly class RegisteredEnum extends GroupedName
     {
         $values = [];
 
-        foreach ($this->enum->enum()::cases() as $case) {
+        foreach ($this->enum->enum::cases() as $case) {
             $values["{$this->name()}.{$case->name}"] = self::valueOf($case);
         }
 

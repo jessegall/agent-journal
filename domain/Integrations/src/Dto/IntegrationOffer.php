@@ -17,7 +17,7 @@ final class IntegrationOffer extends JournalDto
      * @param  string  $provider
      * @param  string  $name
      * @param  string  $state
-     * @param  int|Optional  $account  the number of the agent's own account
+     * @param  string|Optional  $account  the id of the agent's own account
      * @param  string|Optional  $accountHref  where a user opens that account
      * @param  list<string>  $reads  each read as service.list
      */
@@ -25,7 +25,7 @@ final class IntegrationOffer extends JournalDto
         public readonly string $provider,
         public readonly string $name,
         public readonly string $state,
-        public readonly int|Optional $account,
+        public readonly string|Optional $account,
         public readonly string|Optional $accountHref,
         public readonly array $reads,
     ) {}

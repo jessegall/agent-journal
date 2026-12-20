@@ -20,7 +20,6 @@ final class ChatDockData extends JournalData
      * @param  string  $label
      * @param  string  $foldLabel
      * @param  string  $unfoldLabel
-     * @param  string  $openLabel
      */
     public function __construct(
         public readonly string $chatKey,
@@ -29,6 +28,5 @@ final class ChatDockData extends JournalData
         public readonly string $label,
         public readonly string $foldLabel,
         public readonly string $unfoldLabel,
-        public readonly string $openLabel,
     ) {}
 }

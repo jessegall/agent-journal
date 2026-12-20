@@ -210,7 +210,7 @@ final class FrontendTextReader
         $withoutArguments = MatchRemover::remove('/:[a-z_]+/', $words);
         $hasWord = preg_match(FrontendTextScan::WHOLE_WORD, $withoutArguments) === 1;
         $isStyle = preg_match('/^[^\p{Lu}]*\b[a-z]+-[a-z0-9\[]+/u', $withoutArguments) === 1;
-        $isCode = preg_match('/\w extends \w|\w\.\w+\(|^#|^\p{Lu}+$/u', $words) === 1;
+        $isCode = preg_match('/\w extends \w|\w\.\w+\(|\w\[|^[#<]|^\p{Lu}+$|^[a-z_]+$/u', $words) === 1;
 
         return $hasWord && ! $isStyle && ! $isCode;
     }

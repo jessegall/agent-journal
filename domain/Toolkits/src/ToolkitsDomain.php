@@ -4,19 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
-use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
-use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Domains\ScheduledJob;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ScreenProvider;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
@@ -50,7 +45,40 @@ use Override;
 /**
  * Toolkits: the command-line programs agents run, from a catalogue of kits and tools, and the images built with them.
  */
-final readonly class ToolkitsDomain implements Domain, ExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
+#[Registers(
+    models: ['toolkit' => ToolkitEntry::class],
+    commands: [
+        CreateToolkitEntryCommand::class,
+        UpdateToolkitEntryCommand::class,
+        VerifyToolkitArchiveCommand::class,
+        CopyToolkitEntryCommand::class,
+        ArchiveToolkitEntryCommand::class,
+        ImportToolkitCatalogueCommand::class,
+        ImportToolkitArchiveCommand::class,
+        RecordArchiveFindingsCommand::class,
+        RepairToolkitBuildCommand::class,
+        ResumeToolkitBuildCommand::class,
+        RetryToolkitBuildCommand::class,
+        RequestToolkitBuildCommand::class,
+        RecordToolkitAttemptCommand::class,
+    ],
+    tools: [
+        IndexToolkitsTool::class,
+        CreateToolkitTool::class,
+        UpdateToolkitTool::class,
+        CopyToolkitTool::class,
+        ArchiveToolkitTool::class,
+        RetryToolkitBuildTool::class,
+    ],
+    pages: [ToolkitsIndexPage::class, ToolsPage::class, ToolShowPage::class, ToolkitEntryShowPage::class],
+    extensions: [
+        RunningToolkitWork::class,
+        ToolkitImageSource::class,
+        ToolkitCatalogueRefresh::class,
+        ToolkitBuildRecovery::class,
+    ],
+)]
+final readonly class ToolkitsDomain implements Domain
 {
     /**
      * {@inheritDoc}
@@ -76,74 +104,7 @@ final readonly class ToolkitsDomain implements Domain, ExtensionProvider, Runnin
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration();
-    }
-
-    /**
-     * The one class other domains read and write it through.
-     *
-     * @return class-string<Contracts\ToolkitsApi>
-     */
-    public function api(): string
-    {
-        return ToolkitsApi::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function commands(): array
-    {
-        return [
-            CreateToolkitEntryCommand::class,
-            UpdateToolkitEntryCommand::class,
-            VerifyToolkitArchiveCommand::class,
-            CopyToolkitEntryCommand::class,
-            ArchiveToolkitEntryCommand::class,
-            ImportToolkitCatalogueCommand::class,
-            ImportToolkitArchiveCommand::class,
-            RecordArchiveFindingsCommand::class,
-            RepairToolkitBuildCommand::class,
-            ResumeToolkitBuildCommand::class,
-            RetryToolkitBuildCommand::class,
-            RequestToolkitBuildCommand::class,
-            RecordToolkitAttemptCommand::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function scheduledJobs(): array
-    {
-        return [new ScheduledJob(ToolkitCatalogueRefresh::class, 1), new ScheduledJob(ToolkitBuildRecovery::class, 1)];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function runningWorkSources(): array
-    {
-        return [RunningToolkitWork::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function tools(): array
-    {
-        return [
-            IndexToolkitsTool::class,
-            CreateToolkitTool::class,
-            UpdateToolkitTool::class,
-            CopyToolkitTool::class,
-            ArchiveToolkitTool::class,
-            RetryToolkitBuildTool::class,
-        ];
+        return new DependencyDeclaration(required: [InboxesDomain::class]);
     }
 
     /**
@@ -177,43 +138,7 @@ final readonly class ToolkitsDomain implements Domain, ExtensionProvider, Runnin
      * {@inheritDoc}
      */
     #[Override]
-    public function screens(): array
-    {
-        return [ToolkitsIndexPage::class, ToolsPage::class, ToolShowPage::class, ToolkitEntryShowPage::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function recordTypes(): array
-    {
-        return ['toolkit' => ToolkitEntry::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(ToolkitEntry::class);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function settings(): array
-    {
-        return [];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function states(): array
     {
         return [];
     }
@@ -225,16 +150,13 @@ final readonly class ToolkitsDomain implements Domain, ExtensionProvider, Runnin
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('toolkits.index', __('toolkits.title'), Icon::Toolbox, section: NavigationSection::Knowledge, position: 50),
+            new NavigationItem(
+                'toolkits.index',
+                __('toolkits.title'),
+                Icon::Toolbox,
+                section: NavigationSection::Knowledge,
+                position: 50,
+            ),
         );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function extensions(): array
-    {
-        return [ToolkitImageSource::class];
     }
 }

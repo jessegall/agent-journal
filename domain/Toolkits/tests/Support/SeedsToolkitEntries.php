@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Support;
 
 use App\Engine\Http\Contracts\DnsHostResolver;
-use App\Engine\Testing\NamedHostResolver;
 use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
@@ -17,6 +16,7 @@ use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Tests\Support\NamedHostResolver;
 
 /**
  * Seeds catalogue entries for toolkit tests: kits through their command with the review their author would see, and

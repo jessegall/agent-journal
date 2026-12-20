@@ -15,11 +15,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
  * @extends IndexTool<Message>
  */
+#[Name('messages_index')]
 #[Description('inboxes.mcp.tools.index_messages.description')]
 final class IndexMessagesTool extends IndexTool
 {
@@ -27,8 +29,6 @@ final class IndexMessagesTool extends IndexTool
      * The body length.
      */
     private const int BODY_LENGTH = 200;
-
-    protected string $name = 'messages_index';
 
     public function __construct(private readonly CurrentActor $current) {}
 
@@ -52,7 +52,6 @@ final class IndexMessagesTool extends IndexTool
     protected function itemOf(Model $record): array
     {
         return [
-            'message' => $record->number,
             'from' => $record->actor_id,
             'body' => Str::limit($record->body, self::BODY_LENGTH),
             'written' => $record->created_at?->toIso8601String(),

@@ -18,9 +18,9 @@ final class ReminderReaderData extends RecordReaderData
      */
     public static function fromReminder(Reminder $reminder): RecordReaderData
     {
-        return self::titled(__('reminders.from_reminder.title', ['number' => $reminder->number]))
-            ->withIcon(Icon::Reminder, $reminder->status->iconStatus())
-            ->withSubtitle($reminder->title)
+        return self::titled($reminder->title)
+            ->withIcon(Icon::Clock, $reminder->status->iconStatus())
+            ->withMeta(__('reminders.from_reminder.title', ['number' => $reminder->number]))
             ->withField(__('reminders.reader_status'), $reminder->status->label())
             ->withTimeField(__('reminders.reader_due'), $reminder->due_at);
     }

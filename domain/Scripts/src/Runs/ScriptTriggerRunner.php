@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
+use App\Engine\Actors\Attributes\ActorKey;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
@@ -376,7 +377,9 @@ final readonly class ScriptTriggerRunner
     {
         $recipients = $this->registry->recipients();
         $recipient = array_find($recipients, static fn (ScriptRecipient $found): bool => $found->includes($actor));
-        $key = Option::fromValue($recipient)->map(static fn (ScriptRecipient $found): string => $found::key());
+
+        $key = Option::fromValue($recipient)
+            ->map(static fn (ScriptRecipient $found): string => ActorKey::of($found)->key);
 
         return $key->flatMap($this->scopeOfKey(...));
     }

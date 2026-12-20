@@ -225,6 +225,14 @@
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/run-tests.php"
         ],
+        "test:docker": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/bin/in-docker.php test:docker-inside"
+        ],
+        "test:docker-inside": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php vendor/bin/phpunit --group end-to-end --exclude-group none tests/Drivers"
+        ],
         "test:affected": [
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/in-docker.php test:affected-inside"

@@ -1,0 +1,163 @@
+<script setup lang="ts">
+import { router } from "@inertiajs/vue3";
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
+import CompareView from "@components/editor/CompareView.vue";
+import TextEditor from "@components/editor/TextEditor.vue";
+import { useTextSaving } from "@components/editor/useTextSaving";
+import FloatingNotice from "@components/feedback/FloatingNotice.vue";
+import ActorAvatar from "@components/icon/ActorAvatar.vue";
+import EditorPageLayout from "@layouts/EditorPageLayout.vue";
+import { pageComponent } from "@layouts/pageComponents";
+import { provideEditorWords } from "@shared/editorWords";
+import { dayTime } from "@shared/format";
+import { translate } from "@shared/translate";
+import { useViewer } from "@/composables/useViewer";
+import type { ChildScreenTabData, EditorTextData, PagePanelData } from "@generated/types/core";
+
+/**
+ * The page a document, a skill or an instruction is read and written on.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    text: EditorTextData;
+    panels: ChildScreenTabData[];
+    quotePanel: ChildScreenTabData | null;
+    panel: PagePanelData;
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+const WORDS = provideEditorWords((shown) => editor.value?.showWords(shown));
+
+// ----------[ State ]----------
+
+const editor = useTemplateRef<InstanceType<typeof TextEditor>>("editor");
+const isComparing = ref(false);
+const filesLine = ref<string | null>(null);
+
+// ----------[ Composables ]----------
+
+const viewer = useViewer();
+const { title, body, state, refusal, save, keepTyped, loadSaved } = useTextSaving(() => props.text);
+
+// ----------[ Computed ]----------
+
+const shownTitle = computed(() => title.value || props.text.titlePlaceholder);
+const isUnsaved = computed(() => state.value === "failed" || state.value === "changed");
+const authorLine = computed(() => (isUnsaved.value ? translate("core.frontend.editor.not_saved") : lineWithTime()));
+const typedText = computed(() => ({ name: viewer.name.value, body: body.value }));
+const other = computed(() => ({ name: props.text.authorName, body: props.text.body }));
+
+const notice = computed(() => {
+    if (state.value === "failed") {
+        const text = refusal.value ?? translate("core.frontend.editor.not_saved_notice");
+
+        return { text, action: translate("core.frontend.editor.try_again"), run: save };
+    }
+
+    if (state.value === "changed") {
+        const text = translate("core.frontend.editor.changed_notice", { name: props.text.authorName });
+
+        return { text, action: translate("core.frontend.editor.compare"), run: compare };
+    }
+
+    return filesLine.value ? { text: filesLine.value } : null;
+});
+
+// ----------[ Lifecycle ]----------
+
+onMounted(() => window.addEventListener("keydown", pressKey));
+onBeforeUnmount(() => window.removeEventListener("keydown", pressKey));
+
+// ----------[ Methods ]----------
+
+function lineWithTime(): string {
+    const { authorLine: line, authorTime } = props.text;
+
+    return authorTime ? `${line}, ${dayTime(authorTime, new Date())}` : line;
+}
+
+function quote(chosen: string): void {
+    if (!props.quotePanel) return;
+
+    WORDS.quote.value = chosen;
+
+    if (props.panel.openKey !== props.quotePanel.key) open(props.quotePanel.href);
+}
+
+function open(href: string): void {
+    router.visit(href, { preserveState: true, preserveScroll: true });
+}
+
+function pressKey(event: KeyboardEvent): void {
+    const isPanelKey = event.code === "Backslash" && event.shiftKey && (event.metaKey || event.ctrlKey);
+
+    if (!isPanelKey || !props.panels[0]) return;
+
+    event.preventDefault();
+    open(props.panel.openKey && props.panel.closeHref ? props.panel.closeHref : props.panels[0].href);
+}
+
+function compare(): void {
+    isComparing.value = true;
+}
+
+function saveTypedText(): void {
+    isComparing.value = false;
+    keepTyped();
+}
+
+function loadSavedText(): void {
+    isComparing.value = false;
+    loadSaved();
+}
+</script>
+
+<template>
+    <EditorPageLayout :title="shownTitle" :text="text" :panels="panels" :panel="panel">
+        <template v-if="isComparing">
+            <CompareView :yours="typedText" :other="other" @keep-yours="saveTypedText" @keep-other="loadSavedText" />
+        </template>
+        <template v-else>
+            <TextEditor
+                ref="editor"
+                v-model:title="title"
+                v-model:body="body"
+                class="px-6 pt-22 pb-15 max-[760px]:px-5 max-[760px]:pt-7"
+                :title-placeholder="text.titlePlaceholder"
+                :body-placeholder="text.bodyPlaceholder"
+                :is-readonly="!text.saveHref"
+                :quote-label="quotePanel?.label"
+                :placeholders="text.placeholders"
+                :files-href="text.filesHref"
+                :previous-body="text.previousBody ?? undefined"
+                :marked-words="WORDS.marked.value"
+                :pointed-words="WORDS.pointed.value"
+                @quote="quote"
+                @files="filesLine = $event"
+            >
+                <template #author>
+                    <ActorAvatar :name="text.authorName" />
+                    <span role="status">{{ authorLine }}</span>
+                </template>
+            </TextEditor>
+        </template>
+        <template v-if="notice && !isComparing" #notice>
+            <FloatingNotice :text="notice.text">
+                <template v-if="notice.action">
+                    <SecondaryButton size="small" @click="notice.run">
+                        {{ notice.action }}
+                    </SecondaryButton>
+                </template>
+            </FloatingNotice>
+        </template>
+        <template v-if="panel.component" #panel>
+            <component :is="pageComponent(panel.component)" v-bind="$attrs" :text="text" />
+        </template>
+    </EditorPageLayout>
+</template>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Commands\CreateUserInstruction;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Instructions\Data\CreateUserInstructionData;
@@ -15,8 +16,8 @@ final readonly class CreateUserInstructionHandler extends CommandHandler
     /**
      * Creates and gives back a piece of instructions every agent reads.
      */
-    public function handle(CreateUserInstructionData $data): UserInstruction
+    public function handle(Actor $actor, CreateUserInstructionData $data): UserInstruction
     {
-        return UserInstruction::create($data);
+        return UserInstruction::create($actor, $data);
     }
 }

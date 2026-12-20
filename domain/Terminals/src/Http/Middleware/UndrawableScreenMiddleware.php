@@ -95,9 +95,8 @@ final readonly class UndrawableScreenMiddleware
     private static function usedSectionsOf(JsonResponse $response): array
     {
         $body = $response->getData(true);
-        $isScreen = array_key_exists('sections', $body);
 
-        if (! $isScreen) {
+        if (! array_key_exists('sections', $body)) {
             return [];
         }
 

@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\AccountLimitsData;
 use App\Http\Data\UsageData;
 use App\Http\Menus\Data\MenuReferenceData;
+use Domain\Chat\Data\ChatAgentChoicesData;
 use Domain\Chat\Data\ChatAgentData;
 
 /**
@@ -89,6 +90,17 @@ final class ChatAgentDataBuilding extends ValueBuilding
     public function settings(array $settings): self
     {
         return $this->with('settings', $settings);
+    }
+
+    /**
+     * The builder with the choices set.
+     *
+     * @param  Option<ChatAgentChoicesData>|ChatAgentChoicesData  $choices
+     * @return self
+     */
+    public function choices(mixed $choices): self
+    {
+        return $this->with('choices', $choices);
     }
 
     /**

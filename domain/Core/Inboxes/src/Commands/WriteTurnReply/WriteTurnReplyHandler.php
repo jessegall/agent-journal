@@ -13,8 +13,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Dto\TaggedReplyText;
+use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Generator;
 use Illuminate\Http\UploadedFile;
 
 #[Handles(WriteTurnReplyCommand::class)]
@@ -30,7 +32,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesToMessage
      * @param  CreateMessageData  $data
-     * @return Message
+     * @return Generator<int, MentionLinker, mixed, Message>
      */
     public function handle(
         WriteTurnReplyCommand $command,
@@ -39,19 +41,41 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         Actor $actor,
         Option $repliesToMessage,
         CreateMessageData $data,
-    ): Message {
-        $tagged = $command->taggedText();
+    ): Generator {
+        $tagged = $repliesToMessage
+            ->map(static fn (Message $given): TaggedReplyText => $command->taggedText()->inOneReplyTo($given->id))
+            ->getOrCall($command->taggedText(...));
+
         $writtenReplies = $this->writtenRepliesTo($tagged->replies, $inbox, $run, $actor, $repliesToMessage);
 
         $body = $this->turnBodyOf($tagged, $writtenReplies);
 
         if ($writtenReplies !== [] && self::isBlank($body, $data->files)) {
+            yield from self::mentionsOf($writtenReplies);
+
             return array_first($writtenReplies);
         }
 
         $reply = CreateMessageData::new($body, files: $data->files);
 
-        return $inbox->addTurnReply($actor, $run, $repliesToMessage, $reply);
+        $message = $inbox->addTurnReply($actor, $run, $repliesToMessage, $reply);
+
+        yield from self::mentionsOf([...$writtenReplies, $message]);
+
+        return $message;
+    }
+
+    /**
+     * A look for the records each of the messages names.
+     *
+     * @param  array<array-key, Message>  $messages
+     * @return Generator<int, MentionLinker, mixed, void>
+     */
+    private static function mentionsOf(array $messages): Generator
+    {
+        foreach ($messages as $message) {
+            yield new MentionLinker($message->inbox_id, $message->id);
+        }
     }
 
     /**
@@ -161,7 +185,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $inbox = Inbox::query()->whereKey($words->inboxId)->option();
 
         return $inbox->flatMap(
-            static fn (Inbox $found): Option => $found->firstMessagesNumbered($words->messageNumber),
+            static fn (Inbox $found): Option => Option::fromValue($found->getMessages([$words->messageId])->first()),
         );
     }
 }

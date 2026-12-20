@@ -5,7 +5,7 @@ import InstructionPreview from "@components/instructions/InstructionPreview.vue"
 
 const preview = {
     agents: [
-        { value: "01JA", label: "Ada", parentValue: null, note: null, isUnavailable: false, href: null, icon: null },
+        { value: "01JA", label: "Ada", parentValue: null, note: null, isUnavailable: false, icon: null, dialog: null },
     ],
     agentId: "01JA",
     access: "Shown with the access of Ada.",
@@ -29,7 +29,6 @@ const preview = {
     ],
     size: "3 KB",
     tooLongNote: "Shorten one of these: CLAUDE.md.",
-    forms: [],
     notes: ["Skill 3, Deploy, is replaced by the project's own."],
 };
 

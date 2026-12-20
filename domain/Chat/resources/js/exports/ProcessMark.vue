@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { onBeforeUnmount, ref, watch } from "vue";
-import CommandOutput from "../components/display/CommandOutput.vue";
 import { runTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import type { ProcessMarkData } from "@generated/types/chat";
@@ -48,20 +47,27 @@ function exitLine(code: number): string {
 </script>
 
 <template>
-    <div class="flex flex-col" data-process-mark>
-        <TerminalScreen :content="content.output">
+    <div class="flex h-full flex-col" data-process-mark>
+        <TerminalScreen class="flex-1" :content="content.output">
             <div class="flex flex-col gap-1 py-2">
                 <pre
                     class="px-4 wrap-anywhere whitespace-pre-wrap text-term-out"
                     data-process-command
                     v-text="content.command"
                 />
-                <CommandOutput dialog :text="content.output" :empty-text="content.emptyText" />
+                <pre
+                    class="px-4 wrap-anywhere whitespace-pre-wrap"
+                    :class="content.output ? 'text-term-out' : 'text-term-dim'"
+                    data-command-output
+                    v-text="content.output || content.emptyText"
+                />
             </div>
         </TerminalScreen>
-        <div class="flex items-center gap-3 px-4 py-2 text-small text-text-3">
+        <div class="flex flex-none items-center gap-3 px-4 py-2 text-small text-text-3">
             <span class="tabular-nums" data-process-elapsed>{{ runTime(elapsed) }}</span>
-            <span v-if="content.exitCode !== null" data-process-exit>{{ exitLine(content.exitCode) }}</span>
+            <template v-if="content.exitCode !== null">
+                <span data-process-exit>{{ exitLine(content.exitCode) }}</span>
+            </template>
         </div>
     </div>
 </template>

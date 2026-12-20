@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\CreationOptionData;
+use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -23,12 +24,16 @@ final class ProjectChoiceData extends JournalData
      * @param  Option<string>  $startCommand  the line that starts the work from a terminal in its folder on the user's
      *                                        machine; none for a project it starts in here
      * @param  list<CreationOptionData>  $folders  the folders an agent can work in, each with its line or why it is taken
+     * @param  Option<string>  $createHref  where a name alone makes a project this way; none for any other choice
+     * @param  Option<MenuReferenceData>  $menu  what can be added this way at once, read when its menu opens
      */
     public function __construct(
         public readonly CreationOptionData $option,
         public readonly Option $startCommand,
         #[DataCollectionOf(CreationOptionData::class)]
         public readonly array $folders = [],
+        public readonly Option $createHref = new None(),
+        public readonly Option $menu = new None(),
     ) {}
 
     /**
@@ -44,11 +49,19 @@ final class ProjectChoiceData extends JournalData
     }
 
     /**
-     * A way to connect a project, which opens its own page.
+     * A way to add a project, with its dialog, and where a name alone adds it when nothing else is needed.
+     *
+     * @param  CreationOptionData  $option
+     * @param  Option<string>  $createHref
+     * @param  Option<MenuReferenceData>  $menu
+     * @return self
      */
-    public static function connecting(CreationOptionData $option): self
-    {
-        return new self($option, new None());
+    public static function connecting(
+        CreationOptionData $option,
+        Option $createHref = new None(),
+        Option $menu = new None(),
+    ): self {
+        return new self($option, new None(), createHref: $createHref, menu: $menu);
     }
 
     /**
@@ -57,13 +70,5 @@ final class ProjectChoiceData extends JournalData
     public static function withStartCommand(CreationOptionData $option, string $startCommand): self
     {
         return new self($option, new Some($startCommand));
-    }
-
-    /**
-     * Whether the work starts in the project, rather than at the page the choice opens.
-     */
-    public function isProject(): bool
-    {
-        return $this->option->href->isEmpty();
     }
 }

@@ -11,9 +11,9 @@ use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Engine\Setups\Events\SetupRunMoved;
 use App\Engine\Setups\Models\SetupRun;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Override;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RecordSetupProgressCommand::class)]
 final class RecordSetupProgressTest extends EngineTestCase
@@ -66,7 +66,7 @@ final class RecordSetupProgressTest extends EngineTestCase
         $run = $this->change(SetupRunChange::Step, 2);
 
         $this->assertSame(SetupRunStatus::Completed, $run->status);
-        $this->assertTrue($run->lastCompletedAt()->isDefined());
+        $this->assertTrue($run->completed_at->isDefined());
     }
 
     public function test_a_restart_begins_at_the_first_stage_and_keeps_when_it_was_last_completed(): void
@@ -78,7 +78,7 @@ final class RecordSetupProgressTest extends EngineTestCase
 
         $this->assertSame(SetupRunStatus::Restarted, $run->status);
         $this->assertSame(1, $run->stage);
-        $this->assertTrue($run->lastCompletedAt()->isDefined());
+        $this->assertTrue($run->completed_at->isDefined());
     }
 
     /**

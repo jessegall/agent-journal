@@ -20,18 +20,18 @@ final readonly class SearchHit
     /**
      * @param  RecordReference  $record
      * @param  string  $title
-     * @param  Option<string>  $line
      * @param  string  $address
      * @param  list<SearchMatch>  $matches  the places that hold the words
      * @param  bool  $isNamed  whether the words stand in the name of the record
+     * @param  Option<string>  $line
      */
     public function __construct(
         public RecordReference $record,
         public string $title,
         public string $address,
-        public Option $line = new None(),
         public array $matches = [],
         public bool $isNamed = false,
+        public Option $line = new None(),
     ) {}
 
     /**
@@ -51,12 +51,16 @@ final readonly class SearchHit
      *
      * @param  list<SearchMatch>  $matches
      * @param  string  $nameAttribute
+     * @return self
      */
     public function withMatches(array $matches, string $nameAttribute): self
     {
         $isNamed = array_any($matches, static fn (SearchMatch $match): bool => $match->attribute === $nameAttribute);
 
-        return clone ($this, ['matches' => $matches, 'isNamed' => $isNamed]);
+        return clone ($this, [
+            'matches' => $matches,
+            'isNamed' => $isNamed,
+        ]);
     }
 
     /**

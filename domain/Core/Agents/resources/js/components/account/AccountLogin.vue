@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import WaitingState from "@components/feedback/WaitingState.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
+import type { AddAccountDialog, AddAccountDialogData } from "@generated/types/agents";
 import OutcomeNotice from "../feedback/OutcomeNotice.vue";
 import AccountLoginSteps from "./AccountLoginSteps.vue";
 
@@ -14,7 +14,7 @@ import AccountLoginSteps from "./AccountLoginSteps.vue";
 
 const props = defineProps<{
     dialog: AddAccountDialogData;
-    login: AccountsIndexPage["accountLogins"][number] | undefined;
+    login: AddAccountDialog["logins"][number] | undefined;
     formId: string;
 }>();
 
@@ -25,7 +25,7 @@ const isCodeSent = defineModel<boolean>("isCodeSent", { required: true });
 
 const stage = computed(() => {
     if (!props.login || props.login.status === "starting") return "starting";
-    if (props.login.status === "failed") return "failed";
+    if (props.login.status === "failed" || props.login.status === "cancelled") return "failed";
 
     return isCodeSent.value && props.login.status === "waiting" ? "connecting" : "signingIn";
 });

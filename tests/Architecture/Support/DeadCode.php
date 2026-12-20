@@ -98,7 +98,6 @@ final class DeadCode
         $scanned = CodeValidatorRegistry::findingsByFile(new DeadCodeValidator(), $phpFiles);
         $frontendWords = self::frontendWordsIn($root);
         $wordsByFile = self::referencesIn($root, [...$rootFiles, ...$testFiles, ...$files]);
-        $readingGuide = $root.'/'.DeadCodeTextScan::READING_GUIDE;
         $declared = [];
         $names = [];
         $roots = [];
@@ -116,12 +115,11 @@ final class DeadCode
                     $isInRootFolder = preg_match(self::ROOT_FOLDERS, $file) === 1;
                     $startsApplication = $isInRootFolder || str_ends_with($file, 'Domain.php');
                     $hasFrontendType = isset($frontendWords[$short]) && $facts['isTypeScript'];
-                    $isNamedInGuide = isset($wordsByFile[$short][$readingGuide]);
                     $signature = $facts['artisan'][$type] ?? '';
 
                     if ($signature !== '' && ! self::isReferencedOutside($wordsByFile, $signature, $file)) {
                         $artisan[$file] = $signature;
-                    } elseif ($startsApplication || $hasFrontendType || $isNamedInGuide || $signature !== '') {
+                    } elseif ($startsApplication || $hasFrontendType || $signature !== '') {
                         $roots[$type] = true;
                     }
                 }
@@ -743,11 +741,28 @@ final class DeadCode
 
             foreach ($scans as $facts) {
                 foreach ($facts['components'] as $component) {
-                    $registered["{$scripts}/{$component}.vue"] = true;
+                    $folders = str_starts_with($component, 'exports/') ? self::scriptFolders($root) : [$scripts];
+
+                    foreach ($folders as $folder) {
+                        $registered["{$folder}/{$component}.vue"] = true;
+                    }
                 }
             }
         }
 
         return FrontendLayout::forProject($root)->unimportedFiles(array_keys($registered));
+    }
+
+    /**
+     * The folder with the scripts of each domain, any of which may own an export another domain names.
+     *
+     * @param  string  $root
+     * @return list<string>
+     */
+    private static function scriptFolders(string $root): array
+    {
+        $folders = glob("{$root}/{domain/*,domain/Core/*}/resources/js", GLOB_BRACE | GLOB_ONLYDIR) ?: [];
+
+        return array_map(static fn (string $folder): string => substr($folder, strlen($root) + 1), $folders);
     }
 }

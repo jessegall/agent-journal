@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Engine\Parsing;
 
 use App\Engine\Parsing\MatchRemover;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(MatchRemover::class)]
 final class MatchRemoverTest extends EngineTestCase

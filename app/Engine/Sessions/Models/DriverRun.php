@@ -738,13 +738,16 @@ final class DriverRun extends RootModel
 
         $output = $finish->map(static fn (HookToolUse $finished): string => $finished->output);
         $printed = $finish->flatMap(static fn (HookToolUse $finished): Option => $finished->printed);
+        $asResource = $request->asResource();
+        $webPages = $finish->map(static fn (HookToolUse $finished): array => $finished->webPages)->getOrElse([]);
 
         return new DriverRunToolCall(
-            request: $request->asResource(),
+            request: $asResource,
             input: $toolUse->input,
             output: $output,
             printed: $printed,
             workingFolder: $this->working_folder,
+            webPages: $webPages,
         );
     }
 

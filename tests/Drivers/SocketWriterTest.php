@@ -8,10 +8,10 @@ use App\Drivers\Contracts\DriverSocket;
 use App\Drivers\Exceptions\DriverUnreachable;
 use App\Drivers\SocketTerminal;
 use App\Drivers\SocketWriter;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Closure;
 use Override;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(SocketWriter::class)]
 final class SocketWriterTest extends EngineTestCase

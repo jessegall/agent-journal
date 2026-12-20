@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestedSubjects\Outside;
 
-use App\Engine\Testing\Attributes\CommandTest;
+use Tests\Support\Attributes\CommandTest;
 use Tests\Fixtures\TestedSubjects\src\Commands\StrayCommand;
 
 /**

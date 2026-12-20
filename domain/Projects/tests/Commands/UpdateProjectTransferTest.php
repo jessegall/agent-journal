@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\TransferPreviewData;
 use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Tests\Support\SeedsTransfers;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateProjectTransferCommand::class)]
 final class UpdateProjectTransferTest extends EngineTestCase

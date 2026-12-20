@@ -13,12 +13,12 @@ use Override;
 class AccountLoginRequest extends RecordRequest
 {
     /**
-     * The login the address names; not found when it does not exist.
+     * The login the address names, read once for the visit; not found when it does not exist.
      */
     #[Override]
     public function record(): AccountLogin
     {
-        return AccountLogin::query()->findOrFail($this->recordId());
+        return once(fn (): AccountLogin => AccountLogin::query()->findOrFail($this->recordId()));
     }
 
     /**

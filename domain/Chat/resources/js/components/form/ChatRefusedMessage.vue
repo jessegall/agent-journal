@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import GhostButton from "@components/button/GhostButton.vue";
-import IconButton from "@components/button/IconButton.vue";
+import CloseButton from "@components/button/CloseButton.vue";
 import { translate } from "@shared/translate";
 import ChatBubble from "../display/ChatBubble.vue";
 
@@ -42,13 +42,7 @@ const DISCARD_LABEL = translate("chat.frontend.form.refused_message.discard");
                 {{ TRY_AGAIN_LABEL }}
             </GhostButton>
             <GhostButton size="small" data-chat-put-back @click="emit('putBack')">{{ PUT_BACK_LABEL }}</GhostButton>
-            <IconButton
-                icon="close"
-                size="xs"
-                :label="DISCARD_LABEL"
-                data-chat-discard-refused
-                @click="emit('discard')"
-            />
+            <CloseButton size="xs" :label="DISCARD_LABEL" data-chat-discard-refused @click="emit('discard')" />
         </div>
     </article>
 </template>

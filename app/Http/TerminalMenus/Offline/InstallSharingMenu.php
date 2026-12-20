@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Menu;
 use Override;
@@ -13,18 +14,10 @@ use Override;
  * Confirms whether a journal on this machine may read the home folder, so its folder picker lists the folders there; it
  * starts on keeping them private.
  */
+#[TerminalKey('install-sharing')]
 #[Pregenerated('installer/menus/install-sharing.json')]
 final class InstallSharingMenu extends ValueChoiceMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-sharing';
-    }
-
     /**
      * {@inheritDoc}
      */

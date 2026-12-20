@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RepositoryPreviewData;
@@ -64,9 +66,14 @@ final readonly class GithubClient
      */
     public function previewOf(#[SensitiveParameter] string $token, string $repository): RepositoryPreviewData
     {
-        $github = $this->github();
         $found = $this->repositoryOf($token, $repository);
-        $branch = $this->client->textOf($github, $found['default_branch'] ?? null, self::BRANCH_CHARACTER_LIMIT, $token);
+
+        $branch = $this->client->textOf(
+            $this->github(),
+            $found['default_branch'] ?? null,
+            self::BRANCH_CHARACTER_LIMIT,
+            $token,
+        );
 
         return RepositoryPreviewData::from([
             'repository' => $repository,
@@ -107,10 +114,10 @@ final readonly class GithubClient
      * does not answer with a list of them.
      *
      * @param  string  $token
-     * @param  string  $words
+     * @param  Option<string>  $words
      * @return list<GithubRepositoryData>
      */
-    public function repositoriesOf(#[SensitiveParameter] string $token, string $words): array
+    public function repositoriesOf(#[SensitiveParameter] string $token, Option $words = new None()): array
     {
         $github = $this->github();
         $listed = $this->listedRepositories($token);
@@ -140,7 +147,11 @@ final readonly class GithubClient
             'sort' => 'updated',
         ];
 
-        return $this->responseTo(ServiceRequest::list('user/repos', $query), $token, RepositoryImportRefused::listingFailed());
+        return $this->responseTo(
+            ServiceRequest::list('user/repos', $query),
+            $token,
+            RepositoryImportRefused::listingFailed(),
+        );
     }
 
     /**
@@ -221,12 +232,14 @@ final readonly class GithubClient
      * Whether a repository's full name holds the words, in any case; every repository for no words.
      *
      * @param  array{full_name: string}  $repository
-     * @param  string  $words
+     * @param  Option<string>  $words
      * @return bool
      */
-    private static function nameHolds(array $repository, string $words): bool
+    private static function nameHolds(array $repository, Option $words = new None()): bool
     {
-        return str_contains(mb_strtolower($repository['full_name']), mb_strtolower(trim($words)));
+        $name = mb_strtolower($repository['full_name']);
+
+        return $words->map(mb_strtolower(...))->map(str_contains($name, ?))->getOrElse(true);
     }
 
     /**

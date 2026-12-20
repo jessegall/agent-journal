@@ -9,13 +9,13 @@ use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Enums\DocumentStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('documents_update')]
 #[Description('documents.mcp.tools.update.description')]
 final class UpdateDocumentTool extends CommandTool
 {
-    protected string $name = 'documents_update';
-
     protected string $command = UpdateDocumentCommand::class;
 
     /**
@@ -25,11 +25,15 @@ final class UpdateDocumentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'document' => $schema->string()->description(__('documents.mcp.tools.update.document.description'))->required(),
+            'document' => $schema->string()
+                ->description(__('documents.mcp.tools.update.document.description'))
+                ->required(),
             'title' => $schema->string()->description(__('documents.mcp.tools.update.title.description')),
             'abstract' => $schema->string()->description(__('documents.mcp.tools.update.abstract.description')),
             'body' => $schema->string()->description(__('documents.mcp.tools.update.body.description')),
-            'status' => $schema->string()->enum(DocumentStatus::class)->description(__('documents.mcp.tools.update.status.description')),
+            'status' => $schema->string()
+                ->enum(DocumentStatus::class)
+                ->description(__('documents.mcp.tools.update.status.description')),
         ];
     }
 }

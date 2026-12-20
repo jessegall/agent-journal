@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Keywords\UseKeyword;
 
 /**
@@ -32,7 +33,7 @@ final readonly class ScriptFix
      */
     public static function addUse(string $group): self
     {
-        $line = implode(' ', [UseKeyword::words(), $group]);
+        $line = implode(' ', [Keyword::of(UseKeyword::class)->words, $group]);
 
         return new self(__('scripts.language.fix.add_it'), 1, 1, 0, $line."\n");
     }

@@ -18,10 +18,10 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\States\StopTurnState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(StopTurnState::class)]
 final class StopTurnStateTest extends EngineTestCase
@@ -31,7 +31,16 @@ final class StopTurnStateTest extends EngineTestCase
     public function test_a_stopped_turn_ends_at_its_next_tool_call_once(): void
     {
         $actorId = $this->agentActor()->actorId();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
+        $run = $this->dispatch(
+            new CreateDriverRunCommand(
+                $actorId,
+                'chat',
+                DriverRun::hashOf('token'),
+                driver: StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
 
         $this->dispatch(new StopDriverRunCommand($run->id));
 
@@ -44,11 +53,26 @@ final class StopTurnStateTest extends EngineTestCase
     public function test_a_new_turn_forgets_a_stop_requested_for_before_it(): void
     {
         $actorId = $this->agentActor()->actorId();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
+
+        $run = $this->dispatch(
+            new CreateDriverRunCommand(
+                $actorId,
+                'chat',
+                DriverRun::hashOf('token'),
+                driver: StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
 
         $this->dispatch(new StopDriverRunCommand($run->id));
 
-        $call = new HookCall('SessionStart', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'SessionStart',
+            [],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         $this->dispatch(new ListenHookCommand($actorId, $call));
 
@@ -60,7 +84,17 @@ final class StopTurnStateTest extends EngineTestCase
     public function test_a_stopped_turn_of_a_terminal_is_interrupted_at_the_waiters_next_question_once(): void
     {
         $actorId = $this->agentActor()->actorId();
-        $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), driver: TerminalDriver::class, workingFolder: None::create(), type: DriverRunType::Terminal));
+
+        $run = $this->dispatch(
+            new CreateDriverRunCommand(
+                $actorId,
+                'chat',
+                DriverRun::hashOf('token'),
+                driver: TerminalDriver::class,
+                workingFolder: None::create(),
+                type: DriverRunType::Terminal,
+            ),
+        );
 
         $this->dispatch(new StopDriverRunCommand($run->id));
 
@@ -83,7 +117,14 @@ final class StopTurnStateTest extends EngineTestCase
      */
     private function toolRequestOf(string $actorId): HookResponse
     {
-        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

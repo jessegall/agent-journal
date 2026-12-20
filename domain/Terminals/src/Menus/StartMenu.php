@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Enums\CreationFieldType;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Domain\Terminals\Dto\StartSettings;
@@ -16,6 +17,7 @@ use Override;
 /**
  * The first screen in a connected folder: the project, what a new chat starts with, and Start.
  */
+#[TerminalKey('start')]
 final class StartMenu extends TerminalMenu
 {
     /**
@@ -24,15 +26,6 @@ final class StartMenu extends TerminalMenu
     private const string ADDRESS = '/terminal/menus/v1/start';
 
     public function __construct(public readonly StartSettings $settings) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'start';
-    }
 
     /**
      * {@inheritDoc}

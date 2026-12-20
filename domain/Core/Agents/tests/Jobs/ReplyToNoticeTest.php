@@ -6,14 +6,14 @@ namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDriver;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDriver;
 
 #[Tests(ReplyToNotice::class)]
 final class ReplyToNoticeTest extends EngineTestCase

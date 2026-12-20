@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDocker;
-use App\Engine\Testing\ShellRun;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDocker;
+use Tests\Support\ShellRun;
 
 /**
  * The folder access script against the Docker mock: it gives the agents' Docker one folder, takes it away again, and never
@@ -176,6 +176,48 @@ final class FolderAccessScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString(self::GRANT, $this->file('project-exports/refusal.txt'));
         $this->assertNotContains(self::RESTART, $this->docker()->calls());
+    }
+
+    public function test_a_folder_inside_or_around_one_the_agents_have_is_not_given(): void
+    {
+        $project = $this->installation(['folder-access']);
+
+        mkdir("{$project}/packages/site", 0777, true);
+
+        $this->request('give '.self::GRANT.' '.$project);
+
+        foreach (["{$project}/packages/site", dirname($project)] as $overlapping) {
+            $run = $this->request('give '.self::CANCELLED_GRANT.' '.$overlapping);
+
+            $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+            $this->assertStringStartsWith(self::CANCELLED_GRANT.' ', $this->file('project-exports/refusal.txt'));
+            $this->assertStringStartsWith(self::GRANT.' ', $this->file('project-exports/bound.list'));
+            $this->assertStringNotContainsString(self::CANCELLED_GRANT, $this->file('project-exports/bound.list'));
+        }
+    }
+
+    public function test_a_folder_around_the_shared_projects_folder_is_not_given(): void
+    {
+        $project = $this->installation(['folder-access']);
+
+        mkdir("{$project}/projects");
+
+        file_put_contents($this->folder().'/.env', "JOURNAL_PROJECTS_FOLDER={$project}/projects\n", FILE_APPEND);
+
+        $this->request('give '.self::GRANT.' '.$project);
+
+        $this->assertStringStartsWith(self::GRANT.' ', $this->file('project-exports/refusal.txt'));
+    }
+
+    public function test_one_folder_is_given_to_two_projects(): void
+    {
+        $project = $this->installation(['folder-access']);
+
+        $this->request('give '.self::GRANT.' '.$project);
+        $this->request('give '.self::CANCELLED_GRANT.' '.$project);
+
+        $this->assertStringContainsString('/'.self::GRANT, $this->file('project-exports/compose.folders.yaml'));
+        $this->assertStringContainsString('/'.self::CANCELLED_GRANT, $this->file('project-exports/compose.folders.yaml'));
     }
 
     public function test_a_run_that_stopped_after_writing_the_compose_file_is_finished_by_the_next(): void

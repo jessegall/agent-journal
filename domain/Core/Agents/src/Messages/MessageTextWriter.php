@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -25,6 +26,7 @@ final readonly class MessageTextWriter
         private LinkedRecordWriter $records,
         private InboxesApi $inboxes,
         private CurrentActor $current,
+        private ActorNameReader $names,
     ) {}
 
     /**
@@ -43,28 +45,34 @@ final readonly class MessageTextWriter
 
         $subject = $this->records->lineOf($inboxId);
         $files = $this->filesOf($messages, $reader);
-        $texts = [];
+        $names = $this->names->namesOf($messages->pluck('actorId')->values()->all());
 
-        foreach ($messages as $message) {
-            $texts[] = self::textOf($message, $files, $subject);
-        }
+        $texts = $messages->map(static function (MessageContract $message) use ($names, $files, $subject): string {
+            return self::textOf($message, $names[$message->actorId], $files, $subject);
+        });
 
-        return new MessageBatch(implode("\n\n", $texts), $messages->pluck('version', 'id')->all());
+        return new MessageBatch($texts->implode("\n\n"), $messages->pluck('version', 'id')->all());
     }
 
     /**
-     * A message as an agent reads it, with the message it answers as Markdown quote lines and its files.
+     * A message as an agent reads it, under a line naming its inbox, its id and who wrote it, with the message it answers as Markdown quote lines and its files.
      *
      * @param  MessageContract  $message
+     * @param  string  $writerName
      * @param  array<string, string>  $files  each file as the agent reads it, by the upload's id
      * @param  Option<string>  $subject
      * @return string
      */
-    private static function textOf(MessageContract $message, array $files, Option $subject = new None()): string
-    {
+    private static function textOf(
+        MessageContract $message,
+        string $writerName,
+        array $files,
+        Option $subject = new None(),
+    ): string {
         $origin = __('agents.messages.text.origin', [
             'inbox' => $message->inboxId,
-            'number' => $message->number,
+            'message' => $message->id,
+            'writer' => $writerName,
         ]);
 
         $uploadIds = $message->attachedUploads()->pluck('id')->flip()->all();

@@ -71,7 +71,7 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
      */
     private function isUnnamed(InboxesApi $inboxes): bool
     {
-        foreach ($inboxes->find($this->inboxId) as $inbox) {
+        foreach ($inboxes->findById($this->inboxId) as $inbox) {
             return $inbox->label === __('chat.unnamed');
         }
 

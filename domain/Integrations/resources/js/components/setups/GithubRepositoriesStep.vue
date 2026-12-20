@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { ref } from "vue";
+import type { NextStepData, SetupStepLayoutData } from "@generated/types/core";
+import { goToStep } from "@shared/nextStep";
+import { onMounted, ref } from "vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import SearchField from "@components/form/SearchField.vue";
-import SetupStepBody from "@components/layout/SetupStepBody.vue";
+import SetupStepBody from "@components/form/SetupStepBody.vue";
 import RepositoryList from "./RepositoryList.vue";
-import type { GithubRepositoriesSetupPage, GithubSetupPage, RepositoryPickerData } from "@generated/types/integrations";
+import type { GithubRepositoriesSetupPage, RepositoryPickerData } from "@generated/types/integrations";
 import { usePageError } from "@shared/usePageError";
 import { useSearchReload } from "@shared/useSearchReload";
 
@@ -14,16 +15,12 @@ import { useSearchReload } from "@shared/useSearchReload";
  * name; choosing one shows what it would clone.
  */
 
-// ----------[ Types ]----------
-
-type StepLayout = NonNullable<GithubSetupPage["layout"]>;
-
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    layout: StepLayout;
+    layout: SetupStepLayoutData;
     picker: RepositoryPickerData;
-    previewHref: string;
+    previewStep: NextStepData;
     listing?: GithubRepositoriesSetupPage["listing"];
 }>();
 
@@ -40,6 +37,10 @@ const query = ref("");
 const importError = usePageError("repository");
 const { search, isSearching } = useSearchReload("listing");
 
+// ----------[ Lifecycle ]----------
+
+onMounted(retry);
+
 // ----------[ Methods ]----------
 
 function retry(): void {
@@ -47,31 +48,23 @@ function retry(): void {
 }
 
 function pick(repository: string): void {
-    router.visit(props.previewHref, { data: { repository } });
+    goToStep(props.previewStep, { repository });
 }
 </script>
 
 <template>
-    <div class="p-5">
-        <SetupStepBody :layout="layout">
-            <SearchField
-                v-model="query"
-                inset
-                :label="picker.searchLabel"
-                :placeholder="picker.searchLabel"
-                :search-delay="300"
-                @search="search"
-            />
-            <template v-if="importError">
-                <FieldNote tone="error" role="alert">{{ importError }}</FieldNote>
-            </template>
-            <RepositoryList
-                :picker="picker"
-                :listing="listing"
-                :is-searching="isSearching"
-                @retry="retry"
-                @pick="pick"
-            />
-        </SetupStepBody>
-    </div>
+    <SetupStepBody :layout="layout">
+        <SearchField
+            v-model="query"
+            inset
+            :label="picker.searchLabel"
+            :placeholder="picker.searchLabel"
+            :search-delay="300"
+            @search="search"
+        />
+        <template v-if="importError">
+            <FieldNote tone="error" role="alert">{{ importError }}</FieldNote>
+        </template>
+        <RepositoryList :picker="picker" :listing="listing" :is-searching="isSearching" @retry="retry" @pick="pick" />
+    </SetupStepBody>
 </template>

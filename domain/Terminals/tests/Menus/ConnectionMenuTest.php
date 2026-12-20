@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\ConnectionMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(ConnectionMenu::class)]
 final class ConnectionMenuTest extends EngineTestCase
@@ -25,7 +26,7 @@ final class ConnectionMenuTest extends EngineTestCase
         $screen = new ConnectionMenu($frame, $connectionItems, $choiceItems)->toMenuResponse();
 
         $this->assertSame('connection', $screen->key);
-        $this->assertSame(ConnectionMenu::label(), $screen->title);
+        $this->assertSame(ChildScreen::of(ConnectionMenu::class)->label(), $screen->title);
         $this->assertSame(['header', 'tabs', 'list', 'text', 'list', 'keys'], array_column($screen->sections, 'type'));
         $this->assertSame('connection', $screen->sections[1]->openKey);
         $this->assertSame(['journal'], array_column($screen->sections[2]->items, 'key'));

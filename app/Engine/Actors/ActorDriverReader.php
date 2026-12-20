@@ -6,7 +6,7 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorDriverSource;
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
@@ -20,7 +20,7 @@ use Override;
 final readonly class ActorDriverReader implements Contracts\ActorDriverReader
 {
     public function __construct(
-        private DomainRegistry $domains,
+        private Journal $journal,
         private AccountProviderRegistry $providers,
     ) {}
 
@@ -77,6 +77,6 @@ final readonly class ActorDriverReader implements Contracts\ActorDriverReader
      */
     private function sources(): array
     {
-        return $this->domains->extensionsOf(ActorDriverSource::class);
+        return $this->journal->extensions()->implementing(ActorDriverSource::class)->make();
     }
 }

@@ -9,8 +9,8 @@ use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(AgentFileGatherer::class)]
 final class AgentFileGathererTest extends EngineTestCase

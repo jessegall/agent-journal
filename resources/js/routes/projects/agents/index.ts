@@ -48,3 +48,8 @@ store.post = (args: { agent: string | number } | [agent: string | number ] | str
     method: 'post',
 })
 
+const agents = {
+    store: Object.assign(store, store),
+}
+
+export default agents

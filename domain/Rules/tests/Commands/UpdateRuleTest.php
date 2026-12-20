@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
@@ -14,6 +12,8 @@ use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleUpdated;
 use Domain\Rules\Exceptions\RuleRefused;
 use Domain\Rules\Resources\RuleResource;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateRuleCommand::class)]
 final class UpdateRuleTest extends EngineTestCase

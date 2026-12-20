@@ -10,13 +10,14 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Setups\Events\SetupRunEvent;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\SetupsData;
 use App\Http\Data\VersionData;
+use App\Http\Dialogs\UpdateLogDialog;
 use App\Http\Layouts\Settings\SettingGroupPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Inertia\LiveProp;
-use Inertia\OptionalProp;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -25,6 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the last update's log, the setups the journal offers, and the settings of how the journal updates.
  */
 #[TypeScript]
+#[Dialog(UpdateLogDialog::class)]
 #[Route('/settings', 'settings', ['auth'])]
 final class SettingsPage extends SettingGroupPageLayout
 {
@@ -33,14 +35,6 @@ final class SettingsPage extends SettingGroupPageLayout
      */
     #[DataResolver(VersionDataResolver::class, reloadSignals: [UpdateEvent::class])]
     public LiveProp|VersionData $version;
-
-    /**
-     * What the last update printed, read only when its dialog opens; none when the updater kept no log.
-     *
-     * @var OptionalProp|Option<string>
-     */
-    #[DataResolver(UpdateLogResolver::class)]
-    public OptionalProp|Option $updateLog;
 
     /**
      * Every setup with how far the viewer came, read again whenever one changes.

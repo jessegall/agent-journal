@@ -6,8 +6,8 @@ namespace Tests\Engine\States;
 
 use App\Engine\States\Listeners\RootStatePusher;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\ListenerTest;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\ListenerTest;
 
 #[ListenerTest(RootStatePusher::class)]
 final class RootStatePusherTest extends TestDomainTestCase

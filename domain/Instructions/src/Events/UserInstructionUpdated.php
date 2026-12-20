@@ -7,7 +7,7 @@ namespace Domain\Instructions\Events;
 /**
  * A piece of instructions was changed.
  */
-final readonly class UserInstructionUpdated implements UserInstructionEvent
+readonly class UserInstructionUpdated implements UserInstructionEvent
 {
     public function __construct(public string $userInstructionId) {}
 }

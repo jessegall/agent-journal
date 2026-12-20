@@ -9,7 +9,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
 
 /**
- * What one domain adds to the reader of any record, such as the comments on it.
+ * What one domain adds to the reader of any record, such as a list below its text.
  */
 interface ReaderExtension
 {

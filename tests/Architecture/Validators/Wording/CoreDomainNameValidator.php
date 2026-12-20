@@ -132,7 +132,7 @@ final readonly class CoreDomainNameValidator extends CodeValidator
     private static function isCore(string $path): bool
     {
         $isDomain = self::regexMatch('#/domain/(?!Core/)#', $path) === 1;
-        $isLeftOut = self::regexMatch('#/(?:generated|routes|actions|wayfinder|Testing|testing|Scenario)/|\.(?:test|fixture)\.ts$#', $path) === 1;
+        $isLeftOut = self::regexMatch('#/(?:generated|routes|actions|wayfinder|testing)/|\.(?:test|fixture)\.ts$#', $path) === 1;
 
         return ! $isDomain && ! $isLeftOut;
     }

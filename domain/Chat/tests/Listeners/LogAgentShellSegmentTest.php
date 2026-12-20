@@ -18,8 +18,6 @@ use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalC
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Listeners\LogAgentShellSegment;
@@ -29,6 +27,8 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Event;
 use Override;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(LogAgentShellSegment::class)]
 final class LogAgentShellSegmentTest extends EngineTestCase
@@ -112,7 +112,9 @@ final class LogAgentShellSegmentTest extends EngineTestCase
             'text' => 'ls',
         ])];
 
-        $this->dispatch(new RecordShellSegmentsCommand($this->agent->actorId(), 'toolu_unknown', 'ls', 'ls', $segments));
+        $this->dispatch(
+            new RecordShellSegmentsCommand($this->agent->actorId(), 'toolu_unknown', 'ls', 'ls', $segments),
+        );
 
         $this->dispatch(
             new RecordShellSegmentSignalCommand(

@@ -20,8 +20,8 @@ use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(DriverRunStore::class)]
 final class DriverRunStoreTest extends EngineTestCase
@@ -92,11 +92,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $calls = $this->runs()->toolCallsOfTypes('inbox:chat', [ToolType::Read]);
         $actual = array_map(static fn (DriverRunToolCall $call): bool => $call->output->isDefined(), $calls);
 
-        $this->assertSame([
-            false,
-            false,
-            true,
-        ], $actual);
+        $this->assertSame([false, false, true], $actual);
     }
 
     public function test_a_stopping_run_is_no_longer_active(): void
@@ -129,10 +125,7 @@ final class DriverRunStoreTest extends EngineTestCase
 
         $actual = array_map(static fn ($call): string => $call->event, $afterFirst);
 
-        $this->assertSame([
-            'UserPromptSubmit',
-            'Stop',
-        ], $actual);
+        $this->assertSame(['UserPromptSubmit', 'Stop'], $actual);
 
         $this->assertSame([], $log->callsAfter('token', 3));
     }

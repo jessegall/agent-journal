@@ -1,8 +1,13 @@
 <script setup lang="ts">
-import DialogPanel from "./DialogPanel.vue";
-import DialogRoot from "./DialogRoot.vue";
-import Scrim from "./Scrim.vue";
 import AlertHeader from "@components/dialog/AlertHeader.vue";
+import DialogFooter from "@components/dialog/DialogFooter.vue";
+import DialogPanel from "@components/dialog/DialogPanel.vue";
+import DialogRoot from "@components/dialog/DialogRoot.vue";
+import Scrim from "@components/dialog/Scrim.vue";
+
+/**
+ * The last check before something that cannot be undone. Escape and the page behind it are the way out.
+ */
 
 // ----------[ Setup ]----------
 
@@ -39,9 +44,7 @@ defineEmits<{
                     <template #mark><slot name="mark" /></template>
                 </AlertHeader>
             </template>
-            <footer class="flex justify-end gap-2 border-t border-line bg-bg-2 px-5 py-3">
-                <slot name="footer" />
-            </footer>
+            <DialogFooter><slot name="footer" /></DialogFooter>
         </DialogPanel>
     </DialogRoot>
 </template>

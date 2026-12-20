@@ -12,13 +12,13 @@ use Domain\Chat\Exceptions\ChatMarkRefused;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('chat_marks_create')]
 #[Description('chat.mcp.tools.create_mark.description')]
 final class CreateChatMarkTool extends CommandTool
 {
-    protected string $name = 'chat_marks_create';
-
     protected string $command = CreateChatMarkCommand::class;
 
     /**
@@ -29,7 +29,10 @@ final class CreateChatMarkTool extends CommandTool
     {
         return [
             'inbox' => $schema->string()->description(__('chat.mcp.tools.create_mark.inbox.description'))->required(),
-            'type' => $schema->string()->enum([ChatMarkType::Working->value])->description(__('chat.mcp.tools.create_mark.type.description'))->required(),
+            'type' => $schema->string()
+                ->enum([ChatMarkType::Working->value])
+                ->description(__('chat.mcp.tools.create_mark.type.description'))
+                ->required(),
             'subject' => $schema->string()->description(__('chat.mcp.tools.create_mark.subject.description')),
         ];
     }

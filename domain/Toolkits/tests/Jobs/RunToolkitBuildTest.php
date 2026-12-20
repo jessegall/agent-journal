@@ -6,8 +6,6 @@ namespace Domain\Toolkits\Tests\Jobs;
 
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
 use Domain\Toolkits\Images\ToolkitImageInstaller;
@@ -18,6 +16,8 @@ use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Http\Client\ConnectionException;
 use Override;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 use Throwable;
 
 #[Tests(RunToolkitBuild::class)]

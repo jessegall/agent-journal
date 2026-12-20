@@ -86,7 +86,7 @@ describe("PagePanelLayout", () => {
 
         await nextFrames();
 
-        expect(page.style.flex).toContain("50%");
+        expect(page.style.flex).toContain("460px");
     });
 
     it("slides the page back to its full width when the panel closes on the next page", async () => {
@@ -94,7 +94,7 @@ describe("PagePanelLayout", () => {
         const view = draw({ key: "closing" });
         const page = view.get("[data-page-panel-page]").element as HTMLElement;
 
-        expect(page.style.flex).toContain("50%");
+        expect(page.style.flex).toContain("460px");
 
         await nextFrames();
 
@@ -103,7 +103,7 @@ describe("PagePanelLayout", () => {
 
     it("holds the view options behind the dots after its tabs, and closes with the cross at the end", async () => {
         const choose = vi.fn();
-        const option = { label: "Lines", choices: [{ key: "open", label: "Open" }], chosen: "open", choose };
+        const option = { label: "Lines", choices: [{ value: "open", label: "Open" }], chosen: "lines", choose };
         const tab = defineComponent({
             setup: () => showPanelViewOptions(() => [option]),
             template: "<p>The child page</p>",
@@ -140,16 +140,15 @@ describe("PagePanelLayout", () => {
         const untabbed = { tabs: [], heading: "First", closeHref: "/pages/1" };
         const view = draw({ ...untabbed, openKey: "first" });
 
-        expect(view.get("[data-page-panel-heading]").text()).toBe("First");
+        expect(view.get("[data-panel-heading]").text()).toBe("First");
         expect(view.find("[data-page-panel-tabs]").exists()).toBe(false);
         expect(view.find("[data-panel-close]").exists()).toBe(true);
     });
 
-    it("marks its header with Close panel when it can close, and offers no cross where it cannot", () => {
+    it("marks its header with the menu of its panel", () => {
         const menu = { key: "panel", subject: "notes", forms: [], groups: [] };
         const view = draw({ openKey: "activity", closeHref: "/notes/n1", menu });
 
         expect(view.get("[data-page-panel] header").attributes("data-context-menu")).toMatch(/^instance\//);
-        expect(draw({ openKey: "first" }).find("[data-panel-close]").exists()).toBe(false);
     });
 });

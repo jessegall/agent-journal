@@ -11,16 +11,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
  * @extends IndexTool<Comment>
  */
+#[Name('comments_index')]
 #[Description('comments.mcp.tools.index.description')]
 final class IndexCommentsTool extends IndexTool
 {
-    protected string $name = 'comments_index';
-
     #[Override]
     protected function query(Request $request): Builder
     {
@@ -31,7 +31,6 @@ final class IndexCommentsTool extends IndexTool
     protected function itemOf(Model $record): array
     {
         return [
-            'comment' => $record->number,
             'record' => $record->record,
             'text' => $record->text,
         ];

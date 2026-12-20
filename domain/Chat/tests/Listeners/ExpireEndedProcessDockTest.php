@@ -6,14 +6,14 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Docking\DockableProcess;
 use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(ExpireEndedProcessDock::class)]
 final class ExpireEndedProcessDockTest extends EngineTestCase

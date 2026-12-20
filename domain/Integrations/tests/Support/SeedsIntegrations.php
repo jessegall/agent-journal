@@ -7,8 +7,6 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Http\Contracts\DnsHostResolver;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\NamedHostResolver;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
@@ -34,6 +32,8 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\EngineTestCase;
+use Tests\Support\NamedHostResolver;
 
 /**
  * What a test of the Integrations domain seeds with: GitHub's answers played with fake values, a secret store held in
@@ -169,7 +169,7 @@ trait SeedsIntegrations
             new CreateProjectCommand(CreateProjectData::new(name: 'Garden planner', startsRepository: true)),
         );
 
-        return $this->domain(ProjectsApi::class)->findOrFail($created->id);
+        return $this->domain(ProjectsApi::class)->findOrFailById($created->id);
     }
 
     /**

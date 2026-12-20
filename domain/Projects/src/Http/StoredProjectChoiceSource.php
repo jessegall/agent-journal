@@ -149,7 +149,15 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private function connectChoices(): array
     {
-        return array_map(self::connectChoiceOf(...), $this->setupOptions->projectListOptions());
+        $choices = [];
+
+        foreach ($this->setupOptions->projectListWays() as $way) {
+            foreach ($way->projectListOption() as $option) {
+                $choices[] = ProjectChoiceData::connecting($option, $way->createHref(), $way->menu());
+            }
+        }
+
+        return $choices;
     }
 
     /**
@@ -166,6 +174,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     private static function locationOfProject(Project $project): ProjectLocationData
     {
         return ProjectLocationData::from([
+            'value' => $project->id,
             'label' => $project->name,
             'href' => $project->address(),
         ]);
@@ -205,14 +214,6 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $folders = [self::folderOptionOf($isFolderOffered), self::copyOptionOf($isCopyOffered)];
 
         return ProjectChoiceData::withFolders($option, $folders);
-    }
-
-    /**
-     * The item that connects a project, at the end of the list.
-     */
-    private static function connectChoiceOf(CreationOptionData $option): ProjectChoiceData
-    {
-        return ProjectChoiceData::connecting($option);
     }
 
     /**

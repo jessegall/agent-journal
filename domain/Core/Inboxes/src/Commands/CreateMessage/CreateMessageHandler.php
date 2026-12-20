@@ -10,27 +10,35 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Generator;
 
 #[Handles(CreateMessageCommand::class)]
 final readonly class CreateMessageHandler extends CommandHandler
 {
     /**
-     * Creates the actor's message in the inbox with the next number.
+     * Creates the actor's message in the inbox with the next number, and looks for the records it names afterwards.
      *
+     * @param  CreateMessageCommand  $command
      * @param  Inbox  $inbox
      * @param  Actor  $actor
      * @param  CreateMessageData  $data
      * @param  Option<Message>  $repliesToMessage
-     * @return Message
+     * @return Generator<int, MentionLinker, mixed, Message>
      */
     public function handle(
+        CreateMessageCommand $command,
         Inbox $inbox,
         Actor $actor,
         CreateMessageData $data,
         Option $repliesToMessage = new None(),
-    ): Message {
-        return $inbox->addMessage($actor, $repliesToMessage, $data);
+    ): Generator {
+        $message = $inbox->addMessage($actor, $repliesToMessage, $data);
+
+        yield new MentionLinker($command->inboxId, $message->id);
+
+        return $message;
     }
 }

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -16,6 +14,8 @@ use Domain\Tasks\Data\TaskCardData;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(TaskCard::class)]
 final class TaskCardTest extends EngineTestCase

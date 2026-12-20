@@ -20,8 +20,8 @@ defineProps<Required<ProjectsConnectedSetupPage>>();
                 :layout="layout"
                 :project-names="projectNames"
                 :another-label="anotherLabel"
-                :another-href="anotherHref"
-                :next-href="nextHref"
+                :another-step="anotherStep"
+                :next-step="nextStep"
             />
         </template>
     </SetupStepPageLayout>

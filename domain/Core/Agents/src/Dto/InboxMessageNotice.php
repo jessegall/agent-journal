@@ -6,7 +6,9 @@ namespace Domain\Core\Agents\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Contracts\AgentNotice;
+use Domain\Core\Inboxes\Models\Message;
 use Override;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -54,7 +56,7 @@ final class InboxMessageNotice extends JournalDto implements AgentNotice
     #[Override]
     public function source(): string
     {
-        return "message:{$this->messageId}";
+        return RecordReference::to(Message::class, $this->messageId)->toText();
     }
 
     /**

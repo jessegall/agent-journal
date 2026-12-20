@@ -5,25 +5,32 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Override;
 
 /**
- * The uninstall dialog's answer: the journal's name typed to confirm, and whether Docker goes too.
+ * The uninstall dialog's answer: the journal's name and the password typed to confirm, and whether Docker goes too.
  */
-final class UninstallJournalRequest extends FormRequest
+final class UninstallJournalRequest extends PasswordConfirmationRequest
 {
+    public function __construct(
+        #[Config('app.name')]
+        private readonly string $journalName,
+    ) {
+        parent::__construct();
+    }
+
     /**
-     * The name must be the journal's own.
+     * The name must be the journal's own, and the password the user's.
      *
-     * @param  string  $journalName
      * @return array<string, mixed>
      */
-    public function rules(#[Config('app.name')] string $journalName): array
+    #[Override]
+    public function rules(): array
     {
         return [
-            'name' => ['required', Rule::in([$journalName])],
+            ...parent::rules(),
+            'name' => ['required', Rule::in([$this->journalName])],
             'docker' => ['nullable', 'boolean'],
         ];
     }
@@ -39,6 +46,7 @@ final class UninstallJournalRequest extends FormRequest
         $wrongName = __('core.requests.uninstall_journal.wrong_name');
 
         return [
+            ...parent::messages(),
             'name.in' => $wrongName,
             'name.required' => $wrongName,
         ];

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Mcp\Tools\IndexRemindersTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexRemindersTool::class)]
 final class IndexRemindersToolTest extends EngineTestCase

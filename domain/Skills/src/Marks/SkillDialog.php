@@ -8,6 +8,8 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
+use App\Http\Dialogs\Enums\DialogHeight;
+use Domain\Chat\Attributes\OpensAtHeight;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\MarkDialog;
 use Domain\Chat\Data\MarkDialogData;
@@ -21,6 +23,7 @@ use Override;
  * Opens the mark of a read skill: the body that was delivered, as safe HTML, and Inspect while the same skill still
  * exists.
  */
+#[OpensAtHeight(DialogHeight::Middle)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class SkillDialog implements MarkDialog
 {
@@ -72,7 +75,7 @@ final readonly class SkillDialog implements MarkDialog
      */
     private static function inspectOf(string $id, int $number): Option
     {
-        $skill = Skill::query()->whereKey($id)->withNumber($number)->option();
+        $skill = Skill::shownQuery()->whereKey($id)->withNumber($number)->option();
 
         return $skill->map(self::inspectionOf(...));
     }

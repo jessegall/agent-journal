@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Jobs;
 
-use App\Engine\Bus\Contracts\DisplayOnly;
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
@@ -15,8 +15,9 @@ use Domain\Questions\Models\Question;
 /**
  * Closes the cards of a question in every chat.
  */
+#[DisplayOnly]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class UndockQuestion implements DisplayOnly, Job
+final readonly class UndockQuestion implements Job
 {
     public function __construct(public string $questionId) {}
 

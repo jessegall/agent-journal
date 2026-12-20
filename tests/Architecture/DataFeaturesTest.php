@@ -82,7 +82,10 @@ final class DataFeaturesTest extends TestCase
     public function test_a_rename_in_to_array_belongs_to_the_renaming_rule(): void
     {
         $expected = [self::FIXTURES.'/Mapping/RenamedByHand.php:17'];
-        $actual = ValueClassFindingReader::locationsIn(RenamingToArrayScan::class, [base_path(self::FIXTURES.'/Mapping')]);
+
+        $actual = ValueClassFindingReader::locationsIn(RenamingToArrayScan::class, [
+            base_path(self::FIXTURES.'/Mapping'),
+        ]);
 
         $this->assertSame(
             $expected,

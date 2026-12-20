@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Pages\Setups\ProjectsConnectedSetupPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ProjectsConnectedSetupPage::class)]
 final class ProjectsConnectedSetupPageTest extends EngineTestCase
@@ -22,6 +22,6 @@ final class ProjectsConnectedSetupPageTest extends EngineTestCase
             ->component('setups/Connected')
             ->where('header.stage', 3)
             ->has('projectNames', 1)
-            ->where('nextHref', route('setup.accounts')));
+            ->where('nextStep.href', route('setup.accounts')));
     }
 }

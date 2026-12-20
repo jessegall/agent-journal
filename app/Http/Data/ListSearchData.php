@@ -35,7 +35,10 @@ final class ListSearchData extends JournalData
             'noMatch' => $noMatch,
             'clearLabel' => __('core.list.list_search.clear_label'),
             'parameter' => ListPageRequest::SEARCH,
-            'href' => $request->linkWith([ListPageRequest::SEARCH => null, ListPageRequest::PAGE => null]),
+            'href' => $request->linkWith([
+                ListPageRequest::SEARCH => null,
+                ListPageRequest::PAGE => null,
+            ]),
         ]);
     }
 }

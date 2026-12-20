@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Delegation\Tests\Instructions;
 
 use App\Engine\Instructions\InstructionComposer;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Delegation\Instructions\SubagentInstructionFilter;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(SubagentInstructionFilter::class)]
 final class SubagentInstructionFilterTest extends EngineTestCase

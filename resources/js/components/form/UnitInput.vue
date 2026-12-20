@@ -37,7 +37,7 @@ defineExpose({
 <template>
     <div
         class="input flex h-7.5 items-stretch overflow-hidden px-0 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-focus aria-invalid:focus-within:outline-danger"
-        :class="wide ? 'w-60' : 'w-45'"
+        :class="wide ? 'w-60 max-sm:w-45' : 'w-45 max-sm:w-32'"
         :aria-invalid="invalid || undefined"
         data-unit-input
     >

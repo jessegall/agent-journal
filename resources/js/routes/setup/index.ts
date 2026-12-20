@@ -1,5 +1,63 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import connect9bcf81 from './connect'
+/**
+* @see \App\Http\Controllers\Setup\OpenSetupController::__invoke
+* @route '/setup/open/{code}'
+*/
+export const open = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: open.url(args, options),
+    method: 'get',
+})
+
+open.definition = {
+    methods: ["get","head"],
+    url: '/setup/open/{code}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Setup\OpenSetupController::__invoke
+* @route '/setup/open/{code}'
+*/
+open.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { code: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            code: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        code: args.code,
+    }
+
+    return open.definition.url
+            .replace('{code}', parsedArgs.code.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Setup\OpenSetupController::__invoke
+* @route '/setup/open/{code}'
+*/
+open.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: open.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Setup\OpenSetupController::__invoke
+* @route '/setup/open/{code}'
+*/
+open.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: open.url(args, options),
+    method: 'head',
+})
+
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
 * @route '/setup'

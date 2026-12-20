@@ -48,3 +48,8 @@ store.post = (args: { integration: string | number } | [integration: string | nu
     method: 'post',
 })
 
+const approve = {
+    store: Object.assign(store, store),
+}
+
+export default approve

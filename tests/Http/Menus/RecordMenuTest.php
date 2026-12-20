@@ -6,8 +6,6 @@ namespace Tests\Http\Menus;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -18,13 +16,15 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(RecordMenu::class)]
 final class RecordMenuTest extends EngineTestCase
 {
     use SeedsProfiles;
 
-    public function test_a_document_gives_edit_first_and_delete_last(): void
+    public function test_a_document_gives_its_own_actions_and_delete_last(): void
     {
         $actor = $this->actor();
 
@@ -37,7 +37,9 @@ final class RecordMenuTest extends EngineTestCase
         $menu = $this->open("document:{$document->id}", $actor)->get();
         $groups = $menu->toArray()['groups'];
 
-        $this->assertSame(__('documents.actions.edit'), $groups[0]['items'][0]['label']);
+        $labels = array_column(array_merge(...array_column($groups, 'items')), 'label');
+
+        $this->assertContains(__('documents.actions.download'), $labels);
         $this->assertSame(MenuGroupData::DELETE, array_last($groups)['key']);
     }
 

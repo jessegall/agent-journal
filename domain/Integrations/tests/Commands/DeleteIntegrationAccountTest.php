@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
+use Domain\Integrations\Events\IntegrationAccountEvent;
+use Domain\Integrations\Events\IntegrationAccountRenewed;
+use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteIntegrationAccountCommand::class)]
 final class DeleteIntegrationAccountTest extends EngineTestCase
@@ -38,6 +42,36 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $this->assertSame(0, $secrets->count());
     }
 
+    public function test_the_events_of_an_account_hold_its_ids_alone(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $this->recordEvents();
+
+        $account = $this->readyAccount($this->actor());
+
+        $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
+
+        $expected = [
+            'accountId' => $account->id,
+            'number' => $account->number,
+            'actorId' => $account->actorId,
+        ];
+
+        foreach ([
+            IntegrationAccountCreated::class,
+            IntegrationAccountUpdated::class,
+            IntegrationAccountRenewed::class,
+            IntegrationAccountDeleted::class,
+        ] as $event) {
+            $this->assertRaised(
+                $event,
+                static fn (IntegrationAccountEvent $raised): bool => get_object_vars($raised) === $expected,
+            );
+        }
+    }
+
     public function test_disconnecting_fails_the_folder_an_unfinished_clone_was_filling(): void
     {
         Bus::fake();
@@ -51,7 +85,7 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
 
         $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
-        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+        $project = $this->domain(ProjectsApi::class)->findOrFailById($import->projectId->get());
 
         $fill = Project::query()
             ->findOrFail($project->id)

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * A keyboard shortcut. Boxed (the keyboard help) has a border at 28% of the text colour; bare (a menu item's
- * trailing slot) is plain muted mono text, hidden from assistive technology when the item's label already names it.
+ * A keyboard shortcut: plain at the end of a menu item, or boxed in the keyboard help. A decorative one is hidden from a
+ * screen reader, as the name beside it says it already.
  */
 
 // ----------[ Setup ]----------
@@ -12,7 +12,7 @@ withDefaults(
         decorative?: boolean;
     }>(),
     {
-        variant: "boxed",
+        variant: "bare",
         decorative: false,
     },
 );
@@ -21,10 +21,10 @@ withDefaults(
 <template>
     <kbd
         :aria-hidden="decorative || undefined"
-        class="font-mono text-meta"
+        class="font-sans text-small"
         :class="
             variant === 'boxed'
-                ? 'rounded-badge border border-[color-mix(in_srgb,currentColor_28%,transparent)] px-1.25'
+                ? 'inline-grid h-5.5 min-w-5.5 place-items-center rounded-control border border-border-2 bg-chip px-1.5 text-text-2'
                 : 'text-text-3'
         "
     >

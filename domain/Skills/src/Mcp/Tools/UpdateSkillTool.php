@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('skills_update')]
 #[Description('skills.mcp.tools.update.description.changes_a_skill')]
 final class UpdateSkillTool extends CommandTool
 {
-    protected string $name = 'skills_update';
-
     protected string $command = UpdateSkillCommand::class;
 
     /**

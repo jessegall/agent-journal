@@ -221,6 +221,14 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
                             'tests/Fixtures/RefactorTools/MoveClasses/LockerRoom.php',
                         ],
                     ),
+                    new ToolFixtureCase(
+                        'a class that is gone while its new name is declared has only its references changed',
+                        new ClassMover([self::SPACE.'\Papers\Ticket' => self::SPACE.'\Token'], base_path()),
+                        [
+                            'tests/Fixtures/RefactorTools/MoveClasses/Token.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Gate.php',
+                        ],
+                    ),
                 ];
             }
 

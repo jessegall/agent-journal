@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
 use Domain\Autofill\Data\UpdateDraftData;
@@ -13,6 +11,8 @@ use Domain\Autofill\Events\DraftUpdated;
 use Domain\Autofill\Exceptions\DraftRefused;
 use Domain\Autofill\Models\Draft;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateDraftCommand::class)]
 final class UpdateDraftTest extends EngineTestCase

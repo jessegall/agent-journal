@@ -30,8 +30,8 @@ final class CreationOptionData extends JournalData implements InstanceComparator
      * @param  Option<string>  $parentValue
      * @param  Option<string>  $note
      * @param  bool  $isUnavailable
-     * @param  Option<string>  $href
      * @param  Option<Icon>  $icon
+     * @param  Option<DialogReferenceData>  $dialog  the dialog it opens in place of being chosen
      */
     public function __construct(
         public readonly string $value,
@@ -39,32 +39,42 @@ final class CreationOptionData extends JournalData implements InstanceComparator
         public readonly Option $parentValue,
         public readonly Option $note = new None(),
         public readonly bool $isUnavailable = false,
-        public readonly Option $href = new None(),
         public readonly Option $icon = new None(),
+        public readonly Option $dialog = new None(),
     ) {}
 
     /**
      * An option that shows its own value, offered while the parent field has this choice.
      */
-    public static function under(string $parentValue, string $value): self
+    public static function under(string $parentValue, string $value, string $label): self
     {
-        return new self($value, $value, new Some($parentValue));
+        return new self($value, $label, new Some($parentValue));
     }
 
     /**
-     * An option that opens the address when it is chosen, with its line and icon.
+     * An option that opens the dialog in place of being chosen.
+     *
+     * @param  string  $value
+     * @param  string  $label
+     * @param  string  $note
+     * @param  DialogReferenceData  $dialog
+     * @param  Icon  $icon
+     * @return self
      */
-    public static function linkTo(string $value, string $label, string $note, string $href, Icon $icon): self
-    {
-        return new self(
-            $value,
-            $label,
-            new None(),
-            new Some($note),
-            false,
-            new Some($href),
-            new Some($icon),
-        );
+    public static function opening(
+        string $value,
+        string $label,
+        string $note,
+        DialogReferenceData $dialog,
+        Icon $icon,
+    ): self {
+        return self::from([
+            'value' => $value,
+            'label' => $label,
+            'note' => $note,
+            'icon' => $icon,
+            'dialog' => $dialog,
+        ]);
     }
 
     /**

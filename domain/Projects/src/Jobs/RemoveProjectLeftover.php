@@ -7,6 +7,7 @@ namespace Domain\Projects\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\UnchangedVolumeRemover;
 use App\Engine\Sessions\DriverRunStore;
@@ -48,9 +49,7 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
         $deleted = ProjectLeftover::query()->whereKey($this->deletedId)->uncleaned()->option();
 
         foreach ($deleted as $leftover) {
-            $isCleaned = self::cleanUp($leftover);
-
-            if ($isCleaned) {
+            if (self::cleanUp($leftover)) {
                 $commands->dispatch(new CleanProjectLeftoverCommand($this->deletedId));
             }
         }
@@ -106,7 +105,9 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
             return;
         }
 
-        $contents = self::container(CheckoutGitRunner::class)->contentsOf(GitFolder::plain($left->volume->name));
+        $contents = self::container(CheckoutGitRunner::class)->contentsOf(
+            GitFolder::plain(MountSource::of($left->volume->name)),
+        );
 
         if ($contents->isAgreed($left->agreedFingerprint)) {
             self::container(UnchangedVolumeRemover::class)->remove(new VolumeRemoval($left->volume));

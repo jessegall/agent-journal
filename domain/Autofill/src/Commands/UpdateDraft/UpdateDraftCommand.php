@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Commands\UpdateDraft;
 
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Autofill\Commands\DraftCommand;
 use Domain\Autofill\Data\UpdateDraftData;
@@ -15,6 +16,7 @@ use Domain\Autofill\Resources\DraftResource;
  *
  * @extends DraftCommand<DraftResource>
  */
+#[InternalCommand]
 final readonly class UpdateDraftCommand extends DraftCommand
 {
     public function __construct(

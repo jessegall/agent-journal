@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\Data\MenuItemData;
 use Domain\Chat\Data\Builders\ChatConversationDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -30,6 +31,7 @@ final class ChatConversationData extends JournalData
      * @param  string  $emptyText
      * @param  string  $composerPlaceholder
      * @param  string  $sendLabel
+     * @param  DialogReferenceData  $markDialog  opens one mark of the chat
      */
     public function __construct(
         #[Ulid]
@@ -41,5 +43,6 @@ final class ChatConversationData extends JournalData
         public readonly string $emptyText,
         public readonly string $composerPlaceholder,
         public readonly string $sendLabel,
+        public readonly DialogReferenceData $markDialog,
     ) {}
 }

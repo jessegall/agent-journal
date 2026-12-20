@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Menus;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
+use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -24,21 +25,13 @@ use Override;
  * Adds Open chat as the main action of an agent, its newest chat or the page that starts a chat while it has none, and
  * Show activity and Show terminal, the panels of that chat, while it has one.
  */
+#[ExtendsMenu(RecordMenu::KEY)]
 final readonly class AgentChatMenuExtension implements MenuExtension
 {
     public function __construct(
         private AgentsApi $agents,
         private InboxesApi $inboxes,
     ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function menuKey(): string
-    {
-        return RecordMenu::KEY;
-    }
 
     /**
      * {@inheritDoc}
@@ -105,7 +98,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
      */
     private function agentOf(RecordReference $record): Option
     {
-        return $this->agents->find($record->id);
+        return $this->agents->findById($record->id);
     }
 
     /**

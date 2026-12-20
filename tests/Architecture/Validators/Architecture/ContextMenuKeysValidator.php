@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
 use Override;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
@@ -47,7 +47,7 @@ final readonly class ContextMenuKeysValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'context-menu-keys:1';
+        return 'context-menu-keys:2';
     }
 
     /**
@@ -154,7 +154,7 @@ final readonly class ContextMenuKeysValidator extends CodeValidator
     {
         $reflector = $file->reflectorOf($name);
 
-        return $reflector->isDefined() && $reflector->get()->implements(ContextMenu::class);
+        return $reflector->isDefined() && $reflector->get()->hasAttribute(ContextMenu::class);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Pages\Setups;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\GithubCommandData;
@@ -52,8 +53,8 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
      * Where the step moves on to once the account is connected.
      */
     #[Computed]
-    public string $nextHref {
-        get => route('setup.connect.github.repositories');
+    public ClosureLazy|NextStepData $nextStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connect.github.repositories')));
     }
 
     /**

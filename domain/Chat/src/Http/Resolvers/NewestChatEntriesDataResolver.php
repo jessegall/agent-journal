@@ -37,9 +37,7 @@ final readonly class NewestChatEntriesDataResolver implements PageResolver
     #[Override]
     public function resolve(): Option
     {
-        $isReadAgain = $this->request->hasHeader(Header::PARTIAL_ONLY);
-
-        if (! $isReadAgain) {
+        if (! $this->request->hasHeader(Header::PARTIAL_ONLY)) {
             return new None();
         }
 

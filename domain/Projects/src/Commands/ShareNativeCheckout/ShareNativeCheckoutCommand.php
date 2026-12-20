@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Commands\ShareNativeCheckout;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Commands\ProjectCommand;
@@ -17,7 +17,8 @@ use Domain\Projects\Resources\ProjectCheckoutResource;
  *
  * @extends ProjectCommand<Option<ProjectCheckoutResource>>
  */
-final readonly class ShareNativeCheckoutCommand extends ProjectCommand implements InternalCommand
+#[InternalCommand]
+final readonly class ShareNativeCheckoutCommand extends ProjectCommand
 {
     public function __construct(
         #[Target(DriverRun::class)]

@@ -4,46 +4,67 @@ declare(strict_types=1);
 
 namespace App\Http\Screens;
 
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\ParentPage;
-use App\Http\Screens\Contracts\ChildScreen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use App\Http\Screens\Exceptions\ChildScreenRefused;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
- * The child pages each domain registers, by the page they extend, filled once while the journal boots; it holds class names
- * only.
+ * The child pages the domains that run list, by the page they extend.
  */
-final class ChildScreenRegistry implements Contracts\ChildScreenRegistry
+#[Scoped]
+final readonly class ChildScreenRegistry implements Contracts\ChildScreenRegistry
 {
     /**
-     * @var array<class-string, list<class-string<ChildScreen>>>
+     * The children of each page, by their position and then their key.
+     *
+     * @var array<class-string, list<class-string>>
      */
-    private array $children = [];
+    private array $children;
 
     /**
-     * {@inheritDoc}
+     * @param  Journal  $journal
+     *
+     * @throws ChildScreenRefused
      */
-    #[Override]
-    public function add(string $page): void
+    public function __construct(Journal $journal)
     {
-        $reflector = Reflector::of($page);
+        $pages = $journal->pages()->ownedBy($journal->domains()->names())->withAttribute(ChildScreen::class);
 
-        if (! $reflector->implements(ChildScreen::class)) {
-            throw ChildScreenRefused::notChildScreen($page);
+        $this->children = array_map(self::inOrder(...), self::byLayout($pages->names()));
+    }
+
+    /**
+     * The pages by the layout they belong to, each by its key; refused when two of one layout have the same key.
+     *
+     * @param  list<class-string>  $pages
+     * @return array<class-string, array<string, class-string>>
+     *
+     * @throws ChildScreenRefused
+     */
+    private static function byLayout(array $pages): array
+    {
+        $children = [];
+
+        foreach ($pages as $page) {
+            $layout = self::layoutOf(Reflector::of($page))->getOrThrow(ChildScreenRefused::withoutParent($page));
+            $key = ChildScreen::of($page)->key;
+
+            foreach (Option::fromValue($children[$layout->name()][$key] ?? null) as $sibling) {
+                throw ChildScreenRefused::sameKey($sibling, $page);
+            }
+
+            $children[$layout->name()][$key] = $page;
         }
 
-        $parent = self::layoutOf($reflector)->getOrThrow(ChildScreenRefused::withoutParent($page));
-
-        /** @var class-string<ChildScreen> $page */
-        $this->assertKeyFree($parent->name(), $page);
-
-        $this->children[$parent->name()][] = $reflector->name();
+        return $children;
     }
 
     /**
@@ -52,17 +73,15 @@ final class ChildScreenRegistry implements Contracts\ChildScreenRegistry
      * @template TParent of object
      *
      * @param  class-string<TParent>  $parent
-     * @return list<class-string<TParent&ChildScreen>>
+     * @return list<class-string<TParent>>
      */
     #[Override]
     public function childrenOf(string $parent): array
     {
         /**
-         * @var list<class-string<TParent&ChildScreen>> $children
+         * @var list<class-string<TParent>> $children
          */
         $children = Option::fromArraysValue($this->children, $parent)->getOrElse([]);
-
-        usort($children, self::byPosition(...));
 
         return $children;
     }
@@ -109,44 +128,34 @@ final class ChildScreenRegistry implements Contracts\ChildScreenRegistry
      */
     private static function layoutOf(Reflector $child): Option
     {
-        foreach ($child->classAndParents() as $layout) {
-            $namesParent = $layout->findAttribute(ParentPage::class)->isDefined();
-
-            if ($namesParent) {
-                return new Some($layout);
-            }
-        }
-
-        return $child->parent();
+        return $child->findClassWithAttribute(ParentPage::class)->orElse($child->parent());
     }
 
     /**
-     * Refuses a child whose key a child of the same page has already.
+     * The children by their position and then their key.
      *
-     * @param  class-string  $parent
-     * @param  class-string<ChildScreen>  $page
-     * @return void
+     * @param  array<string, class-string>  $children
+     * @return list<class-string>
      */
-    private function assertKeyFree(string $parent, string $page): void
+    private static function inOrder(array $children): array
     {
-        foreach ($this->childrenOf($parent) as $sibling) {
-            $isSameKey = $sibling::key() === $page::key();
+        usort($children, self::byPosition(...));
 
-            if ($isSameKey) {
-                throw ChildScreenRefused::sameKey($sibling, $page);
-            }
-        }
+        return $children;
     }
 
     /**
      * Orders two child screens by their position, and two of one position by their key.
      *
-     * @param  class-string<ChildScreen>  $first
-     * @param  class-string<ChildScreen>  $second
+     * @param  class-string  $first
+     * @param  class-string  $second
      * @return int
      */
     private static function byPosition(string $first, string $second): int
     {
-        return [$first::position(), $first::key()] <=> [$second::position(), $second::key()];
+        $one = ChildScreen::of($first);
+        $other = ChildScreen::of($second);
+
+        return [$one->position, $one->key] <=> [$other->position, $other->key];
     }
 }

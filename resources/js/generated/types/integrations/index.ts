@@ -1,80 +1,17 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, DialogChoiceData, PageActionData, SetupHeaderData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
-export type AddGithubAccountsPage = {
-layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
+import { PageComponentData, StepProgressData, DialogChoiceData, SetupStepLayoutData, PageActionData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
+export type AccountTokenDialog = {
+tokenForm?: IntegrationTokenFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
-export type AddGithubCommandPage = {
-githubCommand?: GithubCommandData,
-isConnected?: boolean,
-nextHref: string,
-layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
-export type AddGithubConnectingPage = {
-progress?: CloneProgressData,
-importStatus?: string,
-importSteps?: StepLineData[],
-nextHref: string,
-retryHref: string,
-layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
-export type AddGithubProjectPage = {
-commandHref: string,
-commandStepHref: string,
-tokenHref: string,
-layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
-export type AddGithubRepositoriesPage = {
-picker?: RepositoryPickerData,
-listing?: {
-repositories: GithubRepositoryData[],
-failure: string | null,
-},
-previewHref: string,
-layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
-export type AddGithubRepositoryPreviewPage = {
-preview?: RepositoryPreviewData,
-confirmHref: string,
-connectingHref: string,
-layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
-export type AddGithubStepPageLayout = {
-layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
-export type AddGithubTokenPage = {
-token?: GithubTokenData,
-connectHref: string,
-repositoriesHref: string,
-layout?: SetupStepLayoutData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
-export type AddIntegrationPage = {
+export type AddIntegrationDialog = {
 choice?: DialogChoiceData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type CloneAttempt = {
 readonly containerName: string,
@@ -102,6 +39,14 @@ export type CreateRepositoryPublicationData = {
 readonly name: string,
 readonly visibility: RepositoryVisibility,
 };
+export type GitService = 'git-upload-pack' | 'git-receive-pack';
+export type GithubAccountsDialog = {
+layout?: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
 export type GithubCommandData = {
 continueLabel: string,
 commandLine: string,
@@ -115,23 +60,70 @@ readonly command: string | null,
 readonly expiresAt: string,
 readonly renewal: PageActionData,
 };
+export type GithubCommandDialog = {
+githubCommand?: GithubCommandData,
+isConnected?: boolean,
+nextStep: NextStepData,
+layout?: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
 export type GithubCommandSetupPage = {
 githubCommand?: GithubCommandData,
 isConnected?: boolean,
-nextHref: string,
+nextStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type GithubConnectingDialog = {
+progress?: CloneProgressData,
+importStatus?: string,
+importSteps?: StepLineData[],
+nextStep: NextStepData,
+retryStep: NextStepData,
+layout?: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type GithubConnectingSetupPage = {
 progress?: CloneProgressData,
 importStatus?: string,
 importSteps?: StepLineData[],
-nextHref: string,
-retryHref: string,
+nextStep?: NextStepData,
+retryStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type GithubProjectDialog = {
+commandHref: string,
+commandStep: NextStepData,
+tokenStep: NextStepData,
+layout?: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
+export type GithubRepositoriesDialog = {
+picker?: RepositoryPickerData,
+listing?: {
+repositories: GithubRepositoryData[],
+failure: string | null,
+},
+previewStep: NextStepData,
+layout?: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type GithubRepositoriesSetupPage = {
 picker?: RepositoryPickerData,
@@ -139,9 +131,10 @@ listing?: {
 repositories: GithubRepositoryData[],
 failure: string | null,
 },
-previewHref: string,
+previewStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type GithubRepositoryData = {
@@ -149,33 +142,63 @@ readonly fullName: string,
 readonly line: string,
 readonly icon: Icon,
 };
+export type GithubRepositoryPreviewDialog = {
+preview?: RepositoryPreviewData,
+confirmHref: string,
+connectingStep: NextStepData,
+layout?: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
 export type GithubRepositoryPreviewSetupPage = {
 preview?: RepositoryPreviewData,
 confirmHref: string,
-connectingHref: string,
+connectingStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type GithubSetupPage = {
 commandHref: string,
-commandStepHref: string,
-tokenHref: string,
+commandStep?: NextStepData,
+tokenStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type GithubStepDialog = {
+layout?: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type GithubTokenData = {
 tokenLabel: string,
 tokenHint: string,
 connectingLabel: string,
 };
+export type GithubTokenDialog = {
+token?: GithubTokenData,
+connectHref: string,
+repositoriesStep: NextStepData,
+layout?: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
 export type GithubTokenSetupPage = {
 token?: GithubTokenData,
 connectHref: string,
-repositoriesHref: string,
+repositoriesStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type IntegrationAccountActionsData = {
@@ -219,7 +242,7 @@ readonly foldedFacts?: string,
 readonly iconStatus?: IconStatus,
 };
 export type IntegrationAccountRequest = {
-readonly number: number,
+readonly id: string,
 readonly service: string,
 readonly href: string,
 readonly recipient: string,
@@ -229,6 +252,7 @@ export type IntegrationAccountResource = {
 readonly id: string,
 readonly actorId: string,
 readonly remoteId: string | null,
+readonly ownerActorId: string,
 readonly number: number,
 readonly provider: string,
 readonly status: IntegrationAccountStatus,
@@ -248,12 +272,6 @@ readonly newestImports: RepositoryImportResource[],
 readonly waitingImports: RepositoryImportResource[],
 };
 export type IntegrationAccountStatus = 'waiting' | 'connected';
-export type IntegrationApprovePage = {
-tokenForm?: IntegrationTokenFormData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
 export type IntegrationConnect = 'github_project' | 'token';
 export type IntegrationFormat = 'bearer_get' | 'key_graphql';
 export type IntegrationIdentity = {
@@ -273,6 +291,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type IntegrationListType = 'issues' | 'repositories' | 'items';
@@ -289,7 +308,7 @@ export type IntegrationOffer = {
 readonly provider: string,
 readonly name: string,
 readonly state: string,
-readonly account?: number,
+readonly account?: string,
 readonly accountHref?: string,
 readonly reads: string[],
 };
@@ -312,6 +331,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type IntegrationSignInData = {
@@ -331,12 +351,6 @@ readonly submit: string,
 readonly cancel: string,
 readonly storeHref: string,
 };
-export type IntegrationTokenPage = {
-tokenForm?: IntegrationTokenFormData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
 export type IntegrationToolData = {
 readonly key: string,
 readonly type: IntegrationListType,
@@ -353,6 +367,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type IntegrationsPageLayout = {
@@ -363,6 +378,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ManifestDiagnostic = {
@@ -380,6 +396,13 @@ readonly containerName: string,
 readonly repository: string,
 readonly volume: string,
 readonly loginToken: string,
+};
+export type ReadApprovalDialog = {
+tokenForm?: IntegrationTokenFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type RenewIntegrationAccountData = {
 readonly token: string,
@@ -442,6 +465,13 @@ export type ServiceRequest = {
 readonly path: string,
 readonly byteLimit: number,
 readonly query: Record<string, number | string>,
+};
+export type ServiceTokenDialog = {
+tokenForm?: IntegrationTokenFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type SetupGithubData = {
 readonly accountId: string,

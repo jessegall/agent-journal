@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Jobs;
 
-use App\Engine\Bus\Contracts\DisplayOnly;
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -17,8 +17,9 @@ use Domain\Skills\Mcp\Tools\ReadSkillTool;
  * Marks a read skill in the chat of the run that read it: the skill's name for anyone in the chat, and the body that
  * was delivered for its dialog.
  */
+#[DisplayOnly]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class MarkSkillRead implements DisplayOnly, Job
+final readonly class MarkSkillRead implements Job
 {
     /**
      * The key of the skill read a chat marks.

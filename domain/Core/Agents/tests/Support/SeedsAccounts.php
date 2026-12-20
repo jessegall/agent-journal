@@ -7,12 +7,19 @@ namespace Domain\Core\Agents\Tests\Support;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
-use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
+use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
+use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
+use App\Engine\Drivers\Accounts\Jobs\RunAccountLogin;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * Seeds accounts whose logins lie under the test storage, and agents on them.
@@ -24,15 +31,27 @@ trait SeedsAccounts
      */
     private function codexAccount(string $label): string
     {
+        return $this->heldAccount(new CodexAccountProvider(), $label);
+    }
+
+    /**
+     * An account of the provider whose login the journal holds, by its id.
+     */
+    private function heldAccount(AccountProvider $provider, string $label): string
+    {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts')]);
 
-        $accountId = (string) Str::ulid();
+        $this->current()->acting()->getOrCall($this->actor(...));
 
-        $data = CreateAccountData::new(new CodexAccountProvider(), 'an-api-key', $label);
+        $start = new StartAccountLoginCommand(StartAccountLoginData::new($provider));
+        $login = Queue::fakeFor(fn (): AccountLoginResource => $this->dispatch($start), [RunAccountLogin::class]);
 
-        $this->dispatch(new CreateAccountCommand($accountId, $data));
+        $this->app->make(LoginFileWriter::class)->write($login->id, $provider, '{"token":"a-fake-login"}');
 
-        return $accountId;
+        $this->dispatch(new FinishAccountLoginCommand($login->id, true));
+        $this->dispatch(new UpdateAccountCommand($login->id, UpdateAccountData::new(label: $label)));
+
+        return $login->id;
     }
 
     /**

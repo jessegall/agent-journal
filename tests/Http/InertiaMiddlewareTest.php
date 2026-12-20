@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Middleware\InertiaMiddleware;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(InertiaMiddleware::class)]
 final class InertiaMiddlewareTest extends EngineTestCase
@@ -28,5 +29,15 @@ final class InertiaMiddlewareTest extends EngineTestCase
         $response = $this->get('/settings');
 
         $this->assertArrayNotHasKey('encryptHistory', AssertableInertia::fromTestResponse($response)->toArray());
+    }
+
+    public function test_the_development_tools_are_off_until_a_developer_turns_them_on(): void
+    {
+        $this->assertFalse((require config_path('inertia.php'))['devtools']['enabled']);
+        $this->assertFalse((require config_path('boost.php'))['enabled']);
+
+        $addresses = array_map(static fn ($route): string => $route->uri(), Route::getRoutes()->getRoutes());
+
+        $this->assertSame([], preg_grep('#^(_inertia|_boost)/#', $addresses));
     }
 }

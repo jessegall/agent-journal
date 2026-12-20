@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
-use App\Http\Data\DialogReferenceData;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 
 /**
@@ -20,18 +19,13 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
      * The values the class cannot be built without.
      */
     private const array REQUIRED = [
-        'dialog',
         'title',
         'providerLabel',
-        'methodLabel',
-        'chooseHint',
         'continueLabel',
         'backLabel',
-        'connectLabel',
         'connectedTitle',
         'nameLabel',
         'doneLabel',
-        'url',
         'loginUrl',
         'startingText',
         'openingText',
@@ -49,17 +43,6 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
         'failedTitle',
         'tryAgainLabel',
     ];
-
-    /**
-     * The builder with the dialog set.
-     *
-     * @param  DialogReferenceData  $dialog
-     * @return self
-     */
-    public function dialog(DialogReferenceData $dialog): self
-    {
-        return $this->with('dialog', $dialog);
-    }
 
     /**
      * The builder with the title set.
@@ -95,28 +78,6 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the method label set.
-     *
-     * @param  string  $methodLabel
-     * @return self
-     */
-    public function methodLabel(string $methodLabel): self
-    {
-        return $this->with('methodLabel', $methodLabel);
-    }
-
-    /**
-     * The builder with the choose hint set.
-     *
-     * @param  string  $chooseHint
-     * @return self
-     */
-    public function chooseHint(string $chooseHint): self
-    {
-        return $this->with('chooseHint', $chooseHint);
-    }
-
-    /**
      * The builder with the continue label set.
      *
      * @param  string  $continueLabel
@@ -136,17 +97,6 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function backLabel(string $backLabel): self
     {
         return $this->with('backLabel', $backLabel);
-    }
-
-    /**
-     * The builder with the connect label set.
-     *
-     * @param  string  $connectLabel
-     * @return self
-     */
-    public function connectLabel(string $connectLabel): self
-    {
-        return $this->with('connectLabel', $connectLabel);
     }
 
     /**
@@ -180,17 +130,6 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function doneLabel(string $doneLabel): self
     {
         return $this->with('doneLabel', $doneLabel);
-    }
-
-    /**
-     * The builder with the url set.
-     *
-     * @param  string  $url
-     * @return self
-     */
-    public function url(string $url): self
-    {
-        return $this->with('url', $url);
     }
 
     /**
@@ -367,6 +306,17 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function tryAgainLabel(string $tryAgainLabel): self
     {
         return $this->with('tryAgainLabel', $tryAgainLabel);
+    }
+
+    /**
+     * The builder with the is renewal set.
+     *
+     * @param  bool  $isRenewal
+     * @return self
+     */
+    public function isRenewal(bool $isRenewal): self
+    {
+        return $this->with('isRenewal', $isRenewal);
     }
 
     /**

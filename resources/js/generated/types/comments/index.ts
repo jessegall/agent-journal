@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData } from '../core';
 export type CommentActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -18,6 +18,10 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+};
+export type CommentPanelData = {
+readonly comments: PanelCommentData[],
+readonly sendHref: string,
 };
 export type CommentReaderData = {
 readonly title: string,
@@ -49,6 +53,8 @@ readonly text: string,
 readonly record: string,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly quote: string | null,
+readonly isResolved: boolean,
 readonly parentComment: CommentResource | null,
 readonly replies: CommentResource[],
 };
@@ -61,6 +67,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type CommentsIndexPage = {
@@ -71,6 +78,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type CommentsPageLayout = {
@@ -81,11 +89,22 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type CreateCommentData = {
 readonly text: string,
 readonly record: string,
+readonly quote: string | null,
+};
+export type PanelCommentData = {
+readonly key: string,
+readonly authorName: string,
+readonly time: string,
+readonly text: string,
+readonly quote: string | null,
+readonly replyHref: string | null,
+readonly resolveHref: string | null,
 };
 export type UpdateCommentData = {
 readonly text?: string,

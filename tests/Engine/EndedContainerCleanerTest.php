@@ -8,9 +8,9 @@ use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\EndedContainerCleaner;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(EndedContainerCleaner::class)]
 final class EndedContainerCleanerTest extends EngineTestCase

@@ -26,7 +26,10 @@ final readonly class ShowPushCredentialsController
      */
     public function __invoke(CloneCredentialsRequest $request): Response
     {
-        $publication = RepositoryPublication::query()->pushingWithToken($request->tokenDigest())->option()->getOrCall(static fn (): never => abort(404));
+        $publication = RepositoryPublication::query()
+            ->pushingWithToken($request->tokenDigest())
+            ->option()
+            ->getOrCall(static fn (): never => abort(404));
 
         $isForRepository = $publication->repository->filter($request->isFor(...))->isDefined();
 

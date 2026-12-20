@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\IndexMemoriesTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexMemoriesTool::class)]
 final class IndexMemoriesToolTest extends EngineTestCase

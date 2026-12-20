@@ -9,13 +9,13 @@ use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
 use Domain\Rules\Enums\RuleStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('rules_update')]
 #[Description('rules.mcp.tools.update.description')]
 final class UpdateRuleTool extends CommandTool
 {
-    protected string $name = 'rules_update';
-
     protected string $command = UpdateRuleCommand::class;
 
     /**
@@ -27,7 +27,9 @@ final class UpdateRuleTool extends CommandTool
         return [
             'rule' => $schema->string()->description(__('rules.mcp.tools.update.rule.description'))->required(),
             'text' => $schema->string()->description(__('rules.mcp.tools.update.text.description')),
-            'status' => $schema->string()->enum(RuleStatus::class)->description(__('rules.mcp.tools.update.status.description')),
+            'status' => $schema->string()
+                ->enum(RuleStatus::class)
+                ->description(__('rules.mcp.tools.update.status.description')),
         ];
     }
 }

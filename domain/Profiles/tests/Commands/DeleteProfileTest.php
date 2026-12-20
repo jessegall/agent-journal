@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Events\ProfileDeleted;
 use Domain\Profiles\Resources\ProfileResource;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteProfileCommand::class)]
 final class DeleteProfileTest extends EngineTestCase

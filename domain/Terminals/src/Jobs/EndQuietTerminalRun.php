@@ -6,6 +6,7 @@ namespace Domain\Terminals\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -14,6 +15,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * Ends the run of each connected terminal chat whose driver gave no sign for a while, as a crash or a lost connection
  * leaves no hook to end it.
  */
+#[RunEvery(1)]
 final class EndQuietTerminalRun implements BusMessage, ShouldQueue
 {
     /**

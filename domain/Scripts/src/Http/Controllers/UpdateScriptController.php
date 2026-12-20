@@ -25,7 +25,9 @@ final readonly class UpdateScriptController
      */
     public function __invoke(UpdateScriptRequest $request): RedirectResponse
     {
-        $updated = $this->commands->dispatch(new UpdateScriptCommand($request->recordId(), $request->baseSource(), $request->update()));
+        $updated = $this->commands->dispatch(
+            new UpdateScriptCommand($request->recordId(), $request->baseSource(), $request->update()),
+        );
 
         return $this->responder->backWithNotice($updated->actionNotice());
     }

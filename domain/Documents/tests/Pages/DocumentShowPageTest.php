@@ -4,71 +4,94 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Http\Data\DialogReferenceData;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\Data\UpdateDocumentData;
+use App\Http\Screens\Attributes\ChildScreen;
+use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
+use Domain\Documents\Http\Pages\DocumentCommentsPage;
+use Domain\Documents\Http\Pages\DocumentDetailsPage;
+use Domain\Documents\Http\Pages\DocumentHistoryPage;
 use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Resources\DocumentResource;
-use Illuminate\Support\Collection;
+use Domain\Documents\Tests\Support\SeedsDocuments;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(DocumentShowPage::class)]
 final class DocumentShowPageTest extends EngineTestCase
 {
-    private const string TITLE = 'Roadmap';
+    use SeedsDocuments;
 
-    public function test_the_document_shows_beside_the_list(): void
-    {
-        $document = $this->document();
-
-        $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('list/Index')
-            ->where('selectedKey', $document->id)
-            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.meta', __('documents.from_document.with_meta', ['number' => $document->number]))
-            ->where('reader.title', $document->title)
-            ->where('reader.subtitle', $document->abstract->get())
-            ->missing('reader.state')
-            ->where('reader.contextMenu.mark', "record/document:{$document->id}")
-            ->where('reader.menu.groups.0.items.0.label', 'Edit')
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
-            ->where('reader.menu.forms.0.fields.2.value', '# Domain blueprint')
-            ->where('reader.fields', [])
-            ->where('reader.factSections.0.title', 'History')
-            ->where('reader.factSections.0.lines.0.text', 'Revision 1')
-            ->where('reader.outline.title', __('documents.reader_outline'))
-            ->where('reader.outline.entries.0.text', 'Domain blueprint')
-            ->where('reader.outline.entries.0.level', 1)
-            ->where('reader.bodyHtml', str_contains(?, 'id="heading-domain-blueprint"')));
-    }
-
-    public function test_the_edit_form_gives_the_document_the_title_it_sends(): void
+    public function test_a_document_opens_on_its_full_page_with_its_panels_closed(): void
     {
         $this->actor();
 
         $document = $this->document();
-        $forms = $this->get("/documents/{$document->id}")->inertiaProps('reader.menu.forms');
 
-        $edit = array_find(
-            $forms,
-            static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(
-                UpdateDocumentCommand::class,
-            )->key,
-        );
+        $this->get(route('documents.show', $document->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('editor/Editor')
+            ->where('title', $document->title)
+            ->where('text.title', $document->title)
+            ->where('text.body', self::FIRST_BODY)
+            ->where('text.contextMenu.mark', "record/document:{$document->id}")
+            ->where('text.primaryAction', null)
+            ->where('breadcrumbs.0.href', route('documents.index'))
+            ->where('panels.0.key', ChildScreen::of(DocumentHistoryPage::class)->key)
+            ->where('panels.1.key', ChildScreen::of(DocumentCommentsPage::class)->key)
+            ->where('panels.2.key', ChildScreen::of(DocumentDetailsPage::class)->key)
+            ->where('quotePanel.key', ChildScreen::of(DocumentCommentsPage::class)->key)
+            ->missing('panel.openKey'));
+    }
 
-        $values = array_column($edit['fields'], 'value', 'name');
+    public function test_what_is_typed_is_saved_and_an_emptied_text_stays_empty(): void
+    {
+        $this->actor();
 
-        $this->from("/documents/{$document->id}")->post($edit['url'], [
-            ...$values,
-            'title' => self::TITLE,
-        ])->assertRedirect("/documents/{$document->id}");
+        $document = $this->document();
+        $href = route('documents.show', $document->id);
+        $text = $this->get($href)->inertiaProps('text');
 
-        $this->assertSame(self::TITLE, Document::query()->findOrFail($document->id)->asResource()->title);
+        $this->from($href)->post($text['saveHref'], [
+            'title' => $text['title'],
+            'body' => '',
+            'textVersion' => $text['textVersion'],
+        ])->assertRedirect($href);
+
+        $this->assertTrue(Document::query()->findOrFail($document->id)->body->isEmpty());
+    }
+
+    public function test_a_text_written_on_an_older_version_comes_back_as_an_error(): void
+    {
+        $this->actor();
+
+        $document = $this->document();
+        $href = route('documents.show', $document->id);
+        $text = $this->get($href)->inertiaProps('text');
+
+        $this->writeLater($document, 'Newer.');
+
+        $this->withExceptionHandling()
+            ->from($href)
+            ->post($text['saveHref'], [
+                'body' => 'Older.',
+                'textVersion' => $text['textVersion'],
+            ])
+            ->assertSessionHasErrors();
+
+        $this->assertDatabaseHas('documents', [
+            'id' => $document->id,
+            'body' => 'Newer.',
+        ]);
+    }
+
+    public function test_a_draft_offers_to_publish_it(): void
+    {
+        $this->actor();
+
+        $draft = $this->dispatch(new DraftDocumentCommand());
+
+        $this->get(route('documents.show', $draft->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('text.authorLine', __('core.editor.draft_line'))
+            ->where('text.primaryAction.label', __('core.editor.actions.publish')));
     }
 
     public function test_an_unknown_document_is_not_found(): void
@@ -77,60 +100,5 @@ final class DocumentShowPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get('/documents/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
-    }
-
-    private function document(): DocumentResource
-    {
-        $this->actor();
-
-        return $this->dispatch(
-            new CreateDocumentCommand(
-                CreateDocumentData::new(
-                    title: 'Domain blueprint',
-                    abstract: 'How every domain is built.',
-                    body: '# Domain blueprint',
-                ),
-            ),
-        );
-    }
-
-    public function test_a_code_block_in_the_text_has_a_menu_that_copies_it(): void
-    {
-        $this->actor();
-
-        $code = implode("\n", ['first();', '']);
-
-        $document = $this->dispatch(
-            new CreateDocumentCommand(
-                CreateDocumentData::new(
-                    title: 'Plan',
-                    abstract: 'What we do next.',
-                    body: implode("\n", ['Run this:', '', '    first();']),
-                ),
-            ),
-        );
-
-        $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.textBlocks.1.code.key', "document:{$document->id}#1")
-            ->where('reader.textBlocks.1.code.code', $code)
-            ->where('reader.textBlocks.1.code.menu.groups.0.items.0.action.text', $code)
-            ->where('reader.factSections.0.lines.0.text', 'Revision 1'));
-    }
-
-    public function test_the_history_lists_the_newest_revision_first(): void
-    {
-        $this->actor();
-
-        $document = $this->dispatch(
-            new CreateDocumentCommand(
-                CreateDocumentData::new(title: 'Plan', abstract: 'What we do next.', body: 'First text.'),
-            ),
-        );
-
-        $this->dispatch(new UpdateDocumentCommand($document->id, UpdateDocumentData::new(body: 'Second text.')));
-
-        $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('reader.factSections.0.lines', 2)
-            ->where('reader.factSections.0.lines.0.text', 'Revision 2'));
     }
 }

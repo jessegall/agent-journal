@@ -16,7 +16,6 @@ use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
-use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
@@ -28,10 +27,10 @@ use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
-use Domain\Projects\Enums\TransferDirection;
-use Domain\Projects\Http\ProjectDeleteDialog;
-use Domain\Projects\Http\ProjectDockerDialog;
-use Domain\Projects\Http\TransferDialog;
+use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
+use Domain\Projects\Http\Dialogs\GetFilesDialog;
+use Domain\Projects\Http\Dialogs\ProjectDockerDialog;
+use Domain\Projects\Http\Dialogs\SendFilesDialog;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLink;
@@ -54,13 +53,7 @@ final class ProjectActionsData extends RecordActionsData
     {
         $project->loadMissing(['link', 'storages', 'readySources']);
 
-        $link = CreationFormData::of(
-            DialogReferenceData::to(CreateProjectLinkCommand::class),
-            __('projects.actions.link'),
-            [],
-            __('projects.actions.link_submit'),
-            route('projects.link', $project->id),
-        );
+        $link = PageActionData::post(__('projects.actions.link'), route('projects.link', $project->id));
 
         $inspection = PageActionData::ofCommand(__('projects.actions.check_files'), StartStorageInspectionCommand::class, $project->id, [
             'notice' => __('projects.actions.checking_files'),
@@ -77,7 +70,7 @@ final class ProjectActionsData extends RecordActionsData
     /**
      * The actions with Connect folder as the main one and Link folder in the menu, while the project has no folder.
      */
-    private static function withFolderFormsOf(Project $project, self $actions, CreationFormData $link): self
+    private static function withFolderFormsOf(Project $project, self $actions, PageActionData $link): self
     {
         if ($project->hasFolder()) {
             return $actions;
@@ -85,25 +78,38 @@ final class ProjectActionsData extends RecordActionsData
 
         return $actions
             ->withPrimaryForm(__('projects.actions.connect'), self::connectFormOf($project))
-            ->withForm(__('projects.actions.link'), $link);
+            ->withAction($link);
     }
 
     /**
-     * The actions with those that open a dialog of the project's page: sending and getting files while a folder of the
+     * The actions with those that open a dialog: sending and getting files while a folder of the
      * user's machine is linked, and the delete.
      */
     private static function withPageDialogsOf(Project $project, self $actions): self
     {
-        $page = route('projects.show', $project->id);
-        $delete = ProjectDeleteDialog::openActionOf($project->id)->onPage($page);
-        $docker = ProjectDockerDialog::openActionOf($project->id)->onPage($page);
+        $delete = PageActionData::dialog(
+            __('core.page_action.delete'),
+            DialogReferenceData::forRecord(DeleteProjectDialog::class, $project->id),
+        );
+
+        $docker = PageActionData::dialog(
+            __('projects.docker.title'),
+            DialogReferenceData::forRecord(ProjectDockerDialog::class, $project->id),
+        );
 
         if (! $project->isLinked()) {
             return $actions->withAction($docker)->withDeleteAction($delete);
         }
 
-        $send = TransferDialog::openActionOf(TransferDirection::Send->value)->onPage($page);
-        $get = TransferDialog::openActionOf(TransferDirection::Get->value)->onPage($page);
+        $send = PageActionData::dialog(
+            __('projects.send_files_dialog.open'),
+            DialogReferenceData::forRecord(SendFilesDialog::class, $project->id),
+        );
+
+        $get = PageActionData::dialog(
+            __('projects.get_files_dialog.open'),
+            DialogReferenceData::forRecord(GetFilesDialog::class, $project->id),
+        );
 
         return $actions->withAction($docker)->withAction($send)->withAction($get)->withDeleteAction($delete);
     }

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests;
 
 use App\Engine\Sessions\Dto\SourceImage;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Dto\StagedFile;
 use Domain\Toolkits\Exceptions\ImageContextRefused;
 use Domain\Toolkits\Images\ToolkitImageBuilder;
@@ -14,6 +12,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ToolkitImageBuilder::class)]
 final class ToolkitImageBuilderTest extends EngineTestCase
@@ -41,8 +41,16 @@ final class ToolkitImageBuilderTest extends EngineTestCase
 
         $dockerfile = File::get($image->dockerfile());
 
-        $this->assertStringContainsString("FROM ref-search AS part0\nFROM ref-python AS part1\nFROM ref-provider\n", $dockerfile);
-        $this->assertStringContainsString('COPY --from=part0 /opt/programs/search-tools/ /opt/programs/search-tools/', $dockerfile);
+        $this->assertStringContainsString(
+            "FROM ref-search AS part0\nFROM ref-python AS part1\nFROM ref-provider\n",
+            $dockerfile,
+        );
+
+        $this->assertStringContainsString(
+            'COPY --from=part0 /opt/programs/search-tools/ /opt/programs/search-tools/',
+            $dockerfile,
+        );
+
         $this->assertStringContainsString(' && ln -s /opt/programs/search-tools/bin/rg /opt/exports/rg', $dockerfile);
         $this->assertStringContainsString('ENV PATH=$PATH:/opt/exports', $dockerfile);
         $this->assertStringEndsWith("USER agent\nWORKDIR /home/agent\n", $dockerfile);
@@ -51,7 +59,13 @@ final class ToolkitImageBuilderTest extends EngineTestCase
 
     public function test_an_assembled_image_without_sources_is_the_provider_image_as_it_is(): void
     {
-        $image = $this->app->make(ToolkitImageBuilder::class)->assembledImage('journal-final-2', $this->source('provider', '/'), [], [], []);
+        $image = $this->app->make(ToolkitImageBuilder::class)->assembledImage(
+            'journal-final-2',
+            $this->source('provider', '/'),
+            [],
+            [],
+            [],
+        );
 
         $this->assertSame("FROM ref-provider\nUSER agent\nWORKDIR /home/agent\n", File::get($image->dockerfile()));
     }
@@ -62,7 +76,9 @@ final class ToolkitImageBuilderTest extends EngineTestCase
         $search = $this->source('search', '/opt/programs/search-tools');
 
         $this->assertThrows(
-            fn () => $this->app->make(ToolkitImageBuilder::class)->assembledImage('journal-final-3', $this->source('provider', '/'), [$search], [
+            fn () => $this->app->make(
+                ToolkitImageBuilder::class,
+            )->assembledImage('journal-final-3', $this->source('provider', '/'), [$search], [
                 'fd' => '/opt/programs/search-tools/bin/fd',
                 $alias => $path,
             ], ['git']),
@@ -93,7 +109,9 @@ final class ToolkitImageBuilderTest extends EngineTestCase
     {
         $source = $this->sourceFile('rg', 'the program');
 
-        $image = $this->app->make(ToolkitImageBuilder::class)->installImage('journal-step-1', "FROM scratch\nCOPY rg /opt/rg\n", [
+        $image = $this->app->make(
+            ToolkitImageBuilder::class,
+        )->installImage('journal-step-1', "FROM scratch\nCOPY rg /opt/rg\n", [
             new StagedFile($source, 'rg', '0755', hash('sha256', 'the program')),
         ]);
 
@@ -129,7 +147,15 @@ final class ToolkitImageBuilderTest extends EngineTestCase
             new StagedFile($source, $destination, $mode, $digest),
         ];
 
-        $this->assertThrows(fn () => $this->app->make(ToolkitImageBuilder::class)->installImage('journal-step-2', 'FROM scratch', $files), ImageContextRefused::class);
+        $this->assertThrows(
+            fn () => $this->app->make(ToolkitImageBuilder::class)->installImage(
+                'journal-step-2',
+                'FROM scratch',
+                $files,
+            ),
+            ImageContextRefused::class,
+        );
+
         $this->assertSame([], File::directories("{$this->imagesRoot}/staging"));
     }
 

@@ -23,9 +23,11 @@ use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\Stmt\Use_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Support\DeadCode;
 use Tests\Architecture\Validators\Pages\PageComponentLoadScan;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * What one file gives the dead code check: the types it declares, every class it names, the members it calls, the
@@ -416,6 +418,16 @@ final readonly class DeadCodeValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
+            #[TimeLimit(seconds: 60, reason: 'It follows every name of the project from what the framework reaches.')]
+            public function test_the_running_project_reaches_every_class_command_and_frontend_file(): void
+            {
+                $findings = DeadCode::of(base_path());
+
+                $this->assertNoResults(array_keys($findings['classes']), 'Delete it: ');
+                $this->assertNoResults(array_keys($findings['commands']), 'Give it a way in, or delete it: ');
+                $this->assertNoResults($findings['frontend'], 'Delete it, or use it: ');
+            }
+
             public function test_a_method_of_a_domain_api_is_never_declared_as_dead_and_other_methods_are(): void
             {
                 $fixture = ParsedFile::fromPath(base_path('tests/Fixtures/DeadCode/ApiMethods.php'));

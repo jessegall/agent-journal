@@ -5,18 +5,19 @@ declare(strict_types=1);
 namespace Domain\Skills\Tests\Pages;
 
 use App\Engine\Publishing\AgentFileInstaller;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Data\PublicationReviewData;
+use App\Http\Publishing\PublicationReviewDialog;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Commands\DraftSkill\DraftSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Resources\SkillResource;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(SkillsIndexPage::class)]
 final class SkillsIndexPageTest extends EngineTestCase
@@ -48,19 +49,19 @@ final class SkillsIndexPageTest extends EngineTestCase
 
         $this->skill('Deploy');
 
-        $response = $this->get('/skills');
+        $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1]))
+            ->where('pendingAction.dialog.key', DialogReferenceData::to(PublicationReviewDialog::class)->key));
+
+        $this->assertDialog('/skills', DialogReferenceData::to(
+            PublicationReviewDialog::class,
+        ), fn (AssertableInertia $dialog) => $dialog
+            ->has('dialog.agents', 1)
+            ->where('dialog.agents.0.actorId', $actor->actorId())
+            ->where('dialog.agents.0.files.0.path', 'skills/deploy/SKILL.md')
+            ->has('dialog.publish'));
 
         File::deleteDirectory($root);
-
-        $response->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('review')
-            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1]))
-            ->where('pendingAction.dialog.key', DialogReferenceData::to(PublicationReviewData::class)->key)
-            ->reloadOnly('review', fn (AssertableInertia $reload) => $reload
-                ->has('review.agents', 1)
-                ->where('review.agents.0.actorId', $actor->actorId())
-                ->where('review.agents.0.files.0.path', 'skills/deploy/SKILL.md')
-                ->has('review.publish')));
     }
 
     private function skill(string $name): SkillResource
@@ -80,7 +81,7 @@ final class SkillsIndexPageTest extends EngineTestCase
 
         $this->get(route('skills.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('landing.ways.0.line', __('skills.landing.way_line'))
-            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(CreateSkillCommand::class)->key)
-            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateSkillCommand::class)));
+            ->where('frame.actions.primary.href', ReaderActionAddress::withoutRecord(DraftSkillCommand::class, ReaderActionAddress::QUIET))
+            ->where('frame.forms', []));
     }
 }

@@ -18,6 +18,7 @@ use Domain\Chat\Http\Controllers\ShareChatUploadController;
 use Domain\Chat\Http\Controllers\ShowFileContentController;
 use Domain\Chat\Http\Controllers\UnarchiveChatController;
 use Domain\Chat\Http\Controllers\UnpinChatTabController;
+use Domain\Chat\Http\Controllers\UpdateChatAgentController;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,7 @@ Route::get('/files/{upload}/content', ShowFileContentController::class)->name('f
 Route::post('/chats', CreateChatController::class)->name('chats.store');
 Route::post('/chats/{inbox}/messages', WriteChatMessageController::class)->name('chats.messages.store');
 Route::post('/chats/{inbox}/open', OpenChatController::class)->name('chats.open');
+Route::post('/chats/{inbox}/agent', UpdateChatAgentController::class)->name('chats.agent.update');
 Route::post('/chats/{inbox}/move', MoveChatTabController::class)->name('chats.move');
 Route::post('/chats/{inbox}/close', CloseChatTabController::class)->name('chats.close');
 Route::post('/chats/{inbox}/close-others', KeepOnlyChatTabController::class)->name('chats.closeOthers');

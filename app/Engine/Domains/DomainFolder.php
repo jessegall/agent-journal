@@ -30,13 +30,21 @@ final class DomainFolder
     public static function of(string $class): string
     {
         $segments = explode('\\', $class);
-        $isCore = $segments[1] === self::CORE;
 
-        if ($isCore) {
-            return 'Core/'.$segments[2];
+        if ($segments[1] === self::CORE) {
+            return self::CORE.'/'.$segments[2];
         }
 
         return $segments[1];
+    }
+
+    /**
+     * Whether the domain is a core domain, which the journal cannot run without: it is always on, and nothing switches it
+     * off.
+     */
+    public static function isCore(Domain $domain): bool
+    {
+        return str_starts_with(self::of($domain::class), self::CORE.'/');
     }
 
     /**
@@ -56,17 +64,6 @@ final class DomainFolder
     public static function nameOf(string $class): string
     {
         return basename(self::of($class));
-    }
-
-    /**
-     * The class that registers the domain the class belongs to.
-     */
-    public static function domainClassOf(string $class): string
-    {
-        $namespace = str_replace('/', '\\', self::of($class));
-        $name = self::nameOf($class);
-
-        return self::DOMAIN_NAMESPACE."{$namespace}\\{$name}Domain";
     }
 
     /**

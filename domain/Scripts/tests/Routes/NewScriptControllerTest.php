@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Http\Controllers\NewScriptController;
 use Domain\Scripts\Models\Script;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(NewScriptController::class)]
 final class NewScriptControllerTest extends EngineTestCase

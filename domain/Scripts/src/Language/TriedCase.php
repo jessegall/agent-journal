@@ -6,6 +6,7 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Enums\ScriptTestOutcome;
@@ -113,6 +114,6 @@ final readonly class TriedCase
      */
     private static function commandOf(RunScriptDispatch $dispatch): string
     {
-        return $dispatch->command::key();
+        return WordOf::of($dispatch->command)->key;
     }
 }

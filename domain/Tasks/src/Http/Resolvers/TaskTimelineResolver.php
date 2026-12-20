@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
-use Carbon\CarbonInterface;
 use Domain\Tasks\Data\TimelineData;
-use Domain\Tasks\Data\TimelineDayData;
 use Domain\Tasks\Data\TimelineEntryData;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\TaskLog;
@@ -23,15 +20,10 @@ use Override;
  */
 final readonly class TaskTimelineResolver implements PageResolver
 {
-    /**
-     * The time format.
-     */
-    private const string TIME_FORMAT = 'HH:mm';
-
     public function __construct(private TaskRequest $request, private ActorNameReader $names) {}
 
     /**
-     * The task's log grouped by the day each line was written.
+     * The task's log.
      */
     #[Override]
     public function resolve(): TimelineData
@@ -42,7 +34,7 @@ final readonly class TaskTimelineResolver implements PageResolver
 
         return TimelineData::from([
             'title' => __('tasks.reader_log'),
-            'days' => $this->daysOf($logs),
+            'entries' => $this->entriesOf($logs),
             'count' => $task->countLogs(),
             'isImportantOnly' => $view->isImportantOnly,
             'nextLineCount' => $view->nextLineCount($logs->count()),
@@ -54,66 +46,16 @@ final readonly class TaskTimelineResolver implements PageResolver
     }
 
     /**
-     * The log lines grouped by the day they were written, each with its time and the name of who wrote it.
+     * The log lines in their order, each with its time and the name of who wrote it.
      *
      * @param  Collection<int, TaskLog>  $logs
-     * @return list<TimelineDayData>
+     * @return list<TimelineEntryData>
      */
-    private function daysOf(Collection $logs): array
+    private function entriesOf(Collection $logs): array
     {
-        $actorIds = $logs->pluck('actor_id')->unique()->values()->all();
-        $names = $this->names->namesOf($actorIds);
-        $days = [];
+        $names = $this->names->namesOfOwners($logs);
 
-        foreach ($logs->groupBy(self::dayOf(...)) as $day => $dayLogs) {
-            $days[] = self::dayDataOf($day, $dayLogs, $names);
-        }
-
-        return $days;
-    }
-
-    /**
-     * One day of the log under its name, each line with its time and writer.
-     *
-     * @param  string  $day
-     * @param  Collection<int, TaskLog>  $dayLogs
-     * @param  array<string, string>  $names
-     * @return TimelineDayData
-     */
-    private static function dayDataOf(string $day, Collection $dayLogs, array $names): TimelineDayData
-    {
-        $entries = [];
-
-        foreach ($dayLogs as $log) {
-            $entries[] = self::entryOf($log, $names);
-        }
-
-        return TimelineDayData::from([
-            'label' => $day,
-            'entries' => $entries,
-        ]);
-    }
-
-    /**
-     * The name of the day the line was written: Today, Yesterday or its date.
-     */
-    private static function dayOf(TaskLog $log): string
-    {
-        $written = $log->created_at ?? now();
-
-        return match (true) {
-            $written->isToday() => __('tasks.reader.today'),
-            $written->isYesterday() => __('tasks.reader.yesterday'),
-            default => $written->isoFormat(__('tasks.timeline.day_format')),
-        };
-    }
-
-    /**
-     * The time of day, such as 14:32.
-     */
-    private static function timeOf(CarbonInterface $written): string
-    {
-        return $written->isoFormat(self::TIME_FORMAT);
+        return $logs->map(self::entryOf(?, $names))->values()->all();
     }
 
     /**
@@ -125,11 +67,6 @@ final readonly class TaskTimelineResolver implements PageResolver
      */
     private static function entryOf(TaskLog $log, array $names): TimelineEntryData
     {
-        return TimelineEntryData::from([
-            'time' => Option::fromValue($log->created_at)->map(self::timeOf(...)),
-            'writer' => $names[$log->actor_id] ?? $log->actor_id,
-            'text' => $log->text,
-            'isImportant' => $log->is_important,
-        ]);
+        return TimelineEntryData::of($log->created_at, $names[$log->actor_id], $log->text, $log->is_important);
     }
 }

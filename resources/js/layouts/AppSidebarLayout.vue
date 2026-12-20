@@ -5,17 +5,15 @@ import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
 import PageActionHost from "@components/dialog/PageActionHost.vue";
 import ContextMenu from "@components/menu/ContextMenu.vue";
-import DialogPageBackdrop from "@components/shell/DialogPageBackdrop.vue";
 import FrameSections from "@components/shell/FrameSections.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
 import AppUpdateBar from "@components/shell/AppUpdateBar.vue";
-import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import SearchPalette from "@components/shell/SearchPalette.vue";
 import ToastRegion from "@components/shell/ToastRegion.vue";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { useShellShortcuts } from "@/composables/useShellOverlays";
 import { provideMenuHost } from "@shared/useContextMenu";
-import type { ListFrameData, ShellData, ViewerData } from "@/generated/types/all";
+import type { BreadcrumbData, ListFrameData, ShellData, ViewerData } from "@/generated/types/all";
 
 /**
  * The persistent shell every signed-in page sits in.
@@ -27,20 +25,17 @@ const page = usePage<{
     viewer: ViewerData;
     frame?: ListFrameData;
     layout?: { title?: string };
-    dialog?: { title?: string };
     shell?: ShellData;
     title?: string;
     hasTopBar?: boolean;
+    breadcrumbs?: BreadcrumbData[];
 }>();
 
 const documentTitle = useDocumentTitle(() => tabTitle.value);
 
 // ----------[ Computed ]----------
 
-const tabTitle = computed(
-    () => page.props.title ?? page.props.frame?.title ?? page.props.layout?.title ?? page.props.dialog?.title ?? null,
-);
-
+const tabTitle = computed(() => page.props.title ?? page.props.frame?.title ?? page.props.layout?.title ?? null);
 const title = computed(() => tabTitle.value ?? page.component);
 
 // ----------[ Lifecycle ]----------
@@ -54,25 +49,22 @@ provideMenuHost();
         <Head :title="documentTitle" />
     </template>
     <div class="flex h-dvh w-full flex-col overflow-hidden bg-bg text-text">
-        <AppUpdateBar />
-        <div class="flex min-h-0 flex-1">
-            <AppSidebar :shell="page.props.shell" />
-            <div class="relative flex min-w-0 flex-1 flex-col">
-                <template v-if="page.props.shell">
-                    <FocusModeBar :hidden="page.props.hasTopBar === false">
-                        <AppTopbar :title="title" :shell="page.props.shell" />
-                    </FocusModeBar>
-                </template>
-                <main class="min-h-0 flex-1 overflow-hidden">
-                    <PageActionHost>
-                        <DialogPageBackdrop />
+        <PageActionHost>
+            <AppUpdateBar />
+            <div class="flex min-h-0 flex-1">
+                <AppSidebar :shell="page.props.shell" />
+                <div class="relative flex min-w-0 flex-1 flex-col">
+                    <template v-if="page.props.hasTopBar">
+                        <AppTopbar :title="title" :breadcrumbs="page.props.breadcrumbs ?? []" />
+                    </template>
+                    <main class="min-h-0 flex-1 overflow-hidden">
                         <slot />
                         <ContextMenu />
                         <FrameSections />
-                    </PageActionHost>
-                </main>
+                    </main>
+                </div>
             </div>
-        </div>
+        </PageActionHost>
         <template v-if="page.props.shell">
             <SearchPalette :shell="page.props.shell" />
         </template>

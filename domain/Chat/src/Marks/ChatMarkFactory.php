@@ -36,7 +36,6 @@ final readonly class ChatMarkFactory
     public static function ofChat(): array
     {
         return [
-            new SearchMark(),
             new PlainMark(
                 'chat.working',
                 __('chat.mark.request'),

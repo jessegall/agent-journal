@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Controllers\ConnectFolderSetupController;
 use Domain\Projects\Models\Project;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ConnectFolderSetupController::class)]
 final class ConnectFolderSetupControllerTest extends EngineTestCase

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(AgentsIndexPage::class)]
 final class AgentsIndexPageTest extends EngineTestCase

@@ -1,0 +1,442 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\HandlerRegistry;
+use App\Engine\Bus\MessageCollector;
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\DomainRegistry;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Secrets\Contracts\SecretStorage;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
+use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\AgentSessionResource;
+use App\Engine\States\StateTypeRegistry;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Dialogs\OpenDialogReader;
+use App\Http\Requests\DialogRequest;
+use App\Http\Screens\ChildScreenRegistry;
+use App\Mcp\ToolIndex;
+use App\Models\User;
+use Closure;
+use Illuminate\Contracts\Config\Repository;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\LoadConfiguration;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
+use Illuminate\Support\Testing\Fakes\EventFake;
+use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia;
+use Inertia\Testing\ReloadRequest;
+use Override;
+
+/**
+ * The base of every test of the engine and of a domain built on it: a fresh database of the engine's domains, actors to
+ * act as, the bus to run commands on, and the events a command raised.
+ */
+abstract class EngineTestCase extends TestCase
+{
+    use RefreshDatabase;
+
+    private EventFake $events;
+
+    /**
+     * Every test runs with exception handling off, so the real error shows; a test that asserts a handled answer turns
+     * it on itself.
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutExceptionHandling();
+        $this->withoutVite();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function createApplication(): Application
+    {
+        /**
+         * @var Application $app
+         */
+        $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
+
+        $app->afterBootstrapping(LoadConfiguration::class, $this->setBootedDomains(...));
+
+        $app->make(Kernel::class)->bootstrap();
+
+        return $app;
+    }
+
+    /**
+     * The domains this test boots beside the enabled ones, such as a fixture domain; none by default. A domain is never
+     * left out this way: the test database is migrated once for every test.
+     *
+     * @return list<class-string<Domain>>
+     */
+    protected function extraDomains(): array
+    {
+        return [];
+    }
+
+    /**
+     * Adds the test's extra domains to the enabled ones once the configuration is loaded, before any domain is wired.
+     */
+    private function setBootedDomains(Application $app): void
+    {
+        $config = $app->make(Repository::class);
+
+        $domains = [...$config->get('journal.domains'), ...$this->extraDomains()];
+
+        $config->set('journal.domains', $domains);
+    }
+
+    /**
+     * Reads the enabled domains and what they hold anew, after the test changed which are enabled.
+     */
+    protected function restartDomains(): void
+    {
+        $this->app->forgetInstance(DomainRegistry::class);
+        $this->app->forgetInstance(Journal::class);
+        $this->app->forgetInstance(HandlerRegistry::class);
+        $this->app->forgetInstance(StateTypeRegistry::class);
+        $this->app->forgetInstance(ToolIndex::class);
+        $this->app->forgetInstance(ChildScreenRegistry::class);
+    }
+
+    /**
+     * Runs the domain beside the others, as a journal that starts with it.
+     *
+     * @param  class-string<Domain>  $domain
+     */
+    protected function runDomain(string $domain): void
+    {
+        $config = $this->app->make(Repository::class);
+
+        $config->set('journal.domains', [...$config->get('journal.domains'), $domain]);
+
+        $this->restartDomains();
+    }
+
+    /**
+     * The id of a new local account of a new actor, for an agent a test makes.
+     */
+    protected function accountId(): string
+    {
+        $providers = $this->app->make(AccountProviderRegistry::class)->all();
+        $data = CreateLocalAccountData::new($providers[0]);
+        $command = new CreateLocalAccountCommand((string) Str::ulid(), $data);
+
+        $this->current()->acting()->getOrCall($this->actor(...));
+
+        return $this->dispatch($command)->id;
+    }
+
+    /**
+     * A new signed-in user, acting from now on.
+     */
+    protected function actor(): Actor
+    {
+        $user = $this->newActor();
+
+        $this->actingAs($user);
+
+        $this->current()->actAs($user);
+
+        return $user;
+    }
+
+    /**
+     * Does the work as another actor, such as an agent beside the signed-in user, who acts again after it.
+     *
+     * @template TResult
+     *
+     * @param  Actor|string  $actor
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    protected function asActor(Actor|string $actor, Closure $work): mixed
+    {
+        $actorId = $actor instanceof Actor ? $actor->actorId() : $actor;
+
+        return $this->current()->actingAs($actorId, $work);
+    }
+
+    /**
+     * Keeps every sealed secret in memory instead of the credentials container, and gives the store to look into.
+     */
+    protected function fakeSecrets(): FakeSecretStorage
+    {
+        $secrets = new FakeSecretStorage();
+
+        $this->app->instance(SecretStorage::class, $secrets);
+
+        return $secrets;
+    }
+
+    /**
+     * Records the actor's session on the driver as a turn does: from an open run of the driver, with the image
+     * receipt it ran on, if any.
+     *
+     * @param  Actor  $actor
+     * @param  class-string<Driver>  $driver
+     * @param  string  $providerSessionId
+     * @param  Option<DriverImageData>  $receipt
+     * @return AgentSessionResource
+     */
+    protected function recordSession(
+        Actor $actor,
+        string $driver,
+        string $providerSessionId,
+        Option $receipt = new None(),
+    ): AgentSessionResource {
+        $run = new CreateDriverRunCommand(
+            $actor->actorId(),
+            'session',
+            DriverRun::hashOf(Str::random()),
+            driver: $driver,
+            workingFolder: None::create(),
+            driverImage: $receipt,
+        );
+
+        $runId = $this->dispatch($run)->id;
+
+        return $this->dispatch(new RecordAgentSessionCommand($actor->actorId(), $driver, $providerSessionId, $runId));
+    }
+
+    /**
+     * Starts a run of the actor for the inbox, and puts it behind what follows, as a request of its driver does.
+     */
+    protected function workInRun(Actor $actor, string $inboxId): DriverRun
+    {
+        $driver = $this->app->make(AccountProviderRegistry::class)->all()[0]->agentDriver();
+
+        $command = new CreateDriverRunCommand(
+            $actor->actorId(),
+            $inboxId,
+            DriverRun::hashOf(Str::random()),
+            driver: $driver,
+            workingFolder: None::create(),
+        );
+
+        $runId = $this->dispatch($command)->id;
+        $run = DriverRun::query()->whereKey($runId)->firstOrFail();
+
+        $this->app->make(CurrentRun::class)->enter($run->asResource());
+
+        return $run;
+    }
+
+    /**
+     * Who acts now.
+     */
+    protected function current(): CurrentActor
+    {
+        return $this->app->make(CurrentActor::class);
+    }
+
+    /**
+     * A new user who does not act, such as a member or a stranger beside the acting one.
+     */
+    protected function newActor(): User
+    {
+        $user = new User();
+
+        $user->name = 'Tester';
+        $user->email = Str::ulid()->toBase32().'@example.com';
+        $user->password = 'secret-words';
+
+        $user->save();
+
+        return $user;
+    }
+
+    /**
+     * A domain class, to seed and read through as any other part does.
+     *
+     * @template TDomain of object
+     *
+     * @param  class-string<TDomain>  $domain
+     * @return TDomain
+     */
+    protected function domain(string $domain): object
+    {
+        return $this->app->make($domain);
+    }
+
+    /**
+     * Runs the command on the engine bus and gives back what it gives back.
+     *
+     * @template TReturn
+     *
+     * @param  Command<TReturn>  $command
+     * @return TReturn
+     */
+    protected function dispatch(Command $command): mixed
+    {
+        return $this->app->make(CommandBus::class)->dispatch($command);
+    }
+
+    /**
+     * Records every event the bus sends from now on, for the raised assertions.
+     */
+    protected function recordEvents(): void
+    {
+        $this->events = Event::fake([self::isBusinessEvent(...)]);
+
+        // The bus took the event dispatcher when it was made; the next command is sent by a bus that records.
+        $this->app->forgetInstance(CommandBus::class);
+        $this->app->forgetInstance(Bus\CommandBus::class);
+    }
+
+    /**
+     * Runs seed work that changes records as a command would, and drops the events it raised, as a seed sends none.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    protected function seedAsCommand(Closure $work): mixed
+    {
+        $messages = $this->app->make(MessageCollector::class);
+
+        $messages->open();
+
+        try {
+            return $work();
+        } finally {
+            $messages->clear();
+        }
+    }
+
+    /**
+     * Whether the event is none of Eloquent's own, such as creating, which a model's hooks need to run.
+     */
+    private static function isBusinessEvent(string $event): bool
+    {
+        return ! str_starts_with($event, 'eloquent.');
+    }
+
+    /**
+     * Asserts the event was sent, once at least, and that it matches when a check is given.
+     *
+     * @template TEvent of object
+     *
+     * @param  class-string<TEvent>  $event
+     * @param  Closure(TEvent): bool  $matches
+     * @return void
+     */
+    protected function assertRaised(string $event, Closure $matches = static function (): bool {
+        return true;
+    }): void
+    {
+        $this->recordedEvents()->assertDispatched($event, $matches);
+    }
+
+    /**
+     * Asserts the event was sent exactly this many times.
+     *
+     * @param  class-string  $event
+     * @param  int  $times
+     */
+    protected function assertRaisedTimes(string $event, int $times): void
+    {
+        $this->recordedEvents()->assertDispatchedTimes($event, $times);
+    }
+
+    /**
+     * Asserts the event was not raised.
+     *
+     * @param  class-string  $event
+     */
+    protected function assertNotRaised(string $event): void
+    {
+        $this->recordedEvents()->assertNotDispatched($event);
+    }
+
+    /**
+     * The events recorded, failing when recording has not started.
+     */
+    private function recordedEvents(): EventFake
+    {
+        return $this->events ?? self::fail('Call recordEvents() before asserting what was raised.');
+    }
+
+    /**
+     * Reads the dialog over the page at the address, as the browser does when it opens, and hands the test what came back.
+     *
+     * @param  string  $url
+     * @param  DialogReferenceData  $dialog
+     * @param  Closure(AssertableInertia): mixed  $assert
+     * @param  array<string, mixed>  $values  what the dialog sends with its read
+     * @param  Option<string>|string|null  $only  the one value of the dialog it reads; the whole dialog without it
+     * @return array<string, mixed> the values of the dialog
+     */
+    protected function assertDialog(string $url, DialogReferenceData $dialog, Closure $assert, array $values = [], Option|string|null $only = null): array
+    {
+        $response = $this->readDialog($url, $dialog, $values, Option::ensure($only));
+        $page = AssertableInertia::fromTestResponse($response);
+
+        $assert($page);
+
+        return $response->inertiaProps(OpenDialogReader::VALUE_NAME);
+    }
+
+    /**
+     * Asserts that the dialog does not open over the page at the address.
+     */
+    protected function assertDialogNotFound(string $url, DialogReferenceData $dialog): void
+    {
+        $this->withExceptionHandling()->readDialog($url, $dialog, [], new None())->assertNotFound();
+    }
+
+    /**
+     * Reads the dialog, or one value of it, over the page at the address.
+     *
+     * @param  string  $url
+     * @param  DialogReferenceData  $dialog
+     * @param  array<string, mixed>  $values
+     * @param  Option<string>  $only
+     * @return TestResponse<Response>
+     */
+    private function readDialog(string $url, DialogReferenceData $dialog, array $values, Option $only): TestResponse
+    {
+        $page = AssertableInertia::fromTestResponse($this->get($url))->toArray();
+        $named = $only->map(static fn (string $name): string => OpenDialogReader::VALUE_NAME.'.'.$name);
+        $uri = $url.'?'.Arr::query($values);
+
+        $value = $named->getOrElse(OpenDialogReader::VALUE_NAME);
+
+        $headers = array_filter([
+            DialogRequest::DIALOG => $dialog->key,
+            DialogRequest::RECORD => $dialog->recordId->getOrElse(null),
+        ]);
+
+        return new ReloadRequest($uri, $page['component'], (string) $page['version'], $value)->withHeaders($headers)();
+    }
+}

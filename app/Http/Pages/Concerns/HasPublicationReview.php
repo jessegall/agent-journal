@@ -7,17 +7,16 @@ namespace App\Http\Pages\Concerns;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Events\PublicationEvent;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
-use App\Http\Data\PageDialogData;
-use App\Http\Data\PublicationReviewData;
 use App\Http\Publishing\Contracts\PublicationReviewReader;
+use App\Http\Publishing\PublicationReviewDialog;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * A page that lets a user review what the agents would get differently and publish it to them; the page declares the
- * review prop itself.
+ * A page that lets a user review what the agents would get differently and publish it to them.
  */
 trait HasPublicationReview
 {
@@ -42,7 +41,7 @@ trait HasPublicationReview
     #[Override]
     final protected function pendingAction(): Option
     {
-        return $this->publications->pendingAction($this->reviewedActorIds());
+        return $this->publications->pendingAction($this->reviewDialog(), $this->reviewedActorIds());
     }
 
     /**
@@ -59,8 +58,8 @@ trait HasPublicationReview
     /**
      * The dialog the review opens in.
      */
-    protected function reviewDialog(): PageDialogData
+    protected function reviewDialog(): DialogReferenceData
     {
-        return PublicationReviewData::pageDialog();
+        return DialogReferenceData::to(PublicationReviewDialog::class);
     }
 }

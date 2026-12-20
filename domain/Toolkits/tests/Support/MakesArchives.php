@@ -78,7 +78,16 @@ trait MakesArchives
      */
     private function tarHeader(string $name, int $size, string $type, string $target = ''): string
     {
-        $head = pack('a100a8a8a8a12a12', $name, '0000755', '0000000', '0000000', sprintf('%011o', $size), '00000000000');
+        $head = pack(
+            'a100a8a8a8a12a12',
+            $name,
+            '0000755',
+            '0000000',
+            '0000000',
+            sprintf('%011o', $size),
+            '00000000000',
+        );
+
         $tail = pack('a1a100a6a2a32a32a8a8a155a12', $type, $target, "ustar\0", '00', '', '', '', '', '', '');
         $sum = array_sum(unpack('C*', $head.str_repeat(' ', 8).$tail));
 

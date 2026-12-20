@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Pages;
 
 use App\Engine\Reflection\Reflector;
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Attributes\Route;
-use App\Http\Screens\Contracts\ChildScreen;
 use Override;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
@@ -33,7 +33,7 @@ final readonly class ChildPageRouteValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'child-page-route:1';
+        return 'child-page-route:2';
     }
 
     /**
@@ -54,7 +54,7 @@ final readonly class ChildPageRouteValidator extends CodeValidator
             $reflection = ParsedFile::reflectionOf($name);
             $hasRoute = $reflection->hasAttribute(Route::class) && ! self::isNamedParent($reflection, $name);
 
-            if ($hasRoute && ParsedFile::matchesType($name, ChildScreen::class)) {
+            if ($hasRoute && $reflection->hasAttribute(ChildScreen::class)) {
                 $faults[] = "{$class->getStartLine()}\t{$class->name}";
             }
         }
@@ -69,7 +69,7 @@ final readonly class ChildPageRouteValidator extends CodeValidator
     public function message(): string
     {
         return 'A child page has no #[Route]: name its parent page with #[ParentPage(...)] on its layout and give its own part '
-            .'of the address as its key(), or with #[ChildAddress(...)] where that is not its key.';
+            .'of the address as the key of its #[ChildScreen(...)], or with #[ChildAddress(...)] where that is not its key.';
     }
 
     /**
@@ -81,13 +81,7 @@ final readonly class ChildPageRouteValidator extends CodeValidator
      */
     private static function isNamedParent(Reflector $reflection, string $name): bool
     {
-        foreach ($reflection->classAndParents() as $layout) {
-            foreach ($layout->findAttribute(ParentPage::class) as $parent) {
-                return $parent->page === $name;
-            }
-        }
-
-        return false;
+        return array_first($reflection->inheritedAttributes(ParentPage::class))?->page === $name;
     }
 
     // ----------[ Tests ]----------
@@ -110,7 +104,7 @@ final readonly class ChildPageRouteValidator extends CodeValidator
                     new FixtureCase(
                         'a child page that writes its own address is found; one with a key alone and the parent page that is also a tab are not',
                         ['tests/Fixtures/ChildPageRoutes'],
-                        ["15\tShelfBooksPage"],
+                        ["14\tShelfBooksPage"],
                     ),
                 ];
             }

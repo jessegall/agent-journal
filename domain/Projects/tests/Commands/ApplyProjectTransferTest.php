@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Dto\ListedFolder;
@@ -17,6 +15,8 @@ use Domain\Projects\Jobs\PackProjectTransfer;
 use Domain\Projects\Jobs\SendProjectTransfer;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(ApplyProjectTransferCommand::class)]
 final class ApplyProjectTransferTest extends EngineTestCase
@@ -68,13 +68,13 @@ final class ApplyProjectTransferTest extends EngineTestCase
 
         Bus::fake([PackProjectTransfer::class]);
 
-        $chosen = self::chosen(ListedFolder::fromPrinted(self::MACHINE_LIST)->digest);
+        $data = self::chosen(ListedFolder::fromPrinted(self::MACHINE_LIST)->digest);
 
         $this->dispatch(
             new ApplyProjectTransferCommand(
                 $project->id,
                 $transfer->id,
-                $chosen,
+                $data,
             ),
         );
 

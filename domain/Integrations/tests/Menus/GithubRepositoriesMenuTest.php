@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Menus;
+
+use App\Http\Data\DialogReferenceData;
+use App\Http\Menus\Data\MenuReferenceData;
+use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
+use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(GithubRepositoriesMenu::class)]
+final class GithubRepositoriesMenuTest extends EngineTestCase
+{
+    use SeedsIntegrations;
+
+    public function test_the_repositories_of_the_connected_account_can_be_cloned_from_the_menu(): void
+    {
+        $this->fakeSecrets();
+
+        Http::fake(['api.github.com/user/repos*' => Http::response([
+            [
+                'full_name' => self::READABLE_REPOSITORY,
+                'private' => true,
+                'updated_at' => '2026-12-11T10:00:00Z',
+            ],
+        ])]);
+
+        $this->fakeGithub();
+
+        $this->connectedAccount($this->actor());
+
+        $mark = MenuReferenceData::to(GithubRepositoriesMenu::class, GithubRepositoriesMenu::SUBJECT)->mark;
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.projects', fn (Collection $ways): bool => $ways->contains('menu.mark', $mark)));
+
+        $reply = $this->menuReply($mark);
+
+        $this->assertSame(self::READABLE_REPOSITORY, $reply['menu']['groups'][0]['items'][0]['label']);
+
+        $this->assertSame(
+            DialogReferenceData::to(GithubProjectDialog::class)->key,
+            $reply['menu']['groups'][1]['items'][0]['action']['page']['dialog']['key'],
+        );
+    }
+
+    public function test_without_an_account_it_stays_closed(): void
+    {
+        $this->actor();
+
+        $reply = $this->menuReply(
+            MenuReferenceData::to(GithubRepositoriesMenu::class, GithubRepositoriesMenu::SUBJECT)->mark,
+        );
+
+        $this->assertNull($reply['menu']);
+    }
+
+    /**
+     * What the server answers when the menu of the mark opens.
+     *
+     * @param  string  $mark
+     * @return array<string, mixed>
+     */
+    private function menuReply(string $mark): array
+    {
+        $reply = [];
+
+        $this->get('/chats/new?menuOpening=1&menuTarget='.urlencode($mark))->assertInertia(
+            function (AssertableInertia $page) use (&$reply): void {
+                $page->reloadOnly('menuReply', function (AssertableInertia $reload) use (&$reply): void {
+                    $reply = $reload->toArray()['props']['menuReply'];
+                });
+            },
+        );
+
+        return $reply;
+    }
+}

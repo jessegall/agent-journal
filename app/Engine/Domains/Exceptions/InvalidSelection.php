@@ -58,12 +58,4 @@ final class InvalidSelection extends InvalidArgumentException
     {
         return new self('These filters are of another kind of record.');
     }
-
-    /**
-     * Both ids and filters were given.
-     */
-    public static function idsBesideFilters(): self
-    {
-        return new self('Give ids or filters, not both: a chain takes ids with only().');
-    }
 }

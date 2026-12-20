@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import PageActionButton from "@components/button/PageActionButton.vue";
-import ReadingDialog from "@components/dialog/ReadingDialog.vue";
+import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import type { DeletionData } from "@/generated/types/core";
@@ -14,41 +14,32 @@ import { translate } from "@shared/translate";
 // ----------[ Setup ]----------
 
 defineProps<{
-    recordId: string;
-    deletion?: DeletionData;
+    content?: DeletionData;
 }>();
 
 const emit = defineEmits<{
     close: [];
 }>();
 
-const READING = translate("core.frontend.deletion.delete_dialog.reading");
 const CANCEL = translate("core.frontend.deletion.delete_dialog.cancel");
 </script>
 
 <template>
-    <ReadingDialog
-        :title="deletion?.title ?? READING"
-        only="deletion"
-        :values="{ record: recordId }"
-        :waiting-text="READING"
-        :close-label="CANCEL"
-        @close="emit('close')"
-    >
-        <template v-if="deletion">
-            <div class="space-y-4 py-4" data-deletion>
-                <p class="px-6 text-body text-text-3" v-text="deletion.line" />
-                <template v-for="section in deletion.sections" :key="section.title">
-                    <TitledSection :title="section.title" :level="3" compact is-inset>
-                        <ReaderLines :lines="section.lines" is-inset />
+    <OpenedDialog :title="content?.title" :close-label="CANCEL">
+        <template v-if="content">
+            <div class="flex flex-col gap-4 px-4 pt-3.5 pb-4" data-deletion>
+                <p class="m-0 text-body text-text-3" v-text="content.line" />
+                <template v-for="section in content.sections" :key="section.title">
+                    <TitledSection :title="section.title" :level="3" compact>
+                        <ReaderLines :lines="section.lines" />
                     </TitledSection>
                 </template>
             </div>
         </template>
         <template #actions>
-            <template v-if="deletion">
-                <PageActionButton :action="deletion.deleteAction" is-primary @click="emit('close')" />
+            <template v-if="content">
+                <PageActionButton :action="content.deleteAction" is-primary @click="emit('close')" />
             </template>
         </template>
-    </ReadingDialog>
+    </OpenedDialog>
 </template>

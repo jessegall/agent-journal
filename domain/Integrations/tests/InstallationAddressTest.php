@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Exceptions\InstallationAddressRefused;
 use Domain\Integrations\Support\InstallationAddress;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(InstallationAddress::class)]
 final class InstallationAddressTest extends EngineTestCase
@@ -16,9 +16,7 @@ final class InstallationAddressTest extends EngineTestCase
     {
         $address = new InstallationAddress('https://journal.example.com');
 
-        $actual = $address->route('integrations.show', [
-            'integration' => 'abc',
-        ]);
+        $actual = $address->route('integrations.show', ['integration' => 'abc']);
 
         $this->assertSame('https://journal.example.com/integrations/abc', $actual);
     }
@@ -27,9 +25,7 @@ final class InstallationAddressTest extends EngineTestCase
     {
         $local = new InstallationAddress('http://localhost:54700');
 
-        $actual = $local->route('integrations.show', [
-            'integration' => 'abc',
-        ]);
+        $actual = $local->route('integrations.show', ['integration' => 'abc']);
 
         $this->assertSame('http://localhost:54700/integrations/abc', $actual);
 
@@ -40,7 +36,10 @@ final class InstallationAddressTest extends EngineTestCase
             'https://journal.example.com/?a=1',
             'journal.example.com',
         ] as $origin) {
-            $this->assertThrows(fn () => new InstallationAddress($origin)->route('integrations.index'), InstallationAddressRefused::class);
+            $this->assertThrows(
+                fn () => new InstallationAddress($origin)->route('integrations.index'),
+                InstallationAddressRefused::class,
+            );
         }
     }
 }

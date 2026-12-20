@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Http\TerminalMenus;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Console\TerminalFileWriter;
 use Illuminate\Filesystem\Filesystem;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(TerminalFileWriter::class)]
 final class TerminalFileWriterTest extends EngineTestCase

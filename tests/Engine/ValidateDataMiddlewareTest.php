@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Bus\Middleware\ValidateDataMiddleware;
-use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Engine\Fixtures\LabelBoxCommand;
 use Tests\Engine\Fixtures\LabelBoxData;
 use Tests\Engine\Fixtures\StockBoxCommand;
+use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(ValidateDataMiddleware::class)]
 final class ValidateDataMiddlewareTest extends TestDomainTestCase

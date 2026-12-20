@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Mcp\Tools\IndexPlansTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexPlansTool::class)]
 final class IndexPlansToolTest extends EngineTestCase

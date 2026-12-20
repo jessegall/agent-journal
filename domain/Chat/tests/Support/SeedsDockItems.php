@@ -12,7 +12,6 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Testing\Attributes\WritesRecords;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -30,6 +29,7 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\WritesRecords;
 
 trait SeedsDockItems
 {
@@ -60,7 +60,7 @@ trait SeedsDockItems
     {
         $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: 'Run the tests.', weight: 5)));
 
-        return "memory:{$memory->number}";
+        return "memory:{$memory->id}";
     }
 
     /**

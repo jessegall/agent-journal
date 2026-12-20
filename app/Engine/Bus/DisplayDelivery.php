@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
-use App\Engine\Bus\Contracts\DisplayOnly;
-use App\Engine\Reflection\Reflector;
+use App\Engine\Bus\Attributes\DisplayOnly;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Closure;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -17,7 +17,7 @@ use Throwable;
  */
 final readonly class DisplayDelivery implements Contracts\DisplayDelivery
 {
-    public function __construct(private LoggerInterface $log) {}
+    public function __construct(private LoggerInterface $log, private ReflectorFactory $reflectors) {}
 
     /**
      * {@inheritDoc}
@@ -25,7 +25,7 @@ final readonly class DisplayDelivery implements Contracts\DisplayDelivery
     #[Override]
     public function attempt(string $class, Closure $deliver): void
     {
-        if (! Reflector::matchesType($class, DisplayOnly::class)) {
+        if (! $this->reflectors->make($class)->hasAttribute(DisplayOnly::class)) {
             $deliver();
 
             return;

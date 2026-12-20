@@ -29,6 +29,15 @@ final class ChatListItemData extends ListPageItemData
         public readonly Option $agent,
         Option $href,
     ) {
-        parent::__construct(key: $key, label: $label, line: $agent->map(static fn (ChatAgentMarkData $mark): string => $mark->line), icon: Icon::Speech, href: $href, isUnread: $count > 0);
+        $line = $agent->map(static fn (ChatAgentMarkData $mark): string => $mark->line);
+
+        parent::__construct(
+            key: $key,
+            label: $label,
+            line: $line,
+            icon: Icon::Speech,
+            href: $href,
+            isUnread: $count > 0,
+        );
     }
 }

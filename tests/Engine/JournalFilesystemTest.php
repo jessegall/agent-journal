@@ -9,8 +9,8 @@ use App\Engine\Options\Option;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(JournalFilesystem::class)]
 final class JournalFilesystemTest extends EngineTestCase
@@ -38,6 +38,7 @@ final class JournalFilesystemTest extends EngineTestCase
         $elsewhere = $this->folder();
 
         File::put("{$elsewhere}/login.json", 'a login');
+
         symlink("{$elsewhere}/login.json", "{$folder}/process.log");
         symlink($elsewhere, "{$folder}/linked");
 
@@ -53,6 +54,7 @@ final class JournalFilesystemTest extends EngineTestCase
         $folder = $this->folder();
 
         File::put("{$folder}/one.log", 'printed');
+
         symlink("{$folder}/one.log", "{$folder}/two.log");
 
         $this->assertSame('printed', $this->app->make(JournalFilesystem::class)->textEndIn($folder, 'two.log', 100)->get());
@@ -67,6 +69,7 @@ final class JournalFilesystemTest extends EngineTestCase
 
         $swap = 'while :; do ln -sfn "$1/login.json" "$0/next"; mv -f "$0/next" "$0/process.log"; '
             .'printf printed > "$0/plain"; mv -f "$0/plain" "$0/process.log"; done';
+
         $swapping = Process::start(['sh', '-c', $swap, $folder, $elsewhere]);
         $read = [];
 

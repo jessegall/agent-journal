@@ -15,8 +15,7 @@ function bar(values: Partial<UpdateBarData>): UpdateBarData {
         stepNumber: 2,
         stepLabel: "Step 2 of 3, install",
         startedAt: STARTED,
-        logHref: null,
-        logLabel: "Read the updater's log",
+        logAction: null,
         doneNote: "Reloaded on the new version",
         closeLabel: "Hide this notice",
         ...values,
@@ -53,10 +52,8 @@ describe("update bar", () => {
 
     it("hides a failed update's bar when it is closed", async () => {
         const view = mount(UpdateBar, {
-            props: { bar: bar({ status: "failed", stepNumber: 0, logHref: "/settings/updates" }) },
+            props: { bar: bar({ status: "failed", stepNumber: 0 }) },
         });
-
-        expect(view.text()).toContain("Read the updater's log");
 
         await view.get("[aria-label='Hide this notice']").trigger("click");
 

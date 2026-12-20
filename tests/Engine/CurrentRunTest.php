@@ -6,9 +6,9 @@ namespace Tests\Engine;
 
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\RunSubjectReader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Log\Context\Repository;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(CurrentRun::class)]
 final class CurrentRunTest extends EngineTestCase

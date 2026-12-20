@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Options\Option;
 use App\Enums\Icon;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -26,7 +26,8 @@ use Override;
  * The menu of one chat message: Reply, Quote and React, then Copy message with its exact text; none for a message that
  * is gone.
  */
-final readonly class MessageMenu implements ContextMenu, LazyMenu
+#[ContextMenu(self::KEY)]
+final readonly class MessageMenu implements LazyMenu
 {
     /**
      * The key.
@@ -44,15 +45,6 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
     private const string CLIPBOARD_GROUP = 'clipboard';
 
     public function __construct(private InboxesApi $inboxes) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
 
     /**
      * {@inheritDoc}

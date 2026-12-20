@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\CheckToolkitArchive;
 
-use App\Engine\Bus\UserAuthenticatedCommand;
+use App\Engine\Bus\Command;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Toolkits\Data\VerifyToolkitArchiveData;
 use Domain\Toolkits\Resources\ToolkitArchiveResource;
 
 /**
  * Has a release archive downloaded and checked, for the user who wants programs from it.
  *
- * @extends UserAuthenticatedCommand<ToolkitArchiveResource>
+ * @extends Command<ToolkitArchiveResource>
  */
-final readonly class VerifyToolkitArchiveCommand extends UserAuthenticatedCommand
+final readonly class VerifyToolkitArchiveCommand extends Command implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(public VerifyToolkitArchiveData $data) {}
 }

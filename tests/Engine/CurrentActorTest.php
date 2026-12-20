@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Actors\CurrentActor;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Log\Context\Repository;
 use RuntimeException;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(CurrentActor::class)]
 final class CurrentActorTest extends EngineTestCase

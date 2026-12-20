@@ -16,7 +16,6 @@ use App\Http\Enums\IconStatus;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\SetupMenu;
 use App\Http\Pages\Contracts\PageResolver;
-use Carbon\CarbonImmutable;
 use Override;
 
 /**
@@ -66,7 +65,7 @@ final readonly class SetupsDataResolver implements PageResolver
     }
 
     /**
-     * The line under the setup's title: when it was completed or skipped, or how far it came.
+     * The line under the setup's title: whether it was completed or skipped, or how far it came.
      */
     private static function lineOf(Setup $setup, SetupRun $run): string
     {
@@ -75,39 +74,17 @@ final readonly class SetupsDataResolver implements PageResolver
             'stage_count' => $setup->stageCount(),
         ]);
 
-        $lastCompleted = $run->lastCompletedAt()->map(self::lastCompletedOf(...));
-
         return match ($run->status) {
             SetupRunStatus::NotStarted => __('core.pages.settings.setups_index.line_of.not_started'),
-            SetupRunStatus::Completed => __('core.pages.settings.setups_index.line_of.completed_on', [
-                'changed_on' => self::changedOn($run),
-            ]),
-            SetupRunStatus::Skipped => __('core.pages.settings.setups_index.line_of.skipped_on', [
-                'changed_on' => self::changedOn($run),
-            ]),
+            SetupRunStatus::Completed => __('core.pages.settings.setups_index.line_of.completed'),
+            SetupRunStatus::Skipped => __('core.pages.settings.setups_index.line_of.skipped'),
             SetupRunStatus::InProgress => __('core.pages.settings.setups_index.line_of.in_progress', [
                 'progress' => $progress,
             ]),
             SetupRunStatus::Restarted => __('core.pages.settings.setups_index.line_of.restarted', [
-                'last_completed' => $lastCompleted->getOrElse($progress),
+                'progress' => $progress,
             ]),
         };
-    }
-
-    /**
-     * The day the run came to its status, as the line says it.
-     */
-    private static function changedOn(SetupRun $run): string
-    {
-        return $run->status_changed_at->format('j M Y');
-    }
-
-    /**
-     * When the setup was last completed, as the line says it.
-     */
-    private static function lastCompletedOf(CarbonImmutable $at): string
-    {
-        return __('core.pages.settings.setups_index.line_of.last_completed', ['format' => $at->format('j M Y')]);
     }
 
     /**

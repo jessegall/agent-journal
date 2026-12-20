@@ -12,8 +12,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\IdleImageCleaner;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Resources\ProfileResource;
@@ -34,6 +32,8 @@ use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ProfileToolkitChoiceSource::class)]
 final class ProfileToolkitChoiceSourceTest extends EngineTestCase
@@ -80,10 +80,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->assertSame(['demo'], $image->commands);
         $this->assertSame($build->firstAttemptsNumbered(1)->get()->image_digest->get(), $image->imageDigest);
 
-        $actual = $this->source()->protectedImages([
-            $image->imageDigest,
-            'sha256:other',
-        ]);
+        $actual = $this->source()->protectedImages([$image->imageDigest, 'sha256:other']);
 
         $this->assertSame([$image->imageDigest], $actual);
     }

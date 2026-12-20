@@ -631,9 +631,7 @@ final class MethodTypeReader
             return null;
         }
 
-        $isSingle = self::matchesAnyType($relation, self::SINGLE_RELATIONS);
-
-        if ($isSingle) {
+        if (self::matchesAnyType($relation, self::SINGLE_RELATIONS)) {
             return $related;
         }
 

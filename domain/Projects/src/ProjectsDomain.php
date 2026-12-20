@@ -4,31 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Projects;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
-use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
-use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Domains\ScheduledJob;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Inboxes\InboxesDomain;
-use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
@@ -77,12 +70,6 @@ use Domain\Projects\Files\PrivateFilesFile;
 use Domain\Projects\Http\AgentProjectSetting;
 use Domain\Projects\Http\Menus\ProjectChatMenuExtension;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuExtension;
-use Domain\Projects\Http\Pages\AddProject\AddFolderProjectPage;
-use Domain\Projects\Http\Pages\AddProject\AddLocalProjectPage;
-use Domain\Projects\Http\Pages\AddProject\AddNewProjectPage;
-use Domain\Projects\Http\Pages\AddProject\AddProjectPage;
-use Domain\Projects\Http\Pages\AddProject\ProjectAddedPage;
-use Domain\Projects\Http\Pages\AgentProjectsPage;
 use Domain\Projects\Http\Pages\DeletedProjectsPage;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
@@ -96,7 +83,6 @@ use Domain\Projects\Http\Pages\UnusedFilesPage;
 use Domain\Projects\Http\ProjectAgentsReaderExtension;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Http\ProjectCheckoutCard;
-use Domain\Projects\Http\ProjectCommentTarget;
 use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\Setups\NewProjectSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
@@ -127,10 +113,10 @@ use Domain\Projects\Menus\FolderNotConnectedMenu;
 use Domain\Projects\Menus\LinkConfirmMenu;
 use Domain\Projects\Menus\TransferComparingMenu;
 use Domain\Projects\Menus\TransferMovingMenu;
+use Domain\Projects\Menus\UnknownFolderMenu;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\States\ProjectsRootState;
-use Domain\Projects\Support\ProfileDockerAccess;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Support\RunningStorageWork;
@@ -139,7 +125,111 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, ExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
+#[Registers(
+    models: [
+        'project' => Project::class,
+        'checkout' => ProjectCheckout::class,
+    ],
+    commands: [
+        EndNativeCheckoutCommand::class,
+        ShareNativeCheckoutCommand::class,
+        StartSubagentCheckoutCommand::class,
+        RefuseProjectDockerCommand::class,
+        ChangeProjectDockerCommand::class,
+        GrantProjectDockerCommand::class,
+        ReleaseProjectDockerCommand::class,
+        CreateProjectCommand::class,
+        UpdateProjectCommand::class,
+        DeleteProjectCommand::class,
+        CleanProjectLeftoverCommand::class,
+        CreateProjectLinkCommand::class,
+        LinkProjectFolderCommand::class,
+        UpdateProjectLinkCommand::class,
+        StartStorageInspectionCommand::class,
+        RecordStorageInspectionCommand::class,
+        StartInstallationInspectionCommand::class,
+        RecordUnusedVolumesCommand::class,
+        DeleteUnusedVolumesCommand::class,
+        CreateProjectStorageCommand::class,
+        UpdateStorageOperationCommand::class,
+        BreakOffStorageOperationCommand::class,
+        RequestFolderAccessCommand::class,
+        CancelFolderAccessCommand::class,
+        ReconnectProjectStorageCommand::class,
+        UnlinkProjectStorageCommand::class,
+        CreateProjectCheckoutCommand::class,
+        RestartProjectCheckoutCommand::class,
+        ChooseProjectCheckoutCommand::class,
+        EndProjectCheckoutCommand::class,
+        ImportProjectCommand::class,
+        ReserveImportDestinationCommand::class,
+        CreateStorageLockCommand::class,
+        DeleteStorageLocksCommand::class,
+        CreateProjectBackupCommand::class,
+        CreateProjectTransferCommand::class,
+        ApplyProjectTransferCommand::class,
+        ChooseProjectTransferCommand::class,
+        UpdateProjectTransferCommand::class,
+        RestoreProjectBackupCommand::class,
+        DeleteProjectStorageCommand::class,
+        CopyProjectStorageCommand::class,
+        SwitchProjectStorageCommand::class,
+        RestoreProjectLeftoverCommand::class,
+    ],
+    tools: [
+        IndexProjectsTool::class,
+        CreateProjectTool::class,
+        UpdateProjectTool::class,
+        DeleteProjectTool::class,
+        CreateProjectCheckoutTool::class,
+        CreateProjectBackupTool::class,
+        RestoreProjectBackupTool::class,
+    ],
+    states: [ProjectsRootState::class],
+    pages: [
+        ConnectProjectSetupPage::class,
+        FolderSetupPage::class,
+        NewProjectSetupPage::class,
+        LocalProjectSetupPage::class,
+        ProjectsConnectedSetupPage::class,
+        ReadySetupPage::class,
+        ProjectsIndexPage::class,
+        UnusedFilesPage::class,
+        DeletedProjectsPage::class,
+        ProjectShowPage::class,
+    ],
+    extensions: [
+        RunningStorageWork::class,
+        ProjectCard::class,
+        ProjectCheckoutCard::class,
+        ProjectDockerRunner::class,
+        StoredProjectChoiceSource::class,
+        AgentProjectSetting::class,
+        FolderSetupOption::class,
+        NewProjectSetupOption::class,
+        ProjectInstructionSource::class,
+        ProjectNamePlaceholder::class,
+        ProjectFolderPlaceholder::class,
+        ProjectFolderSource::class,
+        ProjectChatMenuExtension::class,
+        ProjectCheckoutMenuExtension::class,
+        ProjectAgentsReaderExtension::class,
+        ChooseServerMenu::class,
+        ConfirmGetMenu::class,
+        ConfirmSendMenu::class,
+        FolderNotConnectedMenu::class,
+        LinkConfirmMenu::class,
+        UnknownFolderMenu::class,
+        TransferComparingMenu::class,
+        TransferMovingMenu::class,
+        PrivateFilesFile::class,
+        ResumeStorageWork::class,
+        ReadFolderAccess::class,
+        InspectInstallationStorage::class,
+        StopIdleProjectDocker::class,
+    ],
+)]
+final readonly class ProjectsDomain implements Domain
 {
     /**
      * {@inheritDoc}
@@ -167,89 +257,8 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Runnin
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [ChatDomain::class, CommentsDomain::class, ProfilesDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class],
         );
-    }
-
-    /**
-     * The one class other domains read and write it through.
-     *
-     * @return class-string<Contracts\ProjectsApi>
-     */
-    public function api(): string
-    {
-        return ProjectsApi::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function commands(): array
-    {
-        return [
-            EndNativeCheckoutCommand::class,
-            ShareNativeCheckoutCommand::class,
-            StartSubagentCheckoutCommand::class,
-            RefuseProjectDockerCommand::class,
-            ChangeProjectDockerCommand::class,
-            GrantProjectDockerCommand::class,
-            ReleaseProjectDockerCommand::class,
-            CreateProjectCommand::class,
-            UpdateProjectCommand::class,
-            DeleteProjectCommand::class,
-            CleanProjectLeftoverCommand::class,
-            CreateProjectLinkCommand::class,
-            LinkProjectFolderCommand::class,
-            UpdateProjectLinkCommand::class,
-            StartStorageInspectionCommand::class,
-            RecordStorageInspectionCommand::class,
-            StartInstallationInspectionCommand::class,
-            RecordUnusedVolumesCommand::class,
-            DeleteUnusedVolumesCommand::class,
-            CreateProjectStorageCommand::class,
-            UpdateStorageOperationCommand::class,
-            BreakOffStorageOperationCommand::class,
-            RequestFolderAccessCommand::class,
-            CancelFolderAccessCommand::class,
-            ReconnectProjectStorageCommand::class,
-            UnlinkProjectStorageCommand::class,
-            CreateProjectCheckoutCommand::class,
-            RestartProjectCheckoutCommand::class,
-            ChooseProjectCheckoutCommand::class,
-            EndProjectCheckoutCommand::class,
-            ImportProjectCommand::class,
-            ReserveImportDestinationCommand::class,
-            CreateStorageLockCommand::class,
-            DeleteStorageLocksCommand::class,
-            CreateProjectBackupCommand::class,
-            CreateProjectTransferCommand::class,
-            ApplyProjectTransferCommand::class,
-            ChooseProjectTransferCommand::class,
-            UpdateProjectTransferCommand::class,
-            RestoreProjectBackupCommand::class,
-            DeleteProjectStorageCommand::class,
-            CopyProjectStorageCommand::class,
-            SwitchProjectStorageCommand::class,
-            RestoreProjectLeftoverCommand::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function tools(): array
-    {
-        return [
-            IndexProjectsTool::class,
-            CreateProjectTool::class,
-            UpdateProjectTool::class,
-            DeleteProjectTool::class,
-            CreateProjectCheckoutTool::class,
-            CreateProjectBackupTool::class,
-            RestoreProjectBackupTool::class,
-        ];
     }
 
     /**
@@ -289,53 +298,6 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Runnin
      * {@inheritDoc}
      */
     #[Override]
-    public function screens(): array
-    {
-        return [
-            ConnectProjectSetupPage::class,
-            FolderSetupPage::class,
-            NewProjectSetupPage::class,
-            LocalProjectSetupPage::class,
-            ProjectsConnectedSetupPage::class,
-            ReadySetupPage::class,
-            ProjectsIndexPage::class,
-            AddProjectPage::class,
-            AddFolderProjectPage::class,
-            AddNewProjectPage::class,
-            AddLocalProjectPage::class,
-            ProjectAddedPage::class,
-            AgentProjectsPage::class,
-            UnusedFilesPage::class,
-            DeletedProjectsPage::class,
-            ProjectShowPage::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function recordTypes(): array
-    {
-        return [
-            'project' => Project::class,
-            'checkout' => ProjectCheckout::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(Project::class);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function settings(): array
     {
         return [
@@ -354,24 +316,6 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Runnin
      * {@inheritDoc}
      */
     #[Override]
-    public function runningWorkSources(): array
-    {
-        return [RunningStorageWork::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function states(): array
-    {
-        return [ProjectsRootState::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(
@@ -383,53 +327,5 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Runnin
                 position: 10,
             ),
         );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function scheduledJobs(): array
-    {
-        return [
-            new ScheduledJob(ResumeStorageWork::class, 1),
-            new ScheduledJob(ReadFolderAccess::class, 1),
-            new ScheduledJob(InspectInstallationStorage::class, 30),
-            new ScheduledJob(StopIdleProjectDocker::class, 1),
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function extensions(): array
-    {
-        return [
-            ProjectCard::class,
-            ProjectCheckoutCard::class,
-            ProjectCommentTarget::class,
-            ProfileDockerAccess::class,
-            ProjectDockerRunner::class,
-            StoredProjectChoiceSource::class,
-            AgentProjectSetting::class,
-            FolderSetupOption::class,
-            NewProjectSetupOption::class,
-            ProjectInstructionSource::class,
-            ProjectNamePlaceholder::class,
-            ProjectFolderPlaceholder::class,
-            ProjectFolderSource::class,
-            ProjectChatMenuExtension::class,
-            ProjectCheckoutMenuExtension::class,
-            ProjectAgentsReaderExtension::class,
-            ChooseServerMenu::class,
-            ConfirmGetMenu::class,
-            ConfirmSendMenu::class,
-            FolderNotConnectedMenu::class,
-            LinkConfirmMenu::class,
-            TransferComparingMenu::class,
-            TransferMovingMenu::class,
-            PrivateFilesFile::class,
-        ];
     }
 }

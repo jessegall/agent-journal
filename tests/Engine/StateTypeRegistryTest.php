@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Journal;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\StateTypeRegistry;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\States\ScriptsRootState;
@@ -22,44 +22,29 @@ use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\BoxRootState;
 use Tests\Engine\Fixtures\TestDomain;
 use Tests\Engine\Fixtures\TwoRootsDomain;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(StateTypeRegistry::class)]
 final class StateTypeRegistryTest extends EngineTestCase
 {
     use SeedsAccounts;
 
+    /**
+     * The no core domains.
+     */
     private const string NO_CORE_DOMAINS = __DIR__.'/Fixtures/NoCoreDomains';
 
     public function test_a_domain_with_one_root_per_actor_type_names_its_states(): void
     {
-        $registry = new StateTypeRegistry(
-            new DomainRegistry(
-                [TestDomain::class],
-                new Filesystem(),
-                self::NO_CORE_DOMAINS,
-                $this->app->make(ReflectorFactory::class),
-                $this->app->make(SwitchedOffDomainReader::class),
-                new NullLogger(),
-            ),
-            $this->app->make(ReflectorFactory::class),
-        );
+        $registry = new StateTypeRegistry($this->journalOf(TestDomain::class), $this->app->make(ReflectorFactory::class));
 
         $this->assertSame('boxes.root', $registry->nameOf($this->app->make(BoxRootState::class)));
     }
 
     public function test_a_domain_with_two_roots_for_one_actor_type_is_refused(): void
     {
-        $registry = new StateTypeRegistry(
-            new DomainRegistry(
-                [TwoRootsDomain::class],
-                new Filesystem(),
-                self::NO_CORE_DOMAINS,
-                $this->app->make(ReflectorFactory::class),
-                $this->app->make(SwitchedOffDomainReader::class),
-                new NullLogger(),
-            ),
-            $this->app->make(ReflectorFactory::class),
-        );
+        $registry = new StateTypeRegistry($this->journalOf(TwoRootsDomain::class), $this->app->make(ReflectorFactory::class));
 
         $this->expectException(StateRefused::class);
 
@@ -108,5 +93,25 @@ final class StateTypeRegistryTest extends EngineTestCase
         );
 
         $this->assertCount(1, $agentReads);
+    }
+
+    /**
+     * The journal with this domain alone.
+     *
+     * @param  class-string<Domain>  $domain
+     * @return Journal
+     */
+    private function journalOf(string $domain): Journal
+    {
+        $domains = new DomainRegistry(
+            [$domain],
+            new Filesystem(),
+            self::NO_CORE_DOMAINS,
+            $this->app->make(ReflectorFactory::class),
+            $this->app->make(SwitchedOffDomainReader::class),
+            new NullLogger(),
+        );
+
+        return new Journal($domains, $this->app->make(ReflectorFactory::class));
     }
 }

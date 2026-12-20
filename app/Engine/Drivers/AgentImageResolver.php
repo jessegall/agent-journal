@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\AgentImageSource;
 use App\Engine\Drivers\Data\DriverImageData;
@@ -23,7 +23,7 @@ final readonly class AgentImageResolver
 {
     public function __construct(
         private DriverImageResolver $images,
-        private DomainRegistry $domains,
+        private Journal $journal,
     ) {}
 
     /**
@@ -125,7 +125,7 @@ final readonly class AgentImageResolver
      */
     private function sources(): array
     {
-        return $this->domains->extensionsOf(AgentImageSource::class);
+        return $this->journal->extensions()->implementing(AgentImageSource::class)->make();
     }
 
     /**

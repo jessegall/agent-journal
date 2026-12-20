@@ -7,6 +7,9 @@ namespace Domain\Chat\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Reflection\Reflector;
+use App\Http\Dialogs\Enums\DialogHeight;
+use Domain\Chat\Attributes\OpensAtHeight;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Contracts\MarkDialog;
@@ -112,6 +115,19 @@ final readonly class MarkRegistry
     {
         return $mark->owner->select(ChatDomain::class)->isDefined()
             && $mark->markKey->select(self::COMPACT)->isDefined();
+    }
+
+    /**
+     * How high the dialog of the mark opens, which its page needs before the dialog is read.
+     */
+    public function dialogHeightOf(ChatMarkResource $mark): DialogHeight
+    {
+        return $mark->markKey
+            ->flatMap($this->toolMarks->markWithKey(...))
+            ->flatMap(static fn (ToolMark $toolMark): Option => $toolMark->dialog())
+            ->flatMap(static fn (string $dialog): Option => Reflector::of($dialog)->findAttribute(OpensAtHeight::class))
+            ->map(static fn (OpensAtHeight $opened): DialogHeight => $opened->height)
+            ->getOrElse(DialogHeight::Short);
     }
 
     /**

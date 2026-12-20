@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates\Commands\RequestFactoryReset;
 
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Command;
 
 /**
@@ -11,4 +12,5 @@ use App\Engine\Bus\Command;
  *
  * @extends Command<null>
  */
+#[InternalCommand]
 final readonly class RequestFactoryResetCommand extends Command {}

@@ -149,6 +149,7 @@ use Tests\Architecture\Validators\Domains\CommandIdScan;
 use Tests\Architecture\Validators\Domains\CommandReturnValidator;
 use Tests\Architecture\Validators\Domains\CoreDomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
+use Tests\Architecture\Validators\Domains\DeadCodeValidator;
 use Tests\Architecture\Validators\Domains\DomainApiValidator;
 use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
 use Tests\Architecture\Validators\Domains\DomainCommandYieldValidator;
@@ -157,6 +158,7 @@ use Tests\Architecture\Validators\Domains\DomainEventListenerValidator;
 use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
+use Tests\Architecture\Validators\Domains\FixedFactMethodValidator;
 use Tests\Architecture\Validators\Domains\ForeignCreationValidator;
 use Tests\Architecture\Validators\Domains\ForeignMessageValidator;
 use Tests\Architecture\Validators\Domains\ForeignUseValidator;
@@ -170,6 +172,7 @@ use Tests\Architecture\Validators\Domains\JoinedCommandValidator;
 use Tests\Architecture\Validators\Domains\OptionalCoreDomainValidator;
 use Tests\Architecture\Validators\Domains\OptionalDomainReturnValidator;
 use Tests\Architecture\Validators\Domains\OptionalDomainValidator;
+use Tests\Architecture\Validators\Domains\PolicyDeclarationValidator;
 use Tests\Architecture\Validators\Domains\QueueOnlyCommandValidator;
 use Tests\Architecture\Validators\Domains\RecordCommandCopyValidator;
 use Tests\Architecture\Validators\Domains\RecordTypeNameValidator;
@@ -232,6 +235,7 @@ use Tests\Architecture\Validators\Infrastructure\DockerImportValidator;
 use Tests\Architecture\Validators\Infrastructure\DriverKeyValidator;
 use Tests\Architecture\Validators\Infrastructure\EnvironmentVariableValidator;
 use Tests\Architecture\Validators\Infrastructure\GatewayDriversImageValidator;
+use Tests\Architecture\Validators\Infrastructure\HandBuiltRequestValidator;
 use Tests\Architecture\Validators\Infrastructure\HookAttributeValidator;
 use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellFunctionCallValidator;
@@ -318,6 +322,7 @@ use Tests\Architecture\Validators\Pages\PageComponentScan;
 use Tests\Architecture\Validators\Pages\PageDataResolverNameScan;
 use Tests\Architecture\Validators\Pages\PageLayoutBaseValidator;
 use Tests\Architecture\Validators\Pages\PageLayoutNameValidator;
+use Tests\Architecture\Validators\Pages\PagePathValidator;
 use Tests\Architecture\Validators\Pages\PageReadScan;
 use Tests\Architecture\Validators\Pages\PageRequestReadValidator;
 use Tests\Architecture\Validators\Pages\PageRouteValidator;
@@ -336,6 +341,7 @@ use Tests\Architecture\Validators\Tests\PureValidatorValidator;
 use Tests\Architecture\Validators\Tests\RefactorToolValidator;
 use Tests\Architecture\Validators\Tests\TestBaseValidator;
 use Tests\Architecture\Validators\Tests\TestClassMethodScan;
+use Tests\Architecture\Validators\Tests\TestCodeFolderValidator;
 use Tests\Architecture\Validators\Tests\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\TestNameValidator;
 use Tests\Architecture\Validators\Tests\TestOverlapValidator;
@@ -423,6 +429,7 @@ final class CodeValidatorRegistry
         PureValidatorValidator::class,
         AddressQueryReadValidator::class,
         AgentTextToolNameValidator::class,
+        DeadCodeValidator::class,
         DockerImportValidator::class,
         CallScan::class,
         BindingRulesValidator::class,
@@ -587,6 +594,7 @@ final class CodeValidatorRegistry
         ShellScriptValidator::class,
         ShippedMigrationValidator::class,
         AwkUseValidator::class,
+        HandBuiltRequestValidator::class,
         TerminalMenuComponentValidator::class,
         HandWrittenScreenValidator::class,
         ScreenWriteValidator::class,
@@ -636,8 +644,11 @@ final class CodeValidatorRegistry
         DomainBoundaryValidator::class,
         DomainApiValidator::class,
         CoreDomainRequirementValidator::class,
+        FixedFactMethodValidator::class,
+        TestCodeFolderValidator::class,
         OptionalCoreDomainValidator::class,
         ChildPageRouteValidator::class,
+        PagePathValidator::class,
         QueuedListenerValidator::class,
         PageRouteValidator::class,
         DomainCycleValidator::class,
@@ -648,6 +659,7 @@ final class CodeValidatorRegistry
         RelayCommandValidator::class,
         DomainCommandYieldValidator::class,
         CommandHandlerPairValidator::class,
+        PolicyDeclarationValidator::class,
         DomainEventListenerValidator::class,
         ToolCommandValidator::class,
         ToolDataValidator::class,

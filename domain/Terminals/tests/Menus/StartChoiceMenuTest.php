@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Terminals\Menus\StartChoiceMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(StartChoiceMenu::class)]
 final class StartChoiceMenuTest extends EngineTestCase
@@ -18,7 +18,12 @@ final class StartChoiceMenuTest extends EngineTestCase
     {
         $screen = $this->menu()->toMenuResponse();
 
-        $choice = MenuAction::postChoice('/terminal/menus/v1/choose', 'start-choice', 'codex', target: MenuTarget::First);
+        $choice = MenuAction::postChoice(
+            '/terminal/menus/v1/choose',
+            'start-choice',
+            'codex',
+            target: MenuTarget::First,
+        );
 
         $this->assertSame('start-choice', $screen->key);
         $this->assertSame('Driver', $screen->title);

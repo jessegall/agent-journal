@@ -6,25 +6,22 @@ namespace App\Engine\Domains;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
 use App\Engine\Domains\Exceptions\DependencyRefused;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
-use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
-use Override;
 use Psr\Log\LoggerInterface;
 
 /**
  * The domains the journal lists and runs: every core domain under domain/Core, then the domains config/journal.php
  * enables by their class, without those a user switched off.
  */
-final class DomainRegistry implements Contracts\DomainRegistry
+final class DomainRegistry
 {
     /**
      * The domains that run, worked out once.
@@ -168,56 +165,6 @@ final class DomainRegistry implements Contracts\DomainRegistry
     }
 
     /**
-     * {@inheritDoc}
-     *
-     * @template TContract of object
-     *
-     * @param  class-string<TContract>  $contract
-     * @return list<Domain&TContract>
-     */
-    #[Override]
-    public function providing(string $contract): array
-    {
-        $providers = [];
-
-        foreach ($this->domains() as $domain) {
-            if ($this->reflectors->is($domain, $contract)) {
-                /**
-                 * @var Domain&TContract $domain
-                 */
-                $providers[] = $domain;
-            }
-        }
-
-        return $providers;
-    }
-
-    /**
-     * The classes every domain that offers the contract gives, without those that need a domain that is off.
-     *
-     * @template TContract of object
-     * @template TClass of object
-     *
-     * @param  class-string<TContract>  $contract
-     * @param  Closure(TContract): array<array-key, class-string<TClass>>  $classesOf
-     * @return list<class-string<TClass>>
-     */
-    public function classesOf(string $contract, Closure $classesOf): array
-    {
-        $loaded = [];
-
-        foreach ($this->providing($contract) as $domain) {
-            foreach ($classesOf($domain) as $class) {
-                if ($this->loads($class)) {
-                    $loaded[] = $class;
-                }
-            }
-        }
-
-        return $loaded;
-    }
-
-    /**
      * Whether every domain the class needs beside those its own domain requires runs. A class that does not load counts
      * as used, so the fault shows where it is used, unless the type it misses is of an optional domain that is deleted.
      *
@@ -230,63 +177,13 @@ final class DomainRegistry implements Contracts\DomainRegistry
     }
 
     /**
-     * The classes the domain adds to others.
-     *
-     * @param  ExtensionProvider  $domain
-     * @return list<class-string>
-     */
-    private static function providedExtensionsOf(ExtensionProvider $domain): array
-    {
-        return $domain->extensions();
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * @template TContract of object
-     *
-     * @param  class-string<TContract>  $contract
-     * @return list<class-string<TContract>>
-     */
-    #[Override]
-    public function extensionClassesOf(string $contract): array
-    {
-        $matching = [];
-
-        foreach ($this->classesOf(ExtensionProvider::class, self::providedExtensionsOf(...)) as $class) {
-            if ($this->reflectors->make($class)->is($contract)) {
-                /**
-                 * @var class-string<TContract> $class
-                 */
-                $matching[] = $class;
-            }
-        }
-
-        return $matching;
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * @template TContract of object
-     *
-     * @param  class-string<TContract>  $contract
-     * @return list<TContract>
-     */
-    #[Override]
-    public function extensionsOf(string $contract): array
-    {
-        return array_map(Container::getInstance()->make(...), $this->extensionClassesOf($contract));
-    }
-
-    /**
      * The class of every domain the journal lists: the core domains, then the enabled ones, on or off.
      *
      * @return list<string>
      */
     public function classes(): array
     {
-        return [...$this->coreClasses(), ...$this->classes];
+        return [...$this->coreClassRegistry(), ...$this->classes];
     }
 
     /**
@@ -465,7 +362,7 @@ final class DomainRegistry implements Contracts\DomainRegistry
      *
      * @return list<string>
      */
-    private function coreClasses(): array
+    private function coreClassRegistry(): array
     {
         $names = array_map(basename(...), $this->files->directories($this->coreFolder));
 

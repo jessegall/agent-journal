@@ -223,9 +223,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
      */
     private static function commentBlank(array $found): string
     {
-        $isString = ($found[1] ?? '') !== '';
-
-        if ($isString) {
+        if (($found[1] ?? '') !== '') {
             return $found[0];
         }
 
@@ -558,10 +556,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
 
         $segments = self::segmentsOf(substr($literal, 1, -1));
 
-        return array_any(
-            $segments,
-            fn (string $segment) => self::buildsGenerated($segment, $arrays - 1),
-        );
+        return array_any($segments, fn (string $segment) => self::buildsGenerated($segment, $arrays - 1));
     }
 
     // ----------[ Tests ]----------

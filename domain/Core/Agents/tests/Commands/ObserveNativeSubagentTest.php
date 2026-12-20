@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Engine\Options\None;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
@@ -15,6 +13,8 @@ use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[CommandTest(ObserveNativeSubagentCommand::class)]

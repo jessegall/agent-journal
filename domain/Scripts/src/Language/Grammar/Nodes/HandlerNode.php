@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\OnKeyword;
@@ -80,7 +81,7 @@ final class HandlerNode extends ScriptNode implements Node
     #[Override]
     public function keyword(): string
     {
-        return OnKeyword::words();
+        return Keyword::of(OnKeyword::class)->words;
     }
 
     /**

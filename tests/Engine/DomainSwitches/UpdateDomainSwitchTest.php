@@ -12,8 +12,6 @@ use App\Engine\DomainSwitches\Events\DomainSwitchUpdated;
 use App\Engine\DomainSwitches\Exceptions\DomainSwitchRefused;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Autofill\AutofillDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Memory\MemoryDomain;
@@ -21,6 +19,8 @@ use Domain\Toolkits\Images\RunningToolkitWork;
 use Domain\Toolkits\ToolkitsDomain;
 use Illuminate\Support\Facades\Bus;
 use Override;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateDomainSwitchCommand::class)]
 final class UpdateDomainSwitchTest extends EngineTestCase

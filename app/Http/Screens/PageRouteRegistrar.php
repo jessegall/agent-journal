@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Screens;
 
-use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Domains\ClassSelection;
+use App\Engine\Domains\JournalClass;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Pages\PageObject;
 use Illuminate\Routing\Router;
@@ -17,22 +18,21 @@ final readonly class PageRouteRegistrar
     public function __construct(
         private Router $router,
         private PageRouteReader $reader,
-        private ReflectorFactory $reflectors,
     ) {}
 
     /**
-     * Adds the routes of the pages among the screens, each behind the middleware all of them share.
+     * Adds the routes of the pages: a page of a domain is always behind a sign-in, one of the journal itself names its own
+     * middleware.
      *
-     * @param  list<class-string>  $screens
-     * @param  list<string>  $sharedMiddleware
+     * @param  ClassSelection<PageObject>  $pages
      * @return void
      */
-    public function register(array $screens, array $sharedMiddleware): void
+    public function register(ClassSelection $pages): void
     {
-        foreach ($screens as $screen) {
-            if ($this->reflectors->make($screen)->isSubclassOf(PageObject::class)) {
-                $this->addPage($screen, $sharedMiddleware);
-            }
+        foreach ($pages->all() as $page) {
+            $sharedMiddleware = $page->owner === JournalClass::ENGINE ? ['web'] : ['web', 'auth'];
+
+            $this->addPage($page->name, $sharedMiddleware);
         }
     }
 

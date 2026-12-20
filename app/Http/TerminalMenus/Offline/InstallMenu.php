@@ -6,6 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -13,18 +14,10 @@ use Override;
 /**
  * The installer's welcome: what is installed and where it runs.
  */
+#[TerminalKey('install')]
 #[Pregenerated('installer/menus/install.json')]
 final class InstallMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install';
-    }
-
     /**
      * {@inheritDoc}
      */

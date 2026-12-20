@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
@@ -29,7 +27,6 @@ use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
-use Domain\Tasks\Http\TaskCommentTarget;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
@@ -44,7 +41,32 @@ use Override;
 /**
  * The Tasks domain: units of work and their logs.
  */
-final readonly class TasksDomain implements Domain, ExtensionProvider, ScreenProvider
+#[Registers(
+    models: ['task' => Task::class],
+    commands: [
+        CreateTaskCommand::class,
+        UpdateTaskCommand::class,
+        DeleteTaskCommand::class,
+        CreateTaskLogCommand::class,
+    ],
+    tools: [
+        IndexTasksTool::class,
+        CreateTaskTool::class,
+        UpdateTaskTool::class,
+        DeleteTaskTool::class,
+        CreateTaskLogTool::class,
+    ],
+    states: [TasksRootState::class],
+    pages: [
+        TasksIndexPage::class,
+        TaskShowPage::class,
+        ActorTasksPage::class,
+        ChatTasksPage::class,
+        ChatTaskPage::class,
+    ],
+    extensions: [TaskCreatedTrigger::class, StatusEnum::class, TaskCard::class, AgentTasksMenuExtension::class],
+)]
+final readonly class TasksDomain implements Domain
 {
     /**
      * {@inheritDoc}
@@ -71,48 +93,9 @@ final readonly class TasksDomain implements Domain, ExtensionProvider, ScreenPro
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class],
+            required: [InboxesDomain::class, AgentsDomain::class],
             optional: [ChatDomain::class, CommentsDomain::class, ScriptsDomain::class],
         );
-    }
-
-    /**
-     * The one class other domains read and write it through.
-     *
-     * @return class-string<Contracts\TasksApi>
-     */
-    public function api(): string
-    {
-        return TasksApi::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function commands(): array
-    {
-        return [
-            CreateTaskCommand::class,
-            UpdateTaskCommand::class,
-            DeleteTaskCommand::class,
-            CreateTaskLogCommand::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function tools(): array
-    {
-        return [
-            IndexTasksTool::class,
-            CreateTaskTool::class,
-            UpdateTaskTool::class,
-            DeleteTaskTool::class,
-            CreateTaskLogTool::class,
-        ];
     }
 
     /**
@@ -146,39 +129,6 @@ final readonly class TasksDomain implements Domain, ExtensionProvider, ScreenPro
      * {@inheritDoc}
      */
     #[Override]
-    public function screens(): array
-    {
-        return [
-            TasksIndexPage::class,
-            TaskShowPage::class,
-            ActorTasksPage::class,
-            ChatTasksPage::class,
-            ChatTaskPage::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function recordTypes(): array
-    {
-        return ['task' => Task::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(Task::class);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function settings(): array
     {
         return [];
@@ -188,32 +138,16 @@ final readonly class TasksDomain implements Domain, ExtensionProvider, ScreenPro
      * {@inheritDoc}
      */
     #[Override]
-    public function states(): array
-    {
-        return [TasksRootState::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('tasks.index', __('tasks.navigation.label'), Icon::Todos, section: NavigationSection::Work, position: 10));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function extensions(): array
-    {
-        return [
-            TaskCreatedTrigger::class,
-            StatusEnum::class,
-            TaskCard::class,
-            TaskCommentTarget::class,
-            AgentTasksMenuExtension::class,
-        ];
+        return Navigation::of(
+            new NavigationItem(
+                'tasks.index',
+                __('tasks.navigation.label'),
+                Icon::Todos,
+                section: NavigationSection::Work,
+                position: 10,
+            ),
+        );
     }
 }

@@ -67,10 +67,42 @@ use Tests\Fixtures\Modules\Notes\Skills\HasNoteParameter;
 use Tests\Fixtures\Modules\Notes\Skills\HasNotesCondition;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
 use Tests\Fixtures\Modules\Notes\Support\NoteAssignmentSource;
+use App\Engine\Domains\Attributes\Registers;
 
 /**
  * A module installed outside the domain folder, registered beside the domains only in the architecture fixtures.
  */
+#[Registers(
+    commands: [
+        WriteNoteCommand::class,
+        AuditNoteCommand::class,
+        PinNoteCommand::class,
+        CopyNoteCommand::class,
+        RefuseNoteCommand::class,
+        RecordNoteEffectCommand::class,
+        IgnoreFailedNoteCommand::class,
+        OpenTransactionNoteCommand::class,
+        UserNoteCommand::class,
+        SystemNoteCommand::class,
+        ClearNotesCommand::class,
+        EngineNoteCommand::class,
+        EngineCopyNoteCommand::class,
+        KeepNoteCommand::class,
+        RetainNoteCommand::class,
+        LimitNoteCommand::class,
+        CopyLimitNoteCommand::class,
+        SetIntegerSettingThenFailCommand::class,
+        CapacityNoteCommand::class,
+        TwoRoomsNoteCommand::class,
+        QueueNotesCommand::class,
+        CatchNoteCommand::class,
+    ],
+    states: [
+        WriteNoteState::class,
+        WatchNoteState::class,
+        GuideNoteState::class,
+    ],
+)]
 final class NotesDomain extends Domain implements
     AssignableContributor,
     CommandMiddlewareProvider,
@@ -107,15 +139,6 @@ final class NotesDomain extends Domain implements
         ];
     }
 
-    public function states(): array
-    {
-        return [
-            WriteNoteState::class,
-            WatchNoteState::class,
-            GuideNoteState::class,
-        ];
-    }
-
     public function assignableRecords(): array
     {
         return [Note::linkType() => NoteAssignmentSource::class];
@@ -127,34 +150,6 @@ final class NotesDomain extends Domain implements
             NavigationItem::link('index', 'Notes', 'notes.index', Icon::Documents, position: 50)->children([
                 NavigationItem::heading('collections', 'Collections', childrenResolver: CollectionChildren::class),
             ]),
-        ];
-    }
-
-    public function commands(): array
-    {
-        return [
-            WriteNoteCommand::class,
-            AuditNoteCommand::class,
-            PinNoteCommand::class,
-            CopyNoteCommand::class,
-            RefuseNoteCommand::class,
-            RecordNoteEffectCommand::class,
-            IgnoreFailedNoteCommand::class,
-            OpenTransactionNoteCommand::class,
-            UserNoteCommand::class,
-            SystemNoteCommand::class,
-            ClearNotesCommand::class,
-            EngineNoteCommand::class,
-            EngineCopyNoteCommand::class,
-            KeepNoteCommand::class,
-            RetainNoteCommand::class,
-            LimitNoteCommand::class,
-            CopyLimitNoteCommand::class,
-            SetIntegerSettingThenFailCommand::class,
-            CapacityNoteCommand::class,
-            TwoRoomsNoteCommand::class,
-            QueueNotesCommand::class,
-            CatchNoteCommand::class,
         ];
     }
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\OpenChatController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(OpenChatController::class)]
 final class OpenChatControllerTest extends EngineTestCase
@@ -23,6 +23,6 @@ final class OpenChatControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/open")->assertRedirect("/chats/{$chat->id}");
 
-        $this->assertTrue($inboxes->exists($chat->id, InboxFilters::shownTo($viewer)));
+        $this->assertTrue($inboxes->findMany(InboxFilters::shownTo($viewer)->only($chat->id))->isNotEmpty());
     }
 }

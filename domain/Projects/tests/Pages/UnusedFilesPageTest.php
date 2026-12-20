@@ -7,11 +7,9 @@ namespace Domain\Projects\Tests\Pages;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Projects\Models\ScratchVolume;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Support\AgentFilesDialog;
+use App\Http\Dialogs\AgentFilesDialog;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
@@ -28,6 +26,8 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(UnusedFilesPage::class)]
 final class UnusedFilesPageTest extends EngineTestCase
@@ -63,6 +63,8 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->component('list/Index')
+            ->where('breadcrumbs.0.label', __('projects.title'))
+            ->where('breadcrumbs.0.href', route('projects.index'))
             ->where('results.items.0.label', 'journal-left')
             ->where('results.items.0.line', $line)
             ->where('results.items.0.actions', [])
@@ -191,21 +193,17 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $this->dispatch(new RecordUnusedVolumesCommand($data));
 
-        $dialog = DialogReferenceData::to(AgentFilesDialog::class)->for($scratch->id)->key;
+        $dialog = DialogReferenceData::forRecord(AgentFilesDialog::class, $scratch->id);
 
-        $address = route('projects.unused-files', [
-            'filter' => 'lost',
-            'record' => $scratch->id,
-        ]);
+        $address = route('projects.unused-files', ['filter' => 'lost']);
 
         $this->get($address)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', __('projects.unknown_volume.agent_label', ['name' => 'Ada']))
-            ->where('results.items.0.actions.0.dialog.key', $dialog)
-            ->where('frame.dialogs.0.dialog.key', $dialog)
-            ->where('pendingAction', null)
-            ->missing('deletion')
-            ->reloadOnly('deletion', static fn (AssertableInertia $reload) => $reload
-                ->where('deletion.recordId', $scratch->id)));
+            ->where('results.items.0.actions.0.dialog.key', $dialog->key)
+            ->where('pendingAction', null));
+
+        $this->assertDialog(route('projects.unused-files'), $dialog, fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.recordId', $scratch->id));
 
         ScratchVolume::query()->sole()->delete();
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Contracts\ToolMark;
@@ -19,7 +19,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
  * Writes Request refused in the chat of the run for a refused tool whose request shows no line of its own, such as
  * saving a memory, so the refusal is not lost.
  */
-final readonly class MarkToolRefusal implements DisplayOnly
+#[DisplayOnly]
+final readonly class MarkToolRefusal
 {
     public function __construct(
         private CommandBus $commands,

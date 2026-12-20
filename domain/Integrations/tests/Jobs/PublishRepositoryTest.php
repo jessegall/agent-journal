@@ -6,8 +6,6 @@ namespace Domain\Integrations\Tests\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Data\CreateRepositoryPublicationData;
 use Domain\Integrations\Enums\RepositoryPublicationStatus;
@@ -28,6 +26,8 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(PublishRepository::class)]
 final class PublishRepositoryTest extends EngineTestCase
@@ -52,7 +52,13 @@ final class PublishRepositoryTest extends EngineTestCase
 
         $pushes = $this->pushes();
         $filters = ProjectFilters::all()->withRepository();
-        $volume = $this->domain(ProjectsApi::class)->findOrFail($project->id, $filters)->repositoryVolume()->get();
+
+        $volume = $this->domain(ProjectsApi::class)
+            ->findMany($filters->only($project->id))
+            ->sole()
+            ->repositoryVolume()
+            ->get();
+
         $remote = Project::query()->findOrFail($project->id)->remoteAddress();
 
         $this->assertSame(RepositoryPublicationStatus::Published, $publication->fresh()->status);

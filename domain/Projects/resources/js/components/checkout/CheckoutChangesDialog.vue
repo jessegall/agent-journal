@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ChangedFileList from "./ChangedFileList.vue";
-import ReadingDialog from "@components/dialog/ReadingDialog.vue";
+import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import type { CheckoutChangesData } from "@generated/types/projects";
 import { translate } from "@shared/translate";
 
@@ -11,8 +11,7 @@ import { translate } from "@shared/translate";
 // ----------[ Setup ]----------
 
 defineProps<{
-    checkoutId: string;
-    changes?: CheckoutChangesData;
+    content?: CheckoutChangesData;
 }>();
 
 const emit = defineEmits<{
@@ -20,27 +19,19 @@ const emit = defineEmits<{
 }>();
 
 const TITLE = translate("projects.frontend.checkout.checkout_changes_dialog.title");
-const READING = translate("projects.frontend.checkout.checkout_changes_dialog.reading");
 const NOTHING_CHANGED = translate("projects.frontend.checkout.checkout_changes_dialog.nothing_changed");
 const CLOSE = translate("projects.frontend.checkout.checkout_changes_dialog.close");
 </script>
 
 <template>
-    <ReadingDialog
-        :title="TITLE"
-        only="changes"
-        :values="{ record: checkoutId }"
-        :waiting-text="READING"
-        :close-label="CLOSE"
-        @close="emit('close')"
-    >
-        <div class="px-5 py-4">
-            <template v-if="changes?.files.length">
-                <ChangedFileList :files="changes.files" />
+    <OpenedDialog :title="TITLE" :close-label="CLOSE">
+        <div class="px-4 pt-3.5 pb-4">
+            <template v-if="content?.files.length">
+                <ChangedFileList :files="content.files" />
             </template>
             <template v-else>
                 <p class="text-body text-text-3" v-text="NOTHING_CHANGED" />
             </template>
         </div>
-    </ReadingDialog>
+    </OpenedDialog>
 </template>

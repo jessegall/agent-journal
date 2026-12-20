@@ -10,7 +10,7 @@ function sheet(isOpen = true) {
 
     const view = mount(Sheet, {
         attachTo: document.body,
-        props: { isOpen, title: "Notifications" },
+        props: { isOpen, label: "Notifications" },
         slots: { default: "<button id='first'>One</button><button id='last'>Two</button>" },
     });
 
@@ -30,20 +30,18 @@ afterEach(() => {
 });
 
 describe("Sheet", () => {
-    it("is a modal dialog named by its heading, which takes the focus, and asks to close on Close", async () => {
+    it("is a modal dialog with a name, which takes the focus, and asks to close on a press beside it", async () => {
         const { view } = sheet();
         await view.vm.$nextTick();
         await view.vm.$nextTick();
 
         const dialog = document.body.querySelector('[role="dialog"]') as HTMLElement;
-        const heading = dialog.querySelector("h2") as HTMLElement;
 
         expect(dialog.getAttribute("aria-modal")).toBe("true");
-        expect(dialog.getAttribute("aria-labelledby")).toBe(heading.id);
-        expect(heading.textContent?.trim()).toBe("Notifications");
-        expect(document.activeElement).toBe(heading);
+        expect(dialog.getAttribute("aria-label")).toBe("Notifications");
+        expect(document.activeElement).toBe(dialog.querySelector("[data-sheet]"));
 
-        (document.body.querySelector('button[aria-label="Close"]') as HTMLElement).click();
+        document.body.querySelector<HTMLElement>("[data-scrim]")?.click();
 
         expect(view.emitted("close")).toHaveLength(1);
     });
@@ -54,7 +52,7 @@ describe("Sheet", () => {
         await view.vm.$nextTick();
 
         const last = document.body.querySelector("#last") as HTMLElement;
-        const first = document.body.querySelector('button[aria-label="Close"]') as HTMLElement;
+        const first = document.body.querySelector("#first") as HTMLElement;
 
         last.focus();
         const tab = press(last, "Tab");

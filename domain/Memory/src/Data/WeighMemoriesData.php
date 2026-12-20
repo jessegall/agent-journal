@@ -12,12 +12,12 @@ use Override;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
- * The weight each memory is given, by the memory's number.
+ * The weight each memory is given, by the memory's id.
  */
 final class WeighMemoriesData extends CommandData
 {
     /**
-     * @param  array<int, int>  $weights
+     * @param  array<string, int>  $weights
      */
     public function __construct(
         #[Min(1), IntegerValuesBetween(0, 9)]
@@ -27,7 +27,7 @@ final class WeighMemoriesData extends CommandData
     /**
      * The values, checked by their rules.
      *
-     * @param  array<int, int>  $weights
+     * @param  array<string, int>  $weights
      * @return static
      */
     public static function new(array $weights): static
@@ -36,31 +36,31 @@ final class WeighMemoriesData extends CommandData
     }
 
     /**
-     * The weights the tool's arguments list, each with the number of its memory.
+     * The weights the tool's arguments list, each with the id of its memory.
      */
     #[Override]
     public static function fromTool(Request $request): static
     {
-        return self::validateAndCreate(['weights' => array_column($request->array('memories'), 'weight', 'number')]);
+        return self::validateAndCreate(['weights' => array_column($request->array('memories'), 'weight', 'memory')]);
     }
 
     /**
-     * The weight given to the memory of the number; null when it is not weighed.
+     * The weight given to the memory; none when it is not weighed.
      *
-     * @param  int  $number
+     * @param  string  $memoryId
      * @return Option<int>
      */
-    public function weightOf(int $number): Option
+    public function weightOf(string $memoryId): Option
     {
-        return Option::fromValue($this->weights[$number] ?? null);
+        return Option::fromArraysValue($this->weights, $memoryId);
     }
 
     /**
-     * The numbers of the memories weighed.
+     * The ids of the memories weighed.
      *
-     * @return list<int>
+     * @return list<string>
      */
-    public function numbers(): array
+    public function memoryIds(): array
     {
         return array_keys($this->weights);
     }

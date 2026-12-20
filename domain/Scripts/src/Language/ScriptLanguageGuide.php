@@ -101,7 +101,10 @@ final readonly class ScriptLanguageGuide
      */
     private static function commandLineOf(ScriptNameData $command): string
     {
-        $values = array_map(static fn (ScriptValueData $value): string => self::valueLineOf($value->name, $value), $command->values);
+        $values = array_map(
+            static fn (ScriptValueData $value): string => self::valueLineOf($value->name, $value),
+            $command->values,
+        );
 
         return "- {$command->name}\n".implode("\n", $values);
     }

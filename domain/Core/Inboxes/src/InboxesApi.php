@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ArgumentReader;
+use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
+use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -31,7 +33,6 @@ use Domain\Core\Inboxes\Commands\UnpinInboxMember\UnpinInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -44,6 +45,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -66,6 +68,28 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     ) {}
 
     // ----------[ Inboxes ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function exists(string $inboxId): bool
+    {
+        return Inbox::query()->whereKey($inboxId)->exists();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function memberActorIds(string $inboxId): array
+    {
+        return Inbox::query()
+            ->whereKey($inboxId)
+            ->option()
+            ->map(static fn (Inbox $inbox): array => $inbox->memberActorIds())
+            ->getOrElse([]);
+    }
 
     /**
      * {@inheritDoc}
@@ -188,24 +212,28 @@ final readonly class InboxesApi implements Contracts\InboxesApi
      * {@inheritDoc}
      */
     #[Override]
-    public function findMessage(string $id, MessageFilters|Option|null $filters = null): Option
+    public function findMessageById(string $id): Option
     {
-        $chain = Option::ensure($filters)->getOrCall(MessageFilters::acrossInboxes(...))->only($id);
-
-        return Option::fromValue($this->findMessages($chain)->first());
+        return Option::fromValue($this->findMessages(MessageFilters::acrossInboxes()->only($id))->first());
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function findMessages(MessageFilters $filters): Collection
-    {
-        $messages = $filters->recordsOf(Message::queryUnder(Inbox::query()));
+    public function findMessages(
+        MessageFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator {
+        $messages = $format->read(
+            $filters,
+            Message::queryUnder(Inbox::query()),
+            static fn (Message $message): MessageResource => $message->asResource(),
+        );
 
-        $this->openFor($messages, $this->current->acting());
+        $this->openFor(new Collection(iterator_to_array($messages))->keyBy('id'), $this->current->acting());
 
-        return $messages->map(static fn (Message $message): MessageContract => $message->asResource());
+        return $messages;
     }
 
     /**
@@ -228,10 +256,9 @@ final readonly class InboxesApi implements Contracts\InboxesApi
         RunOrigin|Option|null $origin = null,
         UploadedFile|array ...$files,
     ): MessageHeader {
+        $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files));
         $inboxId = $this->shared->inboxIdOf($recipient);
         $repliesTo = Option::ensure($repliesToMessageId);
-
-        $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files));
 
         $command = Option::ensure($origin)
             ->map(static fn (RunOrigin $run): WriteTurnReplyCommand => new WriteTurnReplyCommand(
@@ -277,27 +304,26 @@ final readonly class InboxesApi implements Contracts\InboxesApi
      * {@inheritDoc}
      */
     #[Override]
-    public function findUpload(string $id, UploadFilters|Option|null $filters = null): Option
+    public function findUploadById(string $id): Option
     {
-        return Option::ensure($filters)
-            ->getOrCall(UploadFilters::all(...))
-            ->only($id)
-            ->applyTo(Upload::queryUnder(Inbox::query()))
-            ->option()
-            ->map(static fn (Upload $upload): UploadContract => $upload->asResource());
+        return Option::fromValue($this->findUploads(UploadFilters::all()->only($id))->first());
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function paginateUploads(int $size, UploadFilters $filters): LengthAwarePaginator
-    {
+    public function findUploads(
+        UploadFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator {
         $filters->assertBounded();
 
-        return $filters->applyTo(Upload::queryUnder(Inbox::query()))
-            ->paginate($size)
-            ->through(static fn (Upload $upload): UploadContract => $upload->asResource());
+        return $format->read(
+            $filters,
+            Upload::queryUnder(Inbox::query()),
+            static fn (Upload $upload): UploadContract => $upload->asResource(),
+        );
     }
 
     /**
@@ -321,6 +347,8 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     // ----------[ Internals ]----------
 
     /**
+     * {@inheritDoc}
+     *
      * @return ModelQuery<Inbox>
      */
     private function records(): ModelQuery
@@ -339,7 +367,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     /**
      * Records the actor as a reader of those of the messages it has not read; nothing while nobody acts.
      *
-     * @param  Collection<string, Message>  $messages
+     * @param  Collection<string, MessageResource>  $messages
      * @param  Option<Actor>  $reader
      */
     private function openFor(Collection $messages, Option $reader = new None()): void
@@ -351,7 +379,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
 
             if ($unread->isNotEmpty()) {
                 $shown = $messages->only($unread->keys()->all());
-                $inboxIds = $shown->pluck('inbox_id')->unique()->values()->all();
+                $inboxIds = $shown->pluck('inboxId')->unique()->values()->all();
 
                 $this->commands->dispatch(new ReadMessagesCommand($inboxIds, $shown->pluck('version', 'id')->all()));
             }

@@ -1,15 +1,11 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { expect, it, vi } from "vitest";
 import { nextTick } from "vue";
-import { describe, expect, it, vi } from "vitest";
+import { reloads } from "@shared/testing/inertiaPage";
+import { bringDialogContent, closeOpenedDialog, mountOpenedDialog } from "@shared/testing/openedDialog";
+import InstructionPreviewDialog from "./InstructionPreviewDialog.vue";
 
-const reload = vi.fn();
-
-vi.mock("@inertiajs/vue3", () => ({
-    router: { reload: (...options: unknown[]) => reload(...options) },
-}));
-
-const { default: InstructionPreviewDialog } = await import("./InstructionPreviewDialog.vue");
+vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/inertiaPage")).standInInertia());
 
 const preview = {
     agents: [
@@ -34,42 +30,18 @@ const preview = {
     notes: [],
 };
 
-describe("InstructionPreviewDialog", () => {
-    it("reads the preview when it opens and draws it once it arrived", async () => {
-        const view = mount(InstructionPreviewDialog, { attachTo: document.body });
-        const read = reload.mock.calls[0]?.[0];
+it("hides what agent A reads while agent B is chosen and only A's preview is there", async () => {
+    const view = await mountOpenedDialog(InstructionPreviewDialog, preview);
 
-        expect(read).toMatchObject({ only: ["preview"], data: {} });
-        expect(document.body.querySelector("[data-instruction-preview]")).toBeNull();
+    await view.findComponent({ name: "Select" }).vm.$emit("update:modelValue", "01JB");
+    await nextTick();
 
-        await view.setProps({ preview });
-        read.onSuccess();
-        await nextTick();
+    expect(reloads.at(-1)?.data).toEqual({ agent: "01JB" });
+    expect(document.body.querySelector("[data-loading-fade] .opacity-0")).not.toBeNull();
 
-        expect(document.body.querySelectorAll("[data-instruction-piece]")).toHaveLength(1);
-        view.unmount();
-    });
+    reloads.at(-1)?.onFinish?.({} as never);
+    await bringDialogContent(view, { ...preview, agentId: "01JB" });
 
-    it("hides the instructions of agent A while agent B is chosen and only B's answer is not there yet", async () => {
-        reload.mockClear();
-
-        const view = mount(InstructionPreviewDialog, { attachTo: document.body, props: { preview } });
-
-        reload.mock.calls[0]?.[0].onSuccess();
-        reload.mock.calls[0]?.[0].onFinish();
-        await nextTick();
-        expect(document.body.querySelector("[data-loading-fade] .opacity-100")).not.toBeNull();
-
-        await view.findComponent({ name: "Select" }).vm.$emit("update:modelValue", "01JB");
-        await nextTick();
-
-        expect(document.body.querySelector("[data-loading-fade] .opacity-0")).not.toBeNull();
-
-        await view.setProps({ preview: { ...preview, agentId: "01JB" } });
-        reload.mock.calls.at(-1)?.[0].onFinish();
-        await nextTick();
-
-        expect(document.body.querySelector("[data-loading-fade] .opacity-100")).not.toBeNull();
-        view.unmount();
-    });
+    expect(document.body.querySelector("[data-loading-fade] .opacity-100")).not.toBeNull();
+    closeOpenedDialog(view);
 });

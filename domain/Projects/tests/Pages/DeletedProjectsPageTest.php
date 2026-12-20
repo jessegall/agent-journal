@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Http\Pages\DeletedProjectsPage;
@@ -13,6 +11,8 @@ use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(DeletedProjectsPage::class)]
 final class DeletedProjectsPageTest extends EngineTestCase
@@ -40,6 +40,7 @@ final class DeletedProjectsPageTest extends EngineTestCase
             route('projects.deleted', ['search' => $project->name]),
         )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.key', $deleted->id)
+            ->where('breadcrumbs.0.href', route('projects.index'))
             ->where('results.items.0.label', $label)
             ->where('results.items.0.actions.0.label', __('projects.pages.deleted_projects.restore')));
 

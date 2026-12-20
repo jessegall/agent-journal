@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -13,6 +11,8 @@ use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateProjectBackupCommand::class)]
 final class CreateProjectBackupTest extends EngineTestCase
@@ -34,7 +34,11 @@ final class CreateProjectBackupTest extends EngineTestCase
         $this->assertSame($stored->getFolderStorage()->id, $backup->storageId);
         $this->assertTrue($backup->location->isEmpty());
         $this->assertSame(StorageOperationType::Backup, $operation->type);
-        Bus::assertDispatched(BackUpProjectStorage::class, static fn (BackUpProjectStorage $job): bool => $job->operationId === $operation->id);
+
+        Bus::assertDispatched(
+            BackUpProjectStorage::class,
+            static fn (BackUpProjectStorage $job): bool => $job->operationId === $operation->id,
+        );
     }
 
     public function test_a_project_without_a_folder_the_agents_reach_is_refused(): void

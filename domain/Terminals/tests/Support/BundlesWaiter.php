@@ -22,7 +22,11 @@ trait BundlesWaiter
 
         File::copy(base_path('domain/Terminals/resources/terminal/wait-for-work.sh'), "{$bundle}/wait-for-work.sh");
         File::copy(base_path('domain/Terminals/resources/terminal/run-process.sh'), "{$bundle}/run-process.sh");
-        File::copy(base_path("resources/terminal-drivers/{$driver}/lib/wake/{$driver}.sh"), "{$bundle}/lib/wake/{$driver}.sh");
+
+        File::copy(
+            base_path("resources/terminal-drivers/{$driver}/lib/wake/{$driver}.sh"),
+            "{$bundle}/lib/wake/{$driver}.sh",
+        );
 
         return "{$bundle}/wait-for-work.sh";
     }

@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Ways;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\WayData;
+use App\Http\Layouts\Attributes\LandingOn;
 use App\Http\Layouts\Contracts\LandingWay;
 use Domain\Core\Agents\Http\Layouts\AgentsPageLayout;
 use Override;
@@ -14,14 +15,9 @@ use Override;
 /**
  * Starting a new chat, as a card on the agents page.
  */
+#[LandingOn(AgentsPageLayout::class)]
 final readonly class NewChatLandingWay implements LandingWay
 {
-    #[Override]
-    public function page(): string
-    {
-        return AgentsPageLayout::class;
-    }
-
     #[Override]
     public function way(): WayData
     {

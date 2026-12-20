@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Http;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\RecordReaderData;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
@@ -15,6 +13,8 @@ use Domain\Integrations\Http\RepositoryImportReaderExtension;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Models\Project;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(RepositoryImportReaderExtension::class)]
 final class RepositoryImportReaderExtensionTest extends EngineTestCase

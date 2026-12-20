@@ -61,4 +61,13 @@ final class AccountSignInPage extends PageObject implements Screen
     {
         return __('agents.pages.account_sign_in.title');
     }
+
+    /**
+     * The page opens in a window of its own, without the bars of the app.
+     */
+    #[Override]
+    protected function showsTopBar(): bool
+    {
+        return false;
+    }
 }

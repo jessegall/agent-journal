@@ -6,7 +6,7 @@ namespace App\Http\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
@@ -21,7 +21,7 @@ use App\Http\Pages\Contracts\ReaderExtension;
 final readonly class ReaderDecorator
 {
     public function __construct(
-        private DomainRegistry $domains,
+        private Journal $journal,
         private ContextMenuRegistry $menus,
         private CurrentActor $current,
     ) {}
@@ -73,6 +73,6 @@ final readonly class ReaderDecorator
      */
     private function extensions(): array
     {
-        return $this->domains->extensionsOf(ReaderExtension::class);
+        return $this->journal->extensions()->implementing(ReaderExtension::class)->make();
     }
 }

@@ -28,12 +28,6 @@ interface ProfilesApi extends ResourceApi
     public function journalDispatchRefusal(string $actorId): Option;
 
     /**
-     * Whether the agent's profile lets it write anywhere and run commands, as using Docker takes; an agent without a
-     * profile may not.
-     */
-    public function allowsDocker(string $actorId): bool;
-
-    /**
      * Puts the agent on the profile, in place of the one it had; refused for a hidden profile.
      */
     public function addAgent(string $profileId, string $actorId): void;

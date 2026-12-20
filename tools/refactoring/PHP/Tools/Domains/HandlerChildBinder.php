@@ -214,7 +214,7 @@ final class HandlerChildBinder extends RefactorTool
      */
     private static function dropUnreadCommand(ClassMethod $handle): void
     {
-        $params = array_filter($handle->params, static function (Param $parameter) use ($handle): bool {
+        $parameters = array_filter($handle->params, static function (Param $parameter) use ($handle): bool {
             $name = CommandIdReadValidator::nameOf($parameter);
             $isCommand = $parameter->type instanceof Name && str_ends_with($parameter->type->getLast(), 'Command');
             $reads = TreeFile::findIn($handle->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
@@ -222,7 +222,7 @@ final class HandlerChildBinder extends RefactorTool
             return ! $isCommand || $reads !== [];
         });
 
-        $handle->params = array_values($params);
+        $handle->params = array_values($parameters);
     }
 
     // ----------[ Tests ]----------

@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use App\Http\Data\DialogReferenceData;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\SetupGithubData;
+use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Keeps the connected GitHub account chosen for adding a project, and goes on to its repositories.
  */
 final readonly class ChooseGithubAccountSetupController
 {
-    public function __construct(private Redirector $redirect) {}
+    public function __construct(private PageActionResponder $responder) {}
 
     /**
      * Keeps the chosen account for the next steps and opens its repositories.
@@ -27,6 +29,6 @@ final readonly class ChooseGithubAccountSetupController
 
         SetupGithubData::from(['accountId' => $account->id])->keepIn($request->session());
 
-        return $this->redirect->route('projects.add.github.repositories');
+        return $this->responder->backWithDialog(DialogReferenceData::to(GithubRepositoriesDialog::class));
     }
 }

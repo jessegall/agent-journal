@@ -7,20 +7,7 @@ return [
 
     'actions.delete_question' => 'Delete this skill?',
     'actions.deleted' => 'Skill deleted.',
-    'actions.edit' => 'Edit',
     'actions.label' => 'New skill',
-    'actions.saved' => 'Skill saved.',
-
-    // ----------[ Creation Forms ]----------
-
-    'creation_forms.label.description' => 'Description',
-    'creation_forms.label.name' => 'Name',
-    'creation_forms.label.skill' => 'Skill',
-    'creation_forms.placeholder.what_the_agent' => 'Instructions for the agent',
-    'creation_forms.placeholder.what_the_skill' => 'Skill name',
-    'creation_forms.placeholder.when_an_agent' => 'When an agent should read it',
-    'creation_forms.submit' => 'Create skill',
-    'creation_forms.title' => 'New skill',
 
     // ----------[ Domain ]----------
 
@@ -36,11 +23,6 @@ return [
 
     'filters.list.label.all' => 'All',
     'filters.list.label.required' => 'Required',
-
-    // ----------[ Form ]----------
-
-    'form.edit_submit' => 'Save',
-    'form.edit_title' => 'Edit skill',
 
     // ----------[ From Skill ]----------
 
@@ -69,16 +51,16 @@ return [
     'mcp.tools.create.name.description' => 'The skill\'s short name.',
     'mcp.tools.create.required.description' => 'Whether every agent must read it before it uses its writing tools.',
     'mcp.tools.delete.description' => 'Deletes a skill.',
-    'mcp.tools.delete.skill.description' => 'The number of the skill.',
-    'mcp.tools.index.description' => 'Lists the skills a page at a time, newest first, with their number, name and description.',
+    'mcp.tools.delete.skill.description' => 'The id of the skill.',
+    'mcp.tools.index.description' => 'Lists the skills a page at a time, newest first, with their id, number, name and description.',
     'mcp.tools.read.description' => 'Opens a skill and gives back its instructions, which records you as its reader.',
-    'mcp.tools.read.skill.description' => 'The number of the skill.',
+    'mcp.tools.read.skill.description' => 'The id of the skill.',
     'mcp.tools.update.body.description' => 'The instructions, in Markdown.',
     'mcp.tools.update.description.changes_a_skill' => 'Changes a skill; what is left out stays.',
     'mcp.tools.update.description.when_to_read' => 'When to read it, in one line.',
     'mcp.tools.update.name.description' => 'The skill\'s short name.',
     'mcp.tools.update.required.description' => 'Whether every agent must read it before it uses its writing tools.',
-    'mcp.tools.update.skill.description' => 'The number of the skill.',
+    'mcp.tools.update.skill.description' => 'The id of the skill.',
 
     // ----------[ Navigation ]----------
 
@@ -109,4 +91,11 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Skills',
+
+    // ----------[ Editor ]----------
+
+    'editor.folder' => 'Folder',
+    'editor.required' => 'Every agent must read it',
+    'editor.when_to_read' => 'When to read it',
+    'editor.when_to_read_placeholder' => 'Agents get it once you say when',
 ];

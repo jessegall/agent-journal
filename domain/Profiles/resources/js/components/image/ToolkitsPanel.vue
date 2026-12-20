@@ -158,7 +158,7 @@ function restore(kept: ImageSaveData): void {
             />
         </template>
         <ToolkitDragGhost />
-        <template v-if="isAdding">
+        <template v-if="isAdding && addable">
             <AddToolkitDialog :addable="addable" @close="isAdding = false" />
         </template>
     </article>

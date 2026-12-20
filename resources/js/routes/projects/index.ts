@@ -1,8 +1,8 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import newMethod from './new'
+import agents from './agents'
 import checkouts from './checkouts'
 import transfers from './transfers'
-import add26698a from './add'
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
 * @route '/projects/{project}/link'
@@ -183,104 +183,6 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add'
-*/
-export const add = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: add.url(options),
-    method: 'get',
-})
-
-add.definition = {
-    methods: ["get","head"],
-    url: '/projects/add',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add'
-*/
-add.url = (options?: RouteQueryOptions) => {
-    return add.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add'
-*/
-add.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: add.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add'
-*/
-add.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: add.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/agents/{agent}'
-*/
-export const agents = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: agents.url(args, options),
-    method: 'get',
-})
-
-agents.definition = {
-    methods: ["get","head"],
-    url: '/projects/agents/{agent}',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/agents/{agent}'
-*/
-agents.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { agent: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            agent: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        agent: args.agent,
-    }
-
-    return agents.definition.url
-            .replace('{agent}', parsedArgs.agent.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/agents/{agent}'
-*/
-agents.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: agents.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/agents/{agent}'
-*/
-agents.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: agents.url(args, options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/projects/unused-files'
 */
 export const unusedFiles = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -425,7 +327,6 @@ const projects = {
     linkScript: Object.assign(linkScript, linkScript),
     linkFolder: Object.assign(linkFolder, linkFolder),
     transfers: Object.assign(transfers, transfers),
-    add: Object.assign(add, add26698a),
     index: Object.assign(index, index),
     unusedFiles: Object.assign(unusedFiles, unusedFiles),
     deleted: Object.assign(deleted, deleted),

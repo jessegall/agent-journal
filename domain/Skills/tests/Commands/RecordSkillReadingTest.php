@@ -6,8 +6,6 @@ namespace Domain\Skills\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Publishing\AgentFileInstaller;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\OpensMarks;
@@ -26,6 +24,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Override;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RecordSkillReadingCommand::class)]
 final class RecordSkillReadingTest extends EngineTestCase
@@ -132,16 +132,11 @@ final class RecordSkillReadingTest extends EngineTestCase
         $this->assertStringNotContainsString('<script>', $html);
     }
 
-    public function test_a_read_outside_a_run_still_counts_and_marks_nothing(): void
+    public function test_a_read_outside_a_run_marks_nothing(): void
     {
         $skill = $this->skill(self::BODY);
 
         $this->read($skill);
-
-        $this->assertDatabaseHas('skill_readers', [
-            'skill_id' => $skill->id,
-            'actor_id' => $this->agent->actorId(),
-        ]);
 
         $this->get("/chats/{$this->chatId}")->assertInertia(
             fn (AssertableInertia $page) => $page->has('entries.items', 0),

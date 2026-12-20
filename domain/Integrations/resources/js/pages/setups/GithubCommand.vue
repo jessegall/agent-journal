@@ -19,7 +19,7 @@ defineProps<Required<GithubCommandSetupPage>>();
                 :layout="layout"
                 :github-command="githubCommand"
                 :is-connected="isConnected"
-                :next-href="nextHref"
+                :next-step="nextStep"
             />
         </template>
     </SetupStepPageLayout>

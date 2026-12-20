@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Profiles;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Publishing\Contracts\PublishedChangeProvider;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
+use App\Engine\Publishing\Attributes\Publishes;
 use App\Enums\Icon;
 use App\Events\UserCreated;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Instructions\InstructionsDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
@@ -25,6 +24,7 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
+use Domain\Profiles\Commands\SwitchProfileInstruction\SwitchProfileInstructionCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileHiddenValuesUpdated;
@@ -34,6 +34,7 @@ use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\Http\Pages\ProfileToolkitsPage;
 use Domain\Profiles\Instructions\ProfileBriefSource;
+use Domain\Profiles\Instructions\ProfileInstructionAudience;
 use Domain\Profiles\Instructions\ProfileInstructionFilter;
 use Domain\Profiles\Instructions\ProfileNamePlaceholder;
 use Domain\Profiles\Instructions\ProfileToolsPlaceholder;
@@ -49,6 +50,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Publishing\HiddenProfileAgentSource;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\States\ValidateChangesState;
+use Domain\Profiles\Support\ProfileDockerAccess;
 use Domain\Profiles\Support\ProfileToolkitChoiceSource;
 use Domain\Toolkits\ToolkitsDomain;
 use Override;
@@ -57,7 +59,43 @@ use Override;
  * The Profiles domain: the settings an agent starts with: which driver and model it runs on, and the brief it starts
  * from.
  */
-final readonly class ProfilesDomain implements Domain, ExtensionProvider, PublishedChangeProvider, ScreenProvider
+#[Publishes(ProfileUpdated::class, ProfileHiddenValuesUpdated::class, ProfileAgentAdded::class)]
+#[Registers(
+    models: ['profile' => Profile::class],
+    commands: [
+        CreateProfileCommand::class,
+        UpdateProfileCommand::class,
+        SwitchProfileInstructionCommand::class,
+        DeleteProfileCommand::class,
+        DuplicateProfileCommand::class,
+        AddProfileAgentCommand::class,
+        AddHiddenProfileAgentCommand::class,
+        SaveToolkitSelectionCommand::class,
+        ArrangeToolkitSelectionCommand::class,
+    ],
+    tools: [
+        IndexProfilesTool::class,
+        CreateProfileTool::class,
+        UpdateProfileTool::class,
+        DeleteProfileTool::class,
+        AddProfileAgentTool::class,
+        IndexToolkitImagesTool::class,
+        SaveToolkitSelectionTool::class,
+    ],
+    states: [ProfileRootState::class, ValidateChangesState::class],
+    pages: [ProfilesIndexPage::class, ProfileShowPage::class, ProfileAgentsPage::class, ProfileToolkitsPage::class],
+    extensions: [
+        ProfileBriefSource::class,
+        ProfileDockerAccess::class,
+        ProfileNamePlaceholder::class,
+        ProfileToolsPlaceholder::class,
+        HiddenProfileAgentSource::class,
+        ProfileInstructionFilter::class,
+        ProfileInstructionAudience::class,
+        ProfileToolkitChoiceSource::class,
+    ],
+)]
+final readonly class ProfilesDomain implements Domain
 {
     /**
      * {@inheritDoc}
@@ -84,53 +122,9 @@ final readonly class ProfilesDomain implements Domain, ExtensionProvider, Publis
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [ToolkitsDomain::class, AgentsDomain::class, NotificationsDomain::class],
+            required: [InboxesDomain::class, ToolkitsDomain::class, AgentsDomain::class, NotificationsDomain::class],
+            optional: [InstructionsDomain::class],
         );
-    }
-
-    /**
-     * The one class other domains read and write it through.
-     *
-     * @return class-string<Contracts\ProfilesApi>
-     */
-    public function api(): string
-    {
-        return ProfilesApi::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function commands(): array
-    {
-        return [
-            CreateProfileCommand::class,
-            UpdateProfileCommand::class,
-            DeleteProfileCommand::class,
-            DuplicateProfileCommand::class,
-            AddProfileAgentCommand::class,
-            AddHiddenProfileAgentCommand::class,
-            SaveToolkitSelectionCommand::class,
-            ArrangeToolkitSelectionCommand::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function tools(): array
-    {
-        return [
-            IndexProfilesTool::class,
-            CreateProfileTool::class,
-            UpdateProfileTool::class,
-            DeleteProfileTool::class,
-            AddProfileAgentTool::class,
-            IndexToolkitImagesTool::class,
-            SaveToolkitSelectionTool::class,
-        ];
     }
 
     /**
@@ -164,36 +158,9 @@ final readonly class ProfilesDomain implements Domain, ExtensionProvider, Publis
      * {@inheritDoc}
      */
     #[Override]
-    public function recordTypes(): array
-    {
-        return ['profile' => Profile::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(Profile::class);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function settings(): array
     {
         return [];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function states(): array
-    {
-        return [ProfileRootState::class, ValidateChangesState::class];
     }
 
     /**
@@ -211,39 +178,5 @@ final readonly class ProfilesDomain implements Domain, ExtensionProvider, Publis
                 position: 40,
             ),
         );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function publishedChangeEvents(): array
-    {
-        return [ProfileUpdated::class, ProfileHiddenValuesUpdated::class, ProfileAgentAdded::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function screens(): array
-    {
-        return [ProfilesIndexPage::class, ProfileShowPage::class, ProfileAgentsPage::class, ProfileToolkitsPage::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function extensions(): array
-    {
-        return [
-            ProfileBriefSource::class,
-            ProfileNamePlaceholder::class,
-            ProfileToolsPlaceholder::class,
-            HiddenProfileAgentSource::class,
-            ProfileInstructionFilter::class,
-            ProfileToolkitChoiceSource::class,
-        ];
     }
 }

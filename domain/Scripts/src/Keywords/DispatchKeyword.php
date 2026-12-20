@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Keywords;
 
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Language\KeywordSyntax;
 use Domain\Scripts\Nodes\DispatchNode;
@@ -12,30 +13,13 @@ use Override;
 /**
  * The word DISPATCH.
  */
+#[Keyword('DISPATCH', DispatchNode::class)]
 final readonly class DispatchKeyword implements ScriptKeyword
 {
-    #[Override]
-    public static function words(): string
-    {
-        return 'DISPATCH';
-    }
-
     #[Override]
     public function syntax(): KeywordSyntax
     {
         return KeywordSyntax::line()->withName('command')->withArguments('arguments');
-    }
-
-    #[Override]
-    public function recipients(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function node(): string
-    {
-        return DispatchNode::class;
     }
 
     #[Override]

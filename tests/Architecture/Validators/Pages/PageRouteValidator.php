@@ -64,7 +64,7 @@ final readonly class PageRouteValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Let a page carry its own address with #[Route(...)] and list it in its domain\'s screens(), not in a routes '
+        return 'Let a page carry its own address with #[Route(...)] and list it among the pages of its domain\'s Registers, not in a routes '
             .'file. Move them all with php tools/refactor page-routes --apply';
     }
 

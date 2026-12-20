@@ -8,15 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 
 /**
- * A word between double braces in instructions, such as agent.name, and the value it stands for.
+ * What a word between double braces in instructions stands for. Its PlaceholderKey gives the word, such as agent.name.
  */
 interface InstructionPlaceholder
 {
-    /**
-     * The word written between the braces.
-     */
-    public function key(): string;
-
     /**
      * What the word stands for, in a few words.
      */

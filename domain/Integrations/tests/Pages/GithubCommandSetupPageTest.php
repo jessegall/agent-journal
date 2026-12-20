@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(GithubCommandSetupPage::class)]
 final class GithubCommandSetupPageTest extends EngineTestCase
@@ -28,6 +28,6 @@ final class GithubCommandSetupPageTest extends EngineTestCase
                 ->component('setups/GithubCommand')
                 ->where('githubCommand.command', str_contains(?, '/github/'))
                 ->where('isConnected', false)
-                ->where('nextHref', route('setup.connect.github.repositories')));
+                ->where('nextStep.href', route('setup.connect.github.repositories')));
     }
 }

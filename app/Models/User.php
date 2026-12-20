@@ -7,8 +7,10 @@ namespace App\Models;
 use App\Engine\Actors\Concerns\ActsAsActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Dto\CreateFirstUserData;
+use App\Engine\Actors\Exceptions\SetupClosed;
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
+use App\Engine\Options\Option;
 use App\Events\UserCreated;
 use App\Events\UserTwoStepConfirmed;
 use Carbon\CarbonImmutable;
@@ -53,6 +55,11 @@ final class User extends Auth\User implements Actor, EventRaiser
     use RaisesEvents;
     use TwoFactorAuthenticatable;
 
+    /**
+     * How many minutes the backup codes can be looked at once two-step sign-in is on.
+     */
+    private const int CODES_SHOWN_MINUTES = 10;
+
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     /**
@@ -74,6 +81,8 @@ final class User extends Auth\User implements Actor, EventRaiser
      */
     public static function createFirst(CreateFirstUserData $data): self
     {
+        self::assertNoUserExists();
+
         $user = new self();
 
         $user->first_name = $data->firstName;
@@ -117,6 +126,31 @@ final class User extends Auth\User implements Actor, EventRaiser
         $this->save();
 
         $this->raise(new UserTwoStepConfirmed($this->actorId()));
+    }
+
+    /**
+     * Whether the user turned two-step sign-in on in the last minutes, while the backup codes are still shown.
+     */
+    public function hasJustConfirmedTwoStep(): bool
+    {
+        return Option::fromValue($this->two_factor_confirmed_at)
+            ->map(static fn (CarbonImmutable $time): CarbonImmutable => $time->addMinutes(self::CODES_SHOWN_MINUTES))
+            ->filter(static fn (CarbonImmutable $hidden): bool => $hidden->isFuture())
+            ->isDefined();
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a first user once the journal has one.
+     *
+     * @throws SetupClosed
+     */
+    private static function assertNoUserExists(): void
+    {
+        if (self::query()->exists()) {
+            throw SetupClosed::firstUserExists();
+        }
     }
 
     // ----------[ Internals ]----------

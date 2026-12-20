@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Listeners;
 
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Listeners\ShareNativeCheckout;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(ShareNativeCheckout::class)]
 final class ShareNativeCheckoutTest extends EngineTestCase

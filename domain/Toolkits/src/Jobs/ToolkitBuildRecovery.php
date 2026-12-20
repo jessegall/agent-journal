@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -14,6 +15,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * Picks up, once a minute, the builds nobody works on any more, such as after a worker crashed or the queue lost its
  * job; the oldest first, a page at a time.
  */
+#[RunEvery(1)]
 final class ToolkitBuildRecovery implements BusMessage, ShouldQueue
 {
     /**

@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Questions;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -37,7 +34,30 @@ use Override;
 /**
  * The Questions domain: a choice only the user can make, put with its context and answered once.
  */
-final readonly class QuestionsDomain implements Domain, ExtensionProvider, ScreenProvider
+#[Registers(
+    models: ['question' => Question::class],
+    commands: [
+        CreateQuestionCommand::class,
+        UpdateQuestionCommand::class,
+        AnswerQuestionCommand::class,
+        DeleteQuestionCommand::class,
+    ],
+    tools: [
+        IndexQuestionsTool::class,
+        CreateQuestionTool::class,
+        UpdateQuestionTool::class,
+        AnswerQuestionTool::class,
+        DeleteQuestionTool::class,
+    ],
+    pages: [QuestionsIndexPage::class, QuestionShowPage::class, QuestionsChatPage::class],
+    extensions: [
+        NewQuestionMark::class,
+        QuestionCreatedTrigger::class,
+        QuestionCard::class,
+        QuestionChatMenuExtension::class,
+    ],
+)]
+final readonly class QuestionsDomain implements Domain
 {
     #[Override]
     public function title(): string
@@ -61,29 +81,6 @@ final readonly class QuestionsDomain implements Domain, ExtensionProvider, Scree
     }
 
     #[Override]
-    public function commands(): array
-    {
-        return [
-            CreateQuestionCommand::class,
-            UpdateQuestionCommand::class,
-            AnswerQuestionCommand::class,
-            DeleteQuestionCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [
-            IndexQuestionsTool::class,
-            CreateQuestionTool::class,
-            UpdateQuestionTool::class,
-            AnswerQuestionTool::class,
-            DeleteQuestionTool::class,
-        ];
-    }
-
-    #[Override]
     public function listeners(): array
     {
         return [];
@@ -102,31 +99,7 @@ final readonly class QuestionsDomain implements Domain, ExtensionProvider, Scree
     }
 
     #[Override]
-    public function screens(): array
-    {
-        return [QuestionsIndexPage::class, QuestionShowPage::class, QuestionsChatPage::class];
-    }
-
-    #[Override]
-    public function recordTypes(): array
-    {
-        return ['question' => Question::class];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(Question::class);
-    }
-
-    #[Override]
     public function settings(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function states(): array
     {
         return [];
     }
@@ -135,16 +108,5 @@ final readonly class QuestionsDomain implements Domain, ExtensionProvider, Scree
     public function navigation(): Navigation
     {
         return Navigation::none();
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [
-            NewQuestionMark::class,
-            QuestionCreatedTrigger::class,
-            QuestionCard::class,
-            QuestionChatMenuExtension::class,
-        ];
     }
 }

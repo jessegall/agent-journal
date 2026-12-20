@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -13,8 +14,11 @@ use App\Http\Data\RecordActionsData;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
+use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
+use Illuminate\Container\Container;
 
 /**
  * An integration account's actions in its list item's menu and on its reader, built from the model.
@@ -22,24 +26,40 @@ use Domain\Integrations\Resources\IntegrationAccountResource;
 final class IntegrationAccountActionsData extends RecordActionsData
 {
     /**
-     * Approving the account's reads while they wait, cloning a repository while the account can give Git access, and
-     * Disconnect last, which names who the account is
-     * for before it erases the token.
+     * Approving the account's reads while they wait, for its owner, cloning a repository while the account can give Git access, and
+     * Disconnect last, for its owner too, which names
+     * who the account is for before it erases the token.
      */
     public static function fromIntegrationAccount(IntegrationAccount $integrationAccount): self
     {
-        $actions = self::of([])->withDeleteAction(self::disconnectOf($integrationAccount));
+        $actions = self::ofOwner($integrationAccount);
 
         if ($integrationAccount->takesTokenOnPage()) {
             $actions = $actions->withPrimaryAction(self::connectOf($integrationAccount));
         }
 
-        if ($integrationAccount->readiness()->is(IntegrationReadiness::ApprovalNeeded)) {
-            $actions = $actions->withPrimaryAction(self::approveOf($integrationAccount));
-        }
-
         if ($integrationAccount->canClone()) {
             return self::withClone($actions, $integrationAccount);
+        }
+
+        return $actions;
+    }
+
+    /**
+     * What only the owner of the account can do: end its connection, and approve what it offers; nothing for anyone else.
+     */
+    private static function ofOwner(IntegrationAccount $integrationAccount): self
+    {
+        $viewer = Container::getInstance()->make(CurrentActor::class)->actor();
+
+        if (! $integrationAccount->isOwnedBy($viewer)) {
+            return self::of([]);
+        }
+
+        $actions = self::of([])->withDeleteAction(self::disconnectOf($integrationAccount));
+
+        if ($integrationAccount->readiness()->is(IntegrationReadiness::ApprovalNeeded)) {
+            return $actions->withPrimaryAction(self::approveOf($integrationAccount));
         }
 
         return $actions;
@@ -69,29 +89,33 @@ final class IntegrationAccountActionsData extends RecordActionsData
             'recipient' => $integrationAccount->recipient_name,
         ]);
 
-        return PageActionData::ofCommand(__('integrations.form.disconnect'), DeleteIntegrationAccountCommand::class, $resource->id, $values)
+        return PageActionData::ofCommand(
+            __('integrations.form.disconnect'),
+            DeleteIntegrationAccountCommand::class,
+            $resource->id,
+            $values,
+        )
             ->withConfirm($confirm);
     }
 
     /**
-     * Opens the page the account's token is pasted on.
+     * Opens the dialog the account's token is pasted in.
      */
     private static function connectOf(IntegrationAccount $integrationAccount): PageActionData
     {
-        $href = route('integrations.token', [
-            'provider' => $integrationAccount->provider,
-            'integration' => $integrationAccount->id,
-        ]);
+        $dialog = DialogReferenceData::forRecord(AccountTokenDialog::class, $integrationAccount->id);
 
-        return PageActionData::visit(__('integrations.token.submit'), $href);
+        return PageActionData::dialog(__('integrations.token.submit'), $dialog);
     }
 
     /**
-     * Opens the page the account's reads are approved on.
+     * Opens the dialog the account's reads are approved in.
      */
     private static function approveOf(IntegrationAccount $integrationAccount): PageActionData
     {
-        return PageActionData::visit(__('integrations.approve.action'), route('integrations.approve', $integrationAccount->id));
+        $dialog = DialogReferenceData::forRecord(ReadApprovalDialog::class, $integrationAccount->id);
+
+        return PageActionData::dialog(__('integrations.approve.action'), $dialog);
     }
 
     /**
@@ -99,8 +123,12 @@ final class IntegrationAccountActionsData extends RecordActionsData
      */
     private static function cloneForm(IntegrationAccountResource $account): CreationFormData
     {
-        $url = ReaderActionAddress::of(CreateRepositoryImportCommand::class, $account->id);
-
-        return CreationFormData::of(DialogReferenceData::to(CreateRepositoryImportCommand::class), __('integrations.form.clone'), [CreationFieldData::text('repository', __('integrations.form.clone_form.label'), 'owner/name')], __('integrations.form.clone_form.submit'), $url);
+        return CreationFormData::of(
+            DialogReferenceData::to(CreateRepositoryImportCommand::class),
+            __('integrations.form.clone'),
+            [CreationFieldData::text('repository', __('integrations.form.clone_form.label'), 'owner/name')],
+            __('integrations.form.clone_form.submit'),
+            ReaderActionAddress::of(CreateRepositoryImportCommand::class, $account->id),
+        );
     }
 }

@@ -9,13 +9,13 @@ use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('agents_create')]
 #[Description('agents.mcp.tools.create.description')]
 final class CreateAgentTool extends CommandTool
 {
-    protected string $name = 'agents_create';
-
     protected string $command = CreateAgentCommand::class;
 
     public function __construct(private readonly DriverRegistry $drivers) {}

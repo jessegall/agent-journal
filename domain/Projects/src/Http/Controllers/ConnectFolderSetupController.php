@@ -11,7 +11,6 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Requests\ConnectFolderRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Connects the folder the picker chose as a new project, named after the folder, and goes on to the address the form
@@ -22,7 +21,6 @@ final readonly class ConnectFolderSetupController
     public function __construct(
         private CommandBus $commands,
         private SystemBridge $bridge,
-        private Redirector $redirect,
     ) {}
 
     /**
@@ -38,7 +36,7 @@ final readonly class ConnectFolderSetupController
 
         $project = $this->commands->dispatch(new CreateProjectCommand($data));
 
-        return $this->redirect->to($request->nextAddressFor($project->id));
+        return $request->redirectToNext($project->id);
     }
 
     /**

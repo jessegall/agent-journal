@@ -6,8 +6,6 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -17,6 +15,8 @@ use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ProjectCheckoutCard::class)]
 final class ProjectCheckoutCardTest extends EngineTestCase

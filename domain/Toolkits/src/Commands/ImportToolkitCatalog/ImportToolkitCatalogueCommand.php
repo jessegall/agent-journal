@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\ImportToolkitCatalog;
 
-use App\Engine\Bus\Contracts\InternalCommand;
+use App\Engine\Bus\Attributes\InternalCommand;
 use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
 
@@ -13,4 +13,5 @@ use Domain\Toolkits\Resources\ToolkitEntryResource;
  *
  * @extends CatalogueCommand<list<ToolkitEntryResource>>
  */
-final readonly class ImportToolkitCatalogueCommand extends CatalogueCommand implements InternalCommand {}
+#[InternalCommand]
+final readonly class ImportToolkitCatalogueCommand extends CatalogueCommand {}

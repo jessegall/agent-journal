@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
 use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Domains\Concerns\AssignsSequenceNumbers;
 use App\Engine\Domains\Concerns\ClearsOptions;
+use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Closure;
 use Illuminate\Container\Container;
@@ -61,6 +63,18 @@ abstract class DomainModel extends Model implements EventRaiser
         $builder = new ModelQuery($query);
 
         return $builder;
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses an actor other than the one who holds the record, as if the record does not exist.
+     */
+    protected function assertHeldBy(string $holderId, Actor $actor): void
+    {
+        if ($actor->actorId() !== $holderId) {
+            throw RecordMissing::of(static::class);
+        }
     }
 
     // ----------[ Internals ]----------

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\RefusableCommandSource;
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 
 /**
  * The commands that a state of any running domain can refuse.
@@ -19,14 +19,14 @@ final class RefusableCommandRegistry
      */
     private array $sources;
 
-    public function __construct(private readonly DomainRegistry $domains) {}
+    public function __construct(private readonly Journal $journal) {}
 
     /**
      * Whether a state can refuse the command.
      */
     public function isRefusable(Command $command): bool
     {
-        $this->sources ??= $this->domains->extensionsOf(RefusableCommandSource::class);
+        $this->sources ??= $this->journal->extensions()->implementing(RefusableCommandSource::class)->make();
 
         return array_any(
             $this->sources,

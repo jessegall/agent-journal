@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Http\TerminalMenus\Offline;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Enums\MenuTextLook;
 use App\Http\TerminalMenus\Offline\InstallLocationMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(InstallLocationMenu::class)]
 final class InstallLocationMenuTest extends EngineTestCase

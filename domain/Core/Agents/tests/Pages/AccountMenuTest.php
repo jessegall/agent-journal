@@ -6,14 +6,14 @@ namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Menus\Actions\RenameAccountMenuActionData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(AccountMenu::class)]
 final class AccountMenuTest extends EngineTestCase
@@ -42,7 +42,12 @@ final class AccountMenuTest extends EngineTestCase
         $signInLabel = __('agents.add_account_dialog.sign_in_again_action.label');
         $signIn = array_find($items, static fn (array $item): bool => $item['label'] === $signInLabel);
 
-        $this->assertSame(AddAccountDialogData::addAction()->dialog->get()->key, $signIn['action']['page']['dialog']['key']);
+        $this->assertSame(
+            AddAccountDialogData::addAction()->dialog->get()->key,
+            $signIn['action']['page']['dialog']['key'],
+        );
+
+        $this->assertSame($accountId, $signIn['action']['page']['dialog']['recordId']);
     }
 
     public function test_the_question_before_a_delete_names_the_account_the_agents_go_on_with(): void
@@ -74,6 +79,15 @@ final class AccountMenuTest extends EngineTestCase
     public function test_an_unknown_account_is_unavailable(): void
     {
         $this->assertTrue($this->open('01JZZZZZZZZZZZZZZZZZZZZZZZ', $this->actor())->isEmpty());
+    }
+
+    public function test_an_account_somebody_else_manages_has_no_menu(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $this->assertTrue($this->open($accountId, $this->newActor())->isEmpty());
     }
 
     private function open(string $accountId, Actor $actor): Option

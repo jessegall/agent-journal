@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Reminders\Mcp\Tools\CreateReminderTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateReminderTool::class)]
 final class CreateReminderToolTest extends EngineTestCase

@@ -5,6 +5,7 @@ import { journalEcho } from "@shared/echo";
 import { resolvePage } from "@/framework/pages";
 import { KeptPropsMiddleware } from "@/framework/keptProps";
 import { MissingReloadMiddleware } from "@/framework/missingPages";
+import { OpenDialogMiddleware } from "@/framework/openDialog";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { markLiveReloadsAutomatic } from "@shared/automaticRequests";
 import { RequestBurstMiddleware } from "@/framework/requestBursts";
@@ -30,6 +31,7 @@ const developmentMiddleware = import.meta.env.DEV ? [new RequestBurstMiddleware(
 // Everything that changes how Inertia's router works, each a small class of its own.
 useRouterMiddleware([
     new KeptPropsMiddleware(() => journalEcho().connectionStatus() === "connected"),
+    new OpenDialogMiddleware(),
     new MissingReloadMiddleware(),
     new MaintenanceWaitMiddleware(),
     versionReloader,

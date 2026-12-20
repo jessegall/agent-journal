@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Http\Contracts\DnsHostResolver;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\NamedHostResolver;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Support\IntegrationClient;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Tests\Support\NamedHostResolver;
 
 #[Tests(IntegrationClient::class)]
 final class IntegrationClientTest extends EngineTestCase

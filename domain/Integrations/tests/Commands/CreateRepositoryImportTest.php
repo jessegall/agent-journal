@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
@@ -20,6 +18,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateRepositoryImportCommand::class)]
 final class CreateRepositoryImportTest extends EngineTestCase
@@ -40,7 +40,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
 
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
-        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+        $project = $this->domain(ProjectsApi::class)->findOrFailById($import->projectId->get());
 
         $this->assertSame(RepositoryImportStatus::Waiting, $import->status);
         $this->assertSame(self::READABLE_COMMIT, $import->commit);

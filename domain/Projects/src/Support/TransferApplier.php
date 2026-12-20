@@ -7,6 +7,7 @@ namespace Domain\Projects\Support;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -41,6 +42,21 @@ final readonly class TransferApplier
     private const string STAGED_FOLDER = '/staged';
 
     /**
+     * The chosen paths of a transfer, one a line, in its staged folder.
+     */
+    private const string PATHS_FILE = 'paths';
+
+    /**
+     * The archive of a transfer's files, in its staged folder.
+     */
+    private const string ARCHIVE_FILE = 'files.tar';
+
+    /**
+     * The Git bundle of the machine's history, in the transfer's staged folder.
+     */
+    private const string BUNDLE_FILE = 'history.bundle';
+
+    /**
      * The seconds limit.
      */
     private const int SECONDS_LIMIT = 600;
@@ -69,13 +85,13 @@ final readonly class TransferApplier
      */
     public function stage(string $transferId, array $paths, Option $archive = new None()): void
     {
-        $folder = $this->stagedFolder();
+        $folder = $this->stagedFolderOf($transferId);
         $pathLines = implode("\n", $paths)."\n";
 
-        $this->files->put("{$folder}/{$transferId}.paths", $pathLines);
+        $this->files->put("{$folder}/".self::PATHS_FILE, $pathLines);
 
         foreach ($archive as $uploaded) {
-            $uploaded->move($folder, "{$transferId}.tar");
+            $uploaded->move($folder, self::ARCHIVE_FILE);
         }
     }
 
@@ -84,9 +100,7 @@ final readonly class TransferApplier
      */
     public function stageHistory(string $transferId, UploadedFile $bundle): void
     {
-        $folder = $this->stagedFolder();
-
-        $bundle->move($folder, "{$transferId}.bundle");
+        $bundle->move($this->stagedFolderOf($transferId), self::BUNDLE_FILE);
     }
 
     /**
@@ -96,16 +110,16 @@ final readonly class TransferApplier
     public function apply(string $transferId, string $volume): bool
     {
         $environment = new EnvironmentVariableBag()
-            ->with('ARCHIVE', self::STAGED_FOLDER."/{$transferId}.tar")
-            ->with('PATHS', self::STAGED_FOLDER."/{$transferId}.paths");
+            ->with('ARCHIVE', self::STAGED_FOLDER.'/'.self::ARCHIVE_FILE)
+            ->with('PATHS', self::STAGED_FOLDER.'/'.self::PATHS_FILE);
 
-        return $this->hasWorkedOnVolume('apply', $volume, $environment);
+        return $this->hasWrittenInto($volume, 'apply', $transferId, $environment);
     }
 
     /**
      * Whether the chosen files of the storage were packed for the machine to download.
      */
-    public function pack(string $transferId, string $source): bool
+    public function pack(string $transferId, MountSource $source): bool
     {
         $this->files->put($this->archiveOf($transferId), contents: '');
 
@@ -113,17 +127,18 @@ final readonly class TransferApplier
 
         $environment = new EnvironmentVariableBag()
             ->with('SOURCE', self::TARGET_FOLDER)
-            ->with('ARCHIVE', self::STAGED_FOLDER."/{$transferId}.tar")
-            ->with('PATHS', self::STAGED_FOLDER."/{$transferId}.paths");
+            ->with('ARCHIVE', self::STAGED_FOLDER.'/'.self::ARCHIVE_FILE)
+            ->with('PATHS', self::STAGED_FOLDER.'/'.self::PATHS_FILE);
 
         return $this->hasRun('pack', $environment, [
-            Mount::readOnly($source, self::TARGET_FOLDER),
-            Mount::writable($this->stagedFolder(), self::STAGED_FOLDER),
+            $source->readOnlyAt(self::TARGET_FOLDER),
+            Mount::writable($this->stagedFolderOf($transferId), self::STAGED_FOLDER),
         ]);
     }
 
     /**
      * Whether the volume became a clone of the remote at the commit, or an empty repository when there is no remote.
+     * It is the one step with a network, and it sees no transfer.
      *
      * @param  string  $volume
      * @param  Option<string>  $remote
@@ -132,7 +147,7 @@ final readonly class TransferApplier
      */
     public function cloneInto(string $volume, Option $remote = new None(), Option $commit = new None()): bool
     {
-        $environment = new EnvironmentVariableBag();
+        $environment = new EnvironmentVariableBag()->with('MODE', 'clone')->with('TARGET', self::TARGET_FOLDER);
 
         foreach ($remote as $address) {
             $environment = $environment->with('REMOTE', $address);
@@ -142,7 +157,10 @@ final readonly class TransferApplier
             $environment = $environment->with('COMMIT', $sha);
         }
 
-        return $this->hasWorkedOnVolume('clone', $volume, $environment);
+        $mount = Mount::writable($volume, self::TARGET_FOLDER);
+
+        return $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [$mount], self::SECONDS_LIMIT)
+            ->hasExitedWith(0);
     }
 
     /**
@@ -154,10 +172,10 @@ final readonly class TransferApplier
         $privateFiles = implode("\n", $this->providers->privateFiles());
 
         $environment = new EnvironmentVariableBag()
-            ->with('BUNDLE', self::STAGED_FOLDER."/{$transferId}.bundle")
+            ->with('BUNDLE', self::STAGED_FOLDER.'/'.self::BUNDLE_FILE)
             ->with('PRIVATE_FILES', $privateFiles);
 
-        return $this->hasWorkedOnVolume('history', $volume, $environment);
+        return $this->hasWrittenInto($volume, 'history', $transferId, $environment);
     }
 
     /**
@@ -175,27 +193,33 @@ final readonly class TransferApplier
      */
     public function archiveOf(string $transferId): string
     {
-        return $this->stagedFolder()."/{$transferId}.tar";
+        return $this->stagedFolderOf($transferId).'/'.self::ARCHIVE_FILE;
     }
 
     /**
-     * Whether the container of the mode wrote into the volume, reading the staged uploads beside it.
+     * Whether the container of the mode wrote into the volume, reading what was staged for its own transfer.
      *
-     * @param  string  $mode
      * @param  string  $volume
+     * @param  string  $mode
+     * @param  string  $transferId
      * @param  EnvironmentVariableBag  $environment
      * @return bool
      */
-    private function hasWorkedOnVolume(string $mode, string $volume, EnvironmentVariableBag $environment): bool
-    {
+    private function hasWrittenInto(
+        string $volume,
+        string $mode,
+        string $transferId,
+        EnvironmentVariableBag $environment,
+    ): bool {
         return $this->hasRun($mode, $environment->with('TARGET', self::TARGET_FOLDER), [
             Mount::writable($volume, self::TARGET_FOLDER),
-            Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
+            Mount::readOnly($this->stagedFolderOf($transferId), self::STAGED_FOLDER),
         ]);
     }
 
     /**
-     * Whether the transfer's container ran in the mode with the environment and the mounts and exited without a fault.
+     * Whether the transfer's container ran in the mode with the environment, the mounts and no network, and exited
+     * without a fault.
      *
      * @param  string  $mode
      * @param  EnvironmentVariableBag  $environment
@@ -204,7 +228,7 @@ final readonly class TransferApplier
      */
     private function hasRun(string $mode, EnvironmentVariableBag $environment, array $mounts): bool
     {
-        return $this->containers->result(
+        return $this->containers->resultWithoutNetwork(
             self::IMAGE,
             self::DOCKERFILE,
             $environment->with('MODE', $mode),
@@ -214,12 +238,12 @@ final readonly class TransferApplier
     }
 
     /**
-     * Where the machine's upload of a transfer is kept until it is written, made when it is not there yet, as the
-     * agents' Docker refuses to mount a folder that does not exist.
+     * The transfer's own folder for what is uploaded or packed, made when it is not there yet, as the agents' Docker
+     * refuses to mount a folder that does not exist.
      */
-    private function stagedFolder(): string
+    private function stagedFolderOf(string $transferId): string
     {
-        $folder = $this->transfersFolder;
+        $folder = "{$this->transfersFolder}/{$transferId}";
 
         $this->files->ensureDirectoryExists($folder);
 

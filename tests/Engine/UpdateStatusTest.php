@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Engine\Updates\Dto\UpdateStatus;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Enums\VersionStatus;
 use App\Engine\Updates\UpdateFolder;
 use Carbon\CarbonImmutable;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(UpdateStatus::class)]
 final class UpdateStatusTest extends EngineTestCase

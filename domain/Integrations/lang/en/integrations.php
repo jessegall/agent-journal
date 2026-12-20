@@ -17,8 +17,8 @@ return [
     'account.unavailable' => 'This service is not offered right now, so the journal does not use this account. You can still disconnect it.',
     'account.imports' => 'Imports',
     'account.state' => 'State',
-    'account.title' => '#:number :service',
-    'account.title_with_login' => '#:number :service :login',
+    'account.title' => ':service',
+    'account.title_with_login' => ':service · :login',
 
     // ----------[ Account Refused ]----------
 
@@ -101,10 +101,10 @@ return [
 
     'mcp.tools.create_account.description' => 'Creates an account that waits for its token; the answer holds the line that connects it.',
     'mcp.tools.create_account.provider.description' => 'The service. GitHub when left out.',
-    'mcp.tools.create_repository_import.account.description' => 'The number of the connected integration account.',
+    'mcp.tools.create_repository_import.account.description' => 'The id of the connected integration account.',
     'mcp.tools.create_repository_import.description' => 'Clones a repository the connected account can read, and makes a project of it once it is cloned.',
     'mcp.tools.create_repository_import.repository.description' => 'The repository, written owner/name.',
-    'mcp.tools.delete_account.account.description' => 'The number of the integration account.',
+    'mcp.tools.delete_account.account.description' => 'The id of the integration account.',
     'mcp.tools.delete_account.description' => 'Deletes an integration account and erases its sealed token.',
     'mcp.tools.create_account.note' => 'Send this link to a user who can sign in. They open it and connect the account for you within 10 minutes.',
     'mcp.tools.index.description' => 'Lists the services the journal offers, how far your own account of each is, the link where a user finishes it, and the lists you may read.',
@@ -119,7 +119,8 @@ return [
 
     // ----------[ Pages ]----------
 
-    'pages.add_integration.line' => 'Which service do you want to connect?',
+    'pages.add_integration.line' => 'Agents can use it once it is connected.',
+    'pages.add_integration.question' => 'Which service do you want to connect?',
     'pages.setups.github.line' => 'Choose how to connect.',
     'pages.add_project.github_accounts.title' => 'Choose a GitHub account',
     'pages.add_project.github_accounts.line' => 'Pick the account whose repository you want to add.',
@@ -127,9 +128,9 @@ return [
     'pages.add_project.github_accounts.account_line' => 'Connected',
     'pages.add_project.github_accounts.connect_title' => 'Connect another account',
     'pages.add_project.github_accounts.connect_line' => 'Sign in to a different GitHub account.',
-    'pages.setups.github.options.line.paste_a_token' => 'Connect with a token you create on GitHub and paste here.',
-    'pages.setups.github.options.line.run_one_command' => 'Connect the GitHub account you use on your machine by running one command there.',
-    'pages.setups.github.options.title.github_cli_on' => 'GitHub on your machine',
+    'pages.setups.github.options.line.paste_a_token' => 'Paste a token you create on GitHub.',
+    'pages.setups.github.options.line.run_one_command' => 'Run one command on your computer.',
+    'pages.setups.github.options.title.github_cli_on' => 'GitHub on your computer',
     'pages.setups.github.options.title.personal_access_token' => 'Personal access token',
     'pages.setups.github.title' => 'Connect to GitHub',
     'pages.setups.github_command.command_line' => 'Run this on your machine, where the GitHub CLI is signed in:',
@@ -141,7 +142,7 @@ return [
     'pages.setups.github_command.expires_label' => 'Expires at',
     'pages.setups.github_command.line' => 'Run one command where the GitHub CLI is signed in.',
     'pages.setups.github_command.renew_label' => 'New command',
-    'pages.setups.github_command.title' => 'GitHub on your machine',
+    'pages.setups.github_command.title' => 'GitHub on your computer',
     'pages.setups.github_command.waiting_label' => 'Waiting for you to run the command',
     'pages.setups.github_connecting.clone_step' => 'Cloning :repository',
     'pages.setups.github_connecting.continue_label' => 'Continue',
@@ -190,9 +191,9 @@ return [
 
     // ----------[ Setups ]----------
 
-    'setups.github_option.new_chat_label' => 'Connect a Git repository',
-    'setups.github_option.option.line' => 'Clone a repository into a new project.',
-    'setups.github_option.option.title' => 'Connect a GitHub repository',
+    'setups.github_option.new_chat_label' => 'From GitHub',
+    'setups.github_option.option.line' => 'Copy one of your repositories.',
+    'setups.github_option.option.title' => 'On GitHub',
 
     // ----------[ Title ]----------
 
@@ -264,8 +265,8 @@ return [
 
     // ----------[ Token ]----------
 
-    'token.for' => 'For :name, who asked for it.',
-    'token.for_you' => 'For you.',
+    'token.for' => 'For :name, who asked for it and can use it. You can disconnect it.',
+    'token.for_you' => 'For you. Only you can disconnect it.',
     'token.hint' => 'Paste a personal API key from :name. It is stored sealed and never shown again.',
     'token.label' => 'API key',
     'token.line' => ':name signs in at :host. Agents and pages may read these lists:',
@@ -304,4 +305,8 @@ return [
     // ----------[ Installation Address Refused ]----------
 
     'installation_address_refused' => 'The journal\'s address :address is not a plain HTTPS address, so it cannot be sent as a link. Set APP_URL to it.',
+
+    // ----------[ Github Menu ]----------
+
+    'github_menu.connect' => 'Connect another account',
 ];

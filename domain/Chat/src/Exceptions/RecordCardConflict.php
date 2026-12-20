@@ -14,8 +14,8 @@ final class RecordCardConflict extends LogicException
     /**
      * Refuses the second card of a type.
      */
-    public static function twoCards(string $type, string $first, string $second): self
+    public static function twoCards(string $record, string $first, string $second): self
     {
-        return new self("{$type} has a card of both {$first} and {$second}: give it one card.");
+        return new self("{$record} has a card of both {$first} and {$second}: give it one card.");
     }
 }

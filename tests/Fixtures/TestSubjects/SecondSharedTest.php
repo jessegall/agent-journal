@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestSubjects;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 use Illuminate\Support\Collection;
 
 #[EngineTest(Collection::class)]

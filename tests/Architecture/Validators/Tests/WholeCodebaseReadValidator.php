@@ -129,7 +129,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
     {
         return 'A refactor step names what it looks for: $tree->files([\'Option\']) or a test of the cached tree, and reads '
             .'a node and what it changes in one pass. A step that truly needs every file carries '
-            .'#[AllowsEveryFile(\'<why>\')]. See "A tool reuses what the tools already have" in .ai/guidelines/refactoring.md.';
+            .'#[AllowsEveryFile(\'<why>\')]. See .ai/guidelines/rules-and-tools.md.';
     }
 
     /**

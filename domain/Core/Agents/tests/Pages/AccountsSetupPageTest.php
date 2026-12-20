@@ -8,30 +8,26 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
-use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(AccountsSetupPage::class)]
 final class AccountsSetupPageTest extends EngineTestCase
 {
-    /**
-     * The folder.
-     */
-    private const string FOLDER = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+    use SeedsAccounts;
 
     /**
      * The device page.
@@ -49,9 +45,7 @@ final class AccountsSetupPageTest extends EngineTestCase
 
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
 
-        $data = CreateAccountData::new(new ClaudeAccountProvider(), 'a-setup-token', 'Work');
-
-        $this->dispatch(new CreateAccountCommand(self::FOLDER, $data));
+        $this->asActor($user, fn (): string => $this->heldAccount(new ClaudeAccountProvider(), 'Work'));
 
         $this->actingAs($user)->get('/setup/accounts')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Accounts')

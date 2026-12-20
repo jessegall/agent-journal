@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Options\Option;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -21,7 +21,8 @@ use Override;
  * The menu of a docked card: its own controls first, then the menu of its record; none for a card or a record that is
  * gone.
  */
-final readonly class DockCardMenu implements ContextMenu, LazyMenu
+#[ContextMenu(self::KEY)]
+final readonly class DockCardMenu implements LazyMenu
 {
     /**
      * The key.
@@ -29,15 +30,6 @@ final readonly class DockCardMenu implements ContextMenu, LazyMenu
     public const string KEY = 'chat.dock-card';
 
     public function __construct(private DockMenuReader $cards) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
 
     /**
      * {@inheritDoc}

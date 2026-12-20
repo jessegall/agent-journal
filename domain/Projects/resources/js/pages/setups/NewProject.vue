@@ -15,7 +15,7 @@ defineProps<Required<NewProjectSetupPage>>();
 <template>
     <SetupStepPageLayout :header="header" :layout="layout">
         <template #step>
-            <NewProjectStep :layout="layout" :form="form" :create-href="createHref" :created-href="createdHref" />
+            <NewProjectStep :layout="layout" :form="form" :create-href="createHref" :created-step="createdStep" />
         </template>
     </SetupStepPageLayout>
 </template>

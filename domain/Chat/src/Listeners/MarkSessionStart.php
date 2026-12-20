@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\Contracts\PreparedStartRegistry;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use Domain\Chat\Dto\MarkContent;
@@ -16,7 +16,8 @@ use Domain\Chat\Support\MarkRegistry;
 /**
  * Marks each allowed session start in the chat of its run, with the exact reply it was sent.
  */
-final readonly class MarkSessionStart implements DisplayOnly
+#[DisplayOnly]
+final readonly class MarkSessionStart
 {
     public function __construct(
         private PreparedStartRegistry $starts,

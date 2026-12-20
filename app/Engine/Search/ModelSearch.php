@@ -7,46 +7,40 @@ namespace App\Engine\Search;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Search\Contracts\SearchableRecord;
-use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\Dto\SearchQuery;
 use Illuminate\Database\Eloquent\Collection;
-use Override;
 
 /**
  * The search of one model, in every attribute the model says is searched, those of the parts inside its records included.
  *
  * @template TModel of RootModel&SearchableRecord
  */
-final readonly class ModelSearch implements SearchProvider
+final readonly class ModelSearch
 {
     /**
      * @param  class-string<TModel>  $model
+     * @param  non-empty-list<string>  $attributes  the attributes that are searched, the one that names the record first
      */
-    public function __construct(private string $model) {}
+    public function __construct(private string $model, public array $attributes) {}
 
     /**
-     * {@inheritDoc}
+     * The records that hold the words where the query looks, as hits.
+     *
+     * @param  SearchQuery  $query
+     * @return list<SearchHit>
      */
-    #[Override]
-    public function attributes(): array
+    public function find(SearchQuery $query): array
     {
-        return [new $this->model()->getMorphClass() => $this->model::searchedAttributes()];
-    }
+        $attributes = $query->attribute
+            ->map(static fn (string $attribute): array => [$attribute])
+            ->getOrElse($this->attributes);
 
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function search(SearchQuery $query): array
-    {
-        $searched = $this->model::searchedAttributes();
-        $attributes = $query->attribute->map(static fn (string $attribute): array => [$attribute])->getOrElse($searched);
         $matches = new SearchMatchReader($query->words, $attributes);
 
         return $this->recordsOf($query, $attributes, $matches)
-            ->map(static fn (RootModel&SearchableRecord $record): SearchHit => $record
+            ->map(fn (RootModel&SearchableRecord $record): SearchHit => $record
                 ->searchHit()
-                ->withMatches($matches->matchesIn($record), $searched[0]))
+                ->withMatches($matches->matchesIn($record), $this->attributes[0]))
             ->values()
             ->all();
     }
@@ -72,6 +66,6 @@ final readonly class ModelSearch implements SearchProvider
             $found->whereKey($recordId);
         }
 
-        return $found->limit($query->limit)->get()->load($matches->loadedParts());
+        return $found->limit($query->limit)->get()->load($matches->loadedSections());
     }
 }

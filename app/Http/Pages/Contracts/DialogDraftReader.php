@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Http\Data\DialogDraftData;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Data\DraftingOffData;
 use App\Http\Data\WayData;
 
 /**
@@ -31,11 +30,9 @@ interface DialogDraftReader
     public function address(): string;
 
     /**
-     * Why no agent can draft now, with the link that turns drafting on again; none while agents can draft.
-     *
-     * @return Option<DraftingOffData>
+     * Whether an agent can draft now.
      */
-    public function offReason(): Option;
+    public function canDraft(): bool;
 
     /**
      * The card on a landing page that has an agent draft the dialog.

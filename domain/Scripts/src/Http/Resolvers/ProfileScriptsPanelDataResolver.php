@@ -36,7 +36,7 @@ final readonly class ProfileScriptsPanelDataResolver implements PageResolver
     #[Override]
     public function resolve(): ProfileScriptsPanelData
     {
-        $profile = $this->profiles->findOrFail($this->request->recordId());
+        $profile = $this->profiles->findOrFailById($this->request->recordId());
         $record = RecordReference::to(Profile::class, $profile->id);
         $bound = Script::query()->boundTo($record)->newestFirst()->get()->values()->all();
         $scripts = array_map(self::itemOf(...), $bound);

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
 use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateUserInstructionCommand::class)]
 final class UpdateUserInstructionTest extends EngineTestCase

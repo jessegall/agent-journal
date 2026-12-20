@@ -35,7 +35,7 @@ final class HookDatabaseRefused extends LogicException
     public static function baseDatabaseMissing(string $name): self
     {
         return new self(
-            "The base test database {$name} does not exist: create it once with scripts/prepare-hook-test-database.sh.",
+            "The base test database {$name} does not exist: create it once with tests/bin/prepare-hook-test-database.sh.",
         );
     }
 }

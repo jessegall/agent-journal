@@ -4,12 +4,10 @@ import CreationField from "@components/dialog/CreationField.vue";
 import { useForm } from "@inertiajs/vue3";
 import { computed, provide, ref, watch } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
-import Field from "@components/form/Field.vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import DraftConflictNote from "@components/dialog/DraftConflictNote.vue";
-import DraftingOffNote from "@components/dialog/DraftingOffNote.vue";
+import DraftBar from "@components/dialog/DraftBar.vue";
 import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 
@@ -39,11 +37,13 @@ const emit = defineEmits<{
 }>();
 
 const FIELD_NAMES = props.form.fields.map((field) => field.name);
+const DRAFTED = translate("core.frontend.dialog.creation.drafted");
 const LABELS = Object.fromEntries(props.form.fields.map((field) => [field.name, field.label]));
 
 // ----------[ State ]----------
 
 const sentence = ref("");
+const isDraftTaken = ref(false);
 const isDrafting = ref(false);
 const refusal = ref<string | null>(null);
 const conflicts = ref<Record<string, string>>({});
@@ -62,7 +62,6 @@ const conflictLabels = computed(() =>
 );
 
 const hasConflicts = computed(() => Object.keys(conflicts.value).length > 0);
-const isDraftingOff = computed(() => Boolean(props.form.draftingOff));
 
 // ----------[ Watchers ]----------
 
@@ -127,13 +126,14 @@ function send(): void {
 }
 
 function requestDraft(): void {
-    if (props.form.draftUrl === null || isDrafting.value) return;
+    if (props.form.draftUrl === null || isDrafting.value || sentence.value.trim() === "") return;
 
     const fields = props.form.fields.map((field) => ({ name: field.name, label: field.label }));
     submittedValues = Object.fromEntries(FIELD_NAMES.map(snapshotOf));
     requestedDraftId = null;
     conflicts.value = {};
     isDrafting.value = true;
+    isDraftTaken.value = false;
     refusal.value = null;
     useForm({ dialog: props.form.dialog.key, sentence: sentence.value, fields }).post(props.form.draftUrl, {
         preserveState: true,
@@ -166,6 +166,7 @@ function receive(draft: DialogDraftData | null | undefined): void {
 
     isDrafting.value = false;
     refusal.value = draft.refusal;
+    isDraftTaken.value = draft.refusal === null;
 
     for (const [name, value] of Object.entries(draft.values)) {
         if (name in values) fillDraftValue(name, value);
@@ -183,6 +184,11 @@ function useDraft(): void {
     conflicts.value = {};
 }
 
+function stopDraft(): void {
+    requestedDraftId = null;
+    stopDrafting();
+}
+
 function stopDrafting(): void {
     isDrafting.value = false;
 }
@@ -196,52 +202,36 @@ function stopDraftingWithoutModal(): false {
 
 <template>
     <Dialog :open="open" :title="form.title" @close="emit('close')">
-        <template v-if="isDraftOffered || form.fields.length > 0">
-            <div class="px-4 py-3.5">
-                <template v-if="isDraftOffered">
-                    <form class="mb-3 flex items-end gap-2" data-creation-draft @submit.prevent="requestDraft">
-                        <Field
-                            v-model="sentence"
-                            :disabled="isDraftingOff"
-                            class="flex-1"
-                            :label="translate('core.frontend.dialog.creation.describe_it_in_a')"
-                            :placeholder="translate('core.frontend.dialog.creation.an_agent_fills_the')"
-                            data-creation-sentence
-                            @submit="requestDraft"
-                        />
-                        <SecondaryButton
-                            :pending="isDrafting"
-                            :disabled="isDraftingOff || isDrafting || sentence.trim() === ''"
-                            data-creation-draft-send
-                            @click="requestDraft"
-                        >
-                            {{ isDrafting ? "Drafting…" : "Draft" }}
-                        </SecondaryButton>
-                    </form>
-                    <template v-if="form.draftingOff">
-                        <DraftingOffNote :drafting-off="form.draftingOff" />
-                    </template>
-                    <template v-if="hasConflicts">
-                        <DraftConflictNote :fields="conflictLabels" @use="useDraft" />
-                    </template>
-                    <template v-if="refusal">
-                        <p class="mb-3 text-small text-danger" role="alert" data-creation-draft-refusal>
-                            {{ refusal }}
-                        </p>
-                    </template>
+        <template v-if="isDraftOffered">
+            <DraftBar
+                v-model="sentence"
+                :is-drafting="isDrafting"
+                :refusal="refusal"
+                @draft="requestDraft"
+                @stop="stopDraft"
+            />
+        </template>
+        <template v-if="form.fields.length > 0">
+            <form class="flex flex-col gap-3.5 px-4 pt-3.5 pb-4" data-creation-form @submit.prevent="send">
+                <template v-for="field in form.fields" :key="field.name">
+                    <CreationField
+                        v-model="values[field.name]!"
+                        :field="field"
+                        :options="optionsOf(field)"
+                        :is-drafting="isDrafting"
+                        :error="errorOf(field.name)"
+                        @submit="send"
+                    />
                 </template>
-                <form class="flex flex-col gap-3" data-creation-form @submit.prevent="send">
-                    <template v-for="field in form.fields" :key="field.name">
-                        <CreationField
-                            v-model="values[field.name]!"
-                            :field="field"
-                            :options="optionsOf(field)"
-                            :error="errorOf(field.name)"
-                            @submit="send"
-                        />
-                    </template>
-                </form>
-            </div>
+            </form>
+        </template>
+        <template v-if="hasConflicts || isDraftTaken" #secondary>
+            <template v-if="hasConflicts">
+                <DraftConflictNote :fields="conflictLabels" @use="useDraft" />
+            </template>
+            <template v-else>
+                <p class="m-0 text-small text-text-3" role="status" data-creation-drafted>{{ DRAFTED }}</p>
+            </template>
         </template>
         <template #footer>
             <GhostButton @click="emit('close')">{{ form.cancel }}</GhostButton>

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
@@ -26,6 +24,7 @@ use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Profiles\Contracts\HiddenProfile;
 use Override;
@@ -39,6 +38,7 @@ final readonly class ChatApi implements Contracts\ChatApi
     public function __construct(
         private CommandBus $commands,
         private MarkRegistry $marks,
+        private RecordCardRegistry $cards,
     ) {}
 
     /**
@@ -68,7 +68,23 @@ final readonly class ChatApi implements Contracts\ChatApi
     #[Override]
     public function dock(string $inboxId, RecordReference $record): void
     {
+        if ($this->needsMark($inboxId, $record)) {
+            $this->commands->dispatch(new ShowRecordCommand($inboxId, new ImmediateDockable($record, isWaiting: true)));
+
+            return;
+        }
+
         $this->commands->dispatch(new DockRecordCommand($inboxId, new ImmediateDockable($record)));
+    }
+
+    /**
+     * Whether the record waits for the user and its card only shows beside a mark the chat does not have yet.
+     */
+    private function needsMark(string $inboxId, RecordReference $record): bool
+    {
+        return $this->cards->showsOnlyWhereMarked($record)
+            && $this->cards->isWaiting($record)
+            && ! ChatMark::query()->inInbox($inboxId)->forRecord($record)->exists();
     }
 
     /**
@@ -91,27 +107,24 @@ final readonly class ChatApi implements Contracts\ChatApi
         string $effort,
         string|Option|null $driver = null,
         RecordReference|Option|null $subject = null,
+        HiddenProfile|Option|null $hiddenProfile = null,
+        string|Option|null $message = null,
+        array $files = [],
     ): StartedConversationData {
         $chosenDriver = Option::ensure($driver)->getOrElse(Optional::create());
 
+        $data = CreateChatData::new($label, $model, $effort, driver: $chosenDriver);
+        $firstMessage = Option::ensure($message)->map(FirstMessageData::new(?, $files));
+
         $command = new CreateChatCommand(
             $accountId,
-            CreateChatData::new($label, $model, $effort, driver: $chosenDriver),
-            None::create(),
-            None::create(),
-            Option::ensure($subject),
+            $data,
+            subject: Option::ensure($subject),
+            hiddenProfile: Option::ensure($hiddenProfile),
+            message: $firstMessage,
         );
 
         return $this->commands->dispatch($command);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function showRecord(string $inboxId, RecordReference $record): void
-    {
-        $this->commands->dispatch(new ShowRecordCommand($inboxId, new ImmediateDockable($record, isWaiting: true)));
     }
 
     /**
@@ -125,40 +138,5 @@ final readonly class ChatApi implements Contracts\ChatApi
         foreach (ChatMark::query()->inInbox($inboxId)->forRecord($record)->option() as $mark) {
             $this->commands->dispatch(new ReplyToChatMarkCommand($mark->id, $data));
         }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function startSubjectChat(
-        RecordReference $subject,
-        string $label,
-        HiddenProfile $profile,
-        string $body,
-        array $files,
-    ): StartedConversationData {
-        $account = Account::query()->held()->newestFirst()->firstOrFail();
-        $model = $account->everydayModel();
-        $effort = $account->lowestEffort();
-
-        $data = CreateChatData::new($label, $model->key(), $effort->key());
-
-        $message = FirstMessageData::from([
-            'body' => $body,
-            'files' => $files,
-        ]);
-
-        $command = new CreateChatCommand(
-            $account->id,
-            $data,
-            None::create(),
-            None::create(),
-            new Some($subject),
-            new Some($profile),
-            new Some($message),
-        );
-
-        return $this->commands->dispatch($command);
     }
 }

@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\Models;
 use Override;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -114,10 +115,11 @@ final readonly class RelationQueryScan extends CodeValidator
 
             $inner = $call->var;
             $isBareCall = ($inner instanceof MethodCall || $inner instanceof NullsafeMethodCall) && $inner->args === [];
+            $isRelationOfClass = $isBareCall && $inner->var instanceof Variable && $inner->var->name === 'this';
 
             $isQuery = $call->name instanceof Identifier && self::regexMatch(self::QUERY_CALL, $call->name->toString()) === 1;
 
-            if ($isBareCall && $isQuery && $inner->name instanceof Identifier) {
+            if ($isBareCall && ! $isRelationOfClass && $isQuery && $inner->name instanceof Identifier) {
                 $queries[] = 'query:'.$inner->name->toString();
             }
         }

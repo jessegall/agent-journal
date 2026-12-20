@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestRowWrites;
 
-use App\Engine\Testing\Attributes\WritesRecords;
+use Tests\Support\Attributes\WritesRecords;
 use Illuminate\Support\Facades\DB;
 
 final class ShelfTest

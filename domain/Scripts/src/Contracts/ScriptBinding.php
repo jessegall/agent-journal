@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 
 /**
@@ -13,13 +12,6 @@ use App\Engine\Records\RecordReference;
  */
 interface ScriptBinding
 {
-    /**
-     * The class of the records.
-     *
-     * @return class-string<RootModel>
-     */
-    public function record(): string;
-
     /**
      * The records of this kind the actor has, whose scripts run for it.
      *

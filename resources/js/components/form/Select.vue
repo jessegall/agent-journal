@@ -1,4 +1,6 @@
 <script setup lang="ts" generic="Value extends string | number">
+import type { DialogReferenceData } from "@generated/types/core";
+import { useDialog } from "@shared/useDialog";
 import BaseButton from "@components/button/BaseButton.vue";
 import { computed, ref, useId, useTemplateRef } from "vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
@@ -22,7 +24,7 @@ export type SelectChoice<Choice extends string | number> = {
     label: string;
     disabled?: boolean;
     note?: string | null;
-    href?: string | null;
+    dialog?: DialogReferenceData | null;
     icon?: IconName | null;
 };
 
@@ -74,6 +76,10 @@ const search = useTemplateRef<InstanceType<typeof SearchField>>("search");
 const activeId = ref<string | null>(null);
 const isKeyed = ref(false);
 const words = ref("");
+
+// ----------[ Composables ]----------
+
+const dialog = useDialog();
 
 // ----------[ Computed ]----------
 
@@ -141,9 +147,8 @@ function choose(option: SelectChoice<Value>): void {
         return;
     }
 
-    if (!option.href) {
-        value.value = option.value;
-    }
+    if (option.dialog) dialog.open(option.dialog, { title: option.label });
+    else value.value = option.value;
 
     popover.value?.close();
 }
@@ -259,12 +264,11 @@ function passOrOpen(event: KeyboardEvent): void {
                             :line="option.note"
                             :icon="option.icon"
                             :tall="hasLines"
-                            :quiet="option.value === '' || Boolean(option.href)"
+                            :quiet="option.value === '' || Boolean(option.dialog)"
                             :chosen="option.value === value"
                             :active="optionId(option) === activeId"
                             :keyed="isKeyed"
                             :disabled="option.disabled"
-                            :href="option.href"
                             @point="point(option)"
                             @choose="choose(option)"
                         />

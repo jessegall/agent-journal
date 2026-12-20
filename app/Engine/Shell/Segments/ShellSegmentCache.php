@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Cache\Repository;
 use Override;
+use SensitiveParameter;
 
 /**
  * Keeps the wrapped segments of each shell tool request and background process in the cache, by the id the journal
@@ -168,6 +169,19 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
         $record = $this->cache->get($this->segmentKey($segmentId));
 
         return Option::fromValue($record['actorId'] ?? null);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function actorWithProcessToken(string $processId, #[SensitiveParameter] string $token): Option
+    {
+        $isRunning = $this->segment($processId)
+            ->filter(static fn (ShellSegmentTime $time): bool => $time->stoppedAt->isEmpty())
+            ->isDefined();
+
+        return $this->actorOf($processId)->filter(fn (): bool => $isRunning && $this->acceptsToken($processId, $token));
     }
 
     /**

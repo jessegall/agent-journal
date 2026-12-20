@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -16,6 +14,8 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(PlanTasksPage::class)]
 final class PlanTasksPageTest extends EngineTestCase
@@ -39,6 +39,10 @@ final class PlanTasksPageTest extends EngineTestCase
         $this->get(route('plans.tasks', $plan->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('frame.title', __('tasks.title'))
+            ->where('hasTopBar', true)
+            ->where('breadcrumbs.0.href', route('plans.index'))
+            ->where('breadcrumbs.1.label', $plan->title)
+            ->where('breadcrumbs.1.href', route('plans.show', $plan->id))
             ->has('results.items', 1)
             ->where('results.items.0.key', $planned->id)
             ->where('landing.line', str_contains(?, __('tasks.landing.line.open', ['count' => 1])))

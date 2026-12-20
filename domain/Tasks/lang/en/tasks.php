@@ -82,16 +82,16 @@ return [
     'mcp.tools.create.title.description' => 'What the task is, in one line.',
     'mcp.tools.create_log.description' => 'Writes a log line on a task.',
     'mcp.tools.create_log.important.description' => 'Whether the work differs from what the task asked.',
-    'mcp.tools.create_log.task.description' => 'The number of the task.',
+    'mcp.tools.create_log.task.description' => 'The id of the task.',
     'mcp.tools.create_log.text.description' => 'Where the work stands.',
     'mcp.tools.delete.description' => 'Deletes a task with its log.',
-    'mcp.tools.delete.task.description' => 'The number of the task.',
-    'mcp.tools.index.description' => 'Lists the tasks a page at a time, newest first, with their number, title and status.',
+    'mcp.tools.delete.task.description' => 'The id of the task.',
+    'mcp.tools.index.description' => 'Lists the tasks a page at a time, newest first, with their id, number, title and status.',
     'mcp.tools.update.brief.description' => 'The new brief.',
     'mcp.tools.update.description' => 'Changes a task\'s title, brief, status or outcome; what is left out stays.',
     'mcp.tools.update.outcome.description' => 'What was done, when the status ends the task.',
     'mcp.tools.update.status.description' => 'The new status.',
-    'mcp.tools.update.task.description' => 'The number of the task.',
+    'mcp.tools.update.task.description' => 'The id of the task.',
     'mcp.tools.update.title.description' => 'The new title.',
 
     // ----------[ Navigation ]----------
@@ -101,16 +101,12 @@ return [
     // ----------[ Reader ]----------
 
     'reader.added' => 'Added',
-    'reader.brief' => 'Brief',
     'reader.changed' => 'Last change',
     'reader.empty_log' => 'Nothing logged yet.',
     'reader.important' => 'Important',
     'reader.important_only' => 'Important only',
     'reader.last_log' => 'Last log :time',
     'reader.more_log' => 'Show older lines',
-    'reader.time_format' => 'D MMMM, HH:mm',
-    'reader.today' => 'Today',
-    'reader.yesterday' => 'Yesterday',
 
     // ----------[ Reader Cancel Reason ]----------
 
@@ -159,10 +155,6 @@ return [
     'status_action.outcome_label.result' => 'Result',
     'status_action.outcome_placeholder.what_was_done' => 'What was done',
     'status_action.outcome_placeholder.why_it_is' => 'Reason for cancelling',
-
-    // ----------[ Timeline ]----------
-
-    'timeline.day_format' => 'D MMMM',
 
     // ----------[ Title ]----------
 

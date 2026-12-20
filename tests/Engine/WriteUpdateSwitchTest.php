@@ -6,10 +6,10 @@ namespace Tests\Engine;
 
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use App\Engine\Updates\UpdateFolder;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(WriteUpdateSwitch::class)]
 final class WriteUpdateSwitchTest extends EngineTestCase

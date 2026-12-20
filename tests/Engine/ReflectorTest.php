@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Reflection\Reflector;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Tests\Engine\Fixtures\Book;
 use Tests\Engine\Fixtures\OrphanedChild;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(Reflector::class)]
 final class ReflectorTest extends EngineTestCase

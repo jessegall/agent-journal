@@ -21,7 +21,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * A page, a layout and a resolver take a named request and never read the route or the input themselves: the request
  * class reads them once, by name. The fault is a read of the route or of input on a property typed with Laravel's
- * plain Request in a page, layout or resolver. Each finding is "line<TAB>method".
+ * plain Request in a page, layout or resolver. A request class reads optional input through ParsesOptionalInput; a
+ * filled() guard of its own, also in a trait the requests share, is a fault too. Each finding is "line<TAB>method".
  *
  * @extends CodeValidator<string>
  */
@@ -60,6 +61,11 @@ final readonly class PageRequestReadValidator extends CodeValidator
      */
     private const string PAGE_FOLDERS = '#/Http/(Pages|Resolvers|Layouts)/#';
 
+    /**
+     * The folders of the named requests and the traits they share.
+     */
+    private const string REQUEST_FOLDERS = '#/Http/Requests/#';
+
     // ----------[ Rule ]----------
 
     /**
@@ -68,7 +74,7 @@ final readonly class PageRequestReadValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'page-request-reads:1';
+        return 'page-request-reads:2';
     }
 
     /**
@@ -77,6 +83,10 @@ final readonly class PageRequestReadValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
+        if (self::regexMatch(self::REQUEST_FOLDERS, $file->path) === 1) {
+            return self::filledGuardsIn($file);
+        }
+
         if (self::regexMatch(self::PAGE_FOLDERS, $file->path) !== 1) {
             return [];
         }
@@ -106,6 +116,27 @@ final readonly class PageRequestReadValidator extends CodeValidator
     {
         return 'Read the route and the input in a named request on RecordRequest (ParsesOptionalInput for optional values), '
             .'and take that request in the page or resolver.';
+    }
+
+    /**
+     * The places where a request asks itself whether input was filled.
+     *
+     * @param  ParsedFile  $file
+     * @return list<string>
+     */
+    private static function filledGuardsIn(ParsedFile $file): array
+    {
+        $findings = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
+            $isOnItself = $call->var instanceof Variable && $call->var->name === 'this';
+
+            if ($isOnItself && $call->name instanceof Identifier && $call->name->toString() === 'filled') {
+                $findings[] = "{$call->getStartLine()}\tfilled";
+            }
+        }
+
+        return $findings;
     }
 
     /**
@@ -182,6 +213,9 @@ final readonly class PageRequestReadValidator extends CodeValidator
                     new FixtureCase('a resolver that reads the plain request is caught, one on a named request is not', ['tests/Fixtures/PageRequestReads'], [
                         "15\tquery",
                         "17\troute",
+                    ]),
+                    new FixtureCase('a shared part of requests that guards optional input itself is caught', ['tests/Fixtures/FilledGuards'], [
+                        "17\tfilled",
                     ]),
                 ];
             }

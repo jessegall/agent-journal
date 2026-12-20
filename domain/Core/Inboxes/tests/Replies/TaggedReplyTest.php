@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Replies;
 
 use App\Engine\Options\Option;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Replies\TaggedReply;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(TaggedReply::class)]
 final class TaggedReplyTest extends EngineTestCase
@@ -25,18 +25,18 @@ final class TaggedReplyTest extends EngineTestCase
 
     public function test_the_command_gives_the_message_it_names_and_the_answer_byte_for_byte(): void
     {
-        $words = $this->read('![reply:inbox='.self::INBOX.',message=7] '.self::BODY)->get();
+        $words = $this->read('![reply:inbox='.self::INBOX.',message=01JAAAAAAAAAAAAAAAAAAAAAA7] '.self::BODY)->get();
 
         $this->assertSame(strtolower(self::INBOX), $words->inboxId);
-        $this->assertSame(7, $words->messageNumber);
+        $this->assertSame('01jaaaaaaaaaaaaaaaaaaaaaa7', $words->messageId);
         $this->assertSame(self::BODY, $words->body);
     }
 
     public function test_the_two_values_may_stand_in_either_order_and_a_line_break_may_follow(): void
     {
-        $words = $this->read('![reply:message=12,inbox='.self::INBOX."]\n".self::BODY)->get();
+        $words = $this->read('![reply:message=01JAAAAAAAAAAAAAAAAAAAAA12,inbox='.self::INBOX."]\n".self::BODY)->get();
 
-        $this->assertSame(12, $words->messageNumber);
+        $this->assertSame('01jaaaaaaaaaaaaaaaaaaaaa12', $words->messageId);
         $this->assertSame(self::BODY, $words->body);
     }
 
@@ -44,7 +44,7 @@ final class TaggedReplyTest extends EngineTestCase
     {
         $escaped = str_replace('0', '%30', self::INBOX);
 
-        $words = $this->read("![reply:inbox={$escaped},message=3] ".self::BODY)->get();
+        $words = $this->read("![reply:inbox={$escaped},message=01JAAAAAAAAAAAAAAAAAAAAAA3] ".self::BODY)->get();
 
         $this->assertSame(strtolower(self::INBOX), $words->inboxId);
     }
@@ -54,7 +54,7 @@ final class TaggedReplyTest extends EngineTestCase
         $inboxId = strtolower(self::INBOX);
 
         foreach ([$inboxId, self::INBOX] as $inbox) {
-            $words = $this->read("![reply:inbox={$inbox},message=3] ".self::BODY)->get();
+            $words = $this->read("![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3] ".self::BODY)->get();
 
             $this->assertSame($inboxId, $words->inboxId);
         }
@@ -65,19 +65,18 @@ final class TaggedReplyTest extends EngineTestCase
         $inbox = self::INBOX;
 
         $refused = [
-            "[reply:inbox={$inbox},message=3] Done.",
-            " ![reply:inbox={$inbox},message=3] Done.",
-            "Done. ![reply:inbox={$inbox},message=3] Done.",
-            '![reply:inbox=garden,message=3] Done.',
-            "![reply:inbox={$inbox},message=03] Done.",
+            "[reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3] Done.",
+            " ![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3] Done.",
+            "Done. ![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3] Done.",
+            '![reply:inbox=garden,message=01JAAAAAAAAAAAAAAAAAAAAAA3] Done.',
             "![reply:inbox={$inbox},message=0] Done.",
-            "![reply:inbox={$inbox},message=3,extra=1] Done.",
+            "![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3,extra=1] Done.",
             "![reply:inbox={$inbox},inbox={$inbox}] Done.",
             "![reply:inbox={$inbox}] Done.",
-            "![reply:inbox={$inbox},message=3]Done.",
-            "![reply:inbox={$inbox},message=3]  ",
+            "![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3]Done.",
+            "![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3]  ",
             "![reply:inbox={$inbox},message=%G1] Done.",
-            "![reply:inbox={$inbox},message=3 Done.",
+            "![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3 Done.",
         ];
 
         foreach ($refused as $words) {
@@ -98,20 +97,17 @@ final class TaggedReplyTest extends EngineTestCase
 
     public function test_words_are_split_at_each_command_that_opens_a_line_and_a_command_inside_a_line_stays_words(): void
     {
-        $first = '![reply:inbox='.self::INBOX.',message=3] First answer.'."\n";
-        $inline = 'See ![reply:inbox='.self::INBOX.',message=4] here.'."\n";
-        $second = '![reply:inbox='.self::INBOX.',message=5] Second answer.';
+        $first = '![reply:inbox='.self::INBOX.',message=01JAAAAAAAAAAAAAAAAAAAAAA3] First answer.'."\n";
+        $inline = 'See ![reply:inbox='.self::INBOX.',message=01JAAAAAAAAAAAAAAAAAAAAAA4] here.'."\n";
+        $second = '![reply:inbox='.self::INBOX.',message=01JAAAAAAAAAAAAAAAAAAAAAA5] Second answer.';
 
         $text = new TaggedReply()->textOf('Before.'."\n".$first.$inline.$second);
 
         $this->assertSame('Before.'."\n", $text->lead);
 
-        $actual = array_column(array_map(fn (TaggedReplyBody $reply) => (array) $reply, $text->replies), 'messageNumber');
+        $actual = array_column(array_map(fn (TaggedReplyBody $reply) => (array) $reply, $text->replies), 'messageId');
 
-        $this->assertSame([
-            3,
-            5,
-        ], $actual);
+        $this->assertSame(['01jaaaaaaaaaaaaaaaaaaaaaa3', '01jaaaaaaaaaaaaaaaaaaaaaa5'], $actual);
 
         $this->assertSame('First answer.'."\n".$inline, $text->replies[0]->body);
     }

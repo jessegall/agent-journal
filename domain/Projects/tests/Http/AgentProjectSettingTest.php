@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\ReaderSettingData;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Projects\Http\AgentProjectSetting;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(AgentProjectSetting::class)]
 final class AgentProjectSettingTest extends EngineTestCase
@@ -25,7 +25,7 @@ final class AgentProjectSettingTest extends EngineTestCase
         $choices = $this->settingOf($agent)->choices;
 
         $this->assertSame([true, false, false], array_column($choices, 'isCurrent'));
-        $this->assertSame(route('projects.agents', $agent->id), $choices[2]->action->href->get());
+        $this->assertSame($agent->id, $choices[2]->action->dialog->get()->recordId->get());
 
         $this->travel(1)->minutes();
         $this->from('/chats')->post($choices[1]->action->href->get())->assertRedirect('/chats');

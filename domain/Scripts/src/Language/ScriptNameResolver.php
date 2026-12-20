@@ -158,7 +158,11 @@ final readonly class ScriptNameResolver
      */
     public function pageProblemWith(string $name): string
     {
-        return $this->problemWith($name, $this->pages, 'scripts.language.script_name_resolver.problem_with.unknown_page');
+        return $this->problemWith(
+            $name,
+            $this->pages,
+            'scripts.language.script_name_resolver.problem_with.unknown_page',
+        );
     }
 
     /**
@@ -166,7 +170,11 @@ final readonly class ScriptNameResolver
      */
     public function commandProblemWith(string $name): string
     {
-        return $this->problemWith($name, $this->commands, 'scripts.language.script_name_resolver.problem_with.unknown_command');
+        return $this->problemWith(
+            $name,
+            $this->commands,
+            'scripts.language.script_name_resolver.problem_with.unknown_command',
+        );
     }
 
     /**
@@ -182,7 +190,11 @@ final readonly class ScriptNameResolver
      */
     public function scopeProblemWith(string $name): string
     {
-        return $this->problemWith($name, $this->scopes, 'scripts.language.script_name_resolver.problem_with.unknown_scope');
+        return $this->problemWith(
+            $name,
+            $this->scopes,
+            'scripts.language.script_name_resolver.problem_with.unknown_scope',
+        );
     }
 
     /**

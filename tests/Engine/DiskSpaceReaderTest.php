@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Docker\DiskSpaceReader;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(DiskSpaceReader::class)]
 final class DiskSpaceReaderTest extends EngineTestCase
@@ -27,7 +28,7 @@ final class DiskSpaceReaderTest extends EngineTestCase
     {
         $docker = $this->dockerPrinting(self::REPORT);
 
-        $space = new DiskSpaceReader($docker)->read('/projects/atlas');
+        $space = new DiskSpaceReader($docker)->read(MountSource::of('/projects/atlas'));
 
         $this->assertSame([482797652 * 1024, 63729548 * 1024], [$space->totalBytes, $space->freeBytes]);
         $this->assertSame('/projects/atlas', $docker->startedContainers[0]->mounts[0]->source->get());
@@ -37,7 +38,7 @@ final class DiskSpaceReaderTest extends EngineTestCase
 
     public function test_a_full_disk_has_no_free_space(): void
     {
-        $space = new DiskSpaceReader($this->dockerPrinting(self::FULL_DISK))->read('/projects/atlas');
+        $space = new DiskSpaceReader($this->dockerPrinting(self::FULL_DISK))->read(MountSource::of('/projects/atlas'));
 
         $this->assertSame(0, $space->freeBytes);
     }
@@ -50,7 +51,7 @@ final class DiskSpaceReaderTest extends EngineTestCase
 
         $this->expectExceptionObject(DiskUnreachable::of('/Users/someone/atlas'));
 
-        new DiskSpaceReader($docker)->read('/Users/someone/atlas');
+        new DiskSpaceReader($docker)->read(MountSource::of('/Users/someone/atlas'));
     }
 
     public function test_a_command_that_fails_measures_nothing(): void
@@ -61,7 +62,7 @@ final class DiskSpaceReaderTest extends EngineTestCase
 
         $this->expectExceptionObject(DiskUnreachable::of('/projects/atlas'));
 
-        new DiskSpaceReader($docker)->read('/projects/atlas');
+        new DiskSpaceReader($docker)->read(MountSource::of('/projects/atlas'));
     }
 
     private function dockerPrinting(string $output): SeenDocker

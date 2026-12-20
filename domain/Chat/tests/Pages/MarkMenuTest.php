@@ -6,8 +6,6 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
@@ -20,6 +18,8 @@ use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(MarkMenu::class)]
 final class MarkMenuTest extends EngineTestCase
@@ -82,7 +82,7 @@ final class MarkMenuTest extends EngineTestCase
         $this->assertSame($shown, $this->copiedText($mark->id, $actor));
     }
 
-    public function test_a_mark_in_a_hidden_or_foreign_chat_gives_its_menu(): void
+    public function test_a_mark_gives_its_menu_to_a_member_also_in_a_hidden_chat(): void
     {
         $member = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$member]);
@@ -91,7 +91,7 @@ final class MarkMenuTest extends EngineTestCase
 
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 
-        $this->assertTrue($this->open($mark->id, $this->newActor())->isDefined());
+        $this->assertTrue($this->open($mark->id, $this->newActor())->isEmpty());
 
         $this->dispatch(new HideInboxCommand($chat->id));
 

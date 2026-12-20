@@ -6,34 +6,32 @@ namespace Domain\Instructions\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Data\InstructionPreviewData;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Instructions\Commands\DraftUserInstruction\DraftUserInstructionCommand;
+use Domain\Instructions\Http\Dialogs\InstructionPreviewDialog;
 use Domain\Instructions\Http\Pages\InstructionsIndexPage;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(InstructionsIndexPage::class)]
 final class InstructionsIndexPageTest extends EngineTestCase
 {
     use SeedsInstructions;
 
-    public function test_the_list_shows_the_pieces_and_offers_a_new_one_with_the_placeholders(): void
+    public function test_the_list_shows_the_pieces_and_offers_a_new_one(): void
     {
         $instruction = $this->instruction();
 
         $this->get('/instructions')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('results.items.0.key', $instruction->id)
-            ->where('frame.forms.0.fields.1.type', 'markdown')
-            ->where(
-                'frame.forms.0.fields.1.options',
-                fn (Collection $options): bool => $options->contains('value', 'agent.name'),
-            )
+            ->where('frame.actions.primary.href', ReaderActionAddress::withoutRecord(DraftUserInstructionCommand::class, ReaderActionAddress::QUIET))
             ->missing('reader')
             ->where('landing.line', __('instructions.shipped.subtitle'))
             ->where('landing.sections.0.title', __('instructions.shipped.title'))
@@ -52,19 +50,16 @@ final class InstructionsIndexPageTest extends EngineTestCase
         $ada = $this->agentNamed('Ada');
         $grace = $this->agentNamed('Grace');
 
-        $this->get('/instructions')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.dialogs.0.dialog.key', DialogReferenceData::to(InstructionPreviewData::class)->key)
-            ->missing('preview'));
-
-        $this->get("/instructions?agent={$grace->actorId()}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload
-                ->where('preview.agentId', $grace->actorId())
-                ->where('preview.agents', fn (
-                    Collection $agents,
-                ): bool => $agents->pluck('label')->sort()->values()->all() === ['Ada', 'Grace'])
-                ->where('preview.pieces.0.key', 'access')
-                ->where('preview.pieces.0.label', 'Access')
-                ->where('preview.pieces.0.source', __('core.instructions.section.journal'))));
+        $this->assertDialog('/instructions', DialogReferenceData::to(
+            InstructionPreviewDialog::class,
+        ), fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.agentId', $grace->actorId())
+            ->where('dialog.agents', fn (
+                Collection $agents,
+            ): bool => $agents->pluck('label')->sort()->values()->all() === ['Ada', 'Grace'])
+            ->where('dialog.pieces.0.key', 'access')
+            ->where('dialog.pieces.0.label', 'Access')
+            ->where('dialog.pieces.0.source', __('core.instructions.section.journal')), ['agent' => $grace->actorId()]);
 
         $this->assertNotSame($ada->actorId(), $grace->actorId());
     }

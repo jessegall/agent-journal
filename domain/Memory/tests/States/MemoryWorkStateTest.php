@@ -12,8 +12,6 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
@@ -21,6 +19,8 @@ use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryWorkState;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(MemoryWorkState::class)]
 final class MemoryWorkStateTest extends EngineTestCase
@@ -71,7 +71,7 @@ final class MemoryWorkStateTest extends EngineTestCase
         $this->asActor(
             $agent,
             fn () => $this->dispatch(
-                new WeighMemoriesCommand([$memory->id], WeighMemoriesData::new([$memory->number => 6])),
+                new WeighMemoriesCommand([$memory->id], WeighMemoriesData::new([$memory->id => 6])),
             ),
         );
 

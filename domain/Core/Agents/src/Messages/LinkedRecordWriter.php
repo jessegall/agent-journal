@@ -10,20 +10,19 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
-use App\Engine\Records\Models\Link;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\ListedRecord;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
- * Says in one line which records an inbox is linked to, so its agent reads what the conversation is about.
+ * Says in one line which records the conversation of an inbox is about; one that is only mentioned in it is left out.
  */
 final readonly class LinkedRecordWriter
 {
     public function __construct(private LinkReader $links, private RecordTypeRegistry $records) {}
 
     /**
-     * The line naming each record the inbox is linked to; none for an inbox linked to none. A record that is deleted, or
+     * The line naming each record the inbox is about; none for an inbox about none. A record that is deleted, or
      * whose domain is off, is left out; its link stays for when the domain is on again.
      *
      * @param  string  $inboxId
@@ -32,8 +31,7 @@ final readonly class LinkedRecordWriter
     public function lineOf(string $inboxId): Option
     {
         $inbox = RecordReference::to(Inbox::class, $inboxId);
-        $linked = $this->links->of($inbox)->map(static fn (Link $link): RecordReference => $link->endBeside($inbox));
-        $names = array_map(self::nameOf(...), $this->records->findRecords($linked->values()->all()));
+        $names = array_map(self::nameOf(...), $this->records->findRecords($this->links->subjectsOf($inbox)));
 
         if ($names === []) {
             return None::create();

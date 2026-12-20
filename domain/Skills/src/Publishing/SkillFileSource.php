@@ -100,7 +100,7 @@ final readonly class SkillFileSource implements AgentFileSource
      */
     private static function currentTextsOf(array $projectSkills): array
     {
-        $skills = Skill::query()->oldestNumberFirst()->get();
+        $skills = Skill::offeredQuery()->readable()->oldestNumberFirst()->get();
         $current = [];
 
         foreach ($skills as $skill) {

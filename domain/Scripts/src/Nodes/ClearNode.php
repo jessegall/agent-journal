@@ -6,6 +6,7 @@ namespace Domain\Scripts\Nodes;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\ClearKeyword;
@@ -34,7 +35,7 @@ final class ClearNode extends ScriptNode
     #[Override]
     public function keyword(): string
     {
-        return ClearKeyword::words();
+        return Keyword::of(ClearKeyword::class)->words;
     }
 
     #[Override]
@@ -54,7 +55,7 @@ final class ClearNode extends ScriptNode
     #[Override]
     public function validateWith(ScriptValidation $validation): void
     {
-        $validation->refuseBeforeCommand($this->line, ClearKeyword::words());
+        $validation->refuseBeforeCommand($this->line, Keyword::of(ClearKeyword::class)->words);
 
         $validation->clearStore($this->store, $this->name, $this->line);
     }

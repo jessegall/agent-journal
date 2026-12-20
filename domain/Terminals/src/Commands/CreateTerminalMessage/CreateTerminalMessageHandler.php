@@ -42,7 +42,7 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
         foreach ($command->readerIds as $readerId) {
             $this->current->actingAs(
                 $readerId,
-                fn (): Option => $this->inboxes->findMessage($message->id),
+                fn (): Option => $this->inboxes->findMessageById($message->id),
             );
         }
 

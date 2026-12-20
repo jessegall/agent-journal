@@ -28,6 +28,7 @@ final class IntegrationAccountResource extends JournalResource
      * @param  string  $id
      * @param  string  $actorId
      * @param  Option<string>  $remoteId
+     * @param  string  $ownerActorId
      * @param  int  $number
      * @param  string  $provider
      * @param  IntegrationAccountStatus  $status
@@ -50,6 +51,7 @@ final class IntegrationAccountResource extends JournalResource
         public readonly string $id,
         public readonly string $actorId,
         public readonly Option $remoteId,
+        public readonly string $ownerActorId,
         public readonly int $number,
         public readonly string $provider,
         public readonly IntegrationAccountStatus $status,

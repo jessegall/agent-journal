@@ -11,13 +11,13 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('scripts_update')]
 #[Description('scripts.mcp.tools.update.description')]
 final class UpdateScriptTool extends CommandTool
 {
-    protected string $name = 'scripts_update';
-
     protected string $command = UpdateScriptCommand::class;
 
     /**

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Http\Menus;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Enums\TextEdit;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\TextMenu;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(TextMenu::class)]
 final class TextMenuTest extends EngineTestCase

@@ -26,7 +26,7 @@ final readonly class PageComponentLoadScan extends CodeValidator
     /**
      * The component folders.
      */
-    private const array COMPONENT_FOLDERS = ['pages/', 'panels/', 'components/'];
+    private const array COMPONENT_FOLDERS = ['exports/', 'pages/', 'panels/', 'components/'];
 
     /**
      * The loader import.

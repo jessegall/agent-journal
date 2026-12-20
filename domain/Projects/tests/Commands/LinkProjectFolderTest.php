@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectFilters;
 use Domain\Projects\Tests\Support\SeedsLinks;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(LinkProjectFolderCommand::class)]
 final class LinkProjectFolderTest extends EngineTestCase
@@ -51,7 +52,7 @@ final class LinkProjectFolderTest extends EngineTestCase
         $secondKey = $this->linkOf($second)->key()->get();
 
         $this->assertSame($first->id, $second->refresh()->joined_project_id);
-        $this->assertSame($first->id, $projects->findByLinkKey($secondKey)->get()->id);
+        $this->assertSame($first->id, $projects->findMany(ProjectFilters::holdingFolderOf($secondKey))->sole()->id);
         $this->assertSame([$first->id], Project::query()->listable()->pluck('id')->all());
     }
 

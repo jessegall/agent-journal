@@ -12,7 +12,6 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait SkillRelationApi
 {
-    use SkillReadersApi;
+    use SkillRevisionsApi;
     use SkillTextActorApi;
-    use SkillReadingsByApi;
 }

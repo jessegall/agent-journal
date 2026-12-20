@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
-use App\Http\Requests\Concerns\HasNextAddress;
+use App\Http\Requests\Concerns\HasNextStep;
 use Override;
 
 /**
@@ -12,7 +12,7 @@ use Override;
  */
 final class ConfirmRepositoryRequest extends SetupRepositoryRequest
 {
-    use HasNextAddress;
+    use HasNextStep;
 
     /**
      * The repository is owner/name; the commit is a full Git commit.
@@ -43,6 +43,6 @@ final class ConfirmRepositoryRequest extends SetupRepositoryRequest
      */
     private function repositoryAndNextRules(): array
     {
-        return [...parent::rules(), ...self::nextAddressRules()];
+        return [...parent::rules(), ...self::nextStepRules()];
     }
 }

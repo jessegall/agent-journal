@@ -6,6 +6,8 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Dto\MarkPreview;
@@ -68,11 +70,19 @@ final class CreateChatMarkData extends CommandData
     }
 
     /**
-     * The line of a request of the tool, in the words its owner gives at display, with its owner's icon.
+     * The line of a request of the tool, in the words its owner gives at display, with its owner's icon and the few
+     * words of the request the chat may show.
+     *
+     * @param  string  $toolName
+     * @param  Icon  $icon
+     * @param  Option<string>  $detail
+     * @return self
      */
-    public static function requestOf(string $toolName, Icon $icon): self
+    public static function requestOf(string $toolName, Icon $icon, Option $detail = new None()): self
     {
-        return self::new(ChatMarkType::Using, $toolName, $icon);
+        $details = $detail->map(static fn (string $words): array => [__('chat.mark.detail_label') => $words]);
+
+        return self::new(ChatMarkType::Using, $toolName, $icon, $details->getOrElse([]));
     }
 
     /**

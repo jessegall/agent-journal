@@ -1655,9 +1655,7 @@ final readonly class TypesDeclared extends CodeValidator
 
                 require_once base_path($folder.'/ExamplePayloads.php');
 
-                $overlaps = $this->overlaps([
-                    base_path($folder),
-                ]);
+                $overlaps = $this->overlaps([base_path($folder)]);
 
                 $pairs = array_map(fn (array $pair) => array_map(class_basename(...), $pair), $overlaps);
 

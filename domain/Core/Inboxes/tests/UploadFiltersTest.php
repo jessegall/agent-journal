@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests;
 
 use App\Engine\Domains\Exceptions\InvalidSelection;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use App\Engine\Domains\Paginated;
+use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
@@ -15,6 +15,8 @@ use Domain\Core\Inboxes\UploadFilters;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(UploadFilters::class)]
 final class UploadFiltersTest extends EngineTestCase
@@ -36,7 +38,10 @@ final class UploadFiltersTest extends EngineTestCase
     {
         $inboxes = $this->domain(InboxesApi::class);
 
-        $this->assertThrows(fn () => $inboxes->paginateUploads(10, UploadFilters::all()), InvalidSelection::class);
+        $this->assertThrows(
+            fn () => $inboxes->findUploads(UploadFilters::all(), new Paginated(10)),
+            InvalidSelection::class,
+        );
     }
 
     public function test_a_member_finds_only_the_files_of_its_own_inboxes_with_their_total(): void
@@ -50,8 +55,12 @@ final class UploadFiltersTest extends EngineTestCase
 
         $actor = $this->actor();
         $upload = $this->uploadIn($this->inboxWith($actor)->id, 'plan.txt');
-        $files = $this->domain(InboxesApi::class)->paginateUploads(10, UploadFilters::forActor($actor));
-        $actual = $files->getCollection()->map(static fn (UploadContract $upload): string => $upload->id)->values()->all();
+        $files = $this->domain(InboxesApi::class)->findUploads(UploadFilters::forActor($actor), new Paginated(10));
+
+        $actual = $files->getCollection()
+            ->map(static fn (UploadContract $upload): string => $upload->id)
+            ->values()
+            ->all();
 
         $this->assertSame(
             [$upload->id],
@@ -70,12 +79,15 @@ final class UploadFiltersTest extends EngineTestCase
 
         $named = $this->uploadIn($inboxId, '50%_plan.txt');
 
-        $files = $this->domain(InboxesApi::class)->paginateUploads(
-            10,
+        $files = $this->domain(InboxesApi::class)->findUploads(
             UploadFilters::forActor($actor)->nameContains('%_'),
+            new Paginated(10),
         );
 
-        $actual = $files->getCollection()->map(static fn (UploadContract $upload): string => $upload->id)->values()->all();
+        $actual = $files->getCollection()
+            ->map(static fn (UploadContract $upload): string => $upload->id)
+            ->values()
+            ->all();
 
         $this->assertSame(
             [$named->id],
@@ -89,11 +101,15 @@ final class UploadFiltersTest extends EngineTestCase
         $upload = $this->uploadIn($this->inboxWith($actor)->id, 'plan.txt');
         $inboxes = $this->domain(InboxesApi::class);
 
+        $condition = Option::fromValue(
+            $inboxes->findUploads(UploadFilters::inInbox($this->inboxWith($actor)->id)->only($upload->id))->first(),
+        )->isEmpty();
+
         $this->assertTrue(
-            $inboxes->findUpload($upload->id, UploadFilters::inInbox($this->inboxWith($actor)->id))->isEmpty(),
+            $condition,
         );
 
-        $this->assertTrue($inboxes->findUpload($upload->id)->isDefined());
+        $this->assertTrue($inboxes->findUploadById($upload->id)->isDefined());
     }
 
     public function test_a_private_file_that_is_shared_stays_the_same_file_of_its_message(): void
@@ -105,7 +121,7 @@ final class UploadFiltersTest extends EngineTestCase
 
         $inboxes->shareUpload($upload->inboxId, $upload->id);
 
-        $this->assertTrue($inboxes->findUpload($upload->id)->get()->isShared());
+        $this->assertTrue($inboxes->findUploadById($upload->id)->get()->isShared());
         $this->assertDatabaseCount('uploads', 1);
     }
 
@@ -118,6 +134,9 @@ final class UploadFiltersTest extends EngineTestCase
         $message = $inboxes->send($inboxId, 'Here', files: UploadedFile::fake()->create($name, 1));
         $filters = MessageFilters::inInbox($inboxId)->withQuoteAndFiles();
 
-        return $inboxes->findMessage($message->id, $filters)->get()->attachedUploads()->firstOrFail();
+        return Option::fromValue($inboxes->findMessages($filters->only($message->id))->first())
+            ->get()
+            ->attachedUploads()
+            ->firstOrFail();
     }
 }

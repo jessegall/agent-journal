@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Menus;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -22,7 +22,8 @@ use Override;
  * The menu of one file given in a chat: its actions, the same as on its preview, and copying its name; none for a file
  * that is gone.
  */
-final readonly class FileMenu implements ContextMenu, LazyMenu
+#[ContextMenu(self::KEY)]
+final readonly class FileMenu implements LazyMenu
 {
     /**
      * The key.
@@ -35,18 +36,9 @@ final readonly class FileMenu implements ContextMenu, LazyMenu
      * {@inheritDoc}
      */
     #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function open(MenuRequest $request): Option
     {
-        return $this->inboxes->findUpload($request->subject)->map(self::menuOf(...));
+        return $this->inboxes->findUploadById($request->subject)->map(self::menuOf(...));
     }
 
     /**

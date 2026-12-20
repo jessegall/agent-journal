@@ -13,6 +13,16 @@ use BackedEnum;
 final readonly class ReaderActionAddress
 {
     /**
+     * The value that runs a command without a notice on the page it goes back to.
+     */
+    public const array QUIET = ['notice' => 'none'];
+
+    /**
+     * The name of the route that runs a command by its name.
+     */
+    public const string ROUTE = 'actions.run';
+
+    /**
      * The address that runs the command on the record, with the values the action sets itself.
      *
      * @param  class-string<Command>  $command
@@ -24,7 +34,7 @@ final readonly class ReaderActionAddress
     {
         $name = class_basename($command);
 
-        return route('actions.run', [
+        return route(self::ROUTE, [
             'command' => $name,
             'target' => $record,
             ...$values,
@@ -32,7 +42,7 @@ final readonly class ReaderActionAddress
     }
 
     /**
-     * The address that runs a command on no record, such as writing a comment.
+     * The address that runs a command on no record, such as making a new one.
      *
      * @param  class-string<Command>  $command
      * @param  array<string, string|int|BackedEnum|list<string>>  $values
@@ -42,7 +52,7 @@ final readonly class ReaderActionAddress
     {
         $name = class_basename($command);
 
-        return route('actions.run', [
+        return route(self::ROUTE, [
             'command' => $name,
             ...$values,
         ]);

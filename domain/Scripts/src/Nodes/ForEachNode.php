@@ -7,6 +7,7 @@ namespace Domain\Scripts\Nodes;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Enums\ScriptType;
@@ -45,7 +46,7 @@ final class ForEachNode extends ScriptNode
     #[Override]
     public function keyword(): string
     {
-        return ForEachKeyword::words();
+        return Keyword::of(ForEachKeyword::class)->words;
     }
 
     #[Override]

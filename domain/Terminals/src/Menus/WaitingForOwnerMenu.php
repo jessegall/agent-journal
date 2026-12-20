@@ -6,6 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -14,18 +15,10 @@ use Override;
  * Shown while a conversation continued in a terminal waits for the owner to allow the terminal on the project page; the
  * launcher fills in the project, the code and the address, and the screen ends by itself once the owner answers.
  */
+#[TerminalKey('waiting-for-owner')]
 #[Pregenerated('domain/Terminals/resources/terminal/continue/waiting-for-owner.json')]
 final class WaitingForOwnerMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'waiting-for-owner';
-    }
-
     /**
      * {@inheritDoc}
      */

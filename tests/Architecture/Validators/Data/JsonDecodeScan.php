@@ -144,11 +144,11 @@ final readonly class JsonDecodeScan extends CodeValidator
              */
             private const array ANY_JSON_METHODS = [
                 'App\\Drivers\\JsonLine::fromText',
-                'App\\Engine\\Testing\\RecordedConnection::write',
-                'App\\Engine\\Testing\\RecordedConnection::assertMatchesRecording',
-                'App\\Engine\\Testing\\RecordedHookLog::release',
-                'App\Engine\Testing\RecordedDriver::entryOf',
-                'App\\Engine\\Testing\\RecordedTerminal::decodedBytesOf',
+                'Tests\Support\RecordedConnection::write',
+                'Tests\Support\RecordedConnection::assertMatchesRecording',
+                'Tests\Support\RecordedHookLog::release',
+                'Tests\Support\RecordedDriver::entryOf',
+                'Tests\Support\RecordedTerminal::decodedBytesOf',
                 'Domain\\Integrations\\Support\\IntegrationManifestShape::validate',
                 'Domain\\Scripts\\Language\\Grammar\\Nodes\\LiteralNode::of',
             ];

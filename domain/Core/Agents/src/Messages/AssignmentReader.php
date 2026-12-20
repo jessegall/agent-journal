@@ -8,9 +8,7 @@ use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -51,9 +49,9 @@ final readonly class AssignmentReader
 
         $agentIds = [$assignment->parentActorId, $assignment->childActorId];
 
-        return $this->inboxes->find($assignment->inboxId, InboxFilters::all()->withMembers())
-            ->filter(static fn (InboxContract $inbox): bool => array_diff($agentIds, $inbox->memberActorIds()) === [])
-            ->isDefined();
+        $memberIds = $this->inboxes->memberActorIds($assignment->inboxId);
+
+        return array_diff($agentIds, $memberIds) === [];
     }
 
     /**

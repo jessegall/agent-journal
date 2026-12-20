@@ -197,7 +197,7 @@ final class SubagentResultState extends ActorState
     {
         $values = [
             'inbox' => $message->inboxId,
-            'number' => $message->number,
+            'message' => $message->id,
             'body' => $message->body,
         ];
 

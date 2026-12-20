@@ -7,6 +7,7 @@ namespace Domain\Scripts\Nodes;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\DispatchKeyword;
@@ -36,7 +37,7 @@ final class DispatchNode extends ScriptNode
     #[Override]
     public function keyword(): string
     {
-        return DispatchKeyword::words();
+        return Keyword::of(DispatchKeyword::class)->words;
     }
 
     #[Override]
@@ -72,7 +73,7 @@ final class DispatchNode extends ScriptNode
     #[Override]
     public function validateWith(ScriptValidation $validation): void
     {
-        $validation->refuseBeforeCommand($this->line, DispatchKeyword::words());
+        $validation->refuseBeforeCommand($this->line, Keyword::of(DispatchKeyword::class)->words);
 
         $valueTypes = [];
 

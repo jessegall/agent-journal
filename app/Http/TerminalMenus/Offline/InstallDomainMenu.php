@@ -7,6 +7,7 @@ namespace App\Http\TerminalMenus\Offline;
 use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -14,18 +15,10 @@ use Override;
 /**
  * The domain users reach a journal on a server at, typed by its owner, with why the installer refused the last one.
  */
+#[TerminalKey('install-domain')]
 #[Pregenerated('installer/menus/install-domain.json')]
 final class InstallDomainMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-domain';
-    }
-
     /**
      * {@inheritDoc}
      */

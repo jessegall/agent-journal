@@ -14,7 +14,6 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\NativeOccurrence;
@@ -98,20 +97,20 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
     }
 
     /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function settings(): array
-    {
-        return AgentReaderData::settingsOf($this);
-    }
-
-    /**
      * The notice that says the agent is saved.
      */
     #[Override]
     public function actionNotice(): string
     {
         return __('agents.resource.action_notice', ['name' => $this->name]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hasChoosableSettings(): bool
+    {
+        return ! $this->isNative && $this->driver::settingsNote()->isEmpty();
     }
 }

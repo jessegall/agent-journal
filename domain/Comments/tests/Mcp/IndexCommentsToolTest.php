@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Mcp;
 
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\IndexCommentsTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexCommentsTool::class)]
 final class IndexCommentsToolTest extends EngineTestCase

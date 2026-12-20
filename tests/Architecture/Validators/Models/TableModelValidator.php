@@ -52,9 +52,7 @@ final readonly class TableModelValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $isMigration = self::regexMatch('#/(?:Database/Migrations|database/migrations)/#', $file->path) === 1;
-
-        if ($isMigration) {
+        if (self::regexMatch('#/(?:Database/Migrations|database/migrations)/#', $file->path) === 1) {
             return self::tablesOf($file->code);
         }
 

@@ -7,6 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Contracts\ProjectContract;
@@ -17,6 +18,7 @@ use Override;
  * The files of a linked folder on the start screen: the folder, the state of the copy the journal holds, and the
  * project's page, which opens in the browser.
  */
+#[ChildScreen('project-files', self::ROUTE, 'terminals.menus.project_files.label', Icon::Terminal, 20)]
 final class ProjectFilesMenu extends StartMenuTab
 {
     /**
@@ -27,51 +29,6 @@ final class ProjectFilesMenu extends StartMenuTab
     public function __construct(StartMenuTabFrame $frame, public readonly ProjectContract $project)
     {
         parent::__construct($frame);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'project-files';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function label(): string
-    {
-        return __('terminals.menus.project_files.label');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function icon(): Icon
-    {
-        return Icon::Terminal;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function route(): string
-    {
-        return self::ROUTE;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function position(): int
-    {
-        return 20;
     }
 
     /**

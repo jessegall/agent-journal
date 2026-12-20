@@ -8,12 +8,12 @@ use App\Mcp\JournalTool;
 use Domain\Scripts\Language\ScriptLanguageGuide;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 
+#[Name('script_language_read')]
 #[Description('scripts.mcp.tools.read_language.description')]
 final class ReadScriptLanguageTool extends JournalTool
 {
-    protected string $name = 'script_language_read';
-
     /**
      * Gives the script language in one page.
      */

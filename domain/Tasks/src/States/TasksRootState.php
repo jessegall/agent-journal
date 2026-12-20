@@ -54,9 +54,20 @@ final class TasksRootState extends ActorState
      */
     private static function refusalFor(array $started): string
     {
-        $numbers = array_map(static fn (Task $task): string => __('tasks.prompts.task', ['number' => $task->number]), $started);
-        $named = implode(', ', $numbers);
+        $named = implode(', ', array_map(self::nameOf(...), $started));
 
         return __('tasks.prompts.still_started', ['named' => $named]);
+    }
+
+    /**
+     * The task as the agent reads it: its id, its number and its title.
+     */
+    private static function nameOf(Task $task): string
+    {
+        return __('tasks.prompts.task', [
+            'id' => $task->id,
+            'number' => $task->number,
+            'title' => $task->title,
+        ]);
     }
 }

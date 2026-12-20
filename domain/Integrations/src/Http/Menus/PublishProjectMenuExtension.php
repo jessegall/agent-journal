@@ -11,6 +11,7 @@ use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
@@ -31,21 +32,13 @@ use Override;
 /**
  * Adds Publish to GitHub to the menu of a project the journal keeps that has no repository elsewhere yet.
  */
+#[ExtendsMenu(RecordMenu::KEY)]
 final readonly class PublishProjectMenuExtension implements MenuExtension
 {
     public function __construct(
         private ProjectsApi $projects,
         private IntegrationRegistry $services,
     ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function menuKey(): string
-    {
-        return RecordMenu::KEY;
-    }
 
     /**
      * {@inheritDoc}
@@ -138,7 +131,9 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      */
     private function projectOf(RecordReference $record): Option
     {
-        return $this->projects->find($record->id, ProjectFilters::all()->withRepository());
+        return Option::fromValue(
+            $this->projects->findMany(ProjectFilters::all()->withRepository()->only($record->id))->first(),
+        );
     }
 
     /**

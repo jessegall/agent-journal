@@ -21,9 +21,12 @@ main() {
     fi
     drop_lock_at_exit "$lock"
     tip=$(cat "$work/target")
+    make_build_space "$work"
     mark_phase "$lock" "swap to $tip"
     swap_in_candidate "$work"
     allow_live_origins
+    run_as_production
+    write_setup_code
     docker compose config > /dev/null || abort_update "$work" "$(print_text update.compose_rejected)"
     mark_phase "$lock" "build $tip"
     build_images "$work"
@@ -43,6 +46,7 @@ main() {
     build_agent_images
     # The one step that decides: from here the new release holds, its files, its images and its mark.
     write_installed_commit "$tip"
+    clear_old_versions "$(count_update_hours "$work")h"
     clear_work "$work"
     print_text update.updated tip "$tip"
     exit 0
@@ -135,7 +139,7 @@ find_script_folder() {
 # The shell code the update shares with the installer, from the release this script belongs to.
 load_libraries() {
     local library
-    for library in settings installation release lock; do
+    for library in settings random installation release lock docker-removal image-cleanup; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
@@ -145,7 +149,7 @@ load_libraries() {
 
 require_tools() {
     local tool
-    for tool in curl tar gzip head grep sed find sort cksum cat mv rm mkdir date; do
+    for tool in curl tar gzip head grep sed find sort cksum cat mv rm mkdir date df; do
         command -v "$tool" >/dev/null 2>&1 || fail "$(print_text update.tool_needed tool "$tool")"
     done
     command -v docker >/dev/null 2>&1 || fail "$(print_text update.docker_needed)"
@@ -265,6 +269,23 @@ list_built_images() {
 
 print_built_image() {
     [ "$1" = no ] || printf '%s %s\n' "$2" "$3"
+}
+
+# Clears what earlier versions left when the disk is too full for a build, and ends the update when that is not enough;
+# nothing of the installed release has changed yet.
+make_build_space() {
+    date +%s > "$1/started"
+    ! has_build_space || return 0
+    print_text update.clearing_space
+    clear_old_versions 1h
+    has_build_space && return 0
+    clear_work "$1"
+    fail "$(print_text update.no_space free "$(read_free_gigabytes)" needed "$BUILD_SPACE_NEEDED")"
+}
+
+# The whole hours since the update started, rounded up: a build file this build used is never older.
+count_update_hours() {
+    echo $((($(date +%s) - $(cat "$1/started")) / 3600 + 1))
 }
 
 # Builds every image Compose builds, keeping the one it replaces as :previous; Docker builds again only the steps whose

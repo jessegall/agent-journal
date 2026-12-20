@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\MenuExtensions;
 
+use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
@@ -15,15 +16,10 @@ use Override;
 /**
  * Adds Pin to the menu of every record.
  */
+#[ExtendsMenu('record')]
 final readonly class PinRecordMenuExtension implements MenuExtension
 {
     public const string GROUP = 'pins';
-
-    #[Override]
-    public static function menuKey(): string
-    {
-        return 'record';
-    }
 
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData

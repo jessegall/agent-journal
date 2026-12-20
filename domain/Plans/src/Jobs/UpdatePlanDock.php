@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Jobs;
 
-use App\Engine\Bus\Contracts\DisplayOnly;
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
@@ -17,8 +17,9 @@ use Domain\Plans\Models\Plan;
 /**
  * Docks a plan that started in the chat its agent works in, and takes an ended plan out of every dock.
  */
+#[DisplayOnly]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class UpdatePlanDock implements DisplayOnly, Job
+final readonly class UpdatePlanDock implements Job
 {
     public function __construct(
         public string $planId,

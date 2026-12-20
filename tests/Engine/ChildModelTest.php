@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Exceptions\ChildModelReadRefused;
 use App\Engine\Records\Models\Link;
-use App\Engine\Testing\Attributes\EngineTest;
 use Tests\Engine\Fixtures\Book;
 use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\StockBoxCommand;
+use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(ChildModel::class)]
 final class ChildModelTest extends TestDomainTestCase

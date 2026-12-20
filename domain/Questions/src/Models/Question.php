@@ -9,10 +9,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
@@ -22,6 +22,8 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\CreateQuestionData;
@@ -64,7 +66,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -78,7 +82,12 @@ use Override;
 #[Table('questions')]
 #[SequenceNumber('number')]
 #[ReloadSignal(QuestionEvent::class)]
-final class Question extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
+#[Searchable('title', 'context', 'answer')]
+#[Mentionable(['question'], [
+    'number' => ColumnMatch::Number,
+    'title' => ColumnMatch::CloseText,
+])]
+final class Question extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -191,18 +200,13 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
      * {@inheritDoc}
      */
     #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['title', 'context', 'answer'];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'questions.show', "#{$this->number} {$this->title}")->withLine($this->status->value);
+        return SearchHit::of(
+            $this,
+            'questions.show',
+            "#{$this->number} {$this->title}",
+        )->withLine($this->status->value);
     }
 
     /**

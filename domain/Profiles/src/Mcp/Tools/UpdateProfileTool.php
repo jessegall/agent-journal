@@ -10,13 +10,13 @@ use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Mcp\ProfileSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('profiles_update')]
 #[Description('profiles.mcp.tools.update.description')]
 final class UpdateProfileTool extends CommandTool
 {
-    protected string $name = 'profiles_update';
-
     protected string $command = UpdateProfileCommand::class;
 
     public function __construct(private readonly AccountProviderRegistry $providers) {}

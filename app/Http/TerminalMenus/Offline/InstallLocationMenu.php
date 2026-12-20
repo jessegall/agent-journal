@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -12,18 +13,10 @@ use Override;
 /**
  * The installer's screen for where the journal goes: its folder and its web address, filled in by the installer.
  */
+#[TerminalKey('install-location')]
 #[Pregenerated('installer/menus/install-location.json')]
 final class InstallLocationMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-location';
-    }
-
     /**
      * {@inheritDoc}
      */

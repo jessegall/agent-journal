@@ -38,7 +38,6 @@ return [
     // ----------[ Actions ]----------
 
     'actions.label' => 'New instructions',
-    'actions.edit' => 'Edit',
     'actions.saved' => 'Saved.',
     'actions.enable' => 'Enable',
     'actions.disable' => 'Disable',
@@ -51,17 +50,6 @@ return [
 
     'state.enabled' => 'Enabled',
     'state.disabled' => 'Disabled',
-
-    // ----------[ Form ]----------
-
-    'form.create_title' => 'New instructions',
-    'form.create_submit' => 'Create',
-    'form.edit_title' => 'Edit instructions',
-    'form.edit_submit' => 'Save',
-    'form.name_label' => 'Name',
-    'form.name_placeholder' => 'Tone',
-    'form.body_label' => 'Instructions',
-    'form.body_placeholder' => 'What every agent should read, in Markdown',
 
     // ----------[ Upload ]----------
 
@@ -87,4 +75,11 @@ return [
 
     'settings.publish_automatically.description' => 'New instructions and skills go to every agent at once. When off, they wait until you press Publish.',
     'settings.publish_automatically.label' => 'Publish automatically',
+
+    // ----------[ Editor ]----------
+
+    'editor.enabled' => 'Agents read it',
+    'editor.audience' => 'For the agents of',
+    'editor.built_in' => 'The built-in ones',
+    'editor.previous' => 'Comes after',
 ];

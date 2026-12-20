@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
-use App\Engine\Domains\DomainRegistry;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Autofill\AutofillDomain;
@@ -19,6 +16,8 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Resources\TaskResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(TasksIndexPage::class)]
 final class TasksIndexPageTest extends EngineTestCase
@@ -43,7 +42,7 @@ final class TasksIndexPageTest extends EngineTestCase
 
         config(['journal.domains' => array_values(array_diff(config('journal.domains'), [AutofillDomain::class]))]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('landing.ways', 1)

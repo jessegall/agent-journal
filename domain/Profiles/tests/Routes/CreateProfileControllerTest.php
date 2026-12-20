@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Http\Controllers\CreateProfileController;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CreateProfileController::class)]
 final class CreateProfileControllerTest extends EngineTestCase

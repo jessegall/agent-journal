@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Archives\Dto\ArchiveMember;
 use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Enums\ArchiveStatus;
@@ -14,6 +12,8 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\VerifiesArchives;
 use Override;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(VerifyToolkitArchiveCommand::class)]
 final class VerifyToolkitArchiveTest extends EngineTestCase
@@ -64,7 +64,10 @@ final class VerifyToolkitArchiveTest extends EngineTestCase
             'duckdb' => $this->program('linux/amd64'),
         ])));
 
-        $this->assertSame(ArchiveRefused::architecture('duckdb', 'linux/arm64')->getMessage(), $archive->problem->get());
+        $this->assertSame(
+            ArchiveRefused::architecture('duckdb', 'linux/arm64')->getMessage(),
+            $archive->problem->get(),
+        );
     }
 
     public function test_a_command_another_tool_gives_already_is_refused_before_anything_is_fetched(): void
@@ -84,5 +87,16 @@ final class VerifyToolkitArchiveTest extends EngineTestCase
         $this->expectException(ToolkitRefused::class);
 
         $this->dispatch(new VerifyToolkitArchiveCommand($data));
+    }
+
+    public function test_an_archive_belongs_to_who_had_it_checked(): void
+    {
+        $zip = $this->zipOf(['duckdb' => $this->program('linux/arm64')]);
+        $first = $this->checkedArchive($this->servedArchive($zip));
+        $other = $this->actor();
+        $second = $this->checkedArchive($this->servedArchive($zip));
+
+        $this->assertNotSame($first->actor_id, $second->actor_id);
+        $this->assertSame($other->actorId(), $second->actor_id);
     }
 }

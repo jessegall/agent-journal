@@ -8,10 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\PresenceReader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(SetStaleActorsOffline::class)]
 final class SetStaleActorsOfflineTest extends EngineTestCase

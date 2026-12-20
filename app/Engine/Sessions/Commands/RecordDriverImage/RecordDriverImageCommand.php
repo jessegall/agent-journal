@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Commands\RecordDriverImage;
 
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Command;
-use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Sessions\Dto\ImageChange;
 use App\Engine\Sessions\Resources\DriverImageResource;
 
@@ -14,7 +14,8 @@ use App\Engine\Sessions\Resources\DriverImageResource;
  *
  * @extends Command<DriverImageResource>
  */
-final readonly class RecordDriverImageCommand extends Command implements InternalCommand
+#[InternalCommand]
+final readonly class RecordDriverImageCommand extends Command
 {
     public function __construct(public ImageChange $change) {}
 }

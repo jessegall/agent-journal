@@ -6,7 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Http\Screens\Contracts\ChildScreen;
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Menu;
@@ -21,7 +21,7 @@ use Override;
  * A tab of the start screen, which any domain adds by naming it among its child screens: a screen of its own, and an
  * item on the start screen that opens it.
  */
-abstract class StartMenuTab extends TerminalMenu implements ChildScreen
+abstract class StartMenuTab extends TerminalMenu
 {
     /**
      * What every route that answers a tab passes: the folder's count of screens read, the sections its terminal draws, and
@@ -34,6 +34,15 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
     ];
 
     public function __construct(public readonly StartMenuTabFrame $frame) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function key(): string
+    {
+        return ChildScreen::of(static::class)->key;
+    }
 
     /**
      * What the tab's item says on the start screen beside its label, for the folder's project and what was chosen on the
@@ -58,7 +67,7 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
     #[Override]
     public function title(): string
     {
-        return static::label();
+        return ChildScreen::of(static::class)->label();
     }
 
     /**
@@ -86,7 +95,7 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
             return [];
         }
 
-        return [Menu::tabs('tabs', $this->frame->tabItems, static::key())];
+        return [Menu::tabs('tabs', $this->frame->tabItems, $this->key())];
     }
 
     /**

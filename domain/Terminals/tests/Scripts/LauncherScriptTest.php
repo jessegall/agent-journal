@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Scripts;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDocker;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDocker;
 
 /**
  * The journal command's launcher, run for real: the chat's driver folder, the flags typed after journal, the name and
@@ -113,17 +113,20 @@ final class LauncherScriptTest extends EngineTestCase
         $actual = file_get_contents("{$config}/skills/{$skill}/SKILL.md");
 
         $this->assertSame("{$skill}\n", $actual);
-        $this->assertContains("config={$config}", explode("\n", trim((string) file_get_contents("{$home}/args"), "\n")));
+
+        $haystack = explode("\n", trim((string) file_get_contents("{$home}/args"), "\n"));
+
+        $this->assertContains(
+            "config={$config}",
+            $haystack,
+        );
     }
 
     public function test_the_project_skill_folders_stay_as_they_were(): void
     {
         $home = $this->startIn('claude');
 
-        $actual = array_values(array_diff(scandir("{$home}/project/.claude/skills/mine") ?: [], [
-            '.',
-            '..',
-        ]));
+        $actual = array_values(array_diff(scandir("{$home}/project/.claude/skills/mine") ?: [], ['.', '..']));
 
         $this->assertSame(['SKILL.md'], $actual);
     }

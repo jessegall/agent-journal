@@ -115,6 +115,7 @@
     --color-tone-paused: var(--tone-paused);
     --color-paused: var(--paused);
     --color-danger: var(--danger);
+    --color-danger-fill: var(--danger-fill);
     --color-on-danger: var(--on-danger);
     --color-danger-soft: var(--danger-soft);
     --color-danger-line: var(--danger-line);
@@ -212,6 +213,7 @@
     --tone-paused: #6e6861;
     --paused: #397f78;
     --danger: #bf4f3d;
+    --danger-fill: #bf4f3d;
     --on-danger: #ffffff;
     --danger-soft: #fbf1ef;
     --danger-line: #f0d3cc;
@@ -296,7 +298,8 @@
     --tone-paused: #8a8f98;
     --paused: #5fa8a0;
     --danger: #eb6b6b;
-    --on-danger: #17181b;
+    --danger-fill: #cf3f3f;
+    --on-danger: #ffffff;
     --danger-soft: #241517;
     --danger-line: #47262a;
     --status-working: #8aa2c4;
@@ -372,19 +375,23 @@
         }
     }
 
-    /* A skeleton waiting for its content: a soft light sweeps across it; reduced motion keeps it still. */
-    .skeleton-shimmer {
-        background: linear-gradient(90deg, var(--skel) 30%, var(--hover) 50%, var(--skel) 70%);
-        background-size: 300% 100%;
-        animation: skeleton-shimmer 1.6s ease-in-out infinite;
-    }
-
     @keyframes skeleton-shimmer {
         from {
             background-position: 100% 0;
         }
         to {
             background-position: 0 0;
+        }
+    }
+
+    /* What stands in while something is read: it shows after a moment, so a quick read shows nothing. */
+    .shown-late {
+        animation: show-late var(--duration-hover) 150ms both;
+    }
+
+    @keyframes show-late {
+        from {
+            opacity: 0;
         }
     }
 
@@ -453,6 +460,73 @@
 
     .rich-text :where(p, ul, ol, pre, blockquote, table) {
         @apply mb-2.5;
+    }
+
+    /* A text on its own page is larger, and shows what to write while it is empty. */
+    .editor-text {
+        @apply text-[15px];
+    }
+
+    .editor-text :where(p, ul, ol, pre, blockquote, table) {
+        @apply mb-3.5;
+    }
+
+    .editor-text :where(li p) {
+        @apply mb-0;
+    }
+
+    .editor-text :where(ul[data-type="taskList"]) {
+        @apply list-none pl-0;
+    }
+
+    .editor-text :where(ul[data-type="taskList"] li) {
+        @apply flex items-start gap-2;
+    }
+
+    .editor-text :where(ul[data-type="taskList"] li label) {
+        @apply relative flex h-[1.65em] items-center;
+    }
+
+    .rich-text :where(table) {
+        @apply w-full border-collapse text-field;
+    }
+
+    .rich-text :where(th, td) {
+        @apply border border-line px-2.5 py-1.5 text-left align-top;
+    }
+
+    .rich-text :where(th) {
+        @apply bg-hover font-medium;
+    }
+
+    .editor-text :where(th p, td p) {
+        @apply mb-0;
+    }
+
+    .marked-words {
+        border-bottom: 1.5px solid color-mix(in srgb, var(--color-tone-warn) 60%, transparent);
+        background: color-mix(in srgb, var(--color-tone-warn) 12%, transparent);
+    }
+
+    .pointed-words {
+        background: color-mix(in srgb, var(--color-tone-warn) 24%, transparent);
+    }
+
+    .added-words {
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--color-tone-good) 18%, transparent);
+    }
+
+    .removed-words {
+        @apply text-text-3 line-through;
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+        white-space: pre-line;
+    }
+
+    .editor-text :where(p.is-editor-empty:first-child)::before {
+        @apply pointer-events-none float-left h-0 text-text-4;
+        content: attr(data-placeholder);
     }
 
     .rich-text > :last-child {

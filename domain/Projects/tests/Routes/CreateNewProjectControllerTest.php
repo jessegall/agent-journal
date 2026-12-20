@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Http\Controllers\CreateNewProjectController;
-use Domain\Projects\Http\Requests\CreateNewProjectRequest;
+use Domain\Projects\Http\Dialogs\ProjectAddedDialog;
 use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CreateNewProjectController::class)]
 final class CreateNewProjectControllerTest extends EngineTestCase
@@ -27,19 +28,44 @@ final class CreateNewProjectControllerTest extends EngineTestCase
 
         Queue::fake([PrepareProjectRepository::class]);
 
-        $next = route('projects.add.connected', ['project' => CreateNewProjectRequest::MADE_RECORD], absolute: false);
-
-        $response = $this->post(route('projects.new.store'), [
+        $response = $this->from(route('projects.index'))->post(route('projects.new.store'), [
             'name' => 'Garden planner',
-            'next' => $next,
+            'nextDialog' => DialogReferenceData::to(ProjectAddedDialog::class)->key,
         ]);
 
         $project = Project::query()->newestNumberFirst()->option()->get();
 
-        $response->assertRedirect(route('projects.add.connected', $project->id));
+        $response->assertRedirect(route('projects.index'))->assertInertiaFlash('dialog.recordId', $project->id);
 
         $this->assertSame('Garden planner', $project->name);
         $this->assertSame(StorageOperationType::PrepareRepository, $project->allOperations()->sole()->type);
+    }
+
+    public function test_without_a_dialog_the_step_goes_on_to_the_address_and_without_either_it_is_refused(): void
+    {
+        $this->actor();
+        $this->agentsDocker();
+        $this->withExceptionHandling();
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        $this->from(route('projects.index'))
+            ->post(route('projects.new.store'), [
+                'name' => 'Garden planner',
+                'next' => '/projects',
+                'nextDialog' => '',
+            ])
+            ->assertRedirect('/projects')
+            ->assertInertiaFlashMissing('dialog');
+
+        $this->from(route('projects.index'))
+            ->post(route('projects.new.store'), [
+                'name' => 'Kitchen planner',
+                'nextDialog' => '',
+            ])
+            ->assertSessionHasErrors(['next', 'nextDialog']);
+
+        $this->assertSame(1, Project::query()->count());
     }
 
     public function test_a_blank_name_is_refused_and_no_project_is_made(): void
@@ -47,16 +73,12 @@ final class CreateNewProjectControllerTest extends EngineTestCase
         $this->actor();
 
         $this->withExceptionHandling()
-            ->from(route('projects.add.new'))
+            ->from(route('projects.index'))
             ->post(route('projects.new.store'), [
                 'name' => '',
-                'next' => route(
-                    'projects.add.connected',
-                    ['project' => CreateNewProjectRequest::MADE_RECORD],
-                    absolute: false,
-                ),
+                'nextDialog' => DialogReferenceData::to(ProjectAddedDialog::class)->key,
             ])
-            ->assertRedirect(route('projects.add.new'))
+            ->assertRedirect(route('projects.index'))
             ->assertSessionHasErrors('name');
 
         $this->assertFalse(Project::query()->exists());

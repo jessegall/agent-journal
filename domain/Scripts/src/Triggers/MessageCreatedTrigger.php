@@ -9,6 +9,9 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Dto\MessageCreatedPayload;
 use Illuminate\Support\Collection;
 use Override;
@@ -16,38 +19,13 @@ use Override;
 /**
  * A message written in a chat. A script reads it only for a member of that chat.
  */
+#[TriggeredBy(MessageCreated::class, 'Agent', 'User')]
+#[WordOf(InboxesDomain::class, 'MessageCreated', MessageCreatedPayload::class)]
 final readonly class MessageCreatedTrigger extends MessageTrigger
 {
     public function __construct(InboxesApi $inboxes, private CurrentActor $current)
     {
         parent::__construct($inboxes);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'MessageCreated';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function source(): string
-    {
-        return MessageCreated::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function values(): string
-    {
-        return MessageCreatedPayload::class;
     }
 
     /**

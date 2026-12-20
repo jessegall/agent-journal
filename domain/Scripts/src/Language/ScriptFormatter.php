@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Options\Option;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Keywords\ActorStoreKeyword;
 use Domain\Scripts\Keywords\ForEachKeyword;
@@ -121,13 +122,13 @@ final readonly class ScriptFormatter
     private static function typeOf(string $line): ScriptPieceType
     {
         return match (true) {
-            self::startsWith($line, UseKeyword::words()) => ScriptPieceType::Import,
-            self::startsWith($line, GlobalScopeKeyword::words()) => ScriptPieceType::GlobalScope,
-            self::startsWith($line, LocalStoreKeyword::words()),
-            self::startsWith($line, GlobalStoreKeyword::words()),
-            self::startsWith($line, ActorStoreKeyword::words()) => ScriptPieceType::Store,
-            self::startsWith($line, LocalScopeKeyword::words()) => ScriptPieceType::LocalScope,
-            self::startsWith($line, OnKeyword::words()) => ScriptPieceType::Block,
+            self::startsWith($line, Keyword::of(UseKeyword::class)->words) => ScriptPieceType::Import,
+            self::startsWith($line, Keyword::of(GlobalScopeKeyword::class)->words) => ScriptPieceType::GlobalScope,
+            self::startsWith($line, Keyword::of(LocalStoreKeyword::class)->words),
+            self::startsWith($line, Keyword::of(GlobalStoreKeyword::class)->words),
+            self::startsWith($line, Keyword::of(ActorStoreKeyword::class)->words) => ScriptPieceType::Store,
+            self::startsWith($line, Keyword::of(LocalScopeKeyword::class)->words) => ScriptPieceType::LocalScope,
+            self::startsWith($line, Keyword::of(OnKeyword::class)->words) => ScriptPieceType::Block,
             default => ScriptPieceType::Other,
         };
     }
@@ -137,7 +138,8 @@ final readonly class ScriptFormatter
      */
     private static function depthChangeOf(string $line): int
     {
-        $opens = self::startsWith($line, IfKeyword::words()) || self::startsWith($line, ForEachKeyword::words());
+        $opensCondition = self::startsWith($line, Keyword::of(IfKeyword::class)->words);
+        $opens = $opensCondition || self::startsWith($line, Keyword::of(ForEachKeyword::class)->words);
 
         if ($opens) {
             return 1;

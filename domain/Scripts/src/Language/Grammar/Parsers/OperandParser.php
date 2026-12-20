@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
+use Domain\Scripts\Attributes\Condition;
 use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Language\Grammar\Nodes\DifferenceNode;
 use Domain\Scripts\Language\Grammar\Nodes\FieldNode;
@@ -133,7 +134,7 @@ final readonly class OperandParser
         $before = [];
 
         foreach ($this->registry->conditions() as $condition) {
-            $words = $condition::words();
+            $words = Condition::of($condition)->words;
             $position = array_search($word, $words, true);
             $isLaterWord = is_int($position) && $position > 0;
 

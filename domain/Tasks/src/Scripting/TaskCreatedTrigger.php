@@ -7,6 +7,8 @@ namespace Domain\Tasks\Scripting;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
+use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Dto\TaskCreatedPayload;
@@ -19,53 +21,10 @@ use Override;
  * A task that was created, for agents and users alike.
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
+#[TriggeredBy(TaskCreated::class, 'Agent', 'User')]
+#[WordOf(TasksDomain::class, 'TaskCreated', TaskCreatedPayload::class)]
 final readonly class TaskCreatedTrigger implements ScriptTrigger
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'TaskCreated';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function domain(): string
-    {
-        return TasksDomain::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function source(): string
-    {
-        return TaskCreated::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function recipients(): array
-    {
-        return ['Agent', 'User'];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function values(): string
-    {
-        return TaskCreatedPayload::class;
-    }
-
     /**
      * {@inheritDoc}
      *

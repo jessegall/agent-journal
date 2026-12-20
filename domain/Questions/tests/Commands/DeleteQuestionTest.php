@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Events\QuestionDeleted;
 use Domain\Questions\Resources\QuestionResource;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteQuestionCommand::class)]
 final class DeleteQuestionTest extends EngineTestCase

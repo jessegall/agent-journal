@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Scripts;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
 
 /**
  * The checkout script for real on a repository in a temporary folder: a writer's worktree shares the project's
@@ -159,6 +159,47 @@ final class CheckoutScriptTest extends EngineTestCase
             'LOCK_REASON' => $lockReason,
             'AGENT_OWNER' => '0:0',
         ])->run(['sh', base_path(self::SCRIPT)]);
+    }
+
+    public function test_a_program_the_settings_of_a_repository_name_never_runs_as_root(): void
+    {
+        $folder = "{$this->root}/project";
+
+        File::put("{$folder}/file.txt", 'one');
+        File::put("{$folder}/.gitattributes", '* filter=named');
+
+        $this->git(['add', 'file.txt']);
+        $this->git(['config', 'filter.named.clean', "sh -c 'id -u >> {$folder}/filter-ran; cat'"]);
+        $this->git(['config', 'core.fsmonitor', "touch {$folder}/watcher-ran"]);
+
+        File::put("{$folder}/file.txt", 'two');
+
+        File::chmod($this->root, 0755);
+
+        Process::run(['chown', '-R', '10001:10001', $folder])->throw();
+
+        $script = "{$this->root}/prepare.sh";
+
+        File::copy(base_path(self::SCRIPT), $script);
+
+        File::chmod($script, 0755);
+
+        $result = Process::env([
+            'MODE' => 'status',
+            'SOURCE' => $folder,
+            'AGENT_OWNER' => '10001:10001',
+        ])->run([$script])->throw();
+
+        $this->assertStringContainsString('changed file.txt', $result->output());
+
+        $actual = array_values(array_unique(explode("\n", trim(File::get("{$folder}/filter-ran")))));
+
+        $this->assertSame(
+            ['10001'],
+            $actual,
+        );
+
+        $this->assertFileDoesNotExist("{$folder}/watcher-ran");
     }
 
     /**

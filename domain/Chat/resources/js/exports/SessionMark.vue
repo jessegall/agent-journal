@@ -19,7 +19,7 @@ const EMPTY = translate("chat.frontend.exports.session_mark.empty");
 </script>
 
 <template>
-    <div class="flex max-h-80 flex-col gap-2 overflow-y-auto px-4 py-3" data-session-mark>
+    <div class="flex flex-col gap-2 px-4 py-3" data-session-mark>
         <h3 class="text-small text-text-3">{{ HOOK }}</h3>
         <pre
             class="font-mono text-badge wrap-anywhere whitespace-pre-wrap text-text"

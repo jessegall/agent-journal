@@ -81,7 +81,7 @@ function addCommand(): void {
 </script>
 
 <template>
-    <div class="flex flex-col gap-4 bg-bg p-4" data-tool-form>
+    <div class="flex flex-col gap-4 p-4" data-tool-form>
         <Field
             v-model="name"
             :label="translate('toolkits.frontend.tool.name')"
@@ -127,7 +127,6 @@ function addCommand(): void {
         </div>
         <Field
             v-model="probe"
-            code
             :label="translate('toolkits.frontend.tool.probe')"
             :hint="translate('toolkits.frontend.tool.probe_hint')"
             data-tool-probe

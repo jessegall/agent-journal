@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatsIndexPage::class)]
 final class ChatsIndexPageTest extends EngineTestCase
@@ -21,7 +21,6 @@ final class ChatsIndexPageTest extends EngineTestCase
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('frame.title', 'Chats')
-            ->where('hasTopBar', true)
             ->where('results.items.0.key', $chat->id)
             ->where('landing.ways.0.line', __('chat.landing.way_line'))
             ->where('frame.actions.primary.href', route('chats.new')));

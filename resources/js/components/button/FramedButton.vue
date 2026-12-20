@@ -29,8 +29,8 @@ const SIZE_CLASSES = {
         :pending="pending"
         :disabled="disabled"
         :download="download"
-        class="relative inline-flex items-center rounded-button border whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-45"
-        :class="[colors, SIZE_CLASSES[size], { 'w-full justify-center': isWide }]"
+        class="relative inline-flex items-center justify-center rounded-button border whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-45"
+        :class="[colors, SIZE_CLASSES[size], { 'w-full': isWide }]"
     >
         <template #default="{ isBusy }">
             <span class="inline-flex items-center gap-1.5" :class="{ invisible: isBusy }"><slot /></span>

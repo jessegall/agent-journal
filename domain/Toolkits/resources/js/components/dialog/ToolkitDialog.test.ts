@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
-import { mount, type VueWrapper } from "@vue/test-utils";
+import type { VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { bringDialogContent, closeOpenedDialog, mountOpenedDialog } from "@shared/testing/openedDialog";
 import type { ToolEditorData, ToolkitEditorData, ToolkitEditorReviewData } from "@generated/types/toolkits";
 
 type ReloadOptions = { only: string[]; data: Record<string, unknown>; onSuccess?: () => void };
@@ -19,7 +20,7 @@ vi.mock("@inertiajs/vue3", () => ({
     useForm: (values: Record<string, unknown>) => ({
         post: (href: string) => post(href, values),
     }),
-    usePage: () => ({ props: { errors: {} } }),
+    usePage: () => ({ props: { errors: {} }, url: "/" }),
 }));
 
 vi.mock("@shared/usePageActions", () => ({
@@ -71,16 +72,17 @@ describe("ToolkitDialog", () => {
         vi.useFakeTimers();
         reload.mockClear();
         post.mockClear();
-        dialog = mount(ToolkitDialog, { attachTo: document.body, props: { mode: "copy" } });
-        await dialog.setProps({ editor });
+        dialog = await mountOpenedDialog(ToolkitDialog, { mode: "copy", editor });
     });
 
     afterEach(() => {
-        dialog.unmount();
+        closeOpenedDialog(dialog);
         vi.useRealTimers();
     });
 
     const find = (selector: string) => document.body.querySelector<HTMLElement>(selector);
+
+    const bring = (values: object) => bringDialogContent(dialog, { mode: "copy", editor, ...values });
 
     const save = () => find("[data-toolkit-save]") as HTMLButtonElement;
 
@@ -89,18 +91,17 @@ describe("ToolkitDialog", () => {
         await dialog.vm.$nextTick();
         vi.runAllTimers();
 
-        expect(reload.mock.calls.filter(([options]) => options.only[0] === "editorReview")).toHaveLength(1);
+        expect(reload.mock.calls.filter(([options]) => options.only[0] === "dialog.review")).toHaveLength(1);
         expect(reload.mock.calls.at(-1)?.[0].data).toEqual({
-            mode: "copy",
             named: "Copy of Python",
             picks: ["python@1", "search@1"],
         });
 
-        await dialog.setProps({ editorReview: reviewOf("Copy of Python python@1") });
+        await bring({ review: reviewOf("Copy of Python python@1") });
 
         expect(save().disabled).toBe(true);
 
-        await dialog.setProps({ editorReview: reviewOf("Copy of Python python@1 search@1") });
+        await bring({ review: reviewOf("Copy of Python python@1 search@1") });
 
         expect(save().disabled).toBe(false);
 
@@ -117,18 +118,18 @@ describe("ToolkitDialog", () => {
     it("says why a toolkit cannot be saved", async () => {
         const refused = reviewOf("Copy of Python python@1", { problem: "Remove one of them.", preview: "" });
 
-        await dialog.setProps({ editorReview: refused });
+        await bring({ review: refused });
 
         expect(find("[data-toolkit-summary]")?.textContent).toContain(refused.problem);
         expect(save().disabled).toBe(true);
     });
 
     it("shows no commands of an earlier choice while its review arrives", async () => {
-        await dialog.setProps({ editorReview: reviewOf("Copy of Python python@1 jq@1", { commands: ["jq"] }) });
+        await bring({ review: reviewOf("Copy of Python python@1 jq@1", { commands: ["jq"] }) });
 
         expect(find("[data-toolkit-summary]")?.textContent).not.toContain("jq");
 
-        await dialog.setProps({ editorReview: reviewOf("Copy of Python python@1") });
+        await bring({ review: reviewOf("Copy of Python python@1") });
 
         expect(find("[data-toolkit-summary]")?.textContent).toContain("python3");
     });
@@ -146,7 +147,7 @@ describe("ToolkitDialog", () => {
     });
 
     it("makes a new tool in the dialog's place and goes back to the toolkit", async () => {
-        await dialog.setProps({ toolEditor });
+        await bring({ tool: toolEditor });
 
         find("[data-new-tool]")?.click();
         await dialog.vm.$nextTick();

@@ -6,7 +6,7 @@ namespace Domain\Profiles\Http\Requests;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Mcp\JournalServer;
+use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
@@ -22,9 +22,10 @@ final class ProfileFormRequest extends FormRequest
      * What an agent starts with is filled in; what it may use is left empty to allow everything.
      *
      * @param  AccountProviderRegistry  $providers
+     * @param  ToolIndex  $tools
      * @return array<string, mixed>
      */
-    public function rules(AccountProviderRegistry $providers): array
+    public function rules(AccountProviderRegistry $providers, ToolIndex $tools): array
     {
         $toolTypes = array_column(ToolType::cases(), 'value');
 
@@ -37,7 +38,7 @@ final class ProfileFormRequest extends FormRequest
             'tools' => ['array'],
             'tools.*' => [Rule::in($toolTypes)],
             'journalTools' => ['array'],
-            'journalTools.*' => [Rule::in(JournalServer::toolNames())],
+            'journalTools.*' => [Rule::in($tools->names())],
             'folders' => ['nullable', 'string'],
             'canDispatchSubagents' => ['required', 'boolean'],
             'canDispatchNativeSubagents' => [

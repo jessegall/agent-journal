@@ -9,6 +9,7 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
@@ -22,6 +23,7 @@ use Override;
  *
  * @extends ChatItemMenu<DriverRunFileChangeResource>
  */
+#[ContextMenu(self::KEY)]
 final readonly class ChangedFileMenu extends ChatItemMenu
 {
     /**
@@ -37,15 +39,6 @@ final readonly class ChangedFileMenu extends ChatItemMenu
     public function __construct(InboxesApi $inboxes, private DriverRunStore $runs)
     {
         parent::__construct($inboxes);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
     }
 
     /**

@@ -7,13 +7,14 @@ namespace Tests\Http;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Settings\ServiceLogPage;
 use App\Http\Requests\ServiceLogRequest;
+use App\Http\Screens\Attributes\ChildScreen;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ServiceLogPage::class)]
 final class ServiceLogPageTest extends EngineTestCase
@@ -48,14 +49,14 @@ final class ServiceLogPageTest extends EngineTestCase
             ->where('panel.openKey', 'log')
             ->where('panel.component.path', 'pages/settings/partials/ServiceLogPanel')
             ->where('panel.closeHref', route('settings.services'))
-            ->where('panel.heading', ServiceLogPage::label())
+            ->where('panel.heading', ChildScreen::of(ServiceLogPage::class)->label())
             ->has('panel.tabs', 1)
             ->where('serviceLog.container', 'journal-fake-app-1')
             ->has('serviceLog.lines', 2)
             ->where('serviceLog.lines.0.time', '2026-12-15T18:19:23.567393182Z')
             ->where('serviceLog.lines.1.time', null)
             ->where('serviceLog.cutNote', null)
-            ->where('sectionGroups.2.links.1.isCurrent', true)
+            ->where('sectionGroups.2.links.2.isCurrent', true)
             ->etc());
     }
 

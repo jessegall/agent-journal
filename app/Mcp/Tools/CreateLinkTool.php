@@ -11,13 +11,13 @@ use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('links_create')]
 #[Description('core.mcp.tools.create_link.description')]
 final class CreateLinkTool extends CommandTool
 {
-    protected string $name = 'links_create';
-
     protected string $command = CreateLinkCommand::class;
 
     public function __construct(private readonly RecordTypeRegistry $types) {}

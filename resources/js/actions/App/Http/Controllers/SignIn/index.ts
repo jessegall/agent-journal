@@ -1,11 +1,11 @@
 import SignInController from './SignInController'
-import SignOutController from './SignOutController'
 import ConfirmSignInCodeController from './ConfirmSignInCodeController'
+import SignOutController from './SignOutController'
 
 const SignIn = {
     SignInController: Object.assign(SignInController, SignInController),
-    SignOutController: Object.assign(SignOutController, SignOutController),
     ConfirmSignInCodeController: Object.assign(ConfirmSignInCodeController, ConfirmSignInCodeController),
+    SignOutController: Object.assign(SignOutController, SignOutController),
 }
 
 export default SignIn

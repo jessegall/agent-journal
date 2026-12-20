@@ -10,31 +10,24 @@ use App\Engine\Options\Some;
 use App\Http\Pages\Settings\DomainSettingsPage;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\Attributes\ParentPage;
-use App\Http\Screens\Contracts\PanelScreen;
+use App\Http\Screens\Attributes\SettingsOf;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * One domain's section of the settings with a panel of that domain open beside it. A domain adds a panel to its own
- * section by listing its page, which extends this one and names the domain, among its child screens.
+ * section by listing its page, which extends this one, among its child screens.
  */
 #[ParentPage(DomainSettingsPage::class)]
-abstract class DomainSettingsPanelPageLayout extends DomainSettingsPageLayout implements PanelScreen
+abstract class DomainSettingsPanelPageLayout extends DomainSettingsPageLayout
 {
-    /**
-     * The domain whose section the panel opens beside.
-     *
-     * @return class-string<Domain>
-     */
-    abstract public static function domain(): string;
-
     /**
      * The section of the panel's own domain; not found beside the section of another domain.
      */
     #[Override]
     protected function openSection(): SettingGroupData
     {
-        $isSectionDomain = $this->request->domain()::class === static::domain();
+        $isSectionDomain = $this->request->domain()::class === SettingsOf::of(static::class)->domain;
 
         if (! $isSectionDomain) {
             throw new NotFoundHttpException();

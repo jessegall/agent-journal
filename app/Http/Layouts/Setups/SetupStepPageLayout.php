@@ -195,9 +195,7 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
     private function skip(Option $position = new None()): SetupActionData|Optional
     {
         foreach ($position as $found) {
-            $isSkippable = $found->setup->isOptional;
-
-            if ($isSkippable) {
+            if ($found->setup->isOptional) {
                 return SetupActionData::skip($found->setup);
             }
         }
@@ -234,5 +232,14 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
             $this->isWide(),
             $this->isFinished(),
         );
+    }
+
+    /**
+     * A step has a header of its own with the way back.
+     */
+    #[Override]
+    final protected function showsTopBar(): bool
+    {
+        return false;
     }
 }

@@ -4,8 +4,9 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Field from "@components/form/Field.vue";
 import NumberedStep from "@components/list/NumberedStep.vue";
 import DeviceCodeSteps from "./DeviceCodeSteps.vue";
+import { translate } from "@shared/translate";
 import { code as loginCodeRoute } from "@generated/routes/accounts/logins";
-import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/agents";
+import type { AddAccountDialog, AddAccountDialogData } from "@generated/types/agents";
 
 /**
  * The steps of a sign-in that waits for the user: the code to enter on the provider's page, or the
@@ -16,7 +17,7 @@ import type { AddAccountDialogData, AccountsIndexPage } from "@generated/types/a
 
 const props = defineProps<{
     dialog: AddAccountDialogData;
-    login: AccountsIndexPage["accountLogins"][number];
+    login: AddAccountDialog["logins"][number];
     formId: string;
 }>();
 
@@ -52,7 +53,7 @@ function sendCode(): void {
             <NumberedStep :number="1" :title="dialog.signInStepTitle" :line="dialog.signInStepLine">
                 <template v-if="login.challengeUrl">
                     <SecondaryButton :href="login.challengeUrl" class="self-start" data-open-sign-in>
-                        {{ dialog.openLinkLabel }}
+                        {{ translate("agents.frontend.account_login.open_again") }}
                     </SecondaryButton>
                 </template>
             </NumberedStep>

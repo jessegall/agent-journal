@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Http\TerminalMenus\Offline;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Offline\InstallClusterProgressMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(InstallClusterProgressMenu::class)]
 final class InstallClusterProgressMenuTest extends EngineTestCase

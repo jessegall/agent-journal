@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Concerns\InspectsDeclaredAttributes;
+use App\Engine\Reflection\Exceptions\AttributeMissing;
 use App\Engine\Reflection\Exceptions\ClassMissing;
 use App\Engine\Reflection\Exceptions\MethodMissing;
 use App\Engine\Reflection\Exceptions\ParameterNotNative;
@@ -944,6 +945,56 @@ final class Reflector implements InstanceComparator
     public function classAndParents(): array
     {
         return [$this, ...$this->parent()->map(fn (self $parent) => $parent->classAndParents())->getOrElse([])];
+    }
+
+    /**
+     * This class or the nearest class it extends that carries the attribute; none when no class does.
+     *
+     * @param  class-string  $attribute
+     * @return Option<Reflector<object>>
+     */
+    public function findClassWithAttribute(string $attribute): Option
+    {
+        $carrying = array_find(
+            $this->classAndParents(),
+            static fn (self $class): bool => $class->hasAttribute($attribute),
+        );
+
+        return Option::fromValue($carrying);
+    }
+
+    /**
+     * The attribute of this class or of the nearest class it extends that carries one.
+     *
+     * @template A of object
+     *
+     * @param  class-string<A>  $type
+     * @return A
+     *
+     * @throws AttributeMissing
+     */
+    public function inheritedAttribute(string $type): object
+    {
+        return $this->findClassWithAttribute($type)->getOrElse($this)->attribute($type);
+    }
+
+    /**
+     * The attributes of exactly this class on it and on each class it extends, nearest first.
+     *
+     * @template A of object
+     *
+     * @param  class-string<A>  $type
+     * @return list<A>
+     */
+    public function inheritedAttributes(string $type): array
+    {
+        $attributes = [];
+
+        foreach ($this->classAndParents() as $class) {
+            array_push($attributes, ...$class->attributes($type));
+        }
+
+        return $attributes;
     }
 
     /**

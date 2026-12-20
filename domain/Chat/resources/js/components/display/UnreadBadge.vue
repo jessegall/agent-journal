@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import CountBadge from "@components/display/CountBadge.vue";
+
 /**
- * How many messages of a chat you have not read, in a red badge; nothing when you have read them all.
+ * How many messages of a chat you have not read; nothing when you have read them all.
  */
 
 // ----------[ Setup ]----------
@@ -11,12 +13,5 @@ defineProps<{
 </script>
 
 <template>
-    <template v-if="count > 0">
-        <span
-            class="inline-grid min-h-3.5 min-w-3.5 place-items-center rounded-full bg-danger px-[3px] text-[10px] leading-none font-semibold text-on-danger tabular-nums"
-            data-unread-badge
-        >
-            {{ count }}
-        </span>
-    </template>
+    <CountBadge :count="count" data-unread-badge />
 </template>

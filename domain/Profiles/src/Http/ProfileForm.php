@@ -14,7 +14,7 @@ use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\DialogReferenceData;
-use App\Mcp\JournalServer;
+use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
@@ -28,10 +28,12 @@ use Illuminate\Support\Str;
  */
 final readonly class ProfileForm
 {
+    public function __construct(private InstructionComposer $composer, private ToolIndex $tools) {}
+
     /**
      * The form of a new profile.
      */
-    public static function forNew(InstructionComposer $composer): CreationFormData
+    public function forNew(): CreationFormData
     {
         $start = ProfileStartFieldFactory::ofNew();
         $access = ProfileAccessData::from([]);
@@ -39,7 +41,7 @@ final readonly class ProfileForm
         return CreationFormData::of(
             DialogReferenceData::to(CreateProfileCommand::class),
             __('profiles.form.for_new.title'),
-            self::fieldsOf($composer, $start, $access, []),
+            $this->fieldsOf($start, $access, []),
             __('profiles.form.for_new.submit'),
             route('profiles.store'),
         );
@@ -48,15 +50,14 @@ final readonly class ProfileForm
     /**
      * The form that changes the profile, with the switches of the pieces the viewer gets.
      */
-    public static function forEdit(Profile $profile, InstructionComposer $composer, Actor $viewer): CreationFormData
+    public function forEdit(Profile $profile, Actor $viewer): CreationFormData
     {
         $title = __('profiles.form.for_edit.title', ['number' => $profile->number]);
         $url = route('profiles.update', $profile->id);
 
         $start = ProfileStartFieldFactory::ofProfile($profile->asResource());
 
-        $fields = self::fieldsOf(
-            $composer,
+        $fields = $this->fieldsOf(
             $start,
             $profile->access,
             $profile->requirements->items(),
@@ -64,7 +65,7 @@ final readonly class ProfileForm
             new Some($profile->brief),
         );
 
-        $switches = self::switchesField($composer->switchableLabels($viewer), $profile->excluded_instructions);
+        $switches = self::switchesField($this->composer->switchableLabels($viewer), $profile->excluded_instructions);
 
         return CreationFormData::of(DialogReferenceData::to(UpdateProfileCommand::class), $title, [
             ...$fields,
@@ -76,7 +77,6 @@ final readonly class ProfileForm
      * Every field of the form with the values it shows first: what an agent starts with, what it may use and what must
      * pass before it stops.
      *
-     * @param  InstructionComposer  $composer
      * @param  ProfileStartFieldFactory  $start
      * @param  ProfileAccessData  $access
      * @param  list<ProfileRequirementData>  $requirements
@@ -84,8 +84,7 @@ final readonly class ProfileForm
      * @param  Option<string>  $brief  none for a new profile
      * @return list<CreationFieldData>
      */
-    private static function fieldsOf(
-        InstructionComposer $composer,
+    private function fieldsOf(
         ProfileStartFieldFactory $start,
         ProfileAccessData $access,
         array $requirements,
@@ -93,8 +92,8 @@ final readonly class ProfileForm
         Option $brief = new None(),
     ): array {
         return [
-            ...self::startFields($composer, $start, $name, $brief),
-            ...self::accessFields($access),
+            ...$this->startFields($start, $name, $brief),
+            ...$this->accessFields($access),
             self::requirementsField($requirements),
         ];
     }
@@ -139,19 +138,17 @@ final readonly class ProfileForm
     /**
      * What an agent of the profile starts with.
      *
-     * @param  InstructionComposer  $composer
      * @param  ProfileStartFieldFactory  $start
      * @param  Option<string>  $name
      * @param  Option<string>  $brief
      * @return list<CreationFieldData>
      */
-    private static function startFields(
-        InstructionComposer $composer,
+    private function startFields(
         ProfileStartFieldFactory $start,
         Option $name = new None(),
         Option $brief = new None(),
     ): array {
-        $placeholders = self::optionsOf($composer->placeholderDescriptions());
+        $placeholders = self::optionsOf($this->composer->placeholderDescriptions());
 
         return [
             CreationFieldData::text(
@@ -195,7 +192,7 @@ final readonly class ProfileForm
      * @param  ProfileAccessData  $access
      * @return list<CreationFieldData>
      */
-    private static function accessFields(ProfileAccessData $access): array
+    private function accessFields(ProfileAccessData $access): array
     {
         $folders = Option::fromValue(implode("\n", $access->folders));
 
@@ -211,7 +208,7 @@ final readonly class ProfileForm
                 'journalTools',
                 __('profiles.form.access_fields.label.journal_tools'),
                 __('profiles.form.every_journal_tool'),
-                self::journalToolOptions(),
+                $this->journalToolOptions(),
                 $access->journalTools,
                 new Some(__('profiles.form.journal_tools_hint')),
             ),
@@ -264,14 +261,14 @@ final readonly class ProfileForm
      *
      * @return list<CreationOptionData>
      */
-    private static function journalToolOptions(): array
+    private function journalToolOptions(): array
     {
         return array_map(
             static fn (string $name): CreationOptionData => CreationOptionData::from([
                 'value' => $name,
                 'label' => $name,
             ]),
-            JournalServer::toolNames(),
+            $this->tools->names(),
         );
     }
 

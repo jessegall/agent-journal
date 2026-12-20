@@ -70,7 +70,14 @@ return [
         'except' => ['_inertia/devtools*'],
         'redact' => [
             'keys' => ['code', 'token', 'secret', 'password', 'password_confirmation', 'key', 'apiKey', 'journalToken'],
-            'headers' => ['cookie', 'set-cookie', 'authorization', 'proxy-authorization', 'x-xsrf-token', 'x-csrf-token'],
+            'headers' => [
+                'cookie',
+                'set-cookie',
+                'authorization',
+                'proxy-authorization',
+                'x-xsrf-token',
+                'x-csrf-token',
+            ],
         ],
     ],
 

@@ -18,9 +18,9 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Resources\ProcessResource;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Override;
+use Tests\Support\EngineTestCase;
 
 /**
  * A test of what runs in an agent's container, against the Docker mock and shared folders under the test storage.
@@ -98,7 +98,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
     protected function writeOutput(ProcessResource $process, string $text): void
     {
         $root = config()->string('journal.accounts.driver_stdio_root');
-        $folder = new AgentContainer($process->actorId)->sharedFolderIn($root).'/processes';
+        $folder = new AgentContainer($process->actorId)->processesFolderIn($root);
 
         File::ensureDirectoryExists($folder);
 

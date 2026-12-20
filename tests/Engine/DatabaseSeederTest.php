@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfileFilters;
 use Illuminate\Support\Facades\Hash;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(DatabaseSeeder::class)]
 final class DatabaseSeederTest extends EngineTestCase

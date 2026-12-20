@@ -296,8 +296,10 @@ final readonly class PhpTextReader
             $callName->select('__')->isDefined() => new Some('a key'),
             $call instanceof Attribute && ! self::isTextAttribute($call) => new Some('a name in an attribute'),
             self::isOneOf(self::LOG_CALLS, $callName) => new Some('a line of a log'),
-            preg_match('/^(select|insert|create|update|delete|drop|alter|with|set)\s|\{ .+ \}$/', $words) === 1 => new Some('a query'),
+            preg_match('/^(select|insert|create|update|delete|drop|alter|with|set|case when)\s|\{ .+ \}$|, \?\)$/', $words) === 1 => new Some('a query'),
             preg_match('/^([\/~#]).*\1[a-zA-Z]*$/s', $words) === 1 => new Some('a pattern'),
+            preg_match('/^[A-Z][a-z]+ realm=/', $words) === 1 => new Some('a header of a response'),
+            $name->select('rel')->isDefined() => new Some('an attribute of a link'),
             preg_match('/^\{[a-z_.]+\}$/', $words) === 1 => new Some('a value the screen fills in'),
             $this->memberAround($holder)->select('rules')->isDefined() => new Some('a rule for a form'),
             $this->memberAround($holder)->select('words')->isDefined() => new Some('a word of the script language'),
@@ -461,8 +463,9 @@ final readonly class PhpTextReader
 
         $parent = $node->getAttribute('parent');
         $isKey = $parent instanceof ArrayItem && $parent->key === $node;
+        $isCondition = $parent instanceof MatchArm && $parent->body !== $node;
 
-        return $isText && ! $isKey && ! $parent instanceof Expr\BinaryOp\Concat;
+        return $isText && ! $isKey && ! $isCondition && ! $parent instanceof Expr\BinaryOp\Concat;
     }
 
     /**

@@ -7,11 +7,11 @@ namespace Tests\Engine;
 use App\Engine\Secrets\Console\CredentialServiceValidator;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\CredentialServiceClient;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(CredentialServiceValidator::class)]
 final class CredentialServiceValidatorTest extends EngineTestCase

@@ -27,6 +27,9 @@ const state = computed<AgentState | undefined>(() => (props.tab.isWaiting ? "wai
     <template v-if="tab.agent">
         <DriverMark :mark="tab.agent.mark" :size="12" :state="state" />
     </template>
+    <template v-else-if="!tab.closeUrl">
+        <Icon name="plus" size="sm" class="text-text-3" />
+    </template>
     <template v-if="tab.isPinned">
         <Icon name="pin" size="sm" class="text-text-3" />
     </template>

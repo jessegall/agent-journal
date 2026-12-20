@@ -6,6 +6,9 @@ namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Reflection\Reflector;
+use Domain\Scripts\Attributes\Condition;
+use Domain\Scripts\Attributes\Keyword;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptCondition;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Enums\ScriptGrammarWord;
@@ -55,7 +58,10 @@ final class ScriptVocabularyData extends JournalData
      */
     public static function ofLanguage(ScriptRegistry $registry): self
     {
-        $enumValues = array_map(static fn (RegisteredEnum $enum): array => array_keys($enum->values()), $registry->enums());
+        $enumValues = array_map(
+            static fn (RegisteredEnum $enum): array => array_keys($enum->values()),
+            $registry->enums(),
+        );
 
         return self::from([
             'keywords' => array_map(self::keywordOf(...), $registry->keywords()),
@@ -75,7 +81,7 @@ final class ScriptVocabularyData extends JournalData
     private static function keywordOf(ScriptKeyword $keyword): ScriptWordData
     {
         return ScriptWordData::from([
-            'words' => $keyword::words(),
+            'words' => Keyword::of($keyword)->words,
             'help' => $keyword->help(),
         ]);
     }
@@ -86,7 +92,7 @@ final class ScriptVocabularyData extends JournalData
     private static function comparisonOf(ScriptCondition $condition): ScriptWordData
     {
         return ScriptWordData::from([
-            'words' => implode(' ', $condition::words()),
+            'words' => Condition::of($condition)->phrase,
             'help' => $condition->help(),
         ]);
     }
@@ -96,11 +102,12 @@ final class ScriptVocabularyData extends JournalData
      */
     private static function triggerOf(RegisteredTrigger $registered): ScriptNameData
     {
-        $values = Reflector::of($registered->trigger->values())->properties();
+        $word = WordOf::of($registered->trigger);
+        $values = Reflector::of($word->values)->properties();
 
         return ScriptNameData::from([
             'name' => $registered->name(),
-            'key' => $registered->trigger::key(),
+            'key' => $word->key,
             'valuesName' => $registered->valuesName(),
             'values' => ScriptValueData::collect($values),
         ]);
@@ -111,7 +118,8 @@ final class ScriptVocabularyData extends JournalData
      */
     private static function commandOf(RegisteredDispatch $registered): ScriptNameData
     {
-        $values = Reflector::of($registered->command->values())->properties();
+        $word = WordOf::of($registered->command);
+        $values = Reflector::of($word->values)->properties();
 
         return ScriptNameData::from([
             'name' => $registered->name(),

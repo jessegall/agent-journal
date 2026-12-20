@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Records\RecordReference;
+use Domain\Scripts\Attributes\BindsRecord;
 use Domain\Scripts\Contracts\ScriptBinding;
 
 /**
@@ -14,7 +15,7 @@ use Domain\Scripts\Contracts\ScriptBinding;
  */
 final readonly class ScriptBindingRegistry
 {
-    public function __construct(private DomainRegistry $domains) {}
+    public function __construct(private Journal $journal) {}
 
     /**
      * Every record an actor has whose scripts run for it, written type:id.
@@ -26,7 +27,7 @@ final readonly class ScriptBindingRegistry
     {
         $records = [];
 
-        foreach ($this->bindings() as $binding) {
+        foreach ($this->journal->extensions()->implementing(ScriptBinding::class)->make() as $binding) {
             foreach ($binding->recordsOf($actor) as $record) {
                 $records[] = $record->toText();
             }
@@ -40,19 +41,8 @@ final readonly class ScriptBindingRegistry
      */
     public function isRegistered(RecordReference $record): bool
     {
-        return array_any(
-            $this->bindings(),
-            static fn (ScriptBinding $binding): bool => $record->isOf($binding->record()),
-        );
-    }
+        $names = $this->journal->extensions()->implementing(ScriptBinding::class)->names();
 
-    /**
-     * The kinds of record of the enabled domains.
-     *
-     * @return list<ScriptBinding>
-     */
-    private function bindings(): array
-    {
-        return $this->domains->extensionsOf(ScriptBinding::class);
+        return array_any($names, static fn (string $binding): bool => $record->isOf(BindsRecord::of($binding)->record));
     }
 }

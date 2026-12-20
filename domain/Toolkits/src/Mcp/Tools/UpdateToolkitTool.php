@@ -13,13 +13,13 @@ use Domain\Toolkits\Mcp\ToolkitSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('toolkits_update')]
 #[Description('toolkits.mcp.tools.update.description')]
 final class UpdateToolkitTool extends CommandTool
 {
-    protected string $name = 'toolkits_update';
-
     protected string $command = UpdateToolkitEntryCommand::class;
 
     public function __construct(private readonly ToolkitDrafter $drafter) {}

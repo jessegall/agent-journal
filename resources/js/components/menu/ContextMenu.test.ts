@@ -207,7 +207,7 @@ describe("ContextMenu", () => {
         rightClick("first");
         await nextTick();
 
-        expect(document.querySelectorAll("[data-menu-loading-row]")).toHaveLength(5);
+        expect(document.querySelectorAll("[data-menu-loading-row]")).toHaveLength(3);
         expect(document.querySelector("[data-menu-loading]")?.getAttribute("aria-label")).toBe(shell.menu.loading);
 
         await answer(reloads[0], replyTo(reloads[0]!));
@@ -221,9 +221,9 @@ describe("ContextMenu", () => {
         rightClick("first");
         await answer(reloads[0], undefined);
 
-        expect(document.querySelector("[data-context-failed]")?.textContent).toBe(shell.menu.failed);
+        expect(document.querySelector("[data-menu-notice]")?.textContent).toBe(shell.menu.failed);
 
-        document.querySelector<HTMLElement>("[data-context-retry]")?.click();
+        document.querySelector<HTMLElement>("[data-menu-retry]")?.click();
         await answer(reloads[1], replyTo(reloads[1]!));
 
         expect(reloads).toHaveLength(2);

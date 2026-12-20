@@ -6,14 +6,14 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
-use App\Http\Data\PageNoticeData;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PanelComponent;
+use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Data\ChatFileEditData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatFileEditsDataResolver;
 use Inertia\LiveProp;
-use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,6 +21,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One chat with its File edits panel beside it.
  */
 #[TypeScript]
+#[PanelComponent('components/display/ChatFileEditPanel')]
+#[ChildScreen('file-edits', 'chats.file-edits', 'chat.pages.file_edits.label', Icon::File, 30)]
+#[EmptyNotice('chat.pages.file_edits.empty_notice.title', 'chat.pages.file_edits.empty_notice.text')]
 final class ChatFileEditsPage extends ChatPanelPageLayout
 {
     /**
@@ -31,50 +34,4 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     #[DataCollectionOf(ChatFileEditData::class)]
     #[DataResolver(ChatFileEditsDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
-
-    #[Override]
-    public static function key(): string
-    {
-        return 'file-edits';
-    }
-
-    #[Override]
-    public static function label(): string
-    {
-        return __('chat.pages.file_edits.label');
-    }
-
-    #[Override]
-    public static function icon(): Icon
-    {
-        return Icon::File;
-    }
-
-    #[Override]
-    public static function route(): string
-    {
-        return 'chats.file-edits';
-    }
-
-    #[Override]
-    public static function position(): int
-    {
-        return 30;
-    }
-
-    #[Override]
-    public static function emptyNotice(): PageNoticeData
-    {
-        return PageNoticeData::from([
-            'icon' => Icon::File,
-            'title' => __('chat.pages.file_edits.empty_notice.title'),
-            'text' => __('chat.pages.file_edits.empty_notice.text'),
-        ]);
-    }
-
-    #[Override]
-    public static function panelComponent(): PageComponentData
-    {
-        return PageComponentData::ofPage(self::class, 'components/display/ChatFileEditPanel');
-    }
 }

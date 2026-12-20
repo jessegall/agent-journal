@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Comparisons;
 
+use Domain\Scripts\Attributes\Condition;
 use Domain\Scripts\Contracts\ScriptComparison;
 use Domain\Scripts\Language\ComparisonSignature;
 use Override;
@@ -11,14 +12,9 @@ use Override;
 /**
  * The comparison IS.
  */
+#[Condition('IS')]
 final readonly class EqualityComparison implements ScriptComparison
 {
-    #[Override]
-    public static function words(): array
-    {
-        return ['IS'];
-    }
-
     #[Override]
     public function operands(): ComparisonSignature
     {

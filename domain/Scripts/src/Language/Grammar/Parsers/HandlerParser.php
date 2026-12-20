@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
@@ -29,7 +30,7 @@ final readonly class HandlerParser
         $triggerName = self::triggerNameAt($cursor);
         $valuesName = self::valuesNameAt($cursor, $triggerName);
         $statements = $cursor->statements();
-        $endLine = $cursor->close(OnKeyword::words(), $position);
+        $endLine = $cursor->close(Keyword::of(OnKeyword::class)->words, $position);
 
         return HandlerNode::of(
             $triggerName,
@@ -48,7 +49,7 @@ final readonly class HandlerParser
     {
         $reason = __('scripts.language.grammar.parsers.handler.begins_with_on');
 
-        $cursor->expect(OnKeyword::words(), $reason);
+        $cursor->expect(Keyword::of(OnKeyword::class)->words, $reason);
 
         return $cursor->expectName($reason);
     }

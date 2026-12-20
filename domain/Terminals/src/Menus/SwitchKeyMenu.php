@@ -6,6 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -15,6 +16,7 @@ use Override;
  * The key that switches between a running driver and its settings: a function key from F1 to F12, or off, with the
  * current one chosen.
  */
+#[TerminalKey('switch-key')]
 #[Pregenerated('domain/Terminals/resources/terminal/offline/switch-key.json')]
 final class SwitchKeyMenu extends TerminalMenu
 {
@@ -24,15 +26,6 @@ final class SwitchKeyMenu extends TerminalMenu
      * @var list<string>
      */
     private const array KEYS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'off'];
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'switch-key';
-    }
 
     /**
      * {@inheritDoc}

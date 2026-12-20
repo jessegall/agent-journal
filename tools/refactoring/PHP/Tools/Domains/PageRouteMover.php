@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use App\CoreClassRegistry;
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Screens\Attributes\Route;
-use App\Http\Screens\Contracts\ScreenProvider;
-use App\Http\Screens\CoreScreenProvider;
 use InvalidArgumentException;
+use LogicException;
 use Override;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
+use PhpParser\Node\Const_;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -23,10 +25,10 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
-use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -38,7 +40,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Moves each Route::page() of a routes file onto its page as #[Route(...)] and into the domain's screens(). A child
+ * Moves each Route::page() of a routes file onto its page as #[Route(...)] and among the pages its domain registers. A child
  * screen, whose address stands in its ROUTE constant, only loses that constant; a routes file left empty goes too. Takes
  * no arguments.
  */
@@ -88,7 +90,7 @@ final class PageRouteMover extends RefactorTool
 
                 $file->markChanged();
 
-                self::listScreens(self::providerFileOf($tree, $file), $pages);
+                self::listPages(self::providerFileOf($tree, $file), $pages);
             }
         }
     }
@@ -231,7 +233,7 @@ final class PageRouteMover extends RefactorTool
     }
 
     /**
-     * The file of the class that lists the screens of the routes file's domain, or of the journal itself.
+     * The file of the class that registers the pages of the routes file's domain, or of the journal itself.
      */
     private static function providerFileOf(CodebaseTree $tree, TreeFile $routes): TreeFile
     {
@@ -245,28 +247,23 @@ final class PageRouteMover extends RefactorTool
             }
         }
 
-        return $tree->declaringFileOf(CoreScreenProvider::class);
+        return $tree->declaringFileOf(CoreClassRegistry::class);
     }
 
     /**
-     * Puts the pages in front of the screens the class lists already.
+     * Puts the pages in front of those the class registers already.
      *
      * @param  TreeFile  $file
      * @param  list<string>  $pages
      * @return void
      */
-    private static function listScreens(TreeFile $file, array $pages): void
+    private static function listPages(TreeFile $file, array $pages): void
     {
         $class = $file->nodesOf(Class_::class)[0];
-        $method = $class->getMethod('screens') ?? self::addedScreens($file, $class);
-
-        /**
-         * @var Return_&object{expr: Array_} $return
-         */
-        $return = $method->stmts[0];
+        $registered = self::registeredPagesOf($class, self::registersOf($file, $class));
         $listed = [];
 
-        foreach ($return->expr->items as $item) {
+        foreach ($registered->items as $item) {
             $named = self::classNamed($item->value);
             $isMoved = $named->isDefined() && in_array($named->get(), $pages, true);
 
@@ -277,35 +274,67 @@ final class PageRouteMover extends RefactorTool
 
         $file->importAll($pages);
 
-        $return->expr = new Array_([
+        $registered->items = [
             ...array_map(static fn (string $page): ArrayItem => new ArrayItem(self::classConstant($page)), $pages),
             ...$listed,
-        ], ['kind' => Array_::KIND_SHORT]);
+        ];
 
         $file->markChanged();
     }
 
     /**
-     * The method that lists the screens, added behind routes() in a class that had none.
+     * The class's Registers, put on a class that had none.
      */
-    private static function addedScreens(TreeFile $file, Class_ $class): ClassMethod
+    private static function registersOf(TreeFile $file, Class_ $class): Attribute
     {
-        $method = new ClassMethod('screens', [
-            'flags' => Class_::MODIFIER_PUBLIC,
-            'returnType' => new Identifier('array'),
-            'stmts' => [new Return_(new Array_([], ['kind' => Array_::KIND_SHORT]))],
-            'attrGroups' => [new AttributeGroup([new Attribute(new Name('Override'))])],
-        ]);
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if (CodebaseTree::resolvedNameOf($attribute->name) === Registers::class) {
+                    return $attribute;
+                }
+            }
+        }
 
-        $file->import(ScreenProvider::class);
+        $file->import(Registers::class);
 
-        $class->implements[] = new Name('ScreenProvider');
+        $registers = new Attribute(new Name('Registers', ['resolvedName' => new FullyQualified(Registers::class)]));
 
-        $position = array_search($class->getMethod('routes'), array_values($class->stmts), true);
+        $class->attrGroups[] = new AttributeGroup([$registers]);
 
-        array_splice($class->stmts, $position === false ? count($class->stmts) : $position + 1, 0, [$method]);
+        return $registers;
+    }
 
-        return $method;
+    /**
+     * The list of pages the attribute holds, or that of the class's constant it names; an empty one is added where it has
+     * none.
+     */
+    private static function registeredPagesOf(Class_ $class, Attribute $registers): Array_
+    {
+        $pages = array_find($registers->args, static fn (Arg $argument): bool => $argument->name?->toString() === 'pages');
+
+        if ($pages === null) {
+            $pages = new Arg(new Array_([], ['kind' => Array_::KIND_SHORT]), name: new Identifier('pages'));
+
+            $registers->args[] = $pages;
+        }
+
+        if ($pages->value instanceof Array_) {
+            return $pages->value;
+        }
+
+        $constants = array_merge([], ...array_column($class->getConstants(), 'consts'));
+
+        $isListed = static fn (Const_ $constant): bool => $pages->value instanceof ClassConstFetch
+            && $pages->value->name instanceof Identifier
+            && $constant->name->toString() === $pages->value->name->toString();
+
+        $listed = array_find($constants, $isListed)?->value;
+
+        if ($listed instanceof Array_) {
+            return $listed;
+        }
+
+        throw new LogicException('The pages of '.$class->name?->toString().' stand in no list.');
     }
 
     /**

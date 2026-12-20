@@ -6,6 +6,7 @@ namespace Domain\Projects\Http\Pages\Setups;
 
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Screens\Attributes\Route;
@@ -15,6 +16,8 @@ use Domain\Projects\Http\Resolvers\LinkCommandResolver;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -36,8 +39,8 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
      * Where the step moves on to once the folder is linked.
      */
     #[Computed]
-    public string $nextHref {
-        get => $this->stageAfter();
+    public ClosureLazy|NextStepData $nextStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at($this->stageAfter()));
     }
 
     /**

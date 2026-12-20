@@ -19,12 +19,12 @@ final class VersionData extends JournalData
     /**
      * @param  list<ReaderFieldData>  $fields  the state, the version that runs and the newest one
      * @param  PageActionData  $updateAction  Update now
-     * @param  Option<UpdateLogDialogData>  $logDialog  the dialog of the last update's log; none before the first update
+     * @param  Option<PageActionData>  $logAction  shows the last update's log; none before the first update
      */
     public function __construct(
         #[DataCollectionOf(ReaderFieldData::class)]
         public readonly array $fields,
         public readonly PageActionData $updateAction,
-        public readonly Option $logDialog,
+        public readonly Option $logAction,
     ) {}
 }

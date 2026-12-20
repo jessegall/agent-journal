@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Jobs;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Jobs\DockNewDocument;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(DockNewDocument::class)]
 final class DockNewDocumentTest extends EngineTestCase

@@ -25,7 +25,12 @@ final class QuestionActionsData extends RecordActionsData
     public static function fromQuestion(Question $question): self
     {
         return self::answerOf($question, self::of([]))
-            ->withDelete(DeleteQuestionCommand::class, $question->id, __('questions.actions.delete_question'), __('questions.actions.deleted'));
+            ->withDelete(
+                DeleteQuestionCommand::class,
+                $question->id,
+                __('questions.actions.delete_question'),
+                __('questions.actions.deleted'),
+            );
     }
 
     /**
@@ -41,8 +46,19 @@ final class QuestionActionsData extends RecordActionsData
             'notice' => __('questions.actions.answered'),
         ]);
 
-        $field = CreationFieldData::multiline('answer', __('questions.actions.answer_label'), __('questions.actions.answer_placeholder'));
-        $form = CreationFormData::of(DialogReferenceData::to(AnswerQuestionCommand::class), __('questions.actions.answer'), [$field], __('questions.actions.answer'), $address);
+        $field = CreationFieldData::multiline(
+            'answer',
+            __('questions.actions.answer_label'),
+            __('questions.actions.answer_placeholder'),
+        );
+
+        $form = CreationFormData::of(
+            DialogReferenceData::to(AnswerQuestionCommand::class),
+            __('questions.actions.answer'),
+            [$field],
+            __('questions.actions.answer'),
+            $address,
+        );
 
         return $actions->withPrimaryForm(__('questions.actions.answer'), $form);
     }

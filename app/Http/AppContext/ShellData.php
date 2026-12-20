@@ -16,7 +16,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ShellData extends JournalData
 {
     /**
-     * @param  string  $breadcrumbLabel
      * @param  string  $actionsLabel
      * @param  string  $searchLabel
      * @param  string  $searchResultsLabel
@@ -35,8 +34,6 @@ final class ShellData extends JournalData
      * @param  string  $pagesLabel
      * @param  string  $ownerLabel
      * @param  string  $memberLabel
-     * @param  string  $focusModeLabel
-     * @param  string  $leaveFocusModeLabel
      * @param  string  $reconnecting
      * @param  string  $retry
      * @param  MenuData  $accountMenu
@@ -44,7 +41,6 @@ final class ShellData extends JournalData
      * @param  list<string>  $menuOwners
      */
     public function __construct(
-        public readonly string $breadcrumbLabel,
         public readonly string $actionsLabel,
         public readonly string $searchLabel,
         public readonly string $searchResultsLabel,
@@ -63,8 +59,6 @@ final class ShellData extends JournalData
         public readonly string $pagesLabel,
         public readonly string $ownerLabel,
         public readonly string $memberLabel,
-        public readonly string $focusModeLabel,
-        public readonly string $leaveFocusModeLabel,
         public readonly string $reconnecting,
         public readonly string $retry,
         public readonly MenuData $accountMenu,
@@ -82,7 +76,6 @@ final class ShellData extends JournalData
     public static function withSignOut(string $signOutHref, array $menuOwners): self
     {
         return new self(
-            breadcrumbLabel: __('core.app_context.shell.with_sign_out.breadcrumb_label'),
             actionsLabel: __('core.app_context.shell.with_sign_out.actions_label'),
             searchLabel: __('core.app_context.shell.with_sign_out.search_label'),
             searchResultsLabel: __('core.app_context.shell.with_sign_out.search_results_label'),
@@ -101,8 +94,6 @@ final class ShellData extends JournalData
             pagesLabel: __('core.app_context.shell.with_sign_out.pages_label'),
             ownerLabel: __('core.app_context.shell.with_sign_out.owner_label'),
             memberLabel: __('core.app_context.shell.with_sign_out.member_label'),
-            focusModeLabel: __('core.app_context.shell.with_sign_out.focus_mode_label'),
-            leaveFocusModeLabel: __('core.app_context.shell.with_sign_out.leave_focus_mode_label'),
             reconnecting: __('core.app_context.shell.with_sign_out.reconnecting'),
             retry: __('core.app_context.shell.with_sign_out.retry'),
             accountMenu: AccountMenu::of($signOutHref),

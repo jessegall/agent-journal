@@ -1,27 +1,30 @@
 <script setup lang="ts">
 /**
- * Settings or other rows in one bordered card, under a title when it has one.
+ * Settings or other lines below each other under their title, each with a thin line below it.
  */
 
 // ----------[ Setup ]----------
 
 withDefaults(
     defineProps<{
-        title?: string;
+        title?: string | null;
+        line?: string | null;
     }>(),
     {
-        title: undefined,
+        title: null,
+        line: null,
     },
 );
 </script>
 
 <template>
-    <section class="flex flex-col gap-2" data-setting-group-card>
+    <section class="flex flex-col" data-setting-group-card>
         <template v-if="title">
-            <h3 class="px-0.5 text-small font-semibold text-text-2" data-settings-label>{{ title }}</h3>
+            <h3 class="m-0 text-body font-semibold text-text" data-settings-label>{{ title }}</h3>
         </template>
-        <div class="overflow-hidden rounded-card border border-line">
-            <slot />
-        </div>
+        <template v-if="line">
+            <p class="m-0 text-small text-text-3">{{ line }}</p>
+        </template>
+        <div :class="{ 'mt-1.5': title || line }"><slot /></div>
     </section>
 </template>

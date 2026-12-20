@@ -6,6 +6,7 @@ namespace Domain\Projects\Http\Pages\Setups;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupActionData;
@@ -43,16 +44,16 @@ final class ProjectsConnectedSetupPage extends SetupStepPageLayout
      * Where Connect another project goes.
      */
     #[Computed]
-    public string $anotherHref {
-        get => route('setup.connect');
+    public ClosureLazy|NextStepData $anotherStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connect')));
     }
 
     /**
      * Where Continue goes: the accounts step.
      */
     #[Computed]
-    public string $nextHref {
-        get => $this->stageAfter();
+    public ClosureLazy|NextStepData $nextStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at($this->stageAfter()));
     }
 
     /**

@@ -141,6 +141,14 @@ final class ReflectedParameter
     }
 
     /**
+     * Whether the parameter is declared as a yes or no.
+     */
+    public function isBoolean(): bool
+    {
+        return $this->type()->map(static fn (DeclaredType $declared): string => $declared->name())->isSameAs(Option::fromValue('bool'));
+    }
+
+    /**
      * The declared type's name when it is the given class or one of its subclasses; none for any other or no type.
      *
      * @template TClass of object

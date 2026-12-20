@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Comparisons;
 
+use Domain\Scripts\Attributes\Condition;
 use Domain\Scripts\Contracts\ScriptComparison;
 use Domain\Scripts\Language\ComparisonSignature;
 use Override;
@@ -11,14 +12,9 @@ use Override;
 /**
  * The comparison STARTS WITH.
  */
+#[Condition('STARTS', 'WITH')]
 final readonly class PrefixComparison implements ScriptComparison
 {
-    #[Override]
-    public static function words(): array
-    {
-        return ['STARTS', 'WITH'];
-    }
-
     #[Override]
     public function operands(): ComparisonSignature
     {

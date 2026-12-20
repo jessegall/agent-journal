@@ -16,7 +16,6 @@ use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\DispatchRequest;
@@ -24,6 +23,7 @@ use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\ProjectFilters;
 
 #[Handles(DispatchAgentCommand::class)]
 final readonly class DispatchAgentHandler extends CommandHandler
@@ -31,7 +31,6 @@ final readonly class DispatchAgentHandler extends CommandHandler
     public function __construct(
         private CurrentRun $current,
         private AgentsApi $agents,
-        private InboxesApi $inboxes,
         private ProfilesApi $profiles,
         private ProjectsApi $projects,
     ) {}
@@ -127,13 +126,11 @@ final readonly class DispatchAgentHandler extends CommandHandler
         AgentContract $parent,
         DispatchRequest $request,
     ): void {
-        $brief = $this->inboxes->send($inboxId, $data->work);
-
         $this->agents->assignSubagent(
             $parent->id,
             $child->id,
             $inboxId,
-            $brief->id,
+            $data->work,
             $request->subject,
             $request->requestDigest,
             $request->inputDigest,
@@ -146,10 +143,11 @@ final readonly class DispatchAgentHandler extends CommandHandler
     private function receiptOf(AgentAssignmentContract $assignment, AgentContract $parent): DispatchedAgentData
     {
         $gone = DelegationRefused::assignmentGone();
-        $checkout = $this->projects->subagentCheckout($assignment->inboxId)->getOrThrow($gone);
+        $held = $this->projects->findMany(ProjectFilters::forAssignment($assignment->inboxId))->first();
+        $project = Option::fromValue($held)->getOrThrow($gone);
         $found = $this->agents->findMany(AgentFilters::forActors($assignment->childActorId))->first();
         $child = Option::fromValue($found)->getOrThrow($gone);
 
-        return DispatchedAgentData::ofAssignment($child, $parent, $checkout, $assignment->inboxId);
+        return DispatchedAgentData::ofAssignment($child, $parent, $project->checkout(), $assignment->inboxId);
     }
 }

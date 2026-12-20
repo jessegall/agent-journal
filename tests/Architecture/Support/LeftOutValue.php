@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ConstFetch;
@@ -19,6 +20,7 @@ use PhpParser\Node\Param;
  */
 enum LeftOutValue
 {
+    use ComparesSelf;
     case None;
     case EmptyList;
     case Off;

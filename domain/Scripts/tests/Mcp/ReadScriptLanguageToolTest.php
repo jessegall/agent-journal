@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Mcp\Tools\ReadScriptLanguageTool;
 use Domain\Scripts\Tests\Fixtures\EchoKeyword;
 use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Override;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(ReadScriptLanguageTool::class)]
 final class ReadScriptLanguageToolTest extends EngineTestCase
@@ -29,7 +30,7 @@ final class ReadScriptLanguageToolTest extends EngineTestCase
         $this->actor();
 
         JournalServer::tool(ReadScriptLanguageTool::class)->assertSee([
-            EchoKeyword::words(),
+            Keyword::of(EchoKeyword::class)->words,
             new EchoKeyword()->help(),
         ]);
     }

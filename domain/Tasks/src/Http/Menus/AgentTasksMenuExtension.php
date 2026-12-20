@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Menus;
 
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
+use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -18,18 +19,10 @@ use Override;
 /**
  * Adds Show tasks to the menu of an agent: the tasks it works on.
  */
+#[ExtendsMenu(RecordMenu::KEY)]
 final readonly class AgentTasksMenuExtension implements MenuExtension
 {
     public function __construct(private AgentsApi $agents) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function menuKey(): string
-    {
-        return RecordMenu::KEY;
-    }
 
     /**
      * {@inheritDoc}
@@ -39,7 +32,9 @@ final readonly class AgentTasksMenuExtension implements MenuExtension
     {
         $record = RecordReference::findInText($request->subject)->filter(self::isAgent(...));
 
-        foreach ($record->flatMap(fn (RecordReference $reference) => $this->agents->find($reference->id)) as $agent) {
+        foreach ($record->flatMap(
+            fn (RecordReference $reference) => $this->agents->findById($reference->id),
+        ) as $agent) {
             $action = PageActionData::visit(__('tasks.agent_tasks.show_tasks'), route('tasks.actor', $agent->actorId));
 
             return $menu->withGroup(MenuGroupData::ofActions('tasks', [$action]));

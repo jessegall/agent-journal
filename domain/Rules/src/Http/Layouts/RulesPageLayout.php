@@ -74,7 +74,11 @@ abstract class RulesPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::multiline('text', __('rules.creation_forms.label'), __('rules.creation_forms.placeholder')),
+            CreationFieldData::multiline(
+                'text',
+                __('rules.creation_forms.label'),
+                __('rules.creation_forms.placeholder'),
+            ),
         ];
 
         $title = __('rules.creation_forms.title');

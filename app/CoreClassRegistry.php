@@ -1,0 +1,304 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App;
+
+use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
+use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
+use App\Engine\Bus\Command;
+use App\Engine\Domains\Attributes\Registers;
+use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
+use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
+use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
+use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
+use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
+use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
+use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Instructions\InstructionFileSource;
+use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
+use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
+use App\Engine\Projects\Commands\DeleteScratchVolume\DeleteScratchVolumeCommand;
+use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
+use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
+use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
+use App\Engine\Publishing\Commands\CreateRemovedText\CreateRemovedTextCommand;
+use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
+use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublicationCommand;
+use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
+use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
+use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
+use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
+use App\Engine\Sessions\Commands\RecordDriverImage\RecordDriverImageCommand;
+use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
+use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
+use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
+use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
+use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
+use App\Engine\Texts\TextFilesMount;
+use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
+use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
+use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
+use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
+use App\Http\Menus\CodeBlockMenu;
+use App\Http\Menus\PageMenu;
+use App\Http\Menus\PanelMenu;
+use App\Http\Menus\RecordMenu;
+use App\Http\Menus\SetupMenu;
+use App\Http\Menus\TextMenu;
+use App\Http\Pages\Login\AppCodeChallengePage;
+use App\Http\Pages\Login\BackupCodeChallengePage;
+use App\Http\Pages\Login\LoginPage;
+use App\Http\Pages\PageObject;
+use App\Http\Pages\Settings\DomainSettingsPage;
+use App\Http\Pages\Settings\RequestLogEntryPage;
+use App\Http\Pages\Settings\RequestLogSettingsPage;
+use App\Http\Pages\Settings\ServiceLogPage;
+use App\Http\Pages\Settings\ServicesSettingsPage;
+use App\Http\Pages\Settings\SettingsPage;
+use App\Http\Pages\Settings\SystemLogEntryPage;
+use App\Http\Pages\Settings\SystemLogSettingsPage;
+use App\Http\Pages\Setups\FirstAccount\BackupCodesSetupPage;
+use App\Http\Pages\Setups\FirstAccount\DoneSetupPage;
+use App\Http\Pages\Setups\FirstAccount\EmailSetupPage;
+use App\Http\Pages\Setups\FirstAccount\ExtraSecuritySetupPage;
+use App\Http\Pages\Setups\FirstAccount\NameSetupPage;
+use App\Http\Pages\Setups\FirstAccount\PasswordSetupPage;
+use App\Http\Pages\Setups\FirstAccount\ScanSetupPage;
+use App\Http\Pages\Setups\FirstAccount\WelcomeSetupPage;
+use App\Http\TerminalMenus\Files\TerminalTextsFile;
+use App\Http\TerminalMenus\Offline\DockerAccessMenu;
+use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
+use App\Http\TerminalMenus\Offline\FailureMenu;
+use App\Http\TerminalMenus\Offline\FolderInUseMenu;
+use App\Http\TerminalMenus\Offline\InstallClusterMenu;
+use App\Http\TerminalMenus\Offline\InstallClusterProgressMenu;
+use App\Http\TerminalMenus\Offline\InstallDockerMenu;
+use App\Http\TerminalMenus\Offline\InstallDomainMenu;
+use App\Http\TerminalMenus\Offline\InstallFailureMenu;
+use App\Http\TerminalMenus\Offline\InstallGuideMenu;
+use App\Http\TerminalMenus\Offline\InstallLocationMenu;
+use App\Http\TerminalMenus\Offline\InstallMenu;
+use App\Http\TerminalMenus\Offline\InstallPermissionMenu;
+use App\Http\TerminalMenus\Offline\InstallProgressMenu;
+use App\Http\TerminalMenus\Offline\InstallReachMenu;
+use App\Http\TerminalMenus\Offline\InstallReadyMenu;
+use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
+use App\Http\TerminalMenus\Offline\InstallReviewMenu;
+use App\Http\TerminalMenus\Offline\InstallSharingMenu;
+use App\Http\TerminalMenus\Offline\InstallWhereMenu;
+use App\Http\TerminalMenus\Offline\OpenPageMenu;
+use App\Http\TerminalMenus\Offline\ReplaceInstallMenu;
+use App\Http\TerminalMenus\Offline\StartDockerMenu;
+use App\Http\TerminalMenus\Offline\StartOverMenu;
+use App\Http\TerminalMenus\Offline\UnfinishedInstallMenu;
+use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
+use App\Http\TerminalMenus\TerminalMenu;
+use App\Mcp\Tools\CreateLinkTool;
+use App\Mcp\Tools\DeleteLinkTool;
+use App\Mcp\Tools\IndexSystemLogTool;
+use App\Mcp\Tools\LearnShellClassificationTool;
+use App\Mcp\Tools\ReadProcessTool;
+use App\Mcp\Tools\ResetSettingTool;
+use App\Mcp\Tools\SearchTool;
+use App\Mcp\Tools\StartProcessTool;
+use App\Mcp\Tools\StopProcessTool;
+use App\Mcp\Tools\UpdateSettingTool;
+use Laravel\Mcp\Server\Tool;
+
+/**
+ * Names the classes the journal has itself, whichever domains run.
+ */
+#[Registers(
+    commands: self::COMMANDS,
+    tools: self::TOOLS,
+    pages: self::PAGES,
+    extensions: [
+        ...self::MENUS,
+        ...self::TERMINAL_MENUS,
+        TerminalTextsFile::class,
+        InstructionFileSource::class,
+        JournalToolsPlaceholder::class,
+        TextFilesMount::class,
+    ],
+)]
+final class CoreClassRegistry
+{
+    /**
+     * The commands of the engine's own parts.
+     *
+     * @var list<class-string<Command>>
+     */
+    private const array COMMANDS = [
+        CreateFirstUserCommand::class,
+        ConfirmTwoStepCommand::class,
+        CreateLinkCommand::class,
+        DeleteLinkCommand::class,
+        RecordAgentSessionCommand::class,
+        RecordDriverImageCommand::class,
+        StartFreshSessionCommand::class,
+        CreateLocalAccountCommand::class,
+        DeleteAccountCommand::class,
+        UpdateAccountCommand::class,
+        RecordAccountUsageCommand::class,
+        RecordUsageLimitsCommand::class,
+        StartAccountLoginCommand::class,
+        ShowAccountLoginChallengeCommand::class,
+        FinishAccountLoginCommand::class,
+        SubmitAccountLoginCodeCommand::class,
+        CancelAccountLoginCommand::class,
+        UpdateSettingCommand::class,
+        ResetSettingCommand::class,
+        ResetSettingsCommand::class,
+        CreateDriverRunCommand::class,
+        EndDriverRunCommand::class,
+        ComparePublicationCommand::class,
+        DeleteScratchVolumeCommand::class,
+        ReserveScratchVolumeCommand::class,
+        CreatePublicationVersionCommand::class,
+        CreateRemovedTextCommand::class,
+        PublishAgentFilesCommand::class,
+        UpdateAgentPublicationCommand::class,
+        StopDriverRunCommand::class,
+        RecordHookCallCommand::class,
+        ReceiveHookCallCommand::class,
+        RecordFileChangesCommand::class,
+        RecordToolRefusalCommand::class,
+        FinishProcessCommand::class,
+        CreateBackgroundProcessCommand::class,
+        StopProcessCommand::class,
+        RecordShellSegmentsCommand::class,
+        RecordShellSegmentSignalCommand::class,
+        RecordActorPresenceCommand::class,
+        UpdateStaleActorPresencesCommand::class,
+        MarkActorOfflineCommand::class,
+        RecordSetupProgressCommand::class,
+        RecordServedRequestCommand::class,
+        RecordSystemLogEntryCommand::class,
+        UpdateDomainSwitchCommand::class,
+        LearnShellClassificationCommand::class,
+        ListenHookCommand::class,
+        ListenEventCommand::class,
+        PushRootStatesCommand::class,
+        NotifyUpdateChangeCommand::class,
+        RequestFactoryResetCommand::class,
+        RequestUninstallCommand::class,
+        RequestUpdateCommand::class,
+    ];
+
+    /**
+     * The tools of the engine's own commands.
+     *
+     * @var list<class-string<Tool>>
+     */
+    private const array TOOLS = [
+        CreateLinkTool::class,
+        LearnShellClassificationTool::class,
+        DeleteLinkTool::class,
+        SearchTool::class,
+        IndexSystemLogTool::class,
+        UpdateSettingTool::class,
+        ResetSettingTool::class,
+        StartProcessTool::class,
+        ReadProcessTool::class,
+        StopProcessTool::class,
+    ];
+
+    /**
+     * The journal's own pages. They open with or without a signed-in user, so each names the middleware that checks it.
+     *
+     * @var list<class-string<PageObject>>
+     */
+    private const array PAGES = [
+        LoginPage::class,
+        AppCodeChallengePage::class,
+        BackupCodeChallengePage::class,
+        SettingsPage::class,
+        SystemLogSettingsPage::class,
+        SystemLogEntryPage::class,
+        RequestLogSettingsPage::class,
+        RequestLogEntryPage::class,
+        ServicesSettingsPage::class,
+        ServiceLogPage::class,
+        DomainSettingsPage::class,
+        WelcomeSetupPage::class,
+        NameSetupPage::class,
+        EmailSetupPage::class,
+        PasswordSetupPage::class,
+        ExtraSecuritySetupPage::class,
+        ScanSetupPage::class,
+        BackupCodesSetupPage::class,
+        DoneSetupPage::class,
+    ];
+
+    /**
+     * The menus every page may open.
+     *
+     * @var list<class-string>
+     */
+    private const array MENUS = [
+        RecordMenu::class,
+        SetupMenu::class,
+        PageMenu::class,
+        PanelMenu::class,
+        CodeBlockMenu::class,
+        TextMenu::class,
+    ];
+
+    /**
+     * The screens of the installer and those every terminal shows, written ahead of time.
+     *
+     * @var list<class-string<TerminalMenu>>
+     */
+    private const array TERMINAL_MENUS = [
+        InstallMenu::class,
+        InstallRequirementsMenu::class,
+        InstallWhereMenu::class,
+        InstallClusterMenu::class,
+        InstallReachMenu::class,
+        InstallDomainMenu::class,
+        InstallSharingMenu::class,
+        InstallLocationMenu::class,
+        FolderInUseMenu::class,
+        UnfinishedInstallMenu::class,
+        StartOverMenu::class,
+        ExistingInstallMenu::class,
+        ReplaceInstallMenu::class,
+        InstallReviewMenu::class,
+        InstallProgressMenu::class,
+        InstallClusterProgressMenu::class,
+        InstallDockerMenu::class,
+        InstallPermissionMenu::class,
+        InstallGuideMenu::class,
+        DockerAccessMenu::class,
+        StartDockerMenu::class,
+        WaitForDockerMenu::class,
+        InstallFailureMenu::class,
+        InstallReadyMenu::class,
+        OpenPageMenu::class,
+        FailureMenu::class,
+    ];
+}

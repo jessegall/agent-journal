@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Bus\CommandBus;
-use App\Engine\Domains\DomainRegistry;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -16,6 +13,8 @@ use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Jobs\UndockProject;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(UndockProject::class)]
 final class UndockProjectTest extends EngineTestCase
@@ -69,7 +68,8 @@ final class UndockProjectTest extends EngineTestCase
 
         config(['journal.domains' => array_values($domains)]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
+
         $this->app->forgetInstance(CommandBus::class);
     }
 }

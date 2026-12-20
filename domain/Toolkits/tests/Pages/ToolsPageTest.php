@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Data\ToolEditorData;
+use Domain\Toolkits\Http\Dialogs\ToolDialog;
 use Domain\Toolkits\Http\Pages\ToolsPage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Inertia\Testing\AssertableInertia;
 use Override;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ToolsPage::class)]
 final class ToolsPageTest extends EngineTestCase
@@ -45,6 +46,7 @@ final class ToolsPageTest extends EngineTestCase
 
         $this->get(route('toolkits.tools'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
+            ->where('breadcrumbs.0.href', route('toolkits.index'))
             ->has('results.items', 10)
             ->where('results.items', fn ($items): bool => collect($items)->pluck('line', 'label')->only([
                 'ripgrep',
@@ -61,21 +63,21 @@ final class ToolsPageTest extends EngineTestCase
                 'ripgrep' => trans_choice('toolkits.usage.toolkits', 1),
             ])
             ->where('frame.actions.primary.label', __('toolkits.actions.new_tool'))
-            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(ToolEditorData::class)->key));
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(ToolDialog::class)->key));
     }
 
     public function test_the_form_of_a_new_tool_offers_the_steps_that_install_programs_and_what_is_taken(): void
     {
-        $this->get(route('toolkits.tools'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('toolEditor')
-            ->reloadOnly('toolEditor', fn (AssertableInertia $reload) => $reload
-                ->where('toolEditor.steps', fn ($steps): bool => collect($steps)->pluck('key')->sort()->values()->all() === [
-                    'python-runtime',
-                    'search-tools',
-                ])
-                ->where('toolEditor.commandOwners.rg', 'ripgrep')
-                ->where('toolEditor.probe', ToolEditorData::PROBE)
-                ->where('toolEditor.baseCommands', fn ($commands): bool => collect($commands)->contains('git'))));
+        $this->assertDialog(route('toolkits.tools'), DialogReferenceData::to(ToolDialog::class), fn (
+            AssertableInertia $dialog,
+        ) => $dialog
+            ->where('dialog.steps', fn ($steps): bool => collect($steps)->pluck('key')->sort()->values()->all() === [
+                'python-runtime',
+                'search-tools',
+            ])
+            ->where('dialog.commandOwners.rg', 'ripgrep')
+            ->where('dialog.probe', ToolEditorData::PROBE)
+            ->where('dialog.baseCommands', fn ($commands): bool => collect($commands)->contains('git')));
     }
 
     public function test_a_new_tool_made_from_its_form_shows_in_the_list(): void
@@ -95,7 +97,9 @@ final class ToolsPageTest extends EngineTestCase
             'commands' => 'py3',
         ]);
 
-        $this->get(route('toolkits.tools', ['search' => 'Python 3']))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(
+            route('toolkits.tools', ['search' => 'Python 3']),
+        )->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.line', $line)
             ->where('results.items.0.usage', trans_choice('toolkits.usage.toolkits', 0)));

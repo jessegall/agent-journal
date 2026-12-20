@@ -4,29 +4,35 @@ declare(strict_types=1);
 
 namespace Domain\Instructions;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Publishing\Contracts\PublishedChangeProvider;
+use App\Engine\Publishing\Attributes\Publishes;
 use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ScreenProvider;
+use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
+use Domain\Instructions\Commands\DraftUserInstruction\DraftUserInstructionCommand;
+use Domain\Instructions\Commands\MoveUserInstruction\MoveUserInstructionCommand;
+use Domain\Instructions\Commands\PublishUserInstruction\PublishUserInstructionCommand;
+use Domain\Instructions\Commands\RestoreUserInstruction\RestoreUserInstructionCommand;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
-use Domain\Instructions\Events\UserInstructionCreated;
-use Domain\Instructions\Events\UserInstructionDeleted;
-use Domain\Instructions\Events\UserInstructionUpdated;
+use Domain\Instructions\Events\UserInstructionEvent;
+use Domain\Instructions\Http\Pages\InstructionCommentsPage;
+use Domain\Instructions\Http\Pages\InstructionDetailsPage;
+use Domain\Instructions\Http\Pages\InstructionHistoryPage;
+use Domain\Instructions\Http\Pages\InstructionRevisionPage;
 use Domain\Instructions\Http\Pages\InstructionShowPage;
 use Domain\Instructions\Http\Pages\InstructionsIndexPage;
+use Domain\Instructions\Http\Pages\ShippedInstructionDetailsPage;
 use Domain\Instructions\Http\Pages\ShippedInstructionShowPage;
 use Domain\Instructions\Instructions\UserInstructionSource;
 use Domain\Instructions\Mcp\Tools\CreateUserInstructionTool;
@@ -38,7 +44,32 @@ use Override;
 /**
  * Registers the Instructions domain: the pieces of instructions a user writes for every agent.
  */
-final readonly class InstructionsDomain implements Domain, ExtensionProvider, PublishedChangeProvider, ScreenProvider
+#[Publishes(UserInstructionEvent::class)]
+#[Registers(
+    models: ['instruction' => UserInstruction::class],
+    commands: [
+        CreateUserInstructionCommand::class,
+        DraftUserInstructionCommand::class,
+        MoveUserInstructionCommand::class,
+        PublishUserInstructionCommand::class,
+        RestoreUserInstructionCommand::class,
+        UpdateUserInstructionCommand::class,
+        DeleteUserInstructionCommand::class,
+    ],
+    tools: [CreateUserInstructionTool::class, UpdateUserInstructionTool::class, DeleteUserInstructionTool::class],
+    pages: [
+        InstructionsIndexPage::class,
+        InstructionShowPage::class,
+        InstructionHistoryPage::class,
+        InstructionCommentsPage::class,
+        InstructionDetailsPage::class,
+        InstructionRevisionPage::class,
+        ShippedInstructionShowPage::class,
+        ShippedInstructionDetailsPage::class,
+    ],
+    extensions: [UserInstructionSource::class],
+)]
+final readonly class InstructionsDomain implements Domain
 {
     #[Override]
     public function title(): string
@@ -56,24 +87,9 @@ final readonly class InstructionsDomain implements Domain, ExtensionProvider, Pu
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class],
+            required: [InboxesDomain::class, AgentsDomain::class],
+            optional: [CommentsDomain::class],
         );
-    }
-
-    #[Override]
-    public function commands(): array
-    {
-        return [
-            CreateUserInstructionCommand::class,
-            UpdateUserInstructionCommand::class,
-            DeleteUserInstructionCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [CreateUserInstructionTool::class, UpdateUserInstructionTool::class, DeleteUserInstructionTool::class];
     }
 
     #[Override]
@@ -95,24 +111,6 @@ final readonly class InstructionsDomain implements Domain, ExtensionProvider, Pu
     }
 
     #[Override]
-    public function screens(): array
-    {
-        return [InstructionsIndexPage::class, InstructionShowPage::class, ShippedInstructionShowPage::class];
-    }
-
-    #[Override]
-    public function recordTypes(): array
-    {
-        return ['instruction' => UserInstruction::class];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(UserInstruction::class);
-    }
-
-    #[Override]
     public function settings(): array
     {
         return [
@@ -128,26 +126,16 @@ final readonly class InstructionsDomain implements Domain, ExtensionProvider, Pu
     }
 
     #[Override]
-    public function states(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('instructions.index', __('instructions.navigation.label'), Icon::Journal, section: NavigationSection::Knowledge, position: 50));
-    }
-
-    #[Override]
-    public function publishedChangeEvents(): array
-    {
-        return [UserInstructionCreated::class, UserInstructionUpdated::class, UserInstructionDeleted::class];
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [UserInstructionSource::class];
+        return Navigation::of(
+            new NavigationItem(
+                'instructions.index',
+                __('instructions.navigation.label'),
+                Icon::Journal,
+                section: NavigationSection::Knowledge,
+                position: 50,
+            ),
+        );
     }
 }

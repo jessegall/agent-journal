@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
@@ -16,6 +14,8 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(RecloneMenuExtension::class)]
 final class RecloneMenuExtensionTest extends EngineTestCase
@@ -41,7 +41,11 @@ final class RecloneMenuExtensionTest extends EngineTestCase
         $this->removeServices();
 
         $this->assertNotContains(self::GROUP, $this->groupKeysOf($failed));
-        $this->assertThrows(fn () => $this->dispatch(new StartRepositoryReimportCommand($failed->id)), IntegrationAccountRefused::class);
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new StartRepositoryReimportCommand($failed->id)),
+            IntegrationAccountRefused::class,
+        );
     }
 
     public function test_a_project_whose_retry_runs_or_cloned_offers_no_clone_again(): void

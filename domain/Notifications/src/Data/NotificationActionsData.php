@@ -33,6 +33,11 @@ final class NotificationActionsData extends RecordActionsData
 
         return self::of([])
             ->withPrimaryAction($mark)
-            ->withDelete(DeleteNotificationCommand::class, $notification->id, __('notifications.actions.delete_question'), __('notifications.actions.deleted'));
+            ->withDelete(
+                DeleteNotificationCommand::class,
+                $notification->id,
+                __('notifications.actions.delete_question'),
+                __('notifications.actions.deleted'),
+            );
     }
 }

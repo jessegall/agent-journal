@@ -18,6 +18,7 @@ vi.mock("@shared/useViewerEvent", () => ({ useViewerEvent: () => undefined }));
 vi.mock("@inertiajs/vue3", () => ({
     InfiniteScroll: { name: "InfiniteScroll", template: "<div><slot /></div>" },
     Link: { template: "<a><slot /></a>" },
+    usePage: () => ({ props: {} }),
     router: { visit, reload, post, optimistic, on: () => () => undefined },
     useForm: (data: Record<string, unknown>) =>
         reactive({
@@ -39,6 +40,7 @@ vi.mock("@inertiajs/vue3", () => ({
         }),
 }));
 
+const { useDialog } = await import("@shared/useDialog");
 const { default: ChatConversation } = await import("./ChatConversation.vue");
 const { dayTime } = await import("@shared/format");
 const { clockTime } = await import("@shared/format");
@@ -53,6 +55,11 @@ const { default: RecordCard } = await import("../components/display/RecordCard.v
 enableAutoUnmount(afterEach);
 
 const conversation = {
+    markDialog: {
+        key: "chat.mark",
+        recordId: null,
+        component: { owner: "Chat", path: "components/dialog/ChatMarkDialog" },
+    },
     key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     title: "Talk",
     reactions: ["👍"],
@@ -282,30 +289,16 @@ it("never folds a compaction into the marks around it", () => {
     expect(shown).toEqual([1, 1, 1]);
 });
 
-it("opens the mark chosen by its id with the dialog value of that mark, and closes it again", async () => {
-    const markDialog = {
-        id: "x1",
-        facts: [],
-        component: null,
-        content: null,
-        action: null,
-        isRunning: false,
-        status: "",
-    };
+it("opens the dialog of the mark that is chosen", async () => {
     const page = shallowMount(ChatConversation, {
-        props: { conversation, entries: list([entry("x1", "mark")]), markDialog },
+        props: { conversation, entries: list([entry("x1", "mark")]) },
         global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
     });
 
-    await page.findComponent(ChatTurn).vm.$emit("update:openMark", "x1");
+    await page.findComponent(ChatTurn).vm.$emit("openMark", "x1");
 
-    const dialog = page.findComponent({ name: "ChatMarkDialog" });
-    expect(dialog.props("mark").id).toBe("x1");
-    expect(dialog.props("detail")).toEqual(markDialog);
-
-    await dialog.vm.$emit("close");
-
-    expect(page.findComponent({ name: "ChatMarkDialog" }).exists()).toBe(false);
+    expect(useDialog().opened.value?.reference).toEqual({ ...conversation.markDialog, recordId: "x1" });
+    useDialog().close();
 });
 
 it("folds every mark between two messages into one turn", () => {

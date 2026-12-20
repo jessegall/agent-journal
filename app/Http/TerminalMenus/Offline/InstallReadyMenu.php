@@ -6,6 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Keys\MenuKey;
 use App\Http\TerminalMenus\Menu;
@@ -15,18 +16,10 @@ use Override;
 /**
  * The installer's last screen: where the journal answers and where it was installed, with O to open its setup page.
  */
+#[TerminalKey('install-ready')]
 #[Pregenerated('installer/menus/install-ready.json')]
 final class InstallReadyMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-ready';
-    }
-
     /**
      * {@inheritDoc}
      */

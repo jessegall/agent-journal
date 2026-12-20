@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -22,7 +22,8 @@ use Override;
 /**
  * The menu of one record: its leading actions, the others, and its delete last, with the forms they open.
  */
-final readonly class RecordMenu implements ContextMenu, LazyMenu
+#[ContextMenu(self::KEY)]
+final readonly class RecordMenu implements LazyMenu
 {
     /**
      * The key.
@@ -35,18 +36,9 @@ final readonly class RecordMenu implements ContextMenu, LazyMenu
      * {@inheritDoc}
      */
     #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function open(MenuRequest $request): Option
     {
-        $record = RecordReference::findInText($request->subject)->flatMap($this->records->findRecord(...));
+        $record = RecordReference::findInText($request->subject)->flatMap($this->records->findShownRecord(...));
 
         return $record->map(self::ofRecord(...));
     }

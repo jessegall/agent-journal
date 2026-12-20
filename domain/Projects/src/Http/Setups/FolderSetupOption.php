@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Setups;
 
 use App\Enums\Icon;
+use App\Http\Attributes\Dialog;
+use App\Http\Data\DialogReferenceData;
 use Domain\Projects\Contracts\SetupOption;
+use Domain\Projects\Http\Dialogs\FolderProjectDialog;
+use Domain\Projects\Http\Dialogs\LocalProjectDialog;
+use Domain\Projects\Http\Dialogs\ProjectAddedDialog;
 use Override;
 
 /**
  * Connecting a project whose folder is on this machine.
  */
+#[Dialog(FolderProjectDialog::class, LocalProjectDialog::class, ProjectAddedDialog::class)]
 final readonly class FolderSetupOption extends SetupOption
 {
     public function __construct()
@@ -40,9 +46,9 @@ final readonly class FolderSetupOption extends SetupOption
      * {@inheritDoc}
      */
     #[Override]
-    protected function dialogRoute(): string
+    protected function dialog(): DialogReferenceData
     {
-        return 'projects.add.folder';
+        return DialogReferenceData::to(FolderProjectDialog::class);
     }
 
     /**

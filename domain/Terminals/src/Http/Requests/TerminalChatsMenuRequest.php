@@ -32,7 +32,12 @@ final class TerminalChatsMenuRequest extends TerminalRequest
     public function timeZone(): string
     {
         $named = (string) $this->header('Journal-Time-Zone');
-        $isKnown = Str::isMatch('/^[+-](0\d|1[0-4])[0-5]\d$/', $named) || in_array($named, timezone_identifiers_list(), true);
+
+        $isKnown = Str::isMatch('/^[+-](0\d|1[0-4])[0-5]\d$/', $named) || in_array(
+            $named,
+            timezone_identifiers_list(),
+            true,
+        );
 
         if ($isKnown) {
             return $named;

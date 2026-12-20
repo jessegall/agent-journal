@@ -95,7 +95,8 @@ start_processes() {
         process=$(jq -r ".starts[$index].process" "$3")
         key=$(jq -r ".starts[$index].key" "$3")
         command=$(jq -r ".starts[$index].command" "$3")
-        sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$key" "$command" > /dev/null 2>&1 &
+        printf '%s\n' "$key" |
+            sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$command" > /dev/null 2>&1 &
         index=$(( index + 1 ))
     done
 }

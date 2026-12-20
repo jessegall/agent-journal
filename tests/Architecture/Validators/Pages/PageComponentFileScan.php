@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use App\Engine\Options\Option;
+use App\Engine\Reflection\Reflector;
 use Override;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Const_;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -27,12 +33,18 @@ final readonly class PageComponentFileScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
-        return 'page-component-files-5';
+        return 'page-component-files-6';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -60,7 +72,7 @@ final readonly class PageComponentFileScan extends CodeValidator
         $strings = NodeIndex::findInstanceOf($file->statements, String_::class);
 
         foreach (array_filter($strings, PageComponentLoadScan::isComponentPath(...)) as $path) {
-            $component = PageComponentLoadScan::componentFileOf($file->path, $path->value);
+            $component = PageComponentLoadScan::componentFileOf(self::ownerPathOf($file, $path), $path->value);
 
             $results[] = [
                 'page' => '',
@@ -72,8 +84,29 @@ final readonly class PageComponentFileScan extends CodeValidator
         return $results;
     }
 
+    /**
+     * The file of the class whose folder holds the component: the one a panel's attribute names as the owner, or else the
+     * page itself.
+     */
+    private static function ownerPathOf(ParsedFile $file, String_ $path): string
+    {
+        $attribute = $path->getAttribute('parent')?->getAttribute('parent');
+        $owner = $attribute instanceof Attribute ? ($attribute->args[1]->value ?? null) : null;
+
+        if (! $owner instanceof ClassConstFetch || ! $owner->class instanceof Name) {
+            return $file->path;
+        }
+
+        return $file->reflectorOf(DomainDependencyReader::fullNameOf($owner->class))
+            ->flatMap(static fn (Reflector $class): Option => $class->fileName())
+            ->getOrElse($file->path);
+    }
+
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

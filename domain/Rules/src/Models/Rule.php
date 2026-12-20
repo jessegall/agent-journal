@@ -9,9 +9,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\States\ContextLine;
@@ -22,6 +22,9 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Comments\Attributes\TakesComments;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\RuleActionsData;
 use Domain\Rules\Data\RuleListItemData;
@@ -55,6 +58,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -64,10 +69,13 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[TakesComments]
 #[Table('rules')]
+#[Searchable('text')]
 #[SequenceNumber('number')]
 #[ReloadSignal(RuleEvent::class)]
-final class Rule extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
+#[Mentionable(['rule'], ['number' => ColumnMatch::Number])]
+final class Rule extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -144,15 +152,6 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
      * {@inheritDoc}
      */
     #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['text'];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'rules.show', "#{$this->number} {$this->text}")->withLine($this->status->value);
@@ -195,11 +194,12 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * The rule as a line of an agent's context, by its number.
+     * The rule as a line of an agent's context, by its id and its number.
      */
     public function toContextLine(): ContextLine
     {
         return new ContextLine(__('rules.prompts.rule', [
+            'id' => $this->id,
             'number' => $this->number,
             'text' => $this->text,
         ]));

@@ -8,19 +8,15 @@ use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Attributes\DataResolver;
-use App\Http\Data\DialogReferenceData;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Data\PublicationReviewData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Pages\Concerns\HasPublicationReview;
-use App\Http\Publishing\PublicationReviewResolver;
-use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use App\Http\Publishing\PublicationReviewDialog;
+use Domain\Skills\Commands\DraftSkill\DraftSkillCommand;
 use Domain\Skills\Models\Skill;
-use Domain\Skills\Support\SkillFormFactory;
-use Inertia\OptionalProp;
 use Override;
 
 /**
@@ -28,15 +24,10 @@ use Override;
  *
  * @extends ListPageLayout<Skill>
  */
+#[Dialog(PublicationReviewDialog::class)]
 abstract class SkillsPageLayout extends ListPageLayout
 {
     use HasPublicationReview;
-
-    /**
-     * What each agent would get differently, read only when the review opens.
-     */
-    #[DataResolver(PublicationReviewResolver::class)]
-    public OptionalProp|PublicationReviewData $review;
 
     #[Override]
     final public function title(): string
@@ -47,7 +38,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Skill::query()->newestNumberFirst());
+        return new ListQuery(Skill::reachableQuery()->written()->newestNumberFirst());
     }
 
     #[Override]
@@ -63,23 +54,12 @@ abstract class SkillsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('skills.actions.label'), DialogReferenceData::to(CreateSkillCommand::class));
+        $primary = PageActionData::post(
+            __('skills.actions.label'),
+            ReaderActionAddress::withoutRecord(DraftSkillCommand::class, ReaderActionAddress::QUIET),
+        );
 
         return PageActionSetData::withPrimary($primary);
-    }
-
-    #[Override]
-    final protected function dialogs(): array
-    {
-        return [$this->reviewDialog()];
-    }
-
-    #[Override]
-    final protected function creationForms(): array
-    {
-        $address = ReaderActionAddress::withoutRecord(CreateSkillCommand::class);
-
-        return [SkillFormFactory::create($address)];
     }
 
     #[Override]

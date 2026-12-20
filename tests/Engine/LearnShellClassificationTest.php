@@ -12,9 +12,9 @@ use App\Engine\Shell\Events\ShellClassificationCreated;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Override;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(LearnShellClassificationCommand::class)]
 final class LearnShellClassificationTest extends EngineTestCase

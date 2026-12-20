@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { translate } from "@shared/translate";
 import { useImageStack } from "./useImageStack";
 import type { AddableToolkitsData, ImageBlockData, ToolkitEntryListItemData } from "@generated/types/toolkits";
+
+vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/inertiaPage")).standInInertia());
 
 const { hosted } = await import("@shared/testing/pageActionHost");
 const { default: ToolkitChooser } = await import("./ToolkitChooser.vue");

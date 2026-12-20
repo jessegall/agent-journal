@@ -6,11 +6,8 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
-use App\Http\Data\PageDialogData;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
-use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -49,22 +46,6 @@ final class ToolEditorData extends JournalData
         public readonly string $toolsHref,
         public readonly PageActionData $archive,
     ) {}
-
-    /**
-     * The action that opens the form of a new tool.
-     */
-    public static function action(): PageActionData
-    {
-        return PageActionData::dialog(__('toolkits.actions.new_tool'), DialogReferenceData::to(self::class));
-    }
-
-    /**
-     * The dialog as a page of the toolkits declares it.
-     */
-    public static function dialog(): PageDialogData
-    {
-        return PageDialogData::onPage(ToolkitsIndexPage::class, 'components/dialog/ToolDialog', DialogReferenceData::to(self::class), []);
-    }
 
     /**
      * The address a new tool is saved at.

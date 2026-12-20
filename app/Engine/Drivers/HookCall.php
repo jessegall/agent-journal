@@ -203,17 +203,26 @@ final readonly class HookCall
      */
     public function usageReport(): Option
     {
-        $limits = $this->payload[self::USAGE_LIMITS] ?? [];
-
-        if (! $this->isOf(HookType::StopRequested) || $limits === []) {
-            return None::create();
+        if (! $this->isOf(HookType::StopRequested)) {
+            return new None();
         }
 
-        $subscription = Option::fromValue($this->payload[self::SUBSCRIPTION] ?? null)->getOrCall(Optional::create(...));
+        $subscription = Option::fromArraysValue($this->payload, self::SUBSCRIPTION)->getOrCall(Optional::create(...));
 
-        $usageLimits = array_values(array_map(self::usageLimitOf(...), $limits));
+        return Option::fromArraysValue($this->payload, self::USAGE_LIMITS)
+            ->map(self::usageLimitsOf(...))
+            ->map(RecordUsageLimitsData::new(?, $subscription));
+    }
 
-        return new Some(RecordUsageLimitsData::new($usageLimits, $subscription));
+    /**
+     * The limits the hook relay read from the driver.
+     *
+     * @param  list<array{window_minutes: int, used_percent: float|int, resets_at: int}>  $limits
+     * @return list<UsageLimitData>
+     */
+    private static function usageLimitsOf(array $limits): array
+    {
+        return array_map(self::usageLimitOf(...), $limits);
     }
 
     /**

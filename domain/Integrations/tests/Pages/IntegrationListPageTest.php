@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Http\Pages\IntegrationListPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(IntegrationListPage::class)]
 final class IntegrationListPageTest extends EngineTestCase
@@ -32,6 +32,8 @@ final class IntegrationListPageTest extends EngineTestCase
             ->where('reader.sections.0.lines.0.href', $address));
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('breadcrumbs.0.href', route('integrations.index'))
+            ->where('breadcrumbs.1.href', route('integrations.show', $account->id))
             ->where('reader.sections.0.lines.0.href', route('integrations.show', $account->id))
             ->where('reader.sections.1.lines.0.text', self::READABLE_REPOSITORY)
             ->where('reader.sections.1.lines.1.text', 'octo-test/notes'));

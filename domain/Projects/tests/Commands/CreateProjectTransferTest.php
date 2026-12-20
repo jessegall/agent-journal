@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectTransfer\CreateProjectTransferCommand;
 use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\ProjectTransferStatus;
@@ -13,6 +11,8 @@ use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Jobs\PreviewProjectTransfer;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateProjectTransferCommand::class)]
 final class CreateProjectTransferTest extends EngineTestCase
@@ -35,6 +35,9 @@ final class CreateProjectTransferTest extends EngineTestCase
         $this->assertTrue($transfer->preview->isEmpty());
         $this->assertFalse($transfer->includes_history);
 
-        Bus::assertDispatched(PreviewProjectTransfer::class, static fn (PreviewProjectTransfer $job): bool => $job->transferId === $transfer->id);
+        Bus::assertDispatched(
+            PreviewProjectTransfer::class,
+            static fn (PreviewProjectTransfer $job): bool => $job->transferId === $transfer->id,
+        );
     }
 }

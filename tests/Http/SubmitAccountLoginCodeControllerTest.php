@@ -9,10 +9,10 @@ use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLo
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Accounts\SubmitAccountLoginCodeController;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(SubmitAccountLoginCodeController::class)]
 final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
@@ -42,5 +42,20 @@ final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
         $actual = file_get_contents("{$root}/logins/{$login->id}/reply/code");
 
         $this->assertSame('fake-code', $actual);
+    }
+
+    public function test_a_sign_in_of_somebody_else_is_not_found(): void
+    {
+        Queue::fake();
+
+        $this->actor();
+
+        $login = $this->dispatch(
+            new StartAccountLoginCommand(StartAccountLoginData::fromClaudeAccountProvider(new ClaudeAccountProvider())),
+        );
+
+        $this->withExceptionHandling();
+
+        $this->actingAs($this->newActor())->post("/accounts/logins/{$login->id}/code", ['code' => 'code'])->assertNotFound();
     }
 }

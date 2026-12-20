@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Engine\Updates\UpdateHold;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
 use Illuminate\Support\Sleep;
 use Override;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(HoldRequestsDuringUpdate::class)]
 final class HoldRequestsDuringUpdateTest extends EngineTestCase

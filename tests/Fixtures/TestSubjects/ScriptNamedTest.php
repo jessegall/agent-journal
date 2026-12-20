@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestSubjects;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
 
 #[ScriptTest('domain/Projects/resources/terminal/project-tools.sh')]
 final class ScriptNamedTest extends EngineTestCase

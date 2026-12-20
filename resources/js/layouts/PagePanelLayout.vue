@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import IconButton from "@components/button/IconButton.vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
 import ScrollPane from "@components/layout/ScrollPane.vue";
 import { router } from "@inertiajs/vue3";
@@ -9,7 +8,8 @@ import { providePanelViewOptions } from "@shared/panelViewOptions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import BesidePanel from "@components/layout/BesidePanel.vue";
 import Splitter from "@components/layout/Splitter.vue";
-import PagePanelTabs from "@components/layout/PagePanelTabs.vue";
+import PanelHeader from "@components/panel/PanelHeader.vue";
+import PanelTabs from "@components/tabs/PanelTabs.vue";
 import { useStoredNumber } from "@shared/useStoredNumber";
 import type { PagePanelData } from "@/generated/types/core";
 
@@ -21,10 +21,16 @@ import type { PagePanelData } from "@/generated/types/core";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
-    panel: PagePanelData;
-    isPanelAlone?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        panel: PagePanelData;
+        isPanelAlone?: boolean;
+        width?: number;
+    }>(),
+    {
+        width: 460,
+    },
+);
 
 const VIEW_OPTIONS = providePanelViewOptions();
 
@@ -40,13 +46,18 @@ const isShown = ref(false);
 
 // ----------[ Composables ]----------
 
-const share = useStoredNumber(`page-panel-share:${props.panel.key}`, 0.5);
+const share = useStoredNumber(`page-panel-share:${props.panel.key}`, null);
 const panelTarget = useMenuTarget(() => ({ key: "panel", subject: props.panel.key, menu: props.panel.menu }));
 
 // ----------[ Computed ]----------
 
 const isOpen = computed(() => props.panel.openKey !== undefined);
-const pageShare = computed(() => (isBesidePanel() ? share.value : 1));
+const pageWidth = computed(() => (isBesidePanel() ? widthBesidePanel() : "100%"));
+
+const dragged = computed({
+    get: () => share.value ?? shareOfFirstWidth(),
+    set: (changed: number) => (share.value = changed),
+});
 
 // ----------[ Watchers ]----------
 
@@ -80,14 +91,18 @@ function isBesidePanel(): boolean {
     return isOpen.value && !props.isPanelAlone && !isEntering.value;
 }
 
+function widthBesidePanel(): string {
+    return share.value === null ? `calc(100% - ${props.width}px)` : `${share.value * 100}%`;
+}
+
+function shareOfFirstWidth(): number {
+    return 1 - props.width / (frame.value?.clientWidth ?? 2 * props.width);
+}
+
 function keepWidth(element: Element): void {
     const panel = element as HTMLElement;
 
     panel.style.width = `${panel.offsetWidth}px`;
-}
-
-function chooseView(index: number, choice: string): void {
-    VIEW_OPTIONS.value[index]?.choose(choice);
 }
 
 function visit(href: string | undefined): void {
@@ -96,17 +111,23 @@ function visit(href: string | undefined): void {
 </script>
 
 <template>
-    <div ref="frame" class="relative flex h-full min-h-0 flex-1">
+    <div ref="frame" class="@container/beside relative flex h-full min-h-0 flex-1">
         <div
-            class="min-h-0 min-w-0 flex-col"
+            class="min-h-0 min-w-0 flex-col @max-3xl/beside:basis-full!"
             :class="[isPanelAlone ? 'hidden' : 'flex', { [SLIDE]: isShown }]"
-            :style="{ flex: `0 0 ${pageShare * 100}%` }"
+            :style="{ flex: `0 0 ${pageWidth}` }"
             data-page-panel-page
         >
             <slot />
         </div>
         <template v-if="isOpen && !isPanelAlone">
-            <Splitter v-model="share" axis="x" :span="frame?.clientWidth ?? 1000" :aria-label="panel.widthLabel" />
+            <Splitter
+                v-model="dragged"
+                axis="x"
+                class="@max-3xl/beside:hidden"
+                :span="frame?.clientWidth ?? 1000"
+                :aria-label="panel.widthLabel"
+            />
         </template>
         <Transition
             :appear="isEntering"
@@ -117,39 +138,19 @@ function visit(href: string | undefined): void {
             @before-leave="keepWidth"
         >
             <BesidePanel v-if="isOpen" :label="panel.label" data-page-panel @close="visit(panel.closeHref)">
-                <header
-                    class="flex h-11 flex-none items-center gap-1 border-b border-line bg-bg px-2"
+                <PanelHeader
+                    :title="panel.heading ?? panel.label"
+                    :close-label="panel.closeLabel"
                     :data-context-menu="panel.menu ? panelTarget.mark : undefined"
+                    @close="visit(panel.closeHref)"
                 >
-                    <template v-if="panel.tabs.length > 1">
-                        <PagePanelTabs :panel="panel" />
+                    <template v-if="panel.tabs.length > 1" #tabs>
+                        <PanelTabs :tabs="panel.tabs" :open-key="panel.openKey" :label="panel.label" />
                     </template>
-                    <template v-else>
-                        <h2 class="min-w-0 truncate pl-2 text-body font-medium" data-page-panel-heading>
-                            {{ panel.heading }}
-                        </h2>
+                    <template v-if="VIEW_OPTIONS.length > 0" #menu>
+                        <ViewMenu :label="panel.label" :options="VIEW_OPTIONS" data-panel-menu />
                     </template>
-                    <template v-if="VIEW_OPTIONS.length > 0">
-                        <ViewMenu
-                            icon="dots"
-                            :label="panel.label"
-                            :options="VIEW_OPTIONS"
-                            data-panel-menu
-                            @choose="chooseView"
-                        />
-                    </template>
-                    <span class="flex-1" />
-                    <template v-if="panel.closeHref">
-                        <IconButton
-                            icon="close"
-                            size="lg"
-                            round
-                            :label="panel.closeLabel"
-                            data-panel-close
-                            @click="visit(panel.closeHref)"
-                        />
-                    </template>
-                </header>
+                </PanelHeader>
                 <ScrollPane class="relative"><slot name="panel" /></ScrollPane>
             </BesidePanel>
         </Transition>

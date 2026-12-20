@@ -7,7 +7,7 @@ RUN apk add --no-cache git setpriv && git config --system --add safe.directory '
 COPY prepare.sh /opt/checkout/prepare.sh
 RUN chmod 0755 /opt/checkout/prepare.sh
 
-# The agents' own user owns a separate copy once it is made, and Git writes a worktree as that user.
+# The agents' own user, as whom Git works here, so that user owns a separate copy and a worktree.
 ENV AGENT_OWNER=10001:10001 SOURCE=/source COPY=/copy
 
 ENTRYPOINT ["/opt/checkout/prepare.sh"]

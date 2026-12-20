@@ -8,8 +8,6 @@ use App\Drivers\Claude;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex;
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -20,6 +18,8 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(StartConversationCommand::class)]
 final class StartConversationTest extends EngineTestCase
@@ -33,7 +33,8 @@ final class StartConversationTest extends EngineTestCase
         $conversation = $this->dispatch(new StartConversationCommand($this->accountId(), $this->conversationData()));
 
         $members = $this->domain(InboxesApi::class)
-            ->findOrFail($conversation->inbox->id, InboxFilters::all()->withMembers())
+            ->findMany(InboxFilters::all()->withMembers()->only($conversation->inbox->id))
+            ->sole()
             ->memberActorIds();
 
         $this->assertEqualsCanonicalizing([$user->actorId(), $conversation->agentActorId], $members);
@@ -95,12 +96,13 @@ final class StartConversationTest extends EngineTestCase
      */
     private function nameless(string $driver = StreamJsonDriver::class): StartConversationData
     {
-        $agent = CreateAgentData::new($driver, $driver === Codex\AppServerDriver::class ? 'gpt-6-luna' : 'haiku', 'low');
-
-        return StartConversationData::new(
-            'Talk',
-            $agent,
+        $agent = CreateAgentData::new(
+            $driver,
+            $driver === Codex\AppServerDriver::class ? 'gpt-6-luna' : 'haiku',
+            'low',
         );
+
+        return StartConversationData::new('Talk', $agent);
     }
 
     /**

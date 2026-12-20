@@ -29,7 +29,7 @@ defineProps<{
                 <Icon name="chevron" :size="12" />
             </GhostButton>
         </div>
-        <div class="rounded-card border border-line">
+        <div class="border-t border-line">
             <template v-if="group.showsSwitch && group.section.domainSwitch">
                 <DomainSwitchItem :domain-switch="group.section.domainSwitch" :marked="words" />
             </template>

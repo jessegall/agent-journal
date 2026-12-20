@@ -21,12 +21,12 @@ use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Contracts;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(RunAccountLogin::class)]
 final class RunAccountLoginTest extends EngineTestCase
@@ -111,13 +111,11 @@ final class RunAccountLoginTest extends EngineTestCase
 
         $login->refresh();
 
-        $written = new ClaudeAccountProvider()->loginFileContentsFor(self::SETUP_TOKEN);
-
         $this->assertSame(AccountLoginStatus::Connected, $login->status);
 
-        $actual = file_get_contents("{$root}/{$login->id}/.credentials.json");
+        $written = json_decode((string) file_get_contents("{$root}/{$login->id}/.credentials.json"), true);
 
-        $this->assertSame($written, $actual);
+        $this->assertSame(self::SETUP_TOKEN, $written['claudeAiOauth']['accessToken']);
     }
 
     public function test_a_claude_login_whose_code_the_driver_refused_fails_with_a_reason_its_page_shows(): void

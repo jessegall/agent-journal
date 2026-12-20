@@ -7,10 +7,11 @@ namespace Domain\Documents\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Domain\Documents\Enums\DocumentStatus;
+use Domain\Documents\Resources\DocumentResource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
- * A document as an agent reads it: what it is, how long it is, and the part that was asked for.
+ * A document as an agent reads it: what it is, how long it is, and the part that was requested.
  */
 final class DocumentReadingData extends JournalData
 {
@@ -37,4 +38,64 @@ final class DocumentReadingData extends JournalData
         #[DataCollectionOf(DocumentChapterData::class)]
         public readonly array $chapters,
     ) {}
+
+    /**
+     * The summary of the document.
+     */
+    public static function ofAbstract(DocumentResource $document, int $lineCount): self
+    {
+        return self::of($document, $lineCount, ['abstract' => $document->abstract]);
+    }
+
+    /**
+     * The summary of the document and its chapters.
+     *
+     * @param  DocumentResource  $document
+     * @param  int  $lineCount
+     * @param  list<DocumentChapterData>  $chapters
+     * @return self
+     */
+    public static function ofChapters(DocumentResource $document, int $lineCount, array $chapters): self
+    {
+        return self::of($document, $lineCount, [
+            'abstract' => $document->abstract,
+            'chapters' => $chapters,
+        ]);
+    }
+
+    /**
+     * The lines of the document from the first to the last one.
+     */
+    public static function ofLines(
+        DocumentResource $document,
+        int $lineCount,
+        int $fromLine,
+        int $toLine,
+        string $text,
+    ): self {
+        return self::of($document, $lineCount, [
+            'fromLine' => $fromLine,
+            'toLine' => $toLine,
+            'text' => $text,
+        ]);
+    }
+
+    /**
+     * The facts of the document with what was read of it.
+     *
+     * @param  DocumentResource  $document
+     * @param  int  $lineCount
+     * @param  array<string, mixed>  $scope
+     * @return self
+     */
+    private static function of(DocumentResource $document, int $lineCount, array $scope): self
+    {
+        return self::from([
+            'document' => $document->number,
+            'title' => $document->title,
+            'status' => $document->status,
+            'lineCount' => $lineCount,
+            ...$scope,
+        ]);
+    }
 }

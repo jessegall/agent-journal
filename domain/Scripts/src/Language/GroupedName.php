@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
-use Domain\Scripts\Contracts\DomainWord;
+use Domain\Scripts\Attributes\EnumWord;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\RegisteredName;
 use Illuminate\Support\Str;
 use Override;
@@ -14,7 +15,7 @@ use Override;
  */
 abstract readonly class GroupedName implements RegisteredName
 {
-    public function __construct(private DomainWord $word) {}
+    public function __construct(private WordOf|EnumWord $word) {}
 
     /**
      * {@inheritDoc}
@@ -22,7 +23,7 @@ abstract readonly class GroupedName implements RegisteredName
     #[Override]
     final public function group(): string
     {
-        $domain = Str::beforeLast(class_basename($this->word::domain()), 'Domain');
+        $domain = Str::beforeLast(class_basename($this->word->domain), 'Domain');
 
         return "Journal.{$domain}.{$this->section()}";
     }
@@ -33,7 +34,7 @@ abstract readonly class GroupedName implements RegisteredName
     #[Override]
     final public function key(): string
     {
-        return $this->word::key();
+        return $this->word->key;
     }
 
     /**

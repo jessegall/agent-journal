@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Mcp\Tools\CreateInboxTool;
 use Domain\Core\Inboxes\Models\Inbox;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateInboxTool::class)]
 final class CreateInboxToolTest extends EngineTestCase
@@ -33,14 +33,14 @@ final class CreateInboxToolTest extends EngineTestCase
         $this->assertDatabaseHas('inbox_members', ['actor_id' => $member->actorId()]);
     }
 
-    public function test_an_agent_is_named_by_its_number_and_shares_the_inbox_with_its_creator(): void
+    public function test_an_agent_is_named_by_its_id_and_shares_the_inbox_with_its_creator(): void
     {
         $creator = $this->actor();
         $agent = $this->agentActor();
         $filters = AgentFilters::forActors($agent->actorId());
-        $number = $this->domain(AgentsApi::class)->findMany($filters)->firstOrFail()->number;
+        $agentId = $this->domain(AgentsApi::class)->findMany($filters)->firstOrFail()->id;
 
-        foreach ([$number, "agent:{$number}", $agent->actorId()] as $index => $named) {
+        foreach ([$agentId, "agent:{$agentId}", $agent->actorId()] as $index => $named) {
             $label = "Question {$index}";
 
             JournalServer::tool(CreateInboxTool::class, [

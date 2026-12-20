@@ -25,7 +25,7 @@ final readonly class NameChatByFirstMessage
      */
     public function handle(MessageCreated $created): void
     {
-        $isUnnamed = $this->inboxes->find($created->inboxId)->filter(self::isUnnamed(...))->isDefined();
+        $isUnnamed = $this->inboxes->findById($created->inboxId)->filter(self::isUnnamed(...))->isDefined();
 
         if ($isUnnamed) {
             $this->jobs->dispatch(new NameChat($created->inboxId, $created->messageId));

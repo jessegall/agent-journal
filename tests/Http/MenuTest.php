@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\CreationFieldData;
 use App\Http\Enums\CreationFieldType;
 use App\Http\TerminalMenus\Exceptions\MenuSectionRefused;
 use App\Http\TerminalMenus\Menu;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(Menu::class)]
 final class MenuTest extends EngineTestCase

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ShowTerminalChatsMenuController::class)]
 final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
@@ -62,9 +62,14 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $key = $this->linkedFolderKey($this->actor());
 
         $this->startChat($key, 'first-token', 'Grace', 'a1b2c3');
+
         $this->withToken('first-token')->post(route('terminals.end'))->assertNoContent();
 
-        $this->assertSame(__('terminals.menus.chats.today', ['time' => '00:30']), $this->lineIn($key, 'Europe/Amsterdam'));
+        $this->assertSame(
+            __('terminals.menus.chats.today', ['time' => '00:30']),
+            $this->lineIn($key, 'Europe/Amsterdam'),
+        );
+
         $this->assertSame(__('terminals.menus.chats.today', ['time' => '18:30']), $this->lineIn($key, '-0500'));
         $this->assertSame(__('terminals.menus.chats.today', ['time' => '23:30']), $this->lineIn($key, 'Mars/Olympus'));
     }
@@ -75,8 +80,15 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
 
         $this->startChat($key, 'first-token', 'Grace', 'a1b2c3');
 
-        $codexChats = $this->withToken($key)->getJson(self::CHATS_ADDRESS.'?driver=codex')->assertOk()->json('sections.1.items');
-        $claudeChats = $this->withToken($key)->getJson(self::CHATS_ADDRESS.'?driver=claude')->assertOk()->json('sections.1.items');
+        $codexChats = $this->withToken($key)
+            ->getJson(self::CHATS_ADDRESS.'?driver=codex')
+            ->assertOk()
+            ->json('sections.1.items');
+
+        $claudeChats = $this->withToken($key)
+            ->getJson(self::CHATS_ADDRESS.'?driver=claude')
+            ->assertOk()
+            ->json('sections.1.items');
 
         $this->assertSame(['Grace'], array_column($codexChats, 'label'));
         $this->assertSame([], array_column($claudeChats ?? [], 'label'));

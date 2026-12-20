@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Domains\DomainModel;
-use App\Engine\Testing\Attributes\EngineTest;
 use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\LabelBoxCommand;
 use Tests\Engine\Fixtures\LabelBoxData;
 use Tests\Engine\Fixtures\StockBoxCommand;
+use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(DomainModel::class)]
 final class DomainModelTest extends TestDomainTestCase

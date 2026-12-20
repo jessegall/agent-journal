@@ -13,27 +13,31 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
-use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileActionsData;
 use Domain\Profiles\Data\ProfileListItemData;
 use Domain\Profiles\Data\ProfileReaderData;
 use Domain\Profiles\Data\ProfileRequirementData;
+use Domain\Profiles\Data\SwitchProfileInstructionData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Dto\CreateHiddenProfileData;
 use Domain\Profiles\Events\ProfileAgentAdded;
@@ -41,8 +45,10 @@ use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Events\ProfileDeleted;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\Events\ProfileHiddenValuesUpdated;
+use Domain\Profiles\Events\ProfileInstructionSwitched;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Exceptions\ProfileRefused;
+use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -89,8 +95,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forMainAgent()
  * @method static \App\Engine\Domains\ModelQuery<static> hidden()
  * @method static \App\Engine\Domains\ModelQuery<static> hiddenAs(string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> mainAgentFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -102,8 +110,14 @@ use Override;
  */
 #[Table('profiles')]
 #[SequenceNumber('number')]
+#[Searchable('name', 'brief')]
 #[ReloadSignal(ProfileEvent::class)]
-final class Profile extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
+#[Dialog(ProfilePreviewDialog::class)]
+#[Mentionable(['profile'], [
+    'number' => ColumnMatch::Number,
+    'name' => ColumnMatch::CloseText,
+])]
+final class Profile extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -209,6 +223,22 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         $this->trackText();
         $this->save();
         $this->raise(new ProfileUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Gives the agents of the profile the instruction, or leaves it out for them.
+     */
+    public function switchInstruction(SwitchProfileInstructionData $data): void
+    {
+        $this->assertOffered();
+
+        $others = array_values(array_diff($this->excluded_instructions, [$data->instructionKey]));
+
+        $this->excluded_instructions = $data->isGiven ? $others : [...$others, $data->instructionKey];
+
+        $this->save();
+
+        $this->raise(new ProfileInstructionSwitched($this->id, $this->number));
     }
 
     /**
@@ -357,15 +387,6 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         );
 
         return self::create($actor, $data);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['name', 'brief'];
     }
 
     /**

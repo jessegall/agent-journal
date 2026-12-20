@@ -7,8 +7,6 @@ namespace Domain\Scripts\Tests\Commands;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
@@ -20,6 +18,8 @@ use Domain\Scripts\Nodes\SendNode;
 use Domain\Scripts\Runs\CompiledScriptCache;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateScriptCommand::class)]
 final class CreateScriptTest extends EngineTestCase

@@ -13,12 +13,12 @@ use Domain\Projects\Events\StorageLockCreated;
 use Domain\Projects\Events\StorageLockDeleted;
 use Domain\Projects\Models\Concerns\Api\StorageLockRelationApi;
 use Domain\Projects\Resources\StorageLockResource;
+use Domain\Projects\Utils\FolderPath;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -152,26 +152,6 @@ final class StorageLock extends ChildModel
         return StorageLockResource::from($this);
     }
 
-    // ----------[ Internals ]----------
-
-    /**
-     * The folders the path lies in, from the root down: /a and /a/b for /a/b/c.
-     *
-     * @param  string  $location
-     * @return list<string>
-     */
-    private static function foldersAround(string $location): array
-    {
-        $names = Str::of($location)->split('#/#', flags: PREG_SPLIT_NO_EMPTY)->all();
-        $folders = [];
-
-        foreach (array_keys(array_slice($names, 1)) as $depth) {
-            $folders[] = '/'.implode('/', array_slice($names, 0, $depth + 1));
-        }
-
-        return $folders;
-    }
-
     // ----------[ Scopes ]----------
 
     /**
@@ -220,7 +200,7 @@ final class StorageLock extends ChildModel
     #[Scope]
     protected function heldNear(Builder $query, ProjectStorage $storage): void
     {
-        $paths = [$storage->location, ...self::foldersAround($storage->location)];
+        $paths = [$storage->location, ...FolderPath::foldersAround($storage->location)];
 
         $insidePattern = addcslashes($storage->location, '\\%_').'/%';
 

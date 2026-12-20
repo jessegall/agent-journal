@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\MountSource;
 
 /**
  * Where a writer's worktree and the repository it shares stand in every container that sees them, so the paths Git
@@ -47,29 +48,20 @@ final readonly class WorktreeLayout
     }
 
     /**
-     * The worktree's volume and the repository of its source, each mounted where the worktree's Git expects it.
+     * The worktree's volume and the repository of its source, each mounted where the worktree's Git expects it. Docker looks
+     * the .git folder up itself, as agents can put a link in its place.
      *
-     * @param  string  $source  the volume or folder of the project's files
+     * @param  MountSource  $source  the volume or folder of the project's files
      * @param  string  $volume  the volume the worktree lies in
      * @param  string  $storageId
      * @param  bool  $isReadOnly
      * @return list<Mount>
      */
-    public static function mountsOf(string $source, string $volume, string $storageId, bool $isReadOnly): array
+    public static function mountsOf(MountSource $source, string $volume, string $storageId, bool $isReadOnly): array
     {
-        return [Mount::at($volume, self::folderOf($storageId), $isReadOnly), self::commonMountOf($source, $isReadOnly)];
-    }
+        $worktree = Mount::at($volume, self::folderOf($storageId), $isReadOnly);
+        $repository = $source->folder('.git')->mountAt(self::COMMON_FOLDER, $isReadOnly);
 
-    /**
-     * The repository of the source: the .git folder of its volume, or of its folder on the machine. Agents write in both, so
-     * neither is mounted by its path, which a link in place of .git would lead elsewhere.
-     */
-    private static function commonMountOf(string $source, bool $isReadOnly): Mount
-    {
-        if (str_starts_with($source, '/')) {
-            return Mount::innerFolder($source, '.git', self::COMMON_FOLDER, $isReadOnly);
-        }
-
-        return Mount::volumeFolder($source, '.git', self::COMMON_FOLDER, $isReadOnly);
+        return [$worktree, $repository];
     }
 }

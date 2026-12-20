@@ -6,6 +6,7 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Options\Option;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -20,6 +21,18 @@ final readonly class ActorNameReader implements Contracts\ActorNameReader
     public function namesOf(array $actorIds): array
     {
         return Actor::query()->findMany($actorIds)->mapWithKeys(self::nameById(...))->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function namesOfOwners(Collection $records): array
+    {
+        $actorIds = $records->pluck('actor_id')->map(strval(...))->unique()->values()->all();
+        $names = array_combine($actorIds, $actorIds);
+
+        return array_replace($names, $this->namesOf($actorIds));
     }
 
     /**

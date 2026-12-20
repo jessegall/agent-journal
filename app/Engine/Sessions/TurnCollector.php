@@ -187,8 +187,8 @@ final class TurnCollector implements DriverListener
     }
 
     /**
-     * The agent's reply: all it wrote when it wanted to stop, the last time included, each text once; none for a
-     * turn that failed or ended without a word.
+     * The agent's reply: all it wrote in the turn, each text once, as it was shown while it came; none for a turn
+     * that failed or ended without a word.
      *
      * @return Option<string>
      */
@@ -229,13 +229,15 @@ final class TurnCollector implements DriverListener
     }
 
     /**
-     * Each text the agent wrote at a stop, without blanks and repeats.
+     * Each text the agent wrote, without blanks and repeats. A driver that does not pass its words on gives those it wrote
+     * at a stop.
      *
      * @return list<string>
      */
     private function writtenTexts(): array
     {
-        $texts = array_map(trim(...), [...$this->refusedStopTexts, ...$this->finalText]);
+        $streamed = $this->texts->map(static fn (TurnTextStream $stream): array => $stream->replies())->getOrElse([]);
+        $texts = array_map(trim(...), [...$streamed, ...$this->refusedStopTexts, ...$this->finalText]);
         $filled = array_filter($texts, static fn (string $text): bool => Option::fromValue($text)->isDefined());
 
         return array_values(array_unique($filled));

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Pages\Setups\LocalProjectSetupPage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(LocalProjectSetupPage::class)]
 final class LocalProjectSetupPageTest extends EngineTestCase
@@ -55,7 +55,10 @@ final class LocalProjectSetupPageTest extends EngineTestCase
         $this->get('/setup/local')->assertInertia(static function (AssertableInertia $page): void {
             DB::enableQueryLog();
 
-            $page->reloadOnly('linkCommand', static fn (AssertableInertia $reload) => $reload->has('linkCommand.command'));
+            $page->reloadOnly(
+                'linkCommand',
+                static fn (AssertableInertia $reload) => $reload->has('linkCommand.command'),
+            );
         });
 
         $queries = array_column(DB::getQueryLog(), 'query');

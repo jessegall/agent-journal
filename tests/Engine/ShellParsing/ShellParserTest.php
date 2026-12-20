@@ -15,8 +15,8 @@ use App\Engine\Shell\Parsing\Grammar\Nodes\CompoundNode;
 use App\Engine\Shell\Parsing\Grammar\ShellParser;
 use App\Engine\Shell\Parsing\Lexing\ShellLexer;
 use App\Engine\Shell\Parsing\ShellLineReader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ShellParser::class)]
 final class ShellParserTest extends EngineTestCase

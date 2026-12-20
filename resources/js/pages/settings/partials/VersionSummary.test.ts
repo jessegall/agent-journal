@@ -5,17 +5,13 @@ import { describe, expect, it, vi } from "vitest";
 import type { PageActionData, SystemData, VersionData } from "@/generated/types/core";
 import { hosted } from "@shared/testing/pageActionHost";
 
-const reload = vi.fn<(options: { only: string[] }) => void>();
-const page = reactive<{ props: { system?: SystemData } }>({ props: {} });
-
-const poll = vi.fn();
+const page = reactive<{ url: string; props: { system?: SystemData } }>({ url: "/", props: {} });
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     useProp: () => ({ value: { value: null } }),
     usePage: () => page,
-    usePoll: (...options: unknown[]) => poll(options),
-    router: { reload: (options: { only: string[] }) => reload(options), on: () => () => undefined },
+    router: { on: () => () => undefined },
 }));
 
 const { default: VersionSummary } = await import("./VersionSummary.vue");
@@ -40,12 +36,12 @@ const updateNow: PageActionData = {
 const version: VersionData = {
     fields: [],
     updateAction: updateNow,
-    logDialog: { openLabel: "Show log", title: "Log", readingText: "Loading", closeLabel: "Close" },
+    logAction: null,
 };
 
 /** The version summary as the System section shows it. */
-function mounted(updateLog?: string, shown: VersionData = version) {
-    return mount(hosted(VersionSummary), { props: { version: shown, updateLog }, attachTo: document.body });
+function mounted(shown: VersionData = version) {
+    return mount(hosted(VersionSummary), { props: { version: shown }, attachTo: document.body });
 }
 
 /** The button of Update now. */
@@ -72,24 +68,9 @@ describe("VersionSummary", () => {
         page.props.system = { version: "1111111", isUpdating: false };
 
         const reason = "You have the newest version";
-        const view = mounted(undefined, { ...version, updateAction: { ...updateNow, disabledReason: reason } });
+        const view = mounted({ ...version, updateAction: { ...updateNow, disabledReason: reason } });
 
         expect(updateButton(view)?.attributes()).toMatchObject({ disabled: "", title: reason });
-        view.unmount();
-    });
-
-    it("keeps the log out of the section and reads it when Show log opens its dialog", async () => {
-        reload.mockClear();
-
-        const view = mounted("Building the new images");
-
-        expect(document.body.querySelector("[data-update-log]")).toBeNull();
-        expect(reload).not.toHaveBeenCalled();
-
-        await view.get("[data-version-log-open]").trigger("click");
-
-        expect(reload.mock.calls.at(-1)?.[0].only).toEqual(["updateLog"]);
-        expect(poll.mock.calls.at(-1)?.[0][1]).toEqual({ only: ["updateLog"] });
         view.unmount();
     });
 });

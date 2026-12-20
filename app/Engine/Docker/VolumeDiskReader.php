@@ -6,6 +6,7 @@ namespace App\Engine\Docker;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\DiskSpace;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Settings\Contracts\InstallationId;
@@ -42,6 +43,6 @@ final readonly class VolumeDiskReader implements Contracts\VolumeDiskReader
 
         $probe = $this->docker->ensureVolume($reservation);
 
-        return $this->disks->read($probe->name);
+        return $this->disks->read(MountSource::of($probe->name));
     }
 }

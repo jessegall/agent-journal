@@ -9,7 +9,7 @@ use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\DockerImage;
-use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -49,7 +49,7 @@ final readonly class DiskSpaceReader implements Contracts\DiskSpaceReader
      * {@inheritDoc}
      */
     #[Override]
-    public function read(string $source): DiskSpace
+    public function read(MountSource $source): DiskSpace
     {
         $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
 
@@ -60,16 +60,16 @@ final readonly class DiskSpaceReader implements Contracts\DiskSpaceReader
             image: self::IMAGE,
             name: $name,
             command: ['df', '-P', '-k', self::MOUNTED_FOLDER],
-            mounts: [Mount::readOnly($source, self::MOUNTED_FOLDER)],
+            mounts: [$source->readOnlyAt(self::MOUNTED_FOLDER)],
         );
 
         try {
             $report = $this->docker->withTemporaryContainer($start, $this->reportOf(...));
         } catch (RequestException $failure) {
-            throw DiskUnreachable::of($source);
+            throw DiskUnreachable::of($source->name, new Some($failure));
         }
 
-        return $report->flatMap(DiskSpace::fromDiskReport(...))->getOrThrow(DiskUnreachable::of($source));
+        return $report->flatMap(DiskSpace::fromDiskReport(...))->getOrThrow(DiskUnreachable::of($source->name));
     }
 
     /**
@@ -80,9 +80,7 @@ final readonly class DiskSpaceReader implements Contracts\DiskSpaceReader
      */
     private function reportOf(Container $container): Option
     {
-        $isMeasured = $this->docker->waitForExit($container->id, self::SECONDS_LIMIT) === 0;
-
-        if ($isMeasured) {
+        if ($this->docker->waitForExit($container->id, self::SECONDS_LIMIT) === 0) {
             return new Some($this->docker->outputOf($container->id));
         }
 

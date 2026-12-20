@@ -9,13 +9,13 @@ use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Projects\Enums\DispatchMode;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('agents_dispatch')]
 #[Description('delegation.mcp.tools.dispatch.description')]
 final class DispatchAgentTool extends CommandTool
 {
-    protected string $name = 'agents_dispatch';
-
     protected string $command = DispatchAgentCommand::class;
 
     /**

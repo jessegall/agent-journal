@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\KeepOnlyChatTabController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(KeepOnlyChatTabController::class)]
 final class KeepOnlyChatTabControllerTest extends EngineTestCase
@@ -21,10 +21,12 @@ final class KeepOnlyChatTabControllerTest extends EngineTestCase
         $first = $inboxes->create(label: 'First', members: [$viewer]);
         $second = $inboxes->create(label: 'Second', members: [$viewer]);
 
-        $this->from("/chats/{$kept->id}")->post("/chats/{$kept->id}/close-others")->assertRedirect("/chats/{$kept->id}");
+        $this->from("/chats/{$kept->id}")
+            ->post("/chats/{$kept->id}/close-others")
+            ->assertRedirect("/chats/{$kept->id}");
 
-        $this->assertTrue($inboxes->exists($kept->id, InboxFilters::shownTo($viewer)));
-        $this->assertFalse($inboxes->exists($first->id, InboxFilters::shownTo($viewer)));
-        $this->assertFalse($inboxes->exists($second->id, InboxFilters::shownTo($viewer)));
+        $this->assertTrue($inboxes->findMany(InboxFilters::shownTo($viewer)->only($kept->id))->isNotEmpty());
+        $this->assertFalse($inboxes->findMany(InboxFilters::shownTo($viewer)->only($first->id))->isNotEmpty());
+        $this->assertFalse($inboxes->findMany(InboxFilters::shownTo($viewer)->only($second->id))->isNotEmpty());
     }
 }

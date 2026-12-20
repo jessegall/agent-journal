@@ -8,6 +8,7 @@ use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuHeaderData;
 use App\Http\TerminalMenus\Enums\MenuRole;
@@ -18,18 +19,10 @@ use Override;
 /**
  * The journal command when the journal does not answer: try again or quit; the journal's and the project's names are filled in.
  */
+#[TerminalKey('journal-offline')]
 #[Pregenerated('domain/Terminals/resources/terminal/offline/journal-offline.json')]
 final class JournalOfflineMenu extends ChoiceListMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'journal-offline';
-    }
-
     /**
      * {@inheritDoc}
      */

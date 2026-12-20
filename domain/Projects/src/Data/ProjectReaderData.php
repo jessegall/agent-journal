@@ -8,12 +8,14 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderNoticeData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\UsageData;
 use Domain\Projects\Enums\ProjectLinkStatus;
-use Domain\Projects\Http\StorageDeleteDialog;
+use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -65,9 +67,11 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function withLinkOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
-        return $reader
-            ->withFieldWhenSet(__('projects.reader_link_line'), $project->linkCommand())
-            ->withFieldWhenSet(__('projects.reader_linked_folder'), $project->linkedFolder());
+        $withCommand = $project->linkCommand()
+            ->map(static fn (string $command): RecordReaderData => $reader->withCopyableField(__('projects.reader_link_line'), $command))
+            ->getOrElse($reader);
+
+        return $withCommand->withFieldWhenSet(__('projects.reader_linked_folder'), $project->linkedFolder());
     }
 
     /**
@@ -334,7 +338,10 @@ final class ProjectReaderData extends RecordReaderData
         }
 
         if ($storage->isDeletable()) {
-            $values['action'] = StorageDeleteDialog::openActionOf($storage->id);
+            $values['action'] = PageActionData::dialog(
+                __('projects.storage_delete_dialog.delete'),
+                DialogReferenceData::forRecord(DeleteStorageDialog::class, $storage->id),
+            );
         }
 
         return ReaderLineData::from($values);
@@ -388,7 +395,7 @@ final class ProjectReaderData extends RecordReaderData
             return $reader;
         }
 
-        return $reader->withField(__('projects.reader.run_on_server'), self::ACCESS_LINE);
+        return $reader->withCopyableField(__('projects.reader.run_on_server'), self::ACCESS_LINE);
     }
 
     /**

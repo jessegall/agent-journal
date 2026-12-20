@@ -8,31 +8,19 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
-use App\Http\Screens\Exceptions\ChildScreenRefused;
 
 /**
- * The child pages each domain registers, by the page they extend, filled once while the journal boots; it holds class names
- * only.
+ * The child pages the domains that run list, by the page they extend.
  */
 interface ChildScreenRegistry
 {
-    /**
-     * Adds a child screen to the children of the page it extends; refused when the page has a child of its key already.
-     *
-     * @param  class-string  $page
-     * @return void
-     *
-     * @throws ChildScreenRefused
-     */
-    public function add(string $page): void;
-
     /**
      * The child screens registered for a parent page, by their position and then their key.
      *
      * @template TParent of object
      *
      * @param  class-string<TParent>  $parent
-     * @return list<class-string<TParent&ChildScreen>>
+     * @return list<class-string<TParent>>
      */
     public function childrenOf(string $parent): array;
 

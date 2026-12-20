@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
+use Domain\Integrations\Http\Dialogs\GithubCommandDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ConnectGithubTokenSetupController::class)]
 final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
@@ -67,7 +69,7 @@ final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $next = ['next' => route('projects.add.github.command', absolute: false)];
+        $next = ['nextDialog' => DialogReferenceData::to(GithubCommandDialog::class)->key];
 
         $this->post(route('setup.connect.github.account.store'), $next);
 
@@ -75,8 +77,10 @@ final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
 
         $this->post(route('setup.connect.github.account.store'), $next);
 
-        $this->get(route('projects.add.github.command'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('githubCommand.command', fn (string $command) => $command !== '')
+        $this->assertDialog(route('projects.index'), DialogReferenceData::to(
+            GithubCommandDialog::class,
+        ), fn (AssertableInertia $page) => $page
+            ->where('dialog.githubCommand.command', fn (string $command) => $command !== '')
             ->etc());
 
         $this->assertDatabaseCount('integration_accounts', 1);

@@ -271,6 +271,8 @@ final readonly class FrontendLayout
     }
 
     /**
+     * The files no running code uses; a part of the library may wait for its first use, and any other file may not.
+     *
      * @param  list<string>  $registered
      * @return list<string>
      */
@@ -296,7 +298,8 @@ final readonly class FrontendLayout
             $page = str_starts_with($location, 'pages/') && str_ends_with($location, '.vue')
                 && ! str_contains($location, '/partials/');
 
-            $entry = $page || in_array($path, [$this->shell.'/app.ts', $this->shell.'/ssr.ts'], true);
+            $isInLibrary = str_starts_with($path, $this->shell.'/components/');
+            $entry = $page || $isInLibrary || in_array($path, [$this->shell.'/app.ts', $this->shell.'/ssr.ts'], true);
 
             if (! $entry && ! isset($imports[$path]) && ! in_array($path, $registered, true)
                 && ! array_any($globs, fnmatch(?, $path, FNM_PATHNAME))) {

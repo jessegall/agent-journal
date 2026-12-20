@@ -6,12 +6,12 @@ namespace Tests\Http;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Support\SingleWayRedirection;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(SingleWayRedirection::class)]
 final class SingleWayRedirectionTest extends EngineTestCase

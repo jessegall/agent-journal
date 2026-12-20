@@ -1,21 +1,21 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController::__invoke
-* @route '/projects/add/github/accounts/{integration}'
+* @route '/setup/github/account/{integration}'
 */
-const ChooseGithubAccountSetupController = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+const ChooseGithubAccountSetupController = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: ChooseGithubAccountSetupController.url(args, options),
-    method: 'get',
+    method: 'post',
 })
 
 ChooseGithubAccountSetupController.definition = {
-    methods: ["get","head"],
-    url: '/projects/add/github/accounts/{integration}',
-} satisfies RouteDefinition<["get","head"]>
+    methods: ["post"],
+    url: '/setup/github/account/{integration}',
+} satisfies RouteDefinition<["post"]>
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController::__invoke
-* @route '/projects/add/github/accounts/{integration}'
+* @route '/setup/github/account/{integration}'
 */
 ChooseGithubAccountSetupController.url = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -41,20 +41,11 @@ ChooseGithubAccountSetupController.url = (args: { integration: string | number }
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController::__invoke
-* @route '/projects/add/github/accounts/{integration}'
+* @route '/setup/github/account/{integration}'
 */
-ChooseGithubAccountSetupController.get = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+ChooseGithubAccountSetupController.post = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: ChooseGithubAccountSetupController.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController::__invoke
-* @route '/projects/add/github/accounts/{integration}'
-*/
-ChooseGithubAccountSetupController.head = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: ChooseGithubAccountSetupController.url(args, options),
-    method: 'head',
+    method: 'post',
 })
 
 export default ChooseGithubAccountSetupController

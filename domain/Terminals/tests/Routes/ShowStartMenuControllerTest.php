@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Codex\CodexAccountProvider;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ShowStartMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[Tests(ShowStartMenuController::class)]
@@ -45,13 +45,7 @@ final class ShowStartMenuControllerTest extends EngineTestCase
 
         $actual = array_column($response->json('sections'), 'type');
 
-        $this->assertSame([
-            'header',
-            'list',
-            'field',
-            'button',
-            'keys',
-        ], $actual);
+        $this->assertSame(['header', 'list', 'field', 'button', 'keys'], $actual);
 
         $items = $response->json('sections.1.items');
         $actions = array_column($items, 'onSelect', 'key');
@@ -61,8 +55,15 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertSame('continue_conversation', $actions['chats']['type']);
         $this->assertSame('name', $response->json('sections.2.field.name'));
 
-        $this->assertStringStartsWith('/terminal/menus/v1/connection?driver=', $actions['connection']['values']['address']);
-        $this->assertStringStartsWith('/terminal/menus/v1/project-files?driver=', $actions['project-files']['values']['address']);
+        $this->assertStringStartsWith(
+            '/terminal/menus/v1/connection?driver=',
+            $actions['connection']['values']['address'],
+        );
+
+        $this->assertStringStartsWith(
+            '/terminal/menus/v1/project-files?driver=',
+            $actions['project-files']['values']['address'],
+        );
 
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
@@ -137,7 +138,10 @@ final class ShowStartMenuControllerTest extends EngineTestCase
     {
         $key = $this->linkedFolderKey($this->actor());
 
-        $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start?driver=codex&notice=not-registered')->assertOk();
+        $screen = $this->withToken($key)
+            ->getJson('/terminal/menus/v1/start?driver=codex&notice=not-registered')
+            ->assertOk();
+
         $again = $this->withToken($key)->getJson($screen->json('refreshAddress'))->assertOk();
 
         $this->assertSame('codex', $screen->json('values.driver'));
@@ -214,7 +218,9 @@ final class ShowStartMenuControllerTest extends EngineTestCase
 
         $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start')->assertOk()->json();
 
-        $lists = array_values(array_filter($screen['sections'], static fn (array $section): bool => $section['type'] === 'list'));
+        $lists = array_values(
+            array_filter($screen['sections'], static fn (array $section): bool => $section['type'] === 'list'),
+        );
 
         $screen['sections'][] = $lists[0];
 

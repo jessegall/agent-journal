@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Controllers\AddAgentProjectController;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(AddAgentProjectController::class)]
 final class AddAgentProjectControllerTest extends EngineTestCase

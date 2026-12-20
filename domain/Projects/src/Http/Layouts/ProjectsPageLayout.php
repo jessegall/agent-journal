@@ -8,15 +8,17 @@ use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\Dialog;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
-use App\Http\Pages\Setups\Data\SetupOptionData;
 use Domain\Projects\Contracts\SetupOptionReader;
 use Domain\Projects\Data\FolderListingData;
 use Domain\Projects\Data\FolderMatchesData;
+use Domain\Projects\Http\Dialogs\AddProjectDialog;
 use Domain\Projects\Http\Resolvers\FolderListingResolver;
 use Domain\Projects\Http\Resolvers\FolderMatchesResolver;
 use Domain\Projects\Models\Project;
@@ -30,6 +32,7 @@ use Spatie\LaravelData\Attributes\Hidden;
  *
  * @extends ListPageLayout<Project>
  */
+#[Dialog(AddProjectDialog::class)]
 abstract class ProjectsPageLayout extends ListPageLayout
 {
     /**
@@ -84,7 +87,10 @@ abstract class ProjectsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::visit(__('projects.actions.label'), route('projects.add'));
+        $primary = PageActionData::dialog(
+            __('projects.actions.label'),
+            DialogReferenceData::to(AddProjectDialog::class),
+        );
 
         $unusedFiles = PageActionData::visit(__('projects.pages.unused_files.title'), route('projects.unused-files'));
         $deleted = PageActionData::visit(__('projects.pages.deleted_projects.title'), route('projects.deleted'));
@@ -98,9 +104,15 @@ abstract class ProjectsPageLayout extends ListPageLayout
     #[Override]
     final protected function ways(): array
     {
-        $options = array_filter($this->setupOptions->dialogOptions(), self::hasAddress(...));
+        $ways = [];
 
-        return array_values(array_map(self::wayOf(...), $options));
+        foreach ($this->setupOptions->dialogOptions() as $option) {
+            foreach ($option->dialog as $dialog) {
+                $ways[] = WayData::dialog($option->icon, $dialog, $option->title, $option->line);
+            }
+        }
+
+        return $ways;
     }
 
     /**
@@ -110,23 +122,5 @@ abstract class ProjectsPageLayout extends ListPageLayout
     final protected function listHref(): string
     {
         return route('projects.index');
-    }
-
-    /**
-     * Whether the way to connect a project goes to an address of its own.
-     */
-    private static function hasAddress(SetupOptionData $option): bool
-    {
-        return $option->href->isDefined();
-    }
-
-    /**
-     * A way to connect a project as a card that goes to where it starts.
-     */
-    private static function wayOf(SetupOptionData $option): WayData
-    {
-        $action = PageActionData::visit($option->title, $option->href->get());
-
-        return WayData::of($option->icon, $action, $option->line);
     }
 }

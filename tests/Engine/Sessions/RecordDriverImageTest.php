@@ -21,9 +21,9 @@ use App\Engine\Sessions\Events\DriverImageRetired;
 use App\Engine\Sessions\Exceptions\DriverImageRefused;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverImage;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RecordDriverImageCommand::class)]
 final class RecordDriverImageTest extends EngineTestCase

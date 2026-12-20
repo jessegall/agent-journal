@@ -22,4 +22,19 @@ final class FirstMessageData extends JournalData
         public readonly string $body,
         public readonly array $files,
     ) {}
+
+    /**
+     * The message with its files.
+     *
+     * @param  string  $body
+     * @param  list<UploadedFile>  $files
+     * @return self
+     */
+    public static function new(string $body, array $files = []): self
+    {
+        return self::from([
+            'body' => $body,
+            'files' => $files,
+        ]);
+    }
 }

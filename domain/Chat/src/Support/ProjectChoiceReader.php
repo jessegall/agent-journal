@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\ReloadSignalReader;
@@ -21,7 +21,7 @@ use Illuminate\Contracts\Session\Session;
 final readonly class ProjectChoiceReader
 {
     public function __construct(
-        private DomainRegistry $domains,
+        private Journal $journal,
         private ReloadSignalReader $reloadSignals,
     ) {}
 
@@ -111,6 +111,6 @@ final readonly class ProjectChoiceReader
      */
     private function sources(): array
     {
-        return $this->domains->extensionsOf(ProjectChoiceSource::class);
+        return $this->journal->extensions()->implementing(ProjectChoiceSource::class)->make();
     }
 }

@@ -9,12 +9,12 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 use PhpOption;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(Option::class)]
 final class OptionTest extends EngineTestCase

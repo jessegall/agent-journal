@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Fixtures;
 
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Language\KeywordSyntax;
 use Override;
@@ -11,30 +12,13 @@ use Override;
 /**
  * NOTE "text": a word a test package brings, which gives its text back as a line.
  */
+#[Keyword('NOTE', NoteNode::class)]
 final readonly class NoteKeyword implements ScriptKeyword
 {
-    #[Override]
-    public static function words(): string
-    {
-        return 'NOTE';
-    }
-
     #[Override]
     public function syntax(): KeywordSyntax
     {
         return KeywordSyntax::line()->withText('text');
-    }
-
-    #[Override]
-    public function recipients(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function node(): string
-    {
-        return NoteNode::class;
     }
 
     #[Override]

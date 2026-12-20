@@ -12,13 +12,13 @@ import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
 import ChatComposer from "../components/form/ChatComposer.vue";
 import ChatRefusedMessage from "../components/form/ChatRefusedMessage.vue";
-import ChatMarkDialog from "../components/dialog/ChatMarkDialog.vue";
 import ChatPendingMessage from "../components/list/ChatPendingMessage.vue";
 import ChatTurn from "../components/conversation/ChatTurn.vue";
 import ChatDivider from "../components/conversation/ChatDivider.vue";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { open as openedChat } from "@generated/routes/chats";
 import { addReaction, removeReaction, store as writeChatMessage } from "@generated/routes/chats/messages";
+import { useDialog } from "@shared/useDialog";
 import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
@@ -59,12 +59,7 @@ type Turn = {
 
 const props = defineProps<
     Required<Pick<ChatShowPage, "conversation" | "entries">> &
-        Partial<
-            Pick<
-                ChatShowPage,
-                "newestEntries" | "agentBar" | "agentMenu" | "agentActivity" | "agentText" | "dock" | "markDialog"
-            >
-        >
+        Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentMenu" | "agentActivity" | "agentText" | "dock">>
 >();
 
 defineOptions({
@@ -77,8 +72,6 @@ const REPLY_TEXT_LENGTH = 140;
 // ----------[ State ]----------
 
 const replyingTo = ref<ChatReplyData | null>(null);
-const selectedMarkId = ref<string | null>(null);
-const revision = ref(0);
 const pendingText = ref<string | null>(null);
 const refused = ref<RefusedMessage | null>(null);
 const hasSent = ref(false);
@@ -97,7 +90,8 @@ const form = useForm({
 const { entries: shownEntries, generation, arrivedIds } = useChatEntries(props);
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const { followAgain } = useFollowBottom(messageLog, shownTextOf);
-const { placeBefore } = useGlidingTurns(messageLog, shownTextOf);
+const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
+const dialog = useDialog();
 
 // ----------[ Computed ]----------
 
@@ -145,14 +139,12 @@ const pendingTimeLine = computed(() => {
 const isBlank = computed(() => shownEntries.value.length === 0 && pendingText.value === null && refused.value === null);
 const newestViewerMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
 const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) => type === "message")?.id);
-const selectedMark = computed(() => shownEntries.value.find((entry) => entry.id === selectedMarkId.value) ?? null);
 
 // ----------[ Watchers ]----------
 
 watch(() => props.conversation.key, openChat);
-watch(() => props.conversation.key, forgetSelectedMark);
-watch(() => props.newestEntries, moveRevisionOn);
-watch(() => props.dock, moveRevisionOn);
+watch(() => props.newestEntries, readOpenMark);
+watch(() => props.dock, readOpenMark);
 watch(generation, openAtFirstUnread);
 
 watch(
@@ -311,12 +303,21 @@ function isNewSpeaker(previousSpeaker: ChatEntryData | undefined, entry: ChatEnt
     return isOthersMessage(entry) && previousSpeaker !== undefined && previousSpeaker.actorId !== entry.actorId;
 }
 
-function forgetSelectedMark(): void {
-    selectedMarkId.value = null;
+function openMark(id: string): void {
+    const found = shownEntries.value.find((entry) => entry.id === id);
+
+    if (!found) return;
+
+    const markOf = () => shownEntries.value.find((entry) => entry.id === id) ?? found;
+
+    dialog.open(
+        { ...props.conversation.markDialog, recordId: id },
+        { title: found.text, props: () => ({ mark: markOf() }) },
+    );
 }
 
-function moveRevisionOn(): void {
-    revision.value++;
+function readOpenMark(): void {
+    if (dialog.opened.value?.reference.key === props.conversation.markDialog.key) dialog.reload();
 }
 
 function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEntryData): boolean {
@@ -336,13 +337,13 @@ function landsAnew(id: string): boolean {
     return arrivedIds.value.has(id) && !writtenIds.value.has(id);
 }
 
-function leaveInPlace(line: Element): void {
+function fadeWhereItStands(line: Element): void {
     if (!(line instanceof HTMLElement)) return;
 
     const isWrittenOut = line.querySelector("[data-chat-reply]") !== null;
 
     line.hidden = isWrittenOut;
-    line.style.top = `${placeBefore(line)}px`;
+    line.style.top = `${positionBefore(line)}px`;
 }
 
 function spaceBelow(index: number): string {
@@ -412,7 +413,7 @@ async function openChat(): Promise<void> {
                         data-turn
                     >
                         <ChatTurn
-                            v-model:open-mark="selectedMarkId"
+                            @open-mark="openMark"
                             :turn="turn"
                             :conversation="conversation"
                             :is-newest="turn.entry.id === newestMessageId"
@@ -431,12 +432,10 @@ async function openChat(): Promise<void> {
                         <ChatPendingMessage :text="pendingText" :is-first="shownEntries.length === 0" />
                     </div>
                 </template>
-                <Transition name="turn-writing" @before-leave="leaveInPlace">
-                    <template v-if="thought || reply.length > 0">
-                        <div class="mb-9 flex flex-col" data-turn-writing>
-                            <ChatAgentText :label="agentBar?.thinkingLabel ?? ''" :thought="thought" :reply="reply" />
-                        </div>
-                    </template>
+                <Transition name="turn-writing" @before-leave="fadeWhereItStands">
+                    <div v-if="thought || reply.length > 0" class="mb-9 flex flex-col" data-turn-writing>
+                        <ChatAgentText :label="agentBar?.thinkingLabel ?? ''" :thought="thought" :reply="reply" />
+                    </div>
                 </Transition>
                 <template v-if="refused">
                     <div class="mb-6 flex flex-col" data-turn-refused>
@@ -474,15 +473,6 @@ async function openChat(): Promise<void> {
             </template>
         </div>
     </div>
-    <template v-if="selectedMark">
-        <ChatMarkDialog
-            :key="selectedMark.id"
-            :mark="selectedMark"
-            :detail="markDialog"
-            :revision="revision"
-            @close="forgetSelectedMark"
-        />
-    </template>
 </template>
 
 <style>

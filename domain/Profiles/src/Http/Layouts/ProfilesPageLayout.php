@@ -6,7 +6,6 @@ namespace Domain\Profiles\Http\Layouts;
 
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
-use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
@@ -28,8 +27,8 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class ProfilesPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(InstructionComposer::class)]
-    public InstructionComposer $composer;
+    #[Hidden, FromContainer(ProfileForm::class)]
+    public ProfileForm $form;
 
     #[Override]
     final public function title(): string
@@ -56,7 +55,10 @@ abstract class ProfilesPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('profiles.actions.label'), DialogReferenceData::to(CreateProfileCommand::class));
+        $primary = PageActionData::dialog(
+            __('profiles.actions.label'),
+            DialogReferenceData::to(CreateProfileCommand::class),
+        );
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -64,7 +66,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
     #[Override]
     final protected function creationForms(): array
     {
-        return [ProfileForm::forNew($this->composer)];
+        return [$this->form->forNew()];
     }
 
     #[Override]

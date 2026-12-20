@@ -23,6 +23,6 @@ const activeSlot = computed<string>(() => {
 </script>
 
 <template>
-    <slot v-if="activeSlot !== 'default'" :name="activeSlot" />
-    <slot v-else name="default" />
+    <template v-if="activeSlot !== 'default'"><slot :name="activeSlot" /></template>
+    <template v-else><slot name="default" /></template>
 </template>

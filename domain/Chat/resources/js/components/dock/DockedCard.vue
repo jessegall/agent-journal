@@ -18,13 +18,13 @@ import { useMenuTarget } from "@shared/useContextMenu";
 
 const props = defineProps<{
     item: DockItemData;
-    openLabel: string;
 }>();
 
 const emit = defineEmits<{
     closed: [];
 }>();
 
+const OPEN_LABEL = translate("chat.frontend.dock.open");
 const UNDOCK_LABEL = translate("chat.frontend.dock.undock");
 
 // ----------[ Composables ]----------
@@ -43,7 +43,7 @@ const cardTarget = useMenuTarget(() => ({
         <CollapsibleRecordCard v-model:open="isOpen" :card="item.card" :data-dock-key="item.key" data-docked-card>
             <template #openControls>
                 <PageActionIconButton :action="item.pin" icon="pin" :pressed="item.isPinned" data-dock-pin />
-                <IconButton icon="chevron" size="xs" :label="openLabel" :href="item.card.href" data-dock-open />
+                <IconButton icon="chevron" size="xs" :label="OPEN_LABEL" :href="item.card.href" data-dock-open />
                 <IconButton
                     icon="chevron-back"
                     size="xs"

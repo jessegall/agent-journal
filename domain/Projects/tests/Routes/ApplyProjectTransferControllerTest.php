@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Http\Controllers\ApplyProjectTransferController;
@@ -14,6 +12,8 @@ use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ApplyProjectTransferController::class)]
 final class ApplyProjectTransferControllerTest extends EngineTestCase
@@ -42,9 +42,12 @@ final class ApplyProjectTransferControllerTest extends EngineTestCase
             'files' => UploadedFile::fake()->create('files.tar', 1),
         ];
 
-        $response = $this->withToken($key)->post(route('projects.transfers.files', $transfer->id), $body)->assertStatus(202);
-        $stagedPaths = File::get("{$uploads}/transfers/{$transfer->id}.paths");
-        $isArchiveStaged = File::exists("{$uploads}/transfers/{$transfer->id}.tar");
+        $response = $this->withToken($key)
+            ->post(route('projects.transfers.files', $transfer->id), $body)
+            ->assertStatus(202);
+
+        $stagedPaths = File::get("{$uploads}/transfers/{$transfer->id}/paths");
+        $isArchiveStaged = File::exists("{$uploads}/transfers/{$transfer->id}/files.tar");
 
         File::deleteDirectory($uploads);
 

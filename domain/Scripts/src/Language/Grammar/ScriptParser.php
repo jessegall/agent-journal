@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar;
 
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
@@ -98,7 +99,7 @@ final readonly class ScriptParser
         $cursor->skipLineBreaks();
 
         while (! $cursor->isAtEnd()) {
-            if ($cursor->isAt(OnKeyword::words())) {
+            if ($cursor->isAt(Keyword::of(OnKeyword::class)->words)) {
                 $handlers = [...$handlers, ...$this->handlerOrMistake($cursor)];
             } else {
                 $lines = [...$lines, ...$this->lineOrMistake($cursor)];
@@ -118,7 +119,12 @@ final readonly class ScriptParser
             $registry->enums(),
         );
 
-        $resolved = array_map(static fn (HandlerNode $handler): HandlerNode => $handler->withTrigger($names->triggerOf($handler->triggerName)), $handlers);
+        $resolved = array_map(
+            static fn (HandlerNode $handler): HandlerNode => $handler->withTrigger(
+                $names->triggerOf($handler->triggerName),
+            ),
+            $handlers,
+        );
 
         return new ParsedScript($resolved, $names, $lines, $cursor->mistakes(), $source->text);
     }
@@ -138,7 +144,7 @@ final readonly class ScriptParser
 
             $cursor->takeRestOfLine();
 
-            while (! $cursor->isAtEnd() && ! $cursor->isAt(OnKeyword::words())) {
+            while (! $cursor->isAtEnd() && ! $cursor->isAt(Keyword::of(OnKeyword::class)->words)) {
                 $cursor->next();
             }
 

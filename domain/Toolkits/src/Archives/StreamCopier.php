@@ -34,19 +34,29 @@ final readonly class StreamCopier
      */
     public function copy(mixed $source, string $destination, Option $length = new None()): void
     {
-        if ($length->isDefined() && $length->get() > self::PROGRAM_BYTES_LIMIT) {
-            throw ArchiveRefused::tooLarge();
+        $bytesLimit = $length->getOrElse(self::PROGRAM_BYTES_LIMIT + 1);
+
+        if ($length->isDefined()) {
+            self::assertWithinLimit($bytesLimit);
         }
 
-        $written = $this->files->writeStream($destination, $source, $length->getOrCall(static fn () => self::PROGRAM_BYTES_LIMIT + 1));
+        $written = $this->files->writeStream($destination, $source, $bytesLimit);
         $copied = $written->getOrThrow(ArchiveRefused::unreadable());
 
-        if ($copied > self::PROGRAM_BYTES_LIMIT) {
-            throw ArchiveRefused::tooLarge();
-        }
+        self::assertWithinLimit($copied);
 
-        if ($length->isDefined() && $copied !== $length->get()) {
+        if ($length->isDefined() && $copied !== $bytesLimit) {
             throw ArchiveRefused::unreadable();
+        }
+    }
+
+    /**
+     * Refuses a file that is larger than a program may be.
+     */
+    private static function assertWithinLimit(int $bytes): void
+    {
+        if ($bytes > self::PROGRAM_BYTES_LIMIT) {
+            throw ArchiveRefused::tooLarge();
         }
     }
 }

@@ -6,6 +6,7 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\StorageStepResultData;
@@ -94,7 +95,7 @@ class CopyFilesIntoVolume extends StorageJob
     /**
      * Where the agents' Docker finds the files the operation copies.
      */
-    private static function sourceOf(Project $project, StorageOperation $operation): string
+    private static function sourceOf(Project $project, StorageOperation $operation): MountSource
     {
         $sourceId = $operation->source_id->getOrThrow(ProjectRefused::sourceUnreachable());
 

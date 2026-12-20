@@ -13,9 +13,9 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\TurnLock;
-use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Support\Facades\DB;
 use Tests\Drivers\AgentContainerTestCase;
+use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(AbandonedTurnCleaner::class)]
 final class AbandonedTurnCleanerTest extends AgentContainerTestCase

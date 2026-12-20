@@ -7,6 +7,7 @@ namespace Domain\Scripts\Triggers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Override;
 
@@ -19,17 +20,8 @@ abstract readonly class HookTrigger implements ScriptTrigger
      * {@inheritDoc}
      */
     #[Override]
-    public function recipients(): array
-    {
-        return ['Agent'];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option
     {
-        return new Some($this->values()::from($occurrence));
+        return new Some(WordOf::of($this)->values::from($occurrence));
     }
 }

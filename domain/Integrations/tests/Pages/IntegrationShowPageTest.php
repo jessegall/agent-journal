@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Enums\IntegrationReadiness;
@@ -14,6 +12,8 @@ use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(IntegrationShowPage::class)]
 final class IntegrationShowPageTest extends EngineTestCase
@@ -76,7 +76,14 @@ final class IntegrationShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $forms = $this->get("/integrations/{$account->id}")->inertiaProps('reader.menu.forms');
-        $clone = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(CreateRepositoryImportCommand::class)->key);
+
+        $clone = array_find(
+            $forms,
+            static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(
+                CreateRepositoryImportCommand::class,
+            )->key,
+        );
+
         $values = $this->importData()->toArray();
 
         $this->from("/integrations/{$account->id}")
@@ -95,5 +102,37 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get('/integrations/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
+    }
+
+    public function test_everybody_sees_the_same_summary_and_the_receiver_alone_opens_its_lists(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $receiver = $this->actor();
+        $account = $this->readyAccount($receiver);
+        $listed = $this->readerOf($account->id);
+
+        $this->actor();
+
+        $other = $this->readerOf($account->id);
+
+        $this->assertSame($listed['title'], $other['title']);
+        $this->assertSame($listed['fields'], $other['fields']);
+
+        $this->withExceptionHandling()
+            ->get(route('integrations.list', [$account->id, 'repositories']))
+            ->assertNotFound();
+    }
+
+    /**
+     * What the page shows of the account.
+     *
+     * @param  string  $accountId
+     * @return array<string, mixed>
+     */
+    private function readerOf(string $accountId): array
+    {
+        return $this->get(route('integrations.show', $accountId))->inertiaProps('reader');
     }
 }

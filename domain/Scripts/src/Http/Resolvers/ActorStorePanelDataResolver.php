@@ -89,8 +89,9 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
     private static function itemOf(ScriptStoreValue $value, array $scriptNames): ScriptStoreItemData
     {
         $scriptName = $value->script_id->flatMap(Option::fromArraysValue($scriptNames, ?));
+        $whose = $scriptName->getOrCall(static fn (): string => __('scripts.agent_store_panel.deleted_script'));
 
-        return ScriptStoreItemData::ofValue($value, $scriptName->getOrCall(static fn (): string => __('scripts.agent_store_panel.deleted_script')));
+        return ScriptStoreItemData::ofValue($value, $whose);
     }
 
     /**

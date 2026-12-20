@@ -10,8 +10,8 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CodexPatchWatcher::class)]
 final class CodexPatchWatcherTest extends EngineTestCase
@@ -38,12 +38,7 @@ final class CodexPatchWatcherTest extends EngineTestCase
         $changes = new CodexPatchWatcher()->changesOf($call);
         $actual = array_map(fn ($change) => $change->path, $changes);
 
-        $this->assertSame([
-            'notes.md',
-            'fresh.md',
-            'moved.md',
-            'gone.md',
-        ], $actual);
+        $this->assertSame(['notes.md', 'fresh.md', 'moved.md', 'gone.md'], $actual);
 
         $this->assertSame([1, 1], [$changes[0]->added, $changes[0]->removed]);
         $this->assertSame(FileChangeType::Create, $changes[1]->type);

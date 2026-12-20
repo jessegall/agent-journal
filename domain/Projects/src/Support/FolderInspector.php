@@ -7,7 +7,6 @@ namespace Domain\Projects\Support;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
-use App\Engine\Docker\Dto\Mount;
 use Domain\Projects\Dto\FolderInspection;
 use Domain\Projects\Resources\ProjectStorageResource;
 use Illuminate\Http\Client\RequestException;
@@ -53,7 +52,7 @@ final readonly class FolderInspector
             ->with('FOLDER', self::MOUNTED_FOLDER)
             ->with('SHOWN_FOLDER', $storage->location);
 
-        $mounts = [Mount::readOnly($source, self::MOUNTED_FOLDER)];
+        $mounts = [$source->readOnlyAt(self::MOUNTED_FOLDER)];
 
         try {
             $result = $this->containers->result(
@@ -66,7 +65,7 @@ final readonly class FolderInspector
 
             return self::reportOf($result);
         } catch (RequestException $refusal) {
-            return FolderInspection::refusedByDocker($source);
+            return FolderInspection::refusedByDocker($storage->location);
         }
     }
 

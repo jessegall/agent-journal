@@ -7,6 +7,7 @@ namespace App\Drivers\Claude;
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Drivers\Concerns\KeyedByValue;
 use App\Engine\Drivers\Contracts\DriverModel;
+use Override;
 use Spatie\TypeScriptTransformer\Attributes\Hidden;
 
 /**
@@ -22,4 +23,13 @@ enum Model: string implements DriverModel
     case Haiku = 'haiku';
     case Opus = 'opus';
     case Fable = 'fable';
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function label(): string
+    {
+        return $this->name;
+    }
 }

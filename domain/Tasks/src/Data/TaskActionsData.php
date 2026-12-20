@@ -20,6 +20,11 @@ final class TaskActionsData extends RecordActionsData
     public static function fromTask(Task $task): RecordActionsData
     {
         return self::offered(TaskStatusAction::offeredFor($task->status), $task->id)
-            ->withDelete(DeleteTaskCommand::class, $task->id, __('tasks.actions.delete_question'), __('tasks.actions.deleted'));
+            ->withDelete(
+                DeleteTaskCommand::class,
+                $task->id,
+                __('tasks.actions.delete_question'),
+                __('tasks.actions.deleted'),
+            );
     }
 }

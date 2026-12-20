@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RefactorTools\TypedTestAttributes;
 
-use App\Engine\Testing\Attributes\StateTest;
+use Tests\Support\Attributes\StateTest;
 
 /**
  * The test of the state.

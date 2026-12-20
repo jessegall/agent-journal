@@ -16,6 +16,7 @@ const emit = defineEmits<{
 }>();
 
 const LIMIT = 5;
+const PLACEHOLDER = /\{\{\s*([\w.]*)$/;
 
 // ----------[ State ]----------
 
@@ -23,7 +24,7 @@ const openNote = ref<string | null>(null);
 
 // ----------[ Computed ]----------
 
-const shown = computed(() => props.notes.slice(0, LIMIT));
+const shown = computed(() => props.notes.filter((note) => !PLACEHOLDER.test(note)).slice(0, LIMIT));
 const hasMore = computed(() => props.notes.length > LIMIT);
 
 // ----------[ Watchers ]----------

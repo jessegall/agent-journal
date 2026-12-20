@@ -33,9 +33,11 @@ final class AgentProjectsData extends JournalData
     }
 
     /**
+     * @param  string  $title
      * @param  list<ReaderLineData>  $projects
      */
     public function __construct(
+        public readonly string $title,
         #[DataCollectionOf(ReaderLineData::class)]
         public readonly array $projects,
     ) {}

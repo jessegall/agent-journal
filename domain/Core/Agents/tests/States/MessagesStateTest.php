@@ -10,10 +10,6 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Options\None;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDriver;
-use App\Engine\Testing\WorkingLauncher;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -23,6 +19,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\States\MessagesState;
+use Domain\Core\Agents\Tests\Support\PlaysRecordedReplies;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
@@ -36,14 +33,19 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Queue\QueueManager;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use RuntimeException;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDriver;
+use Tests\Support\WorkingLauncher;
 
 #[StateTest(MessagesState::class)]
 final class MessagesStateTest extends EngineTestCase
 {
+    use PlaysRecordedReplies;
     use ResolvesMessages;
     use SeedsAccounts;
 
@@ -56,16 +58,6 @@ final class MessagesStateTest extends EngineTestCase
      * The second text.
      */
     private const string SECOND_TEXT = 'Use the red one.';
-
-    /**
-     * The question.
-     */
-    private const string QUESTION = 'Reply with exactly the word: apple';
-
-    /**
-     * The recording of the driver that answers the question.
-     */
-    private const string RECORDING = 'claude-stream-json-effort-low.jsonl';
 
     /**
      * The recording of the driver that answers the question given as a reply.
@@ -162,7 +154,6 @@ final class MessagesStateTest extends EngineTestCase
     {
         $agentMessageId = $this->asActor($this->agent, fn (): string => $this->write($this->inboxId));
         $userMessageId = $this->write($this->inboxId);
-        $number = $this->inboxes()->findMessage($agentMessageId)->get()->number;
 
         $this->asActor(
             $this->agent,
@@ -178,7 +169,7 @@ final class MessagesStateTest extends EngineTestCase
         $values = [
             'name' => $this->domain(ActorNameReader::class)->nameOf($this->actor()->actorId()),
             'reaction' => Reaction::ThumbsUp->value,
-            'number' => $number,
+            'message' => $agentMessageId,
         ];
 
         $notice = __('agents.prompts.reacted', $values);
@@ -204,11 +195,17 @@ final class MessagesStateTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
-        $prompt = self::presented($inbox->id, 1, self::QUESTION);
+
+        Queue::fake();
+
+        $question = $inboxes->send($inbox->id, self::QUESTION);
+        $prompt = self::presented($inbox->id, $question->id, self::QUESTION);
 
         $this->app->instance(DriverLauncher::class, $this->driverShowing(self::RECORDING, self::QUESTION, $prompt));
 
-        $question = $inboxes->send($inbox->id, self::QUESTION);
+        $this->letRepliesRun();
+
+        $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $question->id), 'handle']);
 
         $replies = $this->messagesWrittenBy($inbox->id, $agentActor->actorId());
 
@@ -322,7 +319,7 @@ final class MessagesStateTest extends EngineTestCase
 
         [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
 
-        $launcher = $this->driverForTwoMessages($inboxId);
+        $launcher = $this->driverForTwoMessages($inboxId, $messageIds);
 
         $this->app->instance(DriverLauncher::class, $launcher);
 
@@ -354,7 +351,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertSame([TurnDeliveryStatus::Accepted], TurnDelivery::query()->get()->pluck('status')->all());
     }
 
-    public function test_messages_whose_driver_never_started_stay_unread_and_undelivered(): void
+    public function test_messages_whose_driver_never_started_stay_unread_and_wait_for_resume(): void
     {
         $this->letRepliesRun();
 
@@ -367,10 +364,11 @@ final class MessagesStateTest extends EngineTestCase
 
         [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
 
-        $this->assertThrows(fn () => $this->app->call([
-            new ReplyToMessage($agent->actorId(), $inboxId, $messageIds[1]),
-            'handle',
-        ]), RuntimeException::class);
+        Exceptions::fake();
+
+        $this->app->call([new ReplyToMessage($agent->actorId(), $inboxId, $messageIds[1]), 'handle']);
+
+        Exceptions::assertReported(RuntimeException::class);
 
         $actual = $this->domain(InboxesApi::class)
             ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
@@ -382,7 +380,7 @@ final class MessagesStateTest extends EngineTestCase
             $actual,
         );
 
-        $this->assertSame(0, TurnDelivery::query()->count());
+        $this->assertSame([TurnDeliveryStatus::Waiting], TurnDelivery::query()->get()->pluck('status')->all());
     }
 
     public function test_messages_a_turn_left_being_handed_over_are_never_handed_over_again_by_themselves(): void
@@ -391,7 +389,7 @@ final class MessagesStateTest extends EngineTestCase
 
         [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
 
-        $launcher = $this->driverForTwoMessages($inboxId);
+        $launcher = $this->driverForTwoMessages($inboxId, $messageIds);
 
         $this->app->instance(DriverLauncher::class, $launcher);
 
@@ -432,7 +430,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->app->instance(
             DriverLauncher::class,
-            new WorkingLauncher($this->driverForTwoMessages($inboxId), $work),
+            new WorkingLauncher($this->driverForTwoMessages($inboxId, $messageIds), $work),
         );
 
         $this->app->call([new ReplyToMessage($agent->actorId(), $inboxId, $messageIds[0]), 'handle']);
@@ -515,64 +513,34 @@ final class MessagesStateTest extends EngineTestCase
         $this->dispatch(new AddInboxMemberCommand($inbox->id, $agentActor->actorId()));
 
         $quoted = '> Which fruit?'."\n\n".self::QUESTION;
-        $prompt = self::presented($inbox->id, 2, $quoted);
+
+        Queue::fake();
+
+        $question = $inboxes->send($inbox->id, self::QUESTION, $replied->id);
+        $prompt = self::presented($inbox->id, $question->id, $quoted);
 
         $this->app->instance(DriverLauncher::class, $this->driverShowing(self::REPLY_RECORDING, $quoted, $prompt));
 
-        $inboxes->send($inbox->id, self::QUESTION, $replied->id);
+        $this->letRepliesRun();
+
+        $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $question->id), 'handle']);
 
         $this->assertContains('apple', $this->bodiesWrittenBy($inbox->id, $agentActor->actorId()));
     }
 
     /**
      * The recorded driver that writes apple, shown a greeting and then its question in the inbox.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @return RecordedDriver
      */
-    private function driverForTwoMessages(string $inboxId): RecordedDriver
+    private function driverForTwoMessages(string $inboxId, array $messageIds): RecordedDriver
     {
-        $greeting = self::presented($inboxId, 1, 'Hello');
-        $question = self::presented($inboxId, 2, self::QUESTION);
+        $greeting = self::presented($inboxId, $messageIds[0], 'Hello');
+        $question = self::presented($inboxId, $messageIds[1], self::QUESTION);
         $prompt = $greeting."\n\n".$question;
 
         return $this->driverShowing(self::RECORDING, self::QUESTION, $prompt);
-    }
-
-    /**
-     * The recorded driver, with the prompt it was recorded with replaced by the prompt the agent is shown now.
-     */
-    private function driverShowing(string $recording, string $recordedPrompt, string $prompt): RecordedDriver
-    {
-        $recorded = File::get(base_path("tests/Recordings/Drivers/{$recording}"));
-        $shown = str_replace(self::asRecorded($recordedPrompt), self::asRecorded($prompt), $recorded);
-        $path = storage_path('framework/testing/recording-'.uniqid());
-
-        File::put($path, $shown);
-
-        $this->beforeApplicationDestroyed(static fn () => File::delete($path));
-
-        return RecordedDriver::fromFile($path);
-    }
-
-    /**
-     * The message as the agent is shown it: the line naming its inbox and number above its text.
-     */
-    private static function presented(string $inboxId, int $number, string $text): string
-    {
-        $origin = __('agents.messages.text.origin', [
-            'inbox' => $inboxId,
-            'number' => $number,
-        ]);
-
-        return $origin."\n\n".$text;
-    }
-
-    /**
-     * The text as a recording holds it: written into a JSON line that is itself written into the recording's JSON.
-     */
-    private static function asRecorded(string $text): string
-    {
-        $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR;
-        $inLine = substr(json_encode($text, $flags), 1, -1);
-
-        return substr(json_encode($inLine, $flags), 1, -1);
     }
 }

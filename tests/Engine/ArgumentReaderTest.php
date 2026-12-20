@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Domains\ArgumentReader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use InvalidArgumentException;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ArgumentReader::class)]
 final class ArgumentReaderTest extends EngineTestCase

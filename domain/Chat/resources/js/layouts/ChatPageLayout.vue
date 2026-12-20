@@ -1,19 +1,16 @@
 <script setup lang="ts">
 import NoticeBar from "@components/feedback/NoticeBar.vue";
-import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { router, useForm } from "@inertiajs/vue3";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import { ref } from "vue";
-import ChatChoices from "../components/layout/ChatChoices.vue";
-import ChatPanelButton from "../components/layout/ChatPanelButton.vue";
-import ChatTabs from "../components/layout/ChatTabs.vue";
-import { useChatChoicesShortcut } from "../composables/useChatChoicesShortcut";
+import ChatSwitcher from "../components/menu/ChatSwitcher.vue";
+import ChatHeader from "../components/layout/ChatHeader.vue";
+import { useChatSwitcherShortcut } from "../composables/useChatSwitcherShortcut";
 import type { ChatLayoutData } from "@generated/types/chat";
 
 /**
- * The chat page's frame as the design draws it: one 44 px header with the chats you have open, the button for the panel
- * and the chat's menu; the conversation in the reading width, with the chat's child pages in the panel beside it. The
- * list of chats opens from the open chat's tab.
+ * The chat page's frame: the header with the chats you have open, the conversation in the reading width, and the chat's
+ * child pages in the panel beside it. The list of chats opens from the open chat's tab.
  */
 
 // ----------[ Setup ]----------
@@ -24,26 +21,26 @@ const props = defineProps<{
 
 // ----------[ State ]----------
 
-const isChoicesOpen = ref(false);
-const choicesAnchor = ref<HTMLElement | null>(null);
+const isSwitcherOpen = ref(false);
+const switcherAnchor = ref<HTMLElement | null>(null);
 
 // ----------[ Lifecycle ]----------
 
-useChatChoicesShortcut(openChoicesFromKeyboard);
+useChatSwitcherShortcut(openSwitcherFromKeyboard);
 
 // ----------[ Methods ]----------
 
-function openChoices(anchor: HTMLElement): void {
-    choicesAnchor.value = anchor;
-    isChoicesOpen.value = !isChoicesOpen.value;
+function openSwitcher(anchor: HTMLElement): void {
+    switcherAnchor.value = anchor;
+    isSwitcherOpen.value = !isSwitcherOpen.value;
 }
 
-function openChoicesFromKeyboard(): void {
+function openSwitcherFromKeyboard(): void {
     const tab = document.querySelector<HTMLElement>(`[data-chat-tab="${props.layout.currentKey}"]`);
 
     if (tab !== null) {
-        choicesAnchor.value = tab;
-        isChoicesOpen.value = true;
+        switcherAnchor.value = tab;
+        isSwitcherOpen.value = true;
     }
 }
 
@@ -57,8 +54,15 @@ function closeTab(key: string): void {
 
     const isOpen = key === props.layout.currentKey;
     const next = tabs[index - 1] ?? tabs[index + 1];
+    const { closeUrl } = tabs[index];
 
-    useForm({}).post(tabs[index].closeUrl, {
+    if (!closeUrl) {
+        router.visit(next?.href ?? props.layout.listHref);
+
+        return;
+    }
+
+    useForm({}).post(closeUrl, {
         preserveScroll: true,
         preserveState: true,
         only: ["layout"],
@@ -69,12 +73,13 @@ function closeTab(key: string): void {
 function moveTab(key: string, before: string | null): void {
     const tab = props.layout.tabs.find((candidate) => candidate.key === key);
 
-    if (tab === undefined) {
+    if (!tab?.moveUrl) {
         return;
     }
 
-    const others = props.layout.tabs.filter((candidate) => candidate.key !== key);
-    const index = before === null ? others.length : others.findIndex((candidate) => candidate.key === before);
+    const others = props.layout.tabs.filter((candidate) => candidate.key !== key && candidate.moveUrl);
+    const found = others.findIndex((candidate) => candidate.key === before);
+    const index = found === -1 ? others.length : found;
 
     useForm({ after: others[index - 1]?.key ?? null, before: others[index]?.key ?? null }).post(tab.moveUrl, {
         preserveScroll: true,
@@ -87,23 +92,7 @@ function moveTab(key: string, before: string | null): void {
 <template>
     <div class="flex h-full min-h-0 flex-col" data-chat-page>
         <PagePanelLayout :panel="layout.panel">
-            <header
-                role="region"
-                :aria-label="layout.tabsLabel"
-                class="flex h-11 flex-none items-center gap-1 border-b border-line px-2 text-body"
-                data-chat-bar
-            >
-                <ChatTabs :layout="layout" @close-tab="closeTab" @move-tab="moveTab" @open-choices="openChoices" />
-                <ChatPanelButton :panel="layout.panel" />
-                <template v-if="layout.contextMenu">
-                    <ItemMenuButton
-                        round
-                        :mark="layout.contextMenu.mark"
-                        :subject="layout.menuSubject"
-                        data-chat-toolbar-menu
-                    />
-                </template>
-            </header>
+            <ChatHeader :layout="layout" @close-tab="closeTab" @move-tab="moveTab" @open-switcher="openSwitcher" />
             <template v-if="layout.offlineNotice">
                 <NoticeBar :text="layout.offlineNotice" />
             </template>
@@ -112,6 +101,6 @@ function moveTab(key: string, before: string | null): void {
             </div>
             <template #panel><slot name="panel" /></template>
         </PagePanelLayout>
-        <ChatChoices v-model:open="isChoicesOpen" :anchor="choicesAnchor" :current-key="layout.currentKey" />
+        <ChatSwitcher v-model:open="isSwitcherOpen" :anchor="switcherAnchor" :current-key="layout.currentKey" />
     </div>
 </template>

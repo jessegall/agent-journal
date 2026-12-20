@@ -4,18 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
-use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Domains\ScheduledJob;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -111,7 +106,54 @@ use Override;
 /**
  * The Scripts domain: scripts in the script language, run for every agent's hooks and events.
  */
-final readonly class ScriptsDomain implements Domain, ExtensionProvider, ScheduledJobProvider, ScreenProvider
+#[Registers(
+    models: ['script' => Script::class],
+    commands: [
+        CreateScriptCommand::class,
+        UpdateScriptCommand::class,
+        CreateScriptTestRunCommand::class,
+        DeleteScriptCommand::class,
+        CompileScriptCommand::class,
+        SetScriptStoreValueCommand::class,
+        DeleteScriptStoreValueCommand::class,
+        DeleteScriptStoreValuesCommand::class,
+        DeleteActorScriptStoreValuesCommand::class,
+        OpenScriptPageCommand::class,
+    ],
+    tools: [
+        CreateScriptTool::class,
+        UpdateScriptTool::class,
+        ReadScriptTool::class,
+        ReadScriptLanguageTool::class,
+        DeleteScriptTool::class,
+        CreateScriptTestRunTool::class,
+    ],
+    states: [ScriptsRootState::class, ScriptHooksState::class, ScriptStopState::class],
+    pages: [
+        ScriptsIndexPage::class,
+        ScriptCompilationPage::class,
+        ScriptFlowPage::class,
+        ScriptTestPage::class,
+        ScriptStorePage::class,
+        ScriptChatStartPage::class,
+        ScriptChatPage::class,
+        ScriptVersionsPage::class,
+        AgentStorePage::class,
+        ProfileScriptsPage::class,
+        UserStorePage::class,
+    ],
+    extensions: [
+        ScriptCommandSource::class,
+        AgentRecipient::class,
+        UserRecipient::class,
+        ProfileScriptBinding::class,
+        ...self::KEYWORDS,
+        ...self::CONDITIONS,
+        ...self::NAMES,
+        CompileScriptsAgain::class,
+    ],
+)]
+final readonly class ScriptsDomain implements Domain
 {
     /**
      * The keywords of the language.
@@ -202,36 +244,6 @@ final readonly class ScriptsDomain implements Domain, ExtensionProvider, Schedul
     }
 
     #[Override]
-    public function commands(): array
-    {
-        return [
-            CreateScriptCommand::class,
-            UpdateScriptCommand::class,
-            CreateScriptTestRunCommand::class,
-            DeleteScriptCommand::class,
-            CompileScriptCommand::class,
-            SetScriptStoreValueCommand::class,
-            DeleteScriptStoreValueCommand::class,
-            DeleteScriptStoreValuesCommand::class,
-            DeleteActorScriptStoreValuesCommand::class,
-            OpenScriptPageCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [
-            CreateScriptTool::class,
-            UpdateScriptTool::class,
-            ReadScriptTool::class,
-            ReadScriptLanguageTool::class,
-            DeleteScriptTool::class,
-            CreateScriptTestRunTool::class,
-        ];
-    }
-
-    #[Override]
     public function listeners(): array
     {
         return [];
@@ -250,72 +262,22 @@ final readonly class ScriptsDomain implements Domain, ExtensionProvider, Schedul
     }
 
     #[Override]
-    public function recordTypes(): array
-    {
-        return ['script' => Script::class];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(Script::class);
-    }
-
-    #[Override]
     public function settings(): array
     {
         return [];
     }
 
     #[Override]
-    public function states(): array
-    {
-        return [ScriptsRootState::class, ScriptHooksState::class, ScriptStopState::class];
-    }
-
-    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('scripts.index', __('scripts.navigation.label'), Icon::Command, section: NavigationSection::Knowledge, position: 60),
+            new NavigationItem(
+                'scripts.index',
+                __('scripts.navigation.label'),
+                Icon::Command,
+                section: NavigationSection::Knowledge,
+                position: 60,
+            ),
         );
-    }
-
-    #[Override]
-    public function screens(): array
-    {
-        return [
-            ScriptsIndexPage::class,
-            ScriptCompilationPage::class,
-            ScriptFlowPage::class,
-            ScriptTestPage::class,
-            ScriptStorePage::class,
-            ScriptChatStartPage::class,
-            ScriptChatPage::class,
-            ScriptVersionsPage::class,
-            AgentStorePage::class,
-            ProfileScriptsPage::class,
-            UserStorePage::class,
-        ];
-    }
-
-    #[Override]
-    public function scheduledJobs(): array
-    {
-        return [new ScheduledJob(CompileScriptsAgain::class, 1)];
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [
-            ScriptCommandSource::class,
-            AgentRecipient::class,
-            UserRecipient::class,
-            ProfileScriptBinding::class,
-            ...self::KEYWORDS,
-            ...self::CONDITIONS,
-            ...self::NAMES,
-        ];
     }
 }

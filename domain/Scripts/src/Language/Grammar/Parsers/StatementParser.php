@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Lexing\SourcePositionData;
@@ -30,7 +31,9 @@ final readonly class StatementParser
         $keyword = $this->keywordAt($cursor);
 
         if ($keyword->syntax()->isTopLevel) {
-            $cursor->refuse(__('scripts.language.grammar.parsers.statement.top_level', ['words' => $keyword::words()]));
+            $cursor->refuse(__('scripts.language.grammar.parsers.statement.top_level', [
+                'words' => Keyword::of($keyword)->words,
+            ]));
         }
 
         return $this->nodeOf($keyword, $cursor);
@@ -55,12 +58,13 @@ final readonly class StatementParser
      */
     private function nodeOf(ScriptKeyword $keyword, ParseCursor $cursor): ScriptNode
     {
+        $declared = Keyword::of($keyword);
         $position = $cursor->here();
 
-        $cursor->expectWords($keyword::words());
+        $cursor->expectWords($declared->words);
 
         $values = $this->valuesOf($keyword, $cursor, $position);
-        $node = $keyword->node();
+        $node = $declared->node;
 
         return new $node(...$values, line: $position->line);
     }
@@ -70,9 +74,18 @@ final readonly class StatementParser
      */
     private function keywordAt(ParseCursor $cursor): ScriptKeyword
     {
-        $matching = array_filter($this->keywords->keywords(), static fn (ScriptKeyword $keyword): bool => $cursor->isAtWords($keyword::words()));
+        $matching = array_filter(
+            $this->keywords->keywords(),
+            static fn (ScriptKeyword $keyword): bool => $cursor->isAtWords(Keyword::of($keyword)->words),
+        );
 
-        usort($matching, static fn (ScriptKeyword $first, ScriptKeyword $second): int => strlen($second::words()) <=> strlen($first::words()));
+        usort(
+            $matching,
+            static fn (
+                ScriptKeyword $first,
+                ScriptKeyword $second,
+            ): int => strlen(Keyword::of($second)->words) <=> strlen(Keyword::of($first)->words),
+        );
 
         return $matching[0] ?? $cursor->refuse(__('scripts.language.grammar.parsers.statement.parse.refuse'));
     }
@@ -103,7 +116,7 @@ final readonly class StatementParser
                 ...$this->syntax->read($syntax->piecesAfterBlock(), $cursor),
             ];
 
-            $cursor->close($keyword::words(), $position);
+            $cursor->close(Keyword::of($keyword)->words, $position);
         } finally {
             $cursor->leave();
         }

@@ -18,5 +18,5 @@ defineOptions({
 </script>
 
 <template>
-    <RecordReader v-if="record" :reader="record" />
+    <template v-if="record"><RecordReader :reader="record" /></template>
 </template>

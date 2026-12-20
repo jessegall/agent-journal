@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\AppContext\AppContextData;
@@ -12,6 +11,7 @@ use App\Http\Live\LiveGroup;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\Tests;
 
 #[Tests(AppContextData::class)]
 final class AppContextTest extends TestDomainTestCase

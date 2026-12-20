@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Mcp\Tools\SaveToolkitSelectionTool;
@@ -14,6 +12,8 @@ use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Override;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(SaveToolkitSelectionTool::class)]
 final class SaveToolkitSelectionToolTest extends EngineTestCase
@@ -39,7 +39,7 @@ final class SaveToolkitSelectionToolTest extends EngineTestCase
         $profile = $this->profile(['name' => 'Researcher']);
 
         JournalServer::tool(SaveToolkitSelectionTool::class, [
-            'profile' => $profile->number,
+            'profile' => $profile->id,
             'version' => 0,
             'toolkits' => ['demo-kit'],
         ])->assertHasNoErrors();
@@ -48,7 +48,7 @@ final class SaveToolkitSelectionToolTest extends EngineTestCase
         $this->assertCount(1, $this->buildsOf($profile));
 
         JournalServer::tool(SaveToolkitSelectionTool::class, [
-            'profile' => $profile->number,
+            'profile' => $profile->id,
             'version' => 0,
             'toolkits' => [],
         ])

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\MockServer;
-use App\Engine\Testing\RecordedDocker;
-use App\Engine\Testing\ShellRun;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\MockServer;
+use Tests\Support\RecordedDocker;
+use Tests\Support\ShellRun;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -198,6 +198,9 @@ final class InstallScriptTest extends EngineTestCase
             "SESSION_COOKIE={$firstName}-session\n",
             $haystack,
         );
+
+        $this->assertStringContainsString("APP_ENV=production\nAPP_KEY=", $haystack);
+        $this->assertStringContainsString("APP_DEBUG=false\n", $haystack);
 
         $environment = [
             'APP_PORT' => (string) $this->freePort(),
@@ -570,6 +573,11 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertStringContainsString('JOURNAL_DOMAIN=journal.example.com', $settings);
         $this->assertStringContainsString('APP_BIND=127.0.0.1', $settings);
         $this->assertStringContainsString('COMPOSE_FILE=compose.yaml:compose.domain.yaml', $settings);
+
+        $code = $this->settings($docker)['JOURNAL_SETUP_CODE'];
+
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', $code);
+        $this->assertStringContainsString("https://journal.example.com/setup/open/{$code}", $run->output);
     }
 
     public function test_a_server_behind_its_owners_proxy_is_reached_at_the_domain_on_the_journals_port(): void
@@ -863,6 +871,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertSame("http://localhost:$port", $settings['APP_URL']);
         $this->assertSame('compose.yaml', $settings['COMPOSE_FILE']);
         $this->assertSame('', $settings['LOCAL_SIGN_IN_PASSWORD']);
+        $this->assertSame('', $settings['JOURNAL_SETUP_CODE']);
         $this->assertArrayNotHasKey('INTEGRATION_CREDENTIALS_KEY', $settings);
 
         $credentials = (string) file_get_contents($this->folder($docker).'/.credentials.env');

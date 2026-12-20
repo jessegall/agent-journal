@@ -7,6 +7,7 @@ namespace Domain\Projects\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -41,16 +42,16 @@ final class GitFolder extends JournalDto
     /**
      * A folder or volume that holds its own Git, seen read-only.
      */
-    public static function plain(string $source): self
+    public static function plain(MountSource $source): self
     {
-        return new self([Mount::readOnly($source, self::PLAIN_FOLDER)], 'read', self::PLAIN_FOLDER);
+        return new self([$source->readOnlyAt(self::PLAIN_FOLDER)], 'read', self::PLAIN_FOLDER);
     }
 
     /**
      * A writer's worktree in its volume and the repository of the project's files, seen read-only where the worktree's
      * Git expects them.
      */
-    public static function worktree(string $common, string $volume, string $storageId, string $branch): self
+    public static function worktree(MountSource $common, string $volume, string $storageId, string $branch): self
     {
         $mounts = WorktreeLayout::mountsOf($common, $volume, $storageId, true);
 

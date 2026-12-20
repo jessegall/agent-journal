@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('rules_create')]
 #[Description('rules.mcp.tools.create.description')]
 final class CreateRuleTool extends CommandTool
 {
-    protected string $name = 'rules_create';
-
     protected string $command = CreateRuleCommand::class;
 
     /**

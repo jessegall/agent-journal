@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Exceptions\HookPayloadInvalid;
+use App\Engine\Drivers\Dto\WebPage;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
+use Illuminate\Support\Str;
 
 /**
  * The JSON a driver sends a hook: the event, the tool, the shell tool's command and what the tool answered.
@@ -83,6 +85,26 @@ final readonly class HookPayload
      * The stderr.
      */
     private const string STDERR = 'stderr';
+
+    /**
+     * The field that holds the answers of a search on the web.
+     */
+    private const string RESULTS = 'results';
+
+    /**
+     * The field that holds the pages of one answer.
+     */
+    private const string CONTENT = 'content';
+
+    /**
+     * The address of a page.
+     */
+    private const string URL = 'url';
+
+    /**
+     * The title of a page.
+     */
+    private const string TITLE = 'title';
 
     public function __construct(private JsonLine $line) {}
 
@@ -253,6 +275,28 @@ final readonly class HookPayload
     public function responseStderr(): Option
     {
         return $this->line->text(self::TOOL_RESPONSE, self::STDERR);
+    }
+
+    /**
+     * The pages on the web the tool's response lists, each address once; an address that is no web page is left out.
+     *
+     * @return list<WebPage>
+     */
+    public function responseWebPages(): array
+    {
+        $pages = [];
+
+        foreach ($this->line->entries(self::TOOL_RESPONSE, self::RESULTS) as $result) {
+            foreach ($result->entries(self::CONTENT) as $page) {
+                $url = $page->text(self::URL)->filter(Str::isUrl(?, ['http', 'https']));
+
+                foreach ($url as $address) {
+                    $pages[$address] = new WebPage($page->text(self::TITLE)->getOrElse($address), $address);
+                }
+            }
+        }
+
+        return array_values($pages);
     }
 
     /**

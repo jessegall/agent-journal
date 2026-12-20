@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
+use Domain\Scripts\Attributes\Condition;
 use Domain\Scripts\Contracts\ScriptPredicate;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
@@ -28,7 +29,7 @@ final class PredicateNode extends ConditionNode
      */
     public static function of(OperandNode $operand, ScriptPredicate $predicate): self
     {
-        return new self($operand, implode(' ', $predicate::words()));
+        return new self($operand, Condition::of($predicate)->phrase);
     }
 
     /**
@@ -81,7 +82,7 @@ final class PredicateNode extends ConditionNode
 
         if (! $isTaken) {
             $validation->refuse($this->operand->position->line, __('scripts.language.grammar.nodes.comparison.type', [
-                'words' => implode(' ', $this->predicate()::words()),
+                'words' => Condition::of($this->predicate())->phrase,
                 'type' => $type->label(),
             ]));
         }

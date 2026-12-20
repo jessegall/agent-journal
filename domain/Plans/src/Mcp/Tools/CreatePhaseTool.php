@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('phases_create')]
 #[Description('plans.mcp.tools.create_phase.description')]
 final class CreatePhaseTool extends CommandTool
 {
-    protected string $name = 'phases_create';
-
     protected string $command = CreatePhaseCommand::class;
 
     /**

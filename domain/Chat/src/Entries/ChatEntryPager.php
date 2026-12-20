@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -23,7 +24,7 @@ use Illuminate\Support\Collection;
  */
 final readonly class ChatEntryPager
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private CurrentActor $current) {}
 
     /**
      * How many entries a page holds.
@@ -89,7 +90,7 @@ final readonly class ChatEntryPager
         $filters = MessageFilters::inInbox($inbox->id);
         $older = $position->map($filters->before(...))->getOrElse($filters);
         $messages = $this->inboxes->messageHeaders($older->last($size + 1));
-        $marks = self::marksBefore($inbox, $size + 1, $position);
+        $marks = $this->marksBefore($inbox, $size + 1, $position);
         $nearest = self::inOrder($messages, $marks)->reverse()->values();
 
         $records = $nearest->take($size)->reverse()->values();
@@ -110,7 +111,7 @@ final readonly class ChatEntryPager
         $filters = MessageFilters::inInbox($inbox->id);
         $newer = $position->map($filters->after(...))->getOrElse($filters);
         $messages = $this->inboxes->messageHeaders($newer->first(self::PAGE_SIZE + 1));
-        $marks = self::marksAfter($inbox, self::PAGE_SIZE + 1, $position);
+        $marks = $this->marksAfter($inbox, self::PAGE_SIZE + 1, $position);
         $nearest = self::inOrder($messages, $marks);
 
         $records = $nearest->take(self::PAGE_SIZE)->values();
@@ -126,9 +127,9 @@ final readonly class ChatEntryPager
      * @param  int  $limit
      * @return Collection<int, ChatMark>
      */
-    private static function marksBefore(InboxContract $inbox, int $limit, Option $position = new None()): Collection
+    private function marksBefore(InboxContract $inbox, int $limit, Option $position = new None()): Collection
     {
-        $marks = ChatMark::query()->summaries()->inInbox($inbox->id);
+        $marks = ChatMark::query()->summaries()->readableBy($this->current->actor(), $inbox);
 
         foreach ($position as $before) {
             return $marks->nearestBefore($before, $limit)->get();
@@ -145,9 +146,9 @@ final readonly class ChatEntryPager
      * @param  int  $limit
      * @return Collection<int, ChatMark>
      */
-    private static function marksAfter(InboxContract $inbox, int $limit, Option $position = new None()): Collection
+    private function marksAfter(InboxContract $inbox, int $limit, Option $position = new None()): Collection
     {
-        $marks = ChatMark::query()->summaries()->inInbox($inbox->id);
+        $marks = ChatMark::query()->summaries()->readableBy($this->current->actor(), $inbox);
 
         foreach ($position as $after) {
             return $marks->nearestAfter($after, $limit)->get();

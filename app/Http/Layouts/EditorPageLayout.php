@@ -1,0 +1,232 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Layouts;
+
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Reflection\Reflector;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\EditorTextData;
+use App\Http\Pages\PageObject;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PanelComponent;
+use App\Http\Screens\Attributes\QuotePanel;
+use App\Http\Screens\Contracts\ChildScreenRegistry;
+use App\Http\Screens\Contracts\Screen;
+use App\Http\Screens\Data\ChildScreenTabData;
+use App\Http\Screens\Data\PagePanelData;
+use Inertia\LiveProp;
+use Override;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+
+/**
+ * The full page of one text, which is read and written in the same place, with what belongs to it in a panel beside it
+ * when one is open.
+ */
+abstract class EditorPageLayout extends PageObject implements Screen
+{
+    #[Hidden, FromContainer(ChildScreenRegistry::class)]
+    public ChildScreenRegistry $childScreens;
+
+    /**
+     * The text, read again after each event that changes it; a text nothing changes is sent as it is.
+     */
+    #[Computed]
+    public LiveProp|EditorTextData $text {
+        get {
+            if ($this->reloadSignals() === []) {
+                return $this->textOf();
+            }
+
+            return DataResolver::liveReadOf($this->textOf(...), $this->reloadSignals());
+        }
+    }
+
+    /**
+     * The name of the text, for the browser's tab.
+     */
+    #[Computed]
+    public string $title {
+        get => $this->title();
+    }
+
+    /**
+     * The panels that can be opened beside the text, each a button in the page's header.
+     *
+     * @var list<ChildScreenTabData>
+     */
+    #[Computed]
+    #[DataCollectionOf(ChildScreenTabData::class)]
+    public ClosureLazy|array $panels {
+        get => Lazy::closure(fn (): array => array_map($this->tabOf(...), $this->panelPages()));
+    }
+
+    /**
+     * The panel that opens with the words chosen in the text.
+     *
+     * @var ClosureLazy|Option<ChildScreenTabData>
+     */
+    #[Computed]
+    public ClosureLazy|Option $quotePanel {
+        get => DataResolver::lazyReadOf($this->findQuotePanel(...));
+    }
+
+    /**
+     * The panel that is open, headed by its own name.
+     */
+    #[Computed]
+    public ClosureLazy|PagePanelData $panel {
+        get => Lazy::closure(fn (): PagePanelData => $this->panelOf());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final public function component(): string
+    {
+        return 'editor/Editor';
+    }
+
+    /**
+     * The page has a header of its own, which holds the path.
+     */
+    #[Override]
+    final protected function showsTopBar(): bool
+    {
+        return false;
+    }
+
+    /**
+     * The text the page shows.
+     */
+    abstract protected function textOf(): EditorTextData;
+
+    /**
+     * The layout whose child pages are the panels of this text.
+     *
+     * @return class-string
+     */
+    abstract protected function panelLayout(): string;
+
+    /**
+     * The address of the text without a panel.
+     */
+    abstract protected function textHref(): string;
+
+    /**
+     * The route values of the text's pages.
+     *
+     * @return array<string, string>
+     */
+    abstract protected function routeValues(): array;
+
+    /**
+     * The event groups that change the text; none for a text nothing changes.
+     *
+     * @return list<class-string>
+     */
+    abstract protected function reloadSignals(): array;
+
+    /**
+     * The child page whose panel is open; none for the text alone.
+     *
+     * @return Option<class-string>
+     */
+    protected function openPanelPage(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * Whether others may open the text, so that it can be talked about.
+     */
+    protected function isShared(): bool
+    {
+        return true;
+    }
+
+    /**
+     * The panels of the text; those that talk about it only once others may open it.
+     *
+     * @return list<class-string>
+     */
+    private function panelPages(): array
+    {
+        $pages = $this->childScreens->childrenOf($this->panelLayout());
+
+        return array_values(array_filter($pages, $this->isOffered(...)));
+    }
+
+    /**
+     * Whether the panel is there for this text; one to talk about it waits until others may open the text.
+     *
+     * @param  class-string  $page
+     * @return bool
+     */
+    private function isOffered(string $page): bool
+    {
+        return $this->isShared() || ! self::takesQuote($page);
+    }
+
+    /**
+     * The panel that opens with the chosen words; none for a text nobody talks about.
+     *
+     * @return Option<ChildScreenTabData>
+     */
+    private function findQuotePanel(): Option
+    {
+        $page = array_find($this->panelPages(), self::takesQuote(...));
+
+        return Option::fromValue($page)->map($this->tabOf(...));
+    }
+
+    /**
+     * Whether the panel opens with the words chosen in the text.
+     *
+     * @param  class-string  $page
+     * @return bool
+     */
+    private static function takesQuote(string $page): bool
+    {
+        return Reflector::of($page)->findAttribute(QuotePanel::class)->isDefined();
+    }
+
+    /**
+     * The panel as a button of the page's header.
+     *
+     * @param  class-string  $page
+     * @return ChildScreenTabData
+     */
+    private function tabOf(string $page): ChildScreenTabData
+    {
+        return ChildScreenTabData::ofPage($page, $this->routeValues());
+    }
+
+    /**
+     * The open panel, with the address that closes it.
+     */
+    private function panelOf(): PagePanelData
+    {
+        $open = $this->openPanelPage();
+        $openKey = $open->map(static fn (string $page): string => ChildScreen::of($page)->key);
+        $heading = $open->map(static fn (string $page): string => ChildScreen::of($page)->label());
+
+        return PagePanelData::from([
+            'key' => 'editor',
+            'label' => __('core.editor.panel_label'),
+            'openKey' => $openKey->getOrCall(Optional::create(...)),
+            'component' => $open->map(PanelComponent::of(...))->getOrCall(Optional::create(...)),
+            'closeHref' => $this->textHref(),
+            'heading' => $heading->getOrCall(Optional::create(...)),
+        ]);
+    }
+}

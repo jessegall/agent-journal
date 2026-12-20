@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Files;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\MockServer;
 use Domain\Terminals\Files\ClientFilesFile;
 use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Contracts\Process\ProcessResult;
@@ -14,6 +11,9 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Tests\Support\MockServer;
 use Tests\Support\Terminal\CopiesClient;
 
 #[Tests(ClientFilesFile::class)]
@@ -170,9 +170,16 @@ final class ClientFilesFileTest extends EngineTestCase
         File::ensureDirectoryExists($server);
 
         File::put("{$server}/origin", self::SAMPLE_UNANSWERED_ORIGIN."\n");
+        File::ensureDirectoryExists("{$home}/data/journal");
+
+        File::put(
+            "{$home}/data/journal/linked-folders",
+            realpath($project)."\tstand-in\t".self::SAMPLE_UNANSWERED_ORIGIN."\n",
+        );
+
         File::put("{$server}/key", str_repeat('b', 64)."\n");
 
-        File::copy(base_path('domain/Projects/resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
+        File::copy(base_path('domain/Projects/resources/terminal/journal-command.sh'), "{$project}/.journal/journal");
         File::ensureDirectoryExists("{$home}/bin");
         File::put("{$home}/bin/claude", "#!/bin/sh\ntouch \"\$HOME/claude-ran\"\n");
 
@@ -446,9 +453,12 @@ final class ClientFilesFileTest extends EngineTestCase
         File::ensureDirectoryExists($server);
 
         File::put("{$server}/origin", $journal->address()."\n");
+        File::ensureDirectoryExists("{$home}/data/journal");
+
+        File::put("{$home}/data/journal/linked-folders", realpath($project)."\tstand-in\t".$journal->address()."\n");
         File::put("{$server}/key", str_repeat('b', 64)."\n");
 
-        File::copy(base_path('domain/Projects/resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
+        File::copy(base_path('domain/Projects/resources/terminal/journal-command.sh'), "{$project}/.journal/journal");
         File::ensureDirectoryExists("{$home}/bin");
 
         $driver = "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"folder=\$PWD\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/driver-ran\"\n";

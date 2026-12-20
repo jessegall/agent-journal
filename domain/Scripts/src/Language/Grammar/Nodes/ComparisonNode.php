@@ -7,6 +7,7 @@ namespace Domain\Scripts\Language\Grammar\Nodes;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\Condition;
 use Domain\Scripts\Contracts\ScriptComparison;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
@@ -42,7 +43,7 @@ final class ComparisonNode extends ConditionNode
      */
     public static function of(OperandNode $left, ScriptComparison $comparison, OperandNode $right): self
     {
-        return new self($left, implode(' ', $comparison::words()), $right);
+        return new self($left, Condition::of($comparison)->phrase, $right);
     }
 
     /**
@@ -97,7 +98,7 @@ final class ComparisonNode extends ConditionNode
     {
         if (! $isTaken) {
             $validation->refuse($this->left->position->line, __('scripts.language.grammar.nodes.comparison.type', [
-                'words' => implode(' ', $this->comparison()::words()),
+                'words' => Condition::of($this->comparison())->phrase,
                 'type' => $type->label(),
             ]));
         }

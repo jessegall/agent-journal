@@ -89,7 +89,7 @@ main() {
     clear_install_location
     port=$(read_setting APP_PORT)
     if [ "$shown" = yes ]; then
-        show_ready "$private/release" "$(read_setting APP_URL)" "$(remote_reach_line "$(read_setting APP_URL)")" \
+        show_ready "$private/release" "$(print_setup_address "$(read_setting APP_URL)" "$(read_setting JOURNAL_SETUP_CODE)")" "$(remote_reach_line "$(read_setting APP_URL)")" \
             "$(print_text menu.installed_in folder "$folder")"
         store_build_cache_choice
         # A fault a later try got past is no longer one to show.
@@ -121,7 +121,7 @@ install_into_cluster() {
         echo
     fi
     print_text install.running address "$address"
-    print_text install.open_setup address "$address"
+    print_text install.open_setup address "$(print_setup_address "$address" "$(read_cluster_setup_code "$namespace")")"
 }
 
 # The steps of a cluster install: its images, then its namespace and keys with the chart's first stage, and the other
@@ -159,7 +159,7 @@ install_cluster_with_screens() {
         fail "$(print_text install.nothing_more)"
     clear_install_location
     [ "$JOURNAL_REACH" != proxy ] || reach=$(print_text menu.proxy_to_port port "${JOURNAL_NODE_PORT:-30700}")
-    show_ready "$release" "$address" "$reach" \
+    show_ready "$release" "$(print_setup_address "$address" "$(read_cluster_setup_code "$namespace")")" "$reach" \
         "$(print_text menu.installed_in_cluster context "$context" namespace "$namespace")"
     # A fault a later try got past is no longer one to show.
     rm -f -- "$INSTALL_FAILURE"
@@ -541,7 +541,7 @@ print_address() {
     echo
     print_text install.running address "$1"
     remote_reach_line "$1"
-    print_text install.open_setup address "$1"
+    print_text install.open_setup address "$(print_setup_address "$1" "$(read_setting JOURNAL_SETUP_CODE)")"
     print_text install.folder_is folder "$2"
 }
 

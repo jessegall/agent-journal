@@ -6,13 +6,12 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Updates\CommitFormatter;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\Enums\VersionStatus;
 use App\Http\Data\PageActionData;
-use App\Http\Data\UpdateLogDialogData;
 use App\Http\Data\VersionData;
+use App\Http\Dialogs\UpdateLogDialog;
 use App\Http\Pages\Contracts\PageResolver;
 use Carbon\CarbonImmutable;
 use Override;
@@ -53,7 +52,7 @@ final readonly class VersionDataResolver implements PageResolver
                 ],
             ],
             'updateAction' => $this->updateAction($isUpToDate),
-            'logDialog' => $this->logDialog(),
+            'logAction' => $this->logAction(),
         ]);
     }
 
@@ -73,21 +72,12 @@ final readonly class VersionDataResolver implements PageResolver
     }
 
     /**
-     * The texts of the dialog of the last update's log; none before the first update.
+     * The action that shows what the last update printed; none before the first update.
      *
-     * @return Option<UpdateLogDialogData>
+     * @return Option<PageActionData>
      */
-    private function logDialog(): Option
+    private function logAction(): Option
     {
-        if (! $this->folder->hasLastLog()) {
-            return None::create();
-        }
-
-        return Some::create(UpdateLogDialogData::from([
-            'openLabel' => __('core.pages.settings.version.log_dialog.open_label'),
-            'title' => __('core.pages.settings.version.log_dialog.title'),
-            'readingText' => __('core.pages.settings.version.log_dialog.reading_text'),
-            'closeLabel' => __('core.pages.settings.version.log_dialog.close_label'),
-        ]));
+        return Option::when($this->folder->hasLastLog(), UpdateLogDialog::openAction(...));
     }
 }

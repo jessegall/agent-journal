@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(DialogDraftResolver::class)]
 final class DialogDraftResolverTest extends EngineTestCase

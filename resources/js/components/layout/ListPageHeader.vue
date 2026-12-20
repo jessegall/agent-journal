@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef } from "vue";
+import CloseButton from "@components/button/CloseButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import SearchField from "@components/form/SearchField.vue";
@@ -77,19 +78,13 @@ function closeSearch(): void {
                 @search="emit('search', $event)"
                 @keydown.esc="closeSearch"
             />
-            <IconButton
-                icon="close"
-                size="lg"
-                round
-                :label="translate('core.frontend.list.page_header.close_search')"
-                @click="closeSearch"
-            />
+            <CloseButton :label="translate('core.frontend.list.page_header.close_search')" @click="closeSearch" />
         </template>
         <template v-else>
             <h1 class="truncate text-empty font-semibold text-text">{{ frame.title }}</h1>
             <span class="pl-1 text-field text-text-3 tabular-nums" data-list-count>{{ results.total }}</span>
             <template v-if="frame.menu">
-                <ItemMenuButton :mark="menuMark" :subject="frame.title" :menu="frame.menu" round />
+                <ItemMenuButton :mark="menuMark" :subject="frame.title" :menu="frame.menu" />
             </template>
             <span class="flex-1" />
             <template v-if="pendingAction">

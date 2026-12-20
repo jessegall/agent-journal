@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
@@ -21,6 +22,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
@@ -28,6 +30,7 @@ use Domain\Core\Inboxes\Data\InboxActionsData;
 use Domain\Core\Inboxes\Data\InboxListItemData;
 use Domain\Core\Inboxes\Data\InboxReaderData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxDeleted;
@@ -77,7 +80,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> archived()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUploads()
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastOpenedFirst(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -94,6 +99,8 @@ use Override;
  */
 #[Table('inboxes')]
 #[ReloadSignal(InboxEvent::class)]
+#[Searchable('label', 'messages.body', 'uploads.name')]
+#[Mentionable(['chat', 'inbox', 'conversation'], ['label' => ColumnMatch::CloseText])]
 final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
 {
     use InboxRelationApi;
@@ -285,7 +292,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function addTaggedReply(Actor $actor, DriverRun $run, Message $target, CreateMessageData $data): Message
     {
         foreach ($target->firstRepliesOfRun($actor, $run) as $reply) {
-            $this->raise(new TaggedReplyDropped($this->id, $target->id, $target->number, $actor->actorId()));
+            $this->raise(new TaggedReplyDropped($this->id, $target->id, $actor->actorId()));
 
             return $reply;
         }
@@ -409,17 +416,6 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
-     * The message of this number in the inbox.
-     *
-     * @param  int  $number
-     * @return HasMany<Message, $this>
-     */
-    public function messagesNumbered(int $number): HasMany
-    {
-        return $this->messages()->withNumber($number);
-    }
-
-    /**
      * The messages of the inbox, the newest first.
      *
      * @return HasMany<Message, $this>
@@ -473,15 +469,6 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['label', 'messages.body', 'uploads.name'];
-    }
 
     /**
      * {@inheritDoc}

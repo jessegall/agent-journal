@@ -1,8 +1,14 @@
 # The journal's front door in a cluster: 54708 serves people through the Ingress at the one host the journal answers to,
-# and 54700 takes only the calls agents make back to the journal. Every forwarded header is set here, never passed on.
+# and 54700 takes only the calls agents make back to the journal. Every forwarded header is set here, never passed on: the visitor's
+# address is the first one, read from the right, that is no proxy of the cluster.
 {
 	admin off
 	auto_https off
+	# The Ingress reaches this from a private address and says whose request it passes on.
+	servers {
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+	}
 }
 
 (canonical) {
@@ -11,7 +17,7 @@
 	header_up Host {$JOURNAL_AUTHORITY}
 	header_up X-Forwarded-Host {$JOURNAL_AUTHORITY}
 	header_up X-Forwarded-Proto {$JOURNAL_SCHEME}
-	header_up X-Forwarded-For {remote_host}
+	header_up X-Forwarded-For {client_ip}
 }
 
 :54708 {
@@ -27,7 +33,7 @@
 }
 
 :54700 {
-	@callback path /hooks/* /shell-lines /shell-segments/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /integrations/git/credentials /up
+	@callback path /hooks/* /shell-lines /shell-segments/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /up
 	handle @callback {
 		reverse_proxy app:54706 {
 			import canonical

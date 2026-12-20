@@ -6,6 +6,7 @@ namespace Domain\Questions\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ReloadSignal;
+use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\RecordCard;
 use Domain\Questions\Data\QuestionCardData;
@@ -18,29 +19,12 @@ use Override;
  */
 #[ReloadSignal(QuestionEvent::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[CardOf(Question::class, QuestionCardData::class, showsOnlyWhereMarked: true)]
 final readonly class QuestionCard extends RecordCard
 {
-    #[Override]
-    public static function recordClass(): string
-    {
-        return Question::class;
-    }
-
-    #[Override]
-    protected function cardDataClass(): string
-    {
-        return QuestionCardData::class;
-    }
-
     #[Override]
     public function isWaiting(string $recordId): bool
     {
         return Question::query()->whereKey($recordId)->open()->exists();
-    }
-
-    #[Override]
-    public static function showsOnlyWhereMarked(): bool
-    {
-        return true;
     }
 }

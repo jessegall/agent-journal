@@ -7,9 +7,8 @@ namespace Domain\Core\Inboxes\Tests;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -24,6 +23,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(MessageFilters::class)]
 final class MessageFiltersTest extends EngineTestCase
@@ -68,7 +69,9 @@ final class MessageFiltersTest extends EngineTestCase
 
         $found = $this->asActor(
             $reader,
-            fn () => $inboxes->findMessage($message->id, MessageFilters::inInbox($secondInbox->id)),
+            fn () => Option::fromValue(
+                $inboxes->findMessages(MessageFilters::inInbox($secondInbox->id)->only($message->id))->first(),
+            ),
         );
 
         $this->assertTrue($found->isEmpty());
@@ -122,7 +125,11 @@ final class MessageFiltersTest extends EngineTestCase
         $viewer = $this->actor();
         $inbox = $this->inboxWith($viewer);
         $message = $inboxes->send($inbox->id, 'Hello');
-        $selected = $inboxes->findMessage($message->id, MessageFilters::acrossInboxes()->withQuoteAndFiles())->get();
+
+        $selected = Option::fromValue(
+            $inboxes->findMessages(MessageFilters::acrossInboxes()->withQuoteAndFiles()->only($message->id))->first(),
+        )->get();
+
         $filters = InboxFilters::all()->withTabPosition($this->newActor());
 
         $this->assertTrue($selected->quotedMessage()->isEmpty());
@@ -130,14 +137,14 @@ final class MessageFiltersTest extends EngineTestCase
         $selected->attachedUploads()->push('changed by one caller');
 
         $this->assertCount(0, $selected->attachedUploads());
-        $this->assertTrue($inboxes->findOrFail($inbox->id, $filters)->tabPosition()->isEmpty());
+        $this->assertTrue($inboxes->findMany($filters->only($inbox->id))->sole()->tabPosition()->isEmpty());
 
         $this->assertThrows(
-            fn () => $inboxes->findMessage($message->id)->get()->quotedMessage(),
+            fn () => $inboxes->findMessageById($message->id)->get()->quotedMessage(),
             RelationNotSelected::class,
         );
 
-        $this->assertThrows(fn () => $inboxes->findOrFail($inbox->id)->tabPosition(), RelationNotSelected::class);
+        $this->assertThrows(fn () => $inboxes->findOrFailById($inbox->id)->tabPosition(), RelationNotSelected::class);
     }
 
     public function test_headers_are_read_without_the_text_of_the_messages(): void
@@ -165,9 +172,9 @@ final class MessageFiltersTest extends EngineTestCase
         $inbox = $this->inboxWith($this->actor(), $this->newActor());
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $inboxes->findMessage($message->id);
+        $inboxes->findMessageById($message->id);
 
-        $this->app->make(CurrentActor::class)->withoutActor(fn () => $inboxes->findMessage($message->id));
+        $this->app->make(CurrentActor::class)->withoutActor(fn () => $inboxes->findMessageById($message->id));
 
         $this->assertDatabaseCount('message_readers', 0);
     }
@@ -179,9 +186,9 @@ final class MessageFiltersTest extends EngineTestCase
         $inbox = $this->inboxWith($this->actor(), $reader);
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $this->asActor($reader, fn () => $inboxes->findMessage($message->id));
+        $this->asActor($reader, fn () => $inboxes->findMessageById($message->id));
         $this->asActor($reader, fn () => $this->dispatch(new RemoveMessageReaderCommand($inbox->id, $message->id)));
-        $this->asActor($reader, fn () => $inboxes->findMessage($message->id));
+        $this->asActor($reader, fn () => $inboxes->findMessageById($message->id));
 
         $this->assertDatabaseCount('message_readers', 1);
         $this->assertDatabaseCount('message_receipts', 1);
@@ -196,7 +203,10 @@ final class MessageFiltersTest extends EngineTestCase
         $reply = $inboxes->send($inbox->id, 'So', new Some($question->id));
         $filters = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
 
-        $found = $this->asActor($reader, fn () => $inboxes->findMessage($reply->id, $filters))->get();
+        $found = $this->asActor(
+            $reader,
+            fn () => Option::fromValue($inboxes->findMessages($filters->only($reply->id))->first()),
+        )->get();
 
         $this->assertSame('Why?', $found->quotedMessage()->get()->body);
 
@@ -209,14 +219,20 @@ final class MessageFiltersTest extends EngineTestCase
         $viewer = $this->actor();
         $inbox = $this->inboxWith($viewer, $this->newActor());
         $message = $inboxes->send($inbox->id, 'Hello');
-        $plain = $inboxes->findMessage($message->id)->get();
+        $plain = $inboxes->findMessageById($message->id)->get();
 
         $this->assertThrows(fn () => $plain->awaitsOthers(), RelationNotSelected::class);
         $this->assertThrows(fn () => $plain->attachedUploads(), RelationNotSelected::class);
 
         $filters = MessageFilters::inInbox($inbox->id);
 
-        $this->assertTrue($inboxes->findMessage($message->id, $filters->withDelivery($viewer))->get()->awaitsOthers());
+        $condition = Option::fromValue($inboxes->findMessages($filters->withDelivery($viewer)->only($message->id))->first())
+            ->get()
+            ->awaitsOthers();
+
+        $this->assertTrue(
+            $condition,
+        );
     }
 
     public function test_a_message_waits_for_a_member_from_when_it_joined_until_it_read_it(): void
@@ -237,7 +253,7 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->assertSame([$first->id, $second->id], $inboxes->messageHeaders($filters)->keys()->all());
 
-        $this->asActor($agent, fn () => $inboxes->findMessage($first->id));
+        $this->asActor($agent, fn () => $inboxes->findMessageById($first->id));
 
         $this->assertSame([$second->id], $inboxes->messageHeaders($filters)->keys()->all());
     }
@@ -276,7 +292,11 @@ final class MessageFiltersTest extends EngineTestCase
         $files = [UploadedFile::fake()->create('one.txt', 1), UploadedFile::fake()->create('two.txt', 1)];
         $message = $inboxes->send($inbox->id, 'Both', files: $files);
         $filters = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
-        $uploads = $inboxes->findMessage($message->id, $filters)->get()->attachedUploads();
+
+        $uploads = Option::fromValue($inboxes->findMessages($filters->only($message->id))->first())
+            ->get()
+            ->attachedUploads();
+
         $actual = $uploads->map(static fn ($upload): string => $upload->name)->values()->all();
 
         $this->assertSame(

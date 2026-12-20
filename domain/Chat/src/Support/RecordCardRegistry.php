@@ -4,42 +4,47 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\JournalClass;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Records\RecordReference;
 use App\Http\Menus\RecordMenu;
+use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\Contracts\RecordCard;
 use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Exceptions\RecordCardConflict;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The card of every type of record a running domain gives one for, and the cards of the records themselves.
  */
+#[Scoped]
 final readonly class RecordCardRegistry
 {
     /**
-     * The cards by the type of their record.
+     * The card classes by the type of their record.
      *
-     * @var array<string, RecordCard>
+     * @var array<string, JournalClass<RecordCard>>
      */
     private array $cards;
 
-    public function __construct(DomainRegistry $domains, private ReloadSignalReader $reloadSignals)
+    public function __construct(Journal $journal, private ReloadSignalReader $reloadSignals)
     {
-        $cards = [];
+        $types = [];
 
-        foreach ($domains->extensionsOf(RecordCard::class) as $card) {
-            $type = self::typeOf($card);
-
-            foreach (Option::fromArraysValue($cards, $type) as $previous) {
-                throw RecordCardConflict::twoCards($type, $previous::class, $card::class);
-            }
-
-            $cards[$type] = $card;
+        foreach ($journal->models()->all() as $model) {
+            $types[$model->name] = $model->recordType->get();
         }
 
-        $this->cards = $cards;
+        $cards = $journal->extensions()->implementing(RecordCard::class);
+        $ofTypes = [];
+
+        foreach ($cards->keyedBy(CardOf::class, 'model', RecordCardConflict::twoCards(...)) as $model => $card) {
+            $ofTypes[$types[$model]] = $card;
+        }
+
+        $this->cards = $ofTypes;
     }
 
     /**
@@ -50,7 +55,9 @@ final readonly class RecordCardRegistry
      */
     public function cardOf(RecordReference $record): Option
     {
-        return Option::fromArraysValue($this->cards, $record->type);
+        return Option::fromArraysValue($this->cards, $record->type)->map(
+            static fn (JournalClass $card): RecordCard => $card->make(),
+        );
     }
 
     /**
@@ -67,7 +74,7 @@ final readonly class RecordCardRegistry
             $recordIds = self::idsOfType($type, $records);
 
             if ($recordIds !== []) {
-                $cards = [...$cards, ...self::cardsOfType($type, $card->cardsOf($recordIds))];
+                $cards = [...$cards, ...self::cardsOfType($type, $card->make()->cardsOf($recordIds))];
             }
         }
 
@@ -90,8 +97,8 @@ final readonly class RecordCardRegistry
      */
     public function showsOnlyWhereMarked(RecordReference $record): bool
     {
-        return $this->cardOf($record)
-            ->filter(static fn (RecordCard $card): bool => $card::showsOnlyWhereMarked())
+        return $this->factsOf($record)
+            ->filter(static fn (CardOf $card): bool => $card->showsOnlyWhereMarked)
             ->isDefined();
     }
 
@@ -100,8 +107,8 @@ final readonly class RecordCardRegistry
      */
     public function isOfferedForDock(RecordReference $record): bool
     {
-        return $this->cardOf($record)
-            ->filter(static fn (RecordCard $card): bool => $card::isOfferedForDock())
+        return $this->factsOf($record)
+            ->filter(static fn (CardOf $card): bool => $card->isOfferedForDock)
             ->isDefined();
     }
 
@@ -122,7 +129,19 @@ final readonly class RecordCardRegistry
      */
     public function eventGroups(): array
     {
-        return $this->reloadSignals->signalsOf(...array_map(get_class(...), array_values($this->cards)));
+        return $this->reloadSignals->signalsOf(...array_column($this->cards, 'name'));
+    }
+
+    /**
+     * What the card of the record's type says about itself; none for a type without a card.
+     *
+     * @param  RecordReference  $record
+     * @return Option<CardOf>
+     */
+    private function factsOf(RecordReference $record): Option
+    {
+        return Option::fromArraysValue($this->cards, $record->type)
+            ->map(static fn (JournalClass $card): CardOf => $card->attribute(CardOf::class));
     }
 
     /**
@@ -157,15 +176,5 @@ final readonly class RecordCardRegistry
         $ofType = array_filter($records, static fn (RecordReference $record): bool => $record->type === $type);
 
         return array_column($ofType, 'id');
-    }
-
-    /**
-     * The type of the card's records, as a reference writes it.
-     */
-    private static function typeOf(RecordCard $card): string
-    {
-        $recordClass = $card::recordClass();
-
-        return new $recordClass()->getMorphClass();
     }
 }

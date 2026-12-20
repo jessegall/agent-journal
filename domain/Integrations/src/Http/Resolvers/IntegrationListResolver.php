@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -28,13 +27,12 @@ final readonly class IntegrationListResolver implements PageResolver
 {
     public function __construct(
         private IntegrationRequest $request,
-        private CurrentActor $current,
         private IntegrationListReader $lists,
     ) {}
 
     /**
-     * The list's items under a line back to the account, or what keeps it from being read; not found for another
-     * user's account or a list its service's pages do not show.
+     * The list's items under a line back to the account, or what keeps it from being read; not found for a
+     * list its service's pages do not show.
      */
     #[Override]
     public function resolve(): RecordReaderData
@@ -52,7 +50,7 @@ final readonly class IntegrationListResolver implements PageResolver
     }
 
     /**
-     * The service of the viewer's own account, when its pages show the list.
+     * The service of the account, when its pages show the list.
      *
      * @param  IntegrationAccount  $account
      * @return IntegrationManifestData
@@ -62,10 +60,6 @@ final readonly class IntegrationListResolver implements PageResolver
     private function shownServiceOf(IntegrationAccount $account): IntegrationManifestData
     {
         $key = $this->request->listKey();
-
-        if ($account->actor_id !== $this->current->actor()->actorId()) {
-            throw new NotFoundHttpException();
-        }
 
         return $account->approvedService()
             ->filter(static fn (IntegrationManifestData $service): bool => $service->showsList($key))

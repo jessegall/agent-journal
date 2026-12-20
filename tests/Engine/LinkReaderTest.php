@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(LinkReader::class)]
 final class LinkReaderTest extends EngineTestCase
@@ -21,17 +21,25 @@ final class LinkReaderTest extends EngineTestCase
 
     private const string PLAN = 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB';
 
-    public function test_a_record_has_the_links_at_either_end_and_none_of_a_different_record_of_its_type(): void
+    public function test_a_record_is_about_what_its_links_go_to_and_not_about_what_goes_to_it(): void
     {
         $this->actor();
 
-        $this->dispatch(new CreateLinkCommand('task:'.self::TASK_ID, self::PLAN));
-        $this->dispatch(new CreateLinkCommand('document:01JDDDDDDDDDDDDDDDDDDDDDDD', 'task:'.self::TASK_ID));
+        $document = new RecordReference('document', '01JDDDDDDDDDDDDDDDDDDDDDDD');
+        $task = new RecordReference('task', self::TASK_ID);
+
+        $this->dispatch(new CreateLinkCommand($task->toText(), self::PLAN));
+        $this->dispatch(new CreateLinkCommand($document->toText(), $task->toText()));
 
         $reader = $this->app->make(LinkReader::class);
 
-        $this->assertCount(2, $reader->of(new RecordReference('task', self::TASK_ID)));
-        $this->assertCount(0, $reader->of(new RecordReference('task', self::DIFFERENT_TASK_ID)));
+        $subjects = array_map(
+            static fn (RecordReference $subject): string => $subject->toText(),
+            $reader->subjectsOf($task),
+        );
+
+        $this->assertSame([self::PLAN], $subjects);
+        $this->assertSame([], $reader->subjectsOf(new RecordReference('task', self::DIFFERENT_TASK_ID)));
     }
 
     public function test_the_records_of_one_class_linked_to_a_record_are_found_at_either_end(): void
@@ -60,5 +68,6 @@ final class LinkReaderTest extends EngineTestCase
         $this->assertTrue($reader->isLinked($task, $chat));
         $this->assertTrue($reader->isLinked($chat, $task));
         $this->assertSame($chats, $reader->idsLinkedTo($task, Inbox::class));
+        $this->assertSame([$chats[1]], $reader->idsWithSubject($task, Inbox::class));
     }
 }

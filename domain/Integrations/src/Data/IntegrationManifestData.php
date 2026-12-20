@@ -6,12 +6,15 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\ReaderLineData;
 use Domain\Integrations\Enums\IntegrationConnect;
 use Domain\Integrations\Enums\IntegrationFormat;
 use Domain\Integrations\Enums\ManifestProblem;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\ManifestRefused;
+use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
+use Domain\Integrations\Http\Dialogs\ServiceTokenDialog;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\In;
@@ -221,14 +224,14 @@ final class IntegrationManifestData extends JournalData
     }
 
     /**
-     * The address where connecting an account of the service starts.
+     * The dialog where connecting an account of the service starts.
      */
-    public function connectHref(): string
+    public function connectDialog(): DialogReferenceData
     {
         if ($this->offersProjects()) {
-            return route('projects.add.github');
+            return DialogReferenceData::to(GithubProjectDialog::class);
         }
 
-        return route('integrations.token', ['provider' => $this->key]);
+        return DialogReferenceData::forRecord(ServiceTokenDialog::class, $this->key);
     }
 }

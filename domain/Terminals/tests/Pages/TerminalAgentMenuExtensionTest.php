@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Pages;
 
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
@@ -19,6 +17,8 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(TerminalAgentMenuExtension::class)]
 final class TerminalAgentMenuExtensionTest extends EngineTestCase

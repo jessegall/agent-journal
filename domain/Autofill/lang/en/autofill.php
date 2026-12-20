@@ -23,11 +23,6 @@ return [
     'draft_refused.settled' => 'This form was already filled in or declined.',
     'draft_refused.unknown_fields' => 'The form has no field :unknown. Its fields are: :known.',
 
-    // ----------[ Drafting Off ]----------
-
-    'drafting_off.link_label' => 'Connect an account',
-    'drafting_off.text' => 'No account connected. Connect an account first.',
-
     // ----------[ Mcp ]----------
 
     'mcp.tools.update_draft.description' => 'Fills the form you were asked to fill in this chat.',

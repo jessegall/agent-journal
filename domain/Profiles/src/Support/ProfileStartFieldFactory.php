@@ -6,6 +6,8 @@ namespace Domain\Profiles\Support;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
@@ -66,12 +68,12 @@ final readonly class ProfileStartFieldFactory
     public function fields(): array
     {
         $models = $this->optionsOf(
-            static fn (AccountProvider $provider): array => $provider->modelKeys(),
+            static fn (AccountProvider $provider): array => $provider->models(),
             $this->model,
         );
 
         $efforts = $this->optionsOf(
-            static fn (AccountProvider $provider): array => $provider->effortKeys(),
+            static fn (AccountProvider $provider): array => $provider->efforts(),
             $this->effort,
         );
 
@@ -133,21 +135,21 @@ final readonly class ProfileStartFieldFactory
     /**
      * What each driver has, offered while that driver is chosen.
      *
-     * @param  callable(AccountProvider): list<string>  $keysOf
+     * @param  callable(AccountProvider): list<DriverModel|DriverEffort>  $choicesOf
      * @param  string  $current
      * @return list<CreationOptionData>
      */
-    private function optionsOf(callable $keysOf, string $current): array
+    private function optionsOf(callable $choicesOf, string $current): array
     {
         $options = [];
 
         foreach ($this->providers as $provider) {
-            foreach ($keysOf($provider) as $key) {
-                $options[] = CreationOptionData::under($provider->key(), $key);
+            foreach ($choicesOf($provider) as $choice) {
+                $options[] = CreationOptionData::under($provider->key(), $choice->key(), $choice->label());
             }
         }
 
-        return self::withCurrent($options, CreationOptionData::under($this->driver->key(), $current));
+        return self::withCurrent($options, CreationOptionData::under($this->driver->key(), $current, $current));
     }
 
     /**

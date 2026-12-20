@@ -12,7 +12,7 @@ const props = withDefaults(
         position?: "top-64" | "top-72" | "top-180" | "bottom" | "pane";
         initialFocus?: string;
         returnFocus?: HTMLElement;
-        mobileSheet?: boolean;
+        isSheetOnPhone?: boolean;
         suspended?: boolean;
         raised?: boolean;
     }>(),
@@ -20,7 +20,7 @@ const props = withDefaults(
         position: "top-64",
         initialFocus: undefined,
         returnFocus: undefined,
-        mobileSheet: false,
+        isSheetOnPhone: false,
         suspended: false,
         raised: false,
     },
@@ -37,6 +37,7 @@ const emit = defineEmits<{
 const FOCUSABLE =
     'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const MOTION = { enter: 180, leave: 120 };
 const FIELD = "input:not([disabled]), select:not([disabled]), textarea:not([disabled])";
 
 // ----------[ State ]----------
@@ -142,10 +143,11 @@ function keepFocusInside(event: KeyboardEvent): void {
     <Teleport :to="overlayTarget()" :disabled="position === 'pane'">
         <Transition
             appear
-            enter-active-class="transition-opacity duration-(--duration-pop) ease-journal [&>[aria-modal]]:transition-transform [&>[aria-modal]]:duration-(--duration-pop) [&>[aria-modal]]:ease-journal"
+            :duration="MOTION"
+            enter-active-class="transition-opacity duration-(--duration-hover) motion-reduce:transition-none [&>[aria-modal]]:transition-transform [&>[aria-modal]]:duration-(--duration-pop) [&>[aria-modal]]:ease-journal motion-reduce:[&>[aria-modal]]:transition-none"
             enter-from-class="opacity-0 [&>[aria-modal]]:translate-y-2 motion-reduce:[&>[aria-modal]]:translate-y-0"
-            leave-active-class="transition-opacity duration-(--duration-pop) ease-journal [&>[aria-modal]]:transition-transform [&>[aria-modal]]:duration-(--duration-pop) [&>[aria-modal]]:ease-journal"
-            leave-to-class="opacity-0 [&>[aria-modal]]:translate-y-2 motion-reduce:[&>[aria-modal]]:translate-y-0"
+            leave-active-class="transition-opacity duration-(--duration-hover) ease-linear motion-reduce:transition-none"
+            leave-to-class="opacity-0"
         >
             <div
                 v-if="open"
@@ -158,7 +160,7 @@ function keepFocusInside(event: KeyboardEvent): void {
                         bottom: 'fixed z-(--z-dialog) items-end',
                         pane: 'absolute z-5 items-center',
                     }[position],
-                    { 'max-[759px]:items-end max-[759px]:[&>[aria-modal]]:mt-0': mobileSheet },
+                    { 'max-[759px]:items-end max-[759px]:[&>[aria-modal]]:mt-0': isSheetOnPhone },
                 ]"
                 :style="raised ? { zIndex: 'var(--z-dialog-menu)' } : undefined"
                 :inert="suspended"

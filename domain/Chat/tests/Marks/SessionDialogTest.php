@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Marks;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\MarkDialogData;
@@ -14,6 +12,8 @@ use Domain\Chat\Marks\SessionDialog;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(SessionDialog::class)]
 final class SessionDialogTest extends EngineTestCase

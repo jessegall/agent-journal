@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -21,9 +21,11 @@ use Domain\Core\Agents\Http\Menus\Actions\RenameAccountMenuActionData;
 use Override;
 
 /**
- * The menu of one account: Sign in again, Rename, and Delete, last and asking first; none for an account that is gone.
+ * The menu of one account for its manager: Sign in again, Rename, and Delete, last and asking first; none for an account
+ * that is gone or that somebody else manages.
  */
-final readonly class AccountMenu implements ContextMenu, LazyMenu
+#[ContextMenu(self::KEY)]
+final readonly class AccountMenu implements LazyMenu
 {
     /**
      * The key.
@@ -34,18 +36,11 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
      * {@inheritDoc}
      */
     #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function open(MenuRequest $request): Option
     {
-        return Account::query()->whereKey($request->subject)->option()->map(self::ofAccount(...));
+        return Account::query()->whereKey($request->subject)->option()
+            ->filter(static fn (Account $account): bool => $account->isOwnedBy($request->actor))
+            ->map(self::ofAccount(...));
     }
 
     /**
@@ -73,7 +68,7 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
             return [$rename];
         }
 
-        return [$rename, MenuItemData::from(AddAccountDialogData::signInAgainAction())];
+        return [$rename, MenuItemData::from(AddAccountDialogData::signInAgainAction($account->id))];
     }
 
     /**

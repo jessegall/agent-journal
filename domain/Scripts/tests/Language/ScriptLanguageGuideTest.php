@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Language;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptLanguageGuide;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Tests\Fixtures\EchoKeyword;
 use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ScriptLanguageGuide::class)]
 final class ScriptLanguageGuideTest extends EngineTestCase
@@ -30,7 +31,7 @@ final class ScriptLanguageGuideTest extends EngineTestCase
 
     public function test_a_word_a_test_domain_adds_stands_in_the_guide_with_its_help(): void
     {
-        $this->assertStringContainsString(EchoKeyword::words(), ScriptLanguageGuide::text());
+        $this->assertStringContainsString(Keyword::of(EchoKeyword::class)->words, ScriptLanguageGuide::text());
     }
 
     /**

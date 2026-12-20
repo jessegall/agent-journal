@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages;
 
 use App\Engine\Data\JournalData;
+use App\Http\AppContext\BreadcrumbData;
 use App\Http\Data\CreationFormData;
 use App\Http\Menus\Data\MenuGroupData;
 use Spatie\LaravelData\Attributes\Computed;
@@ -15,6 +16,17 @@ use Spatie\LaravelData\Attributes\Computed;
  */
 abstract class PageObject extends JournalData
 {
+    /**
+     * The pages above this one in its path, the first page first; none for a page the sidebar leads to, and for a record
+     * beside its list.
+     *
+     * @var list<BreadcrumbData>
+     */
+    #[Computed]
+    public array $breadcrumbs {
+        get => $this->stepsAbove();
+    }
+
     /**
      * Whether the shell shows its top bar above the page.
      */
@@ -39,11 +51,22 @@ abstract class PageObject extends JournalData
     }
 
     /**
-     * Whether the page wants the shell's top bar above it; a page that fills the window with bars of its own does not.
+     * Whether the page wants the shell's top bar above it, which holds its path; a page that shows its path in a header
+     * of its own does not.
      */
     protected function showsTopBar(): bool
     {
-        return true;
+        return $this->stepsAbove() !== [];
+    }
+
+    /**
+     * The pages above this one. A page whose address lies below another page's names them.
+     *
+     * @return list<BreadcrumbData>
+     */
+    protected function stepsAbove(): array
+    {
+        return [];
     }
 
     /**

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests;
 
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\ToolkitsDomain;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ToolkitsDomain::class)]
 final class ToolkitsDomainTest extends EngineTestCase

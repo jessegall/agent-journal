@@ -7,12 +7,12 @@ namespace Domain\Scripts\Http\Pages;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Profiles\Http\Layouts\ProfilePanelPageLayout;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Data\ProfileScriptsPanelData;
 use Domain\Scripts\Http\Resolvers\ProfileScriptsPanelDataResolver;
-use Override;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,44 +21,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ProfilesDomain::class)]
+#[PanelComponent('components/reader/ProfileScriptsPanel')]
+#[ChildScreen('scripts', 'profiles.scripts', 'scripts.profile_scripts.label', Icon::Command, 10)]
 final class ProfileScriptsPage extends ProfilePanelPageLayout
 {
     #[DataResolver(ProfileScriptsPanelDataResolver::class)]
     public ClosureLazy|ProfileScriptsPanelData $scripts;
-
-    #[Override]
-    public static function key(): string
-    {
-        return 'scripts';
-    }
-
-    #[Override]
-    public static function label(): string
-    {
-        return __('scripts.profile_scripts.label');
-    }
-
-    #[Override]
-    public static function icon(): Icon
-    {
-        return Icon::Command;
-    }
-
-    #[Override]
-    public static function route(): string
-    {
-        return 'profiles.scripts';
-    }
-
-    #[Override]
-    public static function position(): int
-    {
-        return 10;
-    }
-
-    #[Override]
-    public static function panelComponent(): PageComponentData
-    {
-        return PageComponentData::ofPage(self::class, 'components/reader/ProfileScriptsPanel');
-    }
 }

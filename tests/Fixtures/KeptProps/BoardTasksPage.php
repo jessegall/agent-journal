@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\KeptProps;
 
-use App\Http\Screens\Attributes\KeptProp;
+use App\Http\Screens\Attributes\KeptValue;
 
 /**
  * The tasks of the board.
@@ -14,6 +14,6 @@ final class BoardTasksPage extends BoardPageLayout
     /**
      * @var list<string>
      */
-    #[KeptProp('board')]
+    #[KeptValue('board')]
     public array $tasks = [];
 }

@@ -6,12 +6,8 @@ namespace Tests\Engine;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Instructions\InstructionComposer;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Mcp\JournalServer;
 use App\Mcp\ToolIndex;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -24,6 +20,8 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Domain\Skills\SkillsDomain;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(InstructionComposer::class)]
 final class InstructionComposerTest extends EngineTestCase
@@ -43,7 +41,7 @@ final class InstructionComposerTest extends EngineTestCase
         $this->assertStringStartsWith(self::heading('access'), $text);
         $this->assertLessThan(strpos($text, self::heading('processes')), strpos($text, self::heading('journal')));
         $this->assertStringNotContainsString('{{', $text);
-        $this->assertStringContainsString(implode(' ', ['-', JournalServer::toolNames()[0]]), $text);
+        $this->assertStringContainsString(implode(' ', ['-', $this->app->make(ToolIndex::class)->names()[0]]), $text);
     }
 
     public function test_every_tool_the_instructions_name_is_a_tool_of_the_journal(): void
@@ -55,7 +53,8 @@ final class InstructionComposerTest extends EngineTestCase
     {
         config(['journal.domains' => []]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
+
         $this->app->forgetInstance(ToolIndex::class);
 
         $this->assertSame([], $this->missingTools());
@@ -72,7 +71,7 @@ final class InstructionComposerTest extends EngineTestCase
 
         config(['journal.domains' => $domains]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
 
         $this->assertStringNotContainsString(self::heading('skills'), $this->textFor());
     }
@@ -154,7 +153,7 @@ final class InstructionComposerTest extends EngineTestCase
     {
         preg_match_all('/`([a-z]+(?:_[a-z]+)+)`/', $this->textFor(), $named);
 
-        return array_values(array_diff(array_unique($named[1]), JournalServer::toolNames()));
+        return array_values(array_diff(array_unique($named[1]), $this->app->make(ToolIndex::class)->names()));
     }
 
     /**

@@ -10,11 +10,6 @@ namespace App\Engine\Actors\Contracts;
 interface ActorType
 {
     /**
-     * The key of the type, such as Agent.
-     */
-    public static function key(): string;
-
-    /**
      * Whether the actor is of this type.
      */
     public function includes(Actor $actor): bool;

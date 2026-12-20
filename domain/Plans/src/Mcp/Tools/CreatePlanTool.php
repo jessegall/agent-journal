@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('plans_create')]
 #[Description('plans.mcp.tools.create.description')]
 final class CreatePlanTool extends CommandTool
 {
-    protected string $name = 'plans_create';
-
     protected string $command = CreatePlanCommand::class;
 
     /**

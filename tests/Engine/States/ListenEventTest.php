@@ -7,9 +7,9 @@ namespace Tests\Engine\States;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\CommandTest;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\CommandTest;
 
 #[CommandTest(ListenEventCommand::class)]
 final class ListenEventTest extends TestDomainTestCase

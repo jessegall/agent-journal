@@ -7,7 +7,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Middleware\RedirectWhenSetUp;
+use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
@@ -18,7 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The first account's third stage: the password, which creates the account and signs the user in.
  */
 #[TypeScript]
-#[Route('/setup/password', 'setup.password', ['guest', RedirectWhenSetUp::class])]
+#[Route('/setup/password', 'setup.password', ['guest', FirstAccountGuard::class])]
 final class PasswordSetupPage extends SetupStepPageLayout
 {
     #[Computed]

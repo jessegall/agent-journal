@@ -88,20 +88,23 @@ function queueNew(activities: ChatAgentActivityData[]): void {
                 data-chat-state
             />
             <RollTransition>
-                <span
-                    v-if="command"
-                    :key="command.key"
-                    class="min-w-0 truncate font-mono text-[10px] font-semibold text-text-4/80"
-                    data-chat-activity-line
-                >
-                    <span data-chat-activity-title>{{ command.title }}</span>
-                    <span class="ml-1.5 font-normal text-text-4/60" data-chat-activity-subject>
-                        {{ command.subject }}
+                <template v-if="command">
+                    <span
+                        :key="command.key"
+                        class="min-w-0 truncate font-mono text-[10px] font-semibold text-text-4/80"
+                        data-chat-activity-line
+                    >
+                        <span data-chat-activity-title>{{ command.title }}</span>
+                        <span class="ml-1.5 font-normal text-text-4/60" data-chat-activity-subject>
+                            {{ command.subject }}
+                        </span>
                     </span>
-                </span>
-                <span v-else-if="waitingFor" class="min-w-0 truncate text-small text-text-4" data-chat-waiting-for>
-                    {{ waitingFor }}
-                </span>
+                </template>
+                <template v-else-if="waitingFor">
+                    <span class="min-w-0 truncate text-small text-text-4" data-chat-waiting-for>
+                        {{ waitingFor }}
+                    </span>
+                </template>
             </RollTransition>
         </div>
     </div>

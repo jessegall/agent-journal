@@ -33,3 +33,19 @@ final readonly class ShelfRows
         return [ShelfRow::of('Plays'), $unknown->of('Poetry', 'quill')];
     }
 }
+
+/**
+ * A maker that hands on all its values at once, so each of them is read.
+ */
+final class ShelfValues
+{
+    public static function new(string $label, int $width): array
+    {
+        return get_defined_vars();
+    }
+
+    public static function narrow(): array
+    {
+        return self::new('top', 1);
+    }
+}

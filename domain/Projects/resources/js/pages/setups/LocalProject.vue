@@ -18,7 +18,7 @@ defineProps<Required<LocalProjectSetupPage>>();
     <PageActionHost>
         <SetupStepPageLayout :header="header" :layout="layout">
             <template #step>
-                <LocalProjectStep :layout="layout" :link-command="linkCommand" :next-href="nextHref" />
+                <LocalProjectStep :layout="layout" :link-command="linkCommand" :next-step="nextStep" />
             </template>
         </SetupStepPageLayout>
     </PageActionHost>

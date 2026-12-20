@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Mcp;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
@@ -14,6 +12,8 @@ use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(UpdateProfileTool::class)]
 final class UpdateProfileToolTest extends EngineTestCase

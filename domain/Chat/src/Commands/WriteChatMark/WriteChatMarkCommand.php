@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\WriteChatMark;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\Commands\ChatCommand;
@@ -19,7 +19,8 @@ use Domain\Core\Inboxes\Models\Inbox;
  *
  * @extends ChatCommand<Option<ChatMarkResource>>
  */
-final readonly class WriteChatMarkCommand extends ChatCommand implements InternalCommand
+#[InternalCommand]
+final readonly class WriteChatMarkCommand extends ChatCommand
 {
     /**
      * @param  string  $actorId

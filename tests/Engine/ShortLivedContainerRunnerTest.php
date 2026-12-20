@@ -8,9 +8,9 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\ShortLivedContainerRunner;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ShortLivedContainerRunner::class)]
 final class ShortLivedContainerRunnerTest extends EngineTestCase
@@ -35,7 +35,7 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
             60,
         );
 
-        $this->assertFalse($result->isTimedOut());
+        $this->assertTrue($result->exitCode->isDefined());
         $this->assertTrue($result->hasExitedWith(3));
         $this->assertSame('compared', $result->output);
     }
@@ -54,7 +54,7 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
             60,
         );
 
-        $this->assertTrue($result->isTimedOut());
+        $this->assertTrue($result->exitCode->isEmpty());
         $this->assertFalse($result->hasExitedWith(0));
     }
 

@@ -156,11 +156,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
      */
     private function mountsAt(string $path, ProjectCheckout $checkout, bool $isReadOnly): array
     {
-        $mount = Mount::from([
-            'source' => $this->folderSources->sourceOf($checkout->storage->asResource()),
-            'target' => $path,
-            'isReadOnly' => $isReadOnly,
-        ]);
+        $mount = $this->folderSources->sourceOf($checkout->storage->asResource())->mountAt($path, $isReadOnly);
 
         return [$mount, ...$this->connectionMasksOf($path, $checkout)];
     }
@@ -187,8 +183,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     private function worktreeFolderOf(ProjectCheckout $checkout, ProjectStorage $storage): WorkingFolder
     {
         $source = $this->folderSources->sourceOf($checkout->sharedStorage()->asResource());
-        $volume = $this->folderSources->sourceOf($storage->asResource());
-        $mounts = WorktreeLayout::mountsOf($source, $volume, $storage->id, $checkout->isReadOnly());
+        $mounts = WorktreeLayout::mountsOf($source, $storage->location, $storage->id, $checkout->isReadOnly());
 
         return self::folderAt(WorktreeLayout::folderOf($storage->id), $mounts, $checkout);
     }

@@ -11,7 +11,7 @@ use App\Http\Menus\MenuRequest;
 /**
  * A menu the server reads only when it is opened.
  */
-interface LazyMenu extends ContextMenu
+interface LazyMenu
 {
     /**
      * The menu for what the request names; none when the actor cannot open it.

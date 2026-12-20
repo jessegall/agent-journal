@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Http\Menus;
 
-use App\Engine\Domains\DomainRegistry;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Tests\Fixtures\MenuExtensions\PinRecordMenuExtension;
 use Tests\Fixtures\MenuExtensions\PinsDomain;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ContextMenuRegistry::class)]
 final class ContextMenuRegistryTest extends EngineTestCase
@@ -24,9 +23,9 @@ final class ContextMenuRegistryTest extends EngineTestCase
         $this->enablePins();
 
         $actor = $this->actor();
-        $document = $this->document();
+        $task = $this->task();
 
-        $request = new MenuRequest(RecordMenu::KEY, "document:{$document->id}", $actor);
+        $request = new MenuRequest(RecordMenu::KEY, "task:{$task->id}", $actor);
 
         $keys = array_column(
             $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'],
@@ -37,7 +36,7 @@ final class ContextMenuRegistryTest extends EngineTestCase
         $this->assertSame(MenuGroupData::DELETE, array_last($keys));
         $this->assertNotContains('message-pins', $keys);
 
-        $readerKeys = array_column($this->get("/documents/{$document->id}")->inertiaProps('reader.menu.groups'), 'key');
+        $readerKeys = array_column($this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.groups'), 'key');
         $actual = array_values(array_intersect($readerKeys, [PinRecordMenuExtension::GROUP]));
 
         $this->assertSame(
@@ -51,9 +50,9 @@ final class ContextMenuRegistryTest extends EngineTestCase
     public function test_switched_off_the_domain_adds_nothing(): void
     {
         $actor = $this->actor();
-        $document = $this->document();
+        $task = $this->task();
 
-        $request = new MenuRequest(RecordMenu::KEY, "document:{$document->id}", $actor);
+        $request = new MenuRequest(RecordMenu::KEY, "task:{$task->id}", $actor);
 
         $keys = array_column(
             $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'],
@@ -66,13 +65,9 @@ final class ContextMenuRegistryTest extends EngineTestCase
     /**
      * A document to open the menu of.
      */
-    private function document(): object
+    private function task(): object
     {
-        return $this->dispatch(
-            new CreateDocumentCommand(
-                CreateDocumentData::new(title: 'Plan', abstract: 'What we do next.', body: '# Plan'),
-            ),
-        );
+        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Plan', brief: 'What we do next.')));
     }
 
     /**
@@ -82,6 +77,6 @@ final class ContextMenuRegistryTest extends EngineTestCase
     {
         config(['journal.domains' => [...config('journal.domains'), PinsDomain::class]]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
     }
 }

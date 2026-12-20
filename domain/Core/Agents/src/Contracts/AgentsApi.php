@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Contracts;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Data\StartedConversationData;
@@ -84,7 +85,7 @@ interface AgentsApi extends ResourceApi
      * @param  string  $parentId
      * @param  string  $childId
      * @param  string  $inboxId
-     * @param  string  $messageId
+     * @param  string  $work
      * @param  string  $subject  what the parent was working on then
      * @param  string  $requestDigest  the digest that recognises the request
      * @param  string  $inputDigest  the digest of the work the request names
@@ -93,9 +94,14 @@ interface AgentsApi extends ResourceApi
         string $parentId,
         string $childId,
         string $inboxId,
-        string $messageId,
+        string $work,
         string $subject,
         string $requestDigest,
         string $inputDigest,
     ): void;
+
+    /**
+     * Links the record to each of these actors that is an agent, which read it or was given it, once.
+     */
+    public function linkRecord(RecordReference $record, string ...$actorIds): void;
 }

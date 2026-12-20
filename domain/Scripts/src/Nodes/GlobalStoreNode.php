@@ -7,6 +7,7 @@ namespace Domain\Scripts\Nodes;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Keywords\GlobalStoreKeyword;
 use Override;
 
@@ -21,7 +22,7 @@ final class GlobalStoreNode extends StoreNode
     #[Override]
     public function keyword(): string
     {
-        return GlobalStoreKeyword::words();
+        return Keyword::of(GlobalStoreKeyword::class)->words;
     }
 
     /**

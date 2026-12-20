@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dateTime } from "@shared/format";
 import { Link } from "@inertiajs/vue3";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import UsageBar from "@components/feedback/UsageBar.vue";
@@ -34,6 +35,9 @@ defineProps<{
                     </template>
                     <template v-if="line.line">
                         <p class="text-small text-text-3" data-line-under v-text="line.line" />
+                    </template>
+                    <template v-if="line.time">
+                        <p class="text-small text-text-3" data-line-under>{{ dateTime(line.time) }}</p>
                     </template>
                     <template v-if="line.usage">
                         <UsageBar class="mt-1.5" v-bind="line.usage" small />

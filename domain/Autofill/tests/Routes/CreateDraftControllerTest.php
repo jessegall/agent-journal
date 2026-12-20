@@ -7,11 +7,11 @@ namespace Domain\Autofill\Tests\Routes;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Http\Controllers\CreateDraftController;
 use Domain\Autofill\Models\Draft;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CreateDraftController::class)]
 final class CreateDraftControllerTest extends EngineTestCase

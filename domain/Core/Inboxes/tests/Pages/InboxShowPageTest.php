@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -14,6 +12,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(InboxShowPage::class)]
 final class InboxShowPageTest extends EngineTestCase
@@ -96,11 +96,17 @@ final class InboxShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$actor]);
         $forms = $this->get(route('inboxes.show', $inbox->id))->inertiaProps('reader.menu.forms');
-        $rename = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(RenameInboxCommand::class)->key);
+
+        $rename = array_find(
+            $forms,
+            static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(
+                RenameInboxCommand::class,
+            )->key,
+        );
 
         $this->from(route('inboxes.show', $inbox->id))->post($rename['url'], ['label' => 'Crew'])->assertRedirect();
 
-        $this->assertSame('Crew', $this->domain(InboxesApi::class)->findOrFail($inbox->id)->label);
+        $this->assertSame('Crew', $this->domain(InboxesApi::class)->findOrFailById($inbox->id)->label);
     }
 
     public function test_an_empty_message_is_refused_at_its_field(): void

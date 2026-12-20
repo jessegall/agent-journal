@@ -17,7 +17,7 @@ describe("automatic requests", () => {
         noteStaleNames(["entries"]);
 
         expect(markedIfLive(reloadOf("entries,dock")).headers?.[CAUSE_HEADER]).toBeUndefined();
-        expect(markedIfLive({ method: "post", url: "/records/1/comments" }).headers?.[CAUSE_HEADER]).toBeUndefined();
+        expect(markedIfLive({ method: "post", url: "/records/1/lines" }).headers?.[CAUSE_HEADER]).toBeUndefined();
     });
 });
 

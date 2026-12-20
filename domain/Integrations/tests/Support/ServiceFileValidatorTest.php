@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Domains\ReleaseValidatorReader;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Support\IntegrationManifestReader;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Illuminate\Filesystem\Filesystem;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ServiceFileValidator::class)]
 final class ServiceFileValidatorTest extends EngineTestCase
@@ -28,7 +28,10 @@ final class ServiceFileValidatorTest extends EngineTestCase
 
         $this->beforeApplicationDestroyed(static fn (): bool => $files->deleteDirectory($folder));
 
-        $this->app->instance(IntegrationRegistry::class, new IntegrationRegistry($this->app->make(IntegrationManifestReader::class), $folder));
+        $this->app->instance(
+            IntegrationRegistry::class,
+            new IntegrationRegistry($this->app->make(IntegrationManifestReader::class), $folder),
+        );
 
         $problems = $this->app->make(ReleaseValidatorReader::class)->problems();
 

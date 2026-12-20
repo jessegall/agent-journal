@@ -15,13 +15,13 @@ use Domain\Core\Agents\Contracts\CurrentInbox;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('dock_items_close')]
 #[Description('chat.mcp.tools.close_dock_item.description')]
 final class UndockItemTool extends CommandTool
 {
-    protected string $name = 'dock_items_close';
-
     protected string $command = UndockItemCommand::class;
 
     public function __construct(

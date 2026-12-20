@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Scripts\Http\Controllers\OpenScriptChatController;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(OpenScriptChatController::class)]
 final class OpenScriptChatControllerTest extends EngineTestCase

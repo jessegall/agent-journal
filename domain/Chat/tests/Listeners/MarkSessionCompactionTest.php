@@ -7,12 +7,12 @@ namespace Domain\Chat\Tests\Listeners;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Sessions\PreparedStartRegistry;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkSessionCompaction;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(MarkSessionCompaction::class)]
 final class MarkSessionCompactionTest extends EngineTestCase

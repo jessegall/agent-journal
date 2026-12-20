@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Menus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
+use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
@@ -18,18 +19,10 @@ use Override;
 /**
  * Adds Start chat as the main action of a project: the page that starts a chat in it.
  */
+#[ExtendsMenu(RecordMenu::KEY)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ProjectChatMenuExtension implements MenuExtension
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function menuKey(): string
-    {
-        return RecordMenu::KEY;
-    }
-
     /**
      * {@inheritDoc}
      */

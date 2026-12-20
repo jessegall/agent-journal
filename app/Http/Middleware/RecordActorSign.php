@@ -46,9 +46,8 @@ final readonly class RecordActorSign
     public function handle(Request $request, Closure $next): HttpFoundation\Response
     {
         $response = $next($request);
-        $isAutomatic = $request->header(self::CAUSE_HEADER) === self::AUTOMATIC;
 
-        if ($isAutomatic) {
+        if ($request->header(self::CAUSE_HEADER) === self::AUTOMATIC) {
             return $response;
         }
 
@@ -65,9 +64,8 @@ final readonly class RecordActorSign
     private function recordSign(Actor $actor): void
     {
         $actorId = (string) $actor->actorId();
-        $isFirstInMinute = $this->cache->add("actor-sign:{$actorId}", true, self::SIGN_SECONDS_LIMIT);
 
-        if ($isFirstInMinute) {
+        if ($this->cache->add("actor-sign:{$actorId}", true, self::SIGN_SECONDS_LIMIT)) {
             $this->commands->dispatch(new RecordActorPresenceCommand($actorId));
         }
     }

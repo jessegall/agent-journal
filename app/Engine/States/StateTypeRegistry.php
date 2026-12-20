@@ -7,7 +7,10 @@ namespace App\Engine\States;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorType;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\ClassSelection;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\JournalClass;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
@@ -24,21 +27,11 @@ use Illuminate\Container\Container;
 final class StateTypeRegistry
 {
     /**
-     * @var list<class-string<ActorState>>
-     */
-    private array $states;
-
-    /**
-     * @var array<string, class-string<ActorState>>
-     */
-    private array $classesByName;
-
-    /**
-     * The State attribute of each state class read so far.
+     * The states, once checked.
      *
-     * @var array<class-string<ActorState>, State>
+     * @var ClassSelection<ActorState>
      */
-    private array $declarations = [];
+    private ClassSelection $states;
 
     /**
      * The names of the states that handle each event read so far.
@@ -47,10 +40,7 @@ final class StateTypeRegistry
      */
     private array $listeners = [];
 
-    public function __construct(
-        private readonly DomainRegistry $domains,
-        private readonly ReflectorFactory $reflectors,
-    ) {}
+    public function __construct(private readonly Journal $journal, private readonly ReflectorFactory $reflectors) {}
 
     /**
      * The state class stored under the name.
@@ -60,7 +50,9 @@ final class StateTypeRegistry
      */
     public function classOf(string $name): string
     {
-        return $this->classesByName()[$name] ?? throw StateRefused::unknownType($name);
+        $found = Option::fromArraysValue($this->statesByName(), $name);
+
+        return $found->getOrThrow(StateRefused::unknownType($name))->name;
     }
 
     /**
@@ -71,7 +63,7 @@ final class StateTypeRegistry
      */
     public function declarationOf(string $class): State
     {
-        return $this->declarations[$class] ??= $this->reflectors->make($class)->attribute(State::class);
+        return $this->reflectors->make($class)->attribute(State::class);
     }
 
     /**
@@ -80,7 +72,7 @@ final class StateTypeRegistry
      */
     public function knows(string $name): bool
     {
-        return isset($this->classesByName()[$name]);
+        return isset($this->statesByName()[$name]);
     }
 
     /**
@@ -102,7 +94,7 @@ final class StateTypeRegistry
         $isOfType = [];
         $roots = [];
 
-        foreach ($this->all() as $class) {
+        foreach ($this->states()->names() as $class) {
             foreach (self::actorTypeOf($class) as $type) {
                 $isOfType[$type] ??= self::isOfType($actor, $type);
             }
@@ -133,60 +125,50 @@ final class StateTypeRegistry
      */
     public function anyEventClasses(): array
     {
-        return array_values(array_filter($this->all(), Reflector::isStrictSubtype(?, AnyEventReceiver::class)));
+        return $this->states()->implementing(AnyEventReceiver::class)->names();
     }
 
     /**
-     * Every state class the domains register, without those that need a domain that is off.
+     * Every state the domains register, without those that need a domain that is off; refused as a whole when one of them
+     * is declared wrong.
      *
-     * @return list<class-string<ActorState>>
+     * @return ClassSelection<ActorState>
      */
-    private function all(): array
+    private function states(): ClassSelection
     {
-        return $this->states ??= $this->gatherStates();
+        return $this->states ??= $this->checkedStates();
     }
 
     /**
-     * The state classes of every running domain, each domain's roots checked.
+     * The states of every running domain, each domain's roots and each state's key fields checked.
      *
-     * @return list<class-string<ActorState>>
+     * @return ClassSelection<ActorState>
      */
-    private function gatherStates(): array
+    private function checkedStates(): ClassSelection
     {
-        $states = [];
+        $states = $this->journal->states();
 
-        foreach ($this->domains->domains() as $domain) {
-            $registered = array_values(array_filter($domain->states(), $this->domains->loads(...)));
+        foreach ($states->names() as $class) {
+            self::nameOfClass($class);
 
-            self::assertOneRootPerActorType($domain::class, $registered);
+            self::assertKeyFields($class);
+        }
 
-            array_map(self::assertKeyFields(...), $registered);
-
-            $states = [...$states, ...$registered];
+        foreach ($this->journal->domains()->names() as $domain) {
+            self::assertOneRootPerActorType($domain, $states->ownedBy([$domain])->names());
         }
 
         return $states;
     }
 
     /**
-     * Every state class by the name it is stored under.
+     * Every state by the name it is stored under; refused when two states have one name.
      *
-     * @return array<string, class-string<ActorState>>
+     * @return array<string, JournalClass<ActorState>>
      */
-    private function classesByName(): array
+    private function statesByName(): array
     {
-        return $this->classesByName ??= array_column(array_map(self::namedClassOf(...), $this->all()), 1, 0);
-    }
-
-    /**
-     * The state class with the name it is stored under, as a pair.
-     *
-     * @param  class-string<ActorState>  $class
-     * @return array{0: string, 1: class-string<ActorState>}
-     */
-    private static function namedClassOf(string $class): array
-    {
-        return [self::nameOfClass($class), $class];
+        return $this->states()->keyedBy(State::class, 'name', StateRefused::duplicateName(...));
     }
 
     /**
@@ -267,7 +249,7 @@ final class StateTypeRegistry
     {
         $listeners = [];
 
-        foreach ($this->all() as $class) {
+        foreach ($this->states()->names() as $class) {
             if (self::handles($class, $event)) {
                 $listeners[] = self::nameOfClass($class);
             }

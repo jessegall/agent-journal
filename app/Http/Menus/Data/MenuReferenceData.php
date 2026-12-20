@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Menus\Data;
 
 use App\Engine\Data\JournalData;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Engine\Reflection\Reflector;
+use App\Http\Menus\Attributes\ContextMenu;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,12 +20,14 @@ final class MenuReferenceData extends JournalData
     /**
      * The menu about the subject.
      *
-     * @param  class-string<ContextMenu>  $menu
+     * @param  class-string  $menu
      * @param  string  $subject
      * @return self
      */
     public static function to(string $menu, string $subject): self
     {
-        return new self("{$menu::key()}/{$subject}");
+        $key = Reflector::of($menu)->attribute(ContextMenu::class)->key;
+
+        return new self("{$key}/{$subject}");
     }
 }

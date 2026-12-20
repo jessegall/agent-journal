@@ -6,7 +6,7 @@ namespace Domain\Toolkits\Contracts;
 
 use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Toolkits;
-use Domain\Toolkits\Data\AddableToolkitsData;
+use Domain\Toolkits\Data\ToolkitEntryListItemData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\ToolkitImage;
 use Illuminate\Container\Attributes\Bind;
@@ -39,9 +39,11 @@ interface ToolkitsApi extends DomainApi
     public function manifestOf(array $chosen): ToolkitManifestData;
 
     /**
-     * The toolkits that can be added to an image, by name, with how many images use each.
+     * Every toolkit that can be chosen, by name, as an item of a list.
+     *
+     * @return list<ToolkitEntryListItemData>
      */
-    public function addableToolkits(): AddableToolkitsData;
+    public function catalogue(): array;
 
     /**
      * Makes or finds the build of the toolkits for the provider's target, and queues a new one.

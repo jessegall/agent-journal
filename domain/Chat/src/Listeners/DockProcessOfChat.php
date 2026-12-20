@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Events\ProcessCreated;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
@@ -17,7 +17,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
  * Docks a new command in the chat its run works in; nothing for a command of a run of anything else or a chat that is
  * gone.
  */
-final readonly class DockProcessOfChat implements DisplayOnly
+#[DisplayOnly]
+final readonly class DockProcessOfChat
 {
     public function __construct(
         private CommandBus $commands,
@@ -42,6 +43,6 @@ final readonly class DockProcessOfChat implements DisplayOnly
      */
     private function isChat(string $inboxId): bool
     {
-        return $this->inboxes->find($inboxId)->isDefined();
+        return $this->inboxes->findById($inboxId)->isDefined();
     }
 }

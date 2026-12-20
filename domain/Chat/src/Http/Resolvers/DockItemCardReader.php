@@ -35,7 +35,7 @@ final readonly class DockItemCardReader
     public function itemsOf(array $items): array
     {
         $inboxIds = array_unique(array_map(self::inboxIdOf(...), $items));
-        $chats = $this->inboxes->findMany(array_values($inboxIds))->all();
+        $chats = $this->inboxes->findManyById(array_values($inboxIds))->all();
         $chatItems = self::itemsIn($items, $chats);
         $references = array_map(self::referenceOf(...), $chatItems);
         $cards = $this->cards->cardsOf($references);

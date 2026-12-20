@@ -15,9 +15,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Questions\Models\Question;
 
 /**
@@ -48,9 +46,7 @@ final readonly class WriteQuestionAnswer implements Job
         $record = RecordReference::to(Question::class, $this->questionId);
 
         foreach ($this->inboxId as $inboxId) {
-            $memberIds = $inboxes->find($inboxId, InboxFilters::all()->withMembers())
-                ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
-                ->getOrElse([]);
+            $memberIds = $inboxes->memberActorIds($inboxId);
 
             if (in_array($current->actor()->actorId(), $memberIds, true)) {
                 $chat->writeReply($inboxId, $record, self::messageOf($this->number, $this->answer));

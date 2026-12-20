@@ -1,8 +1,16 @@
 <script setup lang="ts">
-import AlertDialog from "@components/dialog/AlertDialog.vue";
+import DialogBody from "@components/dialog/DialogBody.vue";
+import DialogFooter from "@components/dialog/DialogFooter.vue";
+import DialogHeader from "@components/dialog/DialogHeader.vue";
+import DialogPanel from "@components/dialog/DialogPanel.vue";
 import DialogRoot from "@components/dialog/DialogRoot.vue";
-import DialogContent from "@components/dialog/DialogContent.vue";
+import type { BodyHeight, DialogSize } from "@components/dialog/dialogSizes";
 import Scrim from "@components/dialog/Scrim.vue";
+import { provideDialogStepHeadings } from "@/composables/stepHeading";
+
+/**
+ * A window over the page that you finish or close before you go on. It has its size before it opens and keeps it.
+ */
 
 // ----------[ Setup ]----------
 
@@ -10,30 +18,28 @@ withDefaults(
     defineProps<{
         open: boolean;
         title: string;
-        alertDescription?: string;
-        size?: "sm" | "md" | "lg";
+        size?: DialogSize;
+        bodyHeight?: BodyHeight;
         position?: "top-64" | "top-72" | "pane";
         header?: boolean;
         initialFocus?: string;
         returnFocus?: HTMLElement;
-        mobileSheet?: boolean;
         suspended?: boolean;
     }>(),
     {
         size: "md",
+        bodyHeight: "hug",
         position: "top-64",
         header: true,
         initialFocus: undefined,
         returnFocus: undefined,
-        mobileSheet: false,
         suspended: false,
     },
 );
 
 defineSlots<{
     description?: () => unknown;
-    mark?: () => unknown;
-    header?: (scope: { titleId: string }) => unknown;
+    header?: () => unknown;
     default?: () => unknown;
     secondary?: () => unknown;
     footer?: () => unknown;
@@ -42,53 +48,46 @@ defineSlots<{
 const emit = defineEmits<{
     close: [];
 }>();
+
+// ----------[ Lifecycle ]----------
+
+provideDialogStepHeadings();
 </script>
 
 <template>
-    <AlertDialog
-        v-if="alertDescription"
-        :open="open"
-        :title="title"
-        :description="alertDescription"
-        :initial-focus="initialFocus"
-        @close="emit('close')"
-    >
-        <template #mark><slot name="mark" /></template>
-        <template #footer><slot name="footer" /></template>
-    </AlertDialog>
     <DialogRoot
-        v-else
         :open="open"
         :position="position"
         :initial-focus="initialFocus"
         :return-focus="returnFocus"
-        :mobile-sheet="mobileSheet"
+        :is-sheet-on-phone="position !== 'pane'"
         :suspended="suspended"
         @close="emit('close')"
     >
         <Scrim @close="emit('close')" />
-        <DialogContent
-            :title="title"
+        <DialogPanel
             :size="size"
-            :header="header"
+            :label="title"
+            :header="header || !!$slots.header"
             class="mx-4"
             :class="{
                 'max-[759px]:mx-0 max-[759px]:w-full max-[759px]:rounded-b-none max-[759px]:pb-[env(safe-area-inset-bottom)]':
-                    mobileSheet,
+                    position !== 'pane',
             }"
-            @close="emit('close')"
         >
+            <template v-if="header || $slots.header" #header>
+                <DialogHeader :title="title" @close="emit('close')">
+                    <template v-if="$slots.header" #default><slot name="header" /></template>
+                </DialogHeader>
+            </template>
             <template v-if="$slots.description" #description><slot name="description" /></template>
-            <template v-if="$slots.header" #header="{ titleId }">
-                <slot name="header" :title-id="titleId" />
+            <DialogBody :height="bodyHeight"><slot /></DialogBody>
+            <template v-if="$slots.footer">
+                <DialogFooter>
+                    <template v-if="$slots.secondary" #secondary><slot name="secondary" /></template>
+                    <slot name="footer" />
+                </DialogFooter>
             </template>
-            <slot />
-            <template v-if="$slots.secondary" #secondary>
-                <slot name="secondary" />
-            </template>
-            <template v-if="$slots.footer" #footer>
-                <slot name="footer" />
-            </template>
-        </DialogContent>
+        </DialogPanel>
     </DialogRoot>
 </template>

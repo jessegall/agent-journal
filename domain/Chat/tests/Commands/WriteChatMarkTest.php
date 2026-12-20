@@ -6,8 +6,6 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
@@ -19,6 +17,8 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(WriteChatMarkCommand::class)]
 final class WriteChatMarkTest extends EngineTestCase

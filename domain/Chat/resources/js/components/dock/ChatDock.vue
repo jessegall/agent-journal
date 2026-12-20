@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
-import ChatDockFinished from "./ChatDockFinished.vue";
+import FinishedCardsLine from "./FinishedCardsLine.vue";
 import DockedCard from "./DockedCard.vue";
 import { useDockFolds } from "../../composables/useDockFolds";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
@@ -114,17 +114,12 @@ function focusNext(index: number): void {
                     data-dock-list
                 >
                     <template v-if="hasFinishedLine">
-                        <ChatDockFinished
-                            :items="finishedItems"
-                            :open-label="dock.openLabel"
-                            @closed="focusAfterClose(0)"
-                        />
+                        <FinishedCardsLine :items="finishedItems" @closed="focusAfterClose(0)" />
                     </template>
                     <template v-for="(item, index) in shownItems" :key="item.key">
                         <DockedCard
                             :class="arrivedKeys.includes(item.key) && 'dock-card-arrive'"
                             :item="item"
-                            :open-label="dock.openLabel"
                             @closed="focusAfterClose(index)"
                         />
                     </template>

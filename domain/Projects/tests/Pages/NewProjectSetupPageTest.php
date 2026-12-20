@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Pages\Setups\NewProjectSetupPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(NewProjectSetupPage::class)]
 final class NewProjectSetupPageTest extends EngineTestCase
@@ -21,7 +21,7 @@ final class NewProjectSetupPageTest extends EngineTestCase
             ->where('layout.title', __('projects.pages.setups.new.title'))
             ->where('layout.primary.label', __('projects.pages.setups.new.create_label'))
             ->where('createHref', route('projects.new.store'))
-            ->where('createdHref', route('setup.connected', absolute: false))
+            ->where('createdStep.href', route('setup.connected', absolute: false))
             ->etc());
     }
 }

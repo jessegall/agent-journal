@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Menus;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Projects\Menus\ChooseServerMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(ChooseServerMenu::class)]
 final class ChooseServerMenuTest extends EngineTestCase
@@ -26,8 +26,16 @@ final class ChooseServerMenuTest extends EngineTestCase
 
         $this->assertSame(['header', 'list', 'keys'], $this->typesOf($sections));
         $this->assertSame('servers', $sections[1]->repeatFor->get());
-        $this->assertSame(MenuAction::item('choose_server', ['server' => '{row.name}'])->selection(), $sections[1]->items[0]->onSelect);
-        $this->assertEquals([MenuAction::move()->hint(), MenuAction::choose()->hint(), MenuAction::quit()->hint()], $sections[2]->keys);
+
+        $this->assertSame(
+            MenuAction::item('choose_server', ['server' => '{row.name}'])->selection(),
+            $sections[1]->items[0]->onSelect,
+        );
+
+        $this->assertEquals(
+            [MenuAction::move()->hint(), MenuAction::choose()->hint(), MenuAction::quit()->hint()],
+            $sections[2]->keys,
+        );
     }
 
     /**

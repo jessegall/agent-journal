@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use Domain\Chat\Dto\MarkContent;
@@ -16,7 +16,8 @@ use Domain\Chat\Support\MarkRegistry;
 /**
  * Marks a chat's agent as stopped as soon as someone requests that its run stop.
  */
-final readonly class MarkStoppedRun implements DisplayOnly
+#[DisplayOnly]
+final readonly class MarkStoppedRun
 {
     public function __construct(private CommandBus $commands, private MarkRegistry $marks) {}
 

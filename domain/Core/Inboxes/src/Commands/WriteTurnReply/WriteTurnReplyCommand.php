@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Commands\WriteTurnReply;
 
 use App\Engine\Bus\Attributes\Child;
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -28,7 +28,8 @@ use Override;
  *
  * @extends MessageCommand<MessageResource>
  */
-final readonly class WriteTurnReplyCommand extends MessageCommand implements AuthenticatedCommand, InternalCommand
+#[InternalCommand]
+final readonly class WriteTurnReplyCommand extends MessageCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 

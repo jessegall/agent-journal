@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteUserInstructionCommand::class)]
 final class DeleteUserInstructionTest extends EngineTestCase

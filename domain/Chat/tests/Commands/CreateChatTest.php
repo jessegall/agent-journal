@@ -8,14 +8,11 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\Model;
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
-use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Domains\Paginated;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
@@ -24,9 +21,11 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Contracts\HiddenProfile;
 use Domain\Profiles\Data\CreateProfileData;
@@ -37,14 +36,16 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Override;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateChatCommand::class)]
 final class CreateChatTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsProfiles;
-
-    private const string ACCOUNT = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
     private const string LABEL = 'Fix the login';
 
@@ -52,19 +53,23 @@ final class CreateChatTest extends EngineTestCase
     {
         $viewer = $this->actor();
 
-        $this->account();
+        $accountId = $this->codexAccount('Work');
 
         $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
-        $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data));
+        $created = $this->dispatch(new CreateChatCommand($accountId, $data));
 
-        $chat = $this->domain(InboxesApi::class)->findOrFail($created->inbox->id);
+        $chat = $this->domain(InboxesApi::class)->findOrFailById($created->inbox->id);
         $agent = Agent::query()->firstOrFail();
 
         $this->assertSame(self::LABEL, $chat->label);
 
         $expected = [$viewer->actorId(), $agent->actor_id];
-        $actual = $this->domain(InboxesApi::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds();
+
+        $actual = $this->domain(InboxesApi::class)
+            ->findMany(InboxFilters::all()->withMembers()->only($chat->id))
+            ->sole()
+            ->memberActorIds();
 
         $this->assertEqualsCanonicalizing(
             $expected,
@@ -81,13 +86,14 @@ final class CreateChatTest extends EngineTestCase
     public function test_a_chat_in_a_project_starts_its_agent_there_in_the_folder_chosen(): void
     {
         $this->actor();
+
         $this->recordEvents();
 
-        $this->account();
+        $accountId = $this->codexAccount('Work');
 
         $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high', 'separate-copy');
 
-        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, new Some('01JPROJECT')));
+        $this->dispatch(new CreateChatCommand($accountId, $data, new Some('01JPROJECT')));
 
         $agentActorId = Agent::query()->firstOrFail()->actor_id;
 
@@ -101,13 +107,14 @@ final class CreateChatTest extends EngineTestCase
     public function test_a_chat_without_a_project_starts_its_agent_nowhere(): void
     {
         $this->actor();
+
         $this->recordEvents();
 
-        $this->account();
+        $accountId = $this->codexAccount('Work');
 
         $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
-        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data));
+        $this->dispatch(new CreateChatCommand($accountId, $data));
 
         $this->assertNotRaised(ChatStartedInProject::class);
     }
@@ -119,11 +126,11 @@ final class CreateChatTest extends EngineTestCase
         $actor = $this->actor();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data)),
+            fn () => $this->dispatch(new CreateChatCommand((string) Str::ulid(), $data)),
             ModelNotFoundException::class,
         );
 
-        $this->assertCount(0, $this->domain(AgentsApi::class)->paginate(1, AgentFilters::all()));
+        $this->assertCount(0, $this->domain(AgentsApi::class)->findMany(AgentFilters::all(), new Paginated(1)));
         $this->assertCount(0, $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($actor)));
     }
 
@@ -131,7 +138,7 @@ final class CreateChatTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->account();
+        $accountId = $this->codexAccount('Work');
 
         $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
@@ -146,7 +153,7 @@ final class CreateChatTest extends EngineTestCase
             ),
         );
 
-        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($profile->id)));
+        $this->dispatch(new CreateChatCommand($accountId, $data, None::create(), new Some($profile->id)));
 
         $agent = $this->app->make(ActorResolver::class)->actorOf(Agent::query()->firstOrFail()->actor_id);
 
@@ -157,23 +164,23 @@ final class CreateChatTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->account();
+        $accountId = $this->codexAccount('Work');
 
         $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
         $hidden = $this->hiddenProfile('editor');
 
-        $command = new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($hidden->id));
+        $command = new CreateChatCommand($accountId, $data, None::create(), new Some($hidden->id));
 
         $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
-        $this->assertCount(0, $this->domain(AgentsApi::class)->paginate(1, AgentFilters::all()));
+        $this->assertCount(0, $this->domain(AgentsApi::class)->findMany(AgentFilters::all(), new Paginated(1)));
     }
 
     public function test_a_chat_with_a_subject_is_linked_to_that_record(): void
     {
         $this->actor();
 
-        $this->account();
+        $accountId = $this->codexAccount('Work');
 
         $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
@@ -184,12 +191,12 @@ final class CreateChatTest extends EngineTestCase
         $subject = new RecordReference('task', $task->id);
 
         $created = $this->dispatch(
-            new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), new Some($subject)),
+            new CreateChatCommand($accountId, $data, None::create(), None::create(), new Some($subject)),
         );
 
-        $links = $this->app->make(LinkReader::class)->of($subject);
+        $chatIds = $this->app->make(LinkReader::class)->idsWithSubject($subject, Inbox::class);
 
-        $this->assertCount(1, $links->where('source_id', $created->inbox->id)->where('target_id', $task->id));
+        $this->assertSame([$created->inbox->id], $chatIds);
     }
 
     public function test_two_chats_share_the_hidden_profile_and_each_agent_reads_the_subject_and_the_first_message(): void
@@ -198,13 +205,13 @@ final class CreateChatTest extends EngineTestCase
 
         $this->actor();
 
-        $this->account();
+        $accountId = $this->codexAccount('Work');
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: self::LABEL, brief: 'It drops.')));
 
-        $this->dispatch($this->subjectChat($task->id));
+        $this->dispatch($this->subjectChat($accountId, $task->id));
 
-        $created = $this->dispatch($this->subjectChat($task->id));
+        $created = $this->dispatch($this->subjectChat($accountId, $task->id));
 
         $inboxes = $this->domain(InboxesApi::class);
         $message = $inboxes->findMessages(MessageFilters::inInbox($created->inbox->id)->last(1))->values()->sole();
@@ -213,7 +220,10 @@ final class CreateChatTest extends EngineTestCase
             ->textsOf($created->inbox->id, [$message->id], $this->actor())
             ->text;
 
-        $agentActorIds = $this->domain(AgentsApi::class)->paginate(10, AgentFilters::all())->pluck('actorId')->all();
+        $agentActorIds = $this->domain(AgentsApi::class)
+            ->findMany(AgentFilters::all(), new Paginated(10))
+            ->pluck('actorId')
+            ->all();
 
         $profileIds = array_unique(
             array_map(
@@ -228,10 +238,10 @@ final class CreateChatTest extends EngineTestCase
         $this->assertStringContainsString($task->title, $read);
     }
 
-    private function subjectChat(string $taskId): CreateChatCommand
+    private function subjectChat(string $accountId, string $taskId): CreateChatCommand
     {
         return new CreateChatCommand(
-            self::ACCOUNT,
+            $accountId,
             CreateChatData::new('Review', 'gpt-6-luna', 'low'),
             None::create(),
             None::create(),
@@ -275,14 +285,5 @@ final class CreateChatTest extends EngineTestCase
                 return [];
             }
         };
-    }
-
-    private function account(): void
-    {
-        config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
-
-        $data = CreateAccountData::new(new CodexAccountProvider(), 'an-api-key', 'Work');
-
-        $this->dispatch(new CreateAccountCommand(self::ACCOUNT, $data));
     }
 }

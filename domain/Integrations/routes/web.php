@@ -1,20 +1,23 @@
 <?php
 
 declare(strict_types=1);
-use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\SensitiveRoute;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
+use Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController;
+use Domain\Integrations\Http\Controllers\RelayGitController;
+use Domain\Integrations\Http\Controllers\RenewConnectCodeController;
 use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
-use Domain\Integrations\Http\Controllers\ShowAgentGitCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Http\Controllers\ShowPushCredentialsController;
 use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
+use Domain\Integrations\Http\Middleware\ActAsGitCaller;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 // The connect script runs on the user's own machine with no session: the one-time code is its only way in.
 Route::get('/github/{code}', ShowConnectScriptController::class)
@@ -36,12 +39,17 @@ Route::post('/integrations/publications/credentials', ShowPushCredentialsControl
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.publications.credentials');
 
-// Git in an agent's container asks with the token of its run; the run's actor decides whose account it may use.
-Route::post('/git/credentials', ShowAgentGitCredentialsController::class)
+// Git in an agent's container reaches GitHub here with the token of its run; the journal adds the login itself.
+Route::match(['GET', 'POST'], '/git/github/{owner}/{repository}/{operation}', RelayGitController::class)
+    ->where([
+        'owner' => '[A-Za-z0-9_-]+',
+        'repository' => '[A-Za-z0-9._-]+',
+        'operation' => 'info/refs|git-upload-pack|git-receive-pack',
+    ])
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware([ActAsDriverRun::class, 'throttle:120,1'])
+    ->middleware([ActAsGitCaller::class, 'throttle:120,1'])
     ->defaults(SensitiveRoute::DEFAULT, true)
-    ->name('integrations.git.credentials');
+    ->name('integrations.git.relay');
 
 Route::post('/integrations/github/connect', UpdateIntegrationAccountController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
@@ -63,5 +71,15 @@ Route::post('/integrations/connect/{provider}/{integration?}', StoreIntegrationT
 Route::post('/setup/github/account', ConnectGithubTokenSetupController::class)
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('setup.connect.github.account.store');
-Route::post('/setup/github/repositories', CreateRepositoryImportSetupController::class)->name('setup.connect.github.repositories.store');
-Route::get('/projects/add/github/accounts/{integration}', ChooseGithubAccountSetupController::class)->name('projects.add.github.accounts.choose');
+Route::post(
+    '/setup/github/repositories',
+    CreateRepositoryImportSetupController::class,
+)->name('setup.connect.github.repositories.store');
+Route::post(
+    '/setup/github/account/{integration}',
+    ChooseGithubAccountSetupController::class,
+)->name('setup.connect.github.account.choose');
+Route::post('/actions/RenewConnectCodeCommand/{target}', RenewConnectCodeController::class)
+    ->missing(static fn () => throw new NotFoundHttpException());
+Route::post('/actions/DeleteIntegrationAccountCommand/{target}', DeleteIntegrationAccountController::class)
+    ->missing(static fn () => throw new NotFoundHttpException());

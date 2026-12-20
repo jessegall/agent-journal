@@ -9,6 +9,8 @@ use App\Engine\Domains\ListQuery;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Attributes\Dialog;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -19,6 +21,10 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ManifestDiagnostic;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
+use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
+use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
+use Domain\Integrations\Http\Dialogs\ServiceTokenDialog;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
@@ -30,6 +36,7 @@ use Spatie\LaravelData\Attributes\Hidden;
  *
  * @extends ListPageLayout<IntegrationAccount>
  */
+#[Dialog(AddIntegrationDialog::class, ServiceTokenDialog::class, AccountTokenDialog::class, ReadApprovalDialog::class)]
 abstract class IntegrationsPageLayout extends ListPageLayout
 {
     #[Hidden, FromContainer(IntegrationRegistry::class)]
@@ -77,7 +84,10 @@ abstract class IntegrationsPageLayout extends ListPageLayout
         }
 
         return PageActionSetData::withPrimary(
-            PageActionData::visit(__('integrations.actions.label'), route('integrations.add')),
+            PageActionData::dialog(
+                __('integrations.actions.label'),
+                DialogReferenceData::to(AddIntegrationDialog::class),
+            ),
         );
     }
 
@@ -163,7 +173,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
      */
     private static function connectActionOf(IntegrationManifestData $service): PageActionData
     {
-        return PageActionData::visit($service->name, $service->connectHref());
+        return PageActionData::dialog($service->name, $service->connectDialog());
     }
 
     /**

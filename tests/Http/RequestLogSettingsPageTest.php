@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Settings\Enums\SettingGroup;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Settings\RequestLogSettingsPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(RequestLogSettingsPage::class)]
 final class RequestLogSettingsPageTest extends EngineTestCase
@@ -41,8 +41,8 @@ final class RequestLogSettingsPageTest extends EngineTestCase
 
         $this->get(route('settings.request-log'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('sectionGroups.2.label', __('core.pages.settings.groups.diagnostics'))
-            ->where('sectionGroups.2.links.0.href', route('settings.request-log'))
-            ->where('sectionGroups.2.links.0.isCurrent', true)
+            ->where('sectionGroups.2.links.1.href', route('settings.request-log'))
+            ->where('sectionGroups.2.links.1.isCurrent', true)
             ->etc());
     }
 }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
@@ -13,6 +11,8 @@ use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Http\Pages\RulesIndexPage;
 use Domain\Rules\Resources\RuleResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(RulesIndexPage::class)]
 final class RulesIndexPageTest extends EngineTestCase

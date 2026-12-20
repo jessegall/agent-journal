@@ -51,7 +51,7 @@ final readonly class EnumValueStringValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'enum-value-strings:1';
+        return 'enum-value-strings:2';
     }
 
     /**
@@ -176,7 +176,9 @@ final readonly class EnumValueStringValidator extends CodeValidator
      */
     private static function isEnumClass(mixed $value): bool
     {
-        if (! $value instanceof ClassConstFetch || ! $value->class instanceof Name) {
+        $isClassName = $value instanceof ClassConstFetch && $value->name instanceof Identifier && $value->name->toString() === 'class';
+
+        if (! $isClassName || ! $value->class instanceof Name) {
             return false;
         }
 

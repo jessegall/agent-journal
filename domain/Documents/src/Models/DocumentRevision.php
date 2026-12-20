@@ -8,7 +8,8 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
-use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\Concerns\HoldsTextVersion;
+use App\Engine\Domains\Contracts\TextRevision;
 use App\Engine\Options\ClearableOption;
 use App\Http\Data\ReaderLineData;
 use Domain\Documents\Models\Concerns\Api\DocumentRevisionRelationApi;
@@ -35,6 +36,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -45,14 +47,14 @@ use Override;
  */
 #[SequenceNumber('number')]
 #[Table('document_revisions')]
-final class DocumentRevision extends ChildModel
+final class DocumentRevision extends ChildModel implements TextRevision
 {
     use BelongsToOneActor;
     use DocumentRevisionRelationApi;
-    use MatchesNumber;
+    use HoldsTextVersion;
 
     /**
-     * The updated at.
+     * A version is written once, so it has no time of change.
      */
     public const string|null UPDATED_AT = null;
 
@@ -81,11 +83,7 @@ final class DocumentRevision extends ChildModel
 
         $revision->setDocument($document);
 
-        $revision->title = $document->title;
-        $revision->abstract = $document->abstract;
-        $revision->body = $document->body;
-
-        $revision->save();
+        $revision->keepTextOf($document);
 
         return $revision;
     }
@@ -117,8 +115,6 @@ final class DocumentRevision extends ChildModel
      */
     public function toReaderLine(): ReaderLineData
     {
-        $note = $this->created_at->isoFormat(__('documents.revision.to_reader_line.time_format'));
-
         $text = __('documents.revision.to_reader_line.text', ['number' => $this->number]);
 
         $href = route('documents.revision', [
@@ -126,7 +122,7 @@ final class DocumentRevision extends ChildModel
             'revision' => $this->number,
         ]);
 
-        return ReaderLineData::linkingTo($text, $note, $href);
+        return ReaderLineData::linkingToWithTime($text, $this->created_at->toImmutable(), $href);
     }
 
     // ----------[ Scopes ]----------

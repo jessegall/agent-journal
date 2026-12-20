@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Http\AppContext\Resolvers\UpdateBarDataResolver;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Dialogs\UpdateLogDialog;
 use Carbon\CarbonImmutable;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(UpdateBarDataResolver::class)]
 final class UpdateBarDataResolverTest extends EngineTestCase
@@ -43,7 +45,7 @@ final class UpdateBarDataResolverTest extends EngineTestCase
             ->where('updateBar.stepNumber', 2)
             ->where('updateBar.steps', ['build', 'install', 'restart'])
             ->where('updateBar.startedAt', CarbonImmutable::createFromTimestamp($started)->toIso8601String())
-            ->where('updateBar.logHref', null)
+            ->where('updateBar.logAction', null)
             ->etc());
     }
 
@@ -94,7 +96,7 @@ final class UpdateBarDataResolverTest extends EngineTestCase
                 'step' => 'building',
             ]))
             ->where('updateBar.detail', __('core.pages.settings.update_bar.detail.failed', ['commit' => '1111111']))
-            ->where('updateBar.logHref', route('settings', ['log' => 'open']))
+            ->where('updateBar.logAction.dialog.key', DialogReferenceData::to(UpdateLogDialog::class)->key)
             ->etc());
     }
 

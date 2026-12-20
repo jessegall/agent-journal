@@ -6,17 +6,24 @@ namespace Domain\Projects\Tests\Support;
 
 use App\Engine\Docker\Data\MountConfigData;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\MountSource;
 use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Support\WorktreeLayout;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(WorktreeLayout::class)]
 final class WorktreeLayoutTest extends EngineTestCase
 {
     public function test_a_project_in_a_volume_shares_the_git_folder_of_its_volume(): void
     {
-        [$worktree, $common] = WorktreeLayout::mountsOf('journal-project-1', 'journal-copy-2', 's2', false);
+        [$worktree, $common] = WorktreeLayout::mountsOf(
+            MountSource::of('journal-project-1'),
+            'journal-copy-2',
+            's2',
+            false,
+        );
+
         $configured = MountConfigData::fromMount($common)->toArray();
 
         $this->assertEquals(Mount::writable('journal-copy-2', '/projects/worktrees/s2'), $worktree);
@@ -34,7 +41,7 @@ final class WorktreeLayoutTest extends EngineTestCase
 
     public function test_a_project_folder_of_the_machine_shares_its_git_folder(): void
     {
-        [, $common] = WorktreeLayout::mountsOf('/projects/atlas', 'journal-copy-2', 's2', true);
+        [, $common] = WorktreeLayout::mountsOf(MountSource::of('/projects/atlas'), 'journal-copy-2', 's2', true);
 
         $configured = MountConfigData::fromMount($common)->toArray();
 
@@ -56,8 +63,16 @@ final class WorktreeLayoutTest extends EngineTestCase
 
     public function test_the_git_folder_of_a_folder_stays_that_one_when_its_worktree_is_changed(): void
     {
-        $folder = GitFolder::worktree('/projects/atlas', 'journal-copy-2', 's2', 'journal/1/s2')->writable();
+        $folder = GitFolder::worktree(
+            MountSource::of('/projects/atlas'),
+            'journal-copy-2',
+            's2',
+            'journal/1/s2',
+        )->writable();
 
-        $this->assertEquals(WorktreeLayout::mountsOf('/projects/atlas', 'journal-copy-2', 's2', false), $folder->mounts);
+        $this->assertEquals(
+            WorktreeLayout::mountsOf(MountSource::of('/projects/atlas'), 'journal-copy-2', 's2', false),
+            $folder->mounts,
+        );
     }
 }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Carbon\CarbonImmutable;
@@ -14,6 +12,8 @@ use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Http\Pages\RemindersIndexPage;
 use Domain\Reminders\Resources\ReminderResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(RemindersIndexPage::class)]
 final class RemindersIndexPageTest extends EngineTestCase

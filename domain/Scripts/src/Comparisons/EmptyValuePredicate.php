@@ -5,20 +5,16 @@ declare(strict_types=1);
 namespace Domain\Scripts\Comparisons;
 
 use App\Engine\Options\Option;
+use Domain\Scripts\Attributes\Condition;
 use Domain\Scripts\Contracts\ScriptPredicate;
 use Override;
 
 /**
  * The question IS EMPTY.
  */
+#[Condition('IS', 'EMPTY')]
 final readonly class EmptyValuePredicate implements ScriptPredicate
 {
-    #[Override]
-    public static function words(): array
-    {
-        return ['IS', 'EMPTY'];
-    }
-
     #[Override]
     public function types(): array
     {

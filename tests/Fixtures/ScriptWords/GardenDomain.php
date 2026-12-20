@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ScriptWords;
 
-use App\Engine\Domains\Contracts\ExtensionProvider;
+use App\Engine\Domains\Attributes\Registers;
 
 /**
  * A domain that names its words.
  */
-final readonly class GardenDomain implements ExtensionProvider
-{
-    public function extensions(): array
-    {
-        return [ShoutKeyword::class, SharedKeyword::class, WeatherTrigger::class];
-    }
-}
+#[Registers(extensions: [ShoutKeyword::class, SharedKeyword::class, WeatherTrigger::class])]
+final readonly class GardenDomain
+{}

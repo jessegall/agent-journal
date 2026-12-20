@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\InboxFilters;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(ArchiveInboxCommand::class)]
 final class ArchiveInboxTest extends EngineTestCase
@@ -27,9 +27,16 @@ final class ArchiveInboxTest extends EngineTestCase
         $archived = $this->dispatch(new ArchiveInboxCommand($inbox->id));
 
         $this->assertTrue($archived->isArchived);
-        $this->assertFalse($inboxes->exists($inbox->id, $filters->matching(ArchiveFilter::Active)));
-        $this->assertTrue($inboxes->exists($inbox->id, $filters->matching(ArchiveFilter::Archived)));
-        $this->assertFalse($inboxes->exists($inbox->id, InboxFilters::shownTo($actor)));
+
+        $this->assertFalse(
+            $inboxes->findMany($filters->matching(ArchiveFilter::Active)->only($inbox->id))->isNotEmpty(),
+        );
+
+        $this->assertTrue(
+            $inboxes->findMany($filters->matching(ArchiveFilter::Archived)->only($inbox->id))->isNotEmpty(),
+        );
+
+        $this->assertFalse($inboxes->findMany(InboxFilters::shownTo($actor)->only($inbox->id))->isNotEmpty());
         $this->assertRaised(InboxArchived::class);
     }
 }

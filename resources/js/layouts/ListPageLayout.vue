@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { pageComponent } from "@layouts/pageComponents";
 import { router } from "@inertiajs/vue3";
 import { computed, ref, shallowRef, watch, type Component } from "vue";
 import ListReaderLayout from "@layouts/ListReaderLayout.vue";
@@ -15,28 +16,19 @@ import type {
     ListPageItemData,
     ListResultsData,
     PageActionData,
-    PageDialogData,
 } from "@/generated/types/core";
-import { offerPageDialogs, provideActionScope } from "@shared/usePageActions";
+import { provideActionScope } from "@shared/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import { usePageVisit } from "@shared/usePageVisit";
 import Tabs from "@components/tabs/Tabs.vue";
 import LoadingFade from "@components/feedback/LoadingFade.vue";
 import { provideRecordNavigation, type RecordNavigation } from "@components/reader/recordNavigation";
-import { pageComponent, UndeclaredDialog } from "./pageComponents";
 
 /**
  * A list page drawn from the layout its page object sends: header, actions, filters, rows, empty state, pager and the
  * reader or the start panel beside the list, also while the list holds nothing at all. A layout built on it draws its
  * own items in `items` and adds header actions in `header-actions`.
  */
-
-// ----------[ Types ]----------
-
-type ShownDialog = {
-    component: Component;
-    values: Record<string, string>;
-};
 
 // ----------[ Setup ]----------
 
@@ -65,7 +57,6 @@ const PAGING_ONLY = ["results"];
 
 // ----------[ State ]----------
 
-const shownDialog = shallowRef<ShownDialog | null>(null);
 const searchWords = ref(props.filters.search?.words ?? "");
 const phoneTab = ref("reader");
 
@@ -137,8 +128,7 @@ watch(
 
 // ----------[ Lifecycle ]----------
 
-provideActionScope({ forms: () => props.frame.forms, openOther: openDialog });
-offerPageDialogs({ declares: declaresDialog, open: openDialog });
+provideActionScope(() => props.frame.forms);
 provideRecordNavigation(recordNavigation);
 
 // ----------[ Methods ]----------
@@ -147,30 +137,6 @@ function recordNavigation(): RecordNavigation {
     if (isListHidden.value) return { back: back.value };
 
     return { back: back.value, close: { href: props.filters.listHref } };
-}
-
-function openDialog(action: PageActionData): void {
-    shownDialog.value = shownDialogOf(action);
-}
-
-function declaresDialog(action: PageActionData): boolean {
-    return dialogOf(action) !== undefined;
-}
-
-function closeDialog(): void {
-    shownDialog.value = null;
-}
-
-function dialogOf(action: PageActionData): PageDialogData | undefined {
-    return props.frame.dialogs.find(({ dialog }) => dialog.key === action.dialog?.key);
-}
-
-function shownDialogOf(action: PageActionData): ShownDialog {
-    const declared = dialogOf(action);
-
-    if (declared === undefined) throw UndeclaredDialog.openedBy(action);
-
-    return { component: pageComponent(declared.component), values: declared.values };
 }
 
 function clearNarrowing(): void {
@@ -236,14 +202,16 @@ function search(words: string): void {
                 <template v-if="topComponent">
                     <component :is="topComponent" v-bind="pageProps" />
                 </template>
-                <slot v-if="results.items.length > 0" name="items">
-                    <ListPageItems
-                        :frame="frame"
-                        :results="results"
-                        :selected-key="selectedKey"
-                        :list-href="filters.listHref"
-                    />
-                </slot>
+                <template v-if="results.items.length > 0">
+                    <slot name="items">
+                        <ListPageItems
+                            :frame="frame"
+                            :results="results"
+                            :selected-key="selectedKey"
+                            :list-href="filters.listHref"
+                        />
+                    </slot>
+                </template>
                 <template v-else-if="noMatch">
                     <ListPageNoMatch :no-match="noMatch" @clear="clearNarrowing" />
                 </template>
@@ -272,7 +240,4 @@ function search(words: string): void {
             </LoadingFade>
         </template>
     </ListReaderLayout>
-    <template v-if="shownDialog">
-        <component :is="shownDialog.component" v-bind="{ ...pageProps, ...shownDialog.values }" @close="closeDialog" />
-    </template>
 </template>

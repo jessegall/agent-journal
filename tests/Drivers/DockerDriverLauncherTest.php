@@ -18,20 +18,24 @@ use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use LogicException;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(DockerDriverLauncher::class)]
 final class DockerDriverLauncherTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     /**
      * The id of the actor whose containers and volumes the tests make.
      */
@@ -99,6 +103,27 @@ final class DockerDriverLauncherTest extends EngineTestCase
         $argv = json_decode((string) file_get_contents($turnFolder.'/argv.json'), true);
 
         $this->assertSame(['claude', '--print', '--model', 'haiku'], $argv);
+    }
+
+    public function test_an_agent_writes_in_the_folder_of_its_processes_and_in_that_of_its_turn_only(): void
+    {
+        $this->dockerMock();
+
+        $folder = $this->sharedFolder();
+
+        symlink(storage_path('framework/testing'), "{$folder}/processes");
+
+        $this->app->make(DockerDriverLauncher::class)->start(
+            new DriverProcessOptions($this->actorId, 'claude', ['--print'], '/projects/scratch', accountId: None::create()),
+        );
+
+        $turn = array_find(File::directories($folder), static fn (string $path): bool => basename($path) !== 'processes');
+
+        $this->assertSame('0755', File::chmod($folder));
+        $this->assertSame('0777', File::chmod("{$folder}/processes"));
+        $this->assertSame('dir', File::type("{$folder}/processes"));
+        $this->assertSame('0777', File::chmod($turn));
+        $this->assertFileExists("{$turn}/argv.json");
     }
 
     public function test_the_folders_a_turn_names_are_mounted_in_the_agent_container(): void
@@ -215,6 +240,35 @@ final class DockerDriverLauncherTest extends EngineTestCase
 
         $this->assertCount(2, $docker->startedContainers);
         $this->assertSame(['container-1'], $docker->removedContainers);
+    }
+
+    public function test_a_turn_on_another_account_replaces_the_agent_container_of_the_same_image_and_folder(): void
+    {
+        $docker = $this->dockerMock();
+        $launcher = $this->app->make(DockerDriverLauncher::class);
+
+        $this->actor();
+
+        $accountIds = [$this->codexAccount('First'), $this->codexAccount('Second')];
+
+        foreach ([$accountIds[0], ...$accountIds] as $accountId) {
+            $launcher->start(
+                new DriverProcessOptions($this->actorId, 'codex', ['app-server'], '/projects/scratch', accountId: new Some($accountId)),
+            );
+        }
+
+        [$first, $second] = $docker->startedContainers;
+
+        $this->assertCount(2, $docker->startedContainers);
+        $this->assertSame(['container-1'], $docker->removedContainers);
+        $this->assertSame($first->image, $second->image);
+
+        $actual = array_filter(
+            array_map(self::describe(...), $second->mounts),
+            static fn (string $mount): bool => str_contains($mount, $accountIds[0]),
+        );
+
+        $this->assertSame([], $actual);
     }
 
     public function test_a_turn_in_another_folder_waits_while_a_command_runs_in_the_background_of_the_container(): void

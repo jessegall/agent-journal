@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
@@ -18,7 +18,8 @@ use Domain\Core\Inboxes\Events\TurnReplyWritten;
  * Marks an agent's turn done once the reply it ended with is written in the chat its run worked in, so the mark
  * follows that reply and no message the agent merely sent elsewhere.
  */
-final readonly class MarkTurnDone implements DisplayOnly
+#[DisplayOnly]
+final readonly class MarkTurnDone
 {
     public function __construct(
         private CommandBus $commands,

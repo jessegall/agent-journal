@@ -25,7 +25,7 @@ withDefaults(
         :class="[
             isOwn
                 ? 'max-w-full self-end rounded-[10px_10px_4px_10px] bg-(--bubble) px-3 py-2'
-                : 'w-fit max-w-[92%] self-start',
+                : 'w-full max-w-[92%] self-start',
             { 'opacity-60': faded },
         ]"
         data-chat-bubble

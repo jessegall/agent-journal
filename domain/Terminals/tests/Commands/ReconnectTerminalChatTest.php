@@ -6,8 +6,6 @@ namespace Domain\Terminals\Tests\Commands;
 
 use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
@@ -19,6 +17,8 @@ use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(ReconnectTerminalChatCommand::class)]
 final class ReconnectTerminalChatTest extends EngineTestCase

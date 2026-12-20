@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Scripts;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\MockServer;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\MockServer;
 use Tests\Support\Terminal\KeepsRecordedRequests;
 
 #[ScriptTest('domain/Terminals/resources/terminal/run-process.sh')]
@@ -35,13 +35,12 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $script = base_path('domain/Terminals/resources/terminal/run-process.sh');
         $command = 'pwd; echo printed; exit 3';
 
-        $result = Process::run([
+        $result = Process::input(self::KEY."\n")->run([
             'sh',
             $script,
             $journal->address(),
             "{$folder}/chat",
             'process-1',
-            self::KEY,
             $command,
         ]);
 

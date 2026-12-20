@@ -17,11 +17,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class DeletionData extends JournalData
 {
     /**
-     * The dialog component.
-     */
-    private const string DIALOG_COMPONENT = 'components/deletion/DeleteDialog';
-
-    /**
      * @param  string  $recordId
      * @param  string  $title
      * @param  string  $line
@@ -56,13 +51,5 @@ final class DeletionData extends JournalData
         PageActionData $delete,
     ): self {
         return new self($recordId, $title, $line, $sections, $delete->asDangerous());
-    }
-
-    /**
-     * The dialog that shows what would be lost with the record.
-     */
-    public static function pageDialog(DialogReferenceData $dialog, string $recordId): PageDialogData
-    {
-        return PageDialogData::ofCoreComponent($dialog, self::DIALOG_COMPONENT, ['recordId' => $recordId]);
     }
 }

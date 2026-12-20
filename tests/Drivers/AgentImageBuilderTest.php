@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Drivers\AgentImageBuilder;
+use App\Drivers\AgentImageLockReader;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(AgentImageBuilder::class)]
 final class AgentImageBuilderTest extends EngineTestCase
@@ -39,6 +40,20 @@ final class AgentImageBuilderTest extends EngineTestCase
             $steps = trim(File::get("{$provider->resourceFolder()}/Dockerfile"));
 
             $this->assertStringContainsString($steps, File::get($image->dockerfile()));
+        }
+    }
+
+    public function test_no_image_installs_php(): void
+    {
+        $locks = $this->app->make(AgentImageLockReader::class);
+
+        foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
+            foreach (['linux/amd64', 'linux/arm64'] as $platform) {
+                $files = array_column($locks->files($provider->resourceFolder(), $platform), 'path');
+
+                $this->assertNotEmpty($files);
+                $this->assertSame([], array_values(preg_grep('~(?:^|/)(?:lib)?php~', $files)));
+            }
         }
     }
 

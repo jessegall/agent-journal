@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('messages_update')]
 #[Description('inboxes.mcp.tools.update_message.description.changes_the_text')]
 final class UpdateMessageTool extends CommandTool
 {
-    protected string $name = 'messages_update';
-
     protected string $command = UpdateMessageCommand::class;
 
     /**

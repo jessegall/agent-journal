@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Commands\UpdateSkill;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Skills\Data\UpdateSkillData;
@@ -15,9 +16,9 @@ final readonly class UpdateSkillHandler extends CommandHandler
     /**
      * Updates the skill with the given changes.
      */
-    public function handle(Skill $skill, UpdateSkillData $data): Skill
+    public function handle(UpdateSkillCommand $command, Skill $skill, Actor $actor, UpdateSkillData $data): Skill
     {
-        $skill->updateWith($data);
+        $skill->updateWith($actor, $data, $command->isNewRevision);
 
         return $skill;
     }

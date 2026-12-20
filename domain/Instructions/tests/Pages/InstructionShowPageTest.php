@@ -4,70 +4,62 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\DialogReferenceData;
-use App\Http\Support\SafeMarkdown;
+use Domain\Instructions\Commands\DraftUserInstruction\DraftUserInstructionCommand;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
+use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Http\Pages\InstructionShowPage;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(InstructionShowPage::class)]
 final class InstructionShowPageTest extends EngineTestCase
 {
     use SeedsInstructions;
 
-    private const string EDITED = 'Plain.';
-
-    public function test_the_piece_shows_beside_the_list_with_its_edit_form_and_switch(): void
+    public function test_an_instruction_opens_on_its_full_page_and_is_saved_there(): void
     {
         $instruction = $this->instruction();
+        $href = route('instructions.show', $instruction->id);
 
-        $this->get("/instructions/{$instruction->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('list/Index')
-            ->where('selectedKey', $instruction->id)
-            ->where('reader.title', self::NAME)
-            ->where('reader.subtitle', __('instructions.state.enabled'))
-            ->where('reader.bodyHtml', SafeMarkdown::htmlOf(self::BODY))
-            ->where('reader.menu.forms.0.fields.1.type', 'markdown')
-            ->where('reader.menu.groups.0.items.0.label', __('instructions.actions.disable'))
-            ->where('reader.menu.groups.0.items.1.label', __('instructions.actions.edit'))
-            ->where('reader.menu.groups.1.items.0.label', __('instructions.actions.download')));
+        $page = $this->get($href)->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('editor/Editor')
+            ->where('text.title', self::NAME)
+            ->where('text.titleName', 'name')
+            ->where('text.body', self::BODY)
+            ->where('text.primaryAction', null)
+            ->has('panels', 3)
+            ->where('breadcrumbs.0.href', route('instructions.index')));
+
+        $text = $page->inertiaProps('text');
+
+        $this->from($href)->post($text['saveHref'], [
+            'name' => 'Deploys',
+            'body' => 'Tag it, then push.',
+            'textVersion' => $text['textVersion'],
+        ])->assertRedirect($href);
+
+        $this->assertDatabaseHas('user_instructions', [
+            'id' => $instruction->id,
+            'name' => 'Deploys',
+            'body' => 'Tag it, then push.',
+        ]);
     }
 
-    public function test_the_edit_form_gives_the_piece_the_text_it_sends(): void
-    {
-        $instruction = $this->instruction();
-        $forms = $this->get("/instructions/{$instruction->id}")->inertiaProps('reader.menu.forms');
-        $edit = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(UpdateUserInstructionCommand::class)->key);
-        $values = array_column($edit['fields'], 'value', 'name');
-
-        $this->from("/instructions/{$instruction->id}")->post($edit['url'], [
-            ...$values,
-            'body' => self::EDITED,
-        ])->assertRedirect("/instructions/{$instruction->id}");
-
-        $this->get("/instructions/{$instruction->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.bodyHtml', SafeMarkdown::htmlOf(self::EDITED)));
-    }
-
-    public function test_switching_the_piece_off_shows_it_switched_off(): void
-    {
-        $instruction = $this->instruction();
-
-        $this->post(ReaderActionAddress::of(UpdateUserInstructionCommand::class, $instruction->id, ['enabled' => '0']));
-
-        $this->get("/instructions/{$instruction->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.subtitle', __('instructions.state.disabled')));
-    }
-
-    public function test_an_unknown_piece_is_not_found(): void
+    public function test_a_draft_opens_for_its_drafter_alone(): void
     {
         $this->actor();
-        $this->withExceptionHandling();
 
-        $this->get('/instructions/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
+        $draft = $this->dispatch(new DraftUserInstructionCommand());
+        $href = route('instructions.show', $draft->id);
+
+        $this->dispatch(new UpdateUserInstructionCommand($draft->id, UpdateUserInstructionData::new(body: 'Half a thought.')));
+
+        $this->get($href)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('text.authorLine', __('core.editor.draft_line'))
+            ->where('text.primaryAction.label', __('core.editor.actions.publish')));
+
+        $this->withExceptionHandling()->actingAs($this->newActor())->get($href)->assertNotFound();
     }
 }

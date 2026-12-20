@@ -18,7 +18,7 @@ final class TimelineData extends JournalData
 {
     /**
      * @param  string  $title
-     * @param  list<TimelineDayData>  $days
+     * @param  list<TimelineEntryData>  $entries
      * @param  int  $count  how many lines the whole log has
      * @param  bool  $isImportantOnly  whether only the important lines show
      * @param  Option<int>  $nextLineCount  how many lines to show with older ones; none once all lines show
@@ -29,8 +29,8 @@ final class TimelineData extends JournalData
      */
     public function __construct(
         public readonly string $title,
-        #[DataCollectionOf(TimelineDayData::class)]
-        public readonly array $days,
+        #[DataCollectionOf(TimelineEntryData::class)]
+        public readonly array $entries,
         public readonly int $count,
         public readonly bool $isImportantOnly,
         public readonly Option $nextLineCount,

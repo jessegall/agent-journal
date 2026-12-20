@@ -181,6 +181,11 @@ final readonly class RawSqlScan extends CodeValidator
             private const string MODEL_FOLDER = '/Models/';
 
             /**
+             * The query builder of every model, and the scopes every model may use.
+             */
+            private const array SHARED_QUERIES = ['app/Engine/Domains/ModelQuery.php', 'app/Engine/Domains/Concerns/'];
+
+            /**
              * The folder of the migrations, which are the SQL of a table as it was made.
              */
             private const string MIGRATION_FOLDER = '/migrations/';
@@ -210,7 +215,11 @@ final readonly class RawSqlScan extends CodeValidator
                 ]) as $path => $lines) {
                     $relative = self::relativeOf($path);
 
-                    if (! Str::contains($relative, [self::MODEL_FOLDER, self::MIGRATION_FOLDER])) {
+                    if (! Str::contains($relative, [
+                        self::MODEL_FOLDER,
+                        self::MIGRATION_FOLDER,
+                        ...self::SHARED_QUERIES,
+                    ])) {
                         array_push($found, ...array_map(static fn (int $line) => "{$relative}:{$line}", $lines));
                     }
                 }

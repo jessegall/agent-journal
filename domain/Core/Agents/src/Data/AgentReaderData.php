@@ -20,7 +20,7 @@ use App\Http\Data\ReaderChoiceData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Support\AgentFilesDialog;
+use App\Http\Dialogs\AgentFilesDialog;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -126,11 +126,9 @@ final class AgentReaderData extends RecordReaderData
      * @param  AgentContract  $agent
      * @return list<ReaderSettingData>
      */
-    public static function settingsOf(AgentContract $agent): array
+    private static function settingsOf(AgentContract $agent): array
     {
-        $hasNote = $agent->driver::settingsNote()->isDefined();
-
-        if ($agent->isNative || $hasNote) {
+        if (! $agent->hasChoosableSettings()) {
             return [];
         }
 
@@ -163,7 +161,11 @@ final class AgentReaderData extends RecordReaderData
 
         foreach ($offered as $value) {
             $key = $value->key();
-            $action = PageActionData::ofCommand($key, UpdateAgentCommand::class, $agentId, [$setting => $key]);
+
+            $action = PageActionData::ofCommand($value->label(), UpdateAgentCommand::class, $agentId, [
+                $setting => $key,
+            ]);
+
             $isCurrent = $key === $current->key();
 
             $choices[] = ReaderChoiceData::ofAction($action, $isCurrent);

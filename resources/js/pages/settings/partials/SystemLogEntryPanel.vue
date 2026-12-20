@@ -27,6 +27,7 @@ defineOptions({
 const entry = computed(() => props.systemLogEntry.entry);
 const exception = computed(() => entry.value.exception);
 const trace = computed(() => exception.value?.trace.join("\n"));
+
 const exceptionFacts = computed(() => {
     if (!exception.value) return [];
 

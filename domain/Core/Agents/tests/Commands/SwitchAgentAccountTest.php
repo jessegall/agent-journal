@@ -13,8 +13,6 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
@@ -28,6 +26,8 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(SwitchAgentAccountCommand::class)]
 final class SwitchAgentAccountTest extends EngineTestCase
@@ -163,7 +163,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $this->recordSession($agent, StreamJsonDriver::class, 'claude-1', None::create());
 
-        $accountId = $this->domain(AgentsApi::class)->findOrFail($agent->id)->accountId;
+        $accountId = $this->domain(AgentsApi::class)->findOrFailById($agent->id)->accountId;
 
         $this->dispatch(new SwitchAgentAccountCommand($agent->id, $this->codexAccount('Work'), self::luna()));
 

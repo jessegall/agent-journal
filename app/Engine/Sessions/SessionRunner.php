@@ -7,7 +7,7 @@ namespace App\Engine\Sessions;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
@@ -60,7 +60,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private AccountProviderRegistry $providers,
         private AgentFileInstaller $installer,
         private AgentImageResolver $resolver,
-        private DomainRegistry $domains,
+        private Journal $journal,
     ) {}
 
     /**
@@ -206,7 +206,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $origin = new RunOrigin($runId, $driverRun->actorId, $driverRun->subject);
 
-        $collector->openRun($origin, $this->domains->extensionsOf(TurnTextReceiver::class));
+        $collector->openRun($origin, $this->journal->extensions()->implementing(TurnTextReceiver::class)->make());
 
         try {
             $sessionId = $this->runDriver($tokenedStart, $settings->driver, $runId, $prompt, $delivery, $collector);

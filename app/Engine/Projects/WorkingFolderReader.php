@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Projects;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -23,7 +23,7 @@ final readonly class WorkingFolderReader implements Contracts\WorkingFolderReade
      */
     public const string SCRATCH_FOLDER = '/projects/scratch';
 
-    public function __construct(private DomainRegistry $domains) {}
+    public function __construct(private Journal $journal) {}
 
     /**
      * {@inheritDoc}
@@ -62,6 +62,6 @@ final readonly class WorkingFolderReader implements Contracts\WorkingFolderReade
      */
     private function sources(): array
     {
-        return $this->domains->extensionsOf(WorkingFolderSource::class);
+        return $this->journal->extensions()->implementing(WorkingFolderSource::class)->make();
     }
 }

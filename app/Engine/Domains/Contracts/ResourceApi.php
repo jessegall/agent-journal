@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains\Contracts;
 
+use App\Engine\Domains\ById;
+use App\Engine\Domains\Paginated;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -11,7 +13,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 /**
- * The API of a domain whose records other domains look up: the same five reads for every such domain.
+ * The API of a domain whose records other domains look up: the same four finds for every such domain. A find by id takes
+ * no filters, and every other read is a chain of filters.
  *
  * @template TRecord of ApiRecord
  * @template TFilters of ResourceFilters
@@ -19,49 +22,40 @@ use Illuminate\Support\Collection;
 interface ResourceApi extends DomainApi
 {
     /**
-     * The record with the id that fits the filters; none when there is none.
+     * The record with the id; none when there is none.
      *
      * @param  string  $id
-     * @param  TFilters|Option<TFilters>|null  $filters
      * @return Option<TRecord>
      */
-    public function find(string $id, ResourceFilters|Option|null $filters = null): Option;
+    public function findById(string $id): Option;
 
     /**
-     * The record with the id that fits the filters.
+     * The record with the id.
      *
      * @param  string  $id
-     * @param  TFilters|Option<TFilters>|null  $filters
      * @return TRecord
      *
      * @throws ModelNotFoundException when there is none
      */
-    public function findOrFail(string $id, ResourceFilters|Option|null $filters = null): ApiRecord;
+    public function findOrFailById(string $id): ApiRecord;
 
     /**
-     * Whether there is a record with the id that fits the filters.
+     * The records with the ids, by their id and in the order of the ids.
      *
-     * @param  string  $id
-     * @param  TFilters|Option<TFilters>|null  $filters
-     * @return bool
-     */
-    public function exists(string $id, ResourceFilters|Option|null $filters = null): bool;
-
-    /**
-     * The records with the ids, or those that fit the filters, by their id and in the order of the ids.
-     *
-     * @param  TFilters|string|list<string>  $selection
-     * @param  string|list<string>  ...$ids
+     * @param  list<string>  $ids
      * @return Collection<string, covariant TRecord>
      */
-    public function findMany(ResourceFilters|string|array $selection, string|array ...$ids): Collection;
+    public function findManyById(array $ids): Collection;
 
     /**
-     * One page of the records that fit the filters.
+     * The records that fit the filters, in the format given.
      *
-     * @param  int  $size
      * @param  TFilters  $filters
-     * @return LengthAwarePaginator<int, covariant TRecord>
+     * @param  ResultFormat  $format
+     * @return ($format is Paginated ? LengthAwarePaginator<int, covariant TRecord> : Collection<string, covariant TRecord>)
      */
-    public function paginate(int $size, ResourceFilters $filters): LengthAwarePaginator;
+    public function findMany(
+        ResourceFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator;
 }

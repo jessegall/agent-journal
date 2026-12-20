@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Exceptions\SkillRefused;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateSkillCommand::class)]
 final class CreateSkillTest extends EngineTestCase

@@ -1,6 +1,5 @@
-import { ReaderStateData, ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, Icon, IconStatus, MenuReferenceData, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ReaderStateData, ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, Icon, IconStatus, MenuReferenceData, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 import { ImageRepairData, ImageBlockData, ToolkitImage, AddableToolkitsData, ToolkitManifestData } from '../toolkits';
-import { AddAccountDialogData } from '../agents';
 export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
@@ -85,7 +84,6 @@ readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
 export type ProfileAgentsPage = {
-addAccount?: AddAccountDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -93,6 +91,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ProfileListFilter = 'all' | 'main-agent';
@@ -111,8 +110,6 @@ readonly lineType: string | null,
 };
 export type ProfilePanelPageLayout = {
 reader?: RecordReaderData,
-review?: PublicationReviewData,
-preview?: InstructionPreviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -121,6 +118,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ProfileReaderData = {
@@ -171,8 +169,6 @@ readonly toolkitSelection: ToolkitSelectionResource | null,
 };
 export type ProfileShowPage = {
 reader?: RecordReaderData,
-review?: PublicationReviewData,
-preview?: InstructionPreviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -181,12 +177,11 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ProfileShowPageLayout = {
 reader?: RecordReaderData,
-review?: PublicationReviewData,
-preview?: InstructionPreviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -195,6 +190,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ProfileToolkitsPage = {
@@ -202,8 +198,6 @@ image?: ImageData,
 draft?: ImageDraftData,
 addable?: AddableToolkitsData,
 reader?: RecordReaderData,
-review?: PublicationReviewData,
-preview?: InstructionPreviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -212,6 +206,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ProfilesIndexPage = {
@@ -222,6 +217,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ProfilesPageLayout = {
@@ -232,6 +228,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type SaveToolkitSelectionData = {
@@ -252,6 +249,10 @@ readonly arrangement: string[],
 readonly restoreVersion: number,
 readonly fingerprint: string,
 readonly givenFingerprint: string,
+};
+export type SwitchProfileInstructionData = {
+readonly instructionKey: string,
+readonly isGiven: boolean,
 };
 export type ToolkitChoiceResource = {
 readonly id: string,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge;
 
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
@@ -15,6 +16,7 @@ use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
  *
  * @extends Command<AccountLoginResource>
  */
+#[InternalCommand]
 final readonly class ShowAccountLoginChallengeCommand extends Command
 {
     public function __construct(

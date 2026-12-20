@@ -8,7 +8,7 @@ use App\Engine\Options\Option;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Data\CreationFormData;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -21,7 +21,8 @@ use Override;
  * The menu of the open page, for a place on it that has no menu of its own: what the page has itself, such as its new
  * records, views and filters, then the search every page offers.
  */
-final readonly class PageMenu implements ContextMenu, LazyMenu
+#[ContextMenu(self::KEY)]
+final readonly class PageMenu implements LazyMenu
 {
     /**
      * The key.
@@ -29,15 +30,6 @@ final readonly class PageMenu implements ContextMenu, LazyMenu
     public const string KEY = 'page';
 
     public function __construct(private Request $request) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
 
     /**
      * The menu of the page the request is on, under the address it names; none for a route that draws no page.

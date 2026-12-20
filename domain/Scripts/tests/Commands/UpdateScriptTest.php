@@ -7,8 +7,6 @@ namespace Domain\Scripts\Tests\Commands;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
@@ -21,6 +19,8 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase

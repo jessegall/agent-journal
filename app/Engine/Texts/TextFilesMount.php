@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Texts;
+
+use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Contracts\ContainerExtension;
+use App\Engine\Drivers\DriverProcessOptions;
+use Override;
+
+/**
+ * Gives an agent's container the pictures and files of the texts it reads, at the address the text names them by.
+ */
+final readonly class TextFilesMount implements ContainerExtension
+{
+    public function __construct(private TextFileDisk $files) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function extend(ContainerStart $container, DriverProcessOptions $start): ContainerStart
+    {
+        $disk = $this->files->disk();
+
+        $disk->makeDirectory('.');
+
+        return $container->withMount(Mount::readOnly(rtrim($disk->path('.'), '/.'), TextFileDisk::ADDRESS));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function prepareTurn(DriverProcessOptions $start, string $containerId): void {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function beforeRemoval(string $containerId): void {}
+}

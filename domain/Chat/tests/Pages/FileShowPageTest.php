@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
@@ -16,6 +14,8 @@ use Domain\Core\Inboxes\Data\CreateUploadData;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(FileShowPage::class)]
 final class FileShowPageTest extends EngineTestCase
@@ -36,7 +36,8 @@ final class FileShowPageTest extends EngineTestCase
             ->where('reader.title', 'notes.md')
             ->where('reader.icon', 'file')
             ->where('reader.meta', __('chat.file_preview.type.markdown'))
-            ->where('reader.fields.2.value', 'Talk')
+            ->where('reader.fields.2.isTime', true)
+            ->where('reader.fields.3.value', 'Talk')
             ->where('reader.menu.groups.0.items.0.action.page.href', $download)
             ->where('reader.menu.groups.0.items.1.action.page.href', route('chats.show', $chat->id))
             ->missing('preview')
@@ -149,7 +150,11 @@ final class FileShowPageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $elsewhere = $inboxes->create(label: 'Other', members: [$stranger]);
         $shared = UploadedFile::fake()->create('shared.txt', 1);
-        $upload = $this->asActor($stranger, fn () => $this->dispatch(new CreateUploadCommand($elsewhere->id, CreateUploadData::new($shared))));
+
+        $upload = $this->asActor(
+            $stranger,
+            fn () => $this->dispatch(new CreateUploadCommand($elsewhere->id, CreateUploadData::new($shared))),
+        );
 
         $this->get(route('files.show', $upload->id))->assertOk();
         $this->get(route('files.content', $upload->id))->assertOk();

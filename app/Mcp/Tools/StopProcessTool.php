@@ -8,13 +8,13 @@ use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('processes_stop')]
 #[Description('core.mcp.tools.stop_process.description')]
 final class StopProcessTool extends CommandTool
 {
-    protected string $name = 'processes_stop';
-
     protected string $command = StopProcessCommand::class;
 
     /**

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\LineBreakStyle;
 use App\Http\Support\MarkdownBlock;
 use App\Http\Support\SafeMarkdown;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(SafeMarkdown::class)]
 final class SafeMarkdownTest extends EngineTestCase
@@ -21,14 +21,23 @@ final class SafeMarkdownTest extends EngineTestCase
         $blocks = SafeMarkdown::blocksOf($markdown);
         $actual = array_map(static fn (MarkdownBlock $block): string|null => $block->code->getOrElse(null), $blocks);
 
-        $this->assertSame([
-            null,
-            $code,
-            null,
-        ], $actual);
+        $this->assertSame([null, $code, null], $actual);
 
         $this->assertStringContainsString('Before.', (string) $blocks[0]->html->getOrElse(null));
         $this->assertStringContainsString('After.', (string) $blocks[2]->html->getOrElse(null));
+    }
+
+    public function test_an_image_of_another_site_is_a_link_to_it_and_never_loaded(): void
+    {
+        $outside = '![a chart](https://elsewhere.example/seen.png)';
+
+        $this->assertStringNotContainsString('<img', SafeMarkdown::htmlOf($outside));
+        $this->assertStringNotContainsString('<img', SafeMarkdown::blocksOf($outside)[0]->html->get());
+        $this->assertStringContainsString('href="https://elsewhere.example/seen.png"', SafeMarkdown::htmlOf($outside));
+        $this->assertStringContainsString('>a chart</a>', SafeMarkdown::htmlOf($outside));
+        $this->assertStringNotContainsString('<img', SafeMarkdown::htmlOf('![x](//elsewhere.example/seen.png)'));
+        $this->assertStringNotContainsString('<img', SafeMarkdown::htmlOf("[{$outside}](https://elsewhere.example)"));
+        $this->assertStringContainsString('<img', SafeMarkdown::htmlOf('![x](/files/chart.png)'));
     }
 
     public function test_a_line_break_joins_the_lines_of_a_file_and_stays_in_a_message(): void
@@ -77,5 +86,15 @@ final class SafeMarkdownTest extends EngineTestCase
         $blocks = SafeMarkdown::blocksOf($markdown);
 
         $this->assertStringContainsString('href="https://example.com/guide"', (string) $blocks[0]->html->getOrElse(null));
+    }
+
+    public function test_a_link_that_leaves_the_journal_opens_in_a_new_tab(): void
+    {
+        $taskAddress = route('tasks.show', '7');
+
+        $html = SafeMarkdown::htmlOf("[Laravel](https://laravel.com) [Task]({$taskAddress}) [Here](/tasks/7)");
+
+        $this->assertSame(1, substr_count($html, 'target="_blank"'));
+        $this->assertStringContainsString('<a rel="noopener noreferrer" target="_blank" href="https://laravel.com">', $html);
     }
 }

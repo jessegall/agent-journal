@@ -14,13 +14,13 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\States\SkillsRootState;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(SkillsRootState::class)]
 final class SkillsRootStateTest extends EngineTestCase
@@ -142,7 +142,7 @@ final class SkillsRootStateTest extends EngineTestCase
     private function usesUntilHeld(Actor $agent): Option
     {
         foreach (range(1, 5) as $use) {
-            $isHeld = $this->tool($agent, ToolType::Write) === HookDecision::Deny;
+            $isHeld = $this->tool($agent, ToolType::Write)->is(HookDecision::Deny);
 
             if ($isHeld) {
                 return new Some($use);
@@ -157,6 +157,8 @@ final class SkillsRootStateTest extends EngineTestCase
      */
     private function agent(): Actor
     {
+        $this->actor();
+
         return $this->agentActor();
     }
 

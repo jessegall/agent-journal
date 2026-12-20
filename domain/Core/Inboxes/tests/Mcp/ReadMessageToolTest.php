@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Records\Exceptions\RecordNumberUnknown;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\ReadMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(ReadMessageTool::class)]
 final class ReadMessageToolTest extends EngineTestCase
@@ -36,25 +36,7 @@ final class ReadMessageToolTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_message_is_named_by_its_number_in_the_inbox(): void
-    {
-        $actor = $this->actor();
-
-        $this->messageBy($actor);
-
-        [$inbox, $message] = $this->messageBy($actor);
-
-        foreach ([$message->number, (string) $message->number] as $number) {
-            JournalServer::tool(ReadMessageTool::class, [
-                'inbox' => $inbox->id,
-                'message' => $number,
-            ])
-                ->assertHasNoErrors()
-                ->assertSee($message->id);
-        }
-    }
-
-    public function test_a_number_the_inbox_does_not_have_is_refused(): void
+    public function test_a_number_in_place_of_an_id_is_refused(): void
     {
         [$inbox] = $this->messageBy($this->actor());
 
@@ -62,7 +44,7 @@ final class ReadMessageToolTest extends EngineTestCase
             'inbox' => $inbox->id,
             'message' => 404,
         ])
-            ->assertHasErrors([RecordNumberUnknown::for('message', 404)->getMessage()]);
+            ->assertHasErrors([RecordNamedByNumber::for('message', '404')->getMessage()]);
     }
 
     /**

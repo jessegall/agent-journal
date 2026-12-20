@@ -1,8 +1,11 @@
-import { PageActionData, ReaderStateData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { PageActionData, ReaderStateData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 export type AddableToolkitsData = {
 readonly title: string,
 readonly openToolkits: PageActionData,
 readonly items: ToolkitEntryListItemData[],
+};
+export type ArchiveDialog = {
+archive?: ToolkitArchiveFormData,
 };
 export type ArchiveFileData = {
 readonly member: string,
@@ -94,17 +97,35 @@ export type CatalogueChange = {
 readonly previous: undefined | null,
 readonly review: EntryReview,
 };
+export type CopyToolkitDialog = {
+mode: ToolkitEditorMode,
+editor?: ToolkitEditorData,
+review?: ToolkitEditorReviewData,
+tool?: ToolEditorData,
+};
 export type CopyToolkitEntryData = {
 readonly name: string,
 readonly commands: Record<string, string>,
 readonly revision?: number,
 readonly preview?: string,
 };
+export type CreateToolkitDialog = {
+mode: ToolkitEditorMode,
+editor?: ToolkitEditorData,
+review?: ToolkitEditorReviewData,
+tool?: ToolEditorData,
+};
 export type CreateToolkitEntryData = {
 readonly name: string,
 readonly contents: string[],
 readonly tool?: NewToolData,
 readonly preview?: string,
+};
+export type EditToolkitDialog = {
+mode: ToolkitEditorMode,
+editor?: ToolkitEditorData,
+review?: ToolkitEditorReviewData,
+tool?: ToolEditorData,
 };
 export type EntryChange = {
 readonly version: number,
@@ -290,10 +311,6 @@ readonly archive: PageActionData,
 };
 export type ToolShowPage = {
 reader?: RecordReaderData,
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -301,6 +318,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ToolkitArchiveFormData = {
@@ -363,10 +381,6 @@ readonly attempts: ToolkitAttemptResource[],
 readonly probes: ToolkitProbeResource[],
 };
 export type ToolkitCataloguePageLayout = {
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -374,6 +388,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ToolkitClash = {
@@ -384,6 +399,12 @@ export type ToolkitDefinitionData = {
 readonly tools: EntryReferenceData[],
 readonly includes: EntryReferenceData[],
 };
+export type ToolkitDialog = {
+mode: ToolkitEditorMode,
+editor?: ToolkitEditorData,
+review?: ToolkitEditorReviewData,
+tool?: ToolEditorData,
+};
 export type ToolkitEditorData = {
 readonly held: string[],
 readonly picks: ToolkitPickData[],
@@ -392,6 +413,7 @@ readonly version: number,
 readonly name: string | null,
 readonly note: string | null,
 };
+export type ToolkitEditorMode = 'create' | 'copy' | 'edit';
 export type ToolkitEditorReviewData = {
 readonly requested: string,
 readonly key: string,
@@ -460,10 +482,6 @@ readonly revisions: ToolkitRevisionResource[],
 };
 export type ToolkitEntryShowPage = {
 reader?: RecordReaderData,
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -471,6 +489,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ToolkitImage = {
@@ -531,10 +550,6 @@ export type ToolkitVersionData = {
 readonly version: number,
 };
 export type ToolkitsIndexPage = {
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -542,13 +557,10 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ToolkitsPageLayout<TModel> = {
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -556,13 +568,10 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ToolsPage = {
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -570,13 +579,10 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ToolsPageLayout = {
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -584,6 +590,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type UpdateToolkitEntryData = {

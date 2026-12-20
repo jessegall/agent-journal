@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\EscapeRemover;
-use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -90,6 +89,15 @@ final readonly class ClaudeAccountProvider extends AccountProvider
             'Agent' => __('core.drivers.claude.account.tool_labels.agent'),
             'ToolSearch' => __('core.drivers.claude.account.tool_labels.tool_search'),
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toolsWithPublicDetail(): array
+    {
+        return ['WebSearch', 'WebFetch', 'ToolSearch'];
     }
 
     /**
@@ -222,14 +230,18 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
-    public function signIns(): array
+    public function company(): string
     {
-        return [
-            AccountSignInData::byLogin(
-                __('core.drivers.claude.account.sign_ins.title.sign_in_with'),
-                __('core.drivers.claude.account.sign_ins.line.sign_in_on'),
-            ),
-        ];
+        return __('core.drivers.claude.account.company');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function opensSignInPage(): bool
+    {
+        return true;
     }
 
     /**
@@ -337,21 +349,6 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
-    public function loginFileContentsFor(string $secret): string
-    {
-        return json_encode([
-            'claudeAiOauth' => [
-                'accessToken' => $secret,
-                'refreshToken' => null,
-                'scopes' => ['user:inference'],
-            ],
-        ], JSON_THROW_ON_ERROR);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function loginOf(string $output, Option $writtenLogin = new None()): Option
     {
         $plain = EscapeRemover::plainTextOf($output);
@@ -361,7 +358,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
             return None::create();
         }
 
-        return new Some($this->loginFileContentsFor($match[0]));
+        return new Some(self::loginFileWith($match[0]));
     }
 
     /**
@@ -380,5 +377,19 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public function loginFilePathInContainer(): string
     {
         return '/home/agent/.claude/.credentials.json';
+    }
+
+    /**
+     * The text of the login file that holds the token.
+     */
+    private static function loginFileWith(string $token): string
+    {
+        return json_encode([
+            'claudeAiOauth' => [
+                'accessToken' => $token,
+                'refreshToken' => null,
+                'scopes' => ['user:inference'],
+            ],
+        ], JSON_THROW_ON_ERROR);
     }
 }

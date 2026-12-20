@@ -8,12 +8,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\SystemLogEntryPanelData;
 use App\Http\Layouts\Settings\SystemLogPageLayout;
 use App\Http\Requests\SystemLogEntryRequest;
 use App\Http\Screens\Attributes\ChildAddress;
-use App\Http\Screens\Contracts\PanelScreen;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -26,7 +26,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[ChildAddress('{entry}', 'settings.system-log.show')]
-final class SystemLogEntryPage extends SystemLogPageLayout implements PanelScreen
+#[PanelComponent('pages/settings/partials/SystemLogEntryPanel')]
+#[ChildScreen('entry', 'settings.system-log.show', 'core.pages.settings.system_log.entry_label', Icon::Activity, 10)]
+final class SystemLogEntryPage extends SystemLogPageLayout
 {
     #[Hidden, FromContainer(SystemLogEntryRequest::class)]
     public SystemLogEntryRequest $request;
@@ -36,60 +38,6 @@ final class SystemLogEntryPage extends SystemLogPageLayout implements PanelScree
      */
     #[DataResolver(SystemLogEntryPanelDataResolver::class)]
     public ClosureLazy|SystemLogEntryPanelData $systemLogEntry;
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'entry';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function label(): string
-    {
-        return __('core.pages.settings.system_log.entry_label');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function icon(): Icon
-    {
-        return Icon::Activity;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function route(): string
-    {
-        return 'settings.system-log.show';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function position(): int
-    {
-        return 10;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function panelComponent(): PageComponentData
-    {
-        return PageComponentData::ofPage(self::class, 'pages/settings/partials/SystemLogEntryPanel');
-    }
 
     /**
      * {@inheritDoc}

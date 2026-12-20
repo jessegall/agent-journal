@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Routes;
 
 use App\Engine\Options\None;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Controllers\ScriptCompilationController;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ScriptCompilationController::class)]
 final class ScriptCompilationControllerTest extends EngineTestCase

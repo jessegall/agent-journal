@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -17,6 +15,8 @@ use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(AddPhaseTaskTool::class)]
 final class AddPhaseTaskToolTest extends EngineTestCase
@@ -68,9 +68,9 @@ final class AddPhaseTaskToolTest extends EngineTestCase
         $task = $this->task();
 
         JournalServer::tool(AddPhaseTaskTool::class, [
-            'plan' => $plan->number,
+            'plan' => $plan->id,
             'phase' => $phase->id,
-            'task' => $task->number,
+            'task' => $task->id,
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('plan_phase_tasks', [

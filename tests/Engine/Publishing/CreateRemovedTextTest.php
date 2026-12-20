@@ -6,8 +6,8 @@ namespace Tests\Engine\Publishing;
 
 use App\Engine\Publishing\Commands\CreateRemovedText\CreateRemovedTextCommand;
 use App\Engine\Publishing\Models\RemovedText;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateRemovedTextCommand::class)]
 final class CreateRemovedTextTest extends EngineTestCase

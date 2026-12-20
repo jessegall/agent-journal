@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Pages\Setups;
 use App\Engine\Options\Option;
 use App\Engine\SystemBridge\Contracts\SystemBridge;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Screens\Attributes\Route;
@@ -75,16 +76,16 @@ final class FolderSetupPage extends SetupStepPageLayout
      * Where the step goes once the chosen folder is the project.
      */
     #[Computed]
-    public string $connectedHref {
-        get => route('setup.connected', absolute: false);
+    public ClosureLazy|NextStepData $connectedStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connected', absolute: false)));
     }
 
     /**
      * Where the command way shows the command to run in the folder.
      */
     #[Computed]
-    public string $commandStepHref {
-        get => route('setup.connect.local', absolute: false);
+    public ClosureLazy|NextStepData $commandStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connect.local', absolute: false)));
     }
 
     /**

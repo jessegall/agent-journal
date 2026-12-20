@@ -103,9 +103,8 @@ final readonly class PlaceholderFiller
 
         foreach (explode("\n", $text) as $line) {
             $trimmed = ltrim($line);
-            $isCodeBlockEdge = str_starts_with($trimmed, self::CODE_BLOCK);
 
-            if ($isCodeBlockEdge) {
+            if (str_starts_with($trimmed, self::CODE_BLOCK)) {
                 $isInCodeBlock = ! $isInCodeBlock;
             }
 

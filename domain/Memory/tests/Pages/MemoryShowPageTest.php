@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -15,6 +13,8 @@ use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Http\Pages\MemoryShowPage;
 use Domain\Memory\Resources\MemoryResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(MemoryShowPage::class)]
 final class MemoryShowPageTest extends EngineTestCase

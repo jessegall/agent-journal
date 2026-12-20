@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace App\Engine\Instructions\Placeholders;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Instructions\Attributes\PlaceholderKey;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Mcp\JournalServer;
+use App\Mcp\Contracts\ToolIndex;
 use Override;
 
 /**
  * The journal's tools an agent may use, one name to a line; a domain gives a shorter list with a placeholder of this key.
  */
+#[PlaceholderKey(self::KEY)]
 final readonly class JournalToolsPlaceholder implements InstructionPlaceholder
 {
     /**
@@ -21,11 +23,7 @@ final readonly class JournalToolsPlaceholder implements InstructionPlaceholder
      */
     public const string KEY = 'journal.tools';
 
-    #[Override]
-    public function key(): string
-    {
-        return self::KEY;
-    }
+    public function __construct(private ToolIndex $tools) {}
 
     #[Override]
     public function description(): string
@@ -36,7 +34,7 @@ final readonly class JournalToolsPlaceholder implements InstructionPlaceholder
     #[Override]
     public function valueFor(Actor $actor): Option
     {
-        $names = array_map(static fn (string $name): string => "- {$name}", JournalServer::toolNames());
+        $names = array_map(static fn (string $name): string => "- {$name}", $this->tools->names());
 
         return new Some(implode("\n", $names));
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Dto;
 
 use App\Engine\Data\JournalDto;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * The answer to an agent that requests an account of a service: the account's number, the link it hands to a user who
@@ -13,7 +14,8 @@ use App\Engine\Data\JournalDto;
 final class IntegrationAccountRequest extends JournalDto
 {
     public function __construct(
-        public readonly int $number,
+        #[Ulid]
+        public readonly string $id,
         public readonly string $service,
         public readonly string $href,
         public readonly string $recipient,

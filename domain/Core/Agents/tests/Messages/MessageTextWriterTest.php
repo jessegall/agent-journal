@@ -6,8 +6,7 @@ namespace Domain\Core\Agents\Tests\Messages;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -19,6 +18,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(MessageTextWriter::class)]
 final class MessageTextWriterTest extends EngineTestCase
@@ -106,7 +107,11 @@ final class MessageTextWriterTest extends EngineTestCase
         $message = $inboxes->send($inbox->id, body: 'Read this.', files: [$file]);
 
         $filters = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
-        $upload = $inboxes->findMessage($message->id, $filters)->get()->attachedUploads()->sole();
+
+        $upload = Option::fromValue($inboxes->findMessages($filters->only($message->id))->first())
+            ->get()
+            ->attachedUploads()
+            ->sole();
 
         return [
             $this->app->make(MessageTextWriter::class)->textsOf($inbox->id, [$message->id], $agentActor)->text,

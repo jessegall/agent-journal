@@ -37,6 +37,13 @@ final class TurnTextStream
      */
     private array $words = [];
 
+    /**
+     * The pieces of each reply text of the turn, by the number of the text.
+     *
+     * @var array<int, list<string>>
+     */
+    private array $replyPieces = [];
+
     private int $number = 0;
 
     private int $position = 0;
@@ -72,9 +79,23 @@ final class TurnTextStream
     {
         $this->words[] = $words;
 
+        if ($this->isReplying()) {
+            $this->replyPieces[$this->number][] = $words;
+        }
+
         if ($this->passedAt->diffInMilliseconds() >= self::GATHERED_MILLISECONDS) {
             $this->finish();
         }
+    }
+
+    /**
+     * Every reply text of the turn as it was written, the one in hand last.
+     *
+     * @return list<string>
+     */
+    public function replies(): array
+    {
+        return array_map(implode(?), array_values($this->replyPieces));
     }
 
     /**
@@ -98,5 +119,15 @@ final class TurnTextStream
 
         $this->words = [];
         $this->passedAt = Carbon::now();
+    }
+
+    /**
+     * Whether the text in hand is part of the reply, not a thought.
+     */
+    private function isReplying(): bool
+    {
+        return $this->type
+            ->filter(static fn (DriverTextType $type): bool => $type->is(DriverTextType::Reply))
+            ->isDefined();
     }
 }

@@ -4,16 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
-use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Domains\ScheduledJob;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -52,7 +47,36 @@ use Override;
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
  * journal.
  */
-final readonly class TerminalsDomain implements Domain, ExtensionProvider, ScheduledJobProvider, ScreenProvider
+#[Registers(
+    commands: [
+        StartTerminalSessionCommand::class,
+        CreateTerminalMessageCommand::class,
+        RenewTerminalChatConnectionCommand::class,
+        DisconnectTerminalChatCommand::class,
+        DeleteTerminalChatCommand::class,
+        RequestTerminalChatContinuationCommand::class,
+        AllowTerminalChatContinuationCommand::class,
+        ReconnectTerminalChatCommand::class,
+    ],
+    states: [TerminalChatState::class, ClosingWordsState::class],
+    pages: [ConnectionMenu::class, ProjectFilesMenu::class, ProfileMenu::class],
+    extensions: [
+        TerminalAgentRunner::class,
+        TerminalAgentMenuExtension::class,
+        ContinuationReaderExtension::class,
+        DisconnectedMenu::class,
+        JournalOfflineMenu::class,
+        LeftoverLoginsMenu::class,
+        RunningConversationsMenu::class,
+        SwitchKeyMenu::class,
+        WaitingForOwnerMenu::class,
+        ClientFilesFile::class,
+        LoginFilesFile::class,
+        SkipFlagsFile::class,
+        EndQuietTerminalRun::class,
+    ],
+)]
+final readonly class TerminalsDomain implements Domain
 {
     #[Override]
     public function title(): string
@@ -81,27 +105,6 @@ final readonly class TerminalsDomain implements Domain, ExtensionProvider, Sched
     }
 
     #[Override]
-    public function commands(): array
-    {
-        return [
-            StartTerminalSessionCommand::class,
-            CreateTerminalMessageCommand::class,
-            RenewTerminalChatConnectionCommand::class,
-            DisconnectTerminalChatCommand::class,
-            DeleteTerminalChatCommand::class,
-            RequestTerminalChatContinuationCommand::class,
-            AllowTerminalChatContinuationCommand::class,
-            ReconnectTerminalChatCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function listeners(): array
     {
         return [DriverRunEnded::class => [DisconnectChatOfEndedRun::class]];
@@ -120,63 +123,14 @@ final readonly class TerminalsDomain implements Domain, ExtensionProvider, Sched
     }
 
     #[Override]
-    public function recordTypes(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new NothingToSearch();
-    }
-
-    #[Override]
     public function settings(): array
     {
         return [];
     }
 
     #[Override]
-    public function states(): array
-    {
-        return [TerminalChatState::class, ClosingWordsState::class];
-    }
-
-    #[Override]
     public function navigation(): Navigation
     {
         return Navigation::none();
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [
-            TerminalAgentRunner::class,
-            TerminalAgentMenuExtension::class,
-            ContinuationReaderExtension::class,
-            DisconnectedMenu::class,
-            JournalOfflineMenu::class,
-            LeftoverLoginsMenu::class,
-            RunningConversationsMenu::class,
-            SwitchKeyMenu::class,
-            WaitingForOwnerMenu::class,
-            ClientFilesFile::class,
-            LoginFilesFile::class,
-            SkipFlagsFile::class,
-        ];
-    }
-
-    #[Override]
-    public function scheduledJobs(): array
-    {
-        return [new ScheduledJob(EndQuietTerminalRun::class, 1)];
-    }
-
-    #[Override]
-    public function screens(): array
-    {
-        return [ConnectionMenu::class, ProjectFilesMenu::class, ProfileMenu::class];
     }
 }

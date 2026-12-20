@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Http;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\RecordReaderData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Events\TerminalChatEvent;
 use Domain\Terminals\Http\Extensions\ContinuationReaderExtension;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ContinuationReaderExtension::class)]
 final class ContinuationReaderExtensionTest extends EngineTestCase

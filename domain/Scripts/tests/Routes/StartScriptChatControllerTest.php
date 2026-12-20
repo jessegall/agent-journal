@@ -7,19 +7,20 @@ namespace Domain\Scripts\Tests\Routes;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Profiles\Models\Profile;
 use Domain\Scripts\Http\Controllers\StartScriptChatController;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(StartScriptChatController::class)]
 final class StartScriptChatControllerTest extends EngineTestCase
@@ -49,21 +50,30 @@ final class StartScriptChatControllerTest extends EngineTestCase
             'inbox' => $chat->id,
         ]));
 
-        $haystack = array_map(static fn (MessageContract $message): string => $message->body, $this->messagesIn($chat->id));
+        $haystack = array_map(
+            static fn (MessageContract $message): string => $message->body,
+            $this->messagesIn($chat->id),
+        );
 
         $this->assertContains(
             self::MESSAGE,
             $haystack,
         );
 
-        $links = $this->app->make(LinkReader::class)->of(RecordReference::to(Script::class, $script->id));
+        $subject = RecordReference::to(Script::class, $script->id);
+        $chatIds = $this->app->make(LinkReader::class)->idsWithSubject($subject, Inbox::class);
 
-        $this->assertSame([$chat->id], $links->where('source_id', $chat->id)->pluck('source_id')->all());
+        $this->assertSame([$chat->id], $chatIds);
 
-        $agentIds = array_values(array_diff($this->domain(InboxesApi::class)->findOrFail(
-            $chat->id,
-            InboxFilters::all()->withMembers(),
-        )->memberActorIds(), [$actor->actorId()]));
+        $agentIds = array_values(
+            array_diff(
+                $this->domain(InboxesApi::class)
+                    ->findMany(InboxFilters::all()->withMembers()->only($chat->id))
+                    ->sole()
+                    ->memberActorIds(),
+                [$actor->actorId()],
+            ),
+        );
 
         $profile = Profile::query()->forAgent($agentIds[0])->sole();
         $agent = Agent::query()->forActorIds([$agentIds[0]])->sole();

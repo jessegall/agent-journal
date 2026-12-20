@@ -4,38 +4,94 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Options\None;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\JournalClass;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use App\Engine\Reflection\Reflector;
-use App\Http\Screens\Contracts\ChildScreenRegistry;
-use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
-use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
+use App\Http\Screens\Attributes\ChildAddress;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\SharedTab;
+use Domain\Chat\Attributes\ListsRecords;
+use Domain\Chat\Http\Layouts\ChatRecordPanelPageLayout;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The tabs the domains add beside a chat for their records, and the address a record opens at in the panel.
  */
+#[Scoped]
 final readonly class RecordPanelRegistry
 {
-    public function __construct(private ChildScreenRegistry $screens, private RecordTypeRegistry $records) {}
+    /**
+     * The tab each route opens, as its list or with one of its records.
+     *
+     * @var array<string, class-string>
+     */
+    private array $listPages;
+
+    /**
+     * The route that opens one record in the panel, by the class of the record.
+     *
+     * @var array<class-string, string>
+     */
+    private array $recordRoutes;
+
+    public function __construct(Journal $journal, private RecordTypeRegistry $records)
+    {
+        $recordPages = $journal->pages()->implementing(ChatRecordPanelPageLayout::class)->all();
+
+        $this->listPages = self::listPagesOf($recordPages);
+        $this->recordRoutes = self::recordRoutesOf($recordPages);
+    }
+
+    /**
+     * The page of each list, by its own route and by the route of a record beside it.
+     *
+     * @param  list<JournalClass<ChatRecordPanelPageLayout>>  $recordPages
+     * @return array<string, class-string>
+     */
+    private static function listPagesOf(array $recordPages): array
+    {
+        $listPages = [];
+
+        foreach ($recordPages as $recordPage) {
+            $listPage = $recordPage->attribute(SharedTab::class)->sibling;
+
+            $listPages[ChildScreen::of($listPage)->route] = $listPage;
+            $listPages[$recordPage->attribute(ChildAddress::class)->name] = $listPage;
+        }
+
+        return $listPages;
+    }
+
+    /**
+     * The route that shows one record beside the chat, by its model.
+     *
+     * @param  list<JournalClass<ChatRecordPanelPageLayout>>  $recordPages
+     * @return array<class-string, string>
+     */
+    private static function recordRoutesOf(array $recordPages): array
+    {
+        $recordRoutes = [];
+
+        foreach ($recordPages as $recordPage) {
+            $listPage = $recordPage->attribute(SharedTab::class)->sibling;
+
+            $recordRoutes[ListsRecords::of($listPage)->model] = $recordPage->attribute(ChildAddress::class)->name;
+        }
+
+        return $recordRoutes;
+    }
 
     /**
      * The tab the route opens, as its list or with one of its records; none for a route of any other page.
      *
      * @param  string  $route
-     * @return Option<class-string<ChatRecordsPanelPageLayout>>
+     * @return Option<class-string>
      */
     public function listPageOfRoute(string $route): Option
     {
-        foreach ($this->listPages() as $page) {
-            if (in_array($route, [$page::route(), $page::recordPage()::route()], true)) {
-                return new Some($page);
-            }
-        }
-
-        return None::create();
+        return Option::fromArraysValue($this->listPages, $route);
     }
 
     /**
@@ -47,37 +103,13 @@ final readonly class RecordPanelRegistry
      */
     public function addressOf(string $inboxId, RecordReference $record): Option
     {
-        foreach ($this->records->findClassOf($record->type) as $class) {
-            foreach ($this->listPages() as $page) {
-                if ($page::recordClass() === $class) {
-                    $parameters = [
-                        'inbox' => $inboxId,
-                        'record' => $record->id,
-                    ];
+        $parameters = [
+            'inbox' => $inboxId,
+            'record' => $record->id,
+        ];
 
-                    return new Some(route($page::recordPage()::route(), $parameters));
-                }
-            }
-        }
-
-        return None::create();
-    }
-
-    /**
-     * The tabs beside a chat that list a domain's records.
-     *
-     * @return list<class-string<ChatRecordsPanelPageLayout>>
-     */
-    private function listPages(): array
-    {
-        $pages = [];
-
-        foreach ($this->screens->childrenOf(ChatPanelPageLayout::class) as $page) {
-            if (Reflector::isStrictSubtype($page, ChatRecordsPanelPageLayout::class)) {
-                $pages[] = $page;
-            }
-        }
-
-        return $pages;
+        return $this->records->findClassOf($record->type)
+            ->flatMap(Option::fromArraysValue($this->recordRoutes, ?))
+            ->map(route(?, $parameters));
     }
 }

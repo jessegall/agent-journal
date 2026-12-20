@@ -112,10 +112,14 @@ final class ServedContentReader
     }
 
     /**
-     * The name and the size of an uploaded file.
+     * The name and the size of an uploaded file; only its name once the journal moved it to its place.
      */
     private static function describedFile(UploadedFile $file): string
     {
+        if (! $file->isFile()) {
+            return $file->getClientOriginalName();
+        }
+
         $size = Number::fileSize((int) $file->getSize());
 
         return "{$file->getClientOriginalName()} ({$size})";

@@ -23,6 +23,7 @@ defineProps<{
     field: CreationFieldData;
     options: CreationFieldData["options"];
     error: string | undefined;
+    isDrafting?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -146,6 +147,9 @@ const isDisabled = inject(FIELD_DISABLED, () => false);
                 v-model="value as string"
                 :label="field.label"
                 :multiline="field.type === 'multiline'"
+                :is-awaited="isDrafting && value === ''"
+                :secret="field.type === 'password'"
+                :autocomplete="field.type === 'password' ? 'current-password' : undefined"
                 :hint="field.hint"
                 :error="error"
                 :placeholder="field.placeholder ?? undefined"

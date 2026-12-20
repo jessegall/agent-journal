@@ -18,27 +18,30 @@ use Domain\Tasks\Models\Task;
 final class TaskReaderData extends RecordReaderData
 {
     /**
-     * The task with its outcome first once it has one, then its brief, and when it was added and last changed beside
-     * them; its page adds the log.
+     * The task with its brief, its outcome once it has one, and when it was added and last changed beside them; its page
+     * adds the log.
      */
     public static function fromTask(Task $task): RecordReaderData
     {
         $reader = self::titled($task->title)
             ->withIcon(Icon::Todos, $task->status->iconStatus())
             ->withMeta(__('tasks.from_task.with_meta', ['number' => $task->number]))
-            ->withSectionWhenSet(self::outcomeLabel($task), self::linesOf($task->outcome))
-            ->withSectionWhenSet(__('tasks.reader.brief'), self::linesOf($task->brief));
+            ->withMarkdownBodyWhenSet($task->brief)
+            ->withSectionWhenSet(self::outcomeLabel($task), self::linesOf($task->outcome));
 
         foreach (Option::fromValue($task->lastLog?->created_at) as $lastLogTime) {
             $reader = $reader->withFact(__('tasks.reader.last_log', ['time' => $lastLogTime->ago()]));
         }
 
-        $added = Option::fromValue($task->created_at?->isoFormat(__('tasks.reader.time_format')));
-        $changed = Option::fromValue($task->updated_at?->isoFormat(__('tasks.reader.time_format')));
+        foreach (Option::fromValue($task->created_at) as $addedAt) {
+            $reader = $reader->withTimeField(__('tasks.reader.added'), $addedAt->toImmutable());
+        }
 
-        return $reader
-            ->withFieldWhenSet(__('tasks.reader.added'), $added)
-            ->withFieldWhenSet(__('tasks.reader.changed'), $changed);
+        foreach (Option::fromValue($task->updated_at) as $changedAt) {
+            $reader = $reader->withTimeField(__('tasks.reader.changed'), $changedAt->toImmutable());
+        }
+
+        return $reader;
     }
 
     /**

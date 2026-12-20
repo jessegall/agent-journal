@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\IntegrationManifestData;
@@ -14,6 +12,9 @@ use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Facades\Schema;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateIntegrationAccountCommand::class)]
 final class CreateIntegrationAccountTest extends EngineTestCase
@@ -69,5 +70,35 @@ final class CreateIntegrationAccountTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
         $this->assertDatabaseCount('integration_accounts', 1);
+    }
+
+    public function test_an_account_from_before_managers_is_owned_by_its_receiver(): void
+    {
+        $account = $this->waitingAccount($this->actor());
+
+        $this->addOwnerColumnAgain();
+
+        $this->assertDatabaseHas('integration_accounts', [
+            'id' => $account->id,
+            'owner_actor_id' => $account->actorId,
+        ]);
+
+        IntegrationAccount::query()->delete();
+
+        $this->addOwnerColumnAgain();
+
+        $this->assertTrue(Schema::hasColumn('integration_accounts', 'owner_actor_id'));
+    }
+
+    /**
+     * Takes the owner off every account and runs the migration that gives them one.
+     */
+    private function addOwnerColumnAgain(): void
+    {
+        Schema::dropColumns('integration_accounts', 'owner_actor_id');
+
+        $migration = require base_path('domain/Integrations/database/migrations/2026_12_31_190000_add_owner_to_integration_accounts_table.php');
+
+        $migration->up();
     }
 }

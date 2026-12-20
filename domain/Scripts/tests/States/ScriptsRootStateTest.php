@@ -11,8 +11,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -37,6 +35,8 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[StateTest(ScriptsRootState::class)]
@@ -724,7 +724,10 @@ final class ScriptsRootStateTest extends EngineTestCase
             fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
         );
 
-        $haystack = array_map(static fn (MessageContract $message): string => $message->body, $this->messagesIn($inbox->id));
+        $haystack = array_map(
+            static fn (MessageContract $message): string => $message->body,
+            $this->messagesIn($inbox->id),
+        );
 
         $this->assertNotContains(
             self::SAMPLE_SEEN,

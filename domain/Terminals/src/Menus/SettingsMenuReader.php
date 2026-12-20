@@ -76,7 +76,7 @@ final readonly class SettingsMenuReader
      */
     public function projectOf(DriverRunResource $run): ProjectContract
     {
-        return $this->projects->findOrFail(self::chatOfRun($run)->project_id);
+        return $this->projects->findOrFailById(self::chatOfRun($run)->project_id);
     }
 
     /**
@@ -106,7 +106,7 @@ final readonly class SettingsMenuReader
      */
     private function deliveryMethodOfChat(TerminalChat $chat): string
     {
-        $project = $this->projects->findOrFail($chat->project_id);
+        $project = $this->projects->findOrFailById($chat->project_id);
         $agentSelection = $this->chatAgents->selectionOf($this->chatAgents->agentOf($chat->asResource()));
         $selection = $agentSelection->with(['canType' => $chat->can_type]);
 

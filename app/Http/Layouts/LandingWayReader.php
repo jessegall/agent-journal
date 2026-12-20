@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts;
 
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Reflection\Reflector;
 use App\Http\Data\WayData;
+use App\Http\Layouts\Attributes\LandingOn;
 use App\Http\Layouts\Contracts\LandingWay;
-use Illuminate\Contracts\Container\Container;
 
 /**
  * Reads the cards the enabled domains add to a list page's landing page.
  */
 final readonly class LandingWayReader
 {
-    public function __construct(private DomainRegistry $domains, private Container $container) {}
+    public function __construct(private Journal $journal) {}
 
     /**
      * The cards added to the page, in the order the domains are enabled.
@@ -25,18 +25,11 @@ final readonly class LandingWayReader
      */
     public function waysOf(ListPageLayout $page): array
     {
-        $classes = $this->domains->extensionClassesOf(LandingWay::class);
-
         $ways = [];
 
-        foreach ($classes as $class) {
-            /**
-             * @var LandingWay $way
-             */
-            $way = $this->container->make($class);
-
-            if (Reflector::matchesType($page::class, $way->page())) {
-                $ways[] = $way->way();
+        foreach ($this->journal->extensions()->implementing(LandingWay::class)->all() as $way) {
+            if (Reflector::matchesType($page::class, $way->attribute(LandingOn::class)->page)) {
+                $ways[] = $way->make()->way();
             }
         }
 

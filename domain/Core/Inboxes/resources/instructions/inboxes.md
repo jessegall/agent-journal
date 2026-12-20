@@ -8,17 +8,18 @@ List unread messages with `messages_index`, read each with `messages_read` and f
 
 ## Writing to another agent
 
-- Send your message with `messages_create` to the agent, such as `agent:17`.
+- Send your message with `messages_create` to the agent, by its id.
 - Its answer starts you again, in the inbox you share. Finish what else you have to do and stop.
 - When the answer comes, pass it on to whoever asked for it, in the inbox they asked in.
 - Ask something more with a new message, without naming one it answers. An answer to an answer starts nobody.
 
 ## Replying as you finish
 
-- Each message you are shown opens with a line such as `[inbox=01J..., message=7]`.
-- To answer a message as you finish, start a line of your final answer with `![reply:inbox=INBOX_ID,message=NUMBER]` and
-  a space, using the inbox and number from that line. The words after it, up to the next such line, are the reply.
-- To answer several messages, start each answer on a line of its own with its command.
+- Each message you are shown opens with a line such as `[inbox=01J..., message=01K..., from=Ada]`. `from` is who wrote it.
+- Your final answer goes to the message that started you. Write it once, in plain words.
+- To answer another message as you finish, such as one from another inbox, start a line of your final answer with
+  `![reply:inbox=INBOX_ID,message=MESSAGE_ID]` and a space, using the two ids from that line. The words after it, up to
+  the next such line, are the reply. Never repeat your final answer behind it.
 - Send each reply once: when you already answered the message with `messages_create`, end without the command.
 
 ## Working with a subagent

@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Domains\RootModel;
-use App\Engine\Records\Exceptions\RecordNumberUnknown;
+use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Models\Profile;
@@ -20,6 +18,8 @@ use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(RecordTypeRegistry::class)]
 final class RecordTypeRegistryTest extends EngineTestCase
@@ -64,26 +64,28 @@ final class RecordTypeRegistryTest extends EngineTestCase
         $this->assertCount(2, DB::getQueryLog());
     }
 
-    public function test_a_record_is_found_by_its_number_and_by_its_id(): void
+    public function test_a_record_is_named_by_its_id_with_its_type_before_it_or_not(): void
     {
         $this->actor();
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix it', brief: '')));
         $types = $this->app->make(RecordTypeRegistry::class);
 
-        $this->assertSame("task:{$task->id}", $types->referenceOf("task:{$task->number}")->toText());
         $this->assertSame("task:{$task->id}", $types->referenceOf("task:{$task->id}")->toText());
+        $this->assertSame($task->id, $types->idOf(Task::class, "task:{$task->id}"));
+        $this->assertSame($task->id, $types->idOf(Task::class, $task->id));
     }
 
-    public function test_a_number_nobody_has_and_a_type_without_numbers_are_refused(): void
+    public function test_a_number_in_place_of_an_id_is_refused(): void
     {
         $types = $this->app->make(RecordTypeRegistry::class);
 
-        $this->assertThrows(fn () => $types->referenceOf('task:9999999'), RecordNumberUnknown::class);
-        $this->assertThrows(fn () => $types->referenceOf('inbox:1'), RecordNumberUnknown::class);
+        $this->assertThrows(fn () => $types->referenceOf('task:7'), RecordNamedByNumber::class);
+        $this->assertThrows(fn () => $types->idOf(Task::class, 7), RecordNamedByNumber::class);
+        $this->assertThrows(fn () => $types->actorIdOf(17), RecordNamedByNumber::class);
     }
 
-    public function test_a_hidden_profile_is_found_neither_by_its_id_nor_by_its_number(): void
+    public function test_a_hidden_profile_is_not_found_by_its_id(): void
     {
         $this->actor();
 
@@ -91,7 +93,6 @@ final class RecordTypeRegistryTest extends EngineTestCase
         $types = $this->app->make(RecordTypeRegistry::class);
 
         $this->assertTrue($types->findRecord(RecordReference::to(Profile::class, $hidden->id))->isEmpty());
-        $this->assertThrows(fn () => $types->referenceOf("profile:{$hidden->number}"), RecordNumberUnknown::class);
     }
 
     public function test_an_unknown_word_is_refused(): void

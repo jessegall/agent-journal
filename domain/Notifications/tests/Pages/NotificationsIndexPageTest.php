@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Http\Pages\NotificationsIndexPage;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(NotificationsIndexPage::class)]
 final class NotificationsIndexPageTest extends EngineTestCase

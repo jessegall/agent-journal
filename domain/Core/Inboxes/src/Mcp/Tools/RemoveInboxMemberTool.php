@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('inboxes_remove_member')]
 #[Description('inboxes.mcp.tools.remove_inbox_member.description')]
 final class RemoveInboxMemberTool extends CommandTool
 {
-    protected string $name = 'inboxes_remove_member';
-
     protected string $command = RemoveInboxMemberCommand::class;
 
     /**

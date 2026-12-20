@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveInboxMemberTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(RemoveInboxMemberTool::class)]
 final class RemoveInboxMemberToolTest extends EngineTestCase

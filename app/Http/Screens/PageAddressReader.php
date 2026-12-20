@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Screens\Dto\PageAddress;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -29,23 +30,51 @@ final readonly class PageAddressReader
     public function pageAt(string $address): Option
     {
         if (! str_starts_with($address, '/')) {
-            return None::create();
+            return new None();
         }
 
         $request = Request::create($address);
 
+        foreach ($this->routeOf($request) as $route) {
+            $request->setRouteResolver(static fn (): Route => $route);
+
+            return new Some(PageAddress::ofRequest($request));
+        }
+
+        return new None();
+    }
+
+    /**
+     * The route of the page the request opens; none for a request that opens no page.
+     *
+     * @param  Request  $request
+     * @return Option<Route>
+     */
+    private function routeOf(Request $request): Option
+    {
         try {
-            $route = $this->router->getRoutes()->match($request);
+            $matched = $this->router->getRoutes()->match($request);
         } catch (HttpExceptionInterface) {
-            return None::create();
+            return new None();
         }
 
-        if (! isset($route->defaults[RenderPageController::PAGE])) {
-            return None::create();
+        $route = $this->copyOf($matched);
+
+        return Option::when(isset($route->defaults[RenderPageController::PAGE]), $route);
+    }
+
+    /**
+     * The route with the values of the address it was matched to. The router hands out one route for every address it
+     * fits, so the route of the request in hand gets its own values back.
+     */
+    private function copyOf(Route $matched): Route
+    {
+        $copy = clone $matched;
+
+        foreach (Option::fromValue($this->router->current()) as $current) {
+            $current->bind($this->router->getCurrentRequest());
         }
 
-        $request->setRouteResolver(static fn () => $route);
-
-        return new Some(PageAddress::ofRequest($request));
+        return $copy;
     }
 }

@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('skills_create')]
 #[Description('skills.mcp.tools.create.description.creates_a_skill')]
 final class CreateSkillTool extends CommandTool
 {
-    protected string $name = 'skills_create';
-
     protected string $command = CreateSkillCommand::class;
 
     /**
@@ -25,7 +25,9 @@ final class CreateSkillTool extends CommandTool
     {
         return [
             'name' => $schema->string()->description(__('skills.mcp.tools.create.name.description'))->required(),
-            'description' => $schema->string()->description(__('skills.mcp.tools.create.description.when_to_read'))->required(),
+            'description' => $schema->string()
+                ->description(__('skills.mcp.tools.create.description.when_to_read'))
+                ->required(),
             'body' => $schema->string()->description(__('skills.mcp.tools.create.body.description'))->required(),
             'required' => $schema->boolean()->description(__('skills.mcp.tools.create.required.description')),
         ];

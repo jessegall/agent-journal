@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Keywords;
 
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Language\KeywordSyntax;
 use Domain\Scripts\Nodes\GlobalScopeNode;
@@ -12,30 +13,13 @@ use Override;
 /**
  * The words GLOBAL SCOPE.
  */
+#[Keyword('GLOBAL SCOPE', GlobalScopeNode::class)]
 final readonly class GlobalScopeKeyword implements ScriptKeyword
 {
-    #[Override]
-    public static function words(): string
-    {
-        return 'GLOBAL SCOPE';
-    }
-
     #[Override]
     public function syntax(): KeywordSyntax
     {
         return KeywordSyntax::topLevelLine()->withName('scope');
-    }
-
-    #[Override]
-    public function recipients(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function node(): string
-    {
-        return GlobalScopeNode::class;
     }
 
     #[Override]

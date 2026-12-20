@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
@@ -15,6 +13,8 @@ use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Events\ReminderUpdated;
 use Domain\Reminders\Exceptions\ReminderRefused;
 use Domain\Reminders\Resources\ReminderResource;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateReminderCommand::class)]
 final class UpdateReminderTest extends EngineTestCase

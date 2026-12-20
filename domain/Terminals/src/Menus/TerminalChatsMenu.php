@@ -7,6 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -16,6 +17,7 @@ use Override;
  * The earlier conversations of a folder's owner in its project, newest first, each with when it was last used or that it
  * is open in another terminal.
  */
+#[TerminalKey('chats')]
 final class TerminalChatsMenu extends TerminalMenu
 {
     /**
@@ -31,12 +33,6 @@ final class TerminalChatsMenu extends TerminalMenu
         public readonly string $line,
         public readonly array $items,
     ) {}
-
-    #[Override]
-    public static function key(): string
-    {
-        return 'chats';
-    }
 
     #[Override]
     public function title(): string

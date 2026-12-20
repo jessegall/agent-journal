@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Setups\Enums\SetupRunStatus;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Setup\RecordSetupProgressController;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(RecordSetupProgressController::class)]
 final class RecordSetupProgressControllerTest extends EngineTestCase

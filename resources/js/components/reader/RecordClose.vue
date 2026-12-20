@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import IconButton from "@components/button/IconButton.vue";
+import CloseButton from "@components/button/CloseButton.vue";
 import { useRecordNavigation } from "@components/reader/recordNavigation";
 import { translate } from "@shared/translate";
 
@@ -15,10 +15,7 @@ const navigation = useRecordNavigation();
 <template>
     <template v-if="navigation.close">
         <span class="@max-2xl/page:hidden">
-            <IconButton
-                icon="close"
-                size="lg"
-                round
+            <CloseButton
                 :label="translate('core.frontend.reader.record_close.close')"
                 :href="navigation.close.href"
                 data-record-close

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -19,6 +17,8 @@ use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(AssignSubagentCommand::class)]
 final class AssignSubagentTest extends EngineTestCase
@@ -37,7 +37,7 @@ final class AssignSubagentTest extends EngineTestCase
         $this->recordEvents();
 
         $assignment = $this->assign($parent, $child, 'Read the routes.');
-        $linked = $this->domain(AgentsApi::class)->findOrFail($child->id);
+        $linked = $this->domain(AgentsApi::class)->findOrFailById($child->id);
 
         $this->assertSame([$parent->id, SubagentType::Journal, self::SUBJECT], [
             $linked->parentId->get(),
@@ -128,10 +128,9 @@ final class AssignSubagentTest extends EngineTestCase
     ): AgentAssignmentResource {
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$this->actor()]);
-        $message = $inboxes->send($inbox->id, $work);
 
         $data = AssignmentReceiptData::new(self::SUBJECT, hash('sha256', $request), hash('sha256', $work));
 
-        return $this->dispatch(new AssignSubagentCommand($parent->id, $child->id, $inbox->id, $message->id, $data));
+        return $this->dispatch(new AssignSubagentCommand($parent->id, $child->id, $inbox->id, $work, $data));
     }
 }

@@ -9,9 +9,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
@@ -20,6 +20,8 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\MemoryActionsData;
 use Domain\Memory\Data\MemoryListItemData;
@@ -59,20 +61,23 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> heaviestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> outsideIds(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
- * @method static \App\Engine\Domains\ModelQuery<static> withNumbers(list<int> $numbers)
  *
  * @mixin \Eloquent
  */
 #[Table('memories')]
+#[Searchable('text')]
 #[SequenceNumber('number')]
 #[ReloadSignal(MemoryEvent::class)]
-final class Memory extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
+#[Mentionable(['memory'], ['number' => ColumnMatch::Number])]
+final class Memory extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -201,15 +206,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
      * {@inheritDoc}
      */
     #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['text'];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'memories.show', "#{$this->number} {$this->text}")->withLine($this->status->value);
@@ -284,7 +280,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
      */
     private function weighWith(WeighMemoriesData $data): bool
     {
-        $weight = $data->weightOf($this->number);
+        $weight = $data->weightOf($this->id);
 
         if ($weight->isEmpty()) {
             return false;
@@ -366,17 +362,5 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     protected function heaviestFirst(Builder $query): void
     {
         $query->orderByDesc('weight')->orderBy('number');
-    }
-
-    /**
-     * Keeps the memories of the numbers.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<int>  $numbers
-     */
-    #[Scope]
-    protected function withNumbers(Builder $query, array $numbers): void
-    {
-        $query->whereIn('number', $numbers);
     }
 }

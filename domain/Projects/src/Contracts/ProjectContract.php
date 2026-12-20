@@ -53,4 +53,9 @@ interface ProjectContract extends ApiRecord
      * @return Option<string>
      */
     public function repositoryVolume(): Option;
+
+    /**
+     * The checkout it was found by; given for the project of an assignment.
+     */
+    public function checkout(): ProjectCheckoutContract;
 }

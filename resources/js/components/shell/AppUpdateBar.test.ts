@@ -23,8 +23,7 @@ function bar(status: UpdateBarData["status"]): UpdateBarData {
         stepNumber: 1,
         stepLabel: null,
         startedAt: null,
-        logHref: null,
-        logLabel: "Log",
+        logAction: null,
         doneNote: "Reloaded",
         closeLabel: "Hide",
     };

@@ -11,9 +11,9 @@ use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Events\AccountLoginChanged;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CancelAccountLoginCommand::class)]
 final class CancelAccountLoginTest extends EngineTestCase

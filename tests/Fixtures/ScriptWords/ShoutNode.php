@@ -6,6 +6,7 @@ namespace Tests\Fixtures\ScriptWords;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Language\ScriptNode;
@@ -19,7 +20,7 @@ final class ShoutNode extends ScriptNode
 
     public function keyword(): string
     {
-        return ShoutKeyword::words();
+        return Keyword::of(ShoutKeyword::class)->words;
     }
 
     public function summary(): Option

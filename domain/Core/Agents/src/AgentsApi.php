@@ -9,6 +9,9 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
+use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
+use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\RecordReference;
 use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
@@ -50,6 +53,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         private ActorResolver $actors,
         private KnownFrameReader $frames,
         private AgentRunnerResolver $runners,
+        private LinkReader $links,
     ) {}
 
     // ----------[ Agents ]----------
@@ -161,14 +165,14 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         string $parentId,
         string $childId,
         string $inboxId,
-        string $messageId,
+        string $work,
         string $subject,
         string $requestDigest,
         string $inputDigest,
     ): void {
         $data = AssignmentReceiptData::new($subject, $requestDigest, $inputDigest);
 
-        $command = new AssignSubagentCommand($parentId, $childId, $inboxId, $messageId, $data);
+        $command = new AssignSubagentCommand($parentId, $childId, $inboxId, $work, $data);
 
         $this->commands->dispatch($command);
     }
@@ -176,6 +180,8 @@ final readonly class AgentsApi implements Contracts\AgentsApi
     // ----------[ Internals ]----------
 
     /**
+     * {@inheritDoc}
+     *
      * @return ModelQuery<Agent>
      */
     private function records(): ModelQuery
@@ -189,5 +195,20 @@ final readonly class AgentsApi implements Contracts\AgentsApi
     private function unfiltered(): AgentFilters
     {
         return AgentFilters::all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function linkRecord(RecordReference $record, string ...$actorIds): void
+    {
+        foreach (Agent::query()->forActorIds(array_values($actorIds))->get() as $agent) {
+            $reader = RecordReference::of($agent);
+
+            if (! $this->links->isLinked($reader, $record)) {
+                $this->commands->dispatch(new CreateLinkCommand($reader->toText(), $record->toText()));
+            }
+        }
     }
 }

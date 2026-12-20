@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Middleware\KeepSensitiveResponsesPrivate;
 use App\Http\Middleware\SensitiveRoute;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(KeepSensitiveResponsesPrivate::class)]
 final class KeepSensitiveResponsesPrivateTest extends EngineTestCase
@@ -60,13 +60,13 @@ final class KeepSensitiveResponsesPrivateTest extends EngineTestCase
         }
     }
 
-    public function test_the_answer_of_any_other_page_keeps_its_own_headers(): void
+    public function test_any_other_page_may_be_named_to_the_journal_itself(): void
     {
         $this->actor();
 
         $response = $this->get(route('setup.accounts'));
 
-        $this->assertNull($response->headers->get('Referrer-Policy'));
+        $this->assertSame('same-origin', $response->headers->get('Referrer-Policy'));
     }
 
     /**

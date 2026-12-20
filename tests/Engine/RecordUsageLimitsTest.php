@@ -9,9 +9,9 @@ use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Events\AccountUsageLimitsRecorded;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RecordUsageLimitsCommand::class)]
 final class RecordUsageLimitsTest extends EngineTestCase

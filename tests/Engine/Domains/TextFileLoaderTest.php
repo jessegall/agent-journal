@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine\Domains;
 
 use App\Engine\Domains\TextFileLoader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Filesystem\Filesystem;
 use Override;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(TextFileLoader::class)]
 final class TextFileLoaderTest extends EngineTestCase
@@ -76,6 +76,7 @@ final class TextFileLoaderTest extends EngineTestCase
      * A folder with these language files in English.
      *
      * @param  array<string, array<string, string>>  $files  the texts of each file by its name
+     * @return string
      */
     private function languageFolder(array $files): string
     {

@@ -4,38 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Console;
 
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Reflection\Reflector;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\PregeneratedFile;
 use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
-use App\Http\TerminalMenus\Files\TerminalTextsFile;
-use App\Http\TerminalMenus\Offline\DockerAccessMenu;
-use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
-use App\Http\TerminalMenus\Offline\FailureMenu;
-use App\Http\TerminalMenus\Offline\FolderInUseMenu;
-use App\Http\TerminalMenus\Offline\InstallClusterMenu;
-use App\Http\TerminalMenus\Offline\InstallClusterProgressMenu;
-use App\Http\TerminalMenus\Offline\InstallDockerMenu;
-use App\Http\TerminalMenus\Offline\InstallDomainMenu;
-use App\Http\TerminalMenus\Offline\InstallFailureMenu;
-use App\Http\TerminalMenus\Offline\InstallGuideMenu;
-use App\Http\TerminalMenus\Offline\InstallLocationMenu;
-use App\Http\TerminalMenus\Offline\InstallMenu;
-use App\Http\TerminalMenus\Offline\InstallPermissionMenu;
-use App\Http\TerminalMenus\Offline\InstallProgressMenu;
-use App\Http\TerminalMenus\Offline\InstallReachMenu;
-use App\Http\TerminalMenus\Offline\InstallReadyMenu;
-use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
-use App\Http\TerminalMenus\Offline\InstallReviewMenu;
-use App\Http\TerminalMenus\Offline\InstallSharingMenu;
-use App\Http\TerminalMenus\Offline\InstallWhereMenu;
-use App\Http\TerminalMenus\Offline\OpenPageMenu;
-use App\Http\TerminalMenus\Offline\ReplaceInstallMenu;
-use App\Http\TerminalMenus\Offline\StartDockerMenu;
-use App\Http\TerminalMenus\Offline\StartOverMenu;
-use App\Http\TerminalMenus\Offline\UnfinishedInstallMenu;
-use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Container\Container;
@@ -49,47 +22,6 @@ use Symfony\Component\Console\Input\InputOption;
  */
 final class TerminalFileWriter extends Command
 {
-    /**
-     * The screens of the installer and those every terminal shows, written ahead of time.
-     *
-     * @var list<class-string<TerminalMenu>>
-     */
-    private const array MENUS = [
-        InstallMenu::class,
-        InstallRequirementsMenu::class,
-        InstallWhereMenu::class,
-        InstallClusterMenu::class,
-        InstallReachMenu::class,
-        InstallDomainMenu::class,
-        InstallSharingMenu::class,
-        InstallLocationMenu::class,
-        FolderInUseMenu::class,
-        UnfinishedInstallMenu::class,
-        StartOverMenu::class,
-        ExistingInstallMenu::class,
-        ReplaceInstallMenu::class,
-        InstallReviewMenu::class,
-        InstallProgressMenu::class,
-        InstallClusterProgressMenu::class,
-        InstallDockerMenu::class,
-        InstallPermissionMenu::class,
-        InstallGuideMenu::class,
-        DockerAccessMenu::class,
-        StartDockerMenu::class,
-        WaitForDockerMenu::class,
-        InstallFailureMenu::class,
-        InstallReadyMenu::class,
-        OpenPageMenu::class,
-        FailureMenu::class,
-    ];
-
-    /**
-     * The other files written ahead of time, such as the texts the scripts print.
-     *
-     * @var list<class-string<PregeneratedFile>>
-     */
-    private const array FILES = [TerminalTextsFile::class];
-
     /**
      * The folder, of the app or of a domain, whose files the client installs on a user's machine: a step its screens run
      * must lie in one.
@@ -127,35 +59,35 @@ final class TerminalFileWriter extends Command
     /**
      * Writes or checks every file, or prints their paths; a check that finds a difference ends with 1.
      */
-    public function handle(Filesystem $files, DomainRegistry $domains, Container $container): int
+    public function handle(Filesystem $files, Journal $journal, Container $container): int
     {
-        $contents = $this->contentsByPath($domains, $container);
+        $contents = $this->contentsByPath($journal, $container);
 
         if ($this->option('paths')) {
             return $this->printPaths($contents);
         }
 
-        $missing = self::missingTargetsOf($files, self::menusOf($domains), $contents);
+        $missing = self::missingTargetsOf($files, self::menusOf($journal), $contents);
 
         if ($missing !== []) {
             return $this->reportMissing($missing);
         }
 
-        return $this->compareOrWrite($files, $domains, $container, $contents);
+        return $this->compareOrWrite($files, $journal, $container, $contents);
     }
 
     /**
      * With --check names the files that differ; else writes every file, and once more when a domain's file lists them.
      *
      * @param  Filesystem  $files
-     * @param  DomainRegistry  $domains
+     * @param  Journal  $journal
      * @param  Container  $container
      * @param  array<string, string>  $contents
      * @return int
      */
     private function compareOrWrite(
         Filesystem $files,
-        DomainRegistry $domains,
+        Journal $journal,
         Container $container,
         array $contents,
     ): int {
@@ -166,27 +98,27 @@ final class TerminalFileWriter extends Command
         $this->writeAll($files, $contents);
 
         // A domain's file may list the files just written, such as the screens the client installs: it is made again.
-        $contents = $this->contentsByPath($domains, $container);
+        $listed = $this->contentsByPath($journal, $container);
 
-        return $this->writeAll($files, $contents);
+        return $this->writeAll($files, $listed);
     }
 
     /**
      * Every file written ahead of time, the screens and those the domains give: its path and its text.
      *
-     * @param  DomainRegistry  $domains
+     * @param  Journal  $journal
      * @param  Container  $container
      * @return array<string, string>
      */
-    private function contentsByPath(DomainRegistry $domains, Container $container): array
+    private function contentsByPath(Journal $journal, Container $container): array
     {
         $contents = [];
 
-        foreach (self::menusOf($domains) as $menu) {
+        foreach (self::menusOf($journal) as $menu) {
             $contents[self::pathOf($menu)] = self::jsonOf($menu);
         }
 
-        foreach ([...self::FILES, ...$domains->extensionClassesOf(PregeneratedFile::class)] as $class) {
+        foreach ($journal->extensions()->implementing(PregeneratedFile::class)->names() as $class) {
             $file = $container->make($class);
 
             $contents[$file->path()] = $file->contents();
@@ -198,12 +130,12 @@ final class TerminalFileWriter extends Command
     /**
      * Every screen written ahead of time, those of the domains after the app's own.
      *
-     * @param  DomainRegistry  $domains
+     * @param  Journal  $journal
      * @return list<class-string<TerminalMenu>>
      */
-    private static function menusOf(DomainRegistry $domains): array
+    private static function menusOf(Journal $journal): array
     {
-        return [...self::MENUS, ...$domains->extensionClassesOf(TerminalMenu::class)];
+        return $journal->extensions()->implementing(TerminalMenu::class)->names();
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
@@ -26,6 +27,7 @@ use Override;
  *
  * @extends ChatItemMenu<ChatTerminalLineData>
  */
+#[ContextMenu(self::KEY)]
 final readonly class TerminalCommandMenu extends ChatItemMenu
 {
     /**
@@ -41,15 +43,6 @@ final readonly class TerminalCommandMenu extends ChatItemMenu
     public function __construct(InboxesApi $inboxes, private DriverRunStore $runs, private ProcessReader $processes)
     {
         parent::__construct($inboxes);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
     }
 
     /**

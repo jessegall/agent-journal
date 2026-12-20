@@ -22,9 +22,9 @@ final readonly class SearchMatchReader
     private const int LINE_LIMIT = 50;
 
     /**
-     * The most parts of one record, such as messages of a chat, that are read.
+     * The most parts of one record, such as chapters of a document, that are read.
      */
-    private const int PART_LIMIT = 50;
+    private const int SECTION_LIMIT = 50;
 
     /**
      * How many characters of a long line are kept on each side of the words.
@@ -42,15 +42,15 @@ final readonly class SearchMatchReader
      *
      * @return array<string, Closure(Builder): mixed>
      */
-    public function loadedParts(): array
+    public function loadedSections(): array
     {
         $literal = addcslashes($this->words, '%_\\');
         $relations = [];
 
         foreach ($this->columnsByRelation() as $relation => $columns) {
-            $relations[$relation] = static fn (Builder $parts) => $parts
+            $relations[$relation] = static fn (Builder $sections) => $sections
                 ->whereAny($columns, 'ilike', "%{$literal}%")
-                ->limit(self::PART_LIMIT);
+                ->limit(self::SECTION_LIMIT);
         }
 
         return $relations;
@@ -59,6 +59,7 @@ final readonly class SearchMatchReader
     /**
      * The places in the record that hold the words, its own attributes first.
      *
+     * @param  Model  $record
      * @return list<SearchMatch>
      */
     public function matchesIn(Model $record): array
@@ -67,37 +68,59 @@ final readonly class SearchMatchReader
 
         foreach ($this->attributes as $attribute) {
             if (! str_contains($attribute, '.')) {
-                $matches = [...$matches, ...$this->linesOf($record, $attribute, $attribute)];
+                array_push($matches, ...$this->linesOf($record, $attribute, $attribute));
             }
         }
 
-        foreach ($this->columnsByRelation() as $relation => $columns) {
-            foreach ($record->getRelation($relation) as $part) {
-                foreach ($columns as $column) {
-                    $matches = [...$matches, ...$this->linesOf($part, $column, "{$relation}.{$column}")];
-                }
-            }
-        }
+        array_push($matches, ...$this->matchesInRelations($record));
 
         return array_slice($matches, 0, self::LINE_LIMIT);
     }
 
     /**
+     * The places in the parts of the record that hold the words.
+     *
+     * @param  Model  $record
+     * @return list<SearchMatch>
+     */
+    private function matchesInRelations(Model $record): array
+    {
+        $matches = [];
+
+        foreach ($this->columnsByRelation() as $relation => $columns) {
+            foreach ($record->getRelation($relation) as $section) {
+                foreach ($columns as $column) {
+                    $attribute = "{$relation}.{$column}";
+
+                    array_push($matches, ...$this->linesOf($section, $column, $attribute));
+                }
+            }
+        }
+
+        return $matches;
+    }
+
+    /**
      * The lines of one attribute that hold the words.
      *
+     * @param  Model  $holder
+     * @param  string  $column
+     * @param  string  $attribute
      * @return list<SearchMatch>
      */
     private function linesOf(Model $holder, string $column, string $attribute): array
     {
         $value = $holder->getAttribute($column);
-        $text = $value instanceof Option ? $value->getOrElse('') : (string) $value;
-        $part = $attribute === $column ? Option::fromValue(null) : Option::fromValue($holder->getAttribute('number'));
+        $lines = Option::ensure($value)->map(explode("\n", ?))->getOrElse([]);
+        $isColumnOfHolder = $attribute === $column;
+        $section = Option::fromValue($holder->getAttribute('number'))->filterNot(static fn (): bool => $isColumnOfHolder);
         $matches = [];
 
-        foreach (explode("\n", $text) as $index => $line) {
+        foreach ($lines as $index => $line) {
             if (mb_stripos($line, $this->words) !== false) {
                 $excerpt = Str::excerpt($line, $this->words, ['radius' => self::LINE_RADIUS]);
-                $matches[] = new SearchMatch($attribute, $index + 1, $excerpt ?? $line, $part);
+
+                $matches[] = new SearchMatch($attribute, $index + 1, $excerpt ?? $line, $section);
             }
         }
 
@@ -116,6 +139,7 @@ final readonly class SearchMatchReader
         foreach ($this->attributes as $attribute) {
             if (str_contains($attribute, '.')) {
                 [$relation, $column] = explode('.', $attribute, 2);
+
                 $columns[$relation][] = $column;
             }
         }

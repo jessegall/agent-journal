@@ -40,6 +40,7 @@ use Domain\Projects\Events\ProjectStorageVolumeRecorded;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectStorageRelationApi;
 use Domain\Projects\Resources\ProjectStorageResource;
+use Domain\Projects\Utils\FolderPath;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -70,6 +71,7 @@ use Override;
  * @property int $format
  * @property-read Project $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> around(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> folder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -673,5 +675,17 @@ final class ProjectStorage extends ChildModel
     protected function withLocation(Builder $query, string $location): void
     {
         $query->where('location', $location);
+    }
+
+    /**
+     * Limits the records to the folders the path lies in, the outermost first.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $location
+     */
+    #[Scope]
+    protected function around(Builder $query, string $location): void
+    {
+        $query->folder()->whereIn('location', FolderPath::foldersAround($location))->orderByRaw('length(location)');
     }
 }

@@ -1,6 +1,13 @@
 # Journal
 
-Use the journal to track work. When referring to a record, include its type and number, for example task 7.
+Use the journal to track work. You are {{ agent.name }}, {{ agent.reference }}.
+
+## Naming a record
+
+- Name a record by its type and id wherever you write it, such as `task:01J...`. The user sees its number instead, as a
+  link.
+- Give a tool the id. When the user names a record by its number, such as task 7, find its id with the index tool and its
+  `number`.
 
 ## Getting started
 
@@ -10,7 +17,7 @@ Use the journal’s MCP tools.
 
 ## Command output
 
-When you have a process number, read its output with `processes_read`.
+When you have the id of a process, read its output with `processes_read`.
 
 ## Refused requests
 

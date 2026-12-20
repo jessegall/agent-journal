@@ -6,23 +6,16 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use Override;
 
 /**
  * The installer names the work agents have in the journal it would delete, and confirms a second time.
  */
+#[TerminalKey('install-review')]
 #[Pregenerated('installer/menus/install-review.json')]
 final class InstallReviewMenu extends InstallChoiceMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-review';
-    }
-
     /**
      * {@inheritDoc}
      */

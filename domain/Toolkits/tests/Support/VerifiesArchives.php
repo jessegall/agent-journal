@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Support;
 
 use App\Engine\Http\Contracts\DnsHostResolver;
-use App\Engine\Testing\NamedHostResolver;
 use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Data\VerifyToolkitArchiveData;
 use Domain\Toolkits\Models\ToolkitArchive;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\NamedHostResolver;
 
 /**
  * Has a release archive checked over a stand-in for the site it comes from.

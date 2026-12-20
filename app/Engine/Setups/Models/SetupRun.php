@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Dto\CreateSetupRunData;
 use App\Engine\Setups\Enums\SetupRunChange;
@@ -138,16 +137,6 @@ final class SetupRun extends RootModel
     public function asResource(): SetupRunResource
     {
         return SetupRunResource::from($this);
-    }
-
-    /**
-     * When the run was last completed; none while it never was.
-     *
-     * @return Option<CarbonImmutable>
-     */
-    public function lastCompletedAt(): Option
-    {
-        return $this->completed_at->map(CarbonImmutable::parse(...));
     }
 
     // ----------[ Internals ]----------

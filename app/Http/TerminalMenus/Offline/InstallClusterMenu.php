@@ -6,6 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Menu;
 use Override;
@@ -13,18 +14,10 @@ use Override;
 /**
  * The cluster the journal is installed in and the namespace it gets there, before anything in it changes.
  */
+#[TerminalKey('install-cluster')]
 #[Pregenerated('installer/menus/install-cluster.json')]
 final class InstallClusterMenu extends ChoiceListMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-cluster';
-    }
-
     /**
      * {@inheritDoc}
      */

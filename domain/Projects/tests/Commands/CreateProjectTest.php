@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -17,6 +15,8 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateProjectCommand::class)]
 final class CreateProjectTest extends EngineTestCase
@@ -64,11 +64,7 @@ final class CreateProjectTest extends EngineTestCase
 
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $storage->status);
 
-        $expected = implode(' ', [
-            'give',
-            $storage->id,
-            '/srv/work/atlas',
-        ])."\n";
+        $expected = implode(' ', ['give', $storage->id, '/srv/work/atlas'])."\n";
 
         $actual = file_get_contents("{$exports}/request.{$storage->id}");
 

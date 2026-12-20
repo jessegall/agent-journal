@@ -1,13 +1,9 @@
 <script setup lang="ts">
 /**
- * A rounded bar of the shimmering loading look, standing in for a line of text that is still on its way.
+ * A rounded bar that stands still where a line of text will come.
  */
 </script>
 
 <template>
-    <span
-        class="skeleton-shimmer block h-2.5 rounded-full motion-reduce:animate-none"
-        aria-hidden="true"
-        data-skeleton-bar
-    />
+    <span class="block h-2.5 rounded-full bg-skel" aria-hidden="true" data-skeleton-bar />
 </template>

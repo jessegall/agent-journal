@@ -11,9 +11,9 @@ use App\Engine\Instructions\PlaceholderFiller;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Override;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(PlaceholderFiller::class)]
 final class PlaceholderFillerTest extends EngineTestCase
@@ -82,12 +82,6 @@ final class PlaceholderFillerTest extends EngineTestCase
              * @param  Option<string>  $value
              */
             public function __construct(private string $name, private Option $value) {}
-
-            #[Override]
-            public function key(): string
-            {
-                return $this->name;
-            }
 
             #[Override]
             public function description(): string

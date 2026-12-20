@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Middleware\ResumeUnfinishedSetup;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ResumeUnfinishedSetup::class)]
 final class ResumeUnfinishedSetupTest extends EngineTestCase

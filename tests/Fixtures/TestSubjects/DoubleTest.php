@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestSubjects;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 

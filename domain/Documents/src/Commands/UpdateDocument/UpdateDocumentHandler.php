@@ -16,9 +16,13 @@ final readonly class UpdateDocumentHandler extends CommandHandler
     /**
      * Updates the document with the given changes.
      */
-    public function handle(Document $document, Actor $actor, UpdateDocumentData $data): Document
-    {
-        $document->updateWith($actor, $data);
+    public function handle(
+        UpdateDocumentCommand $command,
+        Document $document,
+        Actor $actor,
+        UpdateDocumentData $data,
+    ): Document {
+        $document->updateWith($actor, $data, $command->isNewRevision);
 
         return $document;
     }

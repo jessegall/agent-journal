@@ -8,7 +8,6 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
-use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
@@ -68,7 +67,7 @@ use Override;
  */
 #[SequenceNumber('number')]
 #[Table('repository_imports')]
-final class RepositoryImport extends RootModel implements SequentialRecord
+final class RepositoryImport extends RootModel
 {
     use BelongsToOneActor;
     use RepositoryImportRelationApi;

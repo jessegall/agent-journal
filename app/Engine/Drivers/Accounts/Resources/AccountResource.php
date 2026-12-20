@@ -27,6 +27,7 @@ final class AccountResource extends JournalResource
     /**
      * @param  string  $id
      * @param  Option<string>  $actorId
+     * @param  string  $ownerActorId
      * @param  AccountProvider  $provider
      * @param  string  $label
      * @param  Carbon  $createdAt
@@ -41,6 +42,7 @@ final class AccountResource extends JournalResource
     public function __construct(
         public readonly string $id,
         public readonly Option $actorId,
+        public readonly string $ownerActorId,
         public readonly AccountProvider $provider,
         public readonly string $label,
         public readonly Carbon $createdAt,

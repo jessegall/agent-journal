@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Engine\Updates\Exceptions\UpdateRefused;
 use App\Http\Controllers\Settings\RequestUpdateController;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(RequestUpdateController::class)]
 final class RequestUpdateControllerTest extends EngineTestCase

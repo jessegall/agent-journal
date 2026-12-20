@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('projects_update')]
 #[Description('projects.mcp.tools.update.description')]
 final class UpdateProjectTool extends CommandTool
 {
-    protected string $name = 'projects_update';
-
     protected string $command = UpdateProjectCommand::class;
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors\Commands\ConfirmTwoStep;
 
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -14,6 +15,7 @@ use App\Models\User;
  *
  * @extends Command<User>
  */
+#[InternalCommand]
 final readonly class ConfirmTwoStepCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

@@ -15,8 +15,7 @@ function menuItem(key: string, label: string, icon: MenuItemData["icon"], action
 }
 
 export const shell: ShellData = {
-    breadcrumbLabel: "Breadcrumb",
-    actionsLabel: "Shell actions",
+    actionsLabel: "Actions",
     searchLabel: "Search",
     searchResultsLabel: "Search results",
     filterLabel: "Filter by type",
@@ -34,8 +33,6 @@ export const shell: ShellData = {
     pagesLabel: "Pages",
     ownerLabel: "Owner",
     memberLabel: "Folder member",
-    focusModeLabel: "Focus mode",
-    leaveFocusModeLabel: "Leave focus mode",
     reconnecting: "Reconnecting…",
     retry: "Retry",
     accountMenu: {

@@ -8,8 +8,8 @@ use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Settings\Models\SettingValue;
-use App\Engine\Testing\Attributes\CommandTest;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\CommandTest;
 
 #[CommandTest(ResetSettingCommand::class)]
 final class ResetSettingTest extends TestDomainTestCase

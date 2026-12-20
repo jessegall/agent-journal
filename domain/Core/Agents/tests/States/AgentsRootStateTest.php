@@ -13,13 +13,13 @@ use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(AgentsRootState::class)]
 final class AgentsRootStateTest extends EngineTestCase
@@ -93,11 +93,11 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->asActor($agent, fn () => $inboxes->send($inbox->id, 'Yes', $question->id));
 
         $origin = $this->workInRun($agent, $inbox->id)->origin();
-        $words = "![reply:inbox={$inbox->id},message={$question->number}] Yes";
+        $words = "![reply:inbox={$inbox->id},message={$question->id}] Yes";
 
         $this->asActor($agent, fn () => $inboxes->send($inbox->id, $words, $question->id, $origin));
 
-        $notice = __('agents.prompts.reply_dropped', ['number' => $question->number]);
+        $notice = __('agents.prompts.reply_dropped', ['message' => $question->id]);
 
         $this->assertStringContainsString($notice, $this->toolRequestOf($agent->actorId())->context->getOrElse(''));
     }

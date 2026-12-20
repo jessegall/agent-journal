@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Delegation;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\NothingToSearch;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -22,7 +20,12 @@ use Override;
 /**
  * Agents start subagents of their own on a profile, each with one job, in their project folder or a copy of it.
  */
-final readonly class DelegationDomain implements Domain, ExtensionProvider
+#[Registers(
+    commands: [DispatchAgentCommand::class],
+    tools: [DispatchAgentTool::class],
+    extensions: [SubagentInstructionFilter::class],
+)]
+final readonly class DelegationDomain implements Domain
 {
     #[Override]
     public function title(): string
@@ -45,18 +48,6 @@ final readonly class DelegationDomain implements Domain, ExtensionProvider
     }
 
     #[Override]
-    public function commands(): array
-    {
-        return [DispatchAgentCommand::class];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [DispatchAgentTool::class];
-    }
-
-    #[Override]
     public function listeners(): array
     {
         return [];
@@ -75,25 +66,7 @@ final readonly class DelegationDomain implements Domain, ExtensionProvider
     }
 
     #[Override]
-    public function recordTypes(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new NothingToSearch();
-    }
-
-    #[Override]
     public function settings(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function states(): array
     {
         return [];
     }
@@ -102,11 +75,5 @@ final readonly class DelegationDomain implements Domain, ExtensionProvider
     public function navigation(): Navigation
     {
         return Navigation::of();
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [SubagentInstructionFilter::class];
     }
 }

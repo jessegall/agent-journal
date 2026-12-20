@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
+import { clockTime } from "@shared/format";
 import type { TimelineEntryData } from "@generated/types/tasks";
 
 /**
@@ -16,20 +17,20 @@ const props = defineProps<{
 
 // ----------[ Computed ]----------
 
-const written = computed(() => (props.entry.time ? `${props.entry.time} · ${props.entry.writer}` : props.entry.writer));
+const written = computed(() => `${props.entry.writer} · ${clockTime(props.entry.writtenAt)}`);
 </script>
 
 <template>
-    <div class="flex items-start gap-3 border-t border-line px-6 py-2.5 text-body" data-timeline-entry>
-        <span class="w-24 flex-none text-small text-text-3">{{ written }}</span>
-        <div class="min-w-0 flex-1">
-            <p class="whitespace-pre-wrap text-text" v-text="entry.text" />
+    <div class="px-6 py-2 text-body" data-timeline-entry>
+        <p class="whitespace-pre-wrap text-text" v-text="entry.text" />
+        <p class="flex items-center gap-1.5 text-small text-text-3">
+            {{ written }}
             <template v-if="entry.isImportant">
-                <p class="flex items-center gap-1.25 text-small text-tone-warn">
+                <span class="flex items-center gap-1 text-tone-warn">
                     <Icon name="flag" :size="12" />
                     {{ importantLabel }}
-                </p>
+                </span>
             </template>
-        </div>
+        </p>
     </div>
 </template>

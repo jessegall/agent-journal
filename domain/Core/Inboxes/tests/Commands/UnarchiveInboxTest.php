@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxUnarchived;
 use Domain\Core\Inboxes\InboxFilters;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UnarchiveInboxCommand::class)]
 final class UnarchiveInboxTest extends EngineTestCase
@@ -27,7 +27,7 @@ final class UnarchiveInboxTest extends EngineTestCase
         $active = $this->dispatch(new UnarchiveInboxCommand($inbox->id));
 
         $this->assertFalse($active->isArchived);
-        $this->assertTrue($inboxes->exists($inbox->id, InboxFilters::shownTo($actor)));
+        $this->assertTrue($inboxes->findMany(InboxFilters::shownTo($actor)->only($inbox->id))->isNotEmpty());
         $this->assertRaised(InboxUnarchived::class);
     }
 }

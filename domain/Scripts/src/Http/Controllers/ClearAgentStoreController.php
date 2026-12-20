@@ -27,7 +27,7 @@ final readonly class ClearAgentStoreController
      */
     public function __invoke(AgentRequest $request): RedirectResponse
     {
-        $agent = $this->agents->findOrFail($request->recordId());
+        $agent = $this->agents->findOrFailById($request->recordId());
 
         $this->commands->dispatch(new DeleteActorScriptStoreValuesCommand($agent->actorId));
 

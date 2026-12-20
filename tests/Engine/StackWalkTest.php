@@ -16,12 +16,12 @@ use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\KnownFrameReader;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StackWalk;
-use App\Engine\Testing\Attributes\EngineTest;
 use Override;
 use Tests\Engine\Fixtures\BoxPackingState;
 use Tests\Engine\Fixtures\BoxTagState;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\Fixtures\StockBoxCommand;
+use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(StackWalk::class)]
 final class StackWalkTest extends TestDomainTestCase

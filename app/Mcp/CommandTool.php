@@ -4,20 +4,32 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\Exceptions\RecordMissing;
+use App\Engine\Records\Exceptions\RecordNamedByNumber;
+use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\Contracts\CurrentRun;
-use App\Mcp\Contracts\SensitiveTool;
+use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\Events\ToolRefused;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use JsonException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
+use Throwable;
 
 /**
  * An MCP tool that runs one command as the current actor and gives back what the command gave. A tool names itself
@@ -47,16 +59,93 @@ abstract class CommandTool extends JournalTool
     final public function handle(Request $request, CommandBus $commands, CurrentRun $run, Dispatcher $events): Response
     {
         try {
-            $result = $commands->dispatch($this->commandFor($request));
-        } catch (DomainRefusal $refusal) {
-            foreach ($run->origin() as $origin) {
-                $events->dispatch(new ToolRefused($this->name(), $origin, $this->keptReasonOf($refusal)));
-            }
+            $command = $this->commandFor($request);
 
-            return Response::error($refusal->getMessage());
+            $this->authorize($command);
+
+            $result = $commands->dispatch($command);
+        } catch (RecordNamedByNumber|RecordMissing|ModelNotFoundException|AuthorizationException $failure) {
+            return $this->missingResponseOf($failure, $run, $events);
+        } catch (DomainRefusal $refusal) {
+            return $this->refusalOf($refusal, $run, $events);
         }
 
         return self::responseOf($this->outputOf($result));
+    }
+
+    /**
+     * What a tool answers about a record that is gone or that the actor may not use. A tool with a policy says the same for
+     * both.
+     */
+    private function missingResponseOf(Throwable $failure, CurrentRun $run, Dispatcher $events): Response
+    {
+        if (Reflector::of($this)->hasAttribute(Policy::class)) {
+            return Response::error(__('core.policy.unavailable'));
+        }
+
+        return $this->refusalOf($failure, $run, $events);
+    }
+
+    /**
+     * Refuses the command unless every policy of the tool allows it.
+     */
+    private function authorize(Command $command): void
+    {
+        foreach (Reflector::of($this)->attributes(Policy::class) as $policy) {
+            $this->authorizeTargets($command, $policy);
+        }
+    }
+
+    /**
+     * The answer to a refused call, raised for the run that called the tool; a failure that is no refusal goes on.
+     */
+    private function refusalOf(Throwable $failure, CurrentRun $run, Dispatcher $events): Response
+    {
+        if (! $failure instanceof DomainRefusal) {
+            throw $failure;
+        }
+
+        foreach ($run->origin() as $origin) {
+            $events->dispatch(new ToolRefused($this->name(), $origin, $this->keptReasonOf($failure)));
+        }
+
+        return Response::error($failure->getMessage());
+    }
+
+    /**
+     * Refuses the call unless the policy allows the signed-in actor every record of its class the command names.
+     */
+    private function authorizeTargets(Command $command, Policy $policy): void
+    {
+        $app = Container::getInstance();
+        $gate = $app->make(Gate::class)->forUser($app->make(CurrentActor::class)->actor());
+        $model = $policy->model;
+
+        if ($policy->ability->is(Authorize::Create)) {
+            $gate->authorize($policy->ability, $model);
+
+            return;
+        }
+
+        $ids = [];
+
+        foreach (Reflector::of($command)->properties() as $property) {
+            foreach ($property->findAttribute(Target::class) as $target) {
+                foreach (Option::fromArraysValue($target->rootIdsIn($command), $model) as $recordIds) {
+                    array_push($ids, ...$recordIds);
+                }
+            }
+        }
+
+        if ($ids === []) {
+            throw new ModelNotFoundException();
+        }
+
+        $records = $model::query()->findOrFail(array_values(array_unique($ids)));
+
+        foreach ($records as $record) {
+            $gate->authorize($policy->ability, $record);
+        }
     }
 
     /**
@@ -64,7 +153,7 @@ abstract class CommandTool extends JournalTool
      */
     private function keptReasonOf(DomainRefusal $refusal): string
     {
-        if ($this instanceof SensitiveTool) {
+        if (SensitiveTool::isOn(static::class)) {
             return __('core.mcp.command_tool.refused');
         }
 
@@ -110,7 +199,7 @@ abstract class CommandTool extends JournalTool
     }
 
     /**
-     * The id of the record an argument names, by its number or by its id.
+     * The id of the record an argument names, by its id.
      *
      * @param  Request  $request
      * @param  string  $argument

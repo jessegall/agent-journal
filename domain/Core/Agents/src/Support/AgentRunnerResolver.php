@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentRunner;
 
@@ -13,7 +13,7 @@ use Domain\Core\Agents\Contracts\AgentRunner;
  */
 final readonly class AgentRunnerResolver
 {
-    public function __construct(private DomainRegistry $domains) {}
+    public function __construct(private Journal $journal) {}
 
     /**
      * The place that claims the agent; none when the journal's containers run it.
@@ -23,10 +23,8 @@ final readonly class AgentRunnerResolver
      */
     public function claimingRunnerOf(string $actorId): Option
     {
-        $claiming = array_find(
-            $this->domains->extensionsOf(AgentRunner::class),
-            static fn (AgentRunner $runner): bool => $runner->claims($actorId),
-        );
+        $runners = $this->journal->extensions()->implementing(AgentRunner::class)->make();
+        $claiming = array_find($runners, static fn (AgentRunner $runner): bool => $runner->claims($actorId));
 
         return Option::fromValue($claiming);
     }

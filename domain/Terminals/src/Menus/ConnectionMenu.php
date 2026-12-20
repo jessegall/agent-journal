@@ -7,6 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Contracts\ProjectContract;
@@ -17,6 +18,7 @@ use Override;
  * The connection of a folder on the start screen: the journal and project it belongs to, how each driver signs in, and
  * the ways to connect a project, which open in the browser.
  */
+#[ChildScreen('connection', self::ROUTE, 'terminals.menus.connection.label', Icon::Terminal, 10)]
 final class ConnectionMenu extends StartMenuTab
 {
     /**
@@ -35,51 +37,6 @@ final class ConnectionMenu extends StartMenuTab
         public readonly array $choiceItems,
     ) {
         parent::__construct($frame);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'connection';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function label(): string
-    {
-        return __('terminals.menus.connection.label');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function icon(): Icon
-    {
-        return Icon::Terminal;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function route(): string
-    {
-        return self::ROUTE;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function position(): int
-    {
-        return 10;
     }
 
     /**

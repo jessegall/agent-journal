@@ -17,7 +17,6 @@ use Domain\Integrations\Http\Requests\GithubTokenRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Makes the GitHub account the setup or the add project dialog connects: at once with a pasted token, or waiting for the
@@ -27,7 +26,6 @@ final readonly class ConnectGithubTokenSetupController
 {
     public function __construct(
         private CommandBus $commands,
-        private Redirector $redirect,
         private CurrentActor $current,
     ) {}
 
@@ -41,7 +39,7 @@ final readonly class ConnectGithubTokenSetupController
 
         SetupGithubData::from(['accountId' => $account->id])->keepIn($request->session());
 
-        return $this->redirect->to($request->nextAddress());
+        return $request->redirectToNext();
     }
 
     /**

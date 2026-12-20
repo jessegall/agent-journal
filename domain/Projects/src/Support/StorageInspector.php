@@ -6,6 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\DiskSpaceReader;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
@@ -99,7 +100,7 @@ final readonly class StorageInspector
         }
 
         try {
-            $space = $this->disks->read($storage->location);
+            $space = $this->disks->read(MountSource::of($storage->location));
         } catch (DiskUnreachable) {
             return StorageInspectionData::of($storage, ProjectStorageStatus::Ready, None::create());
         }

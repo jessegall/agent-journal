@@ -8,8 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -23,6 +21,8 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(WriteTurnReplyCommand::class)]
 final class WriteTurnReplyTest extends EngineTestCase
@@ -65,7 +65,7 @@ final class WriteTurnReplyTest extends EngineTestCase
         [$inbox, $agent, $questionIds] = $this->agentWithQuestions(2);
 
         $first = $this->messageOf($inbox->id, $questionIds[0]);
-        $words = $this->commandFor($inbox->id, $first->number).self::REPLY;
+        $words = $this->commandFor($inbox->id, $first->id).self::REPLY;
 
         $reply = $this->finishWith($inbox, $agent, $words);
 
@@ -79,7 +79,7 @@ final class WriteTurnReplyTest extends EngineTestCase
         [$other, , $secondIds] = $this->agentWithQuestions(1, $agent);
 
         $target = $this->messageOf($other->id, $secondIds[0]);
-        $words = $this->commandFor($other->id, $target->number).self::REPLY;
+        $words = $this->commandFor($other->id, $target->id).self::REPLY;
 
         $reply = $this->finishWith($inbox, $agent, $words);
 
@@ -102,7 +102,7 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->travel(1)->minutes();
 
-        $words = $this->commandFor($other->id, $request->number).self::REPLY;
+        $words = $this->commandFor($other->id, $request->id).self::REPLY;
         $reply = $this->finishWith($inbox, $agent, $words);
 
         $this->assertSame($other->id, $reply->inboxId);
@@ -127,7 +127,7 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $words = $this->commandFor($inbox->id, $target->number).self::REPLY;
+        $words = $this->commandFor($inbox->id, $target->id).self::REPLY;
         $reply = $this->finishWith($inbox, $agent, $words, $target->id);
 
         $this->assertSame($firstReply->id, $reply->id);
@@ -147,7 +147,7 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->finishWith($inbox, $agent, 'Still waiting.');
 
-        $data = CreateMessageData::new($this->commandFor($inbox->id, $target->number).self::REPLY);
+        $data = CreateMessageData::new($this->commandFor($inbox->id, $target->id).self::REPLY);
         $command = new WriteTurnReplyCommand($inbox->id, $this->runOf($inbox, $agent)->id, $data);
         $reply = $this->asActor($agent, fn () => $this->dispatch($command));
 
@@ -176,7 +176,7 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $first = $this->messageOf($inbox->id, $questionIds[0]);
         $lead = "Your second message came through.\n\n";
-        $words = $lead.$this->commandFor($inbox->id, $first->number).self::REPLY;
+        $words = $lead.$this->commandFor($inbox->id, $first->id).self::REPLY;
 
         $reply = $this->finishWith($inbox, $agent, $words);
 
@@ -189,12 +189,24 @@ final class WriteTurnReplyTest extends EngineTestCase
         ]);
     }
 
+    public function test_words_before_a_command_for_the_message_the_turn_answers_are_one_reply_with_it(): void
+    {
+        [$inbox, $agent, $questionIds] = $this->agentWithQuestions(1);
+
+        $words = "I look it up.\n\n".$this->commandFor($inbox->id, $questionIds[0]).self::REPLY;
+
+        $reply = $this->finishWith($inbox, $agent, $words, $questionIds[0]);
+
+        $this->assertSame("I look it up.\n\n".self::REPLY, $reply->body);
+        $this->assertDatabaseCount('messages', 2);
+    }
+
     public function test_the_command_without_its_bang_stays_the_turn_s_ordinary_reply(): void
     {
         [$inbox, $agent, $questionIds] = $this->agentWithQuestions(2);
 
         $first = $this->messageOf($inbox->id, $questionIds[0]);
-        $words = substr($this->commandFor($inbox->id, $first->number), 1).self::REPLY;
+        $words = substr($this->commandFor($inbox->id, $first->id), 1).self::REPLY;
 
         $reply = $this->finishWith($inbox, $agent, $words, $questionIds[1]);
 
@@ -228,9 +240,9 @@ final class WriteTurnReplyTest extends EngineTestCase
     /**
      * The reply command naming the message, with the space that ends it.
      */
-    private function commandFor(string $inboxId, int $number): string
+    private function commandFor(string $inboxId, string $messageId): string
     {
-        return "![reply:inbox={$inboxId},message={$number}] ";
+        return "![reply:inbox={$inboxId},message={$messageId}] ";
     }
 
     /**

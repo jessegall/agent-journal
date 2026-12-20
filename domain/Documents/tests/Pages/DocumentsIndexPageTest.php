@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\DialogReferenceData;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Http\Pages\DocumentsIndexPage;
 use Domain\Documents\Resources\DocumentResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(DocumentsIndexPage::class)]
 final class DocumentsIndexPageTest extends EngineTestCase
@@ -51,13 +51,8 @@ final class DocumentsIndexPageTest extends EngineTestCase
 
         $this->get(route('documents.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('landing.ways.0.line', __('documents.landing.way_line'))
-            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(CreateDocumentCommand::class)->key)
-            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateDocumentCommand::class))
-            ->where('frame.menu.key', 'page')
-            ->where(
-                'frame.menu.groups.0.items.0.action.page.dialog.key',
-                DialogReferenceData::to(CreateDocumentCommand::class)->key,
-            )
-            ->where('frame.menu.forms.0.dialog.key', DialogReferenceData::to(CreateDocumentCommand::class)->key));
+            ->where('frame.actions.primary.href', ReaderActionAddress::withoutRecord(DraftDocumentCommand::class, ReaderActionAddress::QUIET))
+            ->where('frame.forms', [])
+            ->where('frame.menu.key', 'page'));
     }
 }

@@ -6,12 +6,13 @@ namespace Tests\Http;
 
 use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\SignIn\ConfirmSignInCodeController;
+use App\Http\Pages\Login\Data\PendingSignInData;
 use App\Models\User;
 use Laravel\Fortify\Fortify;
 use PragmaRX\Google2FA\Google2FA;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ConfirmSignInCodeController::class)]
 final class ConfirmSignInCodeControllerTest extends EngineTestCase
@@ -56,6 +57,16 @@ final class ConfirmSignInCodeControllerTest extends EngineTestCase
     public function test_a_code_without_a_matched_password_goes_back_to_sign_in(): void
     {
         $this->post('/login/code', ['code' => '000000'])->assertRedirect('/login');
+
+        $this->assertGuest();
+    }
+
+    public function test_a_sign_in_that_waited_too_long_starts_over(): void
+    {
+        $user = $this->userWaitingForTheCode();
+
+        $this->travel(PendingSignInData::MINUTES_LIMIT + 1)->minutes();
+        $this->post('/login/code', ['recovery_code' => $user->recoveryCodes()[0]])->assertRedirect('/login');
 
         $this->assertGuest();
     }

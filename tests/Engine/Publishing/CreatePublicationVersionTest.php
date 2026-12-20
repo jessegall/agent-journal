@@ -8,10 +8,10 @@ use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVer
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreatePublicationVersionCommand::class)]
 final class CreatePublicationVersionTest extends EngineTestCase

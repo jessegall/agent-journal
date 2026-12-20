@@ -8,6 +8,7 @@ use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -16,18 +17,10 @@ use Override;
 /**
  * Work a terminal requested did not happen: its title, the reason in Danger, and the way back.
  */
+#[TerminalKey('failure')]
 #[Pregenerated('resources/terminal/offline/failure.json')]
 final class FailureMenu extends TerminalMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'failure';
-    }
-
     /**
      * {@inheritDoc}
      */

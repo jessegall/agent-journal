@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\DomainApiContracts;
 
-use App\Engine\Domains\Contracts\CoreDomain;
+use App\Engine\Domains\Contracts\Domain;
 
-abstract class HallsDomain implements CoreDomain
-{
-    public function api(): string
-    {
-        return HallsApi::class;
-    }
-}
+abstract class HallsDomain implements Domain {}

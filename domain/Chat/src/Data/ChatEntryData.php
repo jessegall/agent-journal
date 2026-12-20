@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\TextBlockData;
+use App\Http\Dialogs\Enums\DialogHeight;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Support\LineBreakStyle;
@@ -65,6 +66,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  string  $html
      * @param  string  $at
      * @param  list<TextBlockData>  $textBlocks  the parts of a message's text when it holds a code block; none otherwise
+     * @param  Option<DialogHeight>  $dialogHeight  how high the dialog of a mark opens; none for any other entry
      */
     public function __construct(
         #[Ulid]
@@ -91,12 +93,14 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly bool $isBoundary = false,
         #[DataCollectionOf(TextBlockData::class)]
         public readonly array $textBlocks = [],
+        public readonly Option $dialogHeight = new None(),
     ) {}
 
     /**
      * The entry of a message, its Markdown text drawn as safe HTML.
      *
      * @param  MessageContract  $message
+     * @param  string  $shownText  its text as a user reads it
      * @param  ChatAuthorData  $author
      * @param  bool  $isByViewer
      * @param  Option<ChatReplyData>  $replyTo
@@ -107,6 +111,7 @@ final class ChatEntryData extends JournalData implements Contextual
      */
     public static function ofMessage(
         MessageContract $message,
+        string $shownText,
         ChatAuthorData $author,
         bool $isByViewer,
         Option $replyTo,
@@ -114,8 +119,8 @@ final class ChatEntryData extends JournalData implements Contextual
         array $attachments,
         array $reactions,
     ): self {
-        $html = SafeMarkdown::htmlOf($message->body, LineBreakStyle::Kept);
-        $textBlocks = TextBlockData::listOf($message->body, $message->id, LineBreakStyle::Kept);
+        $html = SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept);
+        $textBlocks = TextBlockData::listOf($shownText, $message->id, LineBreakStyle::Kept);
         $at = $message->createdAt->toIso8601String();
         $position = ChronologicalPosition::at($message->createdAt, $message->id)->toText();
 
@@ -154,6 +159,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  Icon  $icon
      * @param  list<ChatMarkDetailData>  $details
      * @param  bool  $isBoundary
+     * @param  DialogHeight  $dialogHeight
      * @return self
      */
     public static function ofMark(
@@ -167,6 +173,7 @@ final class ChatEntryData extends JournalData implements Contextual
         Icon $icon,
         array $details,
         bool $isBoundary,
+        DialogHeight $dialogHeight,
     ): self {
         $html = e($text);
         $shownIcon = new Some($icon);
@@ -193,6 +200,8 @@ final class ChatEntryData extends JournalData implements Contextual
             None::create(),
             [],
             $isBoundary,
+            [],
+            new Some($dialogHeight),
         );
     }
 

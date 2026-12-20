@@ -4,16 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
-use App\Mcp\Tools\CreateLinkTool;
-use App\Mcp\Tools\DeleteLinkTool;
-use App\Mcp\Tools\IndexSystemLogTool;
-use App\Mcp\Tools\LearnShellClassificationTool;
-use App\Mcp\Tools\ReadProcessTool;
-use App\Mcp\Tools\ResetSettingTool;
-use App\Mcp\Tools\SearchTool;
-use App\Mcp\Tools\StartProcessTool;
-use App\Mcp\Tools\StopProcessTool;
-use App\Mcp\Tools\UpdateSettingTool;
 use Illuminate\Container\Container;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\ServerContext;
@@ -25,24 +15,6 @@ use Override;
  */
 final class JournalServer extends Server
 {
-    /**
-     * The tools of the engine's own commands, beside the domains' tools.
-     *
-     * @var list<class-string<Tool>>
-     */
-    public const array ENGINE_TOOLS = [
-        CreateLinkTool::class,
-        LearnShellClassificationTool::class,
-        DeleteLinkTool::class,
-        SearchTool::class,
-        IndexSystemLogTool::class,
-        UpdateSettingTool::class,
-        ResetSettingTool::class,
-        StartProcessTool::class,
-        ReadProcessTool::class,
-        StopProcessTool::class,
-    ];
-
     protected string $version = '6.0.0';
 
     /**
@@ -67,22 +39,12 @@ final class JournalServer extends Server
     }
 
     /**
-     * The name of every tool the server offers, in the order of the alphabet.
-     *
-     * @return list<string>
-     */
-    public static function toolNames(): array
-    {
-        return Container::getInstance()->make(ToolIndex::class)->names();
-    }
-
-    /**
      * Gives the engine's tools and the tools of every domain.
      *
      * @return list<class-string<Tool>>
      */
     private static function toolClasses(): array
     {
-        return array_keys(Container::getInstance()->make(ToolIndex::class)->owners());
+        return Container::getInstance()->make(ToolIndex::class)->classes();
     }
 }

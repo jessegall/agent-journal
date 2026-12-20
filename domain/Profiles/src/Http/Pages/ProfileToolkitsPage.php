@@ -6,7 +6,8 @@ namespace Domain\Profiles\Http\Pages;
 
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Profiles\Data\ImageData;
 use Domain\Profiles\Data\ImageDraftData;
 use Domain\Profiles\Events\ProfileEvent;
@@ -20,13 +21,14 @@ use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
-use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A profile's Toolkits tab: the toolkits its agents start with, chosen from every toolkit there is.
  */
 #[TypeScript]
+#[PanelComponent('components/image/ToolkitsPanel')]
+#[ChildScreen('toolkits', 'profiles.toolkits', 'profiles.toolkits.label', Icon::Toolbox, 5)]
 final class ProfileToolkitsPage extends ProfilePanelPageLayout
 {
     #[DataResolver(ImageResolver::class, reloadSignals: [
@@ -47,58 +49,4 @@ final class ProfileToolkitsPage extends ProfilePanelPageLayout
      */
     #[DataResolver(AddableToolkitsResolver::class, reloadSignals: [ToolkitEntryEvent::class])]
     public LiveProp|AddableToolkitsData $addable;
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'toolkits';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function label(): string
-    {
-        return __('profiles.toolkits.label');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function icon(): Icon
-    {
-        return Icon::Toolbox;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function route(): string
-    {
-        return 'profiles.toolkits';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function position(): int
-    {
-        return 5;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function panelComponent(): PageComponentData
-    {
-        return PageComponentData::ofPage(self::class, 'components/image/ToolkitsPanel');
-    }
 }

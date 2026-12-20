@@ -3,8 +3,8 @@ import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuItemIcon from "@components/menu/MenuItemIcon.vue";
-import MenuDataSubmenu from "@components/menu/MenuDataSubmenu.vue";
 import MenuItemSub from "@components/menu/MenuItemSub.vue";
+import MenuSubmenu from "@components/menu/MenuSubmenu.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import KeyboardKey from "@components/text/KeyboardKey.vue";
 import { linkOf } from "@shared/usePageActions";
@@ -65,7 +65,16 @@ const shownCase = computed(() => {
             </MenuItem>
         </template>
         <template #submenu>
-            <MenuDataSubmenu :item="item" :aligned="aligned" @choose="emit('choose', $event)" />
+            <MenuSubmenu :icon="item.icon" :label="item.label" :is-aligned="aligned" :danger="item.dangerous">
+                <template v-for="child in item.items" :key="child.key">
+                    <MenuDataItem
+                        :item="child"
+                        :aligned="false"
+                        :drills-down="false"
+                        @choose="emit('choose', $event)"
+                    />
+                </template>
+            </MenuSubmenu>
         </template>
         <template #drill>
             <MenuItem aria-haspopup="true" :danger="item.dangerous" data-menu-drill @click="emit('drill', item)">
@@ -85,7 +94,7 @@ const shownCase = computed(() => {
                 <template v-if="hasLeading" #leading><MenuItemIcon :icon="item.icon" /></template>
                 {{ item.label }}
                 <template v-if="item.shortcut" #trailing>
-                    <KeyboardKey variant="bare">{{ item.shortcut }}</KeyboardKey>
+                    <KeyboardKey decorative>{{ item.shortcut }}</KeyboardKey>
                 </template>
             </MenuItem>
         </template>

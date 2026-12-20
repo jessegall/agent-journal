@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
@@ -36,7 +37,7 @@ final readonly class StartMenuTabReader
         $items = [];
 
         foreach ($this->screens->childrenOf(StartMenuTab::class) as $tab) {
-            $choice = $selection->tabChoice($tab::key());
+            $choice = $selection->tabChoice(ChildScreen::of($tab)->key);
             $line = $tab::startLine($project, $choice);
 
             $items[] = self::itemOf($tab, $selection, MenuTarget::Above)->withLine($line);
@@ -93,9 +94,10 @@ final readonly class StartMenuTabReader
      */
     private static function itemOf(string $tab, StartSelection $selection, MenuTarget $target): TerminalMenuItemData
     {
-        $address = route($tab::route(), $selection->values(), false);
+        $screen = ChildScreen::of($tab);
+        $address = route($screen->route, $selection->values(), false);
         $tabScreen = MenuAction::fetchMenu($address, target: $target);
 
-        return TerminalMenuItemData::of($tab::key(), $tab::label())->onSelect($tabScreen);
+        return TerminalMenuItemData::of($screen->key, $screen->label())->onSelect($tabScreen);
     }
 }

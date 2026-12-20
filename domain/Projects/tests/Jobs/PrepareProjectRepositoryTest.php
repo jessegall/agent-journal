@@ -6,8 +6,6 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -17,8 +15,9 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(PrepareProjectRepository::class)]
 final class PrepareProjectRepositoryTest extends EngineTestCase
@@ -41,20 +40,6 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
         $this->assertSame(ProjectStorageStatus::Ready, $storage->fresh()->status);
         $this->assertSame(StorageOperationStatus::Done, $project->allOperations()->sole()->status);
         $this->assertTrue(Project::query()->withReadySource()->whereKey($project->id)->exists());
-    }
-
-    public function test_on_a_fresh_installation_the_folder_the_repository_work_mounts_is_made_first(): void
-    {
-        $uploads = sys_get_temp_dir().'/uploads-'.Str::random(8);
-
-        config(['projects.transfers_folder' => "{$uploads}/transfers"]);
-
-        $project = $this->creating();
-
-        $this->runJob($project);
-
-        $this->assertDirectoryExists("{$uploads}/transfers");
-        $this->assertSame(StorageOperationStatus::Done, $project->allOperations()->sole()->status);
     }
 
     public function test_a_repository_that_could_not_be_made_fails_the_work_and_the_volume_stays_unready(): void

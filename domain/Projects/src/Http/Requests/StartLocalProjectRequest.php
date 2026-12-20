@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Requests;
 
-use App\Http\Requests\Concerns\HasNextAddress;
+use App\Http\Requests\Concerns\HasNextStep;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class StartLocalProjectRequest extends FormRequest
 {
-    use HasNextAddress;
+    use HasNextStep;
 
     /**
      * The address to go on to is a path of the journal.
@@ -21,6 +21,6 @@ final class StartLocalProjectRequest extends FormRequest
      */
     public function rules(): array
     {
-        return self::nextAddressRules();
+        return self::nextStepRules();
     }
 }

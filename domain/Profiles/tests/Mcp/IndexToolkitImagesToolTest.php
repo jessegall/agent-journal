@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Mcp\Tools\IndexToolkitImagesTool;
 use Domain\Profiles\Tests\Support\SavesToolkitChoices;
@@ -13,6 +11,8 @@ use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Override;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexToolkitImagesTool::class)]
 final class IndexToolkitImagesToolTest extends EngineTestCase

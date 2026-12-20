@@ -15,15 +15,15 @@ use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDriver;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Drivers\EventRecorder;
 use Tests\Drivers\SecondPromptSender;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDriver;
 
 #[Tests(TerminalDriver::class)]
 final class TerminalDriverTest extends EngineTestCase
@@ -147,7 +147,11 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame([
             'percent' => 42.5,
             'window' => 400_000,
-            'limits' => [['window_minutes' => 300, 'used_percent' => 12, 'resets_at' => 1797700000]],
+            'limits' => [[
+                'window_minutes' => 300,
+                'used_percent' => 12,
+                'resets_at' => 1797700000,
+            ]],
         ], $actual);
     }
 

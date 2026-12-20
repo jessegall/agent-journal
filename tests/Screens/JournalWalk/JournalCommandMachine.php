@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Screens\JournalWalk;
 
-use App\Engine\Testing\RecordedDocker;
 use Closure;
 use Illuminate\Filesystem\Filesystem;
 use Override;
+use Tests\Support\RecordedDocker;
 use Tests\Support\ScreenWalk\TouredMachine;
 use Tests\Support\ScreenWalk\WalkedScreen;
 
@@ -109,9 +109,27 @@ final class JournalCommandMachine implements TouredMachine
         $this->files->put($this->serverFolder($name).'/key', "{$key}\n");
 
         $this->files->copy(
-            self::root().'/domain/Projects/resources/host-scripts/journal-stub.sh',
+            self::root().'/domain/Projects/resources/terminal/journal-command.sh',
             $this->projectFolder().'/.journal/journal',
         );
+
+        return $this;
+    }
+
+    /**
+     * Notes the project folder and its journals as linked by the user, as the link line does.
+     */
+    public function noteLinks(): self
+    {
+        $folder = realpath($this->projectFolder());
+        $journalFolders = $this->files->directories("{$this->projectFolder()}/.journal");
+
+        $lines = array_map(
+            fn (string $server): string => "{$folder}\t".basename($server)."\t{$this->server->origin()}\n",
+            $journalFolders,
+        );
+
+        $this->files->put($this->world->home.'/.local/share/journal/linked-folders', implode('', $lines));
 
         return $this;
     }
@@ -201,7 +219,7 @@ final class JournalCommandMachine implements TouredMachine
         $this->temporaryBefore = $this->temporaryEntries();
 
         $folder = escapeshellarg($this->projectFolder());
-        $launcher = escapeshellarg(self::root().'/domain/Projects/resources/host-scripts/journal-launcher.sh');
+        $launcher = escapeshellarg(self::root().'/domain/Projects/resources/terminal/journal-command.sh');
         $arguments = implode(' ', array_map(escapeshellarg(...), $this->arguments));
 
         return 'sh -c '.escapeshellarg("cd {$folder} && exec sh {$launcher} {$arguments}");

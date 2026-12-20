@@ -65,9 +65,7 @@ final readonly class DocumentNameResolver
      */
     public static function nameOf(string $written): Name
     {
-        $isFullyQualified = $written[0] === '\\';
-
-        if ($isFullyQualified) {
+        if ($written[0] === '\\') {
             return new Name\FullyQualified(substr($written, 1));
         }
 

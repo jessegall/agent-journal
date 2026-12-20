@@ -103,6 +103,14 @@ final class CreationFieldData extends JournalData
     }
 
     /**
+     * A field for the password of the signed-in user, hidden while it is typed.
+     */
+    public static function password(string $name, string $label): self
+    {
+        return new self($name, $label, CreationFieldType::Password, new None());
+    }
+
+    /**
      * A field of a date and time, picked and shown in the viewer's own time zone and sent with its offset.
      *
      * @param  string  $name

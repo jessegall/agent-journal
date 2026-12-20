@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuHeaderData;
 use App\Http\TerminalMenus\Data\MenuKeyData;
@@ -26,7 +27,10 @@ abstract class TerminalMenu implements Screen
     /**
      * The key the screen goes by.
      */
-    abstract public static function key(): string;
+    protected function key(): string
+    {
+        return TerminalKey::of($this)->key;
+    }
 
     /**
      * The title of the screen.
@@ -141,7 +145,7 @@ abstract class TerminalMenu implements Screen
         $sections = $this->sections();
 
         return MenuResponseData::of(
-            static::key(),
+            $this->key(),
             $this->title(),
             $sections,
             $this->refreshAddress(),

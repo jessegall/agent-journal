@@ -16,11 +16,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PublicationReviewData extends JournalData
 {
     /**
-     * The dialog component.
-     */
-    private const string DIALOG_COMPONENT = 'components/publishing/PublicationReviewDialog';
-
-    /**
      * @param  list<AgentChangesData>  $agents
      * @param  Option<PageActionData>  $publish  none when every agent has the newest files
      * @param  string  $upToDate
@@ -31,12 +26,4 @@ final class PublicationReviewData extends JournalData
         public readonly Option $publish,
         public readonly string $upToDate,
     ) {}
-
-    /**
-     * The dialog that shows the review, as a page declares it.
-     */
-    public static function pageDialog(): PageDialogData
-    {
-        return PageDialogData::ofCoreComponent(DialogReferenceData::to(self::class), self::DIALOG_COMPONENT);
-    }
 }

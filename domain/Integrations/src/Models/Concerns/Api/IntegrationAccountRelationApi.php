@@ -16,4 +16,5 @@ trait IntegrationAccountRelationApi
     use IntegrationAccountNewestImportsApi;
     use IntegrationAccountRecentImportsApi;
     use IntegrationAccountWaitingImportsApi;
+    use IntegrationAccountOwnerActorApi;
 }

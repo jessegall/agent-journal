@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Some;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
@@ -21,6 +23,7 @@ final readonly class StoreIntegrationTokenController
     public function __construct(
         private CommandBus $commands,
         private Redirector $redirect,
+        private CurrentActor $current,
     ) {}
 
     /**
@@ -37,14 +40,16 @@ final readonly class StoreIntegrationTokenController
     }
 
     /**
-     * Connects the waiting account with the token, and gives its id.
+     * Connects the waiting account with the token, managed by the viewer who gave it, and gives its id.
      */
     private function connect(IntegrationAccount $account, StoreIntegrationTokenRequest $request): string
     {
         $code = $account->oneTimeCode()->getOrThrow(IntegrationAccountRefused::codeRefused());
         $data = UpdateIntegrationAccountData::connecting($code, $request->token(), $request->approval());
 
-        $this->commands->dispatch(new UpdateIntegrationAccountCommand($account->id, $data));
+        $ownerId = new Some($this->current->actor()->actorId());
+
+        $this->commands->dispatch(new UpdateIntegrationAccountCommand($account->id, $data, $ownerId));
 
         return $account->id;
     }

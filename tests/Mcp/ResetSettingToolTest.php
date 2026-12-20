@@ -7,11 +7,11 @@ namespace Tests\Mcp;
 use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Exceptions\SettingRefused;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ResetSettingTool;
 use Domain\Memory\States\MemoryRootState;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(ResetSettingTool::class)]
 final class ResetSettingToolTest extends EngineTestCase

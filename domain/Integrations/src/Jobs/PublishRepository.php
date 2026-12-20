@@ -141,7 +141,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
      */
     private static function projectOf(RepositoryPublication $publication, ProjectsApi $projects): ProjectContract
     {
-        return $projects->findOrFail($publication->project_id, ProjectFilters::all()->withRepository());
+        return $projects->findMany(ProjectFilters::all()->withRepository()->only($publication->project_id))->sole();
     }
 
     /**

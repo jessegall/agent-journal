@@ -62,8 +62,6 @@ final readonly class ScriptChoiceValidator extends CodeValidator
             base_path('resources/terminal'),
             base_path('domain/Projects/resources/terminal'),
             base_path('domain/Terminals/resources/terminal'),
-            base_path('resources/host-scripts'),
-            base_path('domain/Projects/resources/host-scripts'),
         ];
     }
 
@@ -82,9 +80,7 @@ final readonly class ScriptChoiceValidator extends CodeValidator
         $faults = [];
 
         foreach (explode("\n", $file->code) as $index => $line) {
-            $readsChoice = self::readsChoice($line);
-
-            if ($readsChoice) {
+            if (self::readsChoice($line)) {
                 $lineNumber = $index + 1;
 
                 $faults[] = "{$path}:{$lineNumber}";

@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\Attributes\WritesRecords;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -17,6 +14,9 @@ use Domain\Memory\Models\Memory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ChatDockDataResolver::class)]
 final class ChatDockDataResolverTest extends EngineTestCase

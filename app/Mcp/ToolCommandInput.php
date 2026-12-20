@@ -8,7 +8,6 @@ use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandInput;
-use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -29,8 +28,7 @@ final readonly class ToolCommandInput implements CommandInput
     public function __construct(private Request $request, private RecordTypeRegistry $types) {}
 
     /**
-     * The argument the parameter is filled from, with the id of each actor and record it names. A child is named under
-     * the root of the same call.
+     * The argument the parameter is filled from, with the id of each actor and record it names.
      */
     #[Override]
     public function valueFor(ReflectedParameter $parameter): mixed
@@ -40,10 +38,6 @@ final readonly class ToolCommandInput implements CommandInput
 
         foreach ($this->idReaderOf($parameter, $argument) as $idOf) {
             return self::idsIn($value, $idOf);
-        }
-
-        foreach (Child::classOf($parameter) as $class) {
-            return $this->childIdOf($class, $value);
         }
 
         return $value;
@@ -71,9 +65,9 @@ final readonly class ToolCommandInput implements CommandInput
             return Some::create($this->types->actorIdOf(...));
         }
 
-        return $this->recordClassOf($parameter, $argument)->map(
-            fn (string $class): Closure => $this->types->idOf($class, ?),
-        );
+        $class = Child::classOf($parameter)->orElse($this->recordClassOf($parameter, $argument));
+
+        return $class->map(fn (string $class): Closure => $this->types->idOf($class, ?));
     }
 
     /**
@@ -111,31 +105,5 @@ final readonly class ToolCommandInput implements CommandInput
         }
 
         return $idOf($given);
-    }
-
-    /**
-     * The id of the child the agent named under the root of the call; a value that is no text or number, or that comes
-     * without its root, stays as it was sent.
-     *
-     * @param  class-string<ChildModel>  $class
-     * @param  mixed  $given
-     * @return mixed
-     */
-    private function childIdOf(string $class, mixed $given): mixed
-    {
-        if (! is_string($given) && ! is_int($given)) {
-            return $given;
-        }
-
-        $rootType = $class::rootType();
-        $rootClass = $this->types->classOf($rootType);
-        $rootName = $this->request->all()[$rootType] ?? null;
-        $rootId = self::idsIn($rootName, $this->types->idOf($rootClass, ?));
-
-        if (! is_string($rootId)) {
-            return $given;
-        }
-
-        return $this->types->childIdOf($class, $rootId, $given);
     }
 }

@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Records;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\Contracts\SequentialRecord;
-use App\Engine\Domains\DomainModel;
-use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Records\Exceptions\RecordNumberUnknown;
+use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -21,15 +18,10 @@ use Override;
 
 /**
  * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the
- * engine's service provider from each domain's recordTypes().
+ * engine's service provider from the models each domain registers.
  */
 final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
 {
-    /**
-     * The scope every numbered record takes from MatchesNumber.
-     */
-    private const string NUMBER_SCOPE = 'withNumber';
-
     /**
      * The type name that stands for the record's class.
      */
@@ -63,6 +55,17 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     public function findRecord(RecordReference $reference): Option
     {
         return Option::fromValue(array_first($this->findRecords([$reference])));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function findShownRecord(RecordReference $reference): Option
+    {
+        return $this->findClassOf($reference->type)->flatMap(
+            static fn (string $class): Option => $class::shownQuery()->whereKey($reference->id)->option(),
+        );
     }
 
     /**
@@ -131,13 +134,9 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     {
         $reference = RecordReference::fromText($text);
 
-        if (! ctype_digit($reference->id)) {
-            return $reference;
-        }
+        self::assertNoNumber($reference->type, $reference->id);
 
-        $record = $this->recordNumbered($reference->type, $reference->id);
-
-        return RecordReference::of($record);
+        return $reference;
     }
 
     /**
@@ -146,14 +145,12 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     #[Override]
     public function idOf(string $class, string|int $given): string
     {
-        $type = (string) Relation::getMorphAlias($class);
-        $named = Str::chopStart((string) $given, "{$type}:");
+        $type = array_search($class, Relation::morphMap(), strict: true) ?: Str::snake(class_basename($class));
+        $id = Str::chopStart((string) $given, "{$type}:");
 
-        if (! self::isNumberOf($class, $named)) {
-            return $named;
-        }
+        self::assertNoNumber($type, $id);
 
-        return (string) $this->recordNumbered($type, $named)->getKey();
+        return $id;
     }
 
     /**
@@ -171,24 +168,6 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
         }
 
         return (string) $given;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function childIdOf(string $class, string $rootId, string|int $given): string
-    {
-        if (! self::isNumberOf($class, $given)) {
-            return (string) $given;
-        }
-
-        $rootClass = $this->classOf($class::rootType());
-        $roots = $rootClass::offeredQuery()->whereKey($rootId);
-        $children = $class::queryUnder($roots);
-        $type = Str::snake(class_basename($class));
-
-        return (string) self::numberedIn($children, $type, $given)->getKey();
     }
 
     /**
@@ -215,51 +194,6 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     }
 
     /**
-     * Whether the value is a number that names a record of the class.
-     *
-     * @param  class-string<DomainModel>  $class
-     * @param  string|int  $given
-     * @return bool
-     */
-    private static function isNumberOf(string $class, string|int $given): bool
-    {
-        return ctype_digit((string) $given) && Reflector::isStrictSubtype($class, SequentialRecord::class);
-    }
-
-    /**
-     * The record of the type with the number; refused when the type has no numbers or no such record.
-     */
-    private function recordNumbered(string $type, string $number): RootModel
-    {
-        $class = $this->classOf($type);
-
-        if (! Reflector::isStrictSubtype($class, SequentialRecord::class)) {
-            throw RecordNumberUnknown::withoutNumbers($type);
-        }
-
-        return self::numberedIn($class::offeredQuery(), $type, $number);
-    }
-
-    /**
-     * The record of the query with the number; refused when it holds none.
-     *
-     * @template TModel of DomainModel
-     *
-     * @param  ModelQuery<TModel>  $query
-     * @param  string  $type
-     * @param  string|int  $given
-     * @return TModel
-     */
-    private static function numberedIn(ModelQuery $query, string $type, string|int $given): DomainModel
-    {
-        $number = (int) $given;
-
-        $query->scopes([self::NUMBER_SCOPE => $number]);
-
-        return $query->option()->getOrThrow(RecordNumberUnknown::for($type, $number));
-    }
-
-    /**
      * The class when it is a root model; none for any other.
      *
      * @param  string  $class
@@ -272,5 +206,15 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
         }
 
         return new None();
+    }
+
+    /**
+     * Refuses a number in place of an id.
+     */
+    private static function assertNoNumber(string $type, string $given): void
+    {
+        if (ctype_digit($given)) {
+            throw RecordNamedByNumber::for($type, $given);
+        }
     }
 }

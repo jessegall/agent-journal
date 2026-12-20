@@ -1,17 +1,14 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import ComposerButton from "@components/button/ComposerButton.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
-import Icon from "@components/icon/Icon.vue";
 import Popover from "@components/menu/Popover.vue";
-import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
-import GhostButton from "@components/button/GhostButton.vue";
-import ChatAgentMenuHead from "./ChatAgentMenuHead.vue";
-import ChatAgentUsage from "./ChatAgentUsage.vue";
 import type { ChatAgentMenuData } from "@generated/types/chat";
+import ChatAgentChoices from "./ChatAgentChoices.vue";
+import ChatAgentMenuHead from "./ChatAgentMenuHead.vue";
 
 /**
- * The chat's agent at the right below the message box, whose menu opens above it: the agent with its driver and model and
- * its own menu, and dropdowns of its model and effort.
+ * The chat's agent at the right below the message box, whose menu opens above it: how full it is, and what it runs on. An
+ * agent in a terminal has a line in place of the choices.
  */
 
 // ----------[ Setup ]----------
@@ -19,42 +16,33 @@ import type { ChatAgentMenuData } from "@generated/types/chat";
 defineProps<{
     menu: ChatAgentMenuData;
 }>();
-
-// ----------[ State ]----------
-
-const isOpen = ref(false);
 </script>
 
 <template>
-    <Popover v-model:open="isOpen" :label="menu.label" align="right" side="above" :width="320">
-        <template #trigger="{ open, toggle }">
-            <GhostButton
-                size="small"
-                aria-haspopup="dialog"
-                :aria-expanded="open"
-                data-agent-menu-trigger
-                @click="toggle"
-            >
-                <DriverMark :mark="menu.agent.mark" :size="12" />
-                <span class="truncate">{{ menu.agent.name }}</span>
-                <Icon name="chevron-down" :size="12" />
-            </GhostButton>
-        </template>
-        <div class="flex flex-col" data-agent-menu>
-            <ChatAgentMenuHead :agent="menu.agent" />
-            <template v-if="menu.agent.context || menu.agent.accountLimits">
-                <ChatAgentUsage :context="menu.agent.context" :account-limits="menu.agent.accountLimits" />
+    <template v-if="menu.agent.choices">
+        <ChatAgentChoices :agent="menu.agent" :choices="menu.agent.choices" />
+    </template>
+    <template v-else>
+        <Popover :label="menu.label" align="right" side="above" :width="300" sheet-on-phone>
+            <template #trigger="{ open, toggle, panelId }">
+                <ComposerButton
+                    :label="menu.agent.name"
+                    :expanded="open"
+                    :panel-id="panelId"
+                    data-agent-menu-trigger
+                    @click="toggle"
+                >
+                    <template #leading><DriverMark :mark="menu.agent.mark" :size="12" /></template>
+                </ComposerButton>
             </template>
-            <template v-if="menu.agent.settings.length > 0">
-                <div class="flex flex-col px-3 py-1" data-agent-settings>
-                    <template v-for="setting in menu.agent.settings" :key="setting.title">
-                        <ReaderSettingSelect :setting="setting" />
-                    </template>
-                </div>
-            </template>
-            <template v-if="menu.agent.settingsNote">
-                <p class="px-3 py-2.5 text-small text-text-3" data-agent-settings-note>{{ menu.agent.settingsNote }}</p>
-            </template>
-        </div>
-    </Popover>
+            <div data-agent-menu>
+                <ChatAgentMenuHead :agent="menu.agent" />
+                <template v-if="menu.agent.settingsNote">
+                    <p class="m-0 px-3 py-2.5 text-small text-text-3" data-agent-settings-note>
+                        {{ menu.agent.settingsNote }}
+                    </p>
+                </template>
+            </div>
+        </Popover>
+    </template>
 </template>

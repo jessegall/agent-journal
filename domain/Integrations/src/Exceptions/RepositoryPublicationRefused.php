@@ -16,7 +16,11 @@ final class RepositoryPublicationRefused extends DomainRefusal
      */
     public static function notPublishable(): self
     {
-        return new self('publication.not_publishable', __('integrations.repository_publication_refused.not_publishable'), 'project');
+        return new self(
+            'publication.not_publishable',
+            __('integrations.repository_publication_refused.not_publishable'),
+            'project',
+        );
     }
 
     /**
@@ -24,7 +28,11 @@ final class RepositoryPublicationRefused extends DomainRefusal
      */
     public static function nameTaken(string $name): self
     {
-        return new self('publication.name_taken', __('integrations.repository_publication_refused.name_taken', ['name' => $name]), 'name');
+        return new self(
+            'publication.name_taken',
+            __('integrations.repository_publication_refused.name_taken', ['name' => $name]),
+            'name',
+        );
     }
 
     /**

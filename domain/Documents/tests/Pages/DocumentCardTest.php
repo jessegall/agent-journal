@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
@@ -15,6 +13,8 @@ use Domain\Documents\Data\DocumentCardData;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Http\DocumentCard;
 use Domain\Documents\Models\Document;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(DocumentCard::class)]
 final class DocumentCardTest extends EngineTestCase
@@ -32,6 +32,8 @@ final class DocumentCardTest extends EngineTestCase
                 ),
             ),
         );
+
+        $this->travel(1)->hours();
 
         $this->dispatch(new UpdateDocumentCommand($document->id, UpdateDocumentData::new(body: '# Blueprint, again')));
 

@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests;
 
 use App\Engine\Domains\Exceptions\RelationNotSelected;
-use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use App\Engine\Domains\Paginated;
+use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(InboxFilters::class)]
 final class InboxFiltersTest extends EngineTestCase
@@ -24,9 +24,9 @@ final class InboxFiltersTest extends EngineTestCase
         $second = $this->inbox('Second');
         $inboxes = $this->domain(InboxesApi::class);
 
-        $this->assertSame([$second->id, $first->id], $inboxes->findMany([$second->id, $first->id])->keys()->all());
+        $this->assertSame([$second->id, $first->id], $inboxes->findManyById([$second->id, $first->id])->keys()->all());
 
-        $actual = $inboxes->findMany($second->id, 'gone', $first->id)->keys()->all();
+        $actual = $inboxes->findManyById([$second->id, 'gone', $first->id])->keys()->all();
 
         $this->assertSame(
             [$second->id, $first->id],
@@ -45,7 +45,7 @@ final class InboxFiltersTest extends EngineTestCase
 
         DB::enableQueryLog();
 
-        $this->assertCount(0, $this->domain(InboxesApi::class)->findMany([]));
+        $this->assertCount(0, $this->domain(InboxesApi::class)->findManyById([]));
         $this->assertSame([], DB::getQueryLog());
     }
 
@@ -54,13 +54,6 @@ final class InboxFiltersTest extends EngineTestCase
         $this->expectException(InvalidArgumentException::class);
 
         $this->domain(InboxesApi::class)->findMany(InboxFilters::all());
-    }
-
-    public function test_ids_beside_filters_are_refused(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        $this->domain(InboxesApi::class)->findMany(InboxFilters::all(), 'one');
     }
 
     public function test_an_actor_finds_only_the_inboxes_it_is_in(): void
@@ -73,12 +66,8 @@ final class InboxFiltersTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
 
         $this->assertSame([$actorInbox->id], $inboxes->findMany($filters)->keys()->all());
-        $this->assertTrue($inboxes->find($actorInbox->id, $filters)->isDefined());
-        $this->assertFalse($inboxes->exists($foreignInbox->id, new Some($filters)));
-
-        $this->expectException(ModelNotFoundException::class);
-
-        $inboxes->findOrFail($foreignInbox->id, $filters);
+        $this->assertTrue(Option::fromValue($inboxes->findMany($filters->only($actorInbox->id))->first())->isDefined());
+        $this->assertFalse($inboxes->findMany($filters->only($foreignInbox->id))->isNotEmpty());
     }
 
     public function test_a_hidden_inbox_is_left_out_of_those_shown(): void
@@ -102,8 +91,12 @@ final class InboxFiltersTest extends EngineTestCase
         $inboxes->create(label: 'Half done', members: [$actor]);
 
         $found = $inboxes->create(label: '50% done', members: [$actor]);
+        $withUnreadCount = InboxFilters::forActor($actor)->labelContains('% DONE')->withUnreadCount($actor);
 
-        $page = $inboxes->paginate(5, InboxFilters::forActor($actor)->labelContains('% DONE')->withUnreadCount($actor));
+        $page = $inboxes->findMany(
+            $withUnreadCount,
+            new Paginated(5),
+        );
 
         $this->assertSame([$found->id], array_column($page->items(), 'id'));
         $this->assertSame(0, $page->items()[0]->unreadCount());
@@ -114,19 +107,22 @@ final class InboxFiltersTest extends EngineTestCase
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$actor]);
-        $found = $inboxes->findOrFail($inbox->id, InboxFilters::all()->withMembers());
+        $found = $inboxes->findMany(InboxFilters::all()->withMembers()->only($inbox->id))->sole();
 
         $this->assertSame([$actor->actorId()], $found->memberActorIds());
 
         $this->expectException(RelationNotSelected::class);
 
-        $inboxes->findOrFail($inbox->id)->memberActorIds();
+        $inboxes->findOrFailById($inbox->id)->memberActorIds();
     }
 
     public function test_an_inbox_without_members_has_an_empty_list_of_them(): void
     {
         $inbox = $this->inbox('Empty');
-        $found = $this->domain(InboxesApi::class)->findOrFail($inbox->id, InboxFilters::all()->withMembers());
+
+        $found = $this->domain(InboxesApi::class)
+            ->findMany(InboxFilters::all()->withMembers()->only($inbox->id))
+            ->sole();
 
         $this->assertSame([], $found->memberActorIds());
     }

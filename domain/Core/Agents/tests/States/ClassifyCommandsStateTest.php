@@ -17,12 +17,12 @@ use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationC
 use App\Engine\Shell\Data\LearnShellClassificationData;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(ClassifyCommandsState::class)]
 final class ClassifyCommandsStateTest extends EngineTestCase

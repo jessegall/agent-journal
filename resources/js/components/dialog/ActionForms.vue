@@ -14,7 +14,7 @@ const props = defineProps<{
 
 // ----------[ Lifecycle ]----------
 
-provideActionScope({ forms: () => props.forms });
+provideActionScope(() => props.forms);
 </script>
 
 <template>

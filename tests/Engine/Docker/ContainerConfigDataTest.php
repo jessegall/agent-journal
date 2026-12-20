@@ -6,8 +6,8 @@ namespace Tests\Engine\Docker;
 
 use App\Engine\Docker\Data\ContainerConfigData;
 use App\Engine\Docker\Dto\ContainerStart;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ContainerConfigData::class)]
 final class ContainerConfigDataTest extends EngineTestCase

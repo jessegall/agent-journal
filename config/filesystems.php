@@ -31,6 +31,15 @@ return [
     */
 
     'disks' => [
+
+        // The pictures and files of every written text: <type>/<record>/<id>/<name>, on the uploads volume.
+        'texts' => [
+            'driver' => 'local',
+            'root' => env('JOURNAL_UPLOADS_ROOT', '/srv/journal/uploads').'/texts',
+            // Readable by the agent containers' own user, which runs under another id than the app.
+            'visibility' => 'public',
+            'throw' => true,
+        ],
         'process-output' => [
             'driver' => 'local',
             'root' => storage_path('app/process-output'),
@@ -42,7 +51,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

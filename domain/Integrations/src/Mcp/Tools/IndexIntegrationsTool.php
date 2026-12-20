@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Mcp\Contracts\SensitiveTool;
+use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\IntegrationOffer;
@@ -17,14 +17,15 @@ use Illuminate\Support\Collection;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 use Spatie\LaravelData\Optional;
 
+#[SensitiveTool]
+#[Name('integrations_index')]
 #[Description('integrations.mcp.tools.index.description')]
-final class IndexIntegrationsTool extends JournalTool implements SensitiveTool
+final class IndexIntegrationsTool extends JournalTool
 {
-    protected string $name = 'integrations_index';
-
     public function __construct(
         private readonly IntegrationRegistry $services,
         private readonly InstallationAddress $address,
@@ -81,7 +82,7 @@ final class IndexIntegrationsTool extends JournalTool implements SensitiveTool
 
         if ($account instanceof IntegrationAccount) {
             $values['state'] = $account->readiness()->value;
-            $values['account'] = $account->number;
+            $values['account'] = $account->id;
             $values['accountHref'] = $this->address->route('integrations.show', ['integration' => $account->id]);
         }
 

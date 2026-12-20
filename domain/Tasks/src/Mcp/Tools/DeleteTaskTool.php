@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('tasks_delete')]
 #[Description('tasks.mcp.tools.delete.description')]
 final class DeleteTaskTool extends CommandTool
 {
-    protected string $name = 'tasks_delete';
-
     protected string $command = DeleteTaskCommand::class;
 
     /**

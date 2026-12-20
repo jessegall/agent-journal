@@ -7,8 +7,6 @@ namespace Domain\Chat\Tests\Support;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\TextBlockData;
 use Domain\Chat\Broadcasts\ChatAgentWordsWritten;
 use Domain\Chat\Data\ChatAgentTextData;
@@ -16,6 +14,8 @@ use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(AgentTextFeed::class)]
 final class AgentTextFeedTest extends EngineTestCase
@@ -61,6 +61,24 @@ final class AgentTextFeedTest extends EngineTestCase
 
         $this->assertTrue($reply->thought->isEmpty());
         $this->assertSame(['<p>Done</p>'], self::htmlOf($reply));
+    }
+
+    public function test_what_the_agent_wrote_stays_when_it_thinks_again_and_writes_on(): void
+    {
+        $origin = $this->chatOrigin();
+        $feed = $this->feed();
+
+        $feed->receive($origin, new TurnTextPiece(DriverTextType::Reply, 1, 1, 'First'));
+        $feed->receive($origin, new TurnTextPiece(DriverTextType::Thinking, 2, 1, 'One more thing.'));
+
+        $thinking = $feed->textOf($origin)->get();
+
+        $this->assertSame('One more thing.', $thinking->thought->get());
+        $this->assertSame(['<p>First</p>'], self::htmlOf($thinking));
+
+        $feed->receive($origin, new TurnTextPiece(DriverTextType::Reply, 3, 1, 'Second'));
+
+        $this->assertSame(['<p>First</p>', '<p>Second</p>'], self::htmlOf($feed->textOf($origin)->get()));
     }
 
     public function test_a_reply_is_sent_from_the_first_block_that_changed_as_its_message_will_be_drawn(): void

@@ -4,19 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
-use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
-use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Domains\ScheduledJob;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
@@ -31,21 +25,12 @@ use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccou
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
+use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
-use Domain\Integrations\Http\Pages\AddIntegrationPage;
-use Domain\Integrations\Http\Pages\AddProject\AddGithubAccountsPage;
-use Domain\Integrations\Http\Pages\AddProject\AddGithubCommandPage;
-use Domain\Integrations\Http\Pages\AddProject\AddGithubConnectingPage;
-use Domain\Integrations\Http\Pages\AddProject\AddGithubProjectPage;
-use Domain\Integrations\Http\Pages\AddProject\AddGithubRepositoriesPage;
-use Domain\Integrations\Http\Pages\AddProject\AddGithubRepositoryPreviewPage;
-use Domain\Integrations\Http\Pages\AddProject\AddGithubTokenPage;
-use Domain\Integrations\Http\Pages\IntegrationApprovePage;
 use Domain\Integrations\Http\Pages\IntegrationListPage;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
-use Domain\Integrations\Http\Pages\IntegrationTokenPage;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubConnectingSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubRepositoriesSetupPage;
@@ -70,7 +55,53 @@ use Override;
  * The Integrations domain: an actor's accounts with outside services, GitHub first, and the repositories cloned into
  * projects through them.
  */
-final readonly class IntegrationsDomain implements Domain, ExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
+#[Registers(
+    models: ['integration' => IntegrationAccount::class],
+    commands: [
+        CreateIntegrationAccountCommand::class,
+        UpdateIntegrationAccountCommand::class,
+        RenewConnectCodeCommand::class,
+        RenewIntegrationAccountCommand::class,
+        DeleteIntegrationAccountCommand::class,
+        CreateRepositoryImportCommand::class,
+        UpdateRepositoryImportCommand::class,
+        StartCloneAttemptCommand::class,
+        StartRepositoryReimportCommand::class,
+        CreateRepositoryPublicationCommand::class,
+        UpdateRepositoryPublicationCommand::class,
+        StartPushAttemptCommand::class,
+    ],
+    tools: [
+        CreateIntegrationAccountTool::class,
+        DeleteIntegrationAccountTool::class,
+        CreateRepositoryImportTool::class,
+        IndexIntegrationsTool::class,
+        ReadIntegrationTool::class,
+    ],
+    pages: [
+        IntegrationsIndexPage::class,
+        IntegrationListPage::class,
+        IntegrationShowPage::class,
+        GithubSetupPage::class,
+        GithubCommandSetupPage::class,
+        GithubTokenSetupPage::class,
+        GithubRepositoriesSetupPage::class,
+        GithubRepositoryPreviewSetupPage::class,
+        GithubConnectingSetupPage::class,
+    ],
+    extensions: [
+        RunningCloneWork::class,
+        GithubSetupOption::class,
+        GithubRepositoriesMenu::class,
+        ServiceFileValidator::class,
+        RecloneMenuExtension::class,
+        PublishProjectMenuExtension::class,
+        RepositoryImportReaderExtension::class,
+        AccountRecipientReaderExtension::class,
+        ResumeCloneWork::class,
+    ],
+)]
+final readonly class IntegrationsDomain implements Domain
 {
     #[Override]
     public function title(): string
@@ -93,37 +124,6 @@ final readonly class IntegrationsDomain implements Domain, ExtensionProvider, Ru
     }
 
     #[Override]
-    public function commands(): array
-    {
-        return [
-            CreateIntegrationAccountCommand::class,
-            UpdateIntegrationAccountCommand::class,
-            RenewConnectCodeCommand::class,
-            RenewIntegrationAccountCommand::class,
-            DeleteIntegrationAccountCommand::class,
-            CreateRepositoryImportCommand::class,
-            UpdateRepositoryImportCommand::class,
-            StartCloneAttemptCommand::class,
-            StartRepositoryReimportCommand::class,
-            CreateRepositoryPublicationCommand::class,
-            UpdateRepositoryPublicationCommand::class,
-            StartPushAttemptCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [
-            CreateIntegrationAccountTool::class,
-            DeleteIntegrationAccountTool::class,
-            CreateRepositoryImportTool::class,
-            IndexIntegrationsTool::class,
-            ReadIntegrationTool::class,
-        ];
-    }
-
-    #[Override]
     public function listeners(): array
     {
         return [];
@@ -142,51 +142,7 @@ final readonly class IntegrationsDomain implements Domain, ExtensionProvider, Ru
     }
 
     #[Override]
-    public function screens(): array
-    {
-        return [
-            IntegrationsIndexPage::class,
-            AddIntegrationPage::class,
-            IntegrationApprovePage::class,
-            IntegrationListPage::class,
-            IntegrationTokenPage::class,
-            IntegrationShowPage::class,
-            GithubSetupPage::class,
-            GithubCommandSetupPage::class,
-            GithubTokenSetupPage::class,
-            GithubRepositoriesSetupPage::class,
-            GithubRepositoryPreviewSetupPage::class,
-            GithubConnectingSetupPage::class,
-            AddGithubProjectPage::class,
-            AddGithubTokenPage::class,
-            AddGithubCommandPage::class,
-            AddGithubAccountsPage::class,
-            AddGithubRepositoriesPage::class,
-            AddGithubRepositoryPreviewPage::class,
-            AddGithubConnectingPage::class,
-        ];
-    }
-
-    #[Override]
-    public function recordTypes(): array
-    {
-        return ['integration' => IntegrationAccount::class];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new ModelSearch(IntegrationAccount::class);
-    }
-
-    #[Override]
     public function settings(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function states(): array
     {
         return [];
     }
@@ -203,30 +159,5 @@ final readonly class IntegrationsDomain implements Domain, ExtensionProvider, Ru
                 position: 30,
             ),
         );
-    }
-
-    #[Override]
-    public function scheduledJobs(): array
-    {
-        return [new ScheduledJob(ResumeCloneWork::class, 1)];
-    }
-
-    #[Override]
-    public function runningWorkSources(): array
-    {
-        return [RunningCloneWork::class];
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [
-            GithubSetupOption::class,
-            ServiceFileValidator::class,
-            RecloneMenuExtension::class,
-            PublishProjectMenuExtension::class,
-            RepositoryImportReaderExtension::class,
-            AccountRecipientReaderExtension::class,
-        ];
     }
 }

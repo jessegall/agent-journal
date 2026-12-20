@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Keywords\LocalStoreKeyword;
 use Override;
 
@@ -22,7 +23,7 @@ final class LocalStoreNode extends StoreNode
     #[Override]
     public function keyword(): string
     {
-        return LocalStoreKeyword::words();
+        return Keyword::of(LocalStoreKeyword::class)->words;
     }
 
     /**

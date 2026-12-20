@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Engine\Options\Option;
-use App\Http\Requests\Concerns\HasNextAddress;
-use App\Http\Requests\Concerns\ParsesOptionalInput;
+use App\Http\Requests\Concerns\HasNextStep;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -15,8 +14,7 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class GithubTokenRequest extends FormRequest
 {
-    use HasNextAddress;
-    use ParsesOptionalInput;
+    use HasNextStep;
 
     /**
      * The token, when given, is a string.
@@ -26,7 +24,7 @@ final class GithubTokenRequest extends FormRequest
     public function rules(): array
     {
         return [
-            ...self::nextAddressRules(),
+            ...self::nextStepRules(),
             'token' => ['nullable', 'string', 'max:255'],
         ];
     }

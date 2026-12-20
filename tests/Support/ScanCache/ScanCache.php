@@ -362,9 +362,7 @@ final class ScanCache
         $waiting = [];
 
         foreach ($batch as $path => $indexes) {
-            $isMissing = self::isMissingIn($cached, $identities, $indexes, $checkoutPaths[$path]);
-
-            if (! $isMissing) {
+            if (! self::isMissingIn($cached, $identities, $indexes, $checkoutPaths[$path])) {
                 self::fillFile($byScan, $identities, $indexes, $path, $checkoutPaths[$path], $cached);
 
                 continue;

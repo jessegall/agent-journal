@@ -7,7 +7,6 @@ namespace Domain\Projects\Support;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
-use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -66,7 +65,7 @@ final readonly class FileLister
         $source = $this->folderSources->sourceOf($storage);
 
         $result = $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [
-            Mount::readOnly($source, self::MOUNTED_FOLDER),
+            $source->readOnlyAt(self::MOUNTED_FOLDER),
         ], self::SECONDS_LIMIT);
 
         return self::listIn($result);

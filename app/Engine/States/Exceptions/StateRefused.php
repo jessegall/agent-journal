@@ -44,6 +44,14 @@ final class StateRefused extends LogicException
     }
 
     /**
+     * Fails for two states stored under one name.
+     */
+    public static function duplicateName(string $name, string $first, string $second): self
+    {
+        return new self("The state name {$name} is used by both {$first} and {$second}.");
+    }
+
+    /**
      * Fails for a state that names a key field it has no public string property for.
      */
     public static function badKeyField(string $class, string $field): self

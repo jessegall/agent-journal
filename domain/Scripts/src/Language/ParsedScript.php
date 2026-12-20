@@ -57,7 +57,9 @@ final readonly class ParsedScript
         $global = $this->globalScopes()[0] ?? null;
         $chosen = $local->getOrElse($global);
 
-        return Option::fromValue($chosen)->map(static fn (LocalScopeNode|GlobalScopeNode $scope): string => $scope->scope);
+        return Option::fromValue($chosen)->map(
+            static fn (LocalScopeNode|GlobalScopeNode $scope): string => $scope->scope,
+        );
     }
 
     /**

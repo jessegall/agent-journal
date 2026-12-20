@@ -416,10 +416,8 @@ final readonly class BindingRulesValidator extends CodeValidator
                     $fixtures,
                 ]);
 
-                $facts = $validator->validate($findingsInFolders);
-
                 $violations = BindingRulesValidator::faultsOf(
-                    $facts,
+                    $validator->validate($findingsInFolders),
                     $owners,
                 );
 

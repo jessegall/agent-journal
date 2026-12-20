@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Screens\Exceptions\ScreenRefused;
 use App\Http\Screens\PageRouteReader;
 use Tests\Fixtures\Screens\BoardNotesScreen;
 use Tests\Fixtures\Screens\BoardPage;
 use Tests\Fixtures\Screens\BoardShowPage;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(PageRouteReader::class)]
 final class PageRouteReaderTest extends EngineTestCase

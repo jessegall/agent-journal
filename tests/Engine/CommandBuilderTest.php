@@ -8,14 +8,14 @@ use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandInput;
 use App\Engine\Bus\Exceptions\CommandValueMissing;
 use App\Engine\Reflection\ReflectedParameter;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Override;
 use Spatie\LaravelData\Data;
 use Tests\Fixtures\CommandBuilder\PaintColour;
 use Tests\Fixtures\CommandBuilder\PaintCommand;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(CommandBuilder::class)]
 final class CommandBuilderTest extends EngineTestCase

@@ -9,7 +9,6 @@ use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
-use App\Http\Data\ReaderSettingData;
 
 /**
  * An agent as other domains get it: the actor it is, its names and what it runs on.
@@ -64,9 +63,8 @@ interface AgentContract extends Actor, ApiRecord
     public bool $isNative { get; }
 
     /**
-     * Its model and effort as dropdowns, each value with the address that saves it; none when it offers no choice.
-     *
-     * @return list<ReaderSettingData>
+     * Whether a page offers its model and effort to choose: not for a subagent of a driver, nor for a driver that keeps its
+     * own settings.
      */
-    public function settings(): array;
+    public function hasChoosableSettings(): bool;
 }

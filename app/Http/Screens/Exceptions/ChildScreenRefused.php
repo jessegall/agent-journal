@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Screens\Exceptions;
 
-use App\Http\Screens\Contracts\ChildScreen;
+use App\Http\Screens\Attributes\ChildScreen;
 use LogicException;
 
 /**
@@ -21,23 +21,15 @@ final class ChildScreenRefused extends LogicException
     }
 
     /**
-     * The child is not a page with a key, a label, a route and a position.
-     */
-    public static function notChildScreen(string $child): self
-    {
-        return new self("{$child} is registered as a child screen but does not implement ChildScreen.");
-    }
-
-    /**
      * Two children of one page use the same key, so the key no longer names one of them.
      *
-     * @param  class-string<ChildScreen>  $registered
-     * @param  class-string<ChildScreen>  $added
+     * @param  class-string  $registered
+     * @param  class-string  $added
      * @return self
      */
     public static function sameKey(string $registered, string $added): self
     {
-        $key = $added::key();
+        $key = ChildScreen::of($added)->key;
 
         return new self("{$added} uses the key {$key}, which {$registered} uses beside it already.");
     }

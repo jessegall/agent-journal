@@ -14,9 +14,9 @@ use App\Engine\Shell\Data\LearnShellClassificationData;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Override;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(LearnedShapeClassifier::class)]
 final class LearnedShapeClassifierTest extends EngineTestCase

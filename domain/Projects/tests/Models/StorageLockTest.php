@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Models;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Models\Project;
@@ -13,6 +11,8 @@ use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(StorageLock::class)]
 final class StorageLockTest extends EngineTestCase

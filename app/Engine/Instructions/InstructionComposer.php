@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace App\Engine\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\ClassSelection;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\JournalClass;
+use App\Engine\Instructions\Attributes\PlaceholderKey;
 use App\Engine\Instructions\Contracts\InstructionFilter;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Instructions\Contracts\InstructionSource;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
-use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
 use Closure;
-use Illuminate\Contracts\Container\Container;
 use Override;
 
 /**
@@ -22,14 +23,8 @@ use Override;
  */
 final readonly class InstructionComposer implements Contracts\InstructionComposer
 {
-    /**
-     * The engine placeholders.
-     */
-    private const array ENGINE_PLACEHOLDERS = [JournalToolsPlaceholder::class];
-
     public function __construct(
-        private DomainRegistry $domains,
-        private Container $container,
+        private Journal $journal,
         private PlaceholderFiller $filler,
         private InstructionReader $reader,
     ) {}
@@ -143,13 +138,9 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function piecesFor(Actor $actor): array
     {
-        $sources = $this->domains->extensionClassesOf(InstructionSource::class);
+        $pieces = $this->reader->shippedPieces($this->journal->domains()->make());
 
-        $pieces = $this->reader->shippedPieces($this->domains->domains());
-
-        foreach ($sources as $class) {
-            $source = $this->container->make($class);
-
+        foreach ($this->journal->extensions()->implementing(InstructionSource::class)->make() as $source) {
             array_push($pieces, ...$source->instructionsFor($actor));
         }
 
@@ -214,26 +205,13 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function refusedKeysFor(Actor $actor): array
     {
-        $classes = $this->domains->extensionClassesOf(InstructionFilter::class);
-
         $keys = [];
 
-        foreach ($classes as $class) {
-            array_push($keys, ...$this->filterOf($class)->refusedKeys($actor));
+        foreach ($this->journal->extensions()->implementing(InstructionFilter::class)->make() as $filter) {
+            array_push($keys, ...$filter->refusedKeys($actor));
         }
 
         return $keys;
-    }
-
-    /**
-     * The filter of the class.
-     *
-     * @param  class-string<InstructionFilter>  $class
-     * @return InstructionFilter
-     */
-    private function filterOf(string $class): InstructionFilter
-    {
-        return $this->container->make($class);
     }
 
     /**
@@ -243,14 +221,16 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function placeholders(): array
     {
-        $classes = $this->domains->extensionClassesOf(InstructionPlaceholder::class);
+        $named = $this->journal->extensions()->implementing(InstructionPlaceholder::class);
+        $ofDomains = $named->ownedBy($this->journal->domains()->names());
+        $ofJournal = $named->ownedBy([JournalClass::ENGINE]);
 
         $placeholders = [];
 
-        foreach ([...$classes, ...self::ENGINE_PLACEHOLDERS] as $class) {
-            $placeholder = $this->container->make($class);
+        $keyed = ClassSelection::joined($ofDomains, $ofJournal)->groupedBy(PlaceholderKey::class, 'key');
 
-            $placeholders[$placeholder->key()] ??= $placeholder;
+        foreach ($keyed as $key => $group) {
+            $placeholders[$key] = $group->all()[0]->make();
         }
 
         return $placeholders;
@@ -281,7 +261,9 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
             return 0;
         }
 
-        return [$first->section->value, $first->key] <=> [$second->section->value, $second->key];
+        $firstPosition = [$first->section->value, $first->position, $first->key];
+
+        return $firstPosition <=> [$second->section->value, $second->position, $second->key];
     }
 
     /**

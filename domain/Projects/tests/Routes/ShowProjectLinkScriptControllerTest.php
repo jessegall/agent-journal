@@ -7,9 +7,6 @@ namespace Domain\Projects\Tests\Routes;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\MockServer;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
@@ -20,6 +17,9 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Tests\Support\MockServer;
 
 #[Tests(ShowProjectLinkScriptController::class)]
 final class ShowProjectLinkScriptControllerTest extends EngineTestCase
@@ -119,6 +119,15 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
             "{$client}/{$commit}/launcher.sh",
         );
 
+        $expected = realpath($folder)."\tjournal.test\thttp://journal.test\n";
+
+        $this->assertSame(
+            $expected,
+            File::get("{$client}/linked-folders"),
+        );
+
+        $this->assertSame('0600', substr(sprintf('%o', fileperms("{$client}/linked-folders")), -4));
+
         $actual = File::get("{$client}/{$commit}/repository");
 
         $this->assertSame("file://{$home}/repository\n", $actual);
@@ -139,12 +148,12 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist("{$home}/journal-projects");
 
         $this->assertFileEquals(
-            base_path('domain/Projects/resources/host-scripts/journal-stub.sh'),
+            base_path('domain/Projects/resources/terminal/journal-command.sh'),
             "{$folder}/.journal/journal",
         );
 
         $this->assertFileEquals(
-            base_path('domain/Projects/resources/host-scripts/journal-launcher.sh'),
+            base_path('domain/Projects/resources/terminal/journal-command.sh'),
             "{$home}/bin/journal",
         );
     }
@@ -225,7 +234,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertStringContainsString('.journal/journal', $result->output());
 
         $this->assertFileEquals(
-            base_path('domain/Projects/resources/host-scripts/journal-stub.sh'),
+            base_path('domain/Projects/resources/terminal/journal-command.sh'),
             "{$folder}/.journal/journal",
         );
     }
@@ -341,7 +350,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
 
         $this->assertFileEquals(
-            base_path('domain/Projects/resources/host-scripts/journal-launcher.sh'),
+            base_path('domain/Projects/resources/terminal/journal-command.sh'),
             "{$home}/bin/journal",
         );
 
@@ -492,9 +501,8 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
             'journalAddress' => $journalAddress,
             'code' => str_repeat('a', 64),
             'serverName' => 'journal.test',
-            'projectCommand' => File::get(base_path('domain/Projects/resources/host-scripts/journal-stub.sh')),
             'opensJournal' => false,
-            'journalCommand' => File::get(base_path('domain/Projects/resources/host-scripts/journal-launcher.sh')),
+            'journalCommand' => File::get(base_path('domain/Projects/resources/terminal/journal-command.sh')),
             'repository' => $repository,
             'branch' => 'version-6',
             'commit' => $commit,
@@ -523,9 +531,19 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
             "{$source}/domain/Terminals/resources/terminal/launcher.sh",
         );
 
+        $projectFiles = 'domain/Projects/resources/terminal';
+
+        File::ensureDirectoryExists("{$source}/{$projectFiles}/lib");
+
+        foreach (['journal-command.sh', 'lib/linked-folders.sh'] as $file) {
+            File::copy(base_path("{$projectFiles}/{$file}"), "{$source}/{$projectFiles}/{$file}");
+        }
+
         File::put(
             "{$source}/installer/client-files.txt",
-            "launcher.sh\tdomain/Terminals/resources/terminal/launcher.sh\n",
+            "launcher.sh\tdomain/Terminals/resources/terminal/launcher.sh\n"
+            ."journal-command.sh\t{$projectFiles}/journal-command.sh\n"
+            ."lib/linked-folders.sh\t{$projectFiles}/lib/linked-folders.sh\n",
         );
 
         Process::path($source)->run(['git', 'init', '--quiet'])->throw();

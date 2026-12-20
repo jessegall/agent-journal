@@ -60,8 +60,8 @@ final readonly class Refactorer
             A tool takes seconds. This one most likely reads the codebase again and again, or walks the tree its own way.
             Check the code you wrote in it: read files through \$tree->files(<words>) and nodesOf(<class>, <words>), read a
             node and what it changes in one pass, and use the shared parts the tools hand you (TypeFamilyIndex,
-            CallTargetReader, RenameMembersStep) instead of a walk of your own. See "A tool reuses what the tools already
-            have" in .ai/guidelines/refactoring.md.
+            CallTargetReader, RenameMembersStep) instead of a walk of your own. See
+            .ai/guidelines/rules-and-tools.md.
 
             TEXT);
     }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Domain\Terminals\Http\Controllers\ShowTransferMenuController;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ShowTransferMenuController::class)]
 final class ShowTransferMenuControllerTest extends EngineTestCase

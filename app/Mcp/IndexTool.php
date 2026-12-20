@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Options\Option;
 use App\Http\Filters\Contracts\ListFilter;
 use BackedEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -32,18 +33,31 @@ abstract class IndexTool extends JournalTool
     private const int PAGE_SIZE_LIMIT = 100;
 
     /**
+     * The scope every numbered record takes from MatchesNumber.
+     */
+    private const string NUMBER_SCOPE = 'withNumber';
+
+    /**
+     * Whether the records have a number users call them by, which the list gives beside the id and finds them by.
+     */
+    protected bool $isNumbered = true;
+
+    /**
      * Gives the page of the records the filter leaves.
      */
     final public function handle(Request $request): Response
     {
         $query = $this->query($request);
         $page = max(1, $request->integer('page', 1));
-        $size = min(max(1, $request->integer('page_size', self::PAGE_SIZE)), self::PAGE_SIZE_LIMIT);
 
         $this->filterOf($request->string('filter')->toString())->filter($query);
 
-        $records = $query->paginate($size, ['*'], 'page', $page);
-        $items = array_map($this->itemOf(...), $records->items());
+        foreach ($this->numberIn($request) as $number) {
+            $query->scopes([self::NUMBER_SCOPE => $number]);
+        }
+
+        $records = $query->paginate(self::pageSizeOf($request), ['*'], 'page', $page);
+        $items = array_map($this->identifiedItemOf(...), $records->items());
 
         return Response::json([
             'items' => $items,
@@ -51,6 +65,29 @@ abstract class IndexTool extends JournalTool
             'pageSize' => $records->perPage(),
             'total' => $records->total(),
         ]);
+    }
+
+    /**
+     * The number to find; none for records without numbers.
+     *
+     * @param  Request  $request
+     * @return Option<int>
+     */
+    private function numberIn(Request $request): Option
+    {
+        return Option::when($this->isNumbered, static fn (): string => $request->string('number')->toString())
+            ->flatMap(Option::fromValue(...))
+            ->map(intval(...));
+    }
+
+    /**
+     * How many records a page holds: the number the call names, up to the limit.
+     */
+    private static function pageSizeOf(Request $request): int
+    {
+        $requested = max(1, $request->integer('page_size', self::PAGE_SIZE));
+
+        return min($requested, self::PAGE_SIZE_LIMIT);
     }
 
     /**
@@ -63,6 +100,7 @@ abstract class IndexTool extends JournalTool
 
         return [
             ...$this->arguments($schema),
+            ...$this->numberArgument($schema),
             'filter' => $schema->string()->enum($filters)->description(__('core.mcp.index_tool.filter')),
             'page' => $schema->integer()->description(__('core.mcp.index_tool.page')),
             'page_size' => $schema->integer()->description(__('core.mcp.index_tool.page_size')),
@@ -89,7 +127,7 @@ abstract class IndexTool extends JournalTool
     }
 
     /**
-     * One record as the agent reads it.
+     * One record as the agent reads it, beside its id and number.
      *
      * @param  TModel  $record
      * @return array<string, mixed>
@@ -119,5 +157,39 @@ abstract class IndexTool extends JournalTool
     private static function valueOf(BackedEnum $filter): string|int
     {
         return $filter->value;
+    }
+
+    /**
+     * The argument that finds one record by its number; none for records without one.
+     *
+     * @param  JsonSchema  $schema
+     * @return array<string, mixed>
+     */
+    private function numberArgument(JsonSchema $schema): array
+    {
+        if (! $this->isNumbered) {
+            return [];
+        }
+
+        return ['number' => $schema->integer()->description(__('core.mcp.index_tool.number'))];
+    }
+
+    /**
+     * The record with the id every tool takes and the number users call it by.
+     *
+     * @param  TModel  $record
+     * @return array<string, mixed>
+     */
+    private function identifiedItemOf(Model $record): array
+    {
+        if (! $this->isNumbered) {
+            return $this->itemOf($record);
+        }
+
+        return [
+            'id' => $record->getKey(),
+            'number' => $record->getAttribute('number'),
+            ...$this->itemOf($record),
+        ];
     }
 }

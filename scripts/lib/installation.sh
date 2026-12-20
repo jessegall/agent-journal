@@ -12,7 +12,7 @@ write_environment() {
     set_setting SESSION_COOKIE "$(read_setting COMPOSE_PROJECT_NAME)-session"
     set_setting COMPOSE_FILE compose.yaml
     set_setting APP_KEY "base64:$(random_base64 32)"
-    set_setting APP_DEBUG false
+    run_as_production
     set_setting APP_NAME "\"${JOURNAL_NAME:-Agent Journal}\""
     set_setting APP_PORT "$port"
     set_setting APP_URL "http://$host:$port"
@@ -34,6 +34,13 @@ write_environment() {
         write_system_bridge "${JOURNAL_SYSTEM_BRIDGE:-off}"
     fi
     chmod 600 .env
+}
+
+# An installed journal runs as one: no page shows its code or its settings when something fails, and nothing meant for
+# developing it is on.
+run_as_production() {
+    set_setting APP_ENV production
+    set_setting APP_DEBUG false
 }
 
 # Two journals on one machine never share the addresses of their agents' network.
@@ -65,12 +72,24 @@ write_reach() {
 write_where_it_runs() {
     if [ "$1" = server ]; then
         set_setting JOURNAL_ON_SERVER yes
+        write_setup_code
         set_setting APP_BIND 0.0.0.0
         allow_live_origins
         return
     fi
     set_setting JOURNAL_ON_SERVER no
     set_setting APP_BIND 127.0.0.1
+}
+
+# A server is open to anybody who finds it, so its first account is made with a code only the installer prints.
+write_setup_code() {
+    [ "$(read_setting JOURNAL_ON_SERVER)" = yes ] && [ -z "$(read_setting JOURNAL_SETUP_CODE)" ] || return 0
+    set_setting JOURNAL_SETUP_CODE "$(random_hex 8)"
+}
+
+# Prints where the first account is made of the journal at the address: with its code when it has one.
+print_setup_address() {
+    printf '%s/setup%s\n' "$1" "${2:+/open/$2}"
 }
 
 write_system_bridge() {

@@ -7,36 +7,30 @@ namespace Domain\Chat\Http\Menus;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\ChatMarkReader;
 use Domain\Chat\Support\MarkSummary;
 use Override;
 
 /**
- * The menu of one mark of a chat: Copy mark text, with the line the mark shows; none for a mark that is gone.
+ * The menu of one mark of a chat: Copy mark text, with the line the mark shows; none for a mark that
+ * is gone or that the viewer may not read.
  */
-final readonly class MarkMenu implements ContextMenu, LazyMenu
+#[ContextMenu(self::KEY)]
+final readonly class MarkMenu implements LazyMenu
 {
     /**
      * The key.
      */
     public const string KEY = 'chat.mark';
 
-    public function __construct(private MarkSummary $summaries) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
+    public function __construct(private MarkSummary $summaries, private ChatMarkReader $marks) {}
 
     /**
      * {@inheritDoc}
@@ -44,7 +38,7 @@ final readonly class MarkMenu implements ContextMenu, LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        return ChatMark::query()->summaries()->whereKey($request->subject)->option()->map($this->ofMark(...));
+        return $this->marks->find($request->subject, $request->actor)->map($this->ofMark(...));
     }
 
     /**

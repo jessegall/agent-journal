@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine\Domains;
 
 use App\Engine\Domains\OptionBelongsTo;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(OptionBelongsTo::class)]
 final class OptionBelongsToTest extends EngineTestCase

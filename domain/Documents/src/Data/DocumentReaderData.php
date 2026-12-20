@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Documents\Data;
 
 use App\Enums\Icon;
+use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Models\DocumentRevision;
 
 /**
  * A document as the reader beside its list shows it, built from the model.
@@ -18,7 +20,10 @@ final class DocumentReaderData extends RecordReaderData
      */
     public static function fromDocument(Document $document): RecordReaderData
     {
-        $lines = $document->allNewestRevisions()->map->toReaderLine()->values()->all();
+        $lines = array_map(
+            static fn (DocumentRevision $revision): ReaderLineData => $revision->toReaderLine(),
+            $document->newestRevisions()->values()->all(),
+        );
 
         return self::titled($document->title)
             ->withIcon(Icon::Documents)

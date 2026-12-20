@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Pages;
 
-use App\Engine\Domains\DomainRegistry;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuGroupData;
@@ -23,6 +20,8 @@ use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CommentMenuExtension::class)]
 final class CommentMenuExtensionTest extends EngineTestCase
@@ -32,26 +31,22 @@ final class CommentMenuExtensionTest extends EngineTestCase
      */
     private const string COMMENT = 'Agreed.';
 
-    public function test_a_document_leads_with_comment_after_its_main_action_in_its_menu_and_its_reader(): void
+    public function test_a_document_leads_with_comment_in_its_menu(): void
     {
         $this->actor();
 
         $document = $this->document();
 
-        $menuGroups = $this->groupsOf("document:{$document->id}");
-        $readerGroups = $this->get("/documents/{$document->id}")->inertiaProps('reader.menu.groups');
+        $groups = $this->groupsOf("document:{$document->id}");
+        $leading = array_find($groups, static fn (array $group): bool => $group['key'] === MenuGroupData::LEADING);
 
-        foreach ([$menuGroups, $readerGroups] as $groups) {
-            $leading = array_find($groups, static fn (array $group): bool => $group['key'] === MenuGroupData::LEADING);
+        $dialogs = array_column(
+            array_column(array_column(array_column($leading['items'], 'action'), 'page'), 'dialog'),
+            'key',
+        );
 
-            $dialogs = array_column(
-                array_column(array_column(array_column($leading['items'], 'action'), 'page'), 'dialog'),
-                'key',
-            );
-
-            $this->assertSame(DialogReferenceData::to(CommentForm::class)->key, array_last($dialogs));
-            $this->assertSame(MenuGroupData::DELETE, array_last($groups)['key']);
-        }
+        $this->assertSame(DialogReferenceData::to(CommentForm::class)->key, array_last($dialogs));
+        $this->assertSame(MenuGroupData::DELETE, array_last($groups)['key']);
     }
 
     public function test_a_rule_offers_comment_in_a_group_of_its_own(): void
@@ -126,7 +121,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         config(['journal.domains' => array_values(array_diff(config('journal.domains'), [CommentsDomain::class]))]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
 
         $needle = DialogReferenceData::to(CommentForm::class)->key;
         $haystack = $this->groupKeysOf("document:{$document->id}");

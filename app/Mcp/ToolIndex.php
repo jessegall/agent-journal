@@ -4,57 +4,29 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
-use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\JournalClass;
 use App\Engine\Options\Option;
 use App\Mcp\Exceptions\ToolNameConflict;
-use Illuminate\Contracts\Container\Container;
+use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tool;
 use Override;
 
 /**
- * The journal's tools, read once: each tool class by its name, in the engine's order and then each enabled domain's,
+ * The journal's tools, each by the name its Name attribute gives, in the engine's order and then each enabled domain's,
  * with the owner that declares it.
  */
-final class ToolIndex implements Contracts\ToolIndex
+final readonly class ToolIndex implements Contracts\ToolIndex
 {
-    /**
-     * The owner of each tool class, in order.
-     *
-     * @var array<class-string<Tool>, string>
-     */
-    private array $owners = [];
-
-    /**
-     * Each tool class by the name an agent calls it.
-     *
-     * @var array<string, class-string<Tool>>
-     */
-    private array $named = [];
-
-    /**
-     * @param  list<class-string<Tool>>  $engineTools
-     * @param  DomainRegistry  $domains
-     * @param  Container  $container
-     */
-    public function __construct(array $engineTools, DomainRegistry $domains, private Container $container)
-    {
-        $this->add(self::ENGINE, $engineTools);
-
-        foreach ($domains->providing(Domain::class) as $domain) {
-            $tools = array_values(array_filter($domain->tools(), $domains->loads(...)));
-
-            $this->add($domain::class, $tools);
-        }
-    }
+    public function __construct(private Journal $journal) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function owners(): array
+    public function classes(): array
     {
-        return $this->owners;
+        return array_column(array_values($this->named()), 'name');
     }
 
     /**
@@ -63,7 +35,7 @@ final class ToolIndex implements Contracts\ToolIndex
     #[Override]
     public function names(): array
     {
-        $names = array_keys($this->named);
+        $names = array_keys($this->named());
 
         sort($names);
 
@@ -76,28 +48,17 @@ final class ToolIndex implements Contracts\ToolIndex
     #[Override]
     public function classNamed(string $name): Option
     {
-        return Option::fromArraysValue($this->named, $name);
+        return Option::fromArraysValue($this->named(), $name)
+            ->map(static fn (JournalClass $tool): string => $tool->name);
     }
 
     /**
-     * Adds the owner's tools, each under the name an agent calls it.
+     * Each tool by the name an agent calls it; refused when two tools have one name.
      *
-     * @param  string  $owner
-     * @param  list<class-string<Tool>>  $tools
+     * @return array<string, JournalClass<Tool>>
      */
-    private function add(string $owner, array $tools): void
+    private function named(): array
     {
-        foreach ($tools as $class) {
-            $name = $this->container->make($class)->name();
-            $taken = $this->named[$name] ?? null;
-
-            if ($taken !== null) {
-                throw ToolNameConflict::twoTools($name, $taken, $class);
-            }
-
-            $this->named[$name] = $class;
-
-            $this->owners[$class] = $owner;
-        }
+        return $this->journal->tools()->keyedBy(Name::class, 'value', ToolNameConflict::twoTools(...));
     }
 }

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Instructions\Mcp\Tools\DeleteUserInstructionTool;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(DeleteUserInstructionTool::class)]
 final class DeleteUserInstructionToolTest extends EngineTestCase

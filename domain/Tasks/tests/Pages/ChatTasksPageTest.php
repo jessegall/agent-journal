@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Live\LiveGroup;
+use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -16,6 +15,8 @@ use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Models\Task;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatTasksPage::class)]
 final class ChatTasksPageTest extends EngineTestCase
@@ -30,7 +31,7 @@ final class ChatTasksPageTest extends EngineTestCase
         ]);
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', ChatTasksPage::key())
+            ->where('layout.panel.openKey', ChildScreen::of(ChatTasksPage::class)->key)
             ->has('items', 1)
             ->where('items.0.href', $panelAddress)
             ->where('dock.items.0.card.href', $panelAddress)

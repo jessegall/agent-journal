@@ -32,6 +32,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      */
     protected const array TOOL_DETAILS = [
         'Bash' => 'command',
+        'web_search' => 'query',
         'spawn_agent' => 'task_name',
         'collaborationspawn_agent' => 'task_name',
     ];

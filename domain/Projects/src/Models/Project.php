@@ -12,7 +12,6 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
-use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Domains\TransactionLock;
 use App\Engine\Options\ClearableOption;
@@ -20,8 +19,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -29,6 +30,9 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Comments\Attributes\TakesComments;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\BreakOffStorageOperationData;
 use Domain\Projects\Data\ChangeProjectDockerData;
@@ -81,6 +85,10 @@ use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
+use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
+use Domain\Projects\Http\Dialogs\GetFilesDialog;
+use Domain\Projects\Http\Dialogs\ProjectDockerDialog;
+use Domain\Projects\Http\Dialogs\SendFilesDialog;
 use Domain\Projects\Models\Concerns\Api\ProjectRelationApi;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -151,26 +159,39 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> havingFoldersAwaitingAccess()
  * @method static \App\Engine\Domains\ModelQuery<static> havingRunningOperations()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingFolder(string $machine, string $folder, string $exceptId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingLinkOfDigest(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedWithoutReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> listable()
  * @method static \App\Engine\Domains\ModelQuery<static> lockedByActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> unlinkedWithoutReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
+ * @method static \App\Engine\Domains\ModelQuery<static> withAssignment(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> withCheckout(string $checkoutId)
  * @method static \App\Engine\Domains\ModelQuery<static> withFolderAt(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withReadySource()
+ * @method static \App\Engine\Domains\ModelQuery<static> withStorage(string $storageId)
  *
  * @mixin \Eloquent
  */
+#[TakesComments]
 #[Table('projects')]
+#[Searchable('name')]
 #[SequenceNumber('number')]
 #[ReloadSignal(ProjectEvent::class, StorageLockEvent::class)]
-final class Project extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
+#[Mentionable(['project'], [
+    'number' => ColumnMatch::Number,
+    'name' => ColumnMatch::CloseText,
+])]
+#[Dialog(DeleteProjectDialog::class, ProjectDockerDialog::class, SendFilesDialog::class, GetFilesDialog::class)]
+final class Project extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -1155,15 +1176,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['name'];
-    }
 
     /**
      * {@inheritDoc}
@@ -2163,6 +2175,62 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $query->whereHas('link', static function (Builder $link) use ($digest): void {
             $link->where('key_digest', $digest);
         });
+    }
+
+    /**
+     * Keeps the project that holds the folder linked with the key of the digest: the linked one itself, or the one it was
+     * joined to.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $digest
+     */
+    #[Scope]
+    protected function holdingLinkOfDigest(Builder $query, string $digest): void
+    {
+        $linked = self::query()
+            ->linkedByKeyDigest($digest)
+            ->whereNotNull('joined_project_id')
+            ->select('joined_project_id');
+
+        $unjoined = self::query()->linkedByKeyDigest($digest)->whereNull('joined_project_id')->select('id');
+
+        $query->where(static fn (Builder $holding): Builder => $holding->whereIn('id', $linked)->orWhereIn('id', $unjoined));
+    }
+
+    /**
+     * Keeps the project the storage belongs to.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $storageId
+     */
+    #[Scope]
+    protected function withStorage(Builder $query, string $storageId): void
+    {
+        $query->whereHas('storages', static fn (Builder $storages) => $storages->whereKey($storageId));
+    }
+
+    /**
+     * Keeps the project the checkout belongs to.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $checkoutId
+     */
+    #[Scope]
+    protected function withCheckout(Builder $query, string $checkoutId): void
+    {
+        $query->whereHas('checkouts', static fn (Builder $checkouts) => $checkouts->whereKey($checkoutId));
+    }
+
+    /**
+     * Keeps the project with a checkout an assignment in the inbox started, and loads that checkout alone.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function withAssignment(Builder $query, string $inboxId): void
+    {
+        $query->withWhereHas('checkouts', static fn ($checkouts) => $checkouts->forAssignment($inboxId));
     }
 
     /**

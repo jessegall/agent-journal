@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests;
 
 use App\Engine\Domains\Exceptions\RelationNotSelected;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Contracts;
 use Domain\Projects\Data\CreateProjectData;
@@ -15,6 +13,8 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectFilters;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ProjectsApi::class)]
 final class ProjectsApiTest extends EngineTestCase
@@ -36,7 +36,7 @@ final class ProjectsApiTest extends EngineTestCase
 
         $this->recordReady($older);
 
-        $found = $projects->findOrFail($project->id, ProjectFilters::all()->withConnection());
+        $found = $projects->findMany(ProjectFilters::all()->withConnection()->only($project->id))->sole();
 
         $this->assertSame(ProjectStorageStatus::NotChecked->label(), $found->copyState());
     }
@@ -48,7 +48,7 @@ final class ProjectsApiTest extends EngineTestCase
         $projects = $this->domain(Contracts\ProjectsApi::class);
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
 
-        $found = $projects->findOrFail($created->id, ProjectFilters::all()->withConnection());
+        $found = $projects->findMany(ProjectFilters::all()->withConnection()->only($created->id))->sole();
 
         $this->assertSame(__('projects.resource.no_copy'), $found->copyState());
     }
@@ -58,7 +58,7 @@ final class ProjectsApiTest extends EngineTestCase
         $this->actor();
 
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
-        $found = $this->domain(Contracts\ProjectsApi::class)->findOrFail($created->id);
+        $found = $this->domain(Contracts\ProjectsApi::class)->findOrFailById($created->id);
 
         $this->expectException(RelationNotSelected::class);
 

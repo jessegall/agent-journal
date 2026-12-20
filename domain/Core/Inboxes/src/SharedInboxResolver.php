@@ -12,6 +12,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
@@ -29,7 +30,7 @@ final readonly class SharedInboxResolver
 
     /**
      * The id of the named inbox, or of the newest one the acting actor has with the named recipient alone, made when
-     * they have none.
+     * they have none; refused for the actor itself.
      */
     public function inboxIdOf(string $recipient): string
     {
@@ -40,11 +41,25 @@ final readonly class SharedInboxResolver
         }
 
         $actor = $this->current->actor();
-        $other = $this->actors->actorOf($this->types->actorIdOf($recipient));
+        $other = $this->recipientOf($recipient, $actor);
 
         return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
             ->map(static fn (Inbox $shared): string => $shared->id)
             ->getOrCall(fn (): string => $this->createBetween($actor, $other));
+    }
+
+    /**
+     * The actor the recipient names; refused when that is the sender.
+     */
+    private function recipientOf(string $recipient, Actor $sender): Actor
+    {
+        $recipientId = $this->types->actorIdOf($recipient);
+
+        if ($recipientId === $sender->actorId()) {
+            throw InboxRefused::messageToOneself();
+        }
+
+        return $this->actors->actorOf($recipientId);
     }
 
     /**

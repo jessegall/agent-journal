@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Filters\SystemLogFilter;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\IndexSystemLogTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsSystemLog;
 
 #[ToolTest(IndexSystemLogTool::class)]

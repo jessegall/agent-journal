@@ -26,15 +26,35 @@ abstract class RootModel extends DomainModel
     }
 
     /**
+     * The records the actor who acts now is shown: those offered, and any the model keeps for that actor alone.
+     *
+     * @return ModelQuery<static>
+     */
+    public static function shownQuery(): ModelQuery
+    {
+        return static::offeredQuery();
+    }
+
+    /**
+     * The records the actor who acts now may open and change: all of them, unless the model keeps some for one actor.
+     *
+     * @return ModelQuery<static>
+     */
+    public static function reachableQuery(): ModelQuery
+    {
+        return static::query();
+    }
+
+    /**
      * The roots with these ids by their id, locked for the running command in the order of their ids; an id no root has
-     * is left out.
+     * or that the actor may not open is left out.
      *
      * @param  list<string>  $ids
      * @return Collection<string, static>
      */
     public static function lockMany(array $ids): Collection
     {
-        $query = new static()->newQuery();
+        $query = static::reachableQuery();
 
         return $query->whereKey($ids)
             ->orderBy($query->getModel()->getKeyName())

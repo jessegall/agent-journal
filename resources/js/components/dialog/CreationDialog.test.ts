@@ -43,7 +43,7 @@ vi.mock("@inertiajs/vue3", async () => {
 const { default: CreationDialog } = await import("@components/dialog/CreationDialog.vue");
 
 const form: CreationFormData = {
-    dialog: { key: "notes.create" },
+    dialog: { key: "notes.create", recordId: null, component: null },
     title: "New note",
     fields: [
         {
@@ -81,7 +81,6 @@ const form: CreationFormData = {
     cancel: "Cancel",
     url: "/notes",
     draftUrl: "/drafts",
-    draftingOff: null,
 };
 
 afterEach(() => {
@@ -97,7 +96,13 @@ function buttonLabelled(label: string): HTMLButtonElement {
     ) as HTMLButtonElement;
 }
 
-const waitingDraft = { id: "d1", dialog: { key: "notes.create" }, status: "waiting", values: {}, refusal: null };
+const waitingDraft = {
+    id: "d1",
+    dialog: { key: "notes.create", recordId: null, component: null },
+    status: "waiting",
+    values: {},
+    refusal: null,
+};
 
 describe("CreationDialog", () => {
     it("draws the form's title, fields and labels from its data", () => {
@@ -154,7 +159,7 @@ describe("CreationDialog", () => {
             props: { open: true, form, isDrafted: true, draft: null },
         });
 
-        const sentence = document.body.querySelector("[data-creation-sentence] input") as HTMLInputElement;
+        const sentence = document.body.querySelector("[data-creation-sentence]") as HTMLInputElement;
         sentence.value = "Fix the socket by Friday";
         sentence.dispatchEvent(new Event("input"));
         await flushPromises();
@@ -189,24 +194,6 @@ describe("CreationDialog", () => {
         expect(document.body.querySelector("[data-creation-form]")).not.toBeNull();
     });
 
-    it("shows drafting as off with its reason and link while no agent can draft", () => {
-        const draftingOff = {
-            text: "No account connected.",
-            link: { label: "Connect an account", href: "/accounts", isCurrent: false },
-        };
-
-        mount(CreationDialog, {
-            attachTo: document.body,
-            props: { open: true, form: { ...form, draftingOff }, isDrafted: true, draft: null },
-        });
-
-        const notice = document.body.querySelector("[data-creation-drafting-off]");
-
-        expect(notice?.textContent).toContain(draftingOff.text);
-        expect(notice?.querySelector("a")?.getAttribute("href")).toBe("/accounts");
-        expect(document.body.querySelector<HTMLInputElement>("[data-creation-sentence] input")?.disabled).toBe(true);
-    });
-
     it("offers the options of what the parent field has chosen, and gives way when they change", async () => {
         const blank = { placeholder: "", chosen: [], hint: "", columns: [], entries: [], addLabel: "" };
         const drivers = [
@@ -216,8 +203,8 @@ describe("CreationDialog", () => {
                 parentValue: null,
                 note: null,
                 isUnavailable: false,
-                href: null,
                 icon: null,
+                dialog: null,
             },
             {
                 value: "codex",
@@ -225,8 +212,8 @@ describe("CreationDialog", () => {
                 parentValue: null,
                 note: null,
                 isUnavailable: false,
-                href: null,
                 icon: null,
+                dialog: null,
             },
         ];
         const models = [
@@ -236,8 +223,8 @@ describe("CreationDialog", () => {
                 parentValue: "claude",
                 note: null,
                 isUnavailable: false,
-                href: null,
                 icon: null,
+                dialog: null,
             },
             {
                 value: "luna",
@@ -245,8 +232,8 @@ describe("CreationDialog", () => {
                 parentValue: "codex",
                 note: null,
                 isUnavailable: false,
-                href: null,
                 icon: null,
+                dialog: null,
             },
             {
                 value: "sol",
@@ -254,8 +241,8 @@ describe("CreationDialog", () => {
                 parentValue: "codex",
                 note: null,
                 isUnavailable: false,
-                href: null,
                 icon: null,
+                dialog: null,
             },
         ];
         const fields: CreationFormData["fields"] = [
@@ -331,7 +318,7 @@ describe("CreationDialog", () => {
             attachTo: document.body,
             props: { open: true, form, isDrafted: true, draft: null },
         });
-        const sentence = document.body.querySelector("[data-creation-sentence] input") as HTMLInputElement;
+        const sentence = document.body.querySelector("[data-creation-sentence]") as HTMLInputElement;
 
         sentence.value = "Fix the socket";
         sentence.dispatchEvent(new Event("input"));
@@ -360,7 +347,7 @@ describe("CreationDialog", () => {
             attachTo: document.body,
             props: { open: true, form, isDrafted: true, draft: null },
         });
-        const sentence = document.body.querySelector("[data-creation-sentence] input") as HTMLInputElement;
+        const sentence = document.body.querySelector("[data-creation-sentence]") as HTMLInputElement;
 
         sentence.value = "Fix the socket";
         sentence.dispatchEvent(new Event("input"));

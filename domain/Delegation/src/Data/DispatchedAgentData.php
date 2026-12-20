@@ -11,14 +11,16 @@ use Domain\Projects\Enums\DispatchMode;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * The receipt agents_dispatch answers with: the subagent's and the parent's numbers, the inbox of the assignment and
+ * The receipt agents_dispatch answers with: the ids of the subagent and its parent, the inbox of the assignment and
  * where the subagent works.
  */
 final class DispatchedAgentData extends JournalData
 {
     public function __construct(
-        public readonly int $agent,
-        public readonly int $parent,
+        #[Ulid]
+        public readonly string $agentId,
+        #[Ulid]
+        public readonly string $parentId,
         #[Ulid]
         public readonly string $inboxId,
         public readonly DispatchMode $workspaceMode,
@@ -37,8 +39,8 @@ final class DispatchedAgentData extends JournalData
         string $inboxId,
     ): self {
         return new self(
-            $child->number,
-            $parent->number,
+            $child->id,
+            $parent->id,
             $inboxId,
             $mode,
             $mode->is(DispatchMode::Direct),

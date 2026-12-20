@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\TestSubjects;
 
-use App\Engine\Testing\Attributes\WalkerTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\WalkerTest;
+use Tests\Support\EngineTestCase;
 
 #[WalkerTest]
 final class WalkingTest extends EngineTestCase

@@ -8,23 +8,26 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\TextBlockData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What the chat's agent is writing: the line it thinks about, or its reply from the first block that changed on.
+ * What the chat's agent is writing: its reply in the turn from the first block that changed on, and the line it thinks
+ * about when that is what it does now.
  */
 #[TypeScript]
 final class ChatAgentTextData extends JournalData
 {
     /**
-     * @param  int  $number  the number of the text within its turn
-     * @param  int  $position  the place of the last words in the text, from one
+     * @param  string  $runId
+     * @param  int  $position  the place of the last words in the run, from one
      * @param  Option<string>  $thought
      * @param  int  $from  the place of the first of these blocks in the reply, from zero
      * @param  list<TextBlockData>  $blocks
      */
     public function __construct(
-        public readonly int $number,
+        #[Ulid]
+        public readonly string $runId,
         public readonly int $position,
         public readonly Option $thought,
         public readonly int $from,
@@ -57,7 +60,7 @@ final class ChatAgentTextData extends JournalData
         }
 
         return self::from([
-            'number' => $written->number,
+            'runId' => $written->runId,
             'position' => $written->position,
             'thought' => $written->thought(),
             'from' => $from,

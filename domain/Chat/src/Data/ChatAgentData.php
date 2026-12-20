@@ -21,8 +21,8 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The agent of a chat as its menu shows it: its name, its driver's mark, its driver and model, its page, and the
- * settings it can change, such as its model and effort.
+ * The agent of a chat as its menu shows it: its name, its driver's mark, its driver and model, its page, what it
+ * runs on and the settings of other domains, such as its project.
  */
 #[Buildable]
 #[TypeScript]
@@ -36,7 +36,8 @@ final class ChatAgentData extends JournalData implements Contextual
      * @param  DriverMarkData  $mark
      * @param  string  $line
      * @param  string  $href
-     * @param  list<ReaderSettingData>  $settings
+     * @param  list<ReaderSettingData>  $settings  what other domains let you set
+     * @param  Option<ChatAgentChoicesData>  $choices  its account, model and effort; none for an agent whose driver keeps them
      * @param  Option<MenuReferenceData>  $contextMenu  the agent's own menu
      * @param  Option<string>  $settingsNote  what the menu says in place of the settings its driver cannot change
      * @param  Option<UsageData>  $context  how full the agent's context is; none while it reports none
@@ -51,6 +52,8 @@ final class ChatAgentData extends JournalData implements Contextual
         public readonly string $href,
         #[DataCollectionOf(ReaderSettingData::class)]
         public readonly array $settings,
+        #[WithCastAndTransformer(OptionCast::class, ChatAgentChoicesData::class)]
+        public readonly Option $choices,
         public readonly Option $contextMenu,
         public readonly Option $settingsNote,
         #[WithCastAndTransformer(OptionCast::class, UsageData::class)]

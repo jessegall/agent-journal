@@ -7,12 +7,12 @@ namespace Tests\Engine\Shell;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Signals\SignalListener;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
 use Redis;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 /**
  * The listener against a real Redis, with the users the signals Redis is started with.

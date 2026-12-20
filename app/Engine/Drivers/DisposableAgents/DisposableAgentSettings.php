@@ -152,7 +152,7 @@ final readonly class DisposableAgentSettings
 
         foreach (self::providers() as $provider) {
             foreach ($provider->models() as $model) {
-                $choices[] = SettingChoiceData::of($model->key(), "{$model->key()} · {$provider->label()}");
+                $choices[] = SettingChoiceData::of($model->key(), "{$model->label()} · {$provider->label()}");
             }
         }
 
@@ -169,8 +169,8 @@ final readonly class DisposableAgentSettings
         $choices = [];
 
         foreach (self::providers() as $provider) {
-            foreach ($provider->effortKeys() as $key) {
-                $choices[$key] = SettingChoiceData::of($key, $key);
+            foreach ($provider->efforts() as $effort) {
+                $choices[$effort->key()] = SettingChoiceData::of($effort->key(), $effort->label());
             }
         }
 

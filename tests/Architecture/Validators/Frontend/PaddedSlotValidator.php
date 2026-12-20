@@ -69,7 +69,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
     /**
      * The folders of the components that hold a label or a sentence, never a page's content.
      */
-    private const string LABELLED_FOLDER = '~/components/(?:button|display|feedback|form|icon|menu|Text)/~';
+    private const string LABELLED_FOLDER = '~/components/(?:button|display|feedback|form|icon|menu|text)/~';
 
     /**
      * The void.
@@ -84,7 +84,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'padded-slots:1';
+        return 'padded-slots:2';
     }
 
     /**

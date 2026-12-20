@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Rules\Mcp\Tools\CreateRuleTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateRuleTool::class)]
 final class CreateRuleToolTest extends EngineTestCase

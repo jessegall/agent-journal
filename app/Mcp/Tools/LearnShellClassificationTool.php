@@ -9,8 +9,10 @@ use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationC
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name(self::NAME)]
 #[Description('core.mcp.tools.learn_shell_classification.description')]
 final class LearnShellClassificationTool extends CommandTool
 {
@@ -18,8 +20,6 @@ final class LearnShellClassificationTool extends CommandTool
      * The name.
      */
     public const string NAME = 'shell_classifications_create';
-
-    protected string $name = self::NAME;
 
     protected string $command = LearnShellClassificationCommand::class;
 

@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('memories_delete')]
 #[Description('memory.mcp.tools.delete.description')]
 final class DeleteMemoryTool extends CommandTool
 {
-    protected string $name = 'memories_delete';
-
     protected string $command = DeleteMemoryCommand::class;
 
     /**

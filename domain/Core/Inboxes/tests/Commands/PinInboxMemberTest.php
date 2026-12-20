@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\PinInboxMember\PinInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxMemberPinned;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(PinInboxMemberCommand::class)]
 final class PinInboxMemberTest extends EngineTestCase
@@ -27,11 +27,18 @@ final class PinInboxMemberTest extends EngineTestCase
         $this->dispatch(new PinInboxMemberCommand($inbox->id));
         $this->dispatch(new PinInboxMemberCommand($inbox->id));
 
-        $this->assertDatabaseHas('inbox_members', ['actor_id' => $actor->actorId(), 'is_pinned' => true]);
+        $this->assertDatabaseHas('inbox_members', [
+            'actor_id' => $actor->actorId(),
+            'is_pinned' => true,
+        ]);
+
         $this->assertDatabaseCount('inbox_members', 2);
         $this->assertSame(1, $this->pinnedMemberCount());
         $this->assertRaised(InboxMemberPinned::class);
-        $this->assertTrue($inboxes->findOrFail($inbox->id, InboxFilters::all()->withPinned($actor))->isPinned());
+
+        $this->assertTrue(
+            $inboxes->findMany(InboxFilters::all()->withPinned($actor)->only($inbox->id))->sole()->isPinned(),
+        );
     }
 
     public function test_an_actor_outside_the_inbox_is_refused(): void

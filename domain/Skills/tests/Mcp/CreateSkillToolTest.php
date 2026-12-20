@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateSkillTool::class)]
 final class CreateSkillToolTest extends EngineTestCase

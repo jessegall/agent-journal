@@ -9,6 +9,7 @@ let leavePage: () => void = () => undefined;
 
 vi.mock("@inertiajs/vue3", () => ({
     useProp: () => ({ value: { value: null } }),
+    usePage: () => ({ props: {}, url: "/" }),
     useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: {
@@ -42,13 +43,12 @@ const action: PageActionData = {
     key: null,
 };
 
-const openedOther = vi.fn();
 const scopeForms = shallowRef<CreationFormData[]>([]);
 
-/** A part of a page that holds the forms of scopeForms and opens every other dialog itself. */
+/** A part of a page that holds the forms of scopeForms. */
 const Scope = defineComponent({
     setup: (_props, { slots }) => {
-        provideActionScope({ forms: () => scopeForms.value, openOther: openedOther });
+        provideActionScope(() => scopeForms.value);
 
         return () => slots.default?.();
     },
@@ -67,14 +67,13 @@ function draw(given: Partial<PageActionData>, stubs: Record<string, boolean> = {
 
 function editForm(title: string): CreationFormData {
     return {
-        dialog: { key: "documents.edit" },
+        dialog: { key: "documents.edit", recordId: null, component: null },
         title,
         fields: [],
         submit: "Save",
         cancel: "Cancel",
         url: "/documents/1",
         draftUrl: null,
-        draftingOff: null,
     };
 }
 
@@ -94,7 +93,6 @@ const pressed = (selector: string) => {
 describe("PageActionHost", () => {
     beforeEach(() => {
         visit.mockClear();
-        openedOther.mockClear();
         scopeForms.value = [];
     });
     afterEach(() => {
@@ -130,18 +128,13 @@ describe("PageActionHost", () => {
         expect(visit).not.toHaveBeenCalled();
     });
 
-    it("hands a dialog no form of the scope answers to the scope", async () => {
-        await draw({ href: null, dialog: { key: "agents.add_account" } })
-            .get("button")
-            .trigger("click");
-
-        expect(openedOther).toHaveBeenCalledTimes(1);
-        expect(visit).not.toHaveBeenCalled();
-    });
-
     it("opens the form the action was chosen with, also when the scope's forms change before the confirmation is answered", async () => {
         scopeForms.value = [editForm("Edit the first document")];
-        await draw({ href: null, dialog: { key: "documents.edit" }, confirm: "Edit it?" })
+        await draw({
+            href: null,
+            dialog: { key: "documents.edit", recordId: null, component: null },
+            confirm: "Edit it?",
+        })
             .get("button")
             .trigger("click");
         scopeForms.value = [editForm("Edit the second document")];
@@ -150,12 +143,14 @@ describe("PageActionHost", () => {
 
         expect(document.body.textContent).toContain("Edit the first document");
         expect(document.body.textContent).not.toContain("Edit the second document");
-        expect(openedOther).not.toHaveBeenCalled();
     });
 
     it("keeps the form drawn while it closes, and draws it anew when it opens again", async () => {
         scopeForms.value = [editForm("Edit the document")];
-        const button = draw({ href: null, dialog: { key: "documents.edit" } }, { transition: false }).get("button");
+        const button = draw(
+            { href: null, dialog: { key: "documents.edit", recordId: null, component: null } },
+            { transition: false },
+        ).get("button");
         await button.trigger("click");
         const firstDialog = document.querySelector('[role="dialog"]');
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Screens;
 
-use App\Engine\Testing\Attributes\WalkerTest;
-use App\Engine\Testing\EngineTestCase;
 use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\WalkerTest;
+use Tests\Support\EngineTestCase;
 use Tests\Support\InstallerWalk\FolderStatus;
 use Tests\Support\InstallerWalk\InstallerMachine;
 use Tests\Support\InstallerWalk\InstallerScreenRegistry;

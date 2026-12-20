@@ -49,6 +49,19 @@ final readonly class IntegrationRegistry
     }
 
     /**
+     * The service with the key, when it connects with a token; none for any other.
+     *
+     * @param  string  $key
+     * @return Option<IntegrationManifestData>
+     */
+    public function findWithToken(string $key): Option
+    {
+        return $this->find($key)->filterNot(
+            static fn (IntegrationManifestData $service): bool => $service->offersProjects(),
+        );
+    }
+
+    /**
      * The service with the key; none when no checked file offers it.
      *
      * @param  string  $key

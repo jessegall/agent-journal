@@ -52,7 +52,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function toolCallOf(string $subject, array $types, string $requestId): Option
     {
-        $runs = DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
+        $runs = DriverRun::query()->withSubject($subject)->withHookCall($requestId)->get();
         $calls = $runs->flatMap(static fn (DriverRun $run): array => $run->toolCallsOfTypes($types, self::READ_LIMIT));
 
         return Option::fromValue(

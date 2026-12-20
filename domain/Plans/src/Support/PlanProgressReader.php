@@ -32,7 +32,7 @@ final readonly class PlanProgressReader
         $uncounted->load('phaseTasks');
 
         $taskIds = $uncounted->flatMap(self::taskIdsOf(...))->values()->all();
-        $tasks = $this->tasks->findMany($taskIds)->all();
+        $tasks = $this->tasks->findManyById($taskIds)->all();
 
         foreach ($uncounted as $plan) {
             $plan->withTaskProgress($tasks);

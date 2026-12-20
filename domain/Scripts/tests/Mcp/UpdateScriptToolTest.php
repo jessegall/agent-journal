@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Mcp;
 
 use App\Engine\Options\None;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
 use Domain\Scripts\Resources\ScriptResource;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(UpdateScriptTool::class)]
 final class UpdateScriptToolTest extends EngineTestCase

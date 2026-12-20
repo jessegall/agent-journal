@@ -11,7 +11,7 @@ use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Engine\Setups\Models\SetupRun;
 use App\Engine\Setups\SetupRegistry;
 use App\Http\Data\PageActionData;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -21,7 +21,8 @@ use Override;
  * The menu of one setup: Start, Continue or Restart for the actor's run through it, the same as its row's buttons; none
  * for a setup that does not exist.
  */
-final readonly class SetupMenu implements ContextMenu, LazyMenu
+#[ContextMenu(self::KEY)]
+final readonly class SetupMenu implements LazyMenu
 {
     /**
      * The key.
@@ -29,15 +30,6 @@ final readonly class SetupMenu implements ContextMenu, LazyMenu
     public const string KEY = 'setup';
 
     public function __construct(private SetupRegistry $setups) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
 
     /**
      * {@inheritDoc}

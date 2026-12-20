@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('project_backups_restore')]
 #[Description('projects.mcp.tools.backups_restore.description')]
 final class RestoreProjectBackupTool extends CommandTool
 {
-    protected string $name = 'project_backups_restore';
-
     protected string $command = RestoreProjectBackupCommand::class;
 
     /**

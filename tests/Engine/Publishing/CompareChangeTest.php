@@ -7,9 +7,9 @@ namespace Tests\Engine\Publishing;
 use App\Engine\Publishing\Jobs\CompareEachPublication;
 use App\Engine\Publishing\Listeners\CompareChange;
 use App\Engine\Sessions\Events\FileChangesRecorded;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(CompareChange::class)]
 final class CompareChangeTest extends EngineTestCase

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
-use App\Engine\Testing\Attributes\ListenerTest;
 use Domain\Chat\Jobs\NameChat;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -14,6 +13,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\AgentContainerTestCase;
+use Tests\Support\Attributes\ListenerTest;
 
 #[ListenerTest(NameChatByFirstMessage::class)]
 final class NameChatByFirstMessageTest extends AgentContainerTestCase
@@ -115,7 +115,7 @@ final class NameChatByFirstMessageTest extends AgentContainerTestCase
      */
     private function nameOf(string $chatId): string
     {
-        return $this->inboxes()->findOrFail($chatId)->label;
+        return $this->inboxes()->findOrFailById($chatId)->label;
     }
 
     /**

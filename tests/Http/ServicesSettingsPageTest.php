@@ -9,12 +9,12 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Settings\Enums\SettingGroup;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Settings\ServicesSettingsPage;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ServicesSettingsPage::class)]
 final class ServicesSettingsPageTest extends EngineTestCase
@@ -113,7 +113,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
 
         $this->writeReport(time() - 300);
 
-        $silentNotice = trans_choice('core.pages.settings.services.silent', 5, ['minutes' => 5]);
+        $silentNotice = __('core.pages.settings.services.silent');
 
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('services.staleNotice', $silentNotice)

@@ -6,8 +6,6 @@ namespace Domain\Profiles\Tests\Instructions;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Instructions\InstructionComposer;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -15,6 +13,8 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Instructions\ProfileInstructionFilter;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ProfileInstructionFilter::class)]
 final class ProfileInstructionFilterTest extends EngineTestCase

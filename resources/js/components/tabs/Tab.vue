@@ -4,13 +4,13 @@ import { computed, inject } from "vue";
 import type { IconName } from "@components/icon/Icon.vue";
 import Icon from "@components/icon/Icon.vue";
 import TabCount from "@components/tabs/TabCount.vue";
-import IconButton from "@components/button/IconButton.vue";
+import CloseButton from "@components/button/CloseButton.vue";
 import { tabsKey } from "@components/display/tabs";
 import { translate } from "@shared/translate";
 
 /**
  * One tab of a Tabs list: a long label ellipsized, the chosen tab underlined, closable by its button or Delete. A pill
- * tab is rounded with a background when chosen; alone it is a heading, and compact it shows its label only when chosen.
+ * tab is rounded with a background when chosen; alone it is a heading.
  */
 
 // ----------[ Setup ]----------
@@ -19,7 +19,6 @@ const props = defineProps<{
     id?: string;
     pill?: boolean;
     alone?: boolean;
-    compact?: boolean;
     value: string;
     label: string;
     icon?: IconName;
@@ -46,14 +45,15 @@ const pillLook = computed(() => {
     const state = isChosen.value && !props.alone ? "bg-sel text-text" : "text-text-2 hover:bg-hover hover:text-text";
     const chosen = isChosen.value && props.alone ? "text-text" : "";
 
-    const shape = props.compact ? "rounded-full" : "rounded-lg";
-
-    return ["relative h-7 shrink-0 items-center text-field whitespace-nowrap transition-colors", shape, state, chosen];
+    return [
+        "relative h-7 shrink-0 items-center text-field whitespace-nowrap transition-colors rounded-lg",
+        state,
+        chosen,
+    ];
 });
 
 const pillButtonClass = computed(() => [
-    "flex h-7 min-w-0 cursor-pointer items-center gap-2 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
-    props.compact ? "min-w-7 justify-center gap-1.5 rounded-full px-[9px]" : "rounded-lg px-2.5",
+    "flex h-7 min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2.5 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
     isChosen.value && !props.alone ? "max-w-[250px] font-medium" : "max-w-44",
     isChosen.value && props.alone ? "max-w-[250px] text-body font-semibold" : "",
     isChosen.value && props.closable ? "pr-1" : "",
@@ -187,8 +187,6 @@ function middleClick(event: MouseEvent): void {
             :aria-selected="group?.active.value === value"
             :aria-controls="bare ? undefined : group?.panelId(value)"
             :tabindex="group?.active.value === value ? 0 : -1"
-            :aria-label="compact ? label : undefined"
-            :title="compact ? label : undefined"
             :class="buttonClass"
             @click="group?.select(value)"
             @auxclick="middleClick"
@@ -198,9 +196,7 @@ function middleClick(event: MouseEvent): void {
                 <template v-if="icon">
                     <Icon :name="icon" size="sm" />
                 </template>
-                <template v-if="!compact || isChosen">
-                    <span class="min-w-0 truncate">{{ label }}</span>
-                </template>
+                <span class="min-w-0 truncate">{{ label }}</span>
                 <template v-if="typeof count === 'number'">
                     <TabCount :count="count" />
                 </template>
@@ -218,8 +214,7 @@ function middleClick(event: MouseEvent): void {
                 @click.stop
             >
                 <slot name="close" :close="() => group?.close(value)">
-                    <IconButton
-                        icon="close"
+                    <CloseButton
                         :label="translate('core.frontend.tabs.close', { label })"
                         size="xs"
                         tabindex="-1"

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Setup\ConfirmTwoStepController;
 use App\Models\User;
 use Laravel\Fortify\Fortify;
 use PragmaRX\Google2FA\Google2FA;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ConfirmTwoStepController::class)]
 final class ConfirmTwoStepControllerTest extends EngineTestCase

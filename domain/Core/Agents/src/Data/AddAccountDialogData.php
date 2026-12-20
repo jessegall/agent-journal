@@ -7,11 +7,14 @@ namespace Domain\Core\Agents\Data;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
-use App\Http\Data\PageDialogData;
 use Domain\Core\Agents\Data\Builders\AddAccountDialogDataBuilder;
+use Domain\Core\Agents\Data\Builders\AddAccountDialogDataBuilding;
+use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,24 +29,14 @@ final class AddAccountDialogData extends JournalData
     use AddAccountDialogDataBuilder;
 
     /**
-     * The component.
-     */
-    private const string COMPONENT = 'components/account/AddAccountDialog';
-
-    /**
-     * @param  DialogReferenceData  $dialog
      * @param  string  $title
      * @param  list<AccountProviderChoiceData>  $providers
      * @param  string  $providerLabel
-     * @param  string  $methodLabel
-     * @param  string  $chooseHint
      * @param  string  $continueLabel
      * @param  string  $backLabel
-     * @param  string  $connectLabel
      * @param  string  $connectedTitle
      * @param  string  $nameLabel
      * @param  string  $doneLabel
-     * @param  string  $url
      * @param  string  $loginUrl
      * @param  string  $startingText
      * @param  string  $openingText
@@ -60,22 +53,18 @@ final class AddAccountDialogData extends JournalData
      * @param  string  $connectingText
      * @param  string  $failedTitle
      * @param  string  $tryAgainLabel
+     * @param  bool  $isRenewal  whether it signs in to an account again
      */
     public function __construct(
-        public readonly DialogReferenceData $dialog,
         public readonly string $title,
         #[DataCollectionOf(AccountProviderChoiceData::class)]
         public readonly array $providers,
         public readonly string $providerLabel,
-        public readonly string $methodLabel,
-        public readonly string $chooseHint,
         public readonly string $continueLabel,
         public readonly string $backLabel,
-        public readonly string $connectLabel,
         public readonly string $connectedTitle,
         public readonly string $nameLabel,
         public readonly string $doneLabel,
-        public readonly string $url,
         public readonly string $loginUrl,
         public readonly string $startingText,
         public readonly string $openingText,
@@ -92,6 +81,7 @@ final class AddAccountDialogData extends JournalData
         public readonly string $connectingText,
         public readonly string $failedTitle,
         public readonly string $tryAgainLabel,
+        public readonly bool $isRenewal,
     ) {}
 
     /**
@@ -99,15 +89,21 @@ final class AddAccountDialogData extends JournalData
      */
     public static function addAction(): PageActionData
     {
-        return PageActionData::dialog(__('agents.add_account_dialog.header_actions.label'), DialogReferenceData::to(self::class));
+        return PageActionData::dialog(
+            __('agents.add_account_dialog.header_actions.label'),
+            DialogReferenceData::to(AddAccountDialog::class),
+        );
     }
 
     /**
      * The action that opens the dialog to sign in to an account again, which renews the login of that account.
      */
-    public static function signInAgainAction(): PageActionData
+    public static function signInAgainAction(string $accountId): PageActionData
     {
-        return PageActionData::dialog(__('agents.add_account_dialog.sign_in_again_action.label'), DialogReferenceData::to(self::class));
+        return PageActionData::dialog(
+            __('agents.add_account_dialog.sign_in_again_action.label'),
+            DialogReferenceData::forRecord(AddAccountDialog::class, $accountId),
+        );
     }
 
     /**
@@ -119,35 +115,43 @@ final class AddAccountDialogData extends JournalData
     }
 
     /**
-     * The dialog as a page names it: what its action opens, and the component that draws it.
-     */
-    public static function pageDialog(): PageDialogData
-    {
-        return PageDialogData::onPage(self::class, self::COMPONENT, DialogReferenceData::to(self::class), []);
-    }
-
-    /**
      * The dialog with every provider, each with how its login is given.
      */
     public static function ofProviders(AccountProviderRegistry $registry): self
     {
-        $providers = $registry->all();
-        $url = route('setup.accounts.store');
+        return self::offering(__('agents.add_account_dialog.of_providers.title'), $registry->all())->build();
+    }
 
+    /**
+     * The dialog that signs in to the account again, which keeps its name and its agents.
+     */
+    public static function ofAccount(Account $account): self
+    {
+        return self::offering(__('agents.add_account_dialog.of_account.title', ['label' => $account->label]), [
+            $account->provider,
+        ])
+            ->isRenewal(true)
+            ->build();
+    }
+
+    /**
+     * The dialog under the title, with the providers to choose from.
+     *
+     * @param  string  $title
+     * @param  list<AccountProvider>  $providers
+     * @return AddAccountDialogDataBuilding
+     */
+    private static function offering(string $title, array $providers): AddAccountDialogDataBuilding
+    {
         return self::builder()
-            ->dialog(DialogReferenceData::to(self::class))
-            ->title(__('agents.add_account_dialog.of_providers.title'))
+            ->title($title)
             ->providers($providers)
             ->providerLabel(__('agents.add_account_dialog.of_providers.provider_label'))
-            ->methodLabel(__('agents.add_account_dialog.of_providers.method_label'))
-            ->chooseHint(__('agents.add_account_dialog.of_providers.choose_hint'))
             ->continueLabel(__('agents.add_account_dialog.of_providers.continue_label'))
             ->backLabel(__('agents.add_account_dialog.of_providers.back_label'))
-            ->connectLabel(__('agents.add_account_dialog.of_providers.connect_label'))
             ->connectedTitle(__('agents.add_account_dialog.of_providers.connected_title'))
             ->nameLabel(__('agents.add_account_dialog.of_providers.name_label'))
             ->doneLabel(__('agents.add_account_dialog.of_providers.done_label'))
-            ->url($url)
             ->loginUrl(route('accounts.logins.store'))
             ->startingText(__('agents.add_account_dialog.of_providers.starting_text'))
             ->openingText(__('agents.add_account_dialog.of_providers.opening_text'))
@@ -163,7 +167,6 @@ final class AddAccountDialogData extends JournalData
             ->waitingText(__('agents.add_account_dialog.of_providers.waiting_text'))
             ->connectingText(__('agents.add_account_dialog.of_providers.connecting_text'))
             ->failedTitle(__('agents.add_account_dialog.of_providers.failed_title'))
-            ->tryAgainLabel(__('agents.add_account_dialog.of_providers.try_again_label'))
-            ->build();
+            ->tryAgainLabel(__('agents.add_account_dialog.of_providers.try_again_label'));
     }
 }

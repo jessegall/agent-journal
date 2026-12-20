@@ -6,6 +6,7 @@ namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\GithubTokenData;
@@ -42,8 +43,8 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
      * Where the step goes once the token connected the account.
      */
     #[Computed]
-    public string $repositoriesHref {
-        get => route('setup.connect.github.repositories', absolute: false);
+    public ClosureLazy|NextStepData $repositoriesStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connect.github.repositories', absolute: false)));
     }
 
     /**

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Archives;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Archives\ArchiveReaderResolver;
 use Domain\Toolkits\Archives\Dto\ArchiveMember;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Tests\Support\MakesArchives;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ArchiveReaderResolver::class)]
 final class ArchiveReaderResolverTest extends EngineTestCase
@@ -37,8 +37,10 @@ final class ArchiveReaderResolverTest extends EngineTestCase
     }
 
     #[DataProvider('outsidePaths')]
-    public function test_an_archive_with_a_path_outside_itself_is_refused_by_that_path(string $format, string $path): void
-    {
+    public function test_an_archive_with_a_path_outside_itself_is_refused_by_that_path(
+        string $format,
+        string $path,
+    ): void {
         $archive = $this->archiveOf($format, [
             'tool' => 'fine',
             $path => 'bad',

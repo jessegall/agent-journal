@@ -2,7 +2,7 @@
 import ListSearch from "@components/form/ListSearch.vue";
 import ListItem from "@components/list/ListItem.vue";
 import { computed, ref } from "vue";
-import ReadingDialog from "@components/dialog/ReadingDialog.vue";
+import Dialog from "@components/dialog/Dialog.vue";
 import { translate } from "@shared/translate";
 import ToolkitListMark from "../components/list/ToolkitListMark.vue";
 import { emptyListLine } from "./emptyListLine";
@@ -17,7 +17,7 @@ import type { AddableToolkitsData, ToolkitEntryListItemData } from "@generated/t
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    addable?: AddableToolkitsData;
+    addable: AddableToolkitsData;
 }>();
 
 const emit = defineEmits<{
@@ -30,7 +30,7 @@ const words = ref("");
 
 // ----------[ Computed ]----------
 
-const items = computed(() => (props.addable?.items ?? []).filter(hasWords));
+const items = computed(() => props.addable.items.filter(hasWords));
 
 // ----------[ Methods ]----------
 
@@ -40,16 +40,9 @@ function hasWords(item: ToolkitEntryListItemData): boolean {
 </script>
 
 <template>
-    <ReadingDialog
-        :title="translate('toolkits.frontend.image.add_toolkit')"
-        only="addable"
-        transient
-        mobile-sheet
-        :waiting-text="translate('toolkits.frontend.image.waiting')"
-        @close="emit('close')"
-    >
+    <Dialog :title="translate('toolkits.frontend.image.add_toolkit')" body-height="middle" open @close="emit('close')">
         <ListSearch v-model="words" :label="translate('toolkits.frontend.image.search')" />
-        <div role="list" class="max-h-[60vh] overflow-y-auto" data-toolkit-addable>
+        <div role="list" data-toolkit-addable>
             <template v-for="item in items" :key="item.key">
                 <ListItem role="listitem" variant="two" static>
                     <template #title>{{ item.label }}</template>
@@ -63,5 +56,5 @@ function hasWords(item: ToolkitEntryListItemData): boolean {
                 {{ emptyListLine(words) }}
             </p>
         </template>
-    </ReadingDialog>
+    </Dialog>
 </template>

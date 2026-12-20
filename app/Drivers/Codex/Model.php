@@ -7,6 +7,8 @@ namespace App\Drivers\Codex;
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Drivers\Concerns\KeyedByValue;
 use App\Engine\Drivers\Contracts\DriverModel;
+use Illuminate\Support\Str;
+use Override;
 use Spatie\TypeScriptTransformer\Attributes\Hidden;
 
 /**
@@ -22,4 +24,15 @@ enum Model: string implements DriverModel
     case Luna = 'gpt-6-luna';
     case Terra = 'gpt-6.1-terra';
     case Astra = 'gpt-6.3-astra';
+
+    /**
+     * The model's own name with its version, such as Sol 6.2.
+     */
+    #[Override]
+    public function label(): string
+    {
+        $version = Str::between($this->value, '-', '-');
+
+        return "{$this->name} {$version}";
+    }
 }

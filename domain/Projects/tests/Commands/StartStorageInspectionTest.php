@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Jobs\InspectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(StartStorageInspectionCommand::class)]
 final class StartStorageInspectionTest extends EngineTestCase
@@ -26,6 +26,9 @@ final class StartStorageInspectionTest extends EngineTestCase
 
         $this->dispatch(new StartStorageInspectionCommand($project->id));
 
-        Bus::assertDispatched(InspectStorage::class, static fn (InspectStorage $job): bool => $job->projectId === $project->id);
+        Bus::assertDispatched(
+            InspectStorage::class,
+            static fn (InspectStorage $job): bool => $job->projectId === $project->id,
+        );
     }
 }

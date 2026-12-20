@@ -6,6 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuHeaderData;
 use App\Http\TerminalMenus\Menu;
@@ -14,18 +15,10 @@ use Override;
 /**
  * How to get Docker running by hand on this machine, filled in by the installer for its system.
  */
+#[TerminalKey('install-guide')]
 #[Pregenerated('installer/menus/install-guide.json')]
 final class InstallGuideMenu extends ChoiceListMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-guide';
-    }
-
     /**
      * {@inheritDoc}
      */

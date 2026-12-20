@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Setups\FirstAccount\ExtraSecuritySetupPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ExtraSecuritySetupPage::class)]
 final class ExtraSecuritySetupPageTest extends EngineTestCase

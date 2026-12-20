@@ -6,8 +6,8 @@ namespace Tests\Engine;
 
 use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Projects\Events\ScratchVolumeCreated;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(ReserveScratchVolumeCommand::class)]
 final class ReserveScratchVolumeTest extends EngineTestCase

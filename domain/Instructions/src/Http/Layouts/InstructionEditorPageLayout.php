@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Instructions\Http\Layouts;
+
+use App\Engine\Instructions\Contracts\InstructionComposer;
+use App\Engine\Options\Option;
+use App\Engine\Publishing\Events\PublicationEvent;
+use App\Http\Attributes\Dialog;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Dto\EditorCommandSet;
+use App\Http\Layouts\RecordEditorPageLayout;
+use App\Http\Publishing\Contracts\PublicationReviewReader;
+use App\Http\Publishing\PublicationReviewDialog;
+use App\Http\Requests\WrittenTextRequest;
+use Domain\Instructions\Commands\PublishUserInstruction\PublishUserInstructionCommand;
+use Domain\Instructions\Commands\RestoreUserInstruction\RestoreUserInstructionCommand;
+use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
+use Domain\Instructions\Events\UserInstructionEvent;
+use Domain\Instructions\Http\Requests\InstructionRequest;
+use Override;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+
+/**
+ * The full page an instruction is read and written on. Agents keep the text they have until it is published to them.
+ */
+#[Dialog(PublicationReviewDialog::class)]
+abstract class InstructionEditorPageLayout extends RecordEditorPageLayout
+{
+    #[Hidden, FromContainer(InstructionRequest::class)]
+    public InstructionRequest $request;
+
+    #[Hidden, FromContainer(PublicationReviewReader::class)]
+    public PublicationReviewReader $publications;
+
+    #[Hidden, FromContainer(InstructionComposer::class)]
+    public InstructionComposer $composer;
+
+    #[Override]
+    final protected function placeholders(): array
+    {
+        return $this->composer->placeholderDescriptions();
+    }
+
+    #[Override]
+    final protected function textRequest(): WrittenTextRequest
+    {
+        return $this->request;
+    }
+
+    #[Override]
+    final protected function commands(): EditorCommandSet
+    {
+        return new EditorCommandSet(
+            UpdateUserInstructionCommand::class,
+            PublishUserInstructionCommand::class,
+            RestoreUserInstructionCommand::class,
+        );
+    }
+
+    #[Override]
+    final protected function pendingAction(): Option
+    {
+        return $this->publications->pendingAction(DialogReferenceData::to(PublicationReviewDialog::class));
+    }
+
+    #[Override]
+    final protected function routeName(): string
+    {
+        return 'instructions';
+    }
+
+    #[Override]
+    final protected function listTitle(): string
+    {
+        return __('instructions.title');
+    }
+
+    #[Override]
+    final protected function panelLayout(): string
+    {
+        return InstructionPanelPageLayout::class;
+    }
+
+    #[Override]
+    final protected function routeValues(): array
+    {
+        return ['instruction' => $this->request->recordId()];
+    }
+
+    #[Override]
+    final protected function reloadSignals(): array
+    {
+        return [UserInstructionEvent::class, PublicationEvent::class];
+    }
+}

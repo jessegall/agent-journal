@@ -9,8 +9,8 @@ use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
-use App\Engine\Testing\Attributes\CommandTest;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\CommandTest;
 
 #[CommandTest(UpdateSettingCommand::class)]
 final class UpdateSettingTest extends TestDomainTestCase

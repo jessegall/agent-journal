@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Middleware\ActAsSignedInUser;
 use Domain\Tasks\Models\Task;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ActAsSignedInUser::class)]
 final class ActAsSignedInUserTest extends EngineTestCase

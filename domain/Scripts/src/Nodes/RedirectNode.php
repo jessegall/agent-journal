@@ -7,6 +7,7 @@ namespace Domain\Scripts\Nodes;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\RedirectKeyword;
@@ -29,7 +30,7 @@ final class RedirectNode extends ScriptNode
     #[Override]
     public function keyword(): string
     {
-        return RedirectKeyword::words();
+        return Keyword::of(RedirectKeyword::class)->words;
     }
 
     #[Override]
@@ -67,6 +68,8 @@ final class RedirectNode extends ScriptNode
 
         $validation->page($this->page, $this->line, $valueType);
 
-        $validation->requireActorTypes(new RedirectKeyword()->recipients(), RedirectKeyword::words(), $this->line);
+        $keyword = Keyword::of(RedirectKeyword::class);
+
+        $validation->requireActorTypes($keyword->recipients, $keyword->words, $this->line);
     }
 }

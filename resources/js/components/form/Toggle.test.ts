@@ -8,7 +8,7 @@ describe("the toggle", () => {
         const view = mount(Toggle, { props: { modelValue: false, label: "Remote projects" } });
         const circle = view.get("[data-switch-mark] span");
 
-        expect(circle.classes()).toEqual(expect.arrayContaining(["top-[3px]", "left-[3px]"]));
+        expect(circle.classes()).toEqual(expect.arrayContaining(["top-0.5", "left-0.5"]));
         await view.get("button").trigger("click");
 
         expect(view.emitted("update:modelValue")?.[0]).toEqual([true]);

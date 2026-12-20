@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\AgentFilters;
@@ -14,6 +13,8 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatSubagentsPage::class)]
 final class ChatSubagentsPageTest extends EngineTestCase
@@ -29,7 +30,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $this->get(
             route('chats.subagents', ['inbox' => $chat->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', ChatSubagentsPage::key())
+            ->where('layout.panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
             ->has('items.items', 0)
             ->has('items.pager'));
     }

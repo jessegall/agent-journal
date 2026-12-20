@@ -10,14 +10,14 @@ use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchComm
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\Settings\SettingDeclaration;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Pages\Settings\DomainSettingsPage;
 use Domain\Memory\MemoryDomain;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(DomainSettingsPage::class)]
 final class DomainSettingsPageTest extends EngineTestCase
@@ -173,7 +173,7 @@ final class DomainSettingsPageTest extends EngineTestCase
 
         $this->dispatch(new UpdateDomainSwitchCommand($domain, $data));
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
     }
 
     /**

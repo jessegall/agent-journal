@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\EndNativeCheckout;
 
-use App\Engine\Bus\Contracts\InternalCommand;
+use App\Engine\Bus\Attributes\InternalCommand;
 use Domain\Projects\Commands\ProjectCommand;
 
 /**
@@ -12,7 +12,8 @@ use Domain\Projects\Commands\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
-final readonly class EndNativeCheckoutCommand extends ProjectCommand implements InternalCommand
+#[InternalCommand]
+final readonly class EndNativeCheckoutCommand extends ProjectCommand
 {
     public function __construct(
         public string $childActorId,

@@ -6,8 +6,9 @@ namespace Domain\Chat\Tests\Fixtures;
 
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
-use App\Http\Data\PageNoticeData;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PanelComponent;
+use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
@@ -18,6 +19,9 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 /**
  * A panel another domain adds beside a chat, as its domain class registers it.
  */
+#[ChildScreen('notes', 'chats.notes', 'Notes', Icon::Lines, 15)]
+#[EmptyNotice('No notes yet', 'Each note shows here.')]
+#[PanelComponent('components/display/ChatActivityPanel')]
 final class NotesPanelPage extends ChatPanelPageLayout
 {
     /**
@@ -28,39 +32,4 @@ final class NotesPanelPage extends ChatPanelPageLayout
     #[DataCollectionOf(ChatTerminalLineData::class)]
     #[DataResolver(ChatTerminalDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
-
-    public static function key(): string
-    {
-        return 'notes';
-    }
-
-    public static function label(): string
-    {
-        return 'Notes';
-    }
-
-    public static function icon(): Icon
-    {
-        return Icon::Lines;
-    }
-
-    public static function route(): string
-    {
-        return 'chats.notes';
-    }
-
-    public static function position(): int
-    {
-        return 15;
-    }
-
-    public static function emptyNotice(): PageNoticeData
-    {
-        return PageNoticeData::of(Icon::File, 'No notes yet', 'Each note shows here.');
-    }
-
-    public static function panelComponent(): PageComponentData
-    {
-        return PageComponentData::ofPage(self::class, 'components/display/ChatActivityPanel');
-    }
 }

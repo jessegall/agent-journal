@@ -6,13 +6,13 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ReconnectTerminalChatController::class)]
 final class ReconnectTerminalChatControllerTest extends EngineTestCase

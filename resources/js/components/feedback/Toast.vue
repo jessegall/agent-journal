@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import IconButton from "@components/button/IconButton.vue";
+import CloseButton from "@components/button/CloseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import type { ToastTone } from "@shared/toasts";
@@ -50,7 +50,7 @@ const CLOSE_LABEL = translate("core.frontend.feedback.toast.close");
     >
         <span class="mt-0.5 flex-none" :class="TONE_CLASSES[tone]"><Icon :name="TONE_ICONS[tone]" :size="16" /></span>
         <p class="min-w-0 flex-1 py-0.5 [overflow-wrap:anywhere]" v-text="text" />
-        <IconButton icon="close" size="xs" :label="CLOSE_LABEL" data-toast-close @click="emit('close')" />
+        <CloseButton size="xs" :label="CLOSE_LABEL" data-toast-close @click="emit('close')" />
         <span
             class="toast-countdown absolute bottom-0 left-0 h-0.5 w-full origin-left bg-current opacity-40 group-hover/toast:[animation-play-state:paused]"
             :class="TONE_CLASSES[tone]"

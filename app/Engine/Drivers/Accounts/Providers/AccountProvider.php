@@ -7,7 +7,6 @@ namespace App\Engine\Drivers\Accounts\Providers;
 use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
-use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
@@ -86,6 +85,14 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function toolLabels(): array;
 
     /**
+     * The tools whose few words are shown beside what they did, as those words are no secret: what was searched on
+     * the web, or which page was read.
+     *
+     * @return list<string>
+     */
+    abstract public function toolsWithPublicDetail(): array;
+
+    /**
      * The hooks the provider's driver reports.
      *
      * @return class-string<ProviderHookProtocol>
@@ -141,13 +148,13 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function models(): array;
 
     /**
-     * The names of the models its accounts can run, such as Sonnet.
-     *
-     * @return list<string>
+     * The models its accounts can run on one line, such as Opus, Sonnet.
      */
-    final public function modelNames(): array
+    final public function modelLine(): string
     {
-        return array_column($this->models(), 'name');
+        $names = array_map(static fn (DriverModel $model): string => $model->label(), $this->models());
+
+        return implode(', ', $names);
     }
 
     /**
@@ -188,11 +195,14 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function disposableDriver(): DisposableDriver;
 
     /**
-     * The ways a user signs in to the provider: its own login first, then its pasted secret.
-     *
-     * @return list<AccountSignInData>
+     * The company that signs the user in, such as Anthropic.
      */
-    abstract public function signIns(): array;
+    abstract public function company(): string;
+
+    /**
+     * Whether the sign-in page opens by itself, as there is no code to copy first.
+     */
+    abstract public function opensSignInPage(): bool;
 
     /**
      * The command that runs the provider's own login in its image.
@@ -274,11 +284,6 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function accountNameIn(string $login): Option;
 
     /**
-     * The text of the provider's login file for a pasted secret.
-     */
-    abstract public function loginFileContentsFor(string $secret): string;
-
-    /**
      * The login a finished sign-in leaves, from what its command printed or the login file it wrote; none without one.
      *
      * @param  string  $output
@@ -315,6 +320,26 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     public function effortKeys(): array
     {
         return array_map(static fn (DriverEffort $effort): string => $effort->key(), $this->efforts());
+    }
+
+    /**
+     * What the model of the name is called; the name itself for a model the provider no longer has.
+     */
+    final public function modelLabel(string $name): string
+    {
+        $model = array_find($this->models(), static fn (DriverModel $known): bool => $known->key() === $name);
+
+        return $model?->label() ?? $name;
+    }
+
+    /**
+     * What the effort of the name is called; the name itself for an effort the provider no longer has.
+     */
+    final public function effortLabel(string $name): string
+    {
+        $effort = array_find($this->efforts(), static fn (DriverEffort $known): bool => $known->key() === $name);
+
+        return $effort?->label() ?? $name;
     }
 
     /**

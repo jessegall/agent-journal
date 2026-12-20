@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\Contracts\PreparedStartRegistry;
 use App\Engine\Sessions\Dto\PreparedStart;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
@@ -17,7 +17,8 @@ use Domain\Chat\Support\MarkRegistry;
 /**
  * Marks a compaction before an allowed session start in the chat of its run, as a line of its own.
  */
-final readonly class MarkSessionCompaction implements DisplayOnly
+#[DisplayOnly]
+final readonly class MarkSessionCompaction
 {
     public function __construct(
         private PreparedStartRegistry $starts,

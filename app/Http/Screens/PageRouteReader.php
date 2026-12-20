@@ -6,9 +6,10 @@ namespace App\Http\Screens;
 
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Http\Screens\Attributes\ChildAddress;
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Attributes\Route;
-use App\Http\Screens\Contracts\ChildScreen;
+use App\Http\Screens\Attributes\SharedTab;
 use App\Http\Screens\Exceptions\ScreenRefused;
 
 /**
@@ -43,19 +44,20 @@ final readonly class PageRouteReader
     {
         $reflector = $this->reflectors->make($page);
 
-        if (! $reflector->implements(ChildScreen::class)) {
+        $isChild = $reflector->hasAttribute(ChildScreen::class) || $reflector->hasAttribute(SharedTab::class);
+
+        if (! $isChild) {
             throw ScreenRefused::withoutRoute($page);
         }
 
-        foreach ($reflector->classAndParents() as $layout) {
-            foreach ($layout->findAttribute(ParentPage::class) as $parent) {
-                $route = $this->routeOf($parent->page);
-                $address = $reflector->findAttribute(ChildAddress::class);
-                $path = $address->map(self::pathOf(...))->getOrCall($page::key(...));
-                $name = $address->map(self::nameOf(...))->getOrCall($page::route(...));
+        foreach ($reflector->inheritedAttributes(ParentPage::class) as $parent) {
+            $route = $this->routeOf($parent->page);
+            $address = $reflector->findAttribute(ChildAddress::class);
 
-                return new Route("{$route->path}/{$path}", $name, $route->middleware);
-            }
+            $path = $address->map(self::pathOf(...))->getOrCall(static fn (): string => ChildScreen::of($page)->key);
+            $name = $address->map(self::nameOf(...))->getOrCall(static fn (): string => ChildScreen::of($page)->route);
+
+            return new Route("{$route->path}/{$path}", $name, $route->middleware);
         }
 
         throw ScreenRefused::withoutRoute($page);

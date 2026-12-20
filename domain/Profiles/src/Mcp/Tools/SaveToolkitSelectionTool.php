@@ -12,13 +12,13 @@ use Domain\Profiles\Models\Profile;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('toolkits_save')]
 #[Description('profiles.mcp.tools.save.description')]
 final class SaveToolkitSelectionTool extends CommandTool
 {
-    protected string $name = 'toolkits_save';
-
     protected string $command = SaveToolkitSelectionCommand::class;
 
     /**
@@ -30,7 +30,10 @@ final class SaveToolkitSelectionTool extends CommandTool
         return [
             'profile' => $schema->string()->description(__('profiles.mcp.tools.save.profile'))->required(),
             'version' => $schema->integer()->description(__('profiles.mcp.tools.save.version'))->required(),
-            'toolkits' => $schema->array()->items($schema->string())->description(__('profiles.mcp.tools.save.toolkits'))->required(),
+            'toolkits' => $schema->array()
+                ->items($schema->string())
+                ->description(__('profiles.mcp.tools.save.toolkits'))
+                ->required(),
         ];
     }
 

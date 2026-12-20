@@ -351,12 +351,18 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
-     * Renames the declaration, gives it its new namespace, and moves its file by the PSR-4 map.
+     * Renames the declaration, gives it its new namespace, and moves its file by the PSR-4 map. A class that is gone
+     * while its new name is declared already needs no move: only the names that point at it change.
      */
     private function moveDeclaration(CodebaseTree $tree, string $old, string $new): void
     {
         $declaration = $tree->classDeclaration($old);
         $file = $tree->declaringFileOf($old);
+        $isReplaced = $declaration === null && $tree->classDeclaration($new) !== null;
+
+        if ($isReplaced) {
+            return;
+        }
 
         if ($declaration === null || $file === null) {
             throw ClassMoveRefused::notInCodebase($old);

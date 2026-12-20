@@ -12,7 +12,7 @@ defineProps<FramedButtonProps>();
 </script>
 
 <template>
-    <FramedButton v-bind="$props" colors="border-danger bg-danger text-on-danger hover:brightness-112">
+    <FramedButton v-bind="$props" colors="border-danger-fill bg-danger-fill text-on-danger hover:brightness-90">
         <slot />
     </FramedButton>
 </template>

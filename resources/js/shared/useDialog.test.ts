@@ -1,0 +1,115 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { PendingVisit } from "@inertiajs/core";
+
+const reload = vi.hoisted(() => vi.fn());
+const props = vi.hoisted(() => ({}) as Record<string, unknown>);
+
+vi.mock("@inertiajs/vue3", () => ({
+    router: {
+        reload,
+        replaceProp: (name: string, change: () => unknown) => (props[name] = change()),
+    },
+    usePage: () => ({ props, url: "/projects" }),
+}));
+
+const { useDialog, openDialogHeaders } = await import("./useDialog");
+const { OpenDialogMiddleware } = await import("@/framework/openDialog");
+
+const dialog = useDialog();
+const reference = { key: "projects.delete-project-dialog", recordId: "p1", component: null };
+const reply = { openedAs: { key: reference.key, recordId: "p1" }, title: "Delete?" };
+
+function lastRead() {
+    return reload.mock.calls.at(-1)?.[0];
+}
+
+beforeEach(() => {
+    dialog.close();
+    reload.mockClear();
+    delete props.dialog;
+});
+
+describe("the open dialog", () => {
+    it("is read by its name and its record in the headers, without a change of the address", () => {
+        dialog.open(reference, { title: "Delete", values: { agent: "a1" } });
+
+        expect(lastRead()).toMatchObject({ only: ["dialog"], data: { agent: "a1" }, preserveUrl: true });
+        expect(openDialogHeaders()).toEqual({
+            "X-Journal-Dialog": "projects.delete-project-dialog",
+            "X-Journal-Record": "p1",
+        });
+        expect(dialog.status.value).toBe("waiting");
+    });
+
+    it("names itself on every reload that reads it and on no other", () => {
+        const { before } = new OpenDialogMiddleware().handlers();
+        const visitOf = (only: string[]) => ({ only, headers: {} }) as unknown as PendingVisit;
+        const live = visitOf(["dialog.archive"]);
+        const other = visitOf(["results"]);
+
+        dialog.open(reference);
+        before?.({ visit: live });
+        before?.({ visit: other });
+
+        expect(live.headers).toEqual(openDialogHeaders());
+        expect(other.headers).toEqual({});
+    });
+
+    it("shows what was read for it, and nothing read for another record", () => {
+        dialog.open(reference);
+        dialog.take({ ...reply, openedAs: { key: reference.key, recordId: "p2" } });
+
+        expect(dialog.content.value).toBeUndefined();
+
+        dialog.take(reply);
+
+        expect(dialog.content.value).toEqual(reply);
+        expect(dialog.status.value).toBe("read");
+    });
+
+    it("reads one value of it alone, and nothing of the page behind it", () => {
+        dialog.open(reference);
+        dialog.take(reply);
+        dialog.reload({ only: ["repositories"], data: { words: "api" } });
+
+        expect(lastRead()).toMatchObject({ only: ["dialog.repositories"], data: { words: "api" } });
+        expect(dialog.status.value).toBe("read");
+    });
+
+    it("is read again when a visit brought the page without it", () => {
+        dialog.open(reference);
+        dialog.take(reply);
+        reload.mockClear();
+
+        dialog.take(undefined);
+
+        expect(lastRead()).toMatchObject({ only: ["dialog"] });
+        expect(dialog.content.value).toEqual(reply);
+    });
+
+    it("says what went wrong and reads again", () => {
+        dialog.open(reference);
+        lastRead().onError({ agent: "This agent is gone." });
+
+        expect(dialog.status.value).toBe("failed");
+        expect(dialog.failure.value).toBe("This agent is gone.");
+
+        dialog.reload();
+
+        expect(dialog.status.value).toBe("waiting");
+    });
+
+    it("leaves nothing on the page once it closes, and drops the read under way", () => {
+        const cancel = vi.fn();
+
+        dialog.open(reference);
+        lastRead().onCancelToken({ cancel });
+        props.dialog = reply;
+        dialog.close();
+
+        expect(cancel).toHaveBeenCalled();
+        expect(props.dialog).toBeNull();
+        expect(dialog.opened.value).toBeNull();
+        expect(openDialogHeaders()).toEqual({});
+    });
+});

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Http\Pages\Setups\GithubRepositoryPreviewSetupPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(GithubRepositoryPreviewSetupPage::class)]
 final class GithubRepositoryPreviewSetupPageTest extends EngineTestCase
@@ -21,6 +22,8 @@ final class GithubRepositoryPreviewSetupPageTest extends EngineTestCase
         $this->fakeGithub();
 
         $account = $this->connectedAccount($this->actor());
+
+        Queue::fake();
 
         $this->withSession(['setup.github' => [
             'accountId' => $account->id,
@@ -37,5 +40,8 @@ final class GithubRepositoryPreviewSetupPageTest extends EngineTestCase
                     'commit' => substr(self::READABLE_COMMIT, 0, 7),
                 ]))
                 ->where('confirmHref', route('setup.connect.github.repositories.store')));
+
+        Queue::assertNothingPushed();
+        $this->assertDatabaseEmpty('repository_imports');
     }
 }

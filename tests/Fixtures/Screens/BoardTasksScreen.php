@@ -5,41 +5,10 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Screens;
 
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ChildScreen;
-use Override;
+use App\Http\Screens\Attributes\ChildScreen;
 
 /**
  * A child screen of the board, with the key tasks.
  */
-final class BoardTasksScreen extends BoardPage implements ChildScreen
-{
-    #[Override]
-    public static function key(): string
-    {
-        return 'tasks';
-    }
-
-    #[Override]
-    public static function label(): string
-    {
-        return 'tasks';
-    }
-
-    #[Override]
-    public static function icon(): Icon
-    {
-        return Icon::Book;
-    }
-
-    #[Override]
-    public static function route(): string
-    {
-        return 'board.tasks';
-    }
-
-    #[Override]
-    public static function position(): int
-    {
-        return 1;
-    }
-}
+#[ChildScreen('tasks', 'board.tasks', 'tasks', Icon::Book, 1)]
+final class BoardTasksScreen extends BoardPage {}

@@ -6,8 +6,6 @@ namespace Domain\Toolkits\Tests;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Sessions\Dto\SourceImage;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Dto\AvailableProgram;
@@ -16,6 +14,8 @@ use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Images\ToolkitProbeRunner;
 use Override;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ToolkitProbeRunner::class)]
 final class ToolkitProbeRunnerTest extends EngineTestCase
@@ -127,7 +127,10 @@ final class ToolkitProbeRunnerTest extends EngineTestCase
             ->platform('linux/arm64')
             ->steps([])
             ->exports([])
-            ->programs([$this->program('rg'), $this->program('fd')])->baseCommands([])->deadline(CarbonImmutable::now()->addSeconds($seconds))->build();
+            ->programs([$this->program('rg'), $this->program('fd')])
+            ->baseCommands([])
+            ->deadline(CarbonImmutable::now()->addSeconds($seconds))
+            ->build();
 
         return iterator_to_array($this->app->make(ToolkitProbeRunner::class)->verify($image, $work, 'claude'), false);
     }

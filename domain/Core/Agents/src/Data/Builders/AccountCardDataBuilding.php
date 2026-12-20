@@ -11,6 +11,7 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use App\Http\Data\AccountLimitsData;
 use App\Http\Menus\Data\MenuReferenceData;
+use Domain\Core\Agents\Data\AccountAgentsData;
 use Domain\Core\Agents\Data\AccountCardData;
 
 /**
@@ -22,7 +23,17 @@ final class AccountCardDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['id', 'name', 'mark', 'line', 'state', 'models', 'weeklyTokens', 'renameUrl'];
+    private const array REQUIRED = [
+        'id',
+        'name',
+        'mark',
+        'line',
+        'state',
+        'agents',
+        'models',
+        'weeklyTokens',
+        'renameUrl',
+    ];
 
     /**
      * The builder with the id set.
@@ -88,6 +99,17 @@ final class AccountCardDataBuilding extends ValueBuilding
     public function accountLimits(mixed $accountLimits): self
     {
         return $this->with('accountLimits', $accountLimits);
+    }
+
+    /**
+     * The builder with the agents set.
+     *
+     * @param  AccountAgentsData  $agents
+     * @return self
+     */
+    public function agents(AccountAgentsData $agents): self
+    {
+        return $this->with('agents', $agents);
     }
 
     /**

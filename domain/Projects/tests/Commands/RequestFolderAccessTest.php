@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -14,6 +12,8 @@ use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RequestFolderAccessCommand::class)]
 final class RequestFolderAccessTest extends EngineTestCase
@@ -37,11 +37,7 @@ final class RequestFolderAccessTest extends EngineTestCase
 
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $storage->status);
 
-        $expected = implode(' ', [
-            'give',
-            $storage->id,
-            self::FOLDER,
-        ])."\n";
+        $expected = implode(' ', ['give', $storage->id, self::FOLDER])."\n";
 
         $actual = file_get_contents("{$exports}/request.{$storage->id}");
 

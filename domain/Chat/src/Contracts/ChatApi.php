@@ -46,7 +46,8 @@ interface ChatApi extends DomainApi
     ): void;
 
     /**
-     * Docks the record in the chat; nothing happens when it was docked there before or there is no room.
+     * Docks the record in the chat, with its mark first when the card only shows beside one; nothing happens when it was
+     * docked there before or there is no room.
      */
     public function dock(string $inboxId, RecordReference $record): void;
 
@@ -67,6 +68,9 @@ interface ChatApi extends DomainApi
      * @param  string  $effort
      * @param  class-string<Driver>|Option<class-string<Driver>>|null  $driver  the account's chat driver when left out
      * @param  RecordReference|Option<RecordReference>|null  $subject  the record the chat is about, which its agent is told; none for any other chat
+     * @param  HiddenProfile|Option<HiddenProfile>|null  $hiddenProfile  the profile the agent works by, which no list offers
+     * @param  string|Option<string>|null  $message  the first message; none for a chat that starts empty
+     * @param  list<UploadedFile>  $files  the files given with that message
      * @return StartedConversationData
      */
     public function createChat(
@@ -76,35 +80,14 @@ interface ChatApi extends DomainApi
         string $effort,
         string|Option|null $driver = null,
         RecordReference|Option|null $subject = null,
+        HiddenProfile|Option|null $hiddenProfile = null,
+        string|Option|null $message = null,
+        array $files = [],
     ): StartedConversationData;
-
-    /**
-     * Shows a new record that waits for you in the chat: its mark, and then its card in the chat's dock.
-     */
-    public function showRecord(string $inboxId, RecordReference $record): void;
 
     /**
      * Writes the message once in the chat, where it shows the record, as the actor who is acting; nothing when the chat does
      * not show the record or it was answered there before.
      */
     public function writeReply(string $inboxId, RecordReference $record, string $body): void;
-
-    /**
-     * Starts a chat about the record, with the message as its first, on an agent of the hidden profile. The agent runs on
-     * the newest account the journal holds, and the profile gets that account's driver, model and effort.
-     *
-     * @param  RecordReference  $subject
-     * @param  string  $label  the chat's name
-     * @param  HiddenProfile  $profile
-     * @param  string  $body  the first message
-     * @param  list<UploadedFile>  $files  the files given with it
-     * @return StartedConversationData
-     */
-    public function startSubjectChat(
-        RecordReference $subject,
-        string $label,
-        HiddenProfile $profile,
-        string $body,
-        array $files,
-    ): StartedConversationData;
 }

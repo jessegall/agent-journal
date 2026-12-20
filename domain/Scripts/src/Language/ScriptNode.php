@@ -7,6 +7,7 @@ namespace Domain\Scripts\Language;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Closure;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
@@ -100,7 +101,8 @@ abstract class ScriptNode extends JournalData implements PropertyMorphableData
         $registry = Container::getInstance()->make(ScriptRegistry::class);
         $words = (string) $properties[self::MORPHED_BY];
 
-        $nodeClass = $registry->keywordOf($words)->map(static fn (ScriptKeyword $keyword): string => $keyword->node());
+        $nodeClass = $registry->keywordOf($words)
+            ->map(static fn (ScriptKeyword $keyword): string => Keyword::of($keyword)->node);
 
         return $nodeClass->getOrElse(MissingStatementNode::class);
     }

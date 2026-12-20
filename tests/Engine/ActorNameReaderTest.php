@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ActorNameReader::class)]
 final class ActorNameReaderTest extends EngineTestCase

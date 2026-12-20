@@ -7,17 +7,18 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\SharedInboxResolver;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('messages_create')]
 #[Description('inboxes.mcp.tools.create_message.description')]
 final class CreateMessageTool extends CommandTool
 {
-    protected string $name = 'messages_create';
-
     protected string $command = CreateMessageCommand::class;
 
     public function __construct(private readonly SharedInboxResolver $inboxes) {}
@@ -41,6 +42,8 @@ final class CreateMessageTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
+        CreateMessageData::from($request);
+
         $inboxId = $this->inboxes->inboxIdOf($request->string('to')->toString());
 
         $arguments = [

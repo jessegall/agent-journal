@@ -74,9 +74,7 @@ final readonly class MenuKeyActionValidator extends CodeValidator
         $faults = [];
 
         foreach (explode("\n", $file->code) as $index => $line) {
-            $isHandMade = self::makesKeyData($line);
-
-            if ($isHandMade) {
+            if (self::makesKeyData($line)) {
                 $lineNumber = $index + 1;
 
                 $faults[] = "{$path}:{$lineNumber}";

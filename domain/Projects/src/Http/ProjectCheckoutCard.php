@@ -6,6 +6,7 @@ namespace Domain\Projects\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ReloadSignal;
+use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\RecordCard;
 use Domain\Projects\Data\ProjectCheckoutCardData;
@@ -18,20 +19,9 @@ use Override;
  */
 #[ReloadSignal(ProjectEvent::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[CardOf(ProjectCheckout::class, ProjectCheckoutCardData::class)]
 final readonly class ProjectCheckoutCard extends RecordCard
 {
-    #[Override]
-    public static function recordClass(): string
-    {
-        return ProjectCheckout::class;
-    }
-
-    #[Override]
-    protected function cardDataClass(): string
-    {
-        return ProjectCheckoutCardData::class;
-    }
-
     #[Override]
     protected function recordsOf(array $recordIds): iterable
     {

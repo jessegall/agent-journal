@@ -26,6 +26,6 @@ final class AgentListItemData extends ListPageItemData
             return $item->withLine(__('agents.list.native_line'));
         }
 
-        return $item->withLine("{$agent->model->key()} · {$agent->effort->key()}");
+        return $item->withLine("{$agent->model->label()} · {$agent->effort->label()}");
     }
 }

@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('scripts_create')]
 #[Description('scripts.mcp.tools.create.description')]
 final class CreateScriptTool extends CommandTool
 {
-    protected string $name = 'scripts_create';
-
     protected string $command = CreateScriptCommand::class;
 
     /**

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Setups\FirstAccount\BackupCodesSetupPage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(BackupCodesSetupPage::class)]
 final class BackupCodesSetupPageTest extends EngineTestCase
@@ -18,6 +19,8 @@ final class BackupCodesSetupPageTest extends EngineTestCase
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
 
         $this->actingAs($user)->post('/setup/security');
+
+        $this->asActor($user, fn () => $this->dispatch(new ConfirmTwoStepCommand()));
 
         $this->actingAs($user)->get('/setup/codes')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/BackupCodes')

@@ -6,7 +6,7 @@ namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
-use App\Mcp\Contracts\SensitiveTool;
+use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\IntegrationItem;
@@ -18,10 +18,13 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[SensitiveTool]
+#[Name('integrations_read')]
 #[Description('integrations.mcp.tools.read.description')]
-final class ReadIntegrationTool extends JournalTool implements SensitiveTool
+final class ReadIntegrationTool extends JournalTool
 {
     /**
      * The arguments the tool takes.
@@ -37,8 +40,6 @@ final class ReadIntegrationTool extends JournalTool implements SensitiveTool
      * How a read is named: the service's key, a dot and the list's key.
      */
     private const string OPERATION = '/\A([a-z][a-z0-9_]{0,31})\.([a-z][a-z0-9_]{0,31})\z/';
-
-    protected string $name = 'integrations_read';
 
     public function __construct(private readonly IntegrationRegistry $services) {}
 
@@ -92,7 +93,10 @@ final class ReadIntegrationTool extends JournalTool implements SensitiveTool
     public function schema(JsonSchema $schema): array
     {
         $operations = array_merge(...array_map(self::operationsOf(...), $this->services->all()));
-        $operation = $schema->string()->description(__('integrations.mcp.tools.read.operation.description'))->required();
+
+        $operation = $schema->string()
+            ->description(__('integrations.mcp.tools.read.operation.description'))
+            ->required();
 
         if ($operations !== []) {
             $operation = $operation->enum($operations);

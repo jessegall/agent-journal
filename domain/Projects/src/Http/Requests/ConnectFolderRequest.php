@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Requests;
 
-use App\Http\Requests\Concerns\HasNextAddress;
+use App\Http\Requests\Concerns\HasNextStep;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class ConnectFolderRequest extends FormRequest
 {
-    use HasNextAddress;
+    use HasNextStep;
 
     /**
      * The folder is an absolute path.
@@ -22,7 +22,7 @@ final class ConnectFolderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            ...self::nextAddressRules(),
+            ...self::nextStepRules(),
             'folder' => ['required', 'string', 'starts_with:/', 'max:1000'],
         ];
     }

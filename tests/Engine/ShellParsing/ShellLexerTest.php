@@ -20,8 +20,8 @@ use App\Engine\Shell\Parsing\Lexing\Tokens\CommentToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\HereDocumentBodyToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\OperatorToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ShellLexer::class)]
 final class ShellLexerTest extends EngineTestCase

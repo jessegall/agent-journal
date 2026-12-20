@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -22,6 +20,8 @@ use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(MarkMemory::class)]
 final class MarkMemoryTest extends EngineTestCase
@@ -108,9 +108,9 @@ final class MarkMemoryTest extends EngineTestCase
         $ids = array_map(static fn (MemoryResource $memory): string => $memory->id, $memories);
 
         $weights = [
-            $memories[0]->number => 2,
-            $memories[1]->number => 9,
-            $memories[2]->number => 5,
+            $memories[0]->id => 2,
+            $memories[1]->id => 9,
+            $memories[2]->id => 5,
         ];
 
         $this->asActor(
@@ -130,7 +130,7 @@ final class MarkMemoryTest extends EngineTestCase
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
         $agentMemory = $this->saveMemory('Mine');
-        $weights = [$agentMemory->number => 10];
+        $weights = [$agentMemory->id => 10];
 
         $this->assertThrows(
             fn () => $this->asActor($this->agent, fn () => $this->dispatch(

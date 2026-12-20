@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Http\AppContext\AppContextData;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Models\User;
@@ -23,7 +23,7 @@ final class InertiaMiddleware extends Middleware
 
     public function __construct(
         private readonly Guard $guard,
-        private readonly DomainRegistry $domains,
+        private readonly Journal $journal,
         private readonly ResponseFactory $inertia,
     ) {}
 
@@ -69,7 +69,7 @@ final class InertiaMiddleware extends Middleware
     {
         $props = [];
 
-        foreach ($this->domains->providing(SharedPropsProvider::class) as $domain) {
+        foreach ($this->journal->domains()->implementing(SharedPropsProvider::class)->make() as $domain) {
             $props = [...$props, ...$domain->sharedProps()];
         }
 

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
@@ -16,6 +14,8 @@ use Domain\Memory\Data\MemoryCardData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Http\MemoryCard;
 use Domain\Memory\Models\Memory;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(MemoryCard::class)]
 final class MemoryCardTest extends EngineTestCase

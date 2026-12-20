@@ -6,10 +6,10 @@ namespace Tests\Mcp;
 
 use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Settings\Exceptions\SettingRefused;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\UpdateSettingTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(UpdateSettingTool::class)]
 final class UpdateSettingToolTest extends EngineTestCase

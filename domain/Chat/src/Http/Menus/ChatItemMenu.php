@@ -6,7 +6,6 @@ namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReferenceData;
@@ -21,7 +20,7 @@ use Override;
  *
  * @template TItem of object
  */
-abstract readonly class ChatItemMenu implements ContextMenu, LazyMenu
+abstract readonly class ChatItemMenu implements LazyMenu
 {
     public function __construct(private InboxesApi $inboxes) {}
 
@@ -52,7 +51,7 @@ abstract readonly class ChatItemMenu implements ContextMenu, LazyMenu
         $inboxId = Str::before($request->subject, ':');
         $itemKey = Str::after($request->subject, ':');
 
-        foreach ($this->inboxes->find($inboxId) as $inbox) {
+        foreach ($this->inboxes->findById($inboxId) as $inbox) {
             $chatSubject = InboxSubject::of($inbox->id);
 
             return $this->itemOf($chatSubject, $itemKey)

@@ -7,7 +7,6 @@ namespace App\Drivers\Codex;
 use App\Drivers\Codex\Dto\CodexIdentity;
 use App\Drivers\Codex\Dto\CodexLogin;
 use App\Drivers\EscapeRemover;
-use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -78,8 +77,18 @@ final readonly class CodexAccountProvider extends AccountProvider
             'exec_command' => __('core.drivers.codex.account.tool_labels.exec_command'),
             'apply_patch' => __('core.drivers.codex.account.tool_labels.apply_patch'),
             'spawn_agent' => __('core.drivers.codex.account.tool_labels.spawn_agent'),
+            'web_search' => __('core.drivers.codex.account.tool_labels.web_search'),
             'collaborationspawn_agent' => __('core.drivers.codex.account.tool_labels.spawn_agent'),
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toolsWithPublicDetail(): array
+    {
+        return ['web_search'];
     }
 
     /**
@@ -215,14 +224,18 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
-    public function signIns(): array
+    public function company(): string
     {
-        return [
-            AccountSignInData::byDeviceCode(
-                __('core.drivers.codex.account.sign_ins.title.sign_in_with'),
-                __('core.drivers.codex.account.sign_ins.line.enter_a_short'),
-            ),
-        ];
+        return __('core.drivers.codex.account.company');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function opensSignInPage(): bool
+    {
+        return false;
     }
 
     /**
@@ -357,15 +370,6 @@ final readonly class CodexAccountProvider extends AccountProvider
             maxBytes: Option::fromValue(32768),
             privateFiles: [],
         );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function loginFileContentsFor(string $secret): string
-    {
-        return json_encode(['OPENAI_API_KEY' => $secret], JSON_THROW_ON_ERROR);
     }
 
     /**

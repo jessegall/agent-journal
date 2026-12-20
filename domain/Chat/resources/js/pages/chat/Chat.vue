@@ -13,12 +13,7 @@ import type { ChatShowPage } from "@generated/types/chat";
 
 defineProps<
     Required<Pick<ChatShowPage, "layout" | "conversation" | "entries">> &
-        Partial<
-            Pick<
-                ChatShowPage,
-                "newestEntries" | "agentBar" | "agentMenu" | "agentActivity" | "agentText" | "dock" | "markDialog"
-            >
-        >
+        Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentMenu" | "agentActivity" | "agentText" | "dock">>
 >();
 
 defineOptions({
@@ -37,7 +32,6 @@ defineOptions({
             :agent-activity="agentActivity"
             :agent-text="agentText"
             :dock="dock"
-            :mark-dialog="markDialog"
         />
         <template v-if="layout.panel.component" #panel>
             <component

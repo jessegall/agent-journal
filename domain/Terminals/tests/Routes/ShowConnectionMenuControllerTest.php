@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
-use App\Engine\Domains\DomainRegistry;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Terminals\Http\Controllers\ShowConnectionMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ShowConnectionMenuController::class)]
 final class ShowConnectionMenuControllerTest extends EngineTestCase
@@ -32,11 +31,7 @@ final class ShowConnectionMenuControllerTest extends EngineTestCase
 
         $actual = array_column($screen->json('sections.4.items'), 'key');
 
-        $this->assertSame([
-            'connect-folder',
-            'connect-new',
-            'connect-github',
-        ], $actual);
+        $this->assertSame(['connect-folder', 'connect-new', 'connect-github'], $actual);
 
         $this->assertSame(route('setup.connect.new'), $screen->json('sections.4.items.1.onSelect.values.address'));
         $this->assertSame(route('setup.connect.folder'), $screen->json('sections.4.items.0.onSelect.values.address'));
@@ -48,7 +43,7 @@ final class ShowConnectionMenuControllerTest extends EngineTestCase
 
         config(['journal.domains' => array_values(array_diff(config('journal.domains'), [IntegrationsDomain::class]))]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
 
         $screen = $this->withToken($key)->getJson(self::CONNECTION)->assertOk();
 

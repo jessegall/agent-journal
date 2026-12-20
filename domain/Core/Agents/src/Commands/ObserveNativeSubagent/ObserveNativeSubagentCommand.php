@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Commands\ObserveNativeSubagent;
 
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -20,7 +20,8 @@ use Domain\Core\Agents\Commands\AgentCommand;
  * @extends AgentCommand<void>
  */
 #[Atomic]
-final readonly class ObserveNativeSubagentCommand extends AgentCommand implements InternalCommand
+#[InternalCommand]
+final readonly class ObserveNativeSubagentCommand extends AgentCommand
 {
     /**
      * @param  string  $runId

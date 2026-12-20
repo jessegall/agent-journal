@@ -23,6 +23,6 @@ final class ProfileListItemData extends ListPageItemData
             $profile->name,
             Icon::IdCard,
             route('profiles.show', $profile->id),
-        )->withLine("{$profile->driver->label()} · {$profile->model}");
+        )->withLine("{$profile->driver->label()} · {$profile->driver->modelLabel($profile->model)}");
     }
 }

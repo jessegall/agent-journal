@@ -12,15 +12,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
  * @extends IndexTool<ToolkitEntry>
  */
+#[Name('toolkits_index')]
 #[Description('toolkits.mcp.tools.index.description')]
 final class IndexToolkitsTool extends IndexTool
 {
-    protected string $name = 'toolkits_index';
+    protected bool $isNumbered = false;
 
     #[Override]
     protected function query(Request $request): Builder

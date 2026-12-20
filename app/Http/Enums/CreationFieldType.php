@@ -13,6 +13,7 @@ enum CreationFieldType: string
 {
     use ComparesSelf;
     case Text = 'text';
+    case Password = 'password';
     case Multiline = 'multiline';
     case Choice = 'choice';
     case Choices = 'choices';
@@ -30,7 +31,7 @@ enum CreationFieldType: string
     {
         return match ($this) {
             self::Text, self::Choice, self::Choices => true,
-            self::Multiline, self::Entries, self::Markdown, self::Files, self::Toggle, self::Component, self::Time => false,
+            self::Password, self::Multiline, self::Entries, self::Markdown, self::Files, self::Toggle, self::Component, self::Time => false,
         };
     }
 }

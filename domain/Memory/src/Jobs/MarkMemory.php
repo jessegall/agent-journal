@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Jobs;
 
-use App\Engine\Bus\Contracts\DisplayOnly;
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
@@ -22,8 +22,9 @@ use Illuminate\Support\Str;
  * Marks a saved, edited or weighed memory in the chat of the run that did it: the memory's number or how many were
  * weighed for anyone in the chat, and a memory's text for its own agent only.
  */
+#[DisplayOnly]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class MarkMemory implements DisplayOnly, Job
+final readonly class MarkMemory implements Job
 {
     /**
      * The keys of the memory actions a chat marks.

@@ -167,9 +167,7 @@ final class TextKeyWriter extends RefactorTool
             return substr_replace($code, self::IMPORT."\n\n", $script[0][1] + strlen($script[0][0]), 0);
         }
 
-        $isComponent = str_contains($code, '<template>');
-
-        if ($isComponent) {
+        if (str_contains($code, '<template>')) {
             return '<script setup lang="ts">'."\n".self::IMPORT."\n</script>\n\n{$code}";
         }
 

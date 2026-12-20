@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\SerializedBy;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
-use App\Engine\Bus\Contracts\SerializedCommand;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\DomainRegistry;
@@ -170,8 +170,8 @@ final class CommandBus implements Contracts\CommandBus
      */
     private function sendThroughMiddleware(Command $command): mixed
     {
-        if ($command instanceof SerializedCommand) {
-            TransactionLock::named($this->database, $command::lockName())->acquire();
+        foreach ($this->reflectors->make($command)->inheritedAttributes(SerializedBy::class) as $serialized) {
+            TransactionLock::named($this->database, $serialized->subject)->acquire();
         }
 
         $handler = $this->handlers->handlerOf($command::class);

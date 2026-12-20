@@ -7,8 +7,8 @@ namespace Tests\Engine;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Events\LinkCreated;
 use App\Engine\Records\Exceptions\LinkRefused;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateLinkCommand::class)]
 final class CreateLinkTest extends EngineTestCase

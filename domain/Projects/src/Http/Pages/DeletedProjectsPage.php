@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Pages;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\AppContext\BreadcrumbData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageNoticeData;
@@ -131,5 +132,14 @@ final class DeletedProjectsPage extends ListPageLayout
     protected function listHref(): string
     {
         return route('projects.deleted');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function stepsAbove(): array
+    {
+        return [BreadcrumbData::to(__('projects.title'), route('projects.index'))];
     }
 }

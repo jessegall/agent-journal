@@ -26,9 +26,8 @@ trait RefusesUserSettings
     {
         $key = $request->string('key')->toString();
         $forUsers = $this->declarations->find($key)->filter(self::isForUsers(...));
-        $isForUsers = $forUsers->isDefined();
 
-        if ($isForUsers) {
+        if ($forUsers->isDefined()) {
             throw SettingRefused::forUsers($key);
         }
 

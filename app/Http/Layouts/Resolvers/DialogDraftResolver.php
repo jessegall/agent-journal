@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\DialogDraftData;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Data\DraftingOffData;
 use App\Http\Data\WayData;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use App\Http\Pages\Contracts\PageResolver;
@@ -31,7 +30,7 @@ final readonly class DialogDraftResolver implements PageResolver
     public const string DRAFT = 'draft';
 
     public function __construct(
-        private DomainRegistry $domains,
+        private Journal $journal,
         private CurrentActor $current,
         private DialogDraftRequest $request,
     ) {}
@@ -55,45 +54,34 @@ final readonly class DialogDraftResolver implements PageResolver
     }
 
     /**
-     * The address a form is drafted at; null when no domain drafts.
+     * The address a form is drafted at; none when no domain drafts or no agent can now.
      *
      * @return Option<string>
      */
     public function address(): Option
     {
-        return $this->reader()->map(static fn (DialogDraftReader $reader): string => $reader->address());
+        return $this->availableReader()->map(static fn (DialogDraftReader $reader): string => $reader->address());
     }
 
     /**
-     * Why no agent can draft now; null while agents can, or when no domain drafts.
-     *
-     * @return Option<DraftingOffData>
-     */
-    public function offReason(): Option
-    {
-        return $this->reader()->flatMap(self::offReasonOf(...));
-    }
-
-    /**
-     * The card that has an agent draft the dialog; none when no domain drafts.
+     * The card that has an agent draft the dialog; none when no agent can draft now.
      *
      * @param  DialogReferenceData  $dialog
      * @return Option<WayData>
      */
     public function wayTo(DialogReferenceData $dialog): Option
     {
-        return $this->reader()->map(static fn (DialogDraftReader $reader): WayData => $reader->way($dialog));
+        return $this->availableReader()->map(static fn (DialogDraftReader $reader): WayData => $reader->way($dialog));
     }
 
     /**
-     * Why the reader's agents cannot draft now.
+     * What reads the drafts while an agent can make one.
      *
-     * @param  DialogDraftReader  $reader
-     * @return Option<DraftingOffData>
+     * @return Option<DialogDraftReader>
      */
-    private static function offReasonOf(DialogDraftReader $reader): Option
+    private function availableReader(): Option
     {
-        return $reader->offReason();
+        return $this->reader()->filter(static fn (DialogDraftReader $reader): bool => $reader->canDraft());
     }
 
     /**
@@ -103,6 +91,6 @@ final readonly class DialogDraftResolver implements PageResolver
      */
     private function reader(): Option
     {
-        return Option::fromArraysValue($this->domains->extensionsOf(DialogDraftReader::class), 0);
+        return Option::fromArraysValue($this->journal->extensions()->implementing(DialogDraftReader::class)->make(), 0);
     }
 }

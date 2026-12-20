@@ -22,20 +22,22 @@ use App\Engine\Data\Validation\DataValidator;
 use App\Engine\Docker;
 use App\Engine\Docker\EndedContainerCleaner;
 use App\Engine\Domains;
+use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ScheduledJobProvider;
+use App\Engine\Domains\Exceptions\RecordTypeTaken;
 use App\Engine\Drivers;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Files;
 use App\Engine\Http;
 use App\Engine\Instructions;
+use App\Engine\Options\Option;
 use App\Engine\Presence;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
 use App\Engine\Projects;
 use App\Engine\Publishing;
-use App\Engine\Publishing\Contracts\PublishedChangeProvider;
+use App\Engine\Publishing\Attributes\Publishes;
 use App\Engine\Publishing\Jobs\CompareEachPublication;
 use App\Engine\Publishing\Listeners\CompareChange;
 use App\Engine\Publishing\Listeners\PublishChange;
@@ -204,7 +206,7 @@ final class EngineServiceProvider extends ServiceProvider
      * Loads the texts and the config of every listed domain, the migrations, routes and pages of those that run, wires the listeners and
      * maps the record types.
      */
-    public function boot(DomainRegistry $domains, Dispatcher $events): void
+    public function boot(DomainRegistry $domains, Domains\Contracts\Journal $journal, Dispatcher $events): void
     {
         $this->bootEngine($events);
 
@@ -214,7 +216,7 @@ final class EngineServiceProvider extends ServiceProvider
             $this->bootDomain($domain, $events);
         }
 
-        Relation::enforceMorphMap(self::recordTypesOf($domains));
+        Relation::enforceMorphMap(self::recordTypesOf($journal));
     }
 
     /**
@@ -233,20 +235,26 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * The record types of every running domain, each name with its class.
+     * The record types of every running domain, each name with its class; refused when two domains take one name.
      *
-     * @param  DomainRegistry  $domains
-     * @return array<string, class-string<RootModel>>
+     * @param  Domains\Contracts\Journal  $journal
+     * @return array<string, class-string<DomainModel>>
      */
-    private static function recordTypesOf(DomainRegistry $domains): array
+    private static function recordTypesOf(Domains\Contracts\Journal $journal): array
     {
         $recordTypes = [];
 
-        foreach ($domains->domains() as $domain) {
-            $recordTypes = [...$recordTypes, ...$domain->recordTypes()];
+        foreach ($journal->models()->all() as $model) {
+            $type = $model->recordType->get();
+
+            foreach (Option::fromArraysValue($recordTypes, $type) as $other) {
+                throw RecordTypeTaken::by($type, $other->owner, $model->owner);
+            }
+
+            $recordTypes[$type] = $model;
         }
 
-        return $recordTypes;
+        return array_map(static fn (JournalClass $model): string => $model->name, $recordTypes);
     }
 
     /**
@@ -281,8 +289,10 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private function listenForPublishedChanges(Dispatcher $events): void
     {
-        foreach ($this->app->make(DomainRegistry::class)->providing(PublishedChangeProvider::class) as $domain) {
-            foreach ($domain->publishedChangeEvents() as $event) {
+        $domains = $this->app->make(Domains\Contracts\Journal::class)->domains()->withAttribute(Publishes::class);
+
+        foreach ($domains->all() as $domain) {
+            foreach ($domain->attribute(Publishes::class)->events as $event) {
                 $events->listen($event, RequestContainerListener::for(PublishChange::class));
                 $events->listen($event, RequestContainerListener::for(CompareChange::class));
             }
@@ -300,10 +310,12 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(IdleImageCleaner::class)->hourly()->name('remove-idle-images')->withoutOverlapping();
         $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
 
-        foreach ($this->app->make(DomainRegistry::class)->providing(ScheduledJobProvider::class) as $domain) {
-            foreach ($domain->scheduledJobs() as $job) {
-                $schedule->call($this->dispatchScheduledJob(...), ['job' => $job->job])->cron("*/{$job->minutes} * * * *")->name($job->job);
-            }
+        $extensions = $this->app->make(Domains\Contracts\Journal::class)->extensions();
+
+        foreach ($extensions->withAttribute(RunEvery::class)->all() as $job) {
+            $minutes = $job->attribute(RunEvery::class)->minutes;
+
+            $schedule->call($this->dispatchScheduledJob(...), ['job' => $job->name])->cron("*/{$minutes} * * * *")->name($job->name);
         }
     }
 
@@ -358,15 +370,16 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Binds the registry of enabled domains, the registry of their states, the hook log their runs write to and
+     * Binds the registry of enabled domains, the journal that answers what they hold, the registry of their states, the hook log their runs write to and
      * the session starts a request prepared.
      */
     private function registerDomains(): void
     {
         $this->app->singleton(DomainRegistry::class);
+
         $this->app->singleton(StateTypeRegistry::class);
 
-        $this->app->bind(Domains\Contracts\DomainRegistry::class, DomainRegistry::class);
+        $this->app->singleton(Domains\Contracts\Journal::class, Journal::class);
 
         $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);
         $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/Core'));
@@ -389,7 +402,7 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private function registerBus(): void
     {
-        $this->app->singleton(HandlerRegistry::class);
+        $this->app->scoped(HandlerRegistry::class);
         $this->app->singleton(ResolveBindingsMiddleware::class);
 
         $this->app->when(CommandBus::class)->needs('$middleware')->give(static fn (): array => self::MIDDLEWARE);

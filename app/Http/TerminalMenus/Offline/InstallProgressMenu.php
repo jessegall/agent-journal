@@ -5,24 +5,17 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Menu;
 use Override;
 
 /**
  * The steps of an install on a machine or a server.
  */
+#[TerminalKey('install-progress')]
 #[Pregenerated('installer/menus/install-progress.json')]
 final class InstallProgressMenu extends InstallStepsMenu
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'install-progress';
-    }
-
     /**
      * {@inheritDoc}
      */

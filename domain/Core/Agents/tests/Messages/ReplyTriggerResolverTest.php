@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Messages;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\Attributes\TimeLimit;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 #[Tests(ReplyTriggerResolver::class)]
 final class ReplyTriggerResolverTest extends EngineTestCase

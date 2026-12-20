@@ -12,7 +12,6 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\MessageFilters;
 
 #[Handles(AssignSubagentCommand::class)]
 final readonly class AssignSubagentHandler extends CommandHandler
@@ -33,10 +32,10 @@ final readonly class AssignSubagentHandler extends CommandHandler
             return $assignment;
         }
 
-        $brief = $this->inboxes->messageHeaders(MessageFilters::inInbox($command->inboxId)->only($command->messageId));
-
         $child->linkTo($parent, FamilyLink::journal($data));
 
-        return AgentAssignment::create($parent, $child, $inbox, $brief->firstOrFail(), $data);
+        $brief = $this->inboxes->send($command->inboxId, $command->work);
+
+        return AgentAssignment::create($parent, $child, $inbox, $brief, $data);
     }
 }

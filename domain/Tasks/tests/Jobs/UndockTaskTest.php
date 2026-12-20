@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Jobs;
 
 use App\Engine\Bus\CommandBus;
-use App\Engine\Domains\DomainRegistry;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemPinData;
@@ -18,6 +15,8 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Jobs\UndockTask;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(UndockTask::class)]
 final class UndockTaskTest extends EngineTestCase
@@ -73,7 +72,8 @@ final class UndockTaskTest extends EngineTestCase
 
         config(['journal.domains' => array_values($domains)]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
+
         $this->app->forgetInstance(CommandBus::class);
     }
 }

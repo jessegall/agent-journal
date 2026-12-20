@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('profiles_add_agent')]
 #[Description('profiles.mcp.tools.add_agent.description')]
 final class AddProfileAgentTool extends CommandTool
 {
-    protected string $name = 'profiles_add_agent';
-
     protected string $command = AddProfileAgentCommand::class;
 
     /**

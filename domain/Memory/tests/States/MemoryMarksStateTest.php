@@ -13,8 +13,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
@@ -23,6 +21,8 @@ use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryMarksState;
 use Domain\Memory\States\MemoryRootState;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(MemoryMarksState::class)]
 final class MemoryMarksStateTest extends EngineTestCase
@@ -53,7 +53,7 @@ final class MemoryMarksStateTest extends EngineTestCase
         $this->asActor(
             $agent,
             fn () => $this->dispatch(
-                new WeighMemoriesCommand([$memory->id], WeighMemoriesData::new([$memory->number => 4])),
+                new WeighMemoriesCommand([$memory->id], WeighMemoriesData::new([$memory->id => 4])),
             ),
         );
 
@@ -64,6 +64,18 @@ final class MemoryMarksStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $held);
         $this->assertNotSame(HookDecision::Deny, $passedOnce);
         $this->assertNotSame(HookDecision::Deny, $afterWeighing);
+    }
+
+    public function test_a_context_whose_window_is_not_reported_asks_nothing_and_holds_no_stop(): void
+    {
+        $agent = $this->agent();
+
+        $this->remember($agent, 'Keep the diff small.', 5);
+
+        $response = $this->hook($agent, 'UserPromptSubmit', ['journal_context_tokens' => 190_000]);
+
+        $this->assertTrue($response->context->isEmpty());
+        $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
     }
 
     public function test_a_compaction_lets_the_same_mark_ask_again(): void

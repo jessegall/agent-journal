@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Dto\PageAddress;
 use App\Http\Screens\KeptValueReader;
@@ -17,6 +15,8 @@ use Tests\Fixtures\KeptProps\BoardTasksPage;
 use Tests\Fixtures\KeptProps\ClosedBoardsPage;
 use Tests\Fixtures\KeptProps\NoteShowPage;
 use Tests\Fixtures\KeptProps\NotesIndexPage;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(KeptValueReader::class)]
 final class KeptValueReaderTest extends EngineTestCase
@@ -35,20 +35,34 @@ final class KeptValueReaderTest extends EngineTestCase
 
         yield 'from a child to a child below it' => [
             $tasks,
-            self::address(BoardCardPage::class, ['board' => '1', 'card' => '7']),
+            self::address(BoardCardPage::class, [
+                'board' => '1',
+                'card' => '7',
+            ]),
             ['results', 'header', 'members'],
         ];
 
         yield 'from one child to another one of the same kind' => [
-            self::address(BoardCardPage::class, ['board' => '1', 'card' => '7']),
-            self::address(BoardCardPage::class, ['board' => '1', 'card' => '8']),
+            self::address(BoardCardPage::class, [
+                'board' => '1',
+                'card' => '7',
+            ]),
+            self::address(BoardCardPage::class, [
+                'board' => '1',
+                'card' => '8',
+            ]),
             ['results', 'header', 'members'],
         ];
 
         yield 'from the list to a record' => [$list, $board, ['results']];
         yield 'from a record back to the list' => [$board, $list, ['results']];
         yield 'to another record' => [$board, self::address(BoardShowPage::class, ['board' => '2']), ['results']];
-        yield 'to the child of another record' => [$board, self::address(BoardTasksPage::class, ['board' => '2']), ['results']];
+
+        yield 'to the child of another record' => [
+            $board,
+            self::address(BoardTasksPage::class, ['board' => '2']),
+            ['results'],
+        ];
 
         yield 'to the list of other records, which shares only the open list layout' => [
             $list,
@@ -74,7 +88,12 @@ final class KeptValueReaderTest extends EngineTestCase
         ];
 
         yield 'with another filter' => [$list, self::address(BoardsIndexPage::class, query: ['filter' => 'open']), []];
-        yield 'to the second page of the list' => [$list, self::address(BoardsIndexPage::class, query: ['page' => '2']), []];
+
+        yield 'to the second page of the list' => [
+            $list,
+            self::address(BoardsIndexPage::class, query: ['page' => '2']),
+            [],
+        ];
 
         yield 'without the record the props are about' => [
             self::address(BoardShowPage::class),

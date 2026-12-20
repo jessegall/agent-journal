@@ -6,8 +6,6 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Dto\ListedFolder;
@@ -20,6 +18,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(PackProjectTransfer::class)]
 final class PackProjectTransferTest extends EngineTestCase
@@ -66,14 +66,16 @@ final class PackProjectTransferTest extends EngineTestCase
         $this->assertInstanceOf(SeenDocker::class, $docker);
 
         $packs = array_values(array_filter($docker->startedContainers, self::isPack(...)));
-        $stagedPaths = File::get("{$uploads}/transfers/{$transfer->id}.paths");
-        $archiveMode = File::chmod("{$uploads}/transfers/{$transfer->id}.tar");
+        $stagedPaths = File::get("{$uploads}/transfers/{$transfer->id}/paths");
+        $archiveMode = File::chmod("{$uploads}/transfers/{$transfer->id}/files.tar");
 
         File::deleteDirectory($uploads);
 
         $this->assertSame(ProjectTransferStatus::Ready, $project->fresh()->getTransfer($transfer->id)->status);
         $this->assertSame($project->checkoutSource()->location, $packs[0]->mounts[0]->source->get());
         $this->assertTrue($packs[0]->mounts[0]->isReadOnly);
+        $this->assertSame("{$uploads}/transfers/{$transfer->id}", $packs[0]->mounts[1]->source->get());
+        $this->assertTrue($packs[0]->isOffline);
         $this->assertSame("README\n", $stagedPaths);
         $this->assertSame('0666', $archiveMode);
     }

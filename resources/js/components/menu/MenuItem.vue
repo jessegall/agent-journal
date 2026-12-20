@@ -3,15 +3,13 @@ import MenuItemSide from "@components/menu/MenuItemSide.vue";
 import type { UrlMethodPair } from "@inertiajs/core";
 import { Link } from "@inertiajs/vue3";
 import { computed, inject, ref } from "vue";
-import Icon from "@components/icon/Icon.vue";
+import MenuItemTick from "@components/menu/MenuItemTick.vue";
 import { listBoxActiveKey } from "@components/display/listBoxActive";
 import Spinner from "@components/feedback/Spinner.vue";
-import SwitchMark from "@components/form/SwitchMark.vue";
 
 /**
- * One row of a Menu: leading slot, label and subline, trailing slot; a link with an href, else a button. A ticked item
- * is a menuitemcheckbox or menuitemradio with a tick or switch, a pending one shows a spinner, a dangerous one has the
- * danger colour, and in a ListBox it is an option with the active look.
+ * One line of a menu: a link when it has an address, else a button. The chosen one of a run ends in a tick, a pending one
+ * shows a spinner, a dangerous one has the danger colour, and in a ListBox it is an option with the active look.
  */
 
 // ----------[ Setup ]----------
@@ -25,7 +23,6 @@ const props = withDefaults(
         only?: string[];
         type?: "button" | "submit";
         checked?: boolean;
-        switch?: boolean;
         radio?: boolean;
         pending?: boolean;
         disabled?: boolean;
@@ -39,7 +36,6 @@ const props = withDefaults(
         only: undefined,
         type: "button",
         checked: undefined,
-        switch: false,
         radio: false,
         pending: false,
         disabled: false,
@@ -102,7 +98,7 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
         :aria-checked="checked === undefined || option ? undefined : checked"
         :aria-busy="pending || undefined"
         tabindex="-1"
-        class="flex w-full items-center gap-[9px] rounded-control px-2 py-1.5 text-left text-field outline-none hover:bg-sel focus-visible:bg-sel focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent aria-disabled:cursor-default aria-disabled:opacity-45"
+        class="flex w-full items-center pointer-coarse:min-h-11 pointer-coarse:text-card gap-[9px] rounded-control px-2 py-1.5 text-left text-field outline-none hover:bg-sel focus-visible:bg-sel focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent aria-disabled:cursor-default aria-disabled:opacity-45"
         :class="[colors, { 'bg-sel text-text ring-2 ring-inset ring-focus': isActive }]"
         @keydown="clickLinkOnSpace"
     >
@@ -111,17 +107,9 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
                 <slot name="leading" />
             </MenuItemSide>
         </template>
-        <span class="flex min-w-0 flex-1 flex-col">
+        <span class="block min-w-0 flex-1 truncate">
             <slot />
         </span>
-        <template v-if="props.switch && checked !== undefined">
-            <SwitchMark :checked="checked" />
-        </template>
-        <template v-else-if="checked">
-            <MenuItemSide>
-                <Icon name="tick" :size="14" />
-            </MenuItemSide>
-        </template>
         <template v-if="pending">
             <Spinner />
         </template>
@@ -129,6 +117,9 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
             <MenuItemSide>
                 <slot name="trailing" />
             </MenuItemSide>
+        </template>
+        <template v-if="checked !== undefined">
+            <MenuItemTick :is-chosen="checked" />
         </template>
     </component>
 </template>

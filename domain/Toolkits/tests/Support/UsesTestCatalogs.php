@@ -22,10 +22,19 @@ trait UsesTestCatalogs
     protected function installCatalogue(string $name): void
     {
         $folder = dirname(__DIR__)."/Fixtures/Catalogs/{$name}";
-        $catalogue = new InstalledCatalogueReader($this->app->make(Filesystem::class), $this->app->make(EntryReviewer::class), $folder);
+
+        $catalogue = new InstalledCatalogueReader(
+            $this->app->make(Filesystem::class),
+            $this->app->make(EntryReviewer::class),
+            $folder,
+        );
 
         $this->app->instance(InstalledCatalogueReader::class, $catalogue);
-        $this->app->instance(StepRecipeReader::class, new StepRecipeReader($this->app->make(Filesystem::class), "{$folder}/steps"));
+
+        $this->app->instance(
+            StepRecipeReader::class,
+            new StepRecipeReader($this->app->make(Filesystem::class), "{$folder}/steps"),
+        );
     }
 
     /**

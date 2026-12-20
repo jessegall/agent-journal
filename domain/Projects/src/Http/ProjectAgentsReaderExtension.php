@@ -6,12 +6,15 @@ namespace Domain\Projects\Http;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Records\RecordReference;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Events\StorageLockEvent;
+use Domain\Projects\Http\Dialogs\CheckoutChangesDialog;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageLock;
@@ -87,7 +90,10 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
             $name = $names[$checkout->actor_id] ?? __('projects.agents_reader_extension.unknown_agent');
             $line = self::lineOf($checkout, in_array($checkout->actor_id, $writerIds, true));
 
-            $action = CheckoutChangesDialog::openActionOf($checkout->id);
+            $action = PageActionData::dialog(
+                __('projects.checkout_changes_dialog.review'),
+                DialogReferenceData::forRecord(CheckoutChangesDialog::class, $checkout->id),
+            );
 
             $lines[] = ReaderLineData::withLineAndAction($name, $line, $action);
         }

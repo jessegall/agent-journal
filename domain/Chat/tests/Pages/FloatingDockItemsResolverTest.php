@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Enums\DockItemCloser;
@@ -14,6 +12,8 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(FloatingDockItemsResolver::class)]
 final class FloatingDockItemsResolverTest extends EngineTestCase

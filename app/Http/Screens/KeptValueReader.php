@@ -59,10 +59,12 @@ final readonly class KeptValueReader
         $shownTypes = $this->reflectors->make($shown->page)->typeNames();
         $layouts = $this->reflectors->make($destination->page)->classAndParents();
 
-        return Option::fromValue(array_find(
+        $shared = array_find(
             $layouts,
             static fn (Reflector $layout): bool => in_array($layout->name(), $shownTypes, true),
-        ));
+        );
+
+        return Option::fromValue($shared);
     }
 
     /**

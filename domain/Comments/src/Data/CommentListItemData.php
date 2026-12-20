@@ -20,6 +20,8 @@ final class CommentListItemData extends ListPageItemData
     {
         $href = route('comments.show', $comment->id);
 
-        return self::of($comment->id, "#{$comment->number} {$comment->text}", Icon::Speech, $href);
+        $line = __('comments.list_item.line', ['number' => $comment->number]);
+
+        return self::of($comment->id, $comment->text, Icon::Speech, $href)->withLine($line);
     }
 }

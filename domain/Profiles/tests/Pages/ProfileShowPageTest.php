@@ -13,8 +13,8 @@ use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVer
 use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublicationCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Publishing\PublicationReviewDialog;
 use App\Http\Support\SafeMarkdown;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -22,11 +22,15 @@ use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
+use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ProfileShowPage::class)]
 final class ProfileShowPageTest extends EngineTestCase
@@ -95,15 +99,18 @@ final class ProfileShowPageTest extends EngineTestCase
             new UpdateProfileCommand($profile->id, UpdateProfileData::new(excludedInstructions: ['shell'])),
         );
 
-        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('preview')
-            ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload
-                ->where('preview.agents', [])
-                ->where('preview.access', __('profiles.preview.template'))
-                ->where('preview.pieces', fn (Collection $pieces): bool => $pieces->pluck('key')->contains('access')
-                    && $pieces->pluck('key')->doesntContain('shell')
-                    && $pieces->last()['text'] === 'Write the code the task asks for.'
-                    && $pieces->pluck('text')->doesntContain(str_contains(?, '{{ agent.name }}')))));
+        $forRecord = DialogReferenceData::forRecord(
+            ProfilePreviewDialog::class,
+            $profile->id,
+        );
+
+        $this->assertDialog("/profiles/{$profile->id}", $forRecord, fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.agents', [])
+            ->where('dialog.access', __('profiles.preview.template'))
+            ->where('dialog.pieces', fn (Collection $pieces): bool => $pieces->pluck('key')->contains('access')
+                && $pieces->pluck('key')->doesntContain('shell')
+                && $pieces->last()['text'] === 'Write the code the task asks for.'
+                && $pieces->pluck('text')->doesntContain(str_contains(?, '{{ agent.name }}'))));
     }
 
     public function test_the_preview_shows_what_an_agent_of_the_profile_reads(): void
@@ -113,10 +120,14 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $this->domain(ProfilesApi::class)->addAgent($profile->id, $agent);
 
-        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload
-                ->has('preview.agents', 1)
-                ->where('preview.agentId', $agent)));
+        $forRecord = DialogReferenceData::forRecord(
+            ProfilePreviewDialog::class,
+            $profile->id,
+        );
+
+        $this->assertDialog("/profiles/{$profile->id}", $forRecord, fn (AssertableInertia $dialog) => $dialog
+            ->has('dialog.agents', 1)
+            ->where('dialog.agentId', $agent));
     }
 
     public function test_publish_reaches_only_the_agents_of_the_profile_also_while_they_are_offline(): void
@@ -129,11 +140,17 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->domain(ProfilesApi::class)->addAgent($profile->id, $actorId);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1]))
-            ->reloadOnly('review', fn (AssertableInertia $reload) => $reload
-                ->has('review.agents', 1)
-                ->where('review.agents.0.actorId', $actorId)
-                ->where('review.agents.0.note', null)));
+            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1])));
+
+        $forRecord = DialogReferenceData::forRecord(
+            ProfileReviewDialog::class,
+            $profile->id,
+        );
+
+        $this->assertDialog("/profiles/{$profile->id}", $forRecord, fn (AssertableInertia $dialog) => $dialog
+            ->has('dialog.agents', 1)
+            ->where('dialog.agents.0.actorId', $actorId)
+            ->where('dialog.agents.0.note', null));
 
         $this->dispatch(new MarkActorOfflineCommand($actorId));
 
@@ -154,11 +171,14 @@ final class ProfileShowPageTest extends EngineTestCase
         );
 
         $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 0, ['count' => 0]))
-            ->reloadOnly('review', fn (AssertableInertia $reload) => $reload
-                ->where('review.agents.0.note', __('core.publishing.review.internal'))
-                ->where('review.agents.0.failure', 'The disk is full.')
-                ->where('review.agents.0.retry.label', __('core.publishing.review.retry'))));
+            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 0, ['count' => 0])));
+
+        $this->assertDialog('/skills', DialogReferenceData::to(
+            PublicationReviewDialog::class,
+        ), fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.agents.0.note', __('core.publishing.review.internal'))
+            ->where('dialog.agents.0.failure', 'The disk is full.')
+            ->where('dialog.agents.0.retry.label', __('core.publishing.review.retry')));
     }
 
     public function test_the_profile_offers_duplicate_and_its_agents(): void

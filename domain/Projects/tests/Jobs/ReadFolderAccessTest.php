@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Jobs;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\ReadFolderAccess;
@@ -14,6 +12,8 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Bus;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ReadFolderAccess::class)]
 final class ReadFolderAccessTest extends EngineTestCase

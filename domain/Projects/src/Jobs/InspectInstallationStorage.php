@@ -6,6 +6,7 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Data\RecordUnusedVolumesData;
 use Domain\Projects\Support\UnusedVolumeFinder;
@@ -14,6 +15,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 /**
  * Looks for the volumes of the installation that need a look and records them. It deletes nothing.
  */
+#[RunEvery(30)]
 final class InspectInstallationStorage implements BusMessage, ShouldQueue
 {
     public int $tries = 1;

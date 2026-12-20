@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Records\Contracts\ReloadSignalReader;
-use App\Enums\Icon;
+use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
-use App\Http\Data\PageNoticeData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Screens\Contracts\SharedTab;
+use App\Http\Screens\Attributes\PanelComponent;
+use App\Http\Screens\Attributes\SharedTab;
+use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Http\Resolvers\PanelRecordReaderResolver;
 use Inertia\LiveProp;
-use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -21,7 +20,8 @@ use Spatie\LaravelData\Attributes\Hidden;
 /**
  * One record of a chat, read in the panel beside it under the tab of the records of its domain.
  */
-abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout implements SharedTab
+#[PanelComponent('components/panel/ChatRecordPanel')]
+abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout
 {
     /**
      * The record as its reader shows it.
@@ -30,7 +30,7 @@ abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout implements 
     public LiveProp|RecordReaderData $record {
         get => DataResolver::liveReadOf($this->recordReader->resolve(...), [
             ...ChatPageLayout::CONVERSATION_EVENTS,
-            ...$this->reloadSignals->signalsOf(static::listPage()::recordClass()),
+            ...$this->reloadSignals->signalsOf(ListsRecords::of(self::listPage())->model),
         ]);
     }
 
@@ -43,61 +43,10 @@ abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout implements 
     /**
      * The tab the record opens under.
      *
-     * @return class-string<ChatRecordsPanelPageLayout>
+     * @return class-string
      */
-    abstract public static function listPage(): string;
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    final public static function key(): string
+    private static function listPage(): string
     {
-        return static::listPage()::key();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    final public static function label(): string
-    {
-        return static::listPage()::label();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    final public static function icon(): Icon
-    {
-        return static::listPage()::icon();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    final public static function position(): int
-    {
-        return static::listPage()::position();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    final public static function emptyNotice(): PageNoticeData
-    {
-        return static::listPage()::emptyNotice();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    final public static function panelComponent(): PageComponentData
-    {
-        return PageComponentData::ofPage(self::class, 'components/panel/ChatRecordPanel');
+        return Reflector::of(static::class)->attribute(SharedTab::class)->sibling;
     }
 }

@@ -47,11 +47,6 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
     private const string INTERFACE = 'AuthenticatedCommand';
 
     /**
-     * The authenticated command only one type of actor may run, which counts as the interface.
-     */
-    private const string SCOPED_INTERFACE = 'ScopedAuthenticatedCommand';
-
-    /**
      * The trait.
      */
     private const string TRAIT = 'HasAuthenticatedActor';
@@ -79,7 +74,7 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'authenticated-actor:3';
+        return 'authenticated-actor:4';
     }
 
     /**
@@ -122,8 +117,7 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
      */
     private static function faultsOf(Class_ $class, string $name): array
     {
-        $isScoped = self::names($class->implements, self::SCOPED_INTERFACE);
-        $isAuthenticated = $isScoped || self::names($class->implements, self::INTERFACE);
+        $isAuthenticated = self::names($class->implements, self::INTERFACE);
         $usesTrait = self::names(self::traitsOf($class), self::TRAIT);
         $isHandler = $class->extends?->getLast() === 'CommandHandler';
 

@@ -21,9 +21,15 @@ final readonly class UpdateDocumentCommand extends DocumentCommand implements Au
 {
     use HasAuthenticatedActor;
 
+    /**
+     * @param  string  $documentId
+     * @param  UpdateDocumentData  $data
+     * @param  bool  $isNewRevision  whether the text is a revision of its own, also while the actor goes on writing
+     */
     public function __construct(
         #[Target(Document::class)]
         public string $documentId,
         public UpdateDocumentData $data,
+        public bool $isNewRevision = false,
     ) {}
 }

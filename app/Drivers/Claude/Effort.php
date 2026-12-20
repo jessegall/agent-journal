@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
-use App\Engine\Drivers\Concerns\KeyedByValue;
+use App\Engine\Drivers\Concerns\NamedEffort;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use Spatie\TypeScriptTransformer\Attributes\Hidden;
 
@@ -16,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\Hidden;
 enum Effort: string implements DriverEffort
 {
     use ComparesSelf;
-    use KeyedByValue;
+    use NamedEffort;
 
     case Low = 'low';
     case Medium = 'medium';

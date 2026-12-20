@@ -15,22 +15,35 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
+use App\Http\Screens\Data\PagePanelData;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Data\ChatLayoutData;
+use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\LocalProjectStartData;
 use Domain\Chat\Data\NewChatFormData;
+use Domain\Chat\Data\NewChatStartData;
 use Domain\Chat\Data\ProjectChoiceData;
+use Domain\Chat\Data\ProjectLocationData;
+use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Requests\NewChatRequest;
+use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\ChatTabReader;
 use Domain\Chat\Support\ProjectChoiceReader;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfileFilters;
+use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -41,8 +54,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The page that starts a new chat: its name, the profile and project it starts from, and the account, model and effort
- * its agent runs on.
+ * The page that starts a new chat with its first message, beside the tabs of the chats you have open.
  */
 #[TypeScript]
 #[Route('/chats/new', 'chats.new')]
@@ -74,12 +86,18 @@ final class ChatNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(NewChatRequest::class)]
     public NewChatRequest $request;
 
+    #[Hidden, FromContainer(ChatTabReader::class)]
+    public ChatTabReader $tabs;
+
+    #[Hidden, FromContainer(ChatAgentReader::class)]
+    public ChatAgentReader $chatAgents;
+
     /**
-     * The page's title, as the shell shows it.
+     * The chats you have open, with the new one as the last tab.
      */
     #[Computed]
-    public string $title {
-        get => __('chat.pages.new.title');
+    public LiveProp|ChatLayoutData $layout {
+        get => DataResolver::liveReadOf($this->layoutOf(...), ChatPageLayout::LAYOUT_EVENTS);
     }
 
     /**
@@ -103,6 +121,15 @@ final class ChatNewPage extends PageObject implements Screen
             LinkEvent::class,
             DriverRunEvent::class,
         ]);
+    }
+
+    /**
+     * The tabs stand at the top, with the page's name in the last one.
+     */
+    #[Override]
+    protected function showsTopBar(): bool
+    {
+        return false;
     }
 
     /**
@@ -172,11 +199,11 @@ final class ChatNewPage extends PageObject implements Screen
 
         $record = RecordReference::fromText($start->project->get());
         $since = CarbonImmutable::createFromTimestamp($start->startedAt->get());
-        $subjects = array_map(InboxSubject::of(...), $this->links->idsLinkedTo($record, Inbox::class));
+        $subjects = array_map(InboxSubject::of(...), $this->links->idsWithSubject($record, Inbox::class));
 
         return $this->runs->firstTerminalRunForSubjects($subjects, $since)
             ->flatMap(static fn (DriverRun $run): Option => InboxSubject::inboxIdOf($run->subject))
-            ->flatMap($this->inboxes->find(...))
+            ->flatMap($this->inboxes->findById(...))
             ->map(self::chatHrefOf(...));
     }
 
@@ -189,54 +216,93 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * Builds the new chat form.
+     * The tabs, without a panel or a menu, as there is no chat yet.
+     */
+    private function layoutOf(): ChatLayoutData
+    {
+        $panel = PagePanelData::from([
+            'key' => 'chat',
+            'label' => __('chat.panel_of.label'),
+            'closeHref' => route('chats.new'),
+        ]);
+
+        return ChatLayoutData::builder()
+            ->title($this->title())
+            ->tabs($this->tabs->tabsWithNewChat($this->current->actor()))
+            ->currentKey(ChatTabData::NEW_CHAT)
+            ->tabsLabel(__('chat.layout_of.tabs_label'))
+            ->listHref(route('chats.index'))
+            ->panel($panel)
+            ->menuSubject(__('chat.toolbar.menu_subject'))
+            ->inputLabel(__('chat.layout_of.input_label'))
+            ->outputLabel(__('chat.layout_of.output_label'))
+            ->noOutputText(__('chat.layout_of.no_output_text'))
+            ->build();
+    }
+
+    /**
+     * Builds what the chat can start with.
      */
     private function formOf(): NewChatFormData
     {
-        $offered = $this->profiles->findMany(ProfileFilters::all()->limit(self::PROFILE_LIMIT));
-        $shipped = $offered->first(static fn (ProfileContract $profile): bool => $profile->isShippedDefault());
-
-        $defaultProfile = Option::fromValue($shipped)
-            ->map(static fn (ProfileContract $profile): string => $profile->id);
-
+        $profiles = $this->profiles->findMany(ProfileFilters::all()->limit(self::PROFILE_LIMIT))->values();
         $projects = $this->projectOptions();
-        $accounts = Account::query()->held()->newestFirst()->get()->all();
-        $addAccountHref = route('accounts.index');
-        $url = route('chats.store');
+        $accounts = Account::query()->held()->newestFirst()->get();
         $localStarts = $this->projectChoices->localStarts($this->request->session());
 
         return NewChatFormData::builder()
-            ->title(__('chat.pages.new.form_of.title'))
-            ->nameLabel(__('chat.pages.new.form_of.name_label'))
-            ->namePlaceholder(__('chat.pages.new.form_of.name_placeholder'))
-            ->profileLabel(__('chat.pages.new.form_of.profile_label'))
-            ->noProfileLabel(__('chat.pages.new.form_of.no_profile_label'))
-            ->profiles($offered->values()->all())
-            ->defaultName($this->request->requestedName())
-            ->defaultProfile($defaultProfile)
-            ->projectLabel(__('chat.pages.new.form_of.project_label'))
-            ->noProjectLabel(__('chat.pages.new.form_of.no_project_label'))
-            ->noProjectLine(__('chat.pages.new.form_of.no_project_line'))
+            ->name($this->request->requestedName())
             ->projects($projects)
-            ->defaultProject($this->defaultProjectOf($projects))
-            ->folderLabel(__('chat.pages.new.form_of.folder_label'))
-            ->agentLabel(__('chat.pages.new.form_of.agent_label'))
-            ->accounts(array_values($accounts))
-            ->modelLabel(__('chat.pages.new.form_of.model_label'))
-            ->effortLabel(__('chat.pages.new.form_of.effort_label'))
-            ->noAccountText(__('chat.pages.new.form_of.no_account_text'))
-            ->addAccountLabel(__('chat.pages.new.form_of.add_account_label'))
-            ->addAccountLine(__('chat.pages.new.form_of.add_account_line'))
-            ->addAccountHref($addAccountHref)
-            ->startLabel(__('chat.pages.new.form_of.start_label'))
+            ->accounts($accounts->values()->all())
+            ->profiles($profiles->all())
+            ->start($this->startOf($projects, $accounts, $profiles))
             ->localStarts($localStarts)
             ->isConnecting($this->request->isConnecting())
             ->connectingHref($this->request->connectingAddress())
             ->startedChatHref($this->startedChatHrefOf($localStarts))
-            ->startCommandLine(__('chat.pages.new.form_of.start_command_line'))
-            ->url($url)
-            ->moreWaysLabel(__('chat.pages.new.form_of.other_ways_label'))
+            ->accountDialog(DialogReferenceData::to(AddAccountDialog::class))
+            ->sendHref(route('chats.store'))
             ->build();
+    }
+
+    /**
+     * What is chosen at first: the project the page was opened for, and else what your newest chat runs on; the newest
+     * account with its first model for your first chat.
+     *
+     * @param  list<ProjectChoiceData>  $projects
+     * @param  Collection<int, Account>  $accounts
+     * @param  Collection<int, ProfileContract>  $profiles
+     * @return NewChatStartData
+     */
+    private function startOf(array $projects, Collection $accounts, Collection $profiles): NewChatStartData
+    {
+        $newest = $this->inboxes->findMany(InboxFilters::shownTo($this->current->actor())->withMembers()->limit(1))->first();
+        $agent = Option::fromValue($newest)->flatMap($this->chatAgents->agentOf(...));
+
+        $usedAccount = $agent->flatMap(
+            static fn (AgentContract $agent): Option => Option::fromValue($accounts->firstWhere('id', $agent->accountId)),
+        );
+
+        $account = $usedAccount->orElse(Option::fromValue($accounts->first()));
+        $usedAgent = $agent->filter(static fn (): bool => $usedAccount->isDefined());
+        $shipped = $profiles->first(static fn (ProfileContract $profile): bool => $profile->isShippedDefault());
+
+        $usedProject = $agent
+            ->flatMap(fn (AgentContract $agent): Option => $this->projectChoices->locationOf($agent->actorId))
+            ->map(static fn (ProjectLocationData $location): string => $location->value)
+            ->filter(in_array(?, array_map(self::valueOf(...), $projects), true));
+
+        return NewChatStartData::from([
+            'account' => $account->map(static fn (Account $account): string => $account->id),
+            'model' => $usedAgent->map(static fn (AgentContract $agent): string => $agent->model->key())->orElse(
+                $account->map(static fn (Account $account): string => $account->firstModelKey()),
+            ),
+            'effort' => $usedAgent->map(static fn (AgentContract $agent): string => $agent->effort->key())->orElse(
+                $account->map(static fn (Account $account): string => $account->defaultEffortKey()),
+            ),
+            'profile' => Option::fromValue($shipped)->map(static fn (ProfileContract $profile): string => $profile->id),
+            'project' => $this->defaultProjectOf($projects)->orElse($usedProject),
+        ]);
     }
 
     /**
@@ -245,6 +311,6 @@ final class ChatNewPage extends PageObject implements Screen
     #[Override]
     public function title(): string
     {
-        return $this->title;
+        return __('chat.pages.new.title');
     }
 }

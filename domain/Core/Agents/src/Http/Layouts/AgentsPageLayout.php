@@ -9,30 +9,23 @@ use App\Engine\Domains\ListQuery;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageDialogData;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Agents\Data\AddAccountDialogData;
-use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
+use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
 use Domain\Core\Agents\Models\Agent;
 use Override;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every agent, newest number first: the list every agent page shows.
  *
  * @extends ListPageLayout<Agent>
  */
+#[Dialog(AddAccountDialog::class)]
 abstract class AgentsPageLayout extends ListPageLayout
 {
-    /**
-     * The add account dialog the landing page's Add account card opens.
-     */
-    #[DataResolver(AddAccountDialogDataResolver::class)]
-    public ClosureLazy|AddAccountDialogData $addAccount;
-
     /**
      * The title of the agents list.
      */
@@ -93,16 +86,5 @@ abstract class AgentsPageLayout extends ListPageLayout
     final protected function ways(): array
     {
         return [WayData::of(Icon::Accounts, AddAccountDialogData::addAction(), __('agents.accounts.way_line'))];
-    }
-
-    /**
-     * The dialog that signs in to a new account.
-     *
-     * @return list<PageDialogData>
-     */
-    #[Override]
-    protected function dialogs(): array
-    {
-        return [AddAccountDialogData::pageDialog()];
     }
 }

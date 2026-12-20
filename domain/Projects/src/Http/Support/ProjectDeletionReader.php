@@ -1,0 +1,277 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Http\Support;
+
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Http\Data\DeletionData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\ReaderLineData;
+use App\Http\Data\ReaderSectionData;
+use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
+use Domain\Projects\Data\DockerStoreFolderData;
+use Domain\Projects\Data\StorageContentsData;
+use Domain\Projects\Data\StorageEntryData;
+use Domain\Projects\Enums\StorageEntryType;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Support\StorageContentsReader;
+use Illuminate\Support\Number;
+
+/**
+ * What would be lost with the project the address names, or with the one copy the dialog shows, read with Git in each
+ * volume it needs.
+ */
+final readonly class ProjectDeletionReader
+{
+    public function __construct(private StorageContentsReader $storageContents, private ActorNameReader $actorNames) {}
+
+    /**
+     * What would be lost with the copy, and the Delete that agrees to exactly that.
+     */
+    public function storageDeletionOf(Project $project, ProjectStorage $storage): DeletionData
+    {
+        $contents = $this->storageContents->contentsOf($storage->asResource());
+
+        $delete = PageActionData::ofCommand(__('projects.storage_delete_dialog.delete'), DeleteProjectStorageCommand::class, $project->id, [
+            'storage' => $storage->id,
+            'agreedDigest' => $contents->fingerprint,
+            'notice' => __('projects.storage_delete_dialog.deleting'),
+        ]);
+
+        $backupTitle = __('projects.storage_delete_dialog.backup');
+
+        $sections = [
+            ...self::sectionsOf($contents),
+            ...self::dockerSectionsOf($project->dockerFoldersOf($storage)),
+            ReaderSectionData::ofTexts($backupTitle, [self::backupTextOf($project, $storage)]),
+        ];
+
+        $title = __('projects.storage_delete_dialog.title');
+
+        return DeletionData::of($storage->id, $title, __('projects.storage_delete_dialog.line'), $sections, $delete);
+    }
+
+    /**
+     * The agents that work in the project, or that none does.
+     */
+    private function agentSectionOf(Project $project): ReaderSectionData
+    {
+        $actorIds = $project->allWorkingCheckouts()->map(self::actorOf(...))->unique()->values()->all();
+        $names = array_values($this->actorNames->namesOf($actorIds));
+        $texts = Option::fromValue($names)->getOrElse([__('projects.project_delete_dialog.no_agent')]);
+
+        return ReaderSectionData::ofTexts(__('projects.project_delete_dialog.agents'), $texts);
+    }
+
+    /**
+     * Whether a tested backup holds the files of the storage.
+     */
+    private static function backupTextOf(Project $project, ProjectStorage $storage): string
+    {
+        if ($project->hasTestedBackupsOf($storage->id)) {
+            return __('projects.storage_delete_dialog.tested_backup');
+        }
+
+        return __('projects.storage_delete_dialog.no_tested_backup');
+    }
+
+    /**
+     * The agents that work in the project, what only each of its volumes holds and its backups, with the Delete that
+     * agrees to lose exactly that.
+     */
+    public function deletionOf(Project $project): DeletionData
+    {
+        $contents = $this->storageContents->contentsOfEach($project->allVolumeStorages());
+
+        $delete = PageActionData::ofCommand(__('core.page_action.delete'), DeleteProjectCommand::class, $project->id, [
+            'agreedDigest' => StorageContentsData::combined(array_values($contents))->fingerprint,
+            'notice' => __('projects.actions.deleted'),
+        ]);
+
+        $backupTitle = __('projects.storage_delete_dialog.backup');
+        $backups = trans_choice('projects.project_delete_dialog.backups', $project->countWrittenBackups());
+
+        $sections = [
+            $this->agentSectionOf($project),
+            ...self::volumeSectionsOf($project, $contents),
+            ...self::dockerSectionsOf($project->dockerFolders()),
+            ReaderSectionData::ofTexts($backupTitle, [$backups]),
+        ];
+
+        $title = __('projects.actions.delete_question');
+
+        return DeletionData::of($project->id, $title, __('projects.project_delete_dialog.line'), $sections, $delete);
+    }
+
+    /**
+     * The section that says the folders' Docker images, containers and databases go too, when any folder kept them.
+     *
+     * @param  list<DockerStoreFolderData>  $folders
+     * @return list<ReaderSectionData>
+     */
+    private static function dockerSectionsOf(array $folders): array
+    {
+        if ($folders === []) {
+            return [];
+        }
+
+        $line = ReaderLineData::from(['text' => __('projects.docker.deleted_too')]);
+
+        return [
+            ReaderSectionData::from([
+                'title' => __('projects.docker.title'),
+                'lines' => [$line],
+            ]),
+        ];
+    }
+
+    /**
+     * One section per volume of the project that holds something only it has, titled with what it is.
+     *
+     * @param  Project  $project
+     * @param  array<string, StorageContentsData>  $contents
+     * @return list<ReaderSectionData>
+     */
+    private static function volumeSectionsOf(Project $project, array $contents): array
+    {
+        $sections = [];
+
+        foreach ($contents as $storageId => $volume) {
+            $lines = array_map(self::labelledLineOf(...), $volume->entries);
+
+            if ($lines !== []) {
+                $label = $project->getStorage($storageId)->label();
+                $title = __('projects.project_delete_dialog.volume', ['files' => $label]);
+
+                $sections[] = ReaderSectionData::from([
+                    'title' => $title,
+                    'lines' => $lines,
+                ]);
+            }
+        }
+
+        return $sections;
+    }
+
+    /**
+     * One section per type of entry, in the order of the types; one line saying nothing would be lost when it is empty.
+     *
+     * @param  StorageContentsData  $contents
+     * @return list<ReaderSectionData>
+     */
+    private static function sectionsOf(StorageContentsData $contents): array
+    {
+        $sections = [];
+
+        foreach (StorageEntryType::cases() as $type) {
+            $lines = [];
+
+            foreach ($contents->entries as $entry) {
+                $isOfType = $entry->type === $type;
+
+                if ($isOfType) {
+                    $lines[] = self::lineOf($entry);
+                }
+            }
+
+            if ($lines !== []) {
+                $sections[] = ReaderSectionData::from([
+                    'title' => self::titleOf($type),
+                    'lines' => $lines,
+                ]);
+            }
+        }
+
+        if ($sections === []) {
+            $nothing = ReaderLineData::from(['text' => __('projects.storage_delete_dialog.nothing_lost')]);
+
+            $sections[] = ReaderSectionData::from([
+                'title' => __('projects.storage_delete_dialog.files'),
+                'lines' => [$nothing],
+            ]);
+        }
+
+        return $sections;
+    }
+
+    /**
+     * The entry's name with its size or its number of commits.
+     */
+    private static function lineOf(StorageEntryData $entry): ReaderLineData
+    {
+        foreach (self::amountOf($entry) as $amount) {
+            return ReaderLineData::withNote($entry->name, $amount);
+        }
+
+        return ReaderLineData::from(['text' => $entry->name]);
+    }
+
+    /**
+     * The entry's name with what it is and its size or number of commits.
+     */
+    private static function labelledLineOf(StorageEntryData $entry): ReaderLineData
+    {
+        $pieces = [self::titleOf($entry->type)];
+
+        foreach (self::amountOf($entry) as $amount) {
+            $pieces[] = $amount;
+        }
+
+        return ReaderLineData::withNote($entry->name, implode(' ', $pieces));
+    }
+
+    /**
+     * The size of a file or the number of commits of a branch; none for the other entries.
+     *
+     * @param  StorageEntryData  $entry
+     * @return Option<string>
+     */
+    private static function amountOf(StorageEntryData $entry): Option
+    {
+        return match ($entry->type) {
+            StorageEntryType::New, StorageEntryType::Ignored => new Some(Number::fileSize($entry->amount)),
+            StorageEntryType::BranchCommits, StorageEntryType::SideBranch => new Some(self::commitsOf($entry)),
+            default => new None(),
+        };
+    }
+
+    /**
+     * The number of commits of a branch, in words.
+     */
+    private static function commitsOf(StorageEntryData $entry): string
+    {
+        return trans_choice('projects.storage_delete_dialog.commits', $entry->amount);
+    }
+
+    /**
+     * What the dialog calls the entries of the type.
+     */
+    private static function titleOf(StorageEntryType $type): string
+    {
+        return match ($type) {
+            StorageEntryType::Staged => __('projects.storage_delete_dialog.staged'),
+            StorageEntryType::Changed => __('projects.storage_delete_dialog.changed'),
+            StorageEntryType::New => __('projects.storage_delete_dialog.new'),
+            StorageEntryType::Ignored => __('projects.storage_delete_dialog.ignored'),
+            StorageEntryType::BranchCommits => __('projects.storage_delete_dialog.branch_commits'),
+            StorageEntryType::SideBranch => __('projects.storage_delete_dialog.side'),
+            StorageEntryType::Stash => __('projects.storage_delete_dialog.stash'),
+            StorageEntryType::ReflogCommit => __('projects.storage_delete_dialog.reflog'),
+        };
+    }
+
+    /**
+     * The actor whose checkout it is.
+     */
+    private static function actorOf(ProjectCheckout $checkout): string
+    {
+        return $checkout->actor_id;
+    }
+}

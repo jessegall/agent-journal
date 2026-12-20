@@ -6,6 +6,7 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Data\ScriptTestCaseData;
@@ -85,7 +86,7 @@ final readonly class ScriptTester
         ScriptTestCaseData $case,
         array $stores,
     ): TriedCase {
-        $valuesClass = $trigger->trigger->values();
+        $valuesClass = WordOf::of($trigger->trigger)->values;
 
         $values = $valuesClass::from([...self::emptyValuesOf($valuesClass), ...$case->values]);
 

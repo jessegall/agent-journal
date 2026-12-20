@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\PinChatTabController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(PinChatTabController::class)]
 final class PinChatTabControllerTest extends EngineTestCase
@@ -21,6 +21,8 @@ final class PinChatTabControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/pin")->assertRedirect("/chats/{$chat->id}");
 
-        $this->assertTrue($inboxes->findOrFail($chat->id, InboxFilters::all()->withPinned($viewer))->isPinned());
+        $this->assertTrue(
+            $inboxes->findMany(InboxFilters::all()->withPinned($viewer)->only($chat->id))->sole()->isPinned(),
+        );
     }
 }

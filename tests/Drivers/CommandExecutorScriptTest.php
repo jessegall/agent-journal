@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
 
 /**
  * The script in the agent image that runs one command of a shell line, run for real beside mock programs.

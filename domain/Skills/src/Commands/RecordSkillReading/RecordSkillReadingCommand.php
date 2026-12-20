@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Commands\RecordSkillReading;
 
-use App\Engine\Bus\Contracts\DisplayOnly;
-use App\Engine\Bus\Contracts\InternalCommand;
+use App\Engine\Bus\Attributes\DisplayOnly;
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Skills\Commands\SkillCommand;
 use Domain\Skills\Data\SkillReadingData;
@@ -15,7 +15,9 @@ use Domain\Skills\Data\SkillReadingData;
  *
  * @extends SkillCommand<void>
  */
-final readonly class RecordSkillReadingCommand extends SkillCommand implements DisplayOnly, InternalCommand
+#[DisplayOnly]
+#[InternalCommand]
+final readonly class RecordSkillReadingCommand extends SkillCommand
 {
     /**
      * @param  RunOrigin  $origin

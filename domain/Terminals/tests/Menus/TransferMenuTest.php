@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Terminals\Menus\TransferMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(TransferMenu::class)]
 final class TransferMenuTest extends EngineTestCase
@@ -18,7 +18,14 @@ final class TransferMenuTest extends EngineTestCase
     public function test_a_step_with_items_to_choose_offers_enter_and_back(): void
     {
         $items = [TerminalMenuItemData::of('file', 'a.txt')];
-        $menu = new TransferMenu('Send', 'line', [Menu::list('files', $items)], ['id' => '7'], new Some('/terminal/menus/v1/transfer'));
+
+        $menu = new TransferMenu(
+            'Send',
+            'line',
+            [Menu::list('files', $items)],
+            ['id' => '7'],
+            new Some('/terminal/menus/v1/transfer'),
+        );
 
         $screen = $menu->toMenuResponse();
 
@@ -28,10 +35,7 @@ final class TransferMenuTest extends EngineTestCase
         $this->assertSame('/terminal/menus/v1/transfer', $screen->refreshAddress->get());
         $this->assertSame(['header', 'list', 'keys'], array_column($screen->sections, 'type'));
 
-        $expected = [
-            MenuAction::choose()->hint()->label,
-            MenuAction::goBack()->hint()->label,
-        ];
+        $expected = [MenuAction::choose()->hint()->label, MenuAction::goBack()->hint()->label];
 
         $actual = array_column($screen->sections[2]->keys, 'label');
 
@@ -52,10 +56,7 @@ final class TransferMenuTest extends EngineTestCase
     {
         $screen = new TransferMenu('Send', 'line', [Menu::button('start', 'Start')], [])->toMenuResponse();
 
-        $expected = [
-            MenuAction::choose()->hint()->label,
-            MenuAction::goBack()->hint()->label,
-        ];
+        $expected = [MenuAction::choose()->hint()->label, MenuAction::goBack()->hint()->label];
 
         $actual = array_column($screen->sections[2]->keys, 'label');
 

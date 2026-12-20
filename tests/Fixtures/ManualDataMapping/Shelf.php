@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ManualDataMapping;
 
+use App\Engine\Options\Option;
 use Illuminate\Support\Collection;
 
 /**
@@ -90,5 +91,16 @@ final class Shelf
     public function byCollect(array $items): Collection
     {
         return ShelfItemData::collect($items, Collection::class);
+    }
+
+    /**
+     * The one item that may be there, after another step on it: no list, so the rule leaves it.
+     *
+     * @param  Option<ShelfItem>  $item
+     * @return Option<ShelfItemData>
+     */
+    public function ofOneItem(Option $item): Option
+    {
+        return $item->map($this->cleaned(...))->map(ShelfItemData::ofItem(...));
     }
 }

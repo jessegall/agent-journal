@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Drivers\ImageScratchCleaner;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ImageScratchCleaner::class)]
 final class ImageScratchCleanerTest extends EngineTestCase

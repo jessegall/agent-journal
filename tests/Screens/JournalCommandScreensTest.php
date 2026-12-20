@@ -6,8 +6,6 @@ namespace Tests\Screens;
 
 use App\Engine\Options\None;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\WalkerTest;
-use App\Engine\Testing\EngineTestCase;
 use Closure;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
@@ -35,6 +33,8 @@ use Tests\Screens\JournalWalk\JournalCommandMachine;
 use Tests\Screens\JournalWalk\JournalCommandWorld;
 use Tests\Screens\JournalWalk\JournalServer;
 use Tests\Screens\JournalWalk\RelayedRequest;
+use Tests\Support\Attributes\WalkerTest;
+use Tests\Support\EngineTestCase;
 use Tests\Support\ScreenWalk\ScreenReport;
 use Tests\Support\ScreenWalk\ScreenTour;
 use Tests\Support\ScreenWalk\TourWalk;
@@ -135,6 +135,10 @@ final class JournalCommandScreensTest extends EngineTestCase
             JournalCommandWorld::EndedChat => $machine->endChats(),
             default => $machine,
         };
+
+        if ($world->isNotOneOf(JournalCommandWorld::NotLinked, JournalCommandWorld::UnknownFolder)) {
+            $machine->noteLinks();
+        }
 
         if ($world->isNot(JournalCommandWorld::JournalDown)) {
             $server->start();

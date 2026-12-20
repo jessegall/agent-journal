@@ -7,10 +7,10 @@ namespace Tests\Drivers;
 use App\Drivers\Dto\LockedFile;
 use App\Drivers\Exceptions\LockedFileMismatch;
 use App\Drivers\LockedFileDownloader;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(LockedFileDownloader::class)]
 final class LockedFileDownloaderTest extends EngineTestCase

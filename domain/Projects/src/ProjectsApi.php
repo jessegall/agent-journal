@@ -18,7 +18,6 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Contracts\ImportOperation;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
-use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
@@ -28,8 +27,6 @@ use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Resources\ProjectResource;
 use Override;
 
@@ -44,21 +41,6 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
     use AccessesResources;
 
     public function __construct(private CommandBus $commands) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function findByLinkKey(string $key): Option
-    {
-        $digest = ProjectLink::digestOf($key);
-
-        return Project::query()
-            ->linkedByKeyDigest($digest)
-            ->option()
-            ->map(static fn (Project $linked): Project => $linked->holdingProject()->loadMissing(Project::CONNECTION))
-            ->map(static fn (Project $holding): ProjectContract => $holding->asResource());
-    }
 
     /**
      * {@inheritDoc}
@@ -110,18 +92,6 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
         $data = StartSubagentCheckoutData::new($mode);
 
         return $this->commands->dispatch(new StartSubagentCheckoutCommand($runId, $childActorId, $inboxId, $data));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function subagentCheckout(string $inboxId): Option
-    {
-        return ProjectCheckout::query()
-            ->forAssignment($inboxId)
-            ->option()
-            ->map(static fn (ProjectCheckout $checkout): ProjectCheckoutContract => $checkout->asResource());
     }
 
     /**

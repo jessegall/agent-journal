@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Commands\RecordToolRefusal;
 
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
-use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
@@ -16,7 +16,8 @@ use App\Engine\Sessions\Resources\DriverRunResource;
  *
  * @extends Command<DriverRunResource>
  */
-final readonly class RecordToolRefusalCommand extends Command implements InternalCommand
+#[InternalCommand]
+final readonly class RecordToolRefusalCommand extends Command
 {
     public function __construct(
         #[Target(DriverRun::class)]

@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import { useForm, usePage } from "@inertiajs/vue3";
-import { computed, reactive, ref } from "vue";
-import GhostButton from "@components/button/GhostButton.vue";
+import { computed, reactive, ref, watch } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import Dialog from "@components/dialog/Dialog.vue";
+import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import LoadingText from "@components/feedback/LoadingText.vue";
 import EntryField from "@components/form/EntryField.vue";
 import Field from "@components/form/Field.vue";
 import Select from "@components/form/Select.vue";
 import { useHostedActions } from "@shared/usePageActions";
 import { translate } from "@shared/translate";
-import type { ToolkitArchiveFormData, ToolkitArchiveResource } from "@generated/types/toolkits";
+import type { ArchiveDialog, ToolkitArchiveFormData } from "@generated/types/toolkits";
 
 /**
  * Tools made of a release archive: its link and SHA-256, and the programs in it. The archive is checked first, and what
@@ -21,7 +20,7 @@ import type { ToolkitArchiveFormData, ToolkitArchiveResource } from "@generated/
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    archive: ToolkitArchiveFormData;
+    content?: Required<ArchiveDialog>;
 }>();
 
 defineOptions({
@@ -31,8 +30,6 @@ defineOptions({
 const emit = defineEmits<{
     close: [];
 }>();
-
-const PLATFORMS = props.archive.platforms.map((platform) => ({ value: platform, label: platform }));
 
 const COLUMNS = [
     {
@@ -55,7 +52,7 @@ const COLUMNS = [
 // ----------[ State ]----------
 
 const isSending = ref(false);
-const form = reactive(valuesOf(props.archive.verification?.archive));
+const form = reactive(valuesOf(props.content?.archive));
 
 // ----------[ Composables ]----------
 
@@ -64,26 +61,40 @@ const { choose } = useHostedActions();
 
 // ----------[ Computed ]----------
 
+const platforms = computed(() =>
+    (props.content?.archive.platforms ?? []).map((platform) => ({ value: platform, label: platform })),
+);
+
 const errors = computed(() => (page.props.errors ?? {}) as Record<string, string>);
 const programsError = computed(() => Object.entries(errors.value).find(([field]) => field.startsWith("programs"))?.[1]);
 
 const verification = computed(() => {
-    const checked = props.archive.verification;
+    const checked = props.content?.archive.verification;
 
-    return checked && JSON.stringify(valuesOf(checked.archive)) === JSON.stringify(form) ? checked : null;
+    return checked && JSON.stringify(valuesOf(props.content?.archive)) === JSON.stringify(form) ? checked : null;
 });
 
 const isChecking = computed(() => verification.value?.archive.status === "checking");
 const isFilled = computed(() => Boolean(form.name.trim() && form.url.trim() && form.sha256.trim()));
 
+// ----------[ Watchers ]----------
+
+watch(() => props.content?.archive, fill, { once: true });
+
 // ----------[ Methods ]----------
 
-function valuesOf(checked?: ToolkitArchiveResource) {
+function fill(content: ToolkitArchiveFormData | undefined): void {
+    Object.assign(form, valuesOf(content));
+}
+
+function valuesOf(content?: ToolkitArchiveFormData) {
+    const checked = content?.verification?.archive;
+
     return {
         name: checked?.name ?? "",
         url: checked?.url ?? "",
         sha256: checked?.sha256 ?? "",
-        platform: checked?.platform ?? props.archive.platform,
+        platform: checked?.platform ?? content?.platform ?? "",
         programs: (checked?.programs ?? [blankProgram()]).map(programOf),
     };
 }
@@ -97,9 +108,11 @@ function programOf(program: { member: string; command: string; arguments: string
 }
 
 function requestVerification(): void {
+    if (!props.content) return;
+
     trimValues();
 
-    useForm({ ...form }).post(props.archive.verificationHref, {
+    useForm({ ...form }).post(props.content.archive.verificationHref, {
         preserveScroll: true,
         preserveState: true,
         onStart: () => (isSending.value = true),
@@ -127,9 +140,14 @@ function save(): void {
 </script>
 
 <template>
-    <Dialog open size="lg" :title="translate('toolkits.frontend.archive.title')" @close="emit('close')">
-        <template #description>{{ translate("toolkits.frontend.archive.line") }}</template>
-        <div class="flex flex-col gap-4 overflow-y-auto px-4 py-3.5">
+    <OpenedDialog
+        size="lg"
+        body-height="tall"
+        :title="translate('toolkits.frontend.archive.title')"
+        :close-label="translate('toolkits.frontend.archive.cancel')"
+    >
+        <div class="flex flex-col gap-4 px-4 py-3.5">
+            <p class="text-small text-text-2">{{ translate("toolkits.frontend.archive.line") }}</p>
             <div class="grid gap-4 sm:grid-cols-2">
                 <Field
                     v-model="form.name"
@@ -140,7 +158,7 @@ function save(): void {
                     data-archive-name
                 />
                 <Field :label="translate('toolkits.frontend.archive.platform')">
-                    <Select v-model="form.platform" :options="PLATFORMS" />
+                    <Select v-model="form.platform" :options="platforms" />
                 </Field>
             </div>
             <Field
@@ -182,8 +200,7 @@ function save(): void {
                 </p>
             </template>
         </template>
-        <template #footer>
-            <GhostButton @click="emit('close')">{{ translate("toolkits.frontend.archive.cancel") }}</GhostButton>
+        <template #actions>
             <SecondaryButton
                 :disabled="!isFilled || isChecking || isSending"
                 data-archive-verification
@@ -195,5 +212,5 @@ function save(): void {
                 {{ translate("toolkits.frontend.archive.save") }}
             </PrimaryButton>
         </template>
-    </Dialog>
+    </OpenedDialog>
 </template>

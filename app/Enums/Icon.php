@@ -34,7 +34,7 @@ enum Icon: string
     case Accounts = 'accounts';
     case Connections = 'connections';
     case Sequence = 'sequence';
-    case Reminder = 'clock';
+    case Clock = 'clock';
     case Settings = 'settings';
     case Agents = 'agents';
     case IdCard = 'id-card';

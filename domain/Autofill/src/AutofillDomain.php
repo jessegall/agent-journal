@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Autofill;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
@@ -25,7 +23,13 @@ use Override;
 /**
  * The Autofill domain: an agent drafts a creation dialog from a sentence, and the dialog fills with its reply.
  */
-final readonly class AutofillDomain implements Domain, ExtensionProvider
+#[Registers(
+    models: ['draft' => Draft::class],
+    commands: [CreateDraftCommand::class, UpdateDraftCommand::class],
+    tools: [UpdateDraftTool::class],
+    extensions: [DraftReader::class],
+)]
+final readonly class AutofillDomain implements Domain
 {
     #[Override]
     public function title(): string
@@ -48,18 +52,6 @@ final readonly class AutofillDomain implements Domain, ExtensionProvider
     }
 
     #[Override]
-    public function commands(): array
-    {
-        return [CreateDraftCommand::class, UpdateDraftCommand::class];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [UpdateDraftTool::class];
-    }
-
-    #[Override]
     public function listeners(): array
     {
         return [DriverRunEnded::class => [UnfilledDraftRefuser::class]];
@@ -78,25 +70,7 @@ final readonly class AutofillDomain implements Domain, ExtensionProvider
     }
 
     #[Override]
-    public function recordTypes(): array
-    {
-        return ['draft' => Draft::class];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new NothingToSearch();
-    }
-
-    #[Override]
     public function settings(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function states(): array
     {
         return [];
     }
@@ -105,11 +79,5 @@ final readonly class AutofillDomain implements Domain, ExtensionProvider
     public function navigation(): Navigation
     {
         return Navigation::of();
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [DraftReader::class];
     }
 }

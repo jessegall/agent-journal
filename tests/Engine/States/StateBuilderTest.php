@@ -6,9 +6,9 @@ namespace Tests\Engine\States;
 
 use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\StateBuilder;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Tests\Fixtures\StateBuilder\LampState;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(StateBuilder::class)]
 final class StateBuilderTest extends EngineTestCase

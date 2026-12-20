@@ -7,14 +7,14 @@ namespace Tests\Engine\SystemLog;
 use App\Engine\SystemLog\Enums\LogSeverity;
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Engine\SystemLog\SystemLogHandler;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Engine\Utils\SensitiveTextMasker;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Log\LogManager;
 use LogicException;
 use Override;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(SystemLogHandler::class)]
 final class SystemLogHandlerTest extends EngineTestCase
@@ -55,7 +55,10 @@ final class SystemLogHandlerTest extends EngineTestCase
 
         $this->logger()->warning("refused {$key}", [
             'password' => 'fake-password',
-            'nested' => ['apiKey' => 'fake-key', 'exit_code' => 7],
+            'nested' => [
+                'apiKey' => 'fake-key',
+                'exit_code' => 7,
+            ],
             'address' => 'https://someone:fake-login@example.com/one.git',
         ]);
 
@@ -69,7 +72,10 @@ final class SystemLogHandlerTest extends EngineTestCase
 
         $this->assertSame([
             'password' => $mask,
-            'nested' => ['apiKey' => $mask, 'exit_code' => 7],
+            'nested' => [
+                'apiKey' => $mask,
+                'exit_code' => 7,
+            ],
             'address' => "https://{$mask}@example.com/one.git",
         ], $actual);
     }

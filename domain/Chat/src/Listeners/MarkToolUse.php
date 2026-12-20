@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -27,7 +27,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 /**
  * Draws a mark in the chat a run works for: the tool the agent is using, and done when it stops.
  */
-final readonly class MarkToolUse implements DisplayOnly
+#[DisplayOnly]
+final readonly class MarkToolUse
 {
     public function __construct(
         private CommandBus $commands,
@@ -96,7 +97,11 @@ final readonly class MarkToolUse implements DisplayOnly
     {
         $icon = $this->toolMarks->markOf($toolName)->map(self::iconOf(...))->getOrElse(Icon::Activity);
 
-        $data = CreateChatMarkData::requestOf($toolName, $icon);
+        $data = CreateChatMarkData::requestOf(
+            $toolName,
+            $icon,
+            $this->labels->publicDetailOf($toolName, $call->detail),
+        );
 
         $this->commands->dispatch(
             new CreateChatMarkCommand($inboxId, $data, new Some($call->runId), new Some($call->hookId)),

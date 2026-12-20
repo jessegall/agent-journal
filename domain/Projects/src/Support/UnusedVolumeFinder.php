@@ -23,6 +23,7 @@ use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
+use Illuminate\Support\Collection;
 
 /**
  * Finds the volumes of this installation that nothing uses now, by comparing them with the journal's storages, their
@@ -113,15 +114,13 @@ final readonly class UnusedVolumeFinder
         $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds))->pluck('actorId')->all();
         $files = [];
 
+        $left = new Collection($scratchVolumes)->whereNotIn('actor_id', $agentIds)->all();
+
         foreach ($volumes as $volume) {
-            foreach (Option::fromArraysValue($scratchVolumes, $volume->name) as $scratch) {
-                $isAgentThere = in_array($scratch->actor_id, $agentIds, true);
+            foreach (Option::fromArraysValue($left, $volume->name) as $scratch) {
+                $name = $this->actorNames->nameOf($scratch->actor_id);
 
-                if (! $isAgentThere) {
-                    $name = $this->actorNames->nameOf($scratch->actor_id);
-
-                    $files[] = UnusedVolumeData::ofDeletedAgent($volume, $scratch->id, $name);
-                }
+                $files[] = UnusedVolumeData::ofDeletedAgent($volume, $scratch->id, $name);
             }
         }
 

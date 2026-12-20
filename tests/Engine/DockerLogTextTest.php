@@ -6,9 +6,9 @@ namespace Tests\Engine;
 
 use App\Engine\Docker\DockerClient;
 use App\Engine\Docker\Support\DockerLogText;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(DockerLogText::class)]
 final class DockerLogTextTest extends EngineTestCase

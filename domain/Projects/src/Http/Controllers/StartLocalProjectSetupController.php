@@ -10,7 +10,6 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\SetupProjectData;
 use Domain\Projects\Http\Requests\StartLocalProjectRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 
 /**
  * Makes the project the command way connects and goes on to the address the form names, to show its command.
@@ -19,7 +18,6 @@ final readonly class StartLocalProjectSetupController
 {
     public function __construct(
         private CommandBus $commands,
-        private Redirector $redirect,
     ) {}
 
     /**
@@ -35,6 +33,6 @@ final readonly class StartLocalProjectSetupController
 
         $setupProject->keepIn($request->session());
 
-        return $this->redirect->to($request->nextAddress());
+        return $request->redirectToNext();
     }
 }

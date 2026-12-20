@@ -73,7 +73,8 @@ services:
             # Every file given in an inbox, one volume the web app, the workers and the agent daemon share, at the
             # same path everywhere (JOURNAL_UPLOADS_ROOT).
             - uploads-data:/srv/journal/uploads
-            # The credential service's socket: GitHub reads run there, with a token this container never sees.
+            # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
+            # uses it.
             - credentials-socket:/run/journal-credentials
         depends_on:
             postgres:
@@ -189,7 +190,8 @@ services:
             # Each project folder's own Docker keeps its socket and data here (projects.docker_root).
             - project-docker-data:/srv/journal/project-docker
             - uploads-data:/srv/journal/uploads
-            # The credential service's socket: GitHub reads run there, with a token this container never sees.
+            # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
+            # uses it.
             - credentials-socket:/run/journal-credentials
         tmpfs: ["/tmp/journal-worker"]
         healthcheck: *worker-health
@@ -253,8 +255,9 @@ services:
             timeout: 5s
             retries: 3
 
-    # The one holder of GitHub credentials (doc 245): only it gets the credentials key (.credentials.env) and the sealed
-    # credentials' volume. The app and queue reach it on its Unix socket and never see a token.
+    # Where GitHub credentials are kept: only it gets the credentials key (.credentials.env) and the sealed
+    # credentials' volume. The app and the workers reach it on its Unix socket, and get a token only to use it at once; they
+    # are trusted with it, an agent's container never is.
     credentials:
         labels:
             journal.role: Credential service
@@ -365,6 +368,9 @@ services:
         environment:
             DOCKER_HOST: unix:///run/agent-docker/docker.sock
             AGENT_DAEMON_SOCKET_GROUP: ${AGENT_DAEMON_SOCKET_GROUP:-0}
+            # What agents' containers may reach of the networks around them (.docker/agent/dockerd.sh).
+            JOURNAL_ADDRESS: ${JOURNAL_DOCKER_JOURNAL_ADDRESS:-172.30.209.10}
+            AGENTS_RANGE: 10.210.0.0/16
         # Naming dockerd skips the image's default listeners, so the daemon listens on its socket alone, never on TCP.
         # The socket's group is group 1000 outside, the one its clients join: group 0 inside the rootless daemon's user
         # namespace is that group, while a rootful daemon under sysbox-runc (ID-mapped volumes) names 1000 itself.
@@ -378,6 +384,9 @@ services:
         volumes:
             # The daemon's own data: the rootless image keeps it under its user's home, a rootful one in /var/lib/docker.
             - agent-docker-data:${AGENT_DAEMON_DATA:-/home/rootless/.local/share/docker}
+            # What agents may reach is closed before the daemon starts.
+            - ./.docker/agent/dockerd.sh:/usr/local/sbin/dockerd:ro
+            - ./installer/helm/journal/files/lib/agents-network.sh:/opt/journal/agents-network.sh:ro
             # The rootless daemon's user gets 262144 ids, enough for a project's own rootless Docker to start inside it;
             # the image's own 65536 are one engine's worth and the nested one fails to map its users.
             - ./.docker/agent/subuid:/etc/subuid:ro

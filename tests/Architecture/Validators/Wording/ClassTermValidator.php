@@ -193,7 +193,7 @@ final readonly class ClassTermValidator extends CodeValidator
         }
 
         // A node of a stored tree, such as a script's IfNode, is named for its place in the tree.
-        if ($is('data') && ! $is('dto') && ! $endsIn('Data') && ! $endsIn('Page') && ! $endsIn('Layout') && ! $endsIn('Node') && $name !== 'PageObject') {
+        if ($is('data') && ! $is('dto') && ! $endsIn('Data') && ! $endsIn('Page') && ! $endsIn('Layout') && ! $endsIn('Node') && ! $endsIn('Dialog') && ! in_array($name, ['PageObject', 'DialogObject'], true)) {
             $faults[] = 'a Data class is named Data';
         }
 
@@ -216,7 +216,7 @@ final readonly class ClassTermValidator extends CodeValidator
             $faults[] = 'a command is named Command';
         }
 
-        if ($endsIn('Command') && ! $is('command') && ! $is('console') && ! $is('interface')) {
+        if ($endsIn('Command') && ! $is('command') && ! $is('console') && ! $is('interface') && ! $is('attribute')) {
             $faults[] = 'only a command is named Command';
         }
 

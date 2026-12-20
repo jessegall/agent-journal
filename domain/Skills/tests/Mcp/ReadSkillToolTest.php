@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Skills\Tests\Mcp;
 
 use App\Engine\Publishing\AgentFileInstaller;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
@@ -15,6 +13,8 @@ use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(ReadSkillTool::class)]
 final class ReadSkillToolTest extends EngineTestCase
@@ -23,9 +23,9 @@ final class ReadSkillToolTest extends EngineTestCase
 
     private const string NEWER_BODY = '# Newer messages';
 
-    public function test_opening_records_the_reader_and_gives_the_body(): void
+    public function test_opening_gives_the_body(): void
     {
-        $actor = $this->actor();
+        $this->actor();
 
         $skill = $this->dispatch(
             new CreateSkillCommand(
@@ -38,11 +38,6 @@ final class ReadSkillToolTest extends EngineTestCase
         );
 
         JournalServer::tool(ReadSkillTool::class, ['skill' => $skill->id])->assertHasNoErrors()->assertSee(self::BODY);
-
-        $this->assertDatabaseHas('skill_readers', [
-            'skill_id' => $skill->id,
-            'actor_id' => $actor->actorId(),
-        ]);
     }
 
     public function test_an_agent_reads_the_body_of_the_version_it_has_in_use(): void

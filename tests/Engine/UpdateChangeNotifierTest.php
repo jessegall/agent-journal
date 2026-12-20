@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Engine\Updates\Console\UpdateChangeNotifier;
 use App\Engine\Updates\Events\UpdateChanged;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(UpdateChangeNotifier::class)]
 final class UpdateChangeNotifierTest extends EngineTestCase

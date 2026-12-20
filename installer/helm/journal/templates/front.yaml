@@ -45,7 +45,8 @@ spec:
         - name: signals
           image: {{ $.Values.images.redis | quote }}
           args: ["redis-server", "/run/journal-signals/signals.conf", "--port", "6379", "--protected-mode", "no",
-                 "--save", "", "--appendonly", "no", "--maxmemory", "16mb", "--maxmemory-policy", "noeviction",
+                 "--save", "", "--appendonly", "no", "--maxmemory", "16mb", "--maxmemory-policy", "allkeys-lru",
+                 "--proto-max-bulk-len", "1mb", "--client-query-buffer-limit", "1mb",
                  "--user", "default off", "--user", "agent on nopass ~signals -@all +xadd"]
           ports: [{containerPort: 6379}]
           resources: {{ $.Values.resources.signals | toJson }}

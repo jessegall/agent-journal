@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
+use App\Engine\Domains\Contracts\ResultFormat;
+use App\Engine\Domains\Paginated;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Inboxes;
@@ -29,6 +32,19 @@ interface InboxesApi extends ResourceApi
 {
 
     // ----------[ Inboxes ]----------
+
+    /**
+     * Whether there is an inbox with the id.
+     */
+    public function exists(string $inboxId): bool;
+
+    /**
+     * The ids of the actors in the inbox; none when it is gone.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    public function memberActorIds(string $inboxId): array;
 
     /**
      * Creates an inbox with these members.
@@ -104,21 +120,24 @@ interface InboxesApi extends ResourceApi
     public function messageHeaders(MessageFilters $filters): Collection;
 
     /**
-     * The message with the id that fits the filters; none when there is none.
+     * The message with the id; none when there is none.
      *
      * @param  string  $id
-     * @param  MessageFilters|Option<MessageFilters>|null  $filters
      * @return Option<MessageContract>
      */
-    public function findMessage(string $id, MessageFilters|Option|null $filters = null): Option;
+    public function findMessageById(string $id): Option;
 
     /**
-     * The messages with what they say, by their id.
+     * The messages with what they say, in the format given; those given back count as read by the acting actor.
      *
      * @param  MessageFilters  $filters
-     * @return Collection<string, covariant MessageContract>
+     * @param  ResultFormat  $format
+     * @return ($format is Paginated ? LengthAwarePaginator<int, covariant MessageContract> : Collection<string, covariant MessageContract>)
      */
-    public function findMessages(MessageFilters $filters): Collection;
+    public function findMessages(
+        MessageFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator;
 
     /**
      * Records the acting actor as a reader of the messages it was shown before; one that changed since stays unread.
@@ -160,22 +179,24 @@ interface InboxesApi extends ResourceApi
     // ----------[ Files ]----------
 
     /**
-     * The file with the id that fits the filters; none when there is none.
+     * The file with the id; none when there is none.
      *
      * @param  string  $id
-     * @param  UploadFilters|Option<UploadFilters>|null  $filters
      * @return Option<UploadContract>
      */
-    public function findUpload(string $id, UploadFilters|Option|null $filters = null): Option;
+    public function findUploadById(string $id): Option;
 
     /**
-     * One page of the files that fit the filters.
+     * The files that fit the filters, in the format given.
      *
-     * @param  int  $size
      * @param  UploadFilters  $filters
-     * @return LengthAwarePaginator<int, covariant UploadContract>
+     * @param  ResultFormat  $format
+     * @return ($format is Paginated ? LengthAwarePaginator<int, covariant UploadContract> : Collection<string, covariant UploadContract>)
      */
-    public function paginateUploads(int $size, UploadFilters $filters): LengthAwarePaginator;
+    public function findUploads(
+        UploadFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator;
 
     /**
      * Moves a file of the inbox to the shared folder, where every agent finds it.

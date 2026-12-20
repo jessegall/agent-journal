@@ -8,8 +8,6 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\StateTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
@@ -17,6 +15,8 @@ use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\States\RulesRootState;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
 #[StateTest(RulesRootState::class)]
 final class RulesRootStateTest extends EngineTestCase
@@ -49,11 +49,13 @@ final class RulesRootStateTest extends EngineTestCase
 
         $firstLine = __('rules.prompts.rule', [
             'number' => $first->number,
+            'id' => $first->id,
             'text' => $first->text,
         ]);
 
         $secondLine = __('rules.prompts.rule', [
             'number' => $second->number,
+            'id' => $second->id,
             'text' => $second->text,
         ]);
 

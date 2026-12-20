@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Routes;
 
 use App\Engine\Options\None;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Controllers\FormatScriptController;
 use Domain\Scripts\Language\ScriptFormatter;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(FormatScriptController::class)]
 final class FormatScriptControllerTest extends EngineTestCase

@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Dialogs;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
+use App\Http\Attributes\DialogComponent;
+use App\Http\Dialogs\Contracts\PageDialog;
+use App\Http\Requests\DialogRequest;
+use Domain\Chat\Data\MarkDialogData;
+use Domain\Chat\Support\ChatMarkReader;
+use Domain\Chat\Support\MarkRegistry;
+use Override;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/**
+ * What one mark of a chat shows; a mark the viewer may not read is not found.
+ */
+#[DialogComponent('components/dialog/ChatMarkDialog')]
+final readonly class MarkDialog implements PageDialog
+{
+    public function __construct(
+        private DialogRequest $request,
+        private MarkRegistry $marks,
+        private CurrentActor $current,
+        private ChatMarkReader $readable,
+        private DriverRunStore $runs,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function content(): MarkDialogData
+    {
+        $mark = $this->readable->find($this->request->recordId(), $this->current->actor())
+            ->getOrThrow(new NotFoundHttpException());
+
+        $webPages = $mark->toolCallIn($this->runs)
+            ->map(static fn (DriverRunToolCall $call): array => $call->webPages)
+            ->getOrElse([]);
+
+        return $this->marks->read($mark->asResource(), $mark->sealedContent())->withWebPages($webPages);
+    }
+}

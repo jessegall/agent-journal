@@ -13,13 +13,13 @@ use Domain\Core\Agents\Contracts\CurrentInbox;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('dock_items_create')]
 #[Description('chat.mcp.tools.create_dock_item.description')]
 final class CreateDockItemTool extends CommandTool
 {
-    protected string $name = 'dock_items_create';
-
     protected string $command = CreateDockItemCommand::class;
 
     public function __construct(private readonly CurrentInbox $currentInbox) {}
@@ -28,7 +28,9 @@ final class CreateDockItemTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'record' => $schema->string()->description(__('chat.mcp.tools.create_dock_item.record.description'))->required(),
+            'record' => $schema->string()
+                ->description(__('chat.mcp.tools.create_dock_item.record.description'))
+                ->required(),
         ];
     }
 

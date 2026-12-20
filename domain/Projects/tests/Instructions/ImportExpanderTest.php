@@ -7,8 +7,6 @@ namespace Domain\Projects\Tests\Instructions;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
@@ -19,6 +17,8 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ImportExpander::class)]
 final class ImportExpanderTest extends EngineTestCase
@@ -105,5 +105,19 @@ final class ImportExpanderTest extends EngineTestCase
         $this->assertInstanceOf(SeenDocker::class, $docker);
 
         return $docker;
+    }
+
+    public function test_an_import_of_a_file_that_is_not_there_stays_as_it_is_written(): void
+    {
+        $actor = $this->actor();
+
+        $docker = $this->readyCheckout();
+
+        $docker->containerOutputs = [...array_fill(0, count($docker->startedContainers), ''), "missing\n"];
+
+        $format = new ClaudeAccountProvider()->instructionFiles();
+        $text = "First\n@JOURNAL.md\nLast";
+
+        $this->assertSame($text, $this->app->make(ImportExpander::class)->expand($actor, $format, 'CLAUDE.md', $text));
     }
 }

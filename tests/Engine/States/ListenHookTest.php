@@ -12,10 +12,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\CommandTest;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\Fixtures\StockBoxCommand;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\CommandTest;
 
 #[CommandTest(ListenHookCommand::class)]
 final class ListenHookTest extends TestDomainTestCase

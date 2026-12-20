@@ -13,7 +13,6 @@ use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Data\Builders\ChatLayoutDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -46,7 +45,6 @@ final class ChatLayoutData extends JournalData implements Contextual
         public readonly string $title,
         #[DataCollectionOf(ChatTabData::class)]
         public readonly array $tabs,
-        #[Ulid]
         public readonly string $currentKey,
         public readonly string $tabsLabel,
         public readonly string $listHref,

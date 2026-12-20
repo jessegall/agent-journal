@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests;
 
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Dto\BoundedProgramOutput;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(BoundedProgramOutput::class)]
 final class BoundedProgramOutputTest extends EngineTestCase

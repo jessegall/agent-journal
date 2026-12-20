@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\FinishedPage;
+use App\Engine\Domains\Paginated;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -75,7 +76,7 @@ abstract class FilesPageLayout extends ListPageLayout
         $filter = $this->filterIn(FileFilter::class);
         $filters = UploadFilters::forActor($member)->matching($filter)->nameContains($words);
 
-        return new FinishedPage($this->inboxes->paginateUploads(self::PAGE_SIZE, $filters));
+        return new FinishedPage($this->inboxes->findUploads($filters, new Paginated(self::PAGE_SIZE)));
     }
 
     /**

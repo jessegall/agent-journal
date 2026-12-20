@@ -6,12 +6,14 @@ namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\DomainApi;
+use Illuminate\Container\Attributes\Bind;
 use Override;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\Node\Stmt\Return_;
+use PhpParser\Node\Stmt\Interface_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -19,10 +21,10 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Every domain has exactly one API, the class named after it that its domain class declares. Facts are each domain class
- * with the API it declares and each class that is an API.
+ * Every domain has exactly one API, the class named after it beside its domain class and bound to its contract. Facts
+ * are each domain class, each class that is an API and each contract with the class it binds.
  *
- * @extends CodeValidator<array{type: string, namespace: string, name: string, api: string, declaresApi: bool, hasOperation: bool}>
+ * @extends CodeValidator<array{type: string, namespace: string, name: string, hasOperation: bool}>
  */
 final readonly class DomainApiValidator extends CodeValidator
 {
@@ -36,6 +38,11 @@ final readonly class DomainApiValidator extends CodeValidator
      */
     private const string API = 'api';
 
+    /**
+     * The class a contract binds.
+     */
+    private const string BOUND = 'bound';
+
     // ----------[ Rule ]----------
 
     /**
@@ -44,7 +51,7 @@ final readonly class DomainApiValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-api:3';
+        return 'domain-api:4';
     }
 
     /**
@@ -71,8 +78,6 @@ final readonly class DomainApiValidator extends CodeValidator
             $fact = [
                 'namespace' => substr($fullName, 0, $separator),
                 'name' => ltrim(substr($fullName, $separator), '\\'),
-                'api' => self::declaredApiOf($class),
-                'declaresApi' => $class->getMethod('api') !== null,
                 'hasOperation' => self::hasOperation($class),
             ];
 
@@ -91,6 +96,17 @@ final readonly class DomainApiValidator extends CodeValidator
             }
         }
 
+        foreach (NodeIndex::findInstanceOf($file->statements, Interface_::class) as $contract) {
+            foreach (self::classesBoundBy($contract) as $class) {
+                $facts[] = [
+                    'type' => self::BOUND,
+                    'namespace' => '',
+                    'name' => $class,
+                    'hasOperation' => false,
+                ];
+            }
+        }
+
         return $facts;
     }
 
@@ -103,6 +119,7 @@ final readonly class DomainApiValidator extends CodeValidator
         $all = array_merge(...array_values($facts));
         $domains = array_filter($all, static fn (array $fact): bool => $fact['type'] === self::DOMAIN);
         $apis = array_filter($all, static fn (array $fact): bool => $fact['type'] === self::API);
+        $bound = array_flip(array_column(array_filter($all, static fn (array $fact): bool => $fact['type'] === self::BOUND), 'name'));
         $faults = [];
 
         foreach ($domains as $domain) {
@@ -110,16 +127,16 @@ final readonly class DomainApiValidator extends CodeValidator
             $besideIt = array_filter($apis, static fn (array $api): bool => $api['namespace'] === $domain['namespace']);
             $names = array_column($besideIt, 'name');
 
-            if (! $domain['declaresApi'] && $names === []) {
+            if ($names === []) {
                 continue;
             }
 
-            if ($domain['api'] !== "{$domain['namespace']}\\{$wanted}") {
-                $faults[] = "{$domain['name']} does not declare {$wanted} as its API";
+            if (! isset($bound["{$domain['namespace']}\\{$wanted}"])) {
+                $faults[] = "{$wanted} is bound to no contract";
             }
 
             if ($names !== [$wanted]) {
-                $found = $names === [] ? 'none' : implode(', ', $names);
+                $found = implode(', ', $names);
 
                 $faults[] = "{$domain['name']} must have {$wanted} as its one API, and has {$found}";
             }
@@ -141,7 +158,7 @@ final readonly class DomainApiValidator extends CodeValidator
     public function message(): string
     {
         return 'A domain others ask something of has exactly one API: a class named after the domain that implements '
-            .'DomainApi, beside the domain class, which names it in api(). A domain nobody asks anything of has none.';
+            .'DomainApi, beside the domain class, bound to its contract with #[Bind(...)]. A domain nobody asks anything of has none.';
     }
 
     /**
@@ -161,18 +178,24 @@ final readonly class DomainApiValidator extends CodeValidator
     }
 
     /**
-     * The full name of the class the domain's api() gives back; empty when it declares none.
+     * The full name of each class the contract's Bind names.
+     *
+     * @param  Interface_  $contract
+     * @return list<string>
      */
-    private static function declaredApiOf(Class_ $class): string
+    private static function classesBoundBy(Interface_ $contract): array
     {
-        $return = NodeIndex::findFirstInstanceOf($class->getMethod('api')->stmts ?? [], Return_::class);
-        $value = $return?->expr;
+        $classes = [];
 
-        if ($value instanceof ClassConstFetch && $value->class instanceof Name) {
-            return $value->class->toString();
+        foreach (NodeIndex::findInstanceOf($contract->attrGroups, Attribute::class) as $attribute) {
+            $value = $attribute->args[0]->value ?? null;
+
+            if ($attribute->name->toString() === Bind::class && $value instanceof ClassConstFetch && $value->class instanceof Name) {
+                $classes[] = $value->class->toString();
+            }
         }
 
-        return '';
+        return $classes;
     }
 
     /**
@@ -206,10 +229,11 @@ final readonly class DomainApiValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a domain with a second API or an empty one is found; one without any is not',
+                        'a domain with a second API, an empty one or one without a contract is found; one without any is not',
                         ['tests/Fixtures/DomainApis'],
                         [
                             'RoomsDomain must have RoomsApi as its one API, and has RoomsApi, RoomsSecondApi',
+                            'ShelvesApi is bound to no contract',
                             'ShelvesApi offers no operation',
                         ],
                     ),

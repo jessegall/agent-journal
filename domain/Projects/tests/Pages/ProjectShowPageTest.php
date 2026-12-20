@@ -6,8 +6,6 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\ContainerStart;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
@@ -39,11 +37,13 @@ use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Exceptions\ProjectRefused;
-use Domain\Projects\Http\CheckoutChangesDialog;
+use Domain\Projects\Http\Dialogs\CheckoutChangesDialog;
+use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
+use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
+use Domain\Projects\Http\Dialogs\GetFilesDialog;
+use Domain\Projects\Http\Dialogs\ProjectDockerDialog;
+use Domain\Projects\Http\Dialogs\SendFilesDialog;
 use Domain\Projects\Http\Pages\ProjectShowPage;
-use Domain\Projects\Http\ProjectDockerDialog;
-use Domain\Projects\Http\StorageDeleteDialog;
-use Domain\Projects\Http\TransferDialog;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
@@ -62,6 +62,8 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ProjectShowPage::class)]
 final class ProjectShowPageTest extends EngineTestCase
@@ -122,8 +124,8 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where(
                 'reader.menu.groups.1.items',
                 fn (Collection $actions): bool => $actions->contains(
-                    'action.page.dialog.key',
-                    DialogReferenceData::to(CreateProjectLinkCommand::class)->key,
+                    'action.page.href',
+                    route('projects.link', $empty->id),
                 ),
             ));
     }
@@ -246,30 +248,28 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $docker->output = "new 12 notes.txt\nfingerprint of-the-notes";
 
-        $this->get("/projects/{$project->id}?record={$copy->id}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.lines', fn (
                 Collection $lines,
             ): bool => $lines->contains(static fn (array $line): bool => $line['text'] === $copy->label()
-                && $line['action']['dialog']['key'] === DialogReferenceData::to(StorageDeleteDialog::class)->for($copy->id)->key))
-            ->where(
-                'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains(
-                    'dialog.key',
-                    DialogReferenceData::to(StorageDeleteDialog::class)->for($copy->id)->key,
-                ),
-            )
-            ->missing('deletion')
-            ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
-                ->where('deletion.recordId', $copy->id)
-                ->where('deletion.sections.0.lines.0.text', 'notes.txt')
-                ->where('deletion.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))));
+                && $line['action']['dialog']['key'] === DialogReferenceData::to(DeleteStorageDialog::class)->key)));
 
-        $this->get(
-            "/projects/{$project->id}?record={$project->id}",
-        )->assertInertia(fn (AssertableInertia $page) => $page
-            ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
-                ->where('deletion.recordId', $project->id)
-                ->where('deletion.title', __('projects.actions.delete_question'))));
+        $reference = DialogReferenceData::forRecord(
+            DeleteStorageDialog::class,
+            $copy->id,
+        );
+
+        $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.recordId', $copy->id)
+            ->where('dialog.sections.0.lines.0.text', 'notes.txt')
+            ->where('dialog.deleteAction.href', fn (string $href): bool => str_contains($href, $digest)));
+
+        $this->assertDialog("/projects/{$project->id}", DialogReferenceData::forRecord(
+            DeleteProjectDialog::class,
+            $project->id,
+        ), fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.recordId', $project->id)
+            ->where('dialog.title', __('projects.actions.delete_question')));
     }
 
     public function test_the_docker_dialog_reads_each_folders_docker_and_the_disk_only_when_it_opens_and_turns_it_off(): void
@@ -286,31 +286,27 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $docker->output = "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/vda1 209715200 165675008 44040192 79% /files\n";
 
-        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains(
-                    'dialog.key',
-                    DialogReferenceData::to(ProjectDockerDialog::class)->for($project->id)->key,
-                ),
-            )
-            ->missing('projectDocker')
-            ->reloadOnly('projectDocker', fn (AssertableInertia $reload) => $reload
-                ->where('projectDocker.note', __('projects.docker.note'))
-                ->where('projectDocker.disk', str_contains(?, '42'))
-                ->where('projectDocker.folders.0.heading', $storage->label())
-                ->where('projectDocker.folders.0.state', __('projects.docker.running'))
-                ->where('projectDocker.switchAction.label', __('projects.actions.turn_off_docker'))
-                ->where('projectDocker.switchAction.href', str_contains(?, 'disable'))));
+        $reference = DialogReferenceData::forRecord(
+            ProjectDockerDialog::class,
+            $project->id,
+        );
 
-        $this->get(
-            "/projects/{$project->id}?record={$project->id}",
-        )->assertInertia(fn (AssertableInertia $page) => $page
-            ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
-                ->where(
-                    'deletion.sections',
-                    fn (Collection $sections): bool => $sections->contains('title', __('projects.docker.title')),
-                )));
+        $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.note', __('projects.docker.note'))
+            ->where('dialog.disk', str_contains(?, '42'))
+            ->where('dialog.folders.0.heading', $storage->label())
+            ->where('dialog.folders.0.state', __('projects.docker.running'))
+            ->where('dialog.switchAction.label', __('projects.actions.turn_off_docker'))
+            ->where('dialog.switchAction.href', str_contains(?, 'disable')));
+
+        $this->assertDialog("/projects/{$project->id}", DialogReferenceData::forRecord(
+            DeleteProjectDialog::class,
+            $project->id,
+        ), fn (AssertableInertia $dialog) => $dialog
+            ->where(
+                'dialog.sections',
+                fn (Collection $sections): bool => $sections->contains('title', __('projects.docker.title')),
+            ));
     }
 
     public function test_deleting_a_copy_stays_on_the_project_and_deleting_the_project_goes_to_the_list(): void
@@ -358,7 +354,7 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.fields', fn (Collection $fields): bool => $fields->contains($openField)));
     }
 
-    public function test_a_linked_project_offers_sending_and_getting_files_whose_dialog_reads_the_newest_transfers(): void
+    public function test_a_linked_project_offers_sending_and_getting_files_whose_dialog_reads_the_newest_transfer(): void
     {
         $this->actor();
 
@@ -369,28 +365,22 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $this->previewedTransferOf($project, $machineList, $machineList);
 
-        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains(
-                    'dialog.key',
-                    DialogReferenceData::to(TransferDialog::class)->for('send')->key,
-                ),
-            )
-            ->where(
-                'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains(
-                    'dialog.key',
-                    DialogReferenceData::to(TransferDialog::class)->for('get')->key,
-                ),
-            )
-            ->missing('transfers')
-            ->reloadOnly('transfers', fn (AssertableInertia $reload) => $reload
-                ->where('transfers.transfers.0.direction', 'send')
-                ->where('transfers.transfers.0.choices.0.path', 'README')
-                ->where('transfers.transfers.0.choices.0.isChosen', true)
-                ->where('transfers.transfers.0.command', str_starts_with(?, 'journal tools send '))
-                ->where('transfers.transfers.1.command', 'journal tools preview get')));
+        $reference = DialogReferenceData::forRecord(
+            SendFilesDialog::class,
+            $project->id,
+        );
+
+        $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.direction', 'send')
+            ->where('dialog.choices.0.path', 'README')
+            ->where('dialog.choices.0.isChosen', true)
+            ->where('dialog.command', str_starts_with(?, 'journal tools send ')));
+
+        $this->assertDialog("/projects/{$project->id}", DialogReferenceData::forRecord(
+            GetFilesDialog::class,
+            $project->id,
+        ), fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.command', 'journal tools preview get'));
     }
 
     public function test_the_project_offers_move_until_its_files_are_in_a_volume_and_using_restored_files(): void
@@ -570,15 +560,19 @@ final class ProjectShowPageTest extends EngineTestCase
         $isFailure = static fn (array $line): bool => $line['text'] === StorageOperationType::Backup->failedLabel()
             && $line['line'] === $reason;
 
-        $this->get(
-            "/projects/{$project->id}?record={$project->id}",
-        )->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.sections.1.lines', fn (Collection $lines): bool => $lines->contains($isFailure))
-            ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
-                ->where(
-                    'deletion.sections',
-                    fn (Collection $sections): bool => $sections->flatten()->containsStrict($noBackup),
-                )));
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.1.lines', fn (Collection $lines): bool => $lines->contains($isFailure)));
+
+        $reference = DialogReferenceData::forRecord(
+            DeleteProjectDialog::class,
+            $project->id,
+        );
+
+        $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
+            ->where(
+                'dialog.sections',
+                fn (Collection $sections): bool => $sections->flatten()->containsStrict($noBackup),
+            ));
 
         $this->dispatch(new CreateProjectBackupCommand($project->id));
 
@@ -641,27 +635,24 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $isWriterLine = static fn (array $line): bool => $line['text'] === 'Ada'
             && $line['line'] === $writerLine
-            && $line['action']['dialog']['key'] === DialogReferenceData::to(CheckoutChangesDialog::class)->for($stored->id)->key;
+            && $line['action']['dialog']['key'] === DialogReferenceData::to(CheckoutChangesDialog::class)->key;
 
         $isAgentSection = static fn (
             array $section,
         ): bool => $section['title'] === __('projects.agents_reader_extension.section')
             && collect($section['lines'])->contains($isWriterLine);
 
-        $isWriterDialog = static fn (array $dialog): bool => $dialog['dialog']['key'] === DialogReferenceData::to(
-            CheckoutChangesDialog::class,
-        )
-            ->for($stored->id)
-            ->key
-            && $dialog['values']['checkoutId'] === $stored->id;
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.factSections', fn (Collection $sections): bool => $sections->contains($isAgentSection)));
 
-        $this->get("/projects/{$project->id}?record={$stored->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.factSections', fn (Collection $sections): bool => $sections->contains($isAgentSection))
-            ->where('frame.dialogs', fn (Collection $dialogs): bool => $dialogs->contains($isWriterDialog))
-            ->missing('changes')
-            ->reloadOnly('changes', fn (AssertableInertia $reload) => $reload
-                ->where('changes.checkoutId', $stored->id)
-                ->where('changes.files', ['src/A.php', 'README.md'])));
+        $reference = DialogReferenceData::forRecord(
+            CheckoutChangesDialog::class,
+            $stored->id,
+        );
+
+        $this->assertDialog("/projects/{$project->id}", $reference, fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.checkoutId', $stored->id)
+            ->where('dialog.files', ['src/A.php', 'README.md']));
 
         $this->assertSame(1, self::statusReadsOf($docker));
     }
@@ -683,6 +674,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $result = Process::env([
             'MODE' => 'status',
             'SOURCE' => $folder,
+            'AGENT_OWNER' => '0:0',
         ])->run(['sh', $script])->throw();
 
         $this->assertSame(['changed', 'new.txt'], explode(' ', trim($result->output())));

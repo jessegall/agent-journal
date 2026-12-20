@@ -9,20 +9,19 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\DisposableAgent;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
-use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
-use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use App\Engine\Testing\Attributes\EngineTest;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
 use Override;
+use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(DisposableAgent::class)]
 final class DisposableAgentTest extends AgentContainerTestCase
 {
+    use SeedsAccounts;
+
     /**
      * The prompt the tests ask.
      */
@@ -43,7 +42,7 @@ final class DisposableAgentTest extends AgentContainerTestCase
 
     public function test_it_gives_the_reply_in_the_class_that_was_asked_for(): void
     {
-        $this->account(new ClaudeAccountProvider());
+        $this->heldAccount(new ClaudeAccountProvider(), 'Main');
 
         $this->docker->output = $this->recorded('claude-disposable.json');
 
@@ -54,7 +53,7 @@ final class DisposableAgentTest extends AgentContainerTestCase
 
     public function test_its_driver_gets_the_prompt_the_login_and_nothing_else(): void
     {
-        $this->account(new ClaudeAccountProvider());
+        $this->heldAccount(new ClaudeAccountProvider(), 'Main');
 
         $this->docker->output = $this->recorded('claude-disposable.json');
 
@@ -86,9 +85,9 @@ final class DisposableAgentTest extends AgentContainerTestCase
 
     public function test_the_account_the_model_and_the_effort_of_the_settings_are_used(): void
     {
-        $preferred = $this->account(new CodexAccountProvider());
+        $preferred = $this->heldAccount(new CodexAccountProvider(), 'Main');
 
-        $this->account(new ClaudeAccountProvider());
+        $this->heldAccount(new ClaudeAccountProvider(), 'Main');
 
         $this->dispatch(new UpdateSettingCommand('disposable-agents.account', $preferred));
         $this->dispatch(new UpdateSettingCommand('disposable-agents.model', 'gpt-6.1-terra'));
@@ -107,8 +106,8 @@ final class DisposableAgentTest extends AgentContainerTestCase
 
     public function test_an_account_that_gives_no_reply_is_followed_by_the_next(): void
     {
-        $this->account(new CodexAccountProvider());
-        $this->account(new ClaudeAccountProvider());
+        $this->heldAccount(new CodexAccountProvider(), 'Main');
+        $this->heldAccount(new ClaudeAccountProvider(), 'Main');
 
         $this->docker->containerOutputs = [
             $this->recorded('claude-disposable-gave-up.json'),
@@ -135,19 +134,6 @@ final class DisposableAgentTest extends AgentContainerTestCase
     private function ask(): Option
     {
         return $this->app->make(Contracts\DisposableAgent::class)->ask(self::PROMPT, NamedReply::class);
-    }
-
-    /**
-     * An account of the provider with a login, by its id.
-     */
-    private function account(AccountProvider $provider): string
-    {
-        $accountId = (string) Str::ulid();
-        $data = CreateAccountData::new($provider, 'a-fake-login', $provider->label());
-
-        $this->dispatch(new CreateAccountCommand($accountId, $data));
-
-        return $accountId;
     }
 
     /**

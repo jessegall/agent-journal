@@ -24,7 +24,10 @@ final class SearchRefused extends DomainRefusal
     /**
      * The refusal for an attribute the type does not have, naming those it has.
      *
+     * @param  string  $type
+     * @param  string  $attribute
      * @param  list<string>  $offered
+     * @return self
      */
     public static function unknownAttribute(string $type, string $attribute, array $offered): self
     {
@@ -38,7 +41,9 @@ final class SearchRefused extends DomainRefusal
     /**
      * The refusal for a type that is not searched, naming those that are.
      *
+     * @param  string  $type
      * @param  list<string>  $offered
+     * @return self
      */
     public static function unknownType(string $type, array $offered): self
     {

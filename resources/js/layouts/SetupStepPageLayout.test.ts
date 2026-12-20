@@ -11,8 +11,8 @@ const header = { title: "Journal setup", stage: 2, stageCount: 6 };
 const layout = {
     title: "Nice to meet you, Ada",
     line: "What's your email address?",
-    back: { label: "Back", href: "/setup/name" },
-    primary: { label: "Continue", href: null },
+    back: { label: "Back", href: "/setup/name", dialog: null },
+    primary: { label: "Continue", href: null, dialog: null },
     options: [],
     isCentred: false,
     isWide: false,
@@ -63,8 +63,15 @@ describe("the setup frame", () => {
 
     it("goes to the address of a card that has one and hands the page any other", async () => {
         const options = [
-            { choice: "github", icon: "github" as const, title: "GitHub", line: "", href: "/setup/github" },
-            { choice: "command", icon: "folder" as const, title: "Command", line: "", href: null },
+            {
+                choice: "github",
+                icon: "github" as const,
+                title: "GitHub",
+                line: "",
+                href: "/setup/github",
+                dialog: null,
+            },
+            { choice: "command", icon: "folder" as const, title: "Command", line: "", href: null, dialog: null },
         ];
         const view = mount(SetupStepPageLayout, {
             props: { header, layout: { ...layout, options } },
@@ -74,12 +81,12 @@ describe("the setup frame", () => {
         await view.get("[data-setup-option='github']").trigger("click");
         await view.get("[data-setup-option='command']").trigger("click");
 
-        expect(visit).toHaveBeenCalledWith("/setup/github");
+        expect(visit).toHaveBeenCalledWith("/setup/github", { data: {} });
         expect(view.emitted("option")).toEqual([[options[1]]]);
     });
 
     it("offers the skip of a setup that can be skipped", () => {
-        const skip = { label: "Skip", href: "/setups/welcome?change=skip" };
+        const skip = { label: "Skip", href: "/setups/welcome?change=skip", dialog: null };
         const view = mount(SetupStepPageLayout, {
             props: { header: { ...header, skip }, layout },
             global: { stubs: { transition: false } },

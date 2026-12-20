@@ -6,47 +6,13 @@ namespace Domain\Scripts\Triggers;
 
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Dto\SessionPayload;
-use Override;
 
 /**
  * The hook SessionResumed.
  */
-final readonly class SessionResumedTrigger extends HookTrigger
-{
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return HookType::SessionResumed->name;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function domain(): string
-    {
-        return AgentsDomain::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function source(): HookType
-    {
-        return HookType::SessionResumed;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function values(): string
-    {
-        return SessionPayload::class;
-    }
-}
+#[TriggeredBy(HookType::SessionResumed, 'Agent')]
+#[WordOf(AgentsDomain::class, HookType::SessionResumed->name, SessionPayload::class)]
+final readonly class SessionResumedTrigger extends HookTrigger {}

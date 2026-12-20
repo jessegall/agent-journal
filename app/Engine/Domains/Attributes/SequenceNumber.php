@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains\Attributes;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Reflection\Reflector;
 use Attribute;
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,6 +20,20 @@ final readonly class SequenceNumber
      * @param  string  $column  the column the number fills
      */
     public function __construct(public string $column) {}
+
+    /**
+     * Whether records of the model are called by their number: one of its sequences fills the number column.
+     */
+    public static function numbers(Model $record): bool
+    {
+        foreach (Reflector::of($record)->attributes(self::class) as $sequence) {
+            if ($sequence->column === 'number') {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /**
      * Gives the new record its next number in the column, unless the column was given.

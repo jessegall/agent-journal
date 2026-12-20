@@ -31,6 +31,11 @@ final class CommentActionsData extends RecordActionsData
             $actions = $actions->withAction($action);
         }
 
-        return $actions->withDelete(DeleteCommentCommand::class, $comment->id, __('comments.actions.delete_question'), __('comments.actions.deleted'));
+        return $actions->withDelete(
+            DeleteCommentCommand::class,
+            $comment->id,
+            __('comments.actions.delete_question'),
+            __('comments.actions.deleted'),
+        );
     }
 }

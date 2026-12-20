@@ -6,6 +6,7 @@ namespace Domain\Scripts\Nodes;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Keywords\UseKeyword;
 use Override;
 
@@ -19,7 +20,7 @@ final class UseNode extends DeclarationNode
     #[Override]
     public function keyword(): string
     {
-        return UseKeyword::words();
+        return Keyword::of(UseKeyword::class)->words;
     }
 
     #[Override]

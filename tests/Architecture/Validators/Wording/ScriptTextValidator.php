@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use App\Engine\Parsing\MatchRemover;
 use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -43,7 +44,7 @@ final readonly class ScriptTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'script-texts:1';
+        return 'script-texts:2';
     }
 
     /**
@@ -67,8 +68,6 @@ final readonly class ScriptTextValidator extends CodeValidator
             base_path('resources/terminal'),
             base_path('domain/Projects/resources/terminal'),
             base_path('domain/Terminals/resources/terminal'),
-            base_path('resources/host-scripts'),
-            base_path('domain/Projects/resources/host-scripts'),
             base_path('scripts'),
         ];
     }
@@ -107,7 +106,7 @@ final readonly class ScriptTextValidator extends CodeValidator
     }
 
     /**
-     * Whether a line of a script, not a comment, quotes a sentence.
+     * Whether a line of a script, not a comment, quotes a sentence; words a grep looks for are shown to nobody.
      */
     private static function holdsSentence(string $line): bool
     {
@@ -115,7 +114,9 @@ final readonly class ScriptTextValidator extends CodeValidator
             return false;
         }
 
-        foreach (self::quotedTexts($line) as $text) {
+        $shown = MatchRemover::remove('/\bgrep [^|;&]*/', $line);
+
+        foreach (self::quotedTexts($shown) as $text) {
             if (self::isSentence($text)) {
                 return true;
             }

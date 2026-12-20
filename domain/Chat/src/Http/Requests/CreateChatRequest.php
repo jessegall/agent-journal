@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Closure;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -26,6 +27,9 @@ final class CreateChatRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'body' => ['required_without:files', 'nullable', 'string', 'max:20000'],
+            'files' => ['array', 'max:10'],
+            'files.*' => ['file', 'max:20480'],
             'label' => ['nullable', 'string', 'max:120'],
             'account' => ['required', 'string'],
             'model' => ['required', 'string', 'max:64'],
@@ -47,6 +51,17 @@ final class CreateChatRequest extends FormRequest
             $this->string('effort')->toString(),
             $this->optionalString('folder'),
         );
+    }
+
+    /**
+     * The first message, which the chat starts with.
+     */
+    public function message(): FirstMessageData
+    {
+        return FirstMessageData::from([
+            'body' => $this->string('body')->toString(),
+            'files' => array_values($this->file('files', [])),
+        ]);
     }
 
     /**

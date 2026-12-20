@@ -6,8 +6,6 @@ namespace Domain\Toolkits\Tests\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\RunningWorkReader;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
@@ -17,6 +15,8 @@ use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ToolkitBuildRecovery::class)]
 final class ToolkitBuildRecoveryTest extends EngineTestCase
@@ -80,7 +80,10 @@ final class ToolkitBuildRecoveryTest extends EngineTestCase
 
         $this->claim($this->build, 'secret-1');
 
-        $this->assertSame([__('toolkits.running_work', ['toolkits' => $this->build->manifest->chosenLine()])], $reader->lines());
+        $this->assertSame(
+            [__('toolkits.running_work', ['toolkits' => $this->build->manifest->chosenLine()])],
+            $reader->lines(),
+        );
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Scripts\Tests\Fixtures;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Language\ScriptNode;
@@ -22,7 +23,7 @@ final class EchoNode extends ScriptNode
     #[Override]
     public function keyword(): string
     {
-        return EchoKeyword::words();
+        return Keyword::of(EchoKeyword::class)->words;
     }
 
     #[Override]

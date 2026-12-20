@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Engine\Bus\Contracts\DisplayOnly;
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Data\ChatAgentActivityData;
@@ -15,7 +15,8 @@ use Domain\Chat\Support\MarkPreviewFilter;
  * Shows each tool an agent requests in the status line of its chats; a shell call shows through the commands it
  * starts instead.
  */
-final readonly class LogAgentToolCall implements DisplayOnly
+#[DisplayOnly]
+final readonly class LogAgentToolCall
 {
     public function __construct(private AgentActivityFeed $feed, private MarkPreviewFilter $previews) {}
 

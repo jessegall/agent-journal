@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import MenuLoadingRows from "./MenuLoadingItems.vue";
 import { usePage } from "@inertiajs/vue3";
 import { computed, shallowRef, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import MenuDataGroups from "@components/menu/MenuDataGroups.vue";
+import MenuLoadingItems from "@components/menu/MenuLoadingItems.vue";
+import MenuNotice from "@components/menu/MenuNotice.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { MenuData, MenuItemData, ShellData } from "@/generated/types/core";
 import { isItemShown } from "@shared/menuActions";
@@ -59,9 +60,10 @@ const shownCase = computed(() => {
 });
 
 const statusText = computed(() => {
-    if (shownCase.value === "unavailable") return texts.value?.unavailable;
+    if (shownCase.value === "failed") return texts.value?.failed ?? "";
+    if (shownCase.value === "unavailable") return texts.value?.unavailable ?? "";
 
-    return texts.value?.empty;
+    return texts.value?.empty ?? "";
 });
 
 // ----------[ Watchers ]----------
@@ -100,16 +102,13 @@ function shownMenuOf(menu: MenuData | null): MenuData | null {
             <MenuDataGroups :menu="choices!" drills-down @choose="emit('choose', $event)" />
         </template>
         <template #loading>
-            <MenuLoadingRows :label="texts?.loading ?? ''" />
+            <MenuLoadingItems :label="texts?.loading ?? ''" />
         </template>
         <template #failed>
-            <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-failed>{{ texts?.failed }}</p>
-            <div class="flex justify-end px-1.5 pb-1.5">
-                <GhostButton data-context-retry @click="host.read">{{ page.props.shell?.retry }}</GhostButton>
-            </div>
+            <MenuNotice :text="statusText" :retry-label="page.props.shell?.retry" @retry="host.read" />
         </template>
         <template #default>
-            <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-status>{{ statusText }}</p>
+            <MenuNotice :text="statusText" />
         </template>
     </SwitchCase>
 </template>

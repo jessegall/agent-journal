@@ -6,6 +6,7 @@ namespace Domain\Scripts\Nodes;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\VarKeyword;
@@ -27,7 +28,7 @@ final class VarNode extends ScriptNode
     #[Override]
     public function keyword(): string
     {
-        return VarKeyword::words();
+        return Keyword::of(VarKeyword::class)->words;
     }
 
     #[Override]

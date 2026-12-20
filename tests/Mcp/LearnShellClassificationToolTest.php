@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\LearnShellClassificationTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(LearnShellClassificationTool::class)]
 final class LearnShellClassificationToolTest extends EngineTestCase

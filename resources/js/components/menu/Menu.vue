@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
-import { onUpdated, ref, useTemplateRef, watch } from "vue";
+import { onUpdated, ref, useTemplateRef } from "vue";
 import { useMenuKeys } from "@/composables/useMenuKeys";
 import Icon from "@components/icon/Icon.vue";
+import MenuBody from "@components/menu/MenuBody.vue";
 import Popover from "@components/menu/Popover.vue";
 
 /**
@@ -25,6 +26,7 @@ const props = withDefaults(
         keepsMounted?: boolean;
         external?: boolean;
         raised?: boolean;
+        sheetOnPhone?: boolean;
     }>(),
     {
         external: false,
@@ -37,7 +39,7 @@ const props = withDefaults(
         keepsOpenWithoutItems: false,
         keepsMounted: true,
         triggerClass:
-            "size-7 justify-center rounded-button text-text-3 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text",
+            "size-7 justify-center rounded-full text-text-3 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-expanded:bg-sel aria-expanded:text-text",
     },
 );
 
@@ -60,19 +62,6 @@ let firstFocus: "first" | "last" = "first";
 
 const { items, focusAt, onKeydown } = useMenuKeys(panel);
 
-// ----------[ Watchers ]----------
-
-watch(
-    isOpen,
-    (shown) => {
-        if (shown) {
-            focusAt(firstFocus);
-            firstFocus = "first";
-        }
-    },
-    { flush: "post" },
-);
-
 // ----------[ Lifecycle ]----------
 
 onUpdated(() => {
@@ -80,10 +69,8 @@ onUpdated(() => {
         return;
     }
 
-    if (items().length === 0) {
-        if (!props.keepsOpenWithoutItems) {
-            closeToButton();
-        }
+    if (items().length === 0 && !props.keepsOpenWithoutItems) {
+        closeToButton();
 
         return;
     }
@@ -106,6 +93,18 @@ function openAt(position: "first" | "last"): void {
 
     isOpen.value = true;
     emit("opened");
+}
+
+function focusShown(): void {
+    focusAt(firstFocus);
+    firstFocus = "first";
+}
+
+function openWithArrow(event: KeyboardEvent, position: "first" | "last"): void {
+    if ((event.currentTarget as Element).closest('[role="menu"]') !== null) return;
+
+    event.preventDefault();
+    openAt(position);
 }
 
 function toggleFromButton(): void {
@@ -131,7 +130,11 @@ function openAtPoint(left: number, top: number, from: HTMLElement): void {
 function closeAfterChoice(event: MouseEvent): void {
     const item = (event.target as Element).closest('[role^="menuitem"]');
 
-    if (item === null || item.getAttribute("aria-disabled") === "true") {
+    if (
+        item === null ||
+        item.closest("[data-setting-line]") !== null ||
+        item.getAttribute("aria-disabled") === "true"
+    ) {
         return;
     }
 
@@ -172,8 +175,10 @@ defineExpose({
             :invoker="invoker"
             :keeps-mounted="keepsMounted"
             :raised="raised"
+            :sheet-on-phone="sheetOnPhone"
             keeps-focus
             closes-on-focus-leave
+            @placed="focusShown"
             @closed="emit('closed')"
         >
             <template v-if="!external" #trigger="{ open, panelId }">
@@ -188,11 +193,11 @@ defineExpose({
                     class="inline-flex items-center transition-colors duration-(--duration-hover) motion-reduce:transition-none disabled:cursor-default disabled:opacity-45"
                     :class="triggerClass"
                     @click="toggleFromButton"
-                    @keydown.down.prevent="openAt('first')"
-                    @keydown.up.prevent="openAt('last')"
+                    @keydown.down="openWithArrow($event, 'first')"
+                    @keydown.up="openWithArrow($event, 'last')"
                 >
                     <slot name="trigger">
-                        <Icon name="dots" />
+                        <Icon name="dots" :size="14" bold />
                     </slot>
                 </BaseButton>
             </template>
@@ -201,13 +206,12 @@ defineExpose({
                 ref="panel"
                 role="menu"
                 :aria-label="label"
-                class="flex max-h-[min(24rem,calc(100vh-2rem))] max-w-82.5 min-w-55 flex-col overflow-y-auto"
+                class="flex max-h-[min(24rem,calc(100vh-2rem))] min-w-58 flex-col overflow-y-auto"
+                :class="{ 'max-w-82.5': !sheetOnPhone }"
                 @keydown="onKeydown"
                 @click="closeAfterChoice"
             >
-                <div class="flex flex-col p-1.5">
-                    <slot />
-                </div>
+                <MenuBody><slot /></MenuBody>
                 <slot name="footer" />
             </div>
         </Popover>

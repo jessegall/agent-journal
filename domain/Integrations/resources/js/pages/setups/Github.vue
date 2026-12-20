@@ -18,8 +18,8 @@ defineProps<Required<GithubSetupPage>>();
             <GithubStep
                 :layout="layout"
                 :command-href="commandHref"
-                :command-step-href="commandStepHref"
-                :token-href="tokenHref"
+                :command-step="commandStep"
+                :token-step="tokenStep"
             />
         </template>
     </SetupStepPageLayout>

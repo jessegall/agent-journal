@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Data;
 
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
 use Domain\Instructions\Models\UserInstruction;
-use Domain\Instructions\Support\InstructionFormFactory;
 
 /**
  * A piece's actions in its list item's menu and on its reader, built from the model.
@@ -18,23 +16,22 @@ use Domain\Instructions\Support\InstructionFormFactory;
 final class UserInstructionActionsData extends RecordActionsData
 {
     /**
-     * Editing the piece, switching it on or off, then deleting it.
+     * Switching the piece on or off, then deleting it.
      */
     public static function fromUserInstruction(UserInstruction $instruction): self
     {
-        $address = ReaderActionAddress::of(UpdateUserInstructionCommand::class, $instruction->id, [
-            'notice' => __('instructions.actions.saved'),
-        ]);
-
-        $edit = InstructionFormFactory::edit($address, $instruction->name, $instruction->body);
         $switch = self::switchOf($instruction);
 
         $download = PageActionData::downloadOf(__('instructions.actions.download'), $instruction);
 
         return self::of([$download])
             ->withPrimaryAction($switch)
-            ->withPrimaryForm(__('instructions.actions.edit'), $edit)
-            ->withDelete(DeleteUserInstructionCommand::class, $instruction->id, __('instructions.actions.delete_question'), __('instructions.actions.deleted'));
+            ->withDelete(
+                DeleteUserInstructionCommand::class,
+                $instruction->id,
+                __('instructions.actions.delete_question'),
+                __('instructions.actions.deleted'),
+            );
     }
 
     /**

@@ -8,10 +8,10 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ShowSettingsMenuController::class)]
 final class ShowSettingsMenuControllerTest extends EngineTestCase
@@ -32,12 +32,7 @@ final class ShowSettingsMenuControllerTest extends EngineTestCase
 
         $actual = array_column($settings->json('sections.1.items'), 'key');
 
-        $this->assertSame([
-            'account',
-            'model',
-            'effort',
-            'wake',
-        ], $actual);
+        $this->assertSame(['account', 'model', 'effort', 'wake'], $actual);
 
         $this->assertSame('gpt-6-luna', $settings->json('values.model'));
     }
@@ -48,7 +43,14 @@ final class ShowSettingsMenuControllerTest extends EngineTestCase
 
         $run = $this->startedChat('first-token', 'first');
 
-        $promptCall = new HookCall('UserPromptSubmit', ['prompt' => 'Go on.'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $promptCall = new HookCall(
+            'UserPromptSubmit',
+            ['prompt' => 'Go on.'],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
+
         $stopCall = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ReceiveHookCallCommand($run->id, $promptCall));

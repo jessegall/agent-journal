@@ -38,9 +38,9 @@ watch(
 </script>
 
 <template>
-    <div v-if="!isGuest" :class="isMini ? 'flex justify-center' : 'px-2'">
-        <Tooltip :text="name" :disabled="!isMini" :class="{ 'w-full': !isMini }">
-            <template #default="{ describedBy }">
+    <template v-if="!isGuest">
+        <div :class="isMini ? 'flex justify-center' : 'px-2'">
+            <Tooltip v-slot="{ describedBy }" :text="name" :disabled="!isMini" :class="{ 'w-full': !isMini }">
                 <UserMenu
                     v-model:open="open"
                     :shell="shell"
@@ -52,7 +52,7 @@ watch(
                         <ViewerLabel :is-mini="isMini" />
                     </template>
                 </UserMenu>
-            </template>
-        </Tooltip>
-    </div>
+            </Tooltip>
+        </div>
+    </template>
 </template>

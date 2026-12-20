@@ -8,14 +8,14 @@ use App\Drivers\Claude;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex;
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateProfileCommand::class)]
 final class CreateProfileTest extends EngineTestCase

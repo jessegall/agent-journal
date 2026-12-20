@@ -12,6 +12,7 @@ use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Contracts\AgentRunner;
 use Domain\Core\Agents\Dto\InboxMessageNotice;
+use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
@@ -22,6 +23,7 @@ use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
+use Throwable;
 
 /**
  * An agent's turn on the messages that wait for it in an inbox, with its reply to the newest of them.
@@ -114,7 +116,8 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
 
     /**
      * Runs one turn on all messages that wait, which the agent has read once its driver takes them; nothing when a turn
-     * covered this job's message already, or when it stopped waiting while the settings were made.
+     * covered this job's message already, or when it stopped waiting while the settings were made. Why it could not start
+     * stands in the chat.
      */
     private function reply(
         InboxesApi $inboxes,
@@ -132,27 +135,24 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
 
         try {
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
+            $takenIds = $this->waitingIds($inboxes, $actor);
+
+            if (! in_array($this->messageId, $takenIds, true)) {
+                return;
+            }
+
+            $written = $writer->textsOf($this->inboxId, $takenIds, $actor);
+
+            $runner->run($this->actorId, $this->inboxId, $settings, $written->text, $written->versions);
         } catch (StartNotReady $refusal) {
             $this->tryAgain($runner, $queues, $refusal, $waitingIds);
-
-            return;
         } catch (DomainRefusal $refusal) {
-            $runner->refuse($this->inboxId, $refusal);
+            $this->giveUp($runner, $refusal, $this->waitingIds($inboxes, $actor));
+        } catch (Throwable $error) {
+            report($error);
 
-            $runner->keepWaiting($this->actorId, $this->inboxId, $waitingIds, $refusal);
-
-            return;
+            $this->giveUp($runner, AgentRefused::turnBroken(), $this->waitingIds($inboxes, $actor));
         }
-
-        $takenIds = $this->waitingIds($inboxes, $actor);
-
-        if (! in_array($this->messageId, $takenIds, true)) {
-            return;
-        }
-
-        $written = $writer->textsOf($this->inboxId, $takenIds, $actor);
-
-        $runner->run($this->actorId, $this->inboxId, $settings, $written->text, $written->versions);
     }
 
     /**
@@ -174,6 +174,23 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
             ->all();
 
         return array_values(array_diff($waitingIds, $uncertain));
+    }
+
+    /**
+     * Writes in the chat why the turn stopped, and keeps the messages the agent did not take waiting for Resume.
+     *
+     * @param  InboxTurnRunner  $runner
+     * @param  DomainRefusal  $refusal
+     * @param  list<string>  $untakenIds
+     * @return void
+     */
+    private function giveUp(InboxTurnRunner $runner, DomainRefusal $refusal, array $untakenIds): void
+    {
+        $runner->refuse($this->inboxId, $refusal);
+
+        if ($untakenIds !== []) {
+            $runner->keepWaiting($this->actorId, $this->inboxId, $untakenIds, $refusal);
+        }
     }
 
     /**

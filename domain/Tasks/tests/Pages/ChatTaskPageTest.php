@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -14,6 +13,8 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Pages\ChatTaskPage;
 use Domain\Tasks\Models\Task;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatTaskPage::class)]
 final class ChatTaskPageTest extends EngineTestCase
@@ -29,7 +30,7 @@ final class ChatTaskPageTest extends EngineTestCase
 
         $this->get($uri)
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('layout.panel.openKey', ChatTaskPage::key())
+                ->where('layout.panel.openKey', ChildScreen::of(ChatTaskPage::class)->key)
                 ->has('record.title'));
     }
 

@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
+use App\Http\Screens\Attributes\ChildScreen;
 use App\Mcp\JournalServer;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -18,6 +17,8 @@ use Domain\Documents\Mcp\Tools\ReadDocumentTool;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\DocumentResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatDocumentsPage::class)]
 final class ChatDocumentsPageTest extends EngineTestCase
@@ -34,7 +35,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
         ]);
 
         $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', ChatDocumentsPage::key())
+            ->where('layout.panel.openKey', ChildScreen::of(ChatDocumentsPage::class)->key)
             ->has('items', 1)
             ->where('items.0.href', $panelAddress)
             ->where('dock.items.0.card.href', $panelAddress)
@@ -72,9 +73,11 @@ final class ChatDocumentsPageTest extends EngineTestCase
         $written = $this->asActor($agent, fn (): DocumentResource => $this->document('Written'));
 
         $this->asActor($agent, fn () => $this->read($read));
+
         $this->read($unused);
 
         $message = "Look at document {$mentioned->number}.";
+
         $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->send($chatId, $message));
 
         $items = $this->get(route('chats.documents', ['inbox' => $chatId]))->inertiaProps('items');
@@ -82,11 +85,25 @@ final class ChatDocumentsPageTest extends EngineTestCase
         $this->assertEqualsCanonicalizing([$read->id, $mentioned->id, $written->id], array_column($items, 'key'));
     }
 
+    /**
+     * @param  DocumentResource  $document
+     * @return void
+     */
     private function read(DocumentResource $document): void
     {
-        JournalServer::tool(ReadDocumentTool::class, ['document' => $document->id, 'part' => 'whole'])->assertHasNoErrors();
+        JournalServer::tool(
+            ReadDocumentTool::class,
+            [
+                'document' => $document->id,
+                'scope' => 'whole',
+            ],
+        )->assertHasNoErrors();
     }
 
+    /**
+     * @param  string  $title
+     * @return DocumentResource
+     */
     private function document(string $title): DocumentResource
     {
         return $this->dispatch(new CreateDocumentCommand(CreateDocumentData::new(title: $title)));

@@ -64,7 +64,9 @@ final readonly class CreateDraftHandler extends CommandHandler
         $drafted = Draft::query()->ownedBy($actor->actorId())->withChat()->newestFirst()->option();
         $chatId = $drafted->flatMap(static fn (Draft $draft): Option => $draft->inbox_id);
 
-        return $chatId->flatMap($this->inboxes->find(?, InboxFilters::forActor($actor)));
+        return $chatId->flatMap(fn (string $inboxId): Option => Option::fromValue(
+            $this->inboxes->findMany(InboxFilters::forActor($actor)->only($inboxId))->first(),
+        ));
     }
 
     /**

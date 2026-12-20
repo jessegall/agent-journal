@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('questions_answer')]
 #[Description('questions.mcp.tools.answer.description.answers_an_open')]
 final class AnswerQuestionTool extends CommandTool
 {
-    protected string $name = 'questions_answer';
-
     protected string $command = AnswerQuestionCommand::class;
 
     /**
@@ -24,8 +24,12 @@ final class AnswerQuestionTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'question' => $schema->string()->description(__('questions.mcp.tools.answer.question.description'))->required(),
-            'answer' => $schema->string()->description(__('questions.mcp.tools.answer.description.the_answer'))->required(),
+            'question' => $schema->string()
+                ->description(__('questions.mcp.tools.answer.question.description'))
+                ->required(),
+            'answer' => $schema->string()
+                ->description(__('questions.mcp.tools.answer.description.the_answer'))
+                ->required(),
         ];
     }
 }

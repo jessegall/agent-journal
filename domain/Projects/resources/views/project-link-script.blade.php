@@ -36,6 +36,7 @@ main() {
     remove_old_journal_function
     install_journal_command
     has_current_client || install_client_from_release "$private" "$jq_tools"
+    note_folder "$folder"
     say "This folder is linked to the journal at $JOURNAL_ADDRESS."
     [ -z "$OPENS" ] || open_journal
 }
@@ -185,11 +186,22 @@ exclude_journal_files() {
         fail "Git would not leave the journal's key out: add .journal/ to the project's .gitignore, then run the line again"
 }
 
-# The folder's own journal command downloads the journal's launcher and starts a chat in this folder.
+# The folder's own journal command, for a machine whose path holds another program called journal.
 install_project_command() {
     cat > .journal/journal <<'JOURNAL_PROJECT_COMMAND'
-{!! $projectCommand !!}JOURNAL_PROJECT_COMMAND
+{!! $journalCommand !!}JOURNAL_PROJECT_COMMAND
     chmod 700 .journal/journal
+}
+
+# Notes in the user's own folder that the user linked this one, so the journal command starts here without a question; a
+# client too old to note it asks nothing either.
+note_folder() {
+    local clients client
+    clients="${XDG_DATA_HOME:-$HOME/.local/share}/journal"
+    client="$clients/$(cat "$clients/current")"
+    [ -f "$client/lib/linked-folders.sh" ] || return 0
+    . "$client/lib/linked-folders.sh"
+    note_linked_folder "$1" "$SERVER" "$JOURNAL_ADDRESS" || fail "the link could not be noted on this machine"
 }
 
 # The first way of linking put a journal function in the shell's start files that runs a stub this journal no longer

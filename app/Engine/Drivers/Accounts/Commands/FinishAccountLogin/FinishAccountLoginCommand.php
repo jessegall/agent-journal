@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Commands\FinishAccountLogin;
 
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
@@ -16,6 +17,7 @@ use App\Engine\Options\Option;
  *
  * @extends Command<AccountLoginResource>
  */
+#[InternalCommand]
 final readonly class FinishAccountLoginCommand extends Command
 {
     /**

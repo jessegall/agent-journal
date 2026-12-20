@@ -42,7 +42,7 @@ abstract class RemindersPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::from([
-            'icon' => Icon::Reminder,
+            'icon' => Icon::Clock,
             'title' => __('reminders.empty_notice.title'),
             'text' => __('reminders.empty_notice.text'),
         ]);

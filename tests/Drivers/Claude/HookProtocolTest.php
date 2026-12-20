@@ -10,8 +10,8 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase
@@ -232,6 +232,27 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertSame(['command' => 'ls'], json_decode($facts->input, true));
         $this->assertStringContainsString('a.txt', $facts->printed->get());
         $this->assertStringContainsString('late', $facts->printed->get());
+    }
+
+    public function test_a_recorded_web_search_names_the_pages_it_found(): void
+    {
+        $pages = new HookProtocol()->toolUseOf(self::recordedPayload('web search finished'))->webPages;
+
+        $this->assertCount(3, $pages);
+        $this->assertSame('https://vite.dev/blog/announcing-vite7', $pages[0]->url);
+        $this->assertSame('announcing vite7', $pages[0]->title);
+    }
+
+    public function test_an_answer_names_no_address_that_is_no_web_page(): void
+    {
+        $content = [[
+            'title' => 'Run',
+            'url' => 'javascript:alert(1)',
+        ]];
+
+        $toolUse = new HookProtocol()->toolUseOf(['tool_response' => ['results' => [['content' => $content]]]]);
+
+        $this->assertSame([], $toolUse->webPages);
     }
 
     public function test_output_of_an_unknown_shape_is_printed_whole_and_an_empty_one_is_none(): void

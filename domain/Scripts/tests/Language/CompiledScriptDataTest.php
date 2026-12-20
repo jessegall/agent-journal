@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Language;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Enums\SyntaxPieceType;
@@ -17,6 +16,8 @@ use Domain\Scripts\Language\SyntaxPiece;
 use Domain\Scripts\Nodes\IfNode;
 use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CompiledScriptData::class)]
 final class CompiledScriptDataTest extends EngineTestCase
@@ -40,7 +41,11 @@ final class CompiledScriptDataTest extends EngineTestCase
     public function test_every_statement_a_keyword_makes_is_read_back_as_it_was_stored(): void
     {
         $keywords = $this->domain(ScriptRegistry::class)->keywords();
-        $inBlocks = array_filter($keywords, static fn (ScriptKeyword $keyword): bool => ! $keyword->syntax()->isTopLevel);
+
+        $inBlocks = array_filter(
+            $keywords,
+            static fn (ScriptKeyword $keyword): bool => ! $keyword->syntax()->isTopLevel,
+        );
 
         $this->assertNotEmpty($inBlocks);
 
@@ -50,9 +55,9 @@ final class CompiledScriptDataTest extends EngineTestCase
             $stored = $this->storedOf($statement);
             $readBack = ScriptNode::from($stored);
 
-            $this->assertSame([], $parsed->mistakes, $keyword::words());
+            $this->assertSame([], $parsed->mistakes, Keyword::of($keyword)->words);
             $this->assertInstanceOf($statement::class, $readBack);
-            $this->assertSame($stored, $this->storedOf($readBack), $keyword::words());
+            $this->assertSame($stored, $this->storedOf($readBack), Keyword::of($keyword)->words);
         }
     }
 
@@ -133,7 +138,7 @@ final class CompiledScriptDataTest extends EngineTestCase
     private function sampleScriptOf(ScriptKeyword $keyword): string
     {
         $syntax = $keyword->syntax();
-        $line = $keyword::words();
+        $line = Keyword::of($keyword)->words;
 
         foreach ($syntax->piecesOnLine() as $piece) {
             $line .= $this->separatorBefore($piece).$this->sampleOf($piece);

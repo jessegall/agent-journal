@@ -10,8 +10,10 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('processes_read')]
 #[Description('core.mcp.tools.read_process.description')]
 final class ReadProcessTool extends JournalTool
 {
@@ -24,8 +26,6 @@ final class ReadProcessTool extends JournalTool
      * The lines limit.
      */
     private const int LINES_LIMIT = 2000;
-
-    protected string $name = 'processes_read';
 
     /**
      * Gives the process with the end of its output.

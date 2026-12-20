@@ -9,8 +9,8 @@ use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\SystemLog\Enums\LogSeverity;
 use App\Engine\SystemLog\Events\SystemLogEntryRecorded;
 use App\Engine\SystemLog\Models\SystemLogEntry;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RecordSystemLogEntryCommand::class)]
 final class RecordSystemLogEntryTest extends EngineTestCase

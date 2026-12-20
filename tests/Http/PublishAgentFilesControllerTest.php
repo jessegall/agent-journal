@@ -7,10 +7,10 @@ namespace Tests\Http;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Publishing\PublishAgentFilesController;
 use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(PublishAgentFilesController::class)]
 final class PublishAgentFilesControllerTest extends EngineTestCase

@@ -66,6 +66,25 @@ final readonly class ToolLabelReader
     }
 
     /**
+     * The few words of the call a chat shows beside its label, such as what was searched on the web; none for a tool
+     * whose input stays out of the chat.
+     *
+     * @param  string  $toolName
+     * @param  Option<string>  $detail
+     * @return Option<string>
+     */
+    public function publicDetailOf(string $toolName, Option $detail = new None()): Option
+    {
+        foreach ($this->providers->all() as $provider) {
+            if (in_array($toolName, $provider->toolsWithPublicDetail(), true)) {
+                return $detail;
+            }
+        }
+
+        return new None();
+    }
+
+    /**
      * The output of the tool in a few words; none for a tool that does not say it.
      *
      * @param  string  $toolName

@@ -7,20 +7,17 @@ const options = [
     {
         value: "sign-in",
         title: "Sign in with Claude",
-        aside: "Subscription",
-        description: "Opens the page.",
+        line: "Opens the page.",
     },
     {
         value: "token",
         title: "Provider token",
-        aside: "Subscription",
-        description: "Paste a token.",
+        line: "Paste a token.",
     },
     {
         value: "key",
         title: "API key",
-        aside: "API usage",
-        description: "Paste a key.",
+        line: "Paste a key.",
     },
 ];
 
@@ -39,12 +36,11 @@ function mountCards(chosen: string | null) {
 }
 
 describe("OptionCards", () => {
-    it("shows each card with its title, grey aside and description, none chosen and the first in the tab order", () => {
+    it("shows each card with its title and line, none chosen and the first in the tab order", () => {
         const view = mountCards(null);
         const cards = view.findAll('[role="radio"]');
 
         expect(cards[0].text()).toContain("Sign in with Claude");
-        expect(cards[2].text()).toContain("API usage");
         expect(cards[1].text()).toContain("Paste a token.");
         expect(cards.map((card) => card.attributes("aria-checked"))).toEqual(["false", "false", "false"]);
         expect(cards.map((card) => card.attributes("tabindex"))).toEqual(["0", "-1", "-1"]);

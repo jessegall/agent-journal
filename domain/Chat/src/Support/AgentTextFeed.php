@@ -31,6 +31,7 @@ final readonly class AgentTextFeed implements TurnTextReceiver
         private Dispatcher $events,
         private CacheManager $cache,
         private ChatViewerReader $viewers,
+        private RecordNumberWriter $numbers,
     ) {}
 
     /**
@@ -41,16 +42,15 @@ final readonly class AgentTextFeed implements TurnTextReceiver
     {
         foreach (InboxSubject::inboxIdOf($origin->subject) as $inboxId) {
             $before = $this->writtenIn($origin);
-            $written = WrittenTextData::following($before, $piece);
+            $written = WrittenTextData::following($origin->runId, $before, $piece);
 
             $this->cache->put(self::keyOf($origin), $written->toArray(), self::KEPT_SECONDS_LIMIT);
 
             $shown = $before
-                ->filterNot(static fn (): bool => $piece->isFirst())
-                ->map(static fn (WrittenTextData $text): array => $text->blocks())
+                ->map(fn (WrittenTextData $text): array => $this->shownOf($text)->blocks())
                 ->getOrElse([]);
 
-            $words = ChatAgentTextData::after($written, $shown);
+            $words = ChatAgentTextData::after($this->shownOf($written), $shown);
             $userIds = $this->viewers->idsOf($inboxId, $origin->actorId);
 
             $this->events->dispatch(new ChatAgentWordsWritten($userIds, $inboxId, $words));
@@ -65,7 +65,7 @@ final readonly class AgentTextFeed implements TurnTextReceiver
      */
     public function textOf(RunOrigin $origin): Option
     {
-        return $this->writtenIn($origin)->map(ChatAgentTextData::from(...));
+        return $this->writtenIn($origin)->map($this->shownOf(...))->map(ChatAgentTextData::fromWrittenText(...));
     }
 
     /**
@@ -77,6 +77,14 @@ final readonly class AgentTextFeed implements TurnTextReceiver
     private function writtenIn(RunOrigin $origin): Option
     {
         return Option::fromValue($this->cache->get(self::keyOf($origin)))->map(WrittenTextData::from(...));
+    }
+
+    /**
+     * The text as a user reads it, with the numbers of the records it names.
+     */
+    private function shownOf(WrittenTextData $written): WrittenTextData
+    {
+        return $written->mapTexts($this->numbers->textOf(...));
     }
 
     /**

@@ -15,4 +15,9 @@ interface DriverModel extends BackedEnum
      * The value the model is stored and passed under.
      */
     public function key(): string;
+
+    /**
+     * What the model is called on a screen.
+     */
+    public function label(): string;
 }

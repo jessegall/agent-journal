@@ -8,15 +8,17 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
 use App\Engine\Domains\Attributes\SequenceNumber;
+use App\Engine\Domains\Attributes\TextColumns;
+use App\Engine\Domains\Concerns\HasDrafts;
+use App\Engine\Domains\Concerns\KeepsRevisions;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
-use App\Engine\Domains\Contracts\SequentialRecord;
+use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
@@ -25,6 +27,9 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Comments\Attributes\TakesComments;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\SkillActionsData;
 use Domain\Skills\Data\SkillListItemData;
@@ -32,8 +37,12 @@ use Domain\Skills\Data\SkillReaderData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
+use Domain\Skills\Events\SkillDrafted;
 use Domain\Skills\Events\SkillEvent;
+use Domain\Skills\Events\SkillPublished;
 use Domain\Skills\Events\SkillRead;
+use Domain\Skills\Events\SkillRestored;
+use Domain\Skills\Events\SkillTextWritten;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Models\Concerns\Api\SkillRelationApi;
@@ -46,6 +55,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -64,31 +74,54 @@ use Override;
  * @property string|null $text_digest
  * @property ClearableOption<string> $text_actor_id
  * @property string $folder_name
- * @property-read Collection<int, SkillReader> $readers
- * @property-read int|null $readers_count
+ * @property ClearableOption<string> $drafter_id
+ * @property int $text_version
+ * @property-read Collection<int, SkillRevision> $revisions
+ * @property-read int|null $revisions_count
  * @property-read Models\Actor|null $textActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> draftedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inFolders(list<string> $folderNames)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> openTo(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> published()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> readable()
  * @method static \App\Engine\Domains\ModelQuery<static> required()
- * @method static \App\Engine\Domains\ModelQuery<static> withFolderOf(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
+ * @method static \App\Engine\Domains\ModelQuery<static> written()
  *
  * @mixin \Eloquent
  */
+#[TakesComments]
 #[Table('skills')]
 #[SequenceNumber('number')]
 #[ReloadSignal(SkillEvent::class)]
-final class Skill extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
+#[Searchable('name', 'description', 'body')]
+#[TextColumns('name', 'body', 'description')]
+#[Mentionable(['skill'], [
+    'number' => ColumnMatch::Number,
+    'name' => ColumnMatch::CloseText,
+])]
+final class Skill extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, WrittenText
 {
     use BelongsToOneActor;
+    use HasDrafts;
+
+    /**
+     * @use KeepsRevisions<SkillRevision>
+     */
+    use KeepsRevisions;
+
     use MatchesNumber;
     use MatchesWords;
     use SkillRelationApi;
@@ -104,7 +137,10 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['is_required' => false];
+    protected $attributes = [
+        'is_required' => false,
+        'text_version' => 1,
+    ];
 
     /**
      * @column folder_name string
@@ -117,6 +153,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
         return [
             'is_required' => 'boolean',
             'text_actor_id' => ClearableOption::class,
+            'drafter_id' => ClearableOption::class,
         ];
     }
 
@@ -132,48 +169,103 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public static function create(Actor $actor, CreateSkillData $data): self
     {
-        $sameFolder = self::query()->withFolderOf($data->name)->option();
         $skill = new self();
-
-        $skill->assertFolderFree($data->name, $sameFolder);
 
         $skill->fillFromData($data);
 
-        $skill->folder_name = SkillFolderName::of($skill->name);
-
         $skill->setActor($actor);
+        $skill->setFolder();
 
         $skill->trackText();
-
         $skill->save();
-
+        $skill->createRevision($actor);
         $skill->raise(new SkillCreated($skill->id, $skill->number));
 
         return $skill;
     }
 
+    /**
+     * The empty draft the actor left, or a new one; it has no version while it is empty.
+     */
+    public static function draft(Actor $actor): self
+    {
+        foreach (self::query()->draftedBy($actor)->withoutText()->option() as $left) {
+            return $left;
+        }
+
+        $draft = new self();
+
+        $draft->setActor($actor);
+
+        $draft->folder_name = (string) Str::ulid();
+        $draft->drafter_id = $actor->actorId();
+
+        $draft->save();
+        $draft->refresh();
+        $draft->raise(new SkillDrafted($draft->id, $draft->number));
+
+        return $draft;
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * Ends the draft, so everybody finds the skill and agents can get it; refused without a name.
+     */
+    public function publish(): void
+    {
+        $this->assertTitled();
+
+        $this->setFolder();
+
+        $this->drafter_id->clear();
+
+        $this->save();
+
+        $this->raise(new SkillPublished($this->id, $this->number));
+    }
+
+    /**
+     * Gives the skill the text of the version again, as a version of its own, so the text it had stays in the history.
+     */
+    public function restore(Actor $actor, SkillRevision $revision): void
+    {
+        $this->setTextOf($revision);
+        $this->setFolder();
+
+        $this->trackText();
+        $this->saveText($actor, isNewRevision: true);
+        $this->raise(new SkillRestored($this->id, $this->number));
+    }
 
     /**
      * Changes the skill by the given values, its folder name with its name, and raises its update event; refused when
      * another skill has the new folder name.
      *
+     * @param  Actor  $actor
      * @param  UpdateSkillData  $data
+     * @param  bool  $isNewRevision
      * @return void
      */
-    public function updateWith(UpdateSkillData $data): void
+    public function updateWith(Actor $actor, UpdateSkillData $data, bool $isNewRevision = false): void
     {
-        $sameFolder = self::query()->withFolderOf($data->nameOr($this->name))->option();
-
-        $this->assertFolderFree($data->nameOr($this->name), $sameFolder);
+        $this->assertNewestText($data->textVersion);
 
         $this->fillFromData($data);
 
-        $this->folder_name = SkillFolderName::of($this->name);
+        if (! $this->isDraft()) {
+            $this->setFolder();
+        }
 
         $this->trackText();
-        $this->save();
-        $this->raise(new SkillUpdated($this->id, $this->number));
+
+        $this->saveText($actor, $isNewRevision);
+
+        if ($data->isWritten()) {
+            $this->raise(new SkillTextWritten($this->id, $this->number));
+        } else {
+            $this->raise(new SkillUpdated($this->id, $this->number));
+        }
     }
 
     /**
@@ -181,10 +273,6 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function read(Actor $actor): void
     {
-        if (! $this->isReadBy($actor)) {
-            $this->createReader($actor);
-        }
-
         $this->raise(new SkillRead($this->id, $actor->actorId(), $this->name));
     }
 
@@ -204,13 +292,13 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     // ----------[ Relations ]----------
 
     /**
-     * The actors who read the skill.
+     * Every version of the text.
      *
-     * @return HasMany<SkillReader, $this>
+     * @return HasMany<SkillRevision, $this>
      */
-    public function readers(): HasMany
+    public function revisions(): HasMany
     {
-        return $this->hasMany(SkillReader::class);
+        return $this->hasMany(SkillRevision::class);
     }
 
     /**
@@ -223,37 +311,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
         return $this->belongsTo(Models\Actor::class);
     }
 
-    /**
-     * The readings of the skill by the actor; nothing for an actor who has not read it.
-     *
-     * @param  Actor  $actor
-     * @return HasMany<SkillReader, $this>
-     */
-    public function readingsBy(Actor $actor): HasMany
-    {
-        return $this->readers()->forActor($actor);
-    }
-
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the actor has read the skill.
-     */
-    public function isReadBy(Actor $actor): bool
-    {
-        return $this->hasReadingsBy($actor);
-    }
-
     // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['name', 'description', 'body'];
-    }
 
     /**
      * {@inheritDoc}
@@ -303,20 +361,30 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a name whose folder name another skill has, naming both skills.
-     *
-     * @param  string  $name
-     * @param  Option<self>  $sameFolder
-     * @return void
+     * Refuses a folder another skill has.
      */
-    private function assertFolderFree(string $name, Option $sameFolder = new None()): void
+    private function assertFolderFree(string $folder): void
     {
-        foreach ($sameFolder->filter(fn (self $other): bool => $other->id !== $this->id) as $other) {
-            throw SkillRefused::folderTaken($name, $other->name, $other->folder_name);
+        $sameFolder = self::query()->inFolders([$folder])->whereKeyNot($this->id)->option();
+
+        foreach ($sameFolder as $other) {
+            throw SkillRefused::folderTaken($this->name, $other->name, $folder);
         }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Gives the skill the folder of its name; refused when another skill has that folder.
+     */
+    private function setFolder(): void
+    {
+        $folder = SkillFolderName::of($this->name);
+
+        $this->assertFolderFree($folder);
+
+        $this->folder_name = $folder;
+    }
 
     /**
      * {@inheritDoc}
@@ -364,15 +432,13 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * Limits the skills to the one with the folder name of a skill of that name; a folder name is always in lower case.
+     * Limits the skills to those that say when to read them, as an agent cannot use one that does not.
      *
      * @param  Builder<self>  $query
-     * @param  string  $name
-     * @return void
      */
     #[Scope]
-    protected function withFolderOf(Builder $query, string $name): void
+    protected function readable(Builder $query): void
     {
-        $query->where('folder_name', SkillFolderName::of($name));
+        $query->whereNot('description', self::EMPTY_TEXT);
     }
 }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -15,6 +13,8 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectFilters;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\ProjectFilesMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(ProjectFilesMenu::class)]
 final class ProjectFilesMenuTest extends EngineTestCase
@@ -31,7 +31,12 @@ final class ProjectFilesMenuTest extends EngineTestCase
         $this->assertSame(['header', 'tabs', 'list', 'list', 'keys'], array_column($screen->sections, 'type'));
         $this->assertSame(['folder', 'copy'], array_column($screen->sections[2]->items, 'key'));
         $this->assertSame(['send', 'get', 'page'], array_column($files, 'key'));
-        $this->assertSame(MenuAction::item('start_transfer', ['direction' => 'send'])->selection(), $files[0]->onSelect);
+
+        $this->assertSame(
+            MenuAction::item('start_transfer', ['direction' => 'send'])->selection(),
+            $files[0]->onSelect,
+        );
+
         $this->assertSame(MenuAction::item('start_transfer', ['direction' => 'get'])->selection(), $files[1]->onSelect);
         $this->assertSame(MenuAction::openPage(route('projects.show', $project->id))->selection(), $files[2]->onSelect);
     }
@@ -60,6 +65,8 @@ final class ProjectFilesMenuTest extends EngineTestCase
             new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
         );
 
-        return $this->domain(ProjectsApi::class)->findOrFail($created->id, ProjectFilters::all()->withConnection());
+        return $this->domain(ProjectsApi::class)
+            ->findMany(ProjectFilters::all()->withConnection()->only($created->id))
+            ->sole();
     }
 }

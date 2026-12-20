@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
@@ -22,7 +20,6 @@ use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
-use App\Http\Screens\Contracts\ScreenProvider;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -71,6 +68,7 @@ use Domain\Chat\Listeners\MarkToolRefusal;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
+use Domain\Chat\Marks\SearchMark;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
@@ -87,7 +85,52 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements Domain, ExtensionProvider, ScreenProvider, SharedPropsProvider
+#[Registers(
+    models: ['command' => Process::class],
+    commands: [
+        CreateChatCommand::class,
+        CreateChatMarkCommand::class,
+        DeleteChatMarkCommand::class,
+        UpdateChatMarkCommand::class,
+        CreateDockItemCommand::class,
+        UpdateDockItemCommand::class,
+        UndockItemCommand::class,
+        ShowRecordCommand::class,
+        DockRecordCommand::class,
+        UndockItemsCommand::class,
+        ReplyToChatMarkCommand::class,
+        WriteChatMarkCommand::class,
+    ],
+    tools: [CreateDockItemTool::class, UndockItemTool::class, CreateChatMarkTool::class, DeleteChatMarkTool::class],
+    pages: [
+        ChatsIndexPage::class,
+        FilesIndexPage::class,
+        FileShowPage::class,
+        ChatNewPage::class,
+        ChatShowPage::class,
+        ChatActivityPage::class,
+        ChatSubagentsPage::class,
+        ChatTerminalPage::class,
+        ChatFileEditsPage::class,
+    ],
+    extensions: [
+        CommandCard::class,
+        ChatMenu::class,
+        MessageMenu::class,
+        MarkMenu::class,
+        FileMenu::class,
+        ChangedFileMenu::class,
+        TerminalCommandMenu::class,
+        DockCardMenu::class,
+        FloatingCardMenu::class,
+        AgentChatMenuExtension::class,
+        DockMenuExtension::class,
+        NewChatLandingWay::class,
+        AgentTextFeed::class,
+        SearchMark::class,
+    ],
+)]
+final readonly class ChatDomain implements Domain, SharedPropsProvider
 {
     /**
      * {@inheritDoc}
@@ -116,47 +159,6 @@ final readonly class ChatDomain implements Domain, ExtensionProvider, ScreenProv
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class, ProfilesDomain::class],
         );
-    }
-
-    /**
-     * The one class other domains read and write it through.
-     *
-     * @return class-string<Contracts\ChatApi>
-     */
-    public function api(): string
-    {
-        return ChatApi::class;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function commands(): array
-    {
-        return [
-            CreateChatCommand::class,
-            CreateChatMarkCommand::class,
-            DeleteChatMarkCommand::class,
-            UpdateChatMarkCommand::class,
-            CreateDockItemCommand::class,
-            UpdateDockItemCommand::class,
-            UndockItemCommand::class,
-            ShowRecordCommand::class,
-            DockRecordCommand::class,
-            UndockItemsCommand::class,
-            ReplyToChatMarkCommand::class,
-            WriteChatMarkCommand::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function tools(): array
-    {
-        return [CreateDockItemTool::class, UndockItemTool::class, CreateChatMarkTool::class, DeleteChatMarkTool::class];
     }
 
     /**
@@ -202,34 +204,7 @@ final readonly class ChatDomain implements Domain, ExtensionProvider, ScreenProv
      * {@inheritDoc}
      */
     #[Override]
-    public function recordTypes(): array
-    {
-        return ['command' => Process::class];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new NothingToSearch();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function settings(): array
-    {
-        return [];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function states(): array
     {
         return [];
     }
@@ -262,50 +237,8 @@ final readonly class ChatDomain implements Domain, ExtensionProvider, ScreenProv
      * {@inheritDoc}
      */
     #[Override]
-    public function screens(): array
-    {
-        return [
-            ChatsIndexPage::class,
-            FilesIndexPage::class,
-            FileShowPage::class,
-            ChatNewPage::class,
-            ChatShowPage::class,
-            ChatActivityPage::class,
-            ChatSubagentsPage::class,
-            ChatTerminalPage::class,
-            ChatFileEditsPage::class,
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function sharedProps(): array
     {
         return [FloatingDockItemsPropsData::from([])];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function extensions(): array
-    {
-        return [
-            CommandCard::class,
-            ChatMenu::class,
-            MessageMenu::class,
-            MarkMenu::class,
-            FileMenu::class,
-            ChangedFileMenu::class,
-            TerminalCommandMenu::class,
-            DockCardMenu::class,
-            FloatingCardMenu::class,
-            AgentChatMenuExtension::class,
-            DockMenuExtension::class,
-            NewChatLandingWay::class,
-            AgentTextFeed::class,
-        ];
     }
 }

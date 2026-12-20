@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, useId, useTemplateRef } from "vue";
+import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import FieldLabel from "@components/form/FieldLabel.vue";
 import Input from "@components/form/Input.vue";
@@ -8,8 +9,8 @@ import { hasCommandKey } from "@shared/hasCommandKey";
 
 /**
  * Typed input: its label above, an Input, a Textarea or the slot's control, and the hint and error below. A code field
- * is never filled in by the browser, a secret field hides what is typed, and Enter (with Command or Control in a
- * textarea) emits submit. A parent holding it by ref can focus() its input.
+ * is never filled in by the browser, a secret field hides what is typed, a bar stands in an awaited one until its words
+ * come, and Enter (with Command or Control in a textarea) emits submit. A parent holding it by ref can focus() its input.
  */
 
 // ----------[ Setup ]----------
@@ -34,6 +35,7 @@ const props = withDefaults(
         autocomplete?: string;
         disabled?: boolean;
         readonly?: boolean;
+        isAwaited?: boolean;
     }>(),
     {
         id: undefined,
@@ -52,6 +54,7 @@ const props = withDefaults(
         autocomplete: "off",
         disabled: false,
         readonly: false,
+        isAwaited: false,
     },
 );
 
@@ -144,7 +147,7 @@ defineExpose({
                         :id="inputId"
                         v-model="value"
                         :rows="rows"
-                        :placeholder="placeholder"
+                        :placeholder="isAwaited ? undefined : placeholder"
                         :maxlength="maxlength"
                         :disabled="disabled"
                         :readonly="readonly"
@@ -160,7 +163,7 @@ defineExpose({
                         :id="inputId"
                         v-model="value"
                         :type="inputType"
-                        :placeholder="placeholder"
+                        :placeholder="isAwaited ? undefined : placeholder"
                         :size="size"
                         :maxlength="maxlength"
                         :disabled="disabled"
@@ -176,6 +179,9 @@ defineExpose({
                         }"
                         @keydown="submitFromKeys"
                     />
+                </template>
+                <template v-if="isAwaited">
+                    <SkeletonBar class="pointer-events-none absolute top-2.5 left-2.5 w-2/5" />
                 </template>
                 <template v-if="$slots.end">
                     <span class="absolute inset-y-0 right-1 flex items-center"><slot name="end" /></span>

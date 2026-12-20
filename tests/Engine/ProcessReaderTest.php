@@ -16,8 +16,8 @@ use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\ProcessReader;
-use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(ProcessReader::class)]
 final class ProcessReaderTest extends TestDomainTestCase

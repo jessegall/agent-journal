@@ -15,13 +15,13 @@ use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Enums\DriverImageStatus;
 use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Sessions\Models\DriverImage;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(IdleImageCleaner::class)]
 final class IdleImageCleanerTest extends EngineTestCase

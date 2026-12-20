@@ -6,10 +6,9 @@ namespace App\Engine\Domains;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\RunningWorkSource;
-use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use Illuminate\Contracts\Container\Container;
 
 /**
  * The work going on now that an update waits for: every agent that works in a turn, and the work of each domain.
@@ -19,8 +18,7 @@ final readonly class RunningWorkReader
     public function __construct(
         private DriverRunStore $runs,
         private ActorNameReader $actorNames,
-        private DomainRegistry $domains,
-        private Container $container,
+        private Journal $journal,
     ) {}
 
     /**
@@ -32,32 +30,44 @@ final readonly class RunningWorkReader
     {
         $actorIds = $this->runs->workingActorIds();
         $names = array_values($this->actorNames->namesOf($actorIds));
-        $sources = $this->domains->classesOf(RunningWorkSourceProvider::class, self::sourcesOf(...));
         $lines = array_map(self::agentLineOf(...), $names);
 
-        foreach ($sources as $source) {
-            $lines = [...$lines, ...$this->sourceOf($source)->runningWork()];
-        }
-
-        return $lines;
+        return [...$lines, ...self::workOf($this->sources())];
     }
 
     /**
      * One line per piece of work the domains run now; none while they run nothing.
      *
-     * @param  list<Domain>  $domains
+     * @param  list<class-string<Domain>>  $domains
      * @return list<string>
      */
     public function linesOf(array $domains): array
     {
+        return self::workOf($this->sources()->ownedBy($domains));
+    }
+
+    /**
+     * What the domains give to say which work they run.
+     *
+     * @return ClassSelection<RunningWorkSource>
+     */
+    private function sources(): ClassSelection
+    {
+        return $this->journal->extensions()->implementing(RunningWorkSource::class);
+    }
+
+    /**
+     * One line per piece of work the sources see.
+     *
+     * @param  ClassSelection<RunningWorkSource>  $sources
+     * @return list<string>
+     */
+    private static function workOf(ClassSelection $sources): array
+    {
         $lines = [];
 
-        foreach ($domains as $domain) {
-            if ($domain instanceof RunningWorkSourceProvider) {
-                foreach (self::sourcesOf($domain) as $source) {
-                    $lines = [...$lines, ...$this->sourceOf($source)->runningWork()];
-                }
-            }
+        foreach ($sources->make() as $source) {
+            $lines = [...$lines, ...$source->runningWork()];
         }
 
         return $lines;
@@ -69,27 +79,5 @@ final readonly class RunningWorkReader
     private static function agentLineOf(string $name): string
     {
         return __('core.engine.domains.running_work_reader.agent', ['name' => $name]);
-    }
-
-    /**
-     * The domain's sources of running work.
-     *
-     * @param  RunningWorkSourceProvider  $domain
-     * @return list<class-string<RunningWorkSource>>
-     */
-    private static function sourcesOf(RunningWorkSourceProvider $domain): array
-    {
-        return $domain->runningWorkSources();
-    }
-
-    /**
-     * The source of the class.
-     *
-     * @param  class-string<RunningWorkSource>  $class
-     * @return RunningWorkSource
-     */
-    private function sourceOf(string $class): RunningWorkSource
-    {
-        return $this->container->make($class);
     }
 }

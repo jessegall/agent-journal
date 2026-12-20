@@ -5,10 +5,6 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Archives;
 
 use App\Engine\Http\Contracts\DnsHostResolver;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\MockServer;
-use App\Engine\Testing\NamedHostResolver;
 use Closure;
 use Domain\Toolkits\Archives\PublicFileDownloader;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
@@ -17,6 +13,10 @@ use Illuminate\Support\Facades\Http;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\RequestInterface;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Tests\Support\MockServer;
+use Tests\Support\NamedHostResolver;
 
 #[Tests(PublicFileDownloader::class)]
 final class PublicFileDownloaderTest extends EngineTestCase

@@ -11,7 +11,6 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
-use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -28,6 +27,7 @@ use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Publishing\Events\PublicationEvent;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
@@ -60,6 +60,8 @@ use Domain\Core\Agents\Events\SubagentLinked;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -100,10 +102,13 @@ use Override;
  * @property-read AgentPublication|null $publication
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> countedByAccount()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> nativeChildOf(Agent $parent, string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -113,13 +118,19 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInHostRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> working()
  *
  * @mixin \Eloquent
  */
 #[Table('agents')]
+#[Searchable('name')]
 #[SequenceNumber('number')]
 #[ReloadSignal(AgentEvent::class, PublicationEvent::class)]
-final class Agent extends RootModel implements ActionableRecord, Actor, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
+#[Mentionable(['agent', 'subagent'], [
+    'number' => ColumnMatch::Number,
+    'name' => ColumnMatch::ExactText,
+])]
+final class Agent extends RootModel implements ActionableRecord, Actor, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
 {
     use ActsAsActor;
     use AgentRelationApi {
@@ -449,15 +460,6 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      * {@inheritDoc}
      */
     #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['name'];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'agents.show', "#{$this->number} {$this->name}");
@@ -744,5 +746,27 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     protected function outsideAccounts(Builder $query, array $accountIds): void
     {
         $query->whereNotIn('account_id', $accountIds);
+    }
+
+    /**
+     * Limits the query to the agents with a turn running now.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function working(Builder $query): void
+    {
+        $query->whereHas('openRuns', static fn (Builder $runs): Builder => $runs->working());
+    }
+
+    /**
+     * Counts the agents on each account, under the account's id.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function countedByAccount(Builder $query): void
+    {
+        $query->select('account_id')->selectRaw('count(*) as agent_count')->groupBy('account_id');
     }
 }

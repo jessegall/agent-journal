@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
-use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Actors\Attributes\ActorKey;
+use App\Engine\Domains\ClassSelection;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\JournalClass;
 use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;
+use Domain\Scripts\Attributes\Condition;
+use Domain\Scripts\Attributes\EnumWord;
+use Domain\Scripts\Attributes\Keyword;
+use Domain\Scripts\Attributes\TriggeredBy;
 use Domain\Scripts\Contracts\RegisteredName;
 use Domain\Scripts\Contracts\ScriptCommand;
 use Domain\Scripts\Contracts\ScriptCondition;
-use Domain\Scripts\Contracts\ScriptEnum;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Contracts\ScriptPage;
 use Domain\Scripts\Contracts\ScriptRecipient;
@@ -31,7 +37,7 @@ final class ScriptRegistry
      */
     private array $triggers;
 
-    public function __construct(private readonly DomainRegistry $domains) {}
+    public function __construct(private readonly Journal $journal) {}
 
     /**
      * The keyword of the words; none when no domain adds them.
@@ -41,7 +47,8 @@ final class ScriptRegistry
      */
     public function keywordOf(string $words): Option
     {
-        return Option::fromArraysValue($this->keywordsByWords(), $words);
+        return Option::fromArraysValue($this->keywordsByWords(), $words)
+            ->map(static fn (JournalClass $keyword): ScriptKeyword => $keyword->make());
     }
 
     /**
@@ -51,7 +58,9 @@ final class ScriptRegistry
      */
     public function keywords(): array
     {
-        return array_values($this->keywordsByWords());
+        $this->keywordsByWords();
+
+        return $this->journal->extensions()->implementing(ScriptKeyword::class)->make();
     }
 
     /**
@@ -72,10 +81,9 @@ final class ScriptRegistry
      */
     public function scopes(): array
     {
-        return array_map(
-            static fn (ScriptScope $scope): RegisteredScope => new RegisteredScope($scope),
-            $this->domains->extensionsOf(ScriptScope::class),
-        );
+        $scopes = $this->journal->extensions()->implementing(ScriptScope::class)->make();
+
+        return array_map(static fn (ScriptScope $scope): RegisteredScope => new RegisteredScope($scope), $scopes);
     }
 
     /**
@@ -85,9 +93,11 @@ final class ScriptRegistry
      */
     public function commands(): array
     {
+        $commands = $this->journal->extensions()->implementing(ScriptCommand::class)->make();
+
         return array_map(
             static fn (ScriptCommand $command): RegisteredDispatch => new RegisteredDispatch($command),
-            $this->domains->extensionsOf(ScriptCommand::class),
+            $commands,
         );
     }
 
@@ -98,10 +108,9 @@ final class ScriptRegistry
      */
     public function pages(): array
     {
-        return array_map(
-            static fn (ScriptPage $page): RegisteredPage => new RegisteredPage($page),
-            $this->domains->extensionsOf(ScriptPage::class),
-        );
+        $pages = $this->journal->extensions()->implementing(ScriptPage::class)->make();
+
+        return array_map(static fn (ScriptPage $page): RegisteredPage => new RegisteredPage($page), $pages);
     }
 
     /**
@@ -112,9 +121,11 @@ final class ScriptRegistry
      */
     public function enums(): array
     {
+        $enums = $this->journal->extensions()->withAttribute(EnumWord::class)->all();
+
         return array_map(
-            static fn (ScriptEnum $enum): RegisteredEnum => new RegisteredEnum($enum),
-            $this->domains->extensionsOf(ScriptEnum::class),
+            static fn (JournalClass $enum): RegisteredEnum => new RegisteredEnum($enum->attribute(EnumWord::class)),
+            $enums,
         );
     }
 
@@ -125,7 +136,7 @@ final class ScriptRegistry
      */
     public function recipients(): array
     {
-        return $this->domains->extensionsOf(ScriptRecipient::class);
+        return $this->journal->extensions()->implementing(ScriptRecipient::class)->make();
     }
 
     /**
@@ -135,7 +146,7 @@ final class ScriptRegistry
      */
     public function conditions(): array
     {
-        return $this->domains->extensionsOf(ScriptCondition::class);
+        return $this->journal->extensions()->implementing(ScriptCondition::class)->make();
     }
 
     /**
@@ -150,14 +161,11 @@ final class ScriptRegistry
      */
     public function conditionOf(string $words, string $type): Option
     {
-        $ofType = array_filter(
-            $this->conditions(),
-            static fn (ScriptCondition $found): bool => $found instanceof $type,
-        );
+        $conditions = $this->journal->extensions()->implementing($type)->groupedBy(Condition::class, 'phrase');
 
-        $condition = array_find($ofType, static fn (ScriptCondition $found): bool => implode(' ', $found::words()) === $words);
-
-        return Option::fromValue($condition);
+        return Option::fromArraysValue($conditions, $words)
+            ->flatMap(static fn (ClassSelection $sharing): Option => $sharing->first())
+            ->map(static fn (JournalClass $condition): ScriptCondition => $condition->make());
     }
 
     /**
@@ -168,12 +176,12 @@ final class ScriptRegistry
      */
     public function names(): array
     {
-        $keywords = array_map(static fn (ScriptKeyword $keyword): string => $keyword::words(), $this->keywords());
-        $conditions = array_map(static fn (ScriptCondition $condition): string => implode(' ', $condition::words()), $this->conditions());
+        $keywords = array_keys($this->keywordsByWords());
+        $conditions = $this->journal->extensions()->implementing(ScriptCondition::class)->groupedBy(Condition::class, 'phrase');
         $registered = array_map(static fn (RegisteredName $name): string => $name->name(), $this->registeredNames());
         $enumValues = $this->enumValueNames();
 
-        return [...$keywords, ...$conditions, ...$registered, ...$enumValues];
+        return [...$keywords, ...array_keys($conditions), ...$registered, ...$enumValues];
     }
 
     /**
@@ -202,7 +210,7 @@ final class ScriptRegistry
     {
         $triggers = array_filter(
             $this->triggers(),
-            static fn (RegisteredTrigger $found): bool => $found->trigger->source() === $source,
+            static fn (RegisteredTrigger $found): bool => TriggeredBy::of($found->trigger)->source === $source,
         );
 
         return array_values($triggers);
@@ -229,12 +237,11 @@ final class ScriptRegistry
      */
     public function recipientOf(string $key): Option
     {
-        $recipient = array_find(
-            $this->recipients(),
-            static fn (ScriptRecipient $recipient): bool => $recipient::key() === $key,
-        );
+        $recipients = $this->journal->extensions()->implementing(ScriptRecipient::class)->groupedBy(ActorKey::class, 'key');
 
-        return Option::fromValue($recipient);
+        return Option::fromArraysValue($recipients, $key)
+            ->flatMap(static fn (ClassSelection $sharing): Option => $sharing->first())
+            ->map(static fn (JournalClass $recipient): ScriptRecipient => $recipient->make());
     }
 
     /**
@@ -244,9 +251,11 @@ final class ScriptRegistry
      */
     private function triggersOfDomains(): array
     {
+        $found = $this->journal->extensions()->implementing(ScriptTrigger::class)->make();
+
         $triggers = array_map(
             static fn (ScriptTrigger $trigger): RegisteredTrigger => new RegisteredTrigger($trigger),
-            $this->domains->extensionsOf(ScriptTrigger::class),
+            $found,
         );
 
         self::assertDistinctNames($triggers);
@@ -288,22 +297,11 @@ final class ScriptRegistry
     /**
      * The keyword of each words; two with the same words are refused.
      *
-     * @return array<string, ScriptKeyword>
+     * @return array<string, JournalClass<ScriptKeyword>>
      */
     private function keywordsByWords(): array
     {
-        $keywords = [];
-
-        foreach ($this->domains->extensionsOf(ScriptKeyword::class) as $keyword) {
-            $words = $keyword::words();
-
-            foreach (Option::fromArraysValue($keywords, $words) as $previous) {
-                throw ScriptKeywordRefused::duplicateWords($words, $previous::class, $keyword::class);
-            }
-
-            $keywords[$words] = $keyword;
-        }
-
-        return $keywords;
+        return $this->journal->extensions()->implementing(ScriptKeyword::class)
+            ->keyedBy(Keyword::class, 'words', ScriptKeywordRefused::duplicateWords(...));
     }
 }

@@ -7,8 +7,6 @@ namespace Domain\Chat\Tests\Listeners;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -18,6 +16,8 @@ use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 use Override;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(MarkTurnDone::class)]
 final class MarkTurnDoneTest extends EngineTestCase

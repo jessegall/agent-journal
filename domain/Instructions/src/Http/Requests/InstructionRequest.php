@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Http\Requests;
 
-use App\Http\Requests\RecordRequest;
+use App\Http\Requests\WrittenTextRequest;
 use Domain\Instructions\Models\UserInstruction;
 use Override;
 
 /**
  * The request of a page about one piece of instructions.
  */
-final class InstructionRequest extends RecordRequest
+final class InstructionRequest extends WrittenTextRequest
 {
     /**
      * The piece the address names; not found when it does not exist.
@@ -19,7 +19,7 @@ final class InstructionRequest extends RecordRequest
     #[Override]
     public function record(): UserInstruction
     {
-        return UserInstruction::query()->findOrFail($this->recordId());
+        return UserInstruction::reachableQuery()->findOrFail($this->recordId());
     }
 
     /**

@@ -15,4 +15,9 @@ interface DriverEffort extends BackedEnum
      * The value the effort is stored and passed under.
      */
     public function key(): string;
+
+    /**
+     * What the effort is called on a screen.
+     */
+    public function label(): string;
 }

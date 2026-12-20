@@ -6,8 +6,6 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Dto\PreviewLine;
 use Domain\Chat\Listeners\ClearAgentActivity;
@@ -15,6 +13,8 @@ use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(ClearAgentActivity::class)]
 final class ClearAgentActivityTest extends EngineTestCase

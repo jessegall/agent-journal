@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\RecordReference;
 use App\Engine\Search\Dto\SearchMatch;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Exceptions\SearchRefused;
@@ -16,8 +18,10 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('search')]
 #[Description('core.mcp.tools.search.description')]
 final class SearchTool extends JournalTool
 {
@@ -36,8 +40,6 @@ final class SearchTool extends JournalTool
      */
     private const int SHOWN_MATCHES = 3;
 
-    protected string $name = 'search';
-
     public function __construct(private readonly Search $search) {}
 
     /**
@@ -46,26 +48,34 @@ final class SearchTool extends JournalTool
     public function handle(Request $request, RecordTypeRegistry $records): Response
     {
         $record = Option::fromValue($request->string('record')->toString())->map($records->referenceOf(...));
-        $type = Option::fromValue($request->string('type')->toString());
-        $limit = $request->integer('limit', self::LIMIT);
-
-        $query = new SearchQuery(
-            $request->string('words')->trim()->toString(),
-            min(max(1, $limit), self::LIMIT_MAXIMUM),
-            $record->map(static fn ($reference): string => $reference->type)->orElse($type),
-            Option::fromValue($request->string('attribute')->toString()),
-            $record->map(static fn ($reference): string => $reference->id),
-        );
 
         try {
-            $hits = $this->search->find($query);
+            $hits = $this->search->find(self::queryOf($request, $record));
         } catch (SearchRefused $refusal) {
             return Response::error($refusal->getMessage());
         }
 
-        $shown = $record->isDefined() ? null : self::SHOWN_MATCHES;
+        $shown = $record->isDefined() ? PHP_INT_MAX : self::SHOWN_MATCHES;
 
-        return Response::json(array_map(static fn (SearchHit $hit): array => self::hitOf($hit, $shown), $hits));
+        return Response::json(array_map(self::hitOf(?, $shown), $hits));
+    }
+
+    /**
+     * The words to find and where to look for them, in one record when the agent names one.
+     *
+     * @param  Request  $request
+     * @param  Option<RecordReference>  $record
+     * @return SearchQuery
+     */
+    private static function queryOf(Request $request, Option $record = new None()): SearchQuery
+    {
+        $type = Option::fromValue($request->string('type')->toString());
+        $attribute = Option::fromValue($request->string('attribute')->toString());
+        $words = $request->string('words')->trim()->toString();
+        $requested = max(1, $request->integer('limit', self::LIMIT));
+        $query = new SearchQuery($words, min($requested, self::LIMIT_MAXIMUM), $type, $attribute);
+
+        return $record->map($query->within(...))->getOrElse($query);
     }
 
     /**
@@ -75,6 +85,7 @@ final class SearchTool extends JournalTool
     public function schema(JsonSchema $schema): array
     {
         $attributes = $this->search->attributes();
+
         $lines = array_map(
             static fn (string $type, array $searched): string => $type.': '.implode(', ', $searched),
             array_keys($attributes),
@@ -96,10 +107,10 @@ final class SearchTool extends JournalTool
      * Gives a hit as its record, title, line and the places that hold the words, the line left out when the hit has none.
      *
      * @param  SearchHit  $hit
-     * @param  int|null  $shown  the most places to give; all when left out
+     * @param  int  $shown  the most places to give
      * @return array<string, mixed>
      */
-    private static function hitOf(SearchHit $hit, int|null $shown): array
+    private static function hitOf(SearchHit $hit, int $shown): array
     {
         $fields = [
             'record' => $hit->record->toText(),
@@ -129,8 +140,8 @@ final class SearchTool extends JournalTool
             'line' => $match->line,
         ];
 
-        foreach ($match->part as $part) {
-            $fields['part'] = $part;
+        foreach ($match->section as $section) {
+            $fields['part'] = $section;
         }
 
         return $fields;

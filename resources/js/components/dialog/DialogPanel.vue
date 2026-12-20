@@ -38,7 +38,7 @@ provide(dialogTitleIdKey, titleId);
         :aria-labelledby="header ? titleId : undefined"
         :aria-describedby="described || $slots.description ? descriptionId : undefined"
         class="relative z-(--z-dialog) flex max-h-[calc(100%-96px)] w-full flex-col overflow-hidden rounded-card border border-border-2 bg-raised shadow-(--shadow-window) outline-none"
-        :class="{ xs: 'max-w-100', sm: 'max-w-115', md: 'max-w-135', lg: 'max-w-140' }[size]"
+        :class="{ xs: 'max-w-100', sm: 'max-w-115', md: 'max-w-135', lg: 'max-w-170' }[size]"
     >
         <slot name="header" :title-id="titleId" :description-id="descriptionId" />
         <template v-if="$slots.description">

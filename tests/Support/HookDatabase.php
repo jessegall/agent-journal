@@ -13,7 +13,7 @@ use Tests\Support\Exceptions\HookDatabaseRefused;
 /**
  * Checks that a test runs on a dedicated Postgres test database, never the application's: journal_hooks_test,
  * journal_hooks_test_checkpoint for checkpoint runs, or journal_hooks_test_wt_<name> for one worktree.
- * scripts/prepare-hook-test-database.sh creates the first two; a worktree's is made on its first run.
+ * tests/bin/prepare-hook-test-database.sh creates the first two; a worktree's is made on its first run.
  */
 final class HookDatabase
 {

@@ -25,7 +25,7 @@ final readonly class AddAgentToChosenProfile implements Job
      */
     public function handle(ProfilesApi $profiles): void
     {
-        $chosen = Option::fromArraysValue($this->tabChoices, ProfileMenu::KEY)->flatMap($profiles->find(...));
+        $chosen = Option::fromArraysValue($this->tabChoices, ProfileMenu::KEY)->flatMap($profiles->findById(...));
 
         foreach ($chosen as $profile) {
             $profiles->addAgent($profile->id, $this->agentActorId);

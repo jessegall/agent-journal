@@ -7,6 +7,7 @@ namespace Domain\Projects;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectLink;
 
 /**
  * Which projects to read.
@@ -21,6 +22,26 @@ final readonly class ProjectFilters extends ResourceFilters
     public static function all(): self
     {
         return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->newestNumberFirst());
+    }
+
+    /**
+     * The project that holds the folder linked with the key; none for a key no folder has.
+     */
+    public static function holdingFolderOf(string $key): self
+    {
+        $digest = ProjectLink::digestOf($key);
+
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->holdingLinkOfDigest($digest),
+        );
+    }
+
+    /**
+     * The project of the checkout an assignment in the inbox started, with that checkout.
+     */
+    public static function forAssignment(string $inboxId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->withAssignment($inboxId));
     }
 
     /**

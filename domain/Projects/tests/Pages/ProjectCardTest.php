@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
@@ -15,6 +13,8 @@ use Domain\Projects\Data\ProjectCardData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Models\Project;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ProjectCard::class)]
 final class ProjectCardTest extends EngineTestCase

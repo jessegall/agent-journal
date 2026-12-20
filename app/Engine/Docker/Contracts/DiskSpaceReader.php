@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Contracts;
 
 use App\Engine\Docker\Dto\DiskSpace;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
 
 /**
@@ -15,10 +16,10 @@ interface DiskSpaceReader
     /**
      * The space of the disk under the folder or the volume of that name.
      *
-     * @param  string  $source
+     * @param  MountSource  $source
      * @return DiskSpace
      *
      * @throws DiskUnreachable when the agents' Docker does not reach it
      */
-    public function read(string $source): DiskSpace;
+    public function read(MountSource $source): DiskSpace;
 }

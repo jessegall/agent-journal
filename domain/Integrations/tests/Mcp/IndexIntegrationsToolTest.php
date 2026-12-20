@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Integrations\Mcp\Tools\IndexIntegrationsTool;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexIntegrationsTool::class)]
 final class IndexIntegrationsToolTest extends EngineTestCase
@@ -31,7 +31,7 @@ final class IndexIntegrationsToolTest extends EngineTestCase
 
         JournalServer::tool(IndexIntegrationsTool::class, [])
             ->assertSee('"state":"approval_needed"')
-            ->assertSee("\"account\":{$account->number}");
+            ->assertSee("\"account\":\"{$account->id}\"");
     }
 
     public function test_an_argument_is_refused(): void

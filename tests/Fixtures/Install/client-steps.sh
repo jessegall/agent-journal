@@ -29,7 +29,7 @@ run_journal_command() {
     mkdir -p "$HOME/project/.journal/server" "$clients/$commit" "$clients/bin"
     printf 'http://localhost:1\n' > "$HOME/project/.journal/server/origin"
     printf '%064d\n' 0 > "$HOME/project/.journal/server/key"
-    cp "$RELEASE/domain/Projects/resources/host-scripts/journal-stub.sh" "$HOME/project/.journal/journal"
+    cp "$RELEASE/domain/Projects/resources/terminal/journal-command.sh" "$HOME/project/.journal/journal"
     printf '%s\n' "$commit" > "$clients/current"
     give_client_texts "$clients/$commit"
     printf 'command -v jq\n' > "$clients/$commit/launcher.sh"
@@ -47,16 +47,23 @@ start_linked_to_two() {
         printf '%064d\n' 0 > "$HOME/project/.journal/$server/key"
     done
     mkdir -p "$clients/$commit"
-    cp "$RELEASE/domain/Projects/resources/host-scripts/journal-stub.sh" "$HOME/project/.journal/journal"
+    cp "$RELEASE/domain/Projects/resources/terminal/journal-command.sh" "$HOME/project/.journal/journal"
     printf '%s\n' "$commit" > "$clients/current"
     give_client_texts "$clients/$commit"
     printf 'basename "$JOURNAL_SERVER_FOLDER"\n' > "$clients/$commit/launcher.sh"
     sh "$HOME/project/.journal/journal" "$@" < /dev/null
 }
 
-# The installed client's texts and their lookup, which the project command loads.
+# The installed client's project command with its texts and the folders the user linked, the project among them.
 give_client_texts() {
     mkdir -p "$1/lib"
+    cp "$RELEASE/domain/Projects/resources/terminal/project-command.sh" "$1/project-command.sh"
+    cp "$RELEASE/domain/Projects/resources/terminal/lib/linked-folders.sh" "$1/lib/linked-folders.sh"
+    # shellcheck disable=SC1091
+    . "$1/lib/linked-folders.sh"
+    for server in "$HOME/project/.journal"/*/; do
+        note_linked_folder "$(cd "$HOME/project" && pwd -P)" "$(basename "$server")" http://localhost:1
+    done
     cp "$RELEASE/resources/terminal/lib/texts.sh" "$1/lib/texts.sh"
     cp "$RELEASE/resources/terminal/texts.tsv" "$1/texts.tsv"
 }

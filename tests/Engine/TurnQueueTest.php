@@ -6,12 +6,12 @@ namespace Tests\Engine;
 
 use App\Engine\Sessions\TurnLock;
 use App\Engine\Sessions\TurnQueue;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use RuntimeException;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(TurnQueue::class)]
 final class TurnQueueTest extends EngineTestCase

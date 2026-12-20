@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('phases_add_task')]
 #[Description('plans.mcp.tools.add_phase_task.description')]
 final class AddPhaseTaskTool extends CommandTool
 {
-    protected string $name = 'phases_add_task';
-
     protected string $command = AddPhaseTaskCommand::class;
 
     /**
@@ -25,7 +25,9 @@ final class AddPhaseTaskTool extends CommandTool
     {
         return [
             'plan' => $schema->string()->description(__('plans.mcp.tools.add_phase_task.plan.description'))->required(),
-            'phase' => $schema->string()->description(__('plans.mcp.tools.add_phase_task.phase.description'))->required(),
+            'phase' => $schema->string()
+                ->description(__('plans.mcp.tools.add_phase_task.phase.description'))
+                ->required(),
             'task' => $schema->string()->description(__('plans.mcp.tools.add_phase_task.task.description'))->required(),
         ];
     }

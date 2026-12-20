@@ -64,7 +64,7 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
      * {@inheritDoc}
      */
     #[Override]
-    public function pendingAction(Option $among = new None()): Option
+    public function pendingAction(DialogReferenceData $dialog, Option $among = new None()): Option
     {
         $behind = $this->behind->agents($among);
 
@@ -72,7 +72,6 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
             return None::create();
         }
 
-        $dialog = DialogReferenceData::to(PublicationReviewData::class);
         $open = PageActionData::dialog(self::publishLabelOf($behind), $dialog);
 
         return new Some($open);

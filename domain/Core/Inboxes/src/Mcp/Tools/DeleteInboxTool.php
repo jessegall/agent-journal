@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('inboxes_delete')]
 #[Description('inboxes.mcp.tools.delete_inbox.description')]
 final class DeleteInboxTool extends CommandTool
 {
-    protected string $name = 'inboxes_delete';
-
     protected string $command = DeleteInboxCommand::class;
 
     /**

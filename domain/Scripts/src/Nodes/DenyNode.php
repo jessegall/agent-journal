@@ -7,6 +7,7 @@ namespace Domain\Scripts\Nodes;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\States\StateResponse;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\DenyKeyword;
@@ -26,7 +27,7 @@ final class DenyNode extends ScriptNode
     #[Override]
     public function keyword(): string
     {
-        return DenyKeyword::words();
+        return Keyword::of(DenyKeyword::class)->words;
     }
 
     #[Override]
@@ -46,7 +47,7 @@ final class DenyNode extends ScriptNode
     #[Override]
     public function validateWith(ScriptValidation $validation): void
     {
-        $validation->refuseUnderEvent($this->line, DenyKeyword::words());
+        $validation->refuseUnderEvent($this->line, Keyword::of(DenyKeyword::class)->words);
 
         new ScriptText($this->value)->validate($validation, $this->line);
     }

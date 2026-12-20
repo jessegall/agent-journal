@@ -50,9 +50,7 @@ final readonly class ProjectPathResolver
      */
     private function wholePathOf(string $path): string
     {
-        $isWhole = str_starts_with($path, self::ROOT);
-
-        if ($isWhole) {
+        if (str_starts_with($path, self::ROOT)) {
             return $path;
         }
 

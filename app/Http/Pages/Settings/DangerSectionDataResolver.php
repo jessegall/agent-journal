@@ -33,7 +33,7 @@ final readonly class DangerSectionDataResolver implements PageResolver
     ) {}
 
     /**
-     * The section with its three actions and the uninstall's dialog.
+     * The section with its three actions and the dialogs of the reset and the uninstall.
      */
     #[Override]
     public function resolve(): DangerSectionData
@@ -41,7 +41,7 @@ final readonly class DangerSectionDataResolver implements PageResolver
         return DangerSectionData::from([
             'title' => __('core.pages.settings.danger.title'),
             'actions' => [$this->resetSettings(), $this->factoryReset(), $this->uninstall()],
-            'forms' => [$this->uninstallForm()],
+            'forms' => [$this->factoryResetForm(), $this->uninstallForm()],
         ]);
     }
 
@@ -67,21 +67,39 @@ final readonly class DangerSectionDataResolver implements PageResolver
     }
 
     /**
-     * Factory reset: everything in the journal is deleted and it starts again as a new installation.
+     * Factory reset: opens the dialog in which the password is typed; everything in the journal is then deleted and it starts
+     * again as a new installation.
      */
     private function factoryReset(): DangerActionData
     {
-        $address = ReaderActionAddress::withoutRecord(RequestFactoryResetCommand::class, [
-            'notice' => __('core.pages.settings.danger.factory_reset.notice'),
-        ]);
-
         $label = __('core.pages.settings.danger.factory_reset.label');
-        $confirm = __('core.pages.settings.danger.factory_reset.confirm');
         $title = __('core.pages.settings.danger.factory_reset.title');
         $line = __('core.pages.settings.danger.factory_reset.line');
-        $action = PageActionData::post($label, $address)->withConfirm($confirm)->asDangerous();
+        $dialog = DialogReferenceData::to(RequestFactoryResetCommand::class);
+        $action = PageActionData::dialog($label, $dialog)->asDangerous();
 
         return self::actionOf($title, $line, $action);
+    }
+
+    /**
+     * The dialog of the factory reset: the password typed to confirm.
+     */
+    private function factoryResetForm(): CreationFormData
+    {
+        $dialogTitle = __('core.pages.settings.danger.factory_reset.confirm');
+        $submit = __('core.pages.settings.danger.factory_reset.label');
+        $address = route('settings.factory-reset');
+        $dialog = DialogReferenceData::to(RequestFactoryResetCommand::class);
+
+        return CreationFormData::of($dialog, $dialogTitle, [self::passwordField()], $submit, $address);
+    }
+
+    /**
+     * The field for the user's own password.
+     */
+    private static function passwordField(): CreationFieldData
+    {
+        return CreationFieldData::password('password', __('core.pages.settings.danger.password_label'));
     }
 
     /**
@@ -112,14 +130,18 @@ final readonly class DangerSectionDataResolver implements PageResolver
     }
 
     /**
-     * The dialog of the uninstall: the journal's name typed to confirm, and the switch that removes Docker too, offered
+     * The dialog of the uninstall: the journal's name and the password typed to confirm, and the switch that removes Docker too, offered
      * only while Docker holds nothing but this journal.
      */
     private function uninstallForm(): CreationFormData
     {
         $nameLabel = __('core.pages.settings.danger.uninstall.name_label', ['name' => $this->journalName]);
 
-        $fields = [CreationFieldData::text('name', $nameLabel, $this->journalName), ...$this->dockerFields()];
+        $fields = [
+            CreationFieldData::text('name', $nameLabel, $this->journalName),
+            self::passwordField(),
+            ...$this->dockerFields(),
+        ];
 
         $dialogTitle = __('core.pages.settings.danger.uninstall.confirm', ['name' => $this->journalName]);
         $submit = __('core.pages.settings.danger.uninstall.label');

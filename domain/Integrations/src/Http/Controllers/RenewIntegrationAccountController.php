@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Http\Requests\RenewIntegrationAccountRequest;
+use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
+#[Policy(IntegrationAccount::class, Authorize::Update)]
 final readonly class RenewIntegrationAccountController
 {
     public function __construct(

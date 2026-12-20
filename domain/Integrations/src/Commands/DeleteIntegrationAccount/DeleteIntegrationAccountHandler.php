@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\DeleteIntegrationAccount;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
@@ -19,12 +20,13 @@ final readonly class DeleteIntegrationAccountHandler extends CommandHandler
 
     /**
      * Deletes the account after failing the folders its unfinished clones were filling, and erases the token it held,
-     * when it held one.
+     * when it held one; refused when the account got another owner meanwhile.
      *
      * @param  IntegrationAccount  $account
+     * @param  Actor  $actor
      * @return Generator<mixed, EraseAccountToken>
      */
-    public function handle(IntegrationAccount $account): Generator
+    public function handle(IntegrationAccount $account, Actor $actor): Generator
     {
         $reason = new Some(__('integrations.clone.disconnected'));
 
@@ -34,7 +36,7 @@ final readonly class DeleteIntegrationAccountHandler extends CommandHandler
             }
         }
 
-        $account->delete();
+        $account->deleteFor($actor);
 
         foreach ($account->secret_reference as $reference) {
             yield new EraseAccountToken($reference);

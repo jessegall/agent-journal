@@ -10,7 +10,6 @@ use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
-use Domain\Toolkits\Data\ToolkitArchiveFormData;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Override;
@@ -59,7 +58,7 @@ abstract class ToolkitCataloguePageLayout extends ToolkitsPageLayout
     #[Override]
     protected function actions(): PageActionSetData
     {
-        return PageActionSetData::withOptions(self::newToolkitAction(), [ToolkitArchiveFormData::action()]);
+        return PageActionSetData::withOptions(self::newToolkitAction(), [self::archiveAction()]);
     }
 
     #[Override]

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Drivers\Claude;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(ClaudeAccountProvider::class)]
 final class ClaudeAccountProviderTest extends EngineTestCase

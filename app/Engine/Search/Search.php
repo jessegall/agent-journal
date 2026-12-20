@@ -4,47 +4,60 @@ declare(strict_types=1);
 
 namespace App\Engine\Search;
 
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
+use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\Dto\SearchQuery;
-use App\Engine\Search\Exceptions\SearchRefused;
 
 /**
- * Search across every running domain: asks each domain's provider and gives the records named by the words first.
+ * Search across every searchable model of the running domains, the records named by the words first.
  */
 final readonly class Search
 {
-    public function __construct(private DomainRegistry $domains) {}
+    public function __construct(private Journal $journal) {}
 
     /**
      * The records that hold the words where the query looks, those whose name holds them first, in the order of the domains.
      *
+     * @param  SearchQuery  $query
      * @return list<SearchHit>
      */
     public function find(SearchQuery $query): array
     {
-        $this->assertSearched($query);
+        $searches = $this->searches();
+
+        $query->assertWithin(self::attributesOf($searches));
 
         if (Option::fromValue(trim($query->words))->isEmpty()) {
             return [];
         }
 
-        $named = [];
-        $others = [];
+        $requested = $query->type->map(static fn (string $type): array => [$searches[$type]])->getOrElse($searches);
 
-        foreach ($this->domains->domains() as $domain) {
-            $provider = $domain->searchProvider();
+        return array_slice(self::hitsOf($requested, $query), 0, $query->limit);
+    }
 
-            if (! self::isAsked($provider->attributes(), $query)) {
-                continue;
-            }
+    /**
+     * The records the searches find, those whose name holds the words first.
+     *
+     * @param  array<array-key, ModelSearch<*>>  $searches
+     * @param  SearchQuery  $query
+     * @return list<SearchHit>
+     */
+    private static function hitsOf(array $searches, SearchQuery $query): array
+    {
+        $hitsByModel = array_map(
+            static fn (ModelSearch $search): array => $search->find($query),
+            array_values($searches),
+        );
 
-            foreach ($provider->search($query) as $hit) {
-                $hit->isNamed ? $named[] = $hit : $others[] = $hit;
-            }
-        }
+        $hits = array_merge(...$hitsByModel);
 
-        return array_slice([...$named, ...$others], 0, $query->limit);
+        usort($hits, static fn (SearchHit $one, SearchHit $other): int => $other->isNamed <=> $one->isNamed);
+
+        return $hits;
     }
 
     /**
@@ -54,49 +67,40 @@ final readonly class Search
      */
     public function attributes(): array
     {
-        $attributes = [];
-
-        foreach ($this->domains->domains() as $domain) {
-            $attributes = [...$attributes, ...$domain->searchProvider()->attributes()];
-        }
-
-        return $attributes;
+        return self::attributesOf($this->searches());
     }
 
     /**
-     * Whether the provider has what the query asks for.
+     * The search of every model that says what is searched of it, by the type of its record.
      *
-     * @param  array<string, list<string>>  $attributes
+     * @return array<string, ModelSearch<*>>
      */
-    private static function isAsked(array $attributes, SearchQuery $query): bool
+    private function searches(): array
     {
-        foreach ($query->type as $type) {
-            return array_key_exists($type, $attributes);
+        $searches = [];
+
+        $models = $this->journal->models()
+            ->withAttribute(Searchable::class)
+            ->implementing(RootModel::class)
+            ->implementing(SearchableRecord::class);
+
+        foreach ($models->all() as $model) {
+            $attributes = $model->attribute(Searchable::class)->attributes;
+
+            $searches[$model->recordType->get()] = new ModelSearch($model->name, $attributes);
         }
 
-        return $attributes !== [];
+        return $searches;
     }
 
     /**
-     * Refuses a type that is not searched, and an attribute its type does not have.
+     * The attributes each search looks in, by the type of their record.
+     *
+     * @param  array<string, ModelSearch<*>>  $searches
+     * @return array<string, list<string>>
      */
-    private function assertSearched(SearchQuery $query): void
+    private static function attributesOf(array $searches): array
     {
-        $attributes = $this->attributes();
-
-        foreach ($query->attribute as $attribute) {
-            $type = $query->type->getOrThrow(SearchRefused::attributeWithoutType($attribute));
-            $offered = $attributes[$type] ?? [];
-
-            if ($offered !== [] && ! in_array($attribute, $offered, true)) {
-                throw SearchRefused::unknownAttribute($type, $attribute, $offered);
-            }
-        }
-
-        foreach ($query->type as $type) {
-            if (! array_key_exists($type, $attributes)) {
-                throw SearchRefused::unknownType($type, array_keys($attributes));
-            }
-        }
+        return array_map(static fn (ModelSearch $search): array => $search->attributes, $searches);
     }
 }

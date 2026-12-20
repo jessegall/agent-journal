@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Data;
 
+use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use App\Http\Dialogs\Contracts\PageDialog;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
+use Domain\Toolkits\Http\Dialogs\CopyToolkitDialog;
+use Domain\Toolkits\Http\Dialogs\EditToolkitDialog;
 use Domain\Toolkits\Models\ToolkitEntry;
 
 /**
@@ -25,12 +30,26 @@ final class ToolkitEntryActionsData extends RecordActionsData
             return $actions;
         }
 
-        $copied = $actions->withPrimaryAction(ToolkitEditorData::action(ToolkitEditorData::COPY));
+        $copy = self::opening(CopyToolkitDialog::class, __('toolkits.actions.copy'), $entry);
+        $copyable = $actions->withPrimaryAction($copy);
 
         if ($entry->origin->isNot(EntryOrigin::Local)) {
-            return $copied;
+            return $copyable;
         }
 
-        return $copied->withPrimaryAction(ToolkitEditorData::action(ToolkitEditorData::EDIT));
+        return $copyable->withPrimaryAction(self::opening(EditToolkitDialog::class, __('toolkits.actions.edit'), $entry));
+    }
+
+    /**
+     * The action that opens a dialog of the toolkit.
+     *
+     * @param  class-string<PageDialog>  $dialog
+     * @param  string  $label
+     * @param  ToolkitEntry  $entry
+     * @return PageActionData
+     */
+    private static function opening(string $dialog, string $label, ToolkitEntry $entry): PageActionData
+    {
+        return PageActionData::dialog($label, DialogReferenceData::forRecord($dialog, $entry->id));
     }
 }

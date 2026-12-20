@@ -7,17 +7,24 @@ namespace Tests\Fixtures\DockCards;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Search\NothingToSearch;
-use App\Engine\Domains\Contracts\ExtensionProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Override;
+use App\Engine\Domains\Attributes\Registers;
 
 /**
  * A small domain beside the journal's own that adds its own card to the dock: the example for writing one.
  */
-final readonly class BookmarksDomain implements Domain, ExtensionProvider
+#[Registers(
+    models: [
+        'bookmark' => Bookmark::class,
+    ],
+    commands: [
+        CreateBookmarkCommand::class,
+    ],
+    extensions: [BookmarkCard::class],
+)]
+final readonly class BookmarksDomain implements Domain
 {
     #[Override]
     public function title(): string
@@ -35,20 +42,6 @@ final readonly class BookmarksDomain implements Domain, ExtensionProvider
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(required: [AgentsDomain::class], optional: [ChatDomain::class]);
-    }
-
-    #[Override]
-    public function commands(): array
-    {
-        return [
-            CreateBookmarkCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function tools(): array
-    {
-        return [];
     }
 
     #[Override]
@@ -70,27 +63,7 @@ final readonly class BookmarksDomain implements Domain, ExtensionProvider
     }
 
     #[Override]
-    public function recordTypes(): array
-    {
-        return [
-            'bookmark' => Bookmark::class,
-        ];
-    }
-
-    #[Override]
-    public function searchProvider(): SearchProvider
-    {
-        return new NothingToSearch();
-    }
-
-    #[Override]
     public function settings(): array
-    {
-        return [];
-    }
-
-    #[Override]
-    public function states(): array
     {
         return [];
     }
@@ -99,11 +72,5 @@ final readonly class BookmarksDomain implements Domain, ExtensionProvider
     public function navigation(): Navigation
     {
         return Navigation::none();
-    }
-
-    #[Override]
-    public function extensions(): array
-    {
-        return [BookmarkCard::class];
     }
 }

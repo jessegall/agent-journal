@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 
 /**
  * What a driver's hook says about a tool it used: the id of the call, everything the tool was given and answered as JSON
- * text, and what it printed.
+ * text, what it printed, and the pages it found on the web.
  */
 final class HookToolUse extends JournalDto
 {
@@ -18,11 +18,13 @@ final class HookToolUse extends JournalDto
      * @param  string  $input
      * @param  string  $output
      * @param  Option<string>  $printed  none when the tool printed nothing
+     * @param  list<WebPage>  $webPages
      */
     public function __construct(
         public readonly Option $toolUseId,
         public readonly string $input,
         public readonly string $output,
         public readonly Option $printed,
+        public readonly array $webPages = [],
     ) {}
 }

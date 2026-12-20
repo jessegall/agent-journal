@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing;
 
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Contracts\InternalAgentSource;
 use App\Engine\Publishing\Dto\BehindAgent;
 use App\Engine\Publishing\Models\AgentPublication;
-use Illuminate\Contracts\Container\Container;
 
 /**
  * Reads which agents would get other files from a publish, from what is kept with their publications; it gathers no
@@ -19,8 +18,7 @@ use Illuminate\Contracts\Container\Container;
 final readonly class BehindAgentReader
 {
     public function __construct(
-        private DomainRegistry $domains,
-        private Container $container,
+        private Journal $journal,
     ) {}
 
     /**
@@ -48,11 +46,10 @@ final readonly class BehindAgentReader
      */
     private function internalActorIds(): array
     {
-        $classes = $this->domains->extensionClassesOf(InternalAgentSource::class);
         $actorIds = [];
 
-        foreach ($classes as $class) {
-            array_push($actorIds, ...$this->container->make($class)->internalActorIds());
+        foreach ($this->journal->extensions()->implementing(InternalAgentSource::class)->make() as $source) {
+            array_push($actorIds, ...$source->internalActorIds());
         }
 
         return $actorIds;

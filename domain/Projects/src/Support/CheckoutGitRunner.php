@@ -157,7 +157,7 @@ final readonly class CheckoutGitRunner
     }
 
     /**
-     * How the script ended in the mode, with the folder mounted as it says beside the other mounts.
+     * How the script ended in the mode, with the folder mounted as it says beside the other mounts, and no network.
      *
      * @param  string  $mode
      * @param  GitFolder  $folder
@@ -173,7 +173,7 @@ final readonly class CheckoutGitRunner
     ): ContainerResult {
         $wholeEnvironment = $folder->environment()->merge($environment)->with('MODE', $mode);
 
-        return $this->containers->result(self::IMAGE, self::DOCKERFILE, $wholeEnvironment, [
+        return $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $wholeEnvironment, [
             ...$folder->mounts,
             ...$mounts,
         ], self::SECONDS_LIMIT);

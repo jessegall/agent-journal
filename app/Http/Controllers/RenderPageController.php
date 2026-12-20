@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Dialogs\OpenDialogReader;
 use App\Http\Pages\Contracts\RedirectingPage;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Data\KeptPropsData;
@@ -48,7 +49,7 @@ final readonly class RenderPageController
      * Makes the route's page object for the request and renders its component with it, or redirects when the page says so.
      * The props the browser has from the page it shows are left out.
      */
-    public function __invoke(Request $request): Response|RedirectResponse
+    public function __invoke(Request $request, OpenDialogReader $dialogs): Response|RedirectResponse
     {
         /**
          * @var class-string<PageObject> $class
@@ -62,13 +63,36 @@ final readonly class RenderPageController
             }
         }
 
+        return $this->inertia->render($page->component(), $this->propsOf($page, $request, $dialogs));
+    }
+
+    /**
+     * What the page sends: without the values the browser kept, or with the dialog that is open over it.
+     *
+     * @param  PageObject  $page
+     * @param  Request  $request
+     * @param  OpenDialogReader  $dialogs
+     * @return PageObject|array<string, mixed>
+     */
+    private function propsOf(PageObject $page, Request $request, OpenDialogReader $dialogs): PageObject|array
+    {
         foreach ($this->keptPropsOf($request) as $kept) {
             $props = $page->except(...$kept->names)->toArray();
 
-            return $this->inertia->render($page->component(), [...$props, self::KEPT_PROPS => $kept]);
+            return [
+                ...$props,
+                self::KEPT_PROPS => $kept,
+            ];
         }
 
-        return $this->inertia->render($page->component(), $page);
+        foreach ($dialogs->read() as $dialog) {
+            return [
+                ...$page->toArray(),
+                OpenDialogReader::VALUE_NAME => $dialog,
+            ];
+        }
+
+        return $page;
     }
 
     /**

@@ -19,7 +19,7 @@ defineProps<Required<GithubRepositoryPreviewSetupPage>>();
                 :layout="layout"
                 :preview="preview"
                 :confirm-href="confirmHref"
-                :connecting-href="connectingHref"
+                :connecting-step="connectingStep"
             />
         </template>
     </SetupStepPageLayout>

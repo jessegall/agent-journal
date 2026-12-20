@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptCommand;
 use Domain\Scripts\Runs\ScriptChain;
 use Illuminate\Contracts\Container\Container;
@@ -28,6 +29,6 @@ final readonly class RunScriptDispatch implements Job, ShouldQueue
     {
         $command = $container->make($this->command);
 
-        $chain->attempt($command::key(), fn () => $command->run($this->values));
+        $chain->attempt(WordOf::of($command)->key, fn () => $command->run($this->values));
     }
 }

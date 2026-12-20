@@ -6,12 +6,15 @@ namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -43,16 +46,16 @@ final class GithubSetupPage extends SetupStepPageLayout
      * Where the command way shows the command, once the account is made.
      */
     #[Computed]
-    public string $commandStepHref {
-        get => route('setup.connect.github.command', absolute: false);
+    public ClosureLazy|NextStepData $commandStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connect.github.command', absolute: false)));
     }
 
     /**
      * Where the token way takes the token.
      */
     #[Computed]
-    public string $tokenHref {
-        get => route('setup.connect.github.token');
+    public ClosureLazy|NextStepData $tokenStep {
+        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connect.github.token')));
     }
 
     /**

@@ -18,6 +18,7 @@ export type AccountLoginStatus = 'starting' | 'waiting' | 'connected' | 'failed'
 export type AccountResource = {
 readonly id: string,
 readonly actorId: string | null,
+readonly ownerActorId: string,
 readonly provider: string,
 readonly label: string,
 readonly createdAt: string,
@@ -28,17 +29,6 @@ readonly usedTokens: number,
 readonly subscription: string | null,
 readonly usageLimits: UsageLimitData[],
 readonly isLocal: boolean,
-};
-export type AccountSignInData = {
-readonly value: string,
-readonly isLogin: boolean,
-readonly opensPage: boolean,
-readonly title: string,
-readonly line: string,
-readonly aside: string,
-readonly secretLabel: string | null,
-readonly steps: string[],
-readonly command: string | null,
 };
 export type Action = 'read' | 'write' | 'edit' | 'delete' | 'network' | 'process_control' | 'elevate' | 'version_control' | 'package_install' | 'verification' | 'build';
 export type ActorFrameResource = {
@@ -126,6 +116,7 @@ confirmHref: string,
 switchHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AppContextData = {
@@ -163,6 +154,7 @@ export type ArithmeticCommandToken = {
 readonly sourceSpan: undefined,
 };
 export type AttributeMatch = 'exact' | 'implementing';
+export type Authorize = 'view' | 'create' | 'update' | 'delete';
 export type BackupCodeChallengePage = {
 codeLabel: string,
 switchLabel: string,
@@ -172,6 +164,7 @@ confirmHref: string,
 switchHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type BackupCodesSetupPage = {
@@ -183,6 +176,7 @@ codes?: string[],
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type BehindAgent = {
@@ -192,6 +186,10 @@ readonly isInternal: boolean,
 };
 export type BindOptionData = {
 readonly NonRecursive: boolean,
+};
+export type BreadcrumbData = {
+readonly label: string,
+readonly href: string,
 };
 export type BuildStep = {
 readonly stream: string | null,
@@ -212,11 +210,12 @@ readonly label: string,
 readonly icon: Icon,
 readonly href: string,
 };
-export type ChoiceDialogPageLayout = {
+export type ChoiceDialog = {
 choice?: DialogChoiceData,
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type ClassificationRule = {
 readonly subcommands: string[],
@@ -344,11 +343,6 @@ export type CopyTextMenuActionData = {
 readonly text: string,
 type: string,
 };
-export type CreateAccountData = {
-readonly provider: string,
-readonly label?: string,
-readonly secret: string,
-};
 export type CreateBackgroundProcessData = {
 readonly name: string,
 readonly command: string,
@@ -420,7 +414,7 @@ readonly addLabel: string | null,
 readonly parentName: string | null,
 readonly component: PageComponentData | null,
 };
-export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'component' | 'markdown' | 'files' | 'toggle' | 'time';
+export type CreationFieldType = 'text' | 'password' | 'multiline' | 'choice' | 'choices' | 'entries' | 'component' | 'markdown' | 'files' | 'toggle' | 'time';
 export type CreationFormData = {
 readonly dialog: DialogReferenceData,
 readonly title: string,
@@ -429,7 +423,6 @@ readonly submit: string,
 readonly cancel: string,
 readonly url: string,
 readonly draftUrl: string | null,
-readonly draftingOff: DraftingOffData | null,
 };
 export type CreationOptionData = {
 readonly value: string,
@@ -437,8 +430,8 @@ readonly label: string,
 readonly parentValue: string | null,
 readonly note: string | null,
 readonly isUnavailable: boolean,
-readonly href: string | null,
 readonly icon: Icon | null,
+readonly dialog: DialogReferenceData | null,
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
@@ -489,8 +482,7 @@ readonly reason: string,
 };
 export type DialogChoiceData = {
 closeLabel: string,
-readonly line: string,
-readonly options: SetupOptionData[],
+readonly layout: SetupStepLayoutData,
 };
 export type DialogDraftData = {
 readonly id: string,
@@ -500,19 +492,12 @@ readonly values: Record<string, string>,
 readonly refusal: string | null,
 };
 export type DialogDraftStatus = 'waiting' | 'filled' | 'refused';
-export type DialogPageData = {
-loadingLabel: string,
-readonly title: string,
-readonly closeHref: string,
-readonly closeValues: Record<string, string>,
-};
-export type DialogPageLayout = {
-dialog?: DialogPageData,
-body?: PageComponentData,
-hasTopBar: boolean,
-};
+export type DialogHeight = 'short' | 'middle' | 'tall';
+export type DialogObject = object;
 export type DialogReferenceData = {
 readonly key: string,
+readonly recordId: string | null,
+readonly component: PageComponentData | null,
 };
 export type DiskSpace = {
 readonly totalBytes: number,
@@ -535,6 +520,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type DomainSettingsPageLayout = {
@@ -553,6 +539,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type DomainSettingsPanelPageLayout = {
@@ -571,6 +558,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type DomainSwitchData = {
@@ -595,11 +583,8 @@ export type DoneSetupPage = {
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
-};
-export type DraftingOffData = {
-readonly text: string,
-readonly link: PageLinkData,
 };
 export type DriverImageData = {
 readonly providerDigest: string,
@@ -704,6 +689,7 @@ readonly input: string,
 readonly output: string | null,
 readonly printed: string | null,
 readonly workingFolder: string | null,
+readonly webPages: WebPage[],
 };
 export type DriverRunType = 'turn' | 'terminal';
 export type DriverTextType = 'thinking' | 'reply';
@@ -711,12 +697,64 @@ export type EditedText = {
 readonly text: string,
 readonly authorId: string | null,
 };
+export type EditorCommandSet = {
+readonly update: string,
+readonly publish: string,
+readonly restore: string,
+};
+export type EditorDetailData = {
+readonly name: string,
+readonly label: string,
+readonly value: string,
+readonly type: EditorDetailType,
+readonly choices: Record<string, string>,
+readonly placeholder: string | null,
+readonly saveHref: string | null,
+};
+export type EditorDetailType = 'heading' | 'fact' | 'text' | 'choice' | 'switch';
+export type EditorPageLayout = {
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type EditorTextData = {
+titlePlaceholder: string,
+bodyPlaceholder: string,
+readonly key: string,
+readonly title: string,
+readonly titleName: string,
+readonly body: string,
+readonly textVersion: number,
+readonly authorName: string,
+readonly authorLine: string,
+readonly authorTime: string | null,
+readonly saveHref: string | null,
+readonly filesHref: string | null,
+readonly contextMenu: MenuReferenceData | null,
+readonly primaryAction: PageActionData | null,
+readonly placeholders: Record<string, string>,
+readonly previousBody: string | null,
+};
+export type EditorVersionData = {
+readonly key: string,
+readonly name: string,
+readonly time: string,
+readonly href: string,
+readonly isShown: boolean,
+readonly detail: string | null,
+};
+export type EffortLevel = 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'ultra';
 export type EmailSetupPage = {
 emailLabel: string,
 email: string | null,
 saveHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type EngineServiceItemData = {
@@ -761,6 +799,7 @@ notNowHref: string,
 turnOnHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type FailAccountLoginData = {
@@ -819,6 +858,7 @@ readonly toolUseId: string | null,
 readonly input: string,
 readonly output: string,
 readonly printed: string | null,
+readonly webPages: WebPage[],
 };
 export type HookType = 'SessionStart' | 'SessionResume' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd' | 'Wake' | 'SubagentStart' | 'SubagentStop';
 export type HostConfigData = {
@@ -892,6 +932,7 @@ readonly key: string,
 readonly section: InstructionSection,
 readonly text: string,
 readonly authorId: string | null,
+readonly position: number,
 };
 export type InstructionFileFormat = {
 readonly files: string[],
@@ -1014,7 +1055,6 @@ readonly slotComponent?: PageComponentData,
 readonly topComponent?: PageComponentData,
 readonly phoneTabs?: PhoneTabsData,
 readonly forms: CreationFormData[],
-readonly dialogs: PageDialogData[],
 readonly isListHidden: boolean,
 readonly menu: MenuData | null,
 };
@@ -1044,6 +1084,7 @@ filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ListPagePagerData = {
@@ -1089,9 +1130,6 @@ export type LoginChallengeData = {
 readonly url: string,
 readonly code: string | null,
 };
-export type LoginFilePresence = {
-readonly isHeld: boolean,
-};
 export type LoginFormData = {
 readonly shouldRemember: boolean,
 readonly email: string | null,
@@ -1107,6 +1145,7 @@ rememberLabel: string,
 signingInLabel: string,
 wrongNote: string,
 throttledNote: string,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type MachineCapacityData = {
@@ -1271,6 +1310,7 @@ readonly target: string,
 readonly isReadOnly: boolean,
 readonly subpath: string | null,
 readonly source: string | null,
+readonly folder: string | null,
 };
 export type MountConfigData = {
 readonly Type: MountType,
@@ -1279,6 +1319,10 @@ readonly Target: string,
 readonly ReadOnly: boolean,
 readonly BindOptions?: BindOptionData,
 readonly VolumeOptions?: VolumeOptionData,
+};
+export type MountSource = {
+readonly name: string,
+readonly innerFolder: string | null,
 };
 export type MountType = 'bind' | 'volume' | 'tmpfs';
 export type NameSetupPage = {
@@ -1289,6 +1333,7 @@ lastName: string | null,
 saveHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type NativeSubagentData = {
@@ -1326,6 +1371,10 @@ readonly url: string,
 readonly group: string,
 };
 export type NavigationSection = 'main' | 'work' | 'knowledge' | 'projects';
+export type NextStepData = {
+readonly href: string | null,
+readonly dialog: DialogReferenceData | null,
+};
 export type NodeSequence = {
 readonly nodes: unknown[],
 readonly joins: Join[],
@@ -1337,6 +1386,10 @@ readonly isSensitive: boolean,
 };
 export type OpenSearchMenuActionData = {
 type: string,
+};
+export type OpenedAsData = {
+readonly key: string,
+readonly recordId: string | null,
 };
 export type OperandRule = {
 readonly slots: number,
@@ -1385,11 +1438,6 @@ export type PageComponentData = {
 readonly owner: string | null,
 readonly path: string,
 };
-export type PageDialogData = {
-readonly dialog: DialogReferenceData,
-readonly component: PageComponentData,
-readonly values: Record<string, string>,
-};
 export type PageLinkData = {
 readonly label: string,
 readonly href: string,
@@ -1411,6 +1459,7 @@ readonly title: string,
 readonly text: string | null,
 };
 export type PageObject = {
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type PagePanelData = {
@@ -1433,6 +1482,7 @@ creatingLabel: string,
 createHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type PendingCode = {
@@ -1442,6 +1492,7 @@ readonly expiresAt: string,
 export type PendingSignInData = {
 readonly userId: string,
 readonly shouldRemember: boolean,
+readonly startedAt: string,
 };
 export type PhoneTabsData = {
 readonly label: string,
@@ -1536,6 +1587,7 @@ readonly action?: PageActionData,
 readonly line?: string,
 readonly usage?: UsageData,
 readonly href?: string,
+readonly time?: string,
 };
 export type ReaderNoticeData = {
 readonly isDanger: boolean,
@@ -1580,6 +1632,15 @@ export type RecordAgentSessionData = {
 readonly driver: string,
 readonly providerSessionId: string,
 readonly driverImage: DriverImageData | null,
+};
+export type RecordEditorPageLayout = {
+text?: EditorTextData,
+title: string,
+panels: ChildScreenTabData[],
+quotePanel?: ChildScreenTabData | null,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type RecordFileChangesData = {
 readonly changes: FileChangeData[],
@@ -1634,19 +1695,6 @@ readonly exception: LoggedExceptionData | null,
 export type RecordUsageLimitsData = {
 readonly usageLimits: UsageLimitData[],
 readonly subscription?: string,
-};
-export type RecordedCall = {
-readonly arguments: string[],
-readonly output: string,
-readonly error: string,
-readonly exit: number,
-readonly serves: boolean,
-readonly stops: boolean,
-};
-export type RecordedLine = {
-readonly direction: string,
-readonly generation: string,
-readonly line: string,
 };
 export type Redirect = {
 readonly type: RedirectType,
@@ -1711,6 +1759,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type RequestLogEntryPanelData = {
@@ -1755,6 +1804,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type RequestLogSettingsPage = {
@@ -1773,6 +1823,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ScanSetupPage = {
@@ -1784,11 +1835,8 @@ keyGroups?: string[],
 confirmHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
-};
-export type ScheduledJob = {
-readonly job: string,
-readonly minutes: number,
 };
 export type ScratchFolder = {
 readonly volume: VolumeInspectionData,
@@ -1815,7 +1863,7 @@ export type SearchMatch = {
 readonly attribute: string,
 readonly lineNumber: number,
 readonly line: string,
-readonly part: number | null,
+readonly section: number | null,
 };
 export type SearchQuery = {
 readonly words: string,
@@ -1872,6 +1920,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ServicesData = {
@@ -1916,6 +1965,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ServicesSettingsPage = {
@@ -1934,6 +1984,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type SessionVersionData = {
@@ -1981,6 +2032,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type SettingSearchSectionData = {
@@ -2000,7 +2052,6 @@ readonly updatedAt: string,
 };
 export type SettingsPage = {
 version?: VersionData,
-updateLog?: string | null,
 setups?: SetupsData,
 danger?: DangerSectionData,
 title: string,
@@ -2017,6 +2068,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type SettingsPageLayout = {
@@ -2034,11 +2086,13 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type SetupActionData = {
 readonly label: string,
 readonly href: string | null,
+readonly dialog: DialogReferenceData | null,
 };
 export type SetupHeaderData = {
 readonly title: string,
@@ -2052,6 +2106,7 @@ readonly icon: Icon,
 readonly title: string,
 readonly line: string,
 readonly href: string | null,
+readonly dialog: DialogReferenceData | null,
 };
 export type SetupRunChange = 'step' | 'skip' | 'complete' | 'restart';
 export type SetupRunResource = {
@@ -2079,6 +2134,7 @@ readonly isFinished: boolean,
 export type SetupStepPageLayout = {
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type SetupsData = {
@@ -2087,7 +2143,6 @@ readonly note: string,
 readonly items: ListPageItemData[],
 };
 export type ShellData = {
-readonly breadcrumbLabel: string,
 readonly actionsLabel: string,
 readonly searchLabel: string,
 readonly searchResultsLabel: string,
@@ -2106,8 +2161,6 @@ readonly accountLabel: string,
 readonly pagesLabel: string,
 readonly ownerLabel: string,
 readonly memberLabel: string,
-readonly focusModeLabel: string,
-readonly leaveFocusModeLabel: string,
 readonly reconnecting: string,
 readonly retry: string,
 readonly accountMenu: MenuData,
@@ -2160,6 +2213,16 @@ export type StartAccountLoginData = {
 readonly provider: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
+export type StepDialog = {
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
+export type StepProgressData = {
+readonly step: number,
+readonly count: number,
+};
 export type StopProcessData = {
 readonly output: string | null,
 };
@@ -2205,6 +2268,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type SystemLogEntryPanelData = {
@@ -2260,6 +2324,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type SystemLogSettingsPage = {
@@ -2278,6 +2343,7 @@ openSectionLabel: string,
 searchSections: SettingSearchSectionData[],
 emptyText: string,
 panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type TerminalMenuItemData = {
@@ -2307,6 +2373,11 @@ export type TextEditMenuActionData = {
 readonly edit: TextEdit,
 type: string,
 };
+export type TextFileData = {
+readonly href: string,
+readonly name: string,
+readonly isImage: boolean,
+};
 export type ToolRefusalData = {
 readonly toolName: string,
 readonly reason: string,
@@ -2335,8 +2406,7 @@ readonly steps: string[],
 readonly stepNumber: number,
 readonly stepLabel: string | null,
 readonly startedAt: string | null,
-readonly logHref: string | null,
-readonly logLabel: string,
+readonly logAction: PageActionData | null,
 readonly doneNote: string,
 readonly closeLabel: string,
 };
@@ -2344,11 +2414,8 @@ export type UpdateBarStatus = 'working' | 'done' | 'failed';
 export type UpdateDomainSwitchData = {
 readonly isOn: boolean,
 };
-export type UpdateLogDialogData = {
-readonly openLabel: string,
-readonly title: string,
-readonly readingText: string,
-readonly closeLabel: string,
+export type UpdateLogData = {
+readonly log: string | null,
 };
 export type UpdateResult = 'updated' | 'failed' | 'running';
 export type UpdateStatus = {
@@ -2378,7 +2445,7 @@ readonly reportedAt: string,
 export type VersionData = {
 readonly fields: ReaderFieldData[],
 readonly updateAction: PageActionData,
-readonly logDialog: UpdateLogDialogData | null,
+readonly logAction: PageActionData | null,
 };
 export type VersionStatus = 'up_to_date' | 'newer_ready' | 'updating' | 'failed';
 export type ViewerData = {
@@ -2386,6 +2453,9 @@ readonly type: string,
 readonly id: string,
 readonly name: string,
 readonly canShare: boolean,
+};
+export type VolumeDriverData = {
+readonly Options: Record<string, string>,
 };
 export type VolumeInspection = {
 readonly name: string,
@@ -2401,6 +2471,7 @@ export type VolumeLabel = 'journal.installation' | 'journal.storage' | 'journal.
 export type VolumeOptionData = {
 readonly Subpath: string,
 readonly NoCopy: boolean,
+readonly DriverConfig?: VolumeDriverData,
 };
 export type VolumePurpose = 'scratch' | 'disk-probe';
 export type VolumeRemoval = {
@@ -2422,10 +2493,15 @@ readonly title: string,
 readonly line: string,
 readonly action: PageActionData,
 };
+export type WebPage = {
+readonly title: string,
+readonly url: string,
+};
 export type WelcomeSetupPage = {
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type WireType = 0 | 1 | 2 | 5;

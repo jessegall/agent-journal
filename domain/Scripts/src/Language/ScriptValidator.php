@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Actors\Attributes\ActorKey;
 use App\Engine\Bus\Command;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -13,6 +14,8 @@ use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
+use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Enums\ScriptType;
@@ -153,7 +156,10 @@ final class ScriptValidator implements ScriptValidation
 
         usort(
             $problems,
-            static fn (ScriptSyntaxError $first, ScriptSyntaxError $second): int => $first->scriptLine <=> $second->scriptLine,
+            static fn (
+                ScriptSyntaxError $first,
+                ScriptSyntaxError $second,
+            ): int => $first->scriptLine <=> $second->scriptLine,
         );
 
         return $problems;
@@ -378,7 +384,7 @@ final class ScriptValidator implements ScriptValidation
             return;
         }
 
-        $parameters = self::parametersOf($registered->get()->command->values());
+        $parameters = self::parametersOf(WordOf::of($registered->get()->command)->values);
         $given = self::valueTypesByName($parameters, $valueTypes);
 
         $this->validateCommandValues($name, $parameters, $given, $line);
@@ -398,7 +404,7 @@ final class ScriptValidator implements ScriptValidation
             return;
         }
 
-        $parameters = self::parametersOf($registered->get()->page->values());
+        $parameters = self::parametersOf(WordOf::of($registered->get()->page)->values);
         $given = self::singleValueTypes($parameters, $valueType);
 
         $this->validateCommandValues($name, $parameters, $given, $line);
@@ -526,7 +532,9 @@ final class ScriptValidator implements ScriptValidation
     {
         $type = self::declaredTypeOf($parameter)->map(static fn (ScriptType $type): string => $type->label());
 
-        return $type->map(static fn (string $label): string => "{$parameter->name()}: {$label}")->getOrElse($parameter->name());
+        return $type->map(
+            static fn (string $label): string => "{$parameter->name()}: {$label}",
+        )->getOrElse($parameter->name());
     }
 
     /**
@@ -590,7 +598,7 @@ final class ScriptValidator implements ScriptValidation
      */
     private static function sourceNameOf(RegisteredTrigger $trigger): string
     {
-        $source = $trigger->trigger->source();
+        $source = TriggeredBy::of($trigger->trigger)->source;
 
         if (is_string($source)) {
             return $source;
@@ -667,7 +675,7 @@ final class ScriptValidator implements ScriptValidation
         $trigger = $handler->trigger->get();
         $scopeTypes = $script->scopeNameOf($handler)->flatMap($this->typesOfScope(...))->getOrElse([]);
 
-        $this->actorTypeFrames = [self::sharedTypes($scopeTypes, $trigger->trigger->recipients())];
+        $this->actorTypeFrames = [self::sharedTypes($scopeTypes, TriggeredBy::of($trigger->trigger)->recipients)];
 
         $this->valuesName = new Some($handler->valuesName);
         $this->isBeforeCommand = Reflector::isStrictSubtype(self::sourceNameOf($trigger), Command::class);
@@ -692,7 +700,8 @@ final class ScriptValidator implements ScriptValidation
         }
 
         foreach ($handler->trigger as $trigger) {
-            $sharedTypes = array_intersect($scope->get()->scope->recipients(), $trigger->trigger->recipients());
+            $recipients = TriggeredBy::of($trigger->trigger)->recipients;
+            $sharedTypes = array_intersect($scope->get()->scope->recipients(), $recipients);
 
             if ($sharedTypes === []) {
                 $this->refuse($handler->line, __('scripts.language.validator.trigger_outside_scope', [
@@ -711,7 +720,7 @@ final class ScriptValidator implements ScriptValidation
      */
     private static function valueNamesOf(RegisteredTrigger $trigger): array
     {
-        $properties = Reflector::of($trigger->trigger->values())->properties();
+        $properties = Reflector::of(WordOf::of($trigger->trigger)->values)->properties();
 
         return array_map(static fn (ReflectedProperty $property): string => $property->name(), $properties);
     }
@@ -726,7 +735,7 @@ final class ScriptValidator implements ScriptValidation
     {
         $types = [];
 
-        foreach (Reflector::of($trigger->trigger->values())->properties() as $property) {
+        foreach (Reflector::of(WordOf::of($trigger->trigger)->values)->properties() as $property) {
             $types[$property->name()] = $property->namedType()->getOrElse('mixed');
         }
 
@@ -742,7 +751,7 @@ final class ScriptValidator implements ScriptValidation
      */
     private static function valueItemTypesOf(RegisteredTrigger $trigger): array
     {
-        $comment = Reflector::of($trigger->trigger->values())->constructor()->flatMap(
+        $comment = Reflector::of(WordOf::of($trigger->trigger)->values)->constructor()->flatMap(
             static fn (ReflectedMethod $constructor): Option => $constructor->documentationComment(),
         );
 
@@ -816,7 +825,7 @@ final class ScriptValidator implements ScriptValidation
     #[Override]
     public function requireActorTypes(array $types, string $words, int $line): void
     {
-        $keys = array_map(static fn (string $type): string => $type::key(), $types);
+        $keys = array_map(static fn (string $type): string => ActorKey::of($type)->key, $types);
         $outside = self::typesOutside($this->actorTypes(), $keys);
         $isForEveryType = $keys === [] || $outside === [];
 

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Autofill\Tests\Listeners;
 
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Listeners\UnfilledDraftRefuser;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(UnfilledDraftRefuser::class)]
 final class UnfilledDraftRefuserTest extends EngineTestCase

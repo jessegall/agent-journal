@@ -62,7 +62,7 @@ final readonly class HandedModelValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'handed-model:4';
+        return 'handed-model:5';
     }
 
     /**
@@ -152,8 +152,8 @@ final readonly class HandedModelValidator extends CodeValidator
     }
 
     /**
-     * Whether others hand the class a record's values: no model, no command handler, no class made from a record, no part
-     * of a page and no exception.
+     * Whether others hand the class a record's values: no model, no command handler, no policy, no class made from a
+     * record, no part of a page and no exception.
      *
      * @param  ClassLike  $class
      * @param  Closure(string, class-string): bool  $isBelow
@@ -163,7 +163,7 @@ final readonly class HandedModelValidator extends CodeValidator
     {
         $name = $class->namespacedName?->toString();
 
-        if ($name === null || str_contains($name, '\\Http\\') || in_array($name, self::EXCEPTIONS, true)) {
+        if ($name === null || str_contains($name, '\\Http\\') || str_contains($name, '\\Policies\\') || in_array($name, self::EXCEPTIONS, true)) {
             return false;
         }
 

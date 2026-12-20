@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Mcp\Tools\IndexProfilesTool;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexProfilesTool::class)]
 final class IndexProfilesToolTest extends EngineTestCase

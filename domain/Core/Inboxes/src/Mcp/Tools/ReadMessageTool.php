@@ -8,13 +8,13 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('messages_read')]
 #[Description('inboxes.mcp.tools.read_message.description.opens_a_message')]
 final class ReadMessageTool extends CommandTool
 {
-    protected string $name = 'messages_read';
-
     protected string $command = ReadMessageCommand::class;
 
     /**

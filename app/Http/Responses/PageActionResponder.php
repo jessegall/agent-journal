@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use App\Engine\Options\Option;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Dialogs\OpenDialogReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Str;
@@ -39,7 +41,7 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
      * {@inheritDoc}
      */
     #[Override]
-    public function backWithNotice(string $notice): RedirectResponse
+    public function backWithNotice(Option|string $notice): RedirectResponse
     {
         $this->flash($notice);
 
@@ -50,7 +52,7 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
      * {@inheritDoc}
      */
     #[Override]
-    public function afterDelete(string $recordId, string $notice): RedirectResponse
+    public function afterDelete(string $recordId, Option|string $notice): RedirectResponse
     {
         $previous = $this->redirect->getUrlGenerator()->previousPath();
         $record = "/{$recordId}";
@@ -68,7 +70,7 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
      * {@inheritDoc}
      */
     #[Override]
-    public function redirectWithNotice(string $address, string $notice): RedirectResponse
+    public function redirectWithNotice(string $address, Option|string $notice): RedirectResponse
     {
         $this->flash($notice);
 
@@ -76,11 +78,24 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
     }
 
     /**
-     * Shows the notice on the next page; an empty one is not shown.
+     * {@inheritDoc}
      */
-    private function flash(string $notice): void
+    #[Override]
+    public function backWithDialog(DialogReferenceData $dialog): RedirectResponse
     {
-        foreach (Option::fromValue($notice) as $shown) {
+        $this->inertia->flash(OpenDialogReader::VALUE_NAME, $dialog->toArray());
+
+        return $this->redirect->back();
+    }
+
+    /**
+     * Shows the notice on the next page, when there is one.
+     *
+     * @param  Option<string>|string  $notice
+     */
+    private function flash(Option|string $notice): void
+    {
+        foreach (Option::ensure($notice) as $shown) {
             $this->inertia->flash(self::NOTICE, $shown);
         }
     }

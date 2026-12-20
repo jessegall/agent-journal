@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -14,6 +12,8 @@ use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(WriteChatMessageController::class)]
 final class WriteChatMessageControllerTest extends EngineTestCase
@@ -89,7 +89,12 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'First']);
 
-        $firstId = $this->messagesWrittenBy($chat->id, $this->app->make(CurrentActor::class)->actor()->actorId())[0]->id;
+        $actorId = $this->app->make(CurrentActor::class)->actor()->actorId();
+
+        $firstId = $this->messagesWrittenBy(
+            $chat->id,
+            $actorId,
+        )[0]->id;
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", [
             'body' => 'Second',

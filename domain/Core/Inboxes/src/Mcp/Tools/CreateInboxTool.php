@@ -13,13 +13,13 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('inboxes_create')]
 #[Description('inboxes.mcp.tools.create_inbox.description')]
 final class CreateInboxTool extends CommandTool
 {
-    protected string $name = 'inboxes_create';
-
     protected string $command = CreateInboxCommand::class;
 
     public function __construct(

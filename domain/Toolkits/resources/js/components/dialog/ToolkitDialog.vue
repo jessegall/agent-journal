@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { router, useForm, usePage } from "@inertiajs/vue3";
+import { useForm, usePage } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import DialogTitle from "@components/dialog/DialogTitle.vue";
-import ReadingDialog from "@components/dialog/ReadingDialog.vue";
+import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import Field from "@components/form/Field.vue";
 import { translate } from "@shared/translate";
+import { useDialog } from "@shared/useDialog";
 import ToolkitPickList from "../list/ToolkitPickList.vue";
 import ToolForm from "../tool/ToolForm.vue";
 import { emptyTool, reviewOf, toolValues, type ToolDraft } from "../../composables/toolDraft";
-import type { ToolEditorData, ToolkitEditorData, ToolkitEditorReviewData } from "@generated/types/toolkits";
+import type { CreateToolkitDialog, ToolkitEditorData } from "@generated/types/toolkits";
 
 /**
  * A new toolkit, a copy of one or a change to one made here: its name and what goes in it, and New tool, which makes a
@@ -22,6 +23,7 @@ import type { ToolEditorData, ToolkitEditorData, ToolkitEditorReviewData } from 
 // ----------[ Types ]----------
 
 type Step = "toolkit" | "tool";
+type ToolkitDialogValues = Required<Omit<CreateToolkitDialog, "review">> & Pick<CreateToolkitDialog, "review">;
 
 type MadeTool = {
     name: string;
@@ -31,10 +33,7 @@ type MadeTool = {
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    mode: "create" | "copy" | "edit";
-    editor?: ToolkitEditorData;
-    editorReview?: ToolkitEditorReviewData;
-    toolEditor?: ToolEditorData;
+    content?: ToolkitDialogValues;
 }>();
 
 defineOptions({
@@ -67,23 +66,26 @@ const step = ref<Step>("toolkit");
 const tool = ref<ToolDraft | null>(null);
 const madePins = ref<string[]>([]);
 const madeTool = ref<MadeTool | null>(null);
-const revision = ref(0);
 const isSaving = ref(false);
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 // ----------[ Composables ]----------
 
 const page = usePage();
+const { reload } = useDialog();
 
 // ----------[ Computed ]----------
 
+const mode = computed(() => props.content?.mode);
+const editor = computed(() => props.content?.editor);
+const toolEditor = computed(() => props.content?.tool);
 const requested = computed(() => [name.value.trim(), ...chosen.value].join(" "));
-const review = computed(() => (props.editorReview?.requested === requested.value ? props.editorReview : null));
+const review = computed(() => (props.content?.review?.requested === requested.value ? props.content.review : null));
 const refusal = computed(() => Object.values(page.props.errors ?? {})[0] ?? "");
 const problem = computed(() => review.value?.problem || refusal.value);
 const isToolStep = computed(() => step.value === "tool");
-const title = computed(() => (isToolStep.value ? translate("toolkits.frontend.tool.title") : TITLES[props.mode]));
-const toolReview = computed(() => (props.toolEditor && tool.value ? reviewOf(tool.value, props.toolEditor) : null));
+const title = computed(titleOfStep);
+const toolReview = computed(() => (toolEditor.value && tool.value ? reviewOf(tool.value, toolEditor.value) : null));
 
 const toolkitName = computed(() =>
     name.value.trim()
@@ -113,8 +115,8 @@ const isLineBad = computed(() => {
 
 // ----------[ Watchers ]----------
 
-watch(() => props.editor, fill, { once: true });
-watch(() => props.editor, takeMadeTool);
+watch(editor, fill, { once: true });
+watch(editor, takeMadeTool);
 watch(requested, requestReviewSoon);
 
 // ----------[ Lifecycle ]----------
@@ -122,6 +124,12 @@ watch(requested, requestReviewSoon);
 onBeforeUnmount(() => clearTimeout(timer));
 
 // ----------[ Methods ]----------
+
+function titleOfStep(): string | undefined {
+    if (isToolStep.value) return translate("toolkits.frontend.tool.title");
+
+    return mode.value ? TITLES[mode.value] : undefined;
+}
 
 function fill(editor: ToolkitEditorData | undefined): void {
     name.value = editor?.name ?? "";
@@ -134,16 +142,11 @@ function requestReviewSoon(): void {
 }
 
 function requestReview(): void {
-    router.reload({
-        only: ["editorReview"],
-        data: { mode: props.mode, named: name.value.trim(), picks: chosen.value },
-        preserveUrl: true,
-        preserveErrors: false,
-    });
+    reload({ only: ["review"], data: { named: name.value.trim(), picks: chosen.value } });
 }
 
 function openTool(): void {
-    if (props.toolEditor) tool.value = emptyTool(props.toolEditor);
+    if (toolEditor.value) tool.value = emptyTool(toolEditor.value);
 
     step.value = "tool";
 }
@@ -153,12 +156,12 @@ function backToToolkit(): void {
 }
 
 function addTool(): void {
-    if (!props.toolEditor || !props.editor || !tool.value || !toolReview.value?.isReady) return;
+    if (!toolEditor.value || !editor.value || !tool.value || !toolReview.value?.isReady) return;
 
-    const made = { name: tool.value.name.trim(), knownPins: props.editor.picks.map((pick) => pick.pin) };
+    const made = { name: tool.value.name.trim(), knownPins: editor.value.picks.map((pick) => pick.pin) };
 
-    useForm(toolValues(tool.value)).post(props.toolEditor.saveHref, {
-        only: ["toolEditor"],
+    useForm(toolValues(tool.value)).post(toolEditor.value.saveHref, {
+        only: ["errors"],
         preserveScroll: true,
         preserveState: true,
         onStart: () => (isSaving.value = true),
@@ -170,7 +173,7 @@ function addTool(): void {
 function readMadeTool(made: MadeTool): void {
     madeTool.value = made;
     step.value = "toolkit";
-    revision.value++;
+    reload({ only: ["editor"] });
 }
 
 function takeMadeTool(editor: ToolkitEditorData | undefined): void {
@@ -189,16 +192,16 @@ function isNewPin(pin: string): boolean {
 }
 
 function save(): void {
-    if (!props.editor || !review.value?.preview) return;
+    if (!editor.value || !review.value?.preview) return;
 
     const values = {
         name: name.value.trim(),
-        version: props.editor.version,
+        version: editor.value.version,
         contents: chosen.value,
         preview: review.value.preview,
     };
 
-    useForm(values).post(props.editor.saveHref, {
+    useForm(values).post(editor.value.saveHref, {
         preserveScroll: true,
         preserveState: true,
         onStart: () => (isSaving.value = true),
@@ -209,15 +212,10 @@ function save(): void {
 </script>
 
 <template>
-    <ReadingDialog
+    <OpenedDialog
+        body-height="tall"
         :title="title"
-        :only="['editor', 'toolEditor']"
-        :values="{ mode }"
-        :revision="revision"
-        transient
-        :waiting-text="translate('toolkits.frontend.editor.waiting')"
         :close-label="isToolStep ? undefined : translate('toolkits.frontend.editor.cancel')"
-        @close="emit('close')"
     >
         <template v-if="isToolStep" #header>
             <div class="flex min-w-0 items-center gap-1.5">
@@ -237,7 +235,7 @@ function save(): void {
             <ToolForm v-model="tool" :editor="toolEditor" />
         </template>
         <template v-else-if="editor">
-            <div class="bg-bg">
+            <div>
                 <div class="border-b border-line px-4 py-3.5">
                     <Field
                         v-model="name"
@@ -251,7 +249,7 @@ function save(): void {
                 <ToolkitPickList v-model="chosen" :picks="editor.picks" :made-pins="madePins" @new-tool="openTool" />
             </div>
         </template>
-        <template #summary>
+        <template #secondary>
             <p
                 class="line-clamp-2 text-small"
                 :class="isLineBad ? 'text-danger' : 'text-text-2'"
@@ -272,9 +270,9 @@ function save(): void {
             </template>
             <template v-else>
                 <PrimaryButton :disabled="!review?.preview" :pending="isSaving" data-toolkit-save @click="save">
-                    {{ SAVE_LABELS[mode] }}
+                    {{ mode && SAVE_LABELS[mode] }}
                 </PrimaryButton>
             </template>
         </template>
-    </ReadingDialog>
+    </OpenedDialog>
 </template>

@@ -7,15 +7,16 @@ namespace Tests\Engine;
 use App\Engine\Bus\Exceptions\CommandNameTaken;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Journal;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Filesystem\Filesystem;
 use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\SameName;
 use Tests\Engine\Fixtures\SameName\SameNameDomain;
 use Tests\Engine\Fixtures\TestDomain;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(HandlerRegistry::class)]
 final class HandlerRegistryTest extends EngineTestCase
@@ -52,6 +53,6 @@ final class HandlerRegistryTest extends EngineTestCase
         $switches = $this->app->make(SwitchedOffDomainReader::class);
         $registry = new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors, $switches, new NullLogger());
 
-        return new HandlerRegistry($registry);
+        return new HandlerRegistry(new Journal($registry, $this->app->make(ReflectorFactory::class)));
     }
 }

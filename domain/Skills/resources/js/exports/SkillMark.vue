@@ -14,7 +14,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="max-h-80 overflow-y-auto px-4 py-3" data-skill-mark>
+    <div class="px-4 py-3" data-skill-mark>
         <RichText :html="content.html" />
     </div>
 </template>

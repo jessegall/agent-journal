@@ -4,70 +4,58 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
-use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
-use Domain\Documents\Data\CreateDocumentData;
-use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Http\Pages\DocumentRevisionPage;
+use Domain\Documents\Tests\Support\SeedsDocuments;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(DocumentRevisionPage::class)]
 final class DocumentRevisionPageTest extends EngineTestCase
 {
-    private const string FIRST_TEXT = 'First text.';
+    use SeedsDocuments;
 
-    private const string SECOND_TEXT = 'Second text.';
-
-    public function test_a_revision_opens_from_the_history_with_its_own_text_number_and_who_saved_it(): void
+    public function test_an_earlier_version_is_only_read_and_can_be_restored(): void
     {
-        $actor = $this->actor();
+        $this->actor();
 
-        $document = $this->dispatch(
-            new CreateDocumentCommand(
-                CreateDocumentData::new(title: 'Plan', abstract: 'What we do next.', body: self::FIRST_TEXT),
-            ),
-        );
+        $document = $this->document();
 
-        $this->dispatch(new UpdateDocumentCommand($document->id, UpdateDocumentData::new(body: self::SECOND_TEXT)));
+        $this->writeLater($document, 'Second text.');
 
-        $first = route('documents.revision', [
+        $href = route('documents.revision', [
             'document' => $document->id,
             'revision' => 1,
         ]);
 
-        $name = $this->app->make(ActorNameReader::class)->nameOf($actor->actorId());
+        $page = $this->get($href)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('text.body', self::FIRST_BODY)
+            ->where('text.saveHref', null)
+            ->where('text.previousBody', null)
+            ->where('versions.1.isShown', true)
+            ->where('panel.openKey', 'history'));
 
-        $this->get(route('documents.show', $document->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.factSections.0.lines.1.href', $first)
-            ->where('reader.bodyHtml', str_contains(?, self::SECOND_TEXT)));
+        $this->from($href)
+            ->post($page->inertiaProps('text.primaryAction.href'))
+            ->assertRedirect(route('documents.show', $document->id));
 
-        $this->get($first)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.bodyHtml', str_contains(?, self::FIRST_TEXT))
-            ->where('reader.meta', __('documents.revision.reader.meta', [
-                'document' => $document->number,
-                'revision' => 1,
-            ]))
-            ->where('reader.fields.0.value', $name)
-            ->where('reader.sections.0.lines.0.href', route('documents.show', $document->id)));
+        $this->assertDatabaseHas('documents', [
+            'id' => $document->id,
+            'body' => self::FIRST_BODY,
+        ]);
     }
 
     public function test_a_revision_the_document_does_not_have_is_not_found(): void
     {
         $this->actor();
 
-        $document = $this->dispatch(
-            new CreateDocumentCommand(
-                CreateDocumentData::new(title: 'Plan', abstract: 'What we do next.', body: self::FIRST_TEXT),
-            ),
-        );
+        $document = $this->document();
 
-        $this->withExceptionHandling()->get(route('documents.revision', [
-            'document' => $document->id,
-            'revision' => 9,
-        ]))
+        $this->withExceptionHandling()
+            ->get(route('documents.revision', [
+                'document' => $document->id,
+                'revision' => 9,
+            ]))
             ->assertNotFound();
     }
 }

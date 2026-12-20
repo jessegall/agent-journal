@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Schema;
 use Override;
 use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\TestDomain;
+use Tests\Support\EngineTestCase;
 
 /**
  * The base of the engine's own tests: the engine with its test domain of boxes and books registered beside the
@@ -34,8 +33,9 @@ abstract class TestDomainTestCase extends EngineTestCase
 
         $domains = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class), $this->app->make(SwitchedOffDomainReader::class), new NullLogger());
 
+        $this->restartDomains();
+
         $this->app->instance(DomainRegistry::class, $domains);
-        $this->app->instance(HandlerRegistry::class, new HandlerRegistry($domains));
 
         $this->app->forgetScopedInstances();
 

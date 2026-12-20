@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\MockServer;
+use App\Engine\Options\Option;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\MockServer;
 
 #[ScriptTest('app/Drivers/resources/journal-hook.sh')]
 final class JournalHookScriptTest extends EngineTestCase
@@ -22,6 +23,10 @@ final class JournalHookScriptTest extends EngineTestCase
         <?php
 
         header('Content-Type: application/json');
+
+        if (getenv('RECEIVED') !== false) {
+            file_put_contents(getenv('RECEIVED'), file_get_contents('php://input'));
+        }
 
         echo getenv('REPLY');
         PHP;
@@ -80,14 +85,64 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertStringContainsString('unreadable', $result->errorOutput());
     }
 
+    public function test_only_the_last_lines_of_a_transcript_are_read(): void
+    {
+        $response = static fn (int $tokens): string => json_encode([
+            'type' => 'assistant',
+            'message' => ['usage' => ['input_tokens' => $tokens]],
+        ], JSON_THROW_ON_ERROR);
+
+        $short = str_repeat("{\"type\":\"user\"}\n", 98);
+
+        $long = json_encode([
+            'type' => 'user',
+            'text' => str_repeat('a', 300_000),
+        ], JSON_THROW_ON_ERROR)."\n";
+
+        $this->assertSame(700, $this->tokensIn($response(700)."\n".$short)->getOrElse(0));
+        $this->assertTrue($this->tokensIn($response(700)."\n".$short."{}\n{}\n")->isEmpty());
+        $this->assertTrue($this->tokensIn($response(700)."\n".$long)->isEmpty());
+        $this->assertSame(900, $this->tokensIn($response(700)."\n".$long.$response(900)."\n")->getOrElse(0));
+    }
+
+    /**
+     * The tokens the hook reports for the transcript; none when it found none.
+     *
+     * @param  string  $transcript
+     * @return Option<int>
+     */
+    private function tokensIn(string $transcript): Option
+    {
+        $folder = sys_get_temp_dir().'/journal-transcript-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        File::put("{$folder}/transcript.jsonl", $transcript);
+
+        $this->relay(
+            ['exitCode' => 0],
+            'Stop',
+            json_encode(['transcript_path' => "{$folder}/transcript.jsonl"], JSON_THROW_ON_ERROR),
+            "{$folder}/received.json",
+        );
+
+        $received = File::json("{$folder}/received.json");
+
+        File::deleteDirectory($folder);
+
+        return Option::fromArraysValue($received, 'journal_context_tokens');
+    }
+
     /**
      * Runs the hook against a journal that answers with the reply.
      *
      * @param  array<string, mixed>  $reply
      * @param  string  $hookType
+     * @param  string  $payload  the hook's JSON
+     * @param  string|null  $received  the file the journal writes what it was sent to
      * @return ProcessResult
      */
-    private function relay(array $reply, string $hookType): ProcessResult
+    private function relay(array $reply, string $hookType, string $payload = '{}', string|null $received = null): ProcessResult
     {
         $folder = sys_get_temp_dir().'/journal-hook-'.Str::random(8);
         $router = "{$folder}/router.php";
@@ -96,15 +151,21 @@ final class JournalHookScriptTest extends EngineTestCase
 
         File::put($router, self::ROUTER);
 
-        $journal = MockServer::start($router, ['REPLY' => json_encode($reply, JSON_THROW_ON_ERROR)]);
+        $environment = array_filter([
+            'REPLY' => json_encode($reply, JSON_THROW_ON_ERROR),
+            'RECEIVED' => $received,
+        ]);
+
+        $journal = MockServer::start($router, $environment);
 
         File::put("{$folder}/origin", $journal->address()."\n");
 
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => 'token',
+            'JOURNAL_CONTEXT_USAGE_READER' => base_path('app/Drivers/Claude/resources/context-usage.jq'),
         ])
-            ->input('{}')
+            ->input($payload)
             ->run(['sh', base_path('app/Drivers/resources/journal-hook.sh'), 'claude', $hookType]);
 
         $journal->stop();

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(BuildCacheChoiceWriter::class)]
 final class BuildCacheChoiceWriterTest extends EngineTestCase

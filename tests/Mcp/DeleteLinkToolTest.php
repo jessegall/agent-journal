@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\DeleteLinkTool;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(DeleteLinkTool::class)]
 final class DeleteLinkToolTest extends EngineTestCase

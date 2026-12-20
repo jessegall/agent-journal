@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Http\Pages\RuleShowPage;
 use Domain\Rules\Resources\RuleResource;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(RuleShowPage::class)]
 final class RuleShowPageTest extends EngineTestCase

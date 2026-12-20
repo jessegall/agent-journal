@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import ActionRow from "@components/layout/ActionBar.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import DockerFolderSection from "./DockerFolderSection.vue";
-import ReadingDialog from "@components/dialog/ReadingDialog.vue";
+import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import FactItem from "@components/list/FactItem.vue";
 import FactList from "@components/list/FactList.vue";
 import type { ProjectDockerData } from "@generated/types/projects";
@@ -15,8 +14,7 @@ import { translate } from "@shared/translate";
 // ----------[ Setup ]----------
 
 defineProps<{
-    projectId: string;
-    projectDocker?: ProjectDockerData;
+    content?: ProjectDockerData;
 }>();
 
 const emit = defineEmits<{
@@ -24,35 +22,25 @@ const emit = defineEmits<{
 }>();
 
 const TITLE = translate("projects.frontend.docker.project_docker_dialog.title");
-const READING = translate("projects.frontend.docker.project_docker_dialog.reading");
 const CLOSE = translate("projects.frontend.docker.project_docker_dialog.close");
 </script>
 
 <template>
-    <ReadingDialog
-        :title="TITLE"
-        only="projectDocker"
-        :values="{ record: projectId }"
-        :waiting-text="READING"
-        :close-label="CLOSE"
-        @close="emit('close')"
-    >
-        <template v-if="projectDocker">
-            <div class="flex flex-col gap-4 px-5 py-4">
-                <p class="text-body text-text-2" v-text="projectDocker.note" />
+    <OpenedDialog :title="TITLE" :close-label="CLOSE">
+        <template v-if="content">
+            <div class="flex flex-col gap-4 px-4 pt-3.5 pb-4">
+                <p class="text-body text-text-2" v-text="content.note" />
                 <FactList fixed-terms>
-                    <FactItem :term="projectDocker.diskLabel">{{ projectDocker.disk }}</FactItem>
+                    <FactItem :term="content.diskLabel">{{ content.disk }}</FactItem>
                 </FactList>
-                <template v-for="folder in projectDocker.folders" :key="folder.heading">
+                <template v-for="folder in content.folders" :key="folder.heading">
                     <DockerFolderSection :folder="folder" />
                 </template>
-                <template v-if="!projectDocker.folders.length">
-                    <p class="text-body text-text-3" v-text="projectDocker.emptyNotice" />
+                <template v-if="!content.folders.length">
+                    <p class="text-body text-text-3" v-text="content.emptyNotice" />
                 </template>
-                <ActionRow>
-                    <PageActionButton :action="projectDocker.switchAction" />
-                </ActionRow>
             </div>
         </template>
-    </ReadingDialog>
+        <template v-if="content" #secondary><PageActionButton :action="content.switchAction" /></template>
+    </OpenedDialog>
 </template>

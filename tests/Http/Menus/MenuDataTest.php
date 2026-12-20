@@ -6,14 +6,14 @@ namespace Tests\Http\Menus;
 
 use App\Engine\Options\Option;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(MenuData::class)]
 final class MenuDataTest extends EngineTestCase

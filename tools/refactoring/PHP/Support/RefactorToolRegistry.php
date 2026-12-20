@@ -82,8 +82,8 @@ use Tools\Refactoring\PHP\Tools\Domains\CommandIdReadWriter;
 use Tools\Refactoring\PHP\Tools\Domains\CommandMerger;
 use Tools\Refactoring\PHP\Tools\Domains\CommandReturnWriter;
 use Tools\Refactoring\PHP\Tools\Domains\DeleteActionWriter;
-use Tools\Refactoring\PHP\Tools\Domains\DomainCommandRegistrar;
 use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
+use Tools\Refactoring\PHP\Tools\Domains\FactAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerChildBinder;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
@@ -114,6 +114,7 @@ use Tools\Refactoring\PHP\Tools\Frontend\ComponentSplitter;
 use Tools\Refactoring\PHP\Tools\Frontend\ConstantRenamer;
 use Tools\Refactoring\PHP\Tools\Frontend\DerivedPropertyMover;
 use Tools\Refactoring\PHP\Tools\Frontend\NullComparisonShortener;
+use Tools\Refactoring\PHP\Tools\Frontend\TemplateConditionWriter;
 use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
 use Tools\Refactoring\PHP\Tools\Models\CastClassWriter;
 use Tools\Refactoring\PHP\Tools\Models\ChangeEventWriter;
@@ -258,12 +259,12 @@ final class RefactorToolRegistry
         'flat-templates' => TemplateFlattener::class,
         'null-comparisons' => NullComparisonShortener::class,
         'split-component' => ComponentSplitter::class,
+        'template-conditions' => TemplateConditionWriter::class,
         'unused-command-properties' => UnusedCommandPropertyRemover::class,
         'authenticated-actors' => AuthenticatedActorMover::class,
         'inline-store-calls' => StoreCallInliner::class,
         'store-interfaces' => StoreInterfaceWriter::class,
         'state-attributes' => StateAttributeWriter::class,
-        'domain-commands' => DomainCommandRegistrar::class,
         'driver-classes' => DriverClassWriter::class,
         'hook-attributes' => HookAttributeWriter::class,
         'page-routes' => PageRouteMover::class,
@@ -274,6 +275,7 @@ final class RefactorToolRegistry
         'command-id-reads' => CommandIdReadWriter::class,
         'handler-children' => HandlerChildBinder::class,
         'tool-data' => ToolDataWriter::class,
+        'fact-attributes' => FactAttributeWriter::class,
         'reload-signals' => ReloadSignalWriter::class,
         'option-cast-attributes' => OptionCastAttributeRemover::class,
         'tool-commands' => ToolCommandWriter::class,

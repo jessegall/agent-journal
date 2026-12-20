@@ -112,7 +112,9 @@ final class CompiledScriptCache
         $held = Option::fromValue($this->scripts[$revision->id] ?? null);
 
         $current = $held->filter(
-            static fn (CachedScript $found): bool => $found->name === $script->name && $found->binding->isSameAs($binding),
+            static fn (
+                CachedScript $found,
+            ): bool => $found->name === $script->name && $found->binding->isSameAs($binding),
         );
 
         if ($current->isDefined()) {

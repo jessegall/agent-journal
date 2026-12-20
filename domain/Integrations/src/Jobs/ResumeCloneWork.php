@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Integrations\Models\RepositoryImport;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -12,6 +13,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 /**
  * Queues the clone of every import that still waits, so a clone a restart stopped goes on.
  */
+#[RunEvery(1)]
 final class ResumeCloneWork implements BusMessage, ShouldQueue
 {
     /**

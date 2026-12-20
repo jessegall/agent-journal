@@ -4,12 +4,11 @@ import Tab from "@components/tabs/Tab.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
 import ChatTabLabel from "./ChatTabLabel.vue";
-import ChatTabsMore from "./ChatTabsMore.vue";
+import HiddenTabsButton from "./HiddenTabsButton.vue";
 
 /**
- * The chats you have open, each a tab that can be closed or dragged to another place. The open one has a small arrow
- * that opens the list of chats; the tabs that do not fit go behind a number at the end, the one opened longest ago
- * first, and a chat that needs you never goes behind it unseen.
+ * The chats you have open, each a tab that can be closed or dragged to another place. The tabs that do not fit go behind
+ * a number at the end, the one opened longest ago first, but never a chat that needs you.
  */
 
 // ----------[ Setup ]----------
@@ -21,10 +20,11 @@ const props = defineProps<{
 const emit = defineEmits<{
     closeTab: [key: string];
     moveTab: [key: string, before: string | null];
-    openChoices: [anchor: HTMLElement];
+    openSwitcher: [anchor: HTMLElement];
 }>();
 
 const NUMBER_WIDTH = 52;
+const END_WIDTH = 34;
 const UNKNOWN_TAB_WIDTH = 150;
 const TAB_GAP = 2;
 
@@ -63,7 +63,7 @@ onBeforeUnmount(() => observer.disconnect());
 // ----------[ Methods ]----------
 
 function measureBand(): void {
-    bandWidth.value = band.value?.clientWidth ?? 0;
+    bandWidth.value = Math.max(0, (band.value?.clientWidth ?? 0) - END_WIDTH);
 }
 
 function remember(): void {
@@ -102,14 +102,14 @@ function fit(): void {
     void nextTick(remember);
 }
 
-function openChoices(event: Event): void {
-    emit("openChoices", event.currentTarget as HTMLElement);
+function openSwitcher(event: Event): void {
+    emit("openSwitcher", event.currentTarget as HTMLElement);
 }
 
-function openChoicesFromKey(event: KeyboardEvent): void {
+function openSwitcherFromKey(event: KeyboardEvent): void {
     if (event.key === "ArrowDown") {
         event.preventDefault();
-        openChoices(event);
+        openSwitcher(event);
     }
 }
 </script>
@@ -140,16 +140,17 @@ function openChoicesFromKey(event: KeyboardEvent): void {
                         :href="tab.key === layout.currentKey ? undefined : tab.href"
                         :data-chat-tab="tab.key"
                         :aria-haspopup="tab.key === layout.currentKey ? 'listbox' : undefined"
-                        @click="tab.key === layout.currentKey && openChoices($event)"
-                        @keydown="tab.key === layout.currentKey && openChoicesFromKey($event)"
+                        @click="tab.key === layout.currentKey && openSwitcher($event)"
+                        @keydown="tab.key === layout.currentKey && openSwitcherFromKey($event)"
                     >
                         <ChatTabLabel :tab="tab" :is-open="tab.key === layout.currentKey" />
                     </Tab>
                 </template>
             </template>
             <template v-if="hiddenTabs.length > 0" #end>
-                <ChatTabsMore :tabs="hiddenTabs" @open="emit('openChoices', $event)" />
+                <HiddenTabsButton :tabs="hiddenTabs" @open="emit('openSwitcher', $event)" />
             </template>
         </Tabs>
+        <slot name="end" />
     </div>
 </template>

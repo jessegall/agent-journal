@@ -11,25 +11,23 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Attributes\DataResolver;
-use App\Http\Data\DeletionData;
+use App\Http\AppContext\BreadcrumbData;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\WayData;
+use App\Http\Dialogs\AgentFilesDialog;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\Route;
-use App\Http\Support\AgentFilesDialog;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Events\VolumeEvent;
 use Domain\Projects\Http\Filters\UnusedFilesFilter;
-use Domain\Projects\Http\Resolvers\DeletedAgentFilesResolver;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Models\UnusedVolume;
 use Illuminate\Database\Eloquent\Collection;
-use Inertia\OptionalProp;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -40,15 +38,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * @extends ListPageLayout<UnusedVolume>
  */
 #[TypeScript]
+#[Dialog(AgentFilesDialog::class)]
 #[Route('/projects/unused-files', 'projects.unused-files')]
 final class UnusedFilesPage extends ListPageLayout
 {
-    /**
-     * What would be lost with the files of the deleted agent whose Delete opened, read only then.
-     */
-    #[DataResolver(DeletedAgentFilesResolver::class)]
-    public OptionalProp|DeletionData $deletion;
-
     /**
      * {@inheritDoc}
      */
@@ -130,23 +123,6 @@ final class UnusedFilesPage extends ListPageLayout
     }
 
     /**
-     * A dialog for the files of each deleted agent.
-     */
-    #[Override]
-    protected function dialogs(): array
-    {
-        $dialogs = [];
-
-        foreach (UnusedVolume::query()->notDeleted()->get() as $volume) {
-            foreach ($volume->scratch_volume_id as $scratchVolumeId) {
-                $dialogs[] = AgentFilesDialog::of($scratchVolumeId);
-            }
-        }
-
-        return $dialogs;
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -213,5 +189,14 @@ final class UnusedFilesPage extends ListPageLayout
     protected function ways(): array
     {
         return [WayData::of(Icon::File, self::inspectionAction(), __('projects.pages.unused_files.way_line'))];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function stepsAbove(): array
+    {
+        return [BreadcrumbData::to(__('projects.title'), route('projects.index'))];
     }
 }

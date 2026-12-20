@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
+use App\Drivers\Claude;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
@@ -22,10 +23,8 @@ use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Support\AgentFilesDialog;
+use App\Http\Dialogs\AgentFilesDialog;
 use Domain\Comments\Http\CommentForm;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
@@ -45,6 +44,8 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(AgentShowPage::class)]
 final class AgentShowPageTest extends EngineTestCase
@@ -80,8 +81,8 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.settings.1.title', __('agents.reader_effort'))
             ->where('reader.settings.1.choices', fn (
                 Collection $choices,
-            ): bool => $choices->firstWhere('isCurrent', true)['label'] === 'low'
-                && $choices->doesntContain('label', 'haiku'))
+            ): bool => $choices->firstWhere('isCurrent', true)['label'] === Claude\Effort::Low->label()
+                && $choices->doesntContain('label', Claude\Model::Haiku->label()))
             ->where('reader.body', __('agents.reader.body', ['name' => 'Ada']))
             ->where('reader.menu.groups', fn (
                 Collection $groups,
@@ -107,8 +108,8 @@ final class AgentShowPageTest extends EngineTestCase
 
         $agent = $this->agentOn($this->codexAccount('Work'));
         $provider = new CodexAccountProvider();
-        $models = array_map(static fn (DriverModel $model): string => $model->key(), $provider->models());
-        $efforts = array_map(static fn (DriverEffort $effort): string => $effort->key(), $provider->efforts());
+        $models = array_map(static fn (DriverModel $model): string => $model->label(), $provider->models());
+        $efforts = array_map(static fn (DriverEffort $effort): string => $effort->label(), $provider->efforts());
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
@@ -229,19 +230,16 @@ final class AgentShowPageTest extends EngineTestCase
         $this->app->make(ScratchVolumeResolver::class)->volumeOf($agent->actorId());
 
         $scratchVolumeId = ScratchVolume::query()->sole()->id;
-        $dialog = DialogReferenceData::to(AgentFilesDialog::class)->for($scratchVolumeId)->key;
+        $dialog = DialogReferenceData::forRecord(AgentFilesDialog::class, $scratchVolumeId);
 
-        $this->get(
-            "/agents/{$agent->id}?record={$scratchVolumeId}",
-        )->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.files'))
-            ->where('reader.sections.0.lines.0.action.dialog.key', $dialog)
-            ->where('frame.dialogs.1.dialog.key', $dialog)
-            ->missing('deletion')
-            ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
-                ->where('deletion.sections.0.lines.0.text', 'notes.txt')
-                ->where('deletion.sections.0.lines.0.note', '2 KB')
-                ->where('deletion.line', __('core.agent_files_dialog.line'))));
+            ->where('reader.sections.0.lines.0.action.dialog.key', $dialog->key));
+
+        $this->assertDialog("/agents/{$agent->id}", $dialog, fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.sections.0.lines.0.text', 'notes.txt')
+            ->where('dialog.sections.0.lines.0.note', '2 KB')
+            ->where('dialog.line', __('core.agent_files_dialog.line')));
     }
 
     public function test_the_agent_shows_the_version_of_its_instructions_and_skills_in_use(): void
@@ -368,7 +366,7 @@ final class AgentShowPageTest extends EngineTestCase
         $this->play($runId, 'claude', 'subagent start');
 
         $agents = $this->domain(AgentsApi::class);
-        $parent = $agents->findOrFail($host->id);
+        $parent = $agents->findOrFailById($host->id);
         $child = Agent::query()->findOrFail($this->newestSubagentIn('7')->id);
 
         $this->get(route('agents.show', $child->id))->assertInertia(fn (AssertableInertia $page) => $page

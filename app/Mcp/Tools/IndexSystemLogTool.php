@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
@@ -19,10 +20,11 @@ use Override;
  *
  * @extends IndexTool<SystemLogEntry>
  */
+#[Name('system_log_index')]
 #[Description('core.mcp.tools.index_system_log.description')]
 final class IndexSystemLogTool extends IndexTool
 {
-    protected string $name = 'system_log_index';
+    protected bool $isNumbered = false;
 
     /**
      * {@inheritDoc}

@@ -11,16 +11,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
  * @extends IndexTool<Agent>
  */
+#[Name('agents_index')]
 #[Description('agents.mcp.tools.index.description')]
 final class IndexAgentsTool extends IndexTool
 {
-    protected string $name = 'agents_index';
-
     #[Override]
     protected function query(Request $request): Builder
     {
@@ -31,7 +31,6 @@ final class IndexAgentsTool extends IndexTool
     protected function itemOf(Model $record): array
     {
         return [
-            'agent' => $record->number,
             'name' => $record->name,
             'model' => $record->model->key(),
         ];

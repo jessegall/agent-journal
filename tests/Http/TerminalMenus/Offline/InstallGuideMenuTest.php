@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Http\TerminalMenus\Offline;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallGuideMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(InstallGuideMenu::class)]
 final class InstallGuideMenuTest extends EngineTestCase
@@ -26,10 +26,7 @@ final class InstallGuideMenuTest extends EngineTestCase
 
         $this->assertSame(['header', 'text', 'list', 'keys'], $this->typesOf($sections));
 
-        $expected = $this->selectionsOf([
-            MenuAction::goOn(),
-            MenuAction::close(),
-        ]);
+        $expected = $this->selectionsOf([MenuAction::goOn(), MenuAction::close()]);
 
         $actual = array_map($this->selectionOf(...), $sections[2]->items);
 

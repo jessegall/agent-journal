@@ -25,7 +25,7 @@ final readonly class ReplacedSkillPreviewExtension implements InstructionPreview
     public function addTo(InstructionPreviewData $preview, Actor $agent): InstructionPreviewData
     {
         $paths = $this->projectSkills->pathsOf($agent);
-        $replaced = Skill::query()->inFolders(array_keys($paths))->oldestNumberFirst()->get();
+        $replaced = Skill::offeredQuery()->inFolders(array_keys($paths))->oldestNumberFirst()->get();
         $added = $preview;
 
         foreach ($replaced as $skill) {

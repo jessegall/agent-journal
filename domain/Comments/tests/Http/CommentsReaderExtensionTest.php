@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Http;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\RecordReaderData;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Comments\Models\Comment;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(CommentsReaderExtension::class)]
 final class CommentsReaderExtensionTest extends EngineTestCase

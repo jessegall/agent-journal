@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayDelivery;
-use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Shell\Contracts\ProcessReader;
@@ -21,7 +21,8 @@ use Domain\Chat\Support\MarkRegistry;
  * Marks a new command in the chat its run works in; nothing for a command of a run of anything else or a chat that is
  * gone.
  */
-final readonly class MarkProcessOfChat implements DisplayOnly
+#[DisplayOnly]
+final readonly class MarkProcessOfChat
 {
     public function __construct(
         private CommandBus $commands,

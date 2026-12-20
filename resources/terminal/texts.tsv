@@ -5,6 +5,7 @@ access.given	The agents' Docker has the folders it was given.
 access.holds_home	it holds the home folder
 access.link	it is a link to another place
 access.missing	there is no such folder
+access.nested	it lies inside or around :folder, which the agents already have
 access.none_waiting	No folder waits for access.
 access.not_full_path	it is not written as a full path
 access.not_shown	The folder of :grant does not show in the agents' Docker.
@@ -24,8 +25,6 @@ connection.leftover_logins	journal: earlier chats left logins inside this projec
 connection.logins_out_of_git	Take those out of Git with git rm --cached, and sign in to the driver again to replace the login.
 connection.out_of_git	Take it out of Git with git rm -r --cached .journal, link the folder again, then run journal.
 connection.removed	journal: removed. Sign in to the driver again to replace the login those folders held.
-dev.database_created	The test database :database was created.
-dev.database_exists	The test database :database already exists.
 docker.access_refused	Docker is installed, but it does not let :user in yet: run sudo usermod -aG docker :user, log out and in again, then run the install line once more.
 docker.compose_failed	Docker Compose could not be installed: :reason
 docker.compose_password	Installing Docker Compose needs your password.
@@ -117,7 +116,7 @@ install.no_shared_folders	The journal's folders could not be made: check that yo
 install.no_updater	The journal cannot update itself on this machine yet: run ./update.sh in :folder to update.
 install.nothing_changed	Nothing was changed.
 install.nothing_more	Nothing more was done. Run the install line again to go on.
-install.open_setup	Open :address/setup to make the first user.
+install.open_setup	Open :address to make the first user.
 install.port_taken	Port :port is taken: name another with APP_PORT=<port>.
 install.replace_deletes	Replacing :folder deletes everything agents made there, also work that was never pushed or backed up:
 install.replace_question	Delete all of it? Type yes:
@@ -186,10 +185,12 @@ menu.stopped	The install was stopped. Run the install line again to go on.
 menu.waiting_for_docker	Waiting for Docker
 menu.web_ports_taken	Ports 80 and 443 are in use by another web server. Stop it, or choose Reverse proxy.
 menu.wsl_name	:name, Windows Subsystem for Linux
-stub.no_link	journal: this project has no confirmed server link.
+stub.changed_address	journal: :folder now names another journal than the one you linked, at :address. If you changed it yourself, link the folder again from its project page.
+stub.not_connected	journal: this folder is not linked to a journal; paste its line from the Projects page here.
 stub.not_linked	journal: :server is not a server linked to this project.
 stub.server_name	journal: --server needs a linked server name.
 stub.several_journals	journal: this folder is linked to more than one journal; pass --server followed by its name.
+stub.unknown_folder	journal: :folder is linked to :address, but not by you on this computer. Run journal there in a terminal to look at it first.
 switch.current	Current
 switch.off	Switching is off: no key is taken from the driver. Open the settings with journal settings.
 switch.set	:key now opens the settings over a running driver.
@@ -235,6 +236,7 @@ update.backing_up	Backing up the database to :file
 update.backup_failed	The database could not be backed up, so it was not migrated.
 update.building	Building the new version
 update.busy	Another update is running (process :process): wait for it, then run this again.
+update.clearing_space	The disk is nearly full, so what earlier versions left is cleared first
 update.compose_rejected	Compose does not accept the new release's compose.yaml.
 update.docker_needed	Docker is needed: install Docker Desktop or Docker Engine first.
 update.docker_silent	Docker does not answer: start Docker, then run this again.
@@ -246,6 +248,7 @@ update.image_not_built	The new version could not be built.
 update.journal_silent	The journal does not answer at port :port after the update.
 update.migration_failed	The migration failed. The database backup is in :folder.
 update.no_installed_commit	This folder has no .installed-commit: it was not installed with install.sh.
+update.no_space	The disk has :free GB free and the new version needs :needed GB. Free some space and update again.
 update.not_stopped	The journal could not stop taking new work, so nothing changed.
 update.old_release_back	The installed commit is still :commit; the files are the old release again.
 update.release_refused	The new release has a fault, so nothing changed: :problems

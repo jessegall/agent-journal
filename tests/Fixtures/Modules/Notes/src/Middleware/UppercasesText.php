@@ -19,7 +19,9 @@ final readonly class UppercasesText implements CommandMiddleware
         $command = $call->command();
 
         return $next(
-            $command instanceof WriteNoteCommand ? $call->replacedBy(new WriteNoteCommand(strtoupper($command->text))) : $call,
+            $command instanceof WriteNoteCommand ? $call->replacedBy(
+                new WriteNoteCommand(strtoupper($command->text)),
+            ) : $call,
         );
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
@@ -25,18 +26,23 @@ final readonly class StartScriptChatController
     ) {}
 
     /**
-     * Starts a chat about the script with its first message, and goes to it beside the editor.
+     * Starts a chat about the script with its first message, on the newest account the journal holds, and goes to it beside the editor.
      */
     public function __invoke(ScriptRequest $scriptRequest, StartScriptChatRequest $request): RedirectResponse
     {
         $script = $scriptRequest->record();
 
-        $conversation = $this->chat->startSubjectChat(
-            RecordReference::of($script),
+        $account = Account::query()->held()->newestFirst()->firstOrFail();
+
+        $conversation = $this->chat->createChat(
+            $account->id,
             $script->name,
-            new ScriptEditorProfile(),
-            $request->body(),
-            $request->files(),
+            $account->everydayModel()->key(),
+            $account->lowestEffort()->key(),
+            subject: RecordReference::of($script),
+            hiddenProfile: new ScriptEditorProfile(),
+            message: $request->body(),
+            files: $request->files(),
         );
 
         return $this->redirect->route('scripts.chat.show', [

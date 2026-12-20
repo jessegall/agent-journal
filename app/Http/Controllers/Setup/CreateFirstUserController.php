@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Setup;
 
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Http\Exceptions\SetupClosed;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
 use App\Http\Requests\CreateFirstUserRequest;
 use App\Models\User;
@@ -26,13 +25,10 @@ final readonly class CreateFirstUserController
     ) {}
 
     /**
-     * Creates the first user from the setup's draft and the password, signs them in and offers two-step sign-in, refusing
-     * once a user exists.
+     * Creates the first user from the setup's draft and the password, signs them in and offers two-step sign-in.
      */
     public function __invoke(CreateFirstUserRequest $request): RedirectResponse
     {
-        self::assertNoUserExists();
-
         $session = $request->session();
         $draft = FirstAccountDraftData::fromSession($session);
 
@@ -45,18 +41,6 @@ final readonly class CreateFirstUserController
         FirstAccountDraftData::forgetIn($session);
 
         return $this->redirect->route('setup.security');
-    }
-
-    /**
-     * Refuses once a user exists.
-     *
-     * @throws SetupClosed
-     */
-    private static function assertNoUserExists(): void
-    {
-        if (User::query()->exists()) {
-            throw SetupClosed::firstUserExists();
-        }
     }
 
     /**

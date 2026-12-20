@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Domains\Contracts\ExtensionProvider;
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\ReflectedProperty;
+use Domain\Scripts\Attributes\EnumWord;
 use Domain\Scripts\Attributes\Help;
+use Domain\Scripts\Attributes\Keyword;
+use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptBinding;
 use Domain\Scripts\Contracts\ScriptCommand;
 use Domain\Scripts\Contracts\ScriptCondition;
-use Domain\Scripts\Contracts\ScriptEnum;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Contracts\ScriptPage;
 use Domain\Scripts\Contracts\ScriptRecipient;
@@ -20,12 +22,13 @@ use Domain\Scripts\Contracts\ScriptScope;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Override;
 use PhpParser\Node;
+use PhpParser\Node\Attribute;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -52,7 +55,6 @@ final readonly class ScriptWordValidator extends CodeValidator
         ScriptScope::class,
         ScriptCommand::class,
         ScriptPage::class,
-        ScriptEnum::class,
         ScriptRecipient::class,
         ScriptBinding::class,
     ];
@@ -75,7 +77,7 @@ final readonly class ScriptWordValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'script-words:3';
+        return 'script-words:5';
     }
 
     /**
@@ -124,7 +126,7 @@ final readonly class ScriptWordValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'List each script class in extensions() of one domain class, and read a word of the language from its keyword, as IfKeyword::words().';
+        return 'List each script class among the extensions in the Registers of one domain class, and read a word of the language from its keyword, as Keyword::of(IfKeyword::class)->words.';
     }
 
     // ----------[ Internals ]----------
@@ -149,6 +151,14 @@ final readonly class ScriptWordValidator extends CodeValidator
 
         $facts = self::textsOf($class, $name, $where);
 
+        if ($reflector->get()->hasAttribute(Registers::class)) {
+            $facts = [...$facts, ...self::namedBy($class, $name)];
+        }
+
+        if ($reflector->get()->hasAttribute(EnumWord::class)) {
+            $facts[] = self::fact('filled', $name, EnumWord::class, $name);
+        }
+
         foreach ($reflector->get()->interfaces() as $interface) {
             $facts = [...$facts, ...self::factsOfInterface($file, $class, $name, $interface->name())];
         }
@@ -167,10 +177,6 @@ final readonly class ScriptWordValidator extends CodeValidator
      */
     private static function factsOfInterface(ParsedFile $file, Class_ $class, string $name, string $interface): array
     {
-        if ($interface === ExtensionProvider::class) {
-            return self::namedBy($class, $name);
-        }
-
         if (! in_array($interface, self::CONTRACTS, true)) {
             return [];
         }
@@ -236,7 +242,7 @@ final readonly class ScriptWordValidator extends CodeValidator
     }
 
     /**
-     * The words a keyword's words() method returns.
+     * The words a keyword's attribute gives it.
      *
      * @param  Class_  $class
      * @param  string  $name
@@ -244,17 +250,13 @@ final readonly class ScriptWordValidator extends CodeValidator
      */
     private static function wordsOf(Class_ $class, string $name): array
     {
-        $method = $class->getMethod('words');
-        $returns = $method === null ? [] : NodeIndex::findInstanceOf($method, Return_::class);
-        $facts = [];
+        $words = self::argumentOf($class, Keyword::class, 0);
 
-        foreach ($returns as $return) {
-            if ($return->expr instanceof String_) {
-                $facts[] = self::fact('words', $name, $return->expr->value, $name);
-            }
+        if (! $words instanceof String_) {
+            return [];
         }
 
-        return $facts;
+        return [self::fact('words', $name, $words->value, $name)];
     }
 
     /**
@@ -267,19 +269,31 @@ final readonly class ScriptWordValidator extends CodeValidator
      */
     private static function valueFaultsOf(ParsedFile $file, Class_ $class, string $name): array
     {
+        $values = self::argumentOf($class, WordOf::class, 2);
         $faults = [];
 
-        $method = $class->getMethod('values');
-
-        foreach ($method === null ? [] : self::classesNamedIn($method) as $values) {
-            $properties = $file->reflectorOf($values)->map(static fn ($reflector): array => $reflector->properties())->getOrElse([]);
+        foreach ($values === null ? [] : self::classesNamedIn($values) as $named) {
+            $properties = $file->reflectorOf($named)->map(static fn ($reflector): array => $reflector->properties())->getOrElse([]);
 
             foreach ($properties as $property) {
-                $faults = [...$faults, ...self::faultsOfValue($file, $values, $property, $name)];
+                $faults = [...$faults, ...self::faultsOfValue($file, $named, $property, $name)];
             }
         }
 
         return $faults;
+    }
+
+    /**
+     * What the attribute of the class is given at the place; null when the class has no such attribute.
+     */
+    private static function argumentOf(Class_ $class, string $attribute, int $position): Expr|null
+    {
+        $written = array_find(
+            NodeIndex::findInstanceOf($class->attrGroups, Attribute::class),
+            static fn (Attribute $found): bool => $found->name->toString() === $attribute,
+        );
+
+        return $written?->args[$position]->value ?? null;
     }
 
     /**
@@ -335,9 +349,7 @@ final readonly class ScriptWordValidator extends CodeValidator
         $facts = [];
 
         foreach (NodeIndex::findInstanceOf($class, String_::class) as $text) {
-            $isWord = self::regexMatch(self::WORD_TEXT, $text->value) === 1;
-
-            if ($isWord) {
+            if (self::regexMatch(self::WORD_TEXT, $text->value) === 1) {
                 $facts[] = self::fact('text', $name, $text->value, "{$where}:{$text->getStartLine()}");
             }
         }
@@ -412,7 +424,7 @@ final readonly class ScriptWordValidator extends CodeValidator
             $contract = class_basename($fact['value']);
 
             if ($namers === []) {
-                $findings[] = "{$fact['class']} fills {$contract}, but no domain names it: list it in extensions() of its domain class";
+                $findings[] = "{$fact['class']} fills {$contract}, but no domain names it: list it among the extensions of its domain";
             }
 
             if (count($namers) > 1) {
@@ -463,7 +475,7 @@ final readonly class ScriptWordValidator extends CodeValidator
             if ($keyword !== $text['class']) {
                 $short = class_basename($keyword);
 
-                $findings[] = "{$text['where']} writes {$text['value']} outside {$short}: read it from {$short}::words()";
+                $findings[] = "{$text['where']} writes {$text['value']} outside {$short}: read it from Keyword::of({$short}::class)->words";
             }
         }
 
@@ -516,9 +528,9 @@ final readonly class ScriptWordValidator extends CodeValidator
                         'a keyword no domain names, one two domains name, a word written outside its keyword and values a script cannot read are found',
                         ['tests/Fixtures/ScriptWords'],
                         [
-                            'Tests\\Fixtures\\ScriptWords\\LooseKeyword fills ScriptKeyword, but no domain names it: list it in extensions() of its domain class',
+                            'Tests\\Fixtures\\ScriptWords\\LooseKeyword fills ScriptKeyword, but no domain names it: list it among the extensions of its domain',
                             'Tests\\Fixtures\\ScriptWords\\SharedKeyword is named by Tests\\Fixtures\\ScriptWords\\GardenDomain and Tests\\Fixtures\\ScriptWords\\OrchardDomain: name it in one domain class',
-                            'tests/Fixtures/ScriptWords/WordParser.php:17 writes SHOUT outside ShoutKeyword: read it from ShoutKeyword::words()',
+                            'tests/Fixtures/ScriptWords/WordParser.php:19 writes SHOUT outside ShoutKeyword: read it from Keyword::of(ShoutKeyword::class)->words',
                             'WeatherValues::$rain has no Help: say what it holds with #[Help]',
                             'WeatherValues::$at is a DateTimeImmutable: give a script a text, a number, yes or no, a list, an enum or a class of values',
                         ],

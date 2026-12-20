@@ -9,6 +9,7 @@ use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
+use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Models\DocumentRevision;
@@ -24,11 +25,12 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class DocumentResource extends JournalResource implements ActionNotice, CreatedNotice
+final class DocumentResource extends JournalResource implements ActionNotice, CreatedAddress, CreatedNotice
 {
     /**
      * @param  string  $id
      * @param  string  $actorId
+     * @param  Option<string>  $drafterId
      * @param  int  $number
      * @param  string  $title
      * @param  Option<string>  $abstract
@@ -36,12 +38,13 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
      * @param  DocumentStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Collection<int, DocumentRevisionResource>  $newestRevisions
+     * @param  int  $textVersion
      * @param  Collection<int, DocumentRevisionResource>  $revisions
      */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,
+        public readonly Option $drafterId,
         public readonly int $number,
         public readonly string $title,
         public readonly Option $abstract,
@@ -49,9 +52,7 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
         public readonly DocumentStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        #[RelatedResourceOf(DocumentRevision::class)]
-        #[DataCollectionOf(DocumentRevisionResource::class)]
-        public readonly Collection $newestRevisions,
+        public readonly int $textVersion,
         #[RelatedResourceOf(DocumentRevision::class)]
         #[DataCollectionOf(DocumentRevisionResource::class)]
         public readonly Collection $revisions,
@@ -64,6 +65,15 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
     public function actionNotice(): string
     {
         return __('documents.resource.action_notice', ['number' => $this->number]);
+    }
+
+    /**
+     * The document's page.
+     */
+    #[Override]
+    public function createdAddress(): string
+    {
+        return route('documents.show', $this->id);
     }
 
     /**

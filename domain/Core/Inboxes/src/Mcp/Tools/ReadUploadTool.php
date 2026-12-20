@@ -12,11 +12,13 @@ use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
  * Gives an agent a file given in one of its inboxes: a text file as text, an image or a sound as itself.
  */
+#[Name('uploads_read')]
 #[Description('inboxes.mcp.tools.read_upload.description')]
 final class ReadUploadTool extends JournalTool
 {
@@ -24,8 +26,6 @@ final class ReadUploadTool extends JournalTool
      * What the MIME type of a sound starts with.
      */
     private const string AUDIO_MIME_PREFIX = 'audio/';
-
-    protected string $name = 'uploads_read';
 
     /**
      * Gives the file, or says that a file of its type cannot be given.
@@ -79,9 +79,7 @@ final class ReadUploadTool extends JournalTool
      */
     private function mediaResponse(UploadResource $upload, string $content): Response
     {
-        $isAudio = Str::startsWith($upload->mimeType, self::AUDIO_MIME_PREFIX);
-
-        if ($isAudio) {
+        if (Str::startsWith($upload->mimeType, self::AUDIO_MIME_PREFIX)) {
             return Response::audio($content, $upload->mimeType);
         }
 

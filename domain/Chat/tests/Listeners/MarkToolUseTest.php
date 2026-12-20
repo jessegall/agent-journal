@@ -13,8 +13,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkToolUse;
@@ -23,6 +21,8 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(MarkToolUse::class)]
 final class MarkToolUseTest extends EngineTestCase
@@ -95,6 +95,34 @@ final class MarkToolUseTest extends EngineTestCase
             'type' => 'using',
             'subject' => 'Bash',
         ]);
+    }
+
+    public function test_a_search_on_the_web_keeps_its_words(): void
+    {
+        $actorId = $this->actor()->actorId();
+
+        $this->app->make(Dispatcher::class)->dispatch(
+            new HookCalled(
+                'run',
+                $actorId,
+                "inbox:{$this->chatId}",
+                'PreToolUse',
+                toolName: new Some('WebSearch'),
+                shell: None::create(),
+                detail: new Some('Vite news'),
+                toolUseId: None::create(),
+                response: None::create(),
+                workingFolder: None::create(),
+                hookId: self::REQUEST_ID,
+                decision: HookDecision::Neutral,
+                wasStopped: false,
+                isAfterCompaction: false,
+            ),
+        );
+
+        $mark = ChatMark::query()->inInbox($this->chatId)->firstOrFail();
+
+        $this->assertSame('Vite news', $mark->details[0]->value);
     }
 
     public function test_a_shell_call_draws_no_line_as_its_process_shows(): void

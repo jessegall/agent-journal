@@ -8,11 +8,13 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
+use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
+use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\ChatDomain;
 use Domain\Questions\Http\Pages\QuestionsChatPage;
 use Domain\Questions\Models\Question;
@@ -21,18 +23,10 @@ use Override;
 /**
  * Adds Open chat to the menu of a question created in a chat: the chat with its questions beside it.
  */
+#[ExtendsMenu(RecordMenu::KEY)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class QuestionChatMenuExtension implements MenuExtension
 {
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function menuKey(): string
-    {
-        return RecordMenu::KEY;
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -42,7 +36,7 @@ final readonly class QuestionChatMenuExtension implements MenuExtension
         $record = RecordReference::findInText($request->subject)->filter(self::isQuestion(...));
 
         foreach ($record->flatMap(self::questionOf(...))->flatMap(self::inboxIdOf(...)) as $inboxId) {
-            $href = route(QuestionsChatPage::route(), $inboxId);
+            $href = route(ChildScreen::of(QuestionsChatPage::class)->route, $inboxId);
             $action = PageActionData::visit(__('questions.chat_menu_extension.open_chat'), $href);
 
             return $menu->withGroup(MenuGroupData::ofActions('questions.chat', [$action]));

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(RenewTerminalChatConnectionCommand::class)]
 final class RenewTerminalChatConnectionTest extends EngineTestCase
@@ -27,6 +27,10 @@ final class RenewTerminalChatConnectionTest extends EngineTestCase
         $renewed = $chat->fresh();
 
         $this->assertTrue($renewed->is_connected);
-        $this->assertEquals(now()->addMinutes(TerminalChat::QUIET_MINUTES)->getTimestamp(), $renewed->connected_until->getTimestamp());
+
+        $this->assertEquals(
+            now()->addMinutes(TerminalChat::QUIET_MINUTES)->getTimestamp(),
+            $renewed->connected_until->getTimestamp(),
+        );
     }
 }

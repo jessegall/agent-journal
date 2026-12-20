@@ -6,8 +6,6 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -15,6 +13,8 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\DockCardMenu;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(DockCardMenu::class)]
 final class DockCardMenuTest extends EngineTestCase

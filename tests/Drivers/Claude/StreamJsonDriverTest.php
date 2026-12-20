@@ -8,7 +8,6 @@ use App\Drivers\Claude\ClaudeArgumentBuilder;
 use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Drivers\Codex\ExecDriver;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -16,12 +15,12 @@ use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedDriver;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDriver;
 
 #[Tests(StreamJsonDriver::class)]
 final class StreamJsonDriverTest extends EngineTestCase
@@ -233,7 +232,7 @@ final class StreamJsonDriverTest extends EngineTestCase
         $held = Account::query()->findOrFail($this->codexAccount('Work'));
 
         $this->assertSame($machine->provider->agentDriver(), StreamJsonDriver::driverOn($machine->asResource())->get());
-        $this->assertSame(ExecDriver::class, StreamJsonDriver::driverOn($held->asResource())->get());
+        $this->assertSame($held->provider->agentDriver(), StreamJsonDriver::driverOn($held->asResource())->get());
     }
 
     public function test_its_agent_works_in_its_container(): void

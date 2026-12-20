@@ -21,6 +21,6 @@ defineOptions({
 
 <template>
     <LoadedList v-slot="{ items: loaded }" :items="items" :empty="panel.emptyNotice">
-        <ListPageItem v-for="item in loaded" :key="item.key" :item="item" />
+        <template v-for="item in loaded" :key="item.key"><ListPageItem :item="item" /></template>
     </LoadedList>
 </template>

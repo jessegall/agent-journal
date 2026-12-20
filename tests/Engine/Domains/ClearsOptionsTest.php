@@ -7,10 +7,10 @@ namespace Tests\Engine\Domains;
 use App\Engine\Domains\Concerns\ClearsOptions;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Database\Eloquent\Model;
 use Override;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(ClearsOptions::class)]
 final class ClearsOptionsTest extends EngineTestCase

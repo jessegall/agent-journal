@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Listeners;
 
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
 
 #[ListenerTest(DisconnectChatOfEndedRun::class)]
 final class DisconnectChatOfEndedRunTest extends EngineTestCase

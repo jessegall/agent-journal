@@ -29,6 +29,15 @@ interface ShellSegmentReader
     public function actorOf(string $segmentId): Option;
 
     /**
+     * The actor of the background process that runs with the token; none for another token and once the process ended.
+     *
+     * @param  string  $processId
+     * @param  string  $token
+     * @return Option<string>
+     */
+    public function actorWithProcessToken(string $processId, string $token): Option;
+
+    /**
      * The newest of an actor's recent segments that reads as the command, or starts with it, such as the command with
      * its redirections, and may still be waited for; none when no such segment runs.
      *

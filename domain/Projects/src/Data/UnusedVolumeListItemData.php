@@ -6,7 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
-use App\Http\Support\AgentFilesDialog;
+use App\Http\Dialogs\AgentFilesDialog;
 use Domain\Projects\Models\UnusedVolume;
 
 /**

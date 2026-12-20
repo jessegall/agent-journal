@@ -23,8 +23,8 @@ defineProps<
                 :folder="folder"
                 :connect-href="connectHref"
                 :command-href="commandHref"
-                :connected-href="connectedHref"
-                :command-step-href="commandStepHref"
+                :connected-step="connectedStep"
+                :command-step="commandStep"
             />
         </template>
     </SetupStepPageLayout>

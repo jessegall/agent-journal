@@ -12,13 +12,13 @@ use Domain\Toolkits\Data\CopyToolkitEntryData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Name('toolkits_copy')]
 #[Description('toolkits.mcp.tools.copy.description')]
 final class CopyToolkitTool extends CommandTool
 {
-    protected string $name = 'toolkits_copy';
-
     protected string $command = CopyToolkitEntryCommand::class;
 
     public function __construct(private readonly ToolkitDrafter $drafter) {}

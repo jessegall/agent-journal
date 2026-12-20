@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\RecordToolkitAttempt;
 
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
-use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Toolkits\Dto\AttemptObservation;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Resources\ToolkitBuildResource;
@@ -16,7 +16,8 @@ use Domain\Toolkits\Resources\ToolkitBuildResource;
  *
  * @extends Command<ToolkitBuildResource>
  */
-final readonly class RecordToolkitAttemptCommand extends Command implements InternalCommand
+#[InternalCommand]
+final readonly class RecordToolkitAttemptCommand extends Command
 {
     public function __construct(
         #[Target(ToolkitBuild::class)]

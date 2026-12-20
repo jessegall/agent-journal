@@ -32,12 +32,14 @@ final class Instruction extends JournalDto
      * @param  InstructionSection  $section
      * @param  string  $text
      * @param  Option<string>  $authorId  who wrote the text last; none for a text the journal or a file brings
+     * @param  float  $position  its place among the pieces of its part; pieces of one place stand by their key
      */
     public function __construct(
         public readonly string $key,
         public readonly InstructionSection $section,
         public readonly string $text,
         public readonly Option $authorId,
+        public readonly float $position = 0,
     ) {}
 
     /**
@@ -46,11 +48,12 @@ final class Instruction extends JournalDto
      * @param  string  $key
      * @param  string  $text
      * @param  Option<string>  $authorId
+     * @param  float  $position
      * @return self
      */
-    public static function ofUser(string $key, string $text, Option $authorId): self
+    public static function ofUser(string $key, string $text, Option $authorId, float $position = 0): self
     {
-        return new self($key, InstructionSection::User, $text, $authorId);
+        return new self($key, InstructionSection::User, $text, $authorId, $position);
     }
 
     /**

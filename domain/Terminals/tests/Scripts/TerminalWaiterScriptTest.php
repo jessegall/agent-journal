@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Scripts;
 
-use App\Engine\Testing\Attributes\ScriptTest;
-use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\MockServer;
 use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\MockServer;
 use Tests\Support\Terminal\KeepsRecordedRequests;
 
 #[ScriptTest('domain/Terminals/resources/terminal/wait-for-work.sh')]

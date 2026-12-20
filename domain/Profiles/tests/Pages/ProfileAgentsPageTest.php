@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Http\Pages\ProfileAgentsPage;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(ProfileAgentsPage::class)]
 final class ProfileAgentsPageTest extends EngineTestCase
@@ -33,6 +33,8 @@ final class ProfileAgentsPageTest extends EngineTestCase
         $this->get(route('profiles.agents', $profile->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('frame.title', __('agents.title'))
+            ->where('breadcrumbs.0.href', route('profiles.index'))
+            ->where('breadcrumbs.1.href', route('profiles.show', $profile->id))
             ->has('results.items', 1)
             ->where('results.items.0.key', $agent->id)
             ->where('landing.line', trans_choice('agents.landing.agent_count', 1, ['count' => 1])));

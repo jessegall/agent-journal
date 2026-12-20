@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Http\TerminalMenus\Offline;
 
-use App\Engine\Testing\Attributes\TerminalMenuTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\FolderInUseMenu;
+use Tests\Support\Attributes\TerminalMenuTest;
+use Tests\Support\EngineTestCase;
 
 #[TerminalMenuTest(FolderInUseMenu::class)]
 final class FolderInUseMenuTest extends EngineTestCase
@@ -26,12 +26,7 @@ final class FolderInUseMenuTest extends EngineTestCase
         $choices = $sections[2];
         $actual = array_column(array_map($this->describe(...), $sections), 'type');
 
-        $this->assertSame([
-            'header',
-            'text',
-            'list',
-            'keys',
-        ], $actual);
+        $this->assertSame(['header', 'text', 'list', 'keys'], $actual);
 
         $this->assertSame($this->selectionsOf([MenuAction::goBack()]), array_map($this->itemSelection(...), $choices->items));
         $this->assertEquals([MenuAction::choose()->hint(), MenuAction::goBack()->hint()], $sections[3]->keys);

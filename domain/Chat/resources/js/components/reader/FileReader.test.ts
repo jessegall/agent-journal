@@ -3,7 +3,7 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
 import { navigated } from "@shared/testing/recordNavigation";
-import { filePreview } from "./filePreview.fixture";
+import { filePreview } from "../../testing/filePreview";
 
 const visits: string[] = [];
 

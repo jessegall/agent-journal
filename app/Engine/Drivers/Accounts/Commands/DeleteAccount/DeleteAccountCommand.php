@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Commands\DeleteAccount;
 
+use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -13,6 +14,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
  *
  * @extends Command<null>
  */
+#[InternalCommand]
 final readonly class DeleteAccountCommand extends Command
 {
     public function __construct(

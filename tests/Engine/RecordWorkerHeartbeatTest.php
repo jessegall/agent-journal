@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Queue\RecordWorkerHeartbeat;
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\EngineTestCase;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(RecordWorkerHeartbeat::class)]
 final class RecordWorkerHeartbeatTest extends EngineTestCase

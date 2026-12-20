@@ -6,8 +6,8 @@ namespace Tests\Engine\States;
 
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\Testing\Attributes\CommandTest;
 use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\CommandTest;
 
 #[CommandTest(PushRootStatesCommand::class)]
 final class PushRootStatesTest extends TestDomainTestCase

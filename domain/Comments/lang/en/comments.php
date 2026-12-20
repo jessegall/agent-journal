@@ -33,15 +33,16 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Creates a comment with the next comment number.',
+    'mcp.tools.create.quote.description' => 'The words of the record the comment is about, exactly as they stand there. Leave it out for a comment on the whole.',
     'mcp.tools.create.record.description' => 'The record it is written on, as type:id.',
     'mcp.tools.create.text.description' => 'The remark, in plain words.',
-    'mcp.tools.delete.comment.description' => 'The number of the comment.',
+    'mcp.tools.delete.comment.description' => 'The id of the comment.',
     'mcp.tools.delete.description' => 'Deletes a comment.',
-    'mcp.tools.update.comment.description' => 'The number of the comment.',
+    'mcp.tools.update.comment.description' => 'The id of the comment.',
     'mcp.tools.update.description' => 'Changes a comment; what is left out stays.',
     'mcp.tools.update.record.description' => 'The record it is written on, as type:id.',
     'mcp.tools.update.text.description' => 'The remark, in plain words.',
-    'mcp.tools.index.description' => 'Lists the comments a page at a time, newest first, with their number, the record they are on and their text.',
+    'mcp.tools.index.description' => 'Lists the comments a page at a time, newest first, with their id, number, the record they are on and their text.',
 
     // ----------[ Reader Extension ]----------
 
@@ -89,4 +90,17 @@ return [
     'filters.list.label.all' => 'All',
     'filters.list.label.threads' => 'Threads',
     'filters.list.label.replies' => 'Replies',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.panel.comment' => 'Comment',
+    'frontend.panel.empty' => 'No comments yet',
+    'frontend.panel.reply' => 'Reply',
+    'frontend.panel.resolve' => 'Resolve',
+    'frontend.panel.write' => 'Write a comment',
+    'frontend.panel.write_reply' => 'Reply to :name',
+
+    // ----------[ List Item ]----------
+
+    'list_item.line' => 'Comment :number',
 ];

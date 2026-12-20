@@ -20,6 +20,6 @@ final readonly class UserInstructionSource implements InstructionSource
     #[Override]
     public function instructionsFor(Actor $actor): array
     {
-        return UserInstruction::query()->enabled()->get()->map->asInstruction()->values()->all();
+        return UserInstruction::offeredQuery()->enabled()->get()->map->asInstruction()->values()->all();
     }
 }

@@ -2,16 +2,17 @@ import type { Ref } from "vue";
 import { hasCommandKey } from "@shared/hasCommandKey";
 
 const TYPE_AHEAD_RESET_MILLISECONDS = 500;
+const MENU = '[role="menu"]';
 const ENABLED_ITEM = ':not(:disabled):not([aria-disabled="true"])';
 const ITEM_WITH_REASON = '[aria-disabled="true"][data-disabled-reason]';
 const ITEM_SELECTOR = ["menuitem", "menuitemcheckbox", "menuitemradio"]
     .flatMap((role) => [`[role="${role}"]${ENABLED_ITEM}`, `[role="${role}"]${ITEM_WITH_REASON}`])
+    .concat("[data-setting-line] button:not(:disabled)")
     .join(", ");
 
 /**
- * The keyboard movement of a menu panel: Down and Up move between its enabled items and wrap, Home and End go to the
- * first and last, and typing moves to the next item starting with the letters. A disabled item without a reason is
- * skipped. The panel's own keydown listener is `onKeydown`.
+ * The keyboard movement of a menu panel: the arrows move between its enabled items and wrap, Home and End go to the first
+ * and last, and typing moves to the next item that starts with the letters. The panel's own keydown listener is `onKeydown`.
  */
 export function useMenuKeys(panel: Ref<HTMLElement | null>) {
     let typed = "";
@@ -22,13 +23,21 @@ export function useMenuKeys(panel: Ref<HTMLElement | null>) {
             return [];
         }
 
-        return Array.from(panel.value.querySelectorAll<HTMLElement>(ITEM_SELECTOR));
+        return Array.from(panel.value.querySelectorAll<HTMLElement>(ITEM_SELECTOR)).filter(isInMenu);
+    }
+
+    function isInMenu(element: Element): boolean {
+        return element.closest(MENU) === panel.value?.closest(MENU);
     }
 
     function focusAt(position: "first" | "last"): void {
         const shown = items();
 
-        shown[position === "first" ? 0 : shown.length - 1]?.focus();
+        const search = panel.value?.querySelector<HTMLElement>("[autofocus]");
+        const field = panel.value?.querySelector<HTMLElement>("input:not([type=hidden]), textarea");
+        const target = search ?? shown[position === "first" ? 0 : shown.length - 1] ?? field;
+
+        target?.focus();
     }
 
     function focusTyped(character: string): void {
@@ -47,7 +56,7 @@ export function useMenuKeys(panel: Ref<HTMLElement | null>) {
     function onKeydown(event: KeyboardEvent): void {
         const shown = items();
 
-        if (shown.length === 0) {
+        if (shown.length === 0 || !isInMenu(event.target as Element)) {
             return;
         }
 

@@ -8,8 +8,6 @@ use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Models\Actor;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -20,6 +18,8 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateAgentCommand::class)]
 final class UpdateAgentTest extends EngineTestCase
@@ -73,7 +73,7 @@ final class UpdateAgentTest extends EngineTestCase
 
         $this->dispatch(new UpdateAgentCommand($agent->id, $data));
 
-        $stored = $this->domain(AgentsApi::class)->findOrFail($agent->id);
+        $stored = $this->domain(AgentsApi::class)->findOrFailById($agent->id);
 
         $this->assertSame([Model::Opus, Effort::High], [$stored->model, $stored->effort]);
     }

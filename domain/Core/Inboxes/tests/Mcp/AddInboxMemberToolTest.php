@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\ToolTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Mcp\Tools\AddInboxMemberTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
 
 #[ToolTest(AddInboxMemberTool::class)]
 final class AddInboxMemberToolTest extends EngineTestCase
@@ -35,16 +35,16 @@ final class AddInboxMemberToolTest extends EngineTestCase
         ]);
     }
 
-    public function test_an_agent_is_added_by_its_number(): void
+    public function test_an_agent_is_added_by_its_id(): void
     {
         $inbox = $this->inboxWith($this->actor());
         $agent = $this->agentActor();
         $filters = AgentFilters::forActors($agent->actorId());
-        $number = $this->domain(AgentsApi::class)->findMany($filters)->firstOrFail()->number;
+        $agentId = $this->domain(AgentsApi::class)->findMany($filters)->firstOrFail()->id;
 
         JournalServer::tool(AddInboxMemberTool::class, [
             'inbox' => $inbox->id,
-            'member' => $number,
+            'member' => $agentId,
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('inbox_members', [

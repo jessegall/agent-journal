@@ -6,7 +6,6 @@ namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
@@ -33,10 +32,11 @@ final readonly class OpenScriptChatController
     public function __invoke(ScriptRequest $request): RedirectResponse
     {
         $script = $request->record();
-        $chatIds = $this->links->idsLinkedTo(RecordReference::of($script), Inbox::class);
-        $newest = Option::fromValue($this->inboxes->findMany(InboxFilters::forActor($this->current->actor())->only($chatIds)->limit(1))->first());
+        $chatIds = $this->links->idsWithSubject(RecordReference::of($script), Inbox::class);
 
-        foreach ($newest as $inbox) {
+        $filters = InboxFilters::forActor($this->current->actor())->only($chatIds)->limit(1);
+
+        foreach ($this->inboxes->findMany($filters) as $inbox) {
             return $this->redirect->route('scripts.chat.show', [
                 'script' => $script->id,
                 'inbox' => $inbox->id,

@@ -28,8 +28,7 @@ final class UpdateBarData extends JournalData
      * @param  int  $stepNumber  the step in hand, counting from 1; 0 when the update is not working
      * @param  Option<string>  $stepLabel  where the update stands, such as Step 2 of 3, install
      * @param  Option<string>  $startedAt  when the update started, as an ISO 8601 time, for the time it has taken
-     * @param  Option<string>  $logHref  the page that holds the updater's log; only for a failed update
-     * @param  string  $logLabel
+     * @param  Option<PageActionData>  $logAction  shows the updater's log; only for a failed update
      * @param  string  $doneNote
      * @param  string  $closeLabel
      */
@@ -41,8 +40,7 @@ final class UpdateBarData extends JournalData
         public readonly int $stepNumber,
         public readonly Option $stepLabel,
         public readonly Option $startedAt,
-        public readonly Option $logHref,
-        public readonly string $logLabel,
+        public readonly Option $logAction,
         public readonly string $doneNote,
         public readonly string $closeLabel,
     ) {}

@@ -12,16 +12,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
  * @extends IndexTool<Memory>
  */
+#[Name('memories_index')]
 #[Description('memory.mcp.tools.index.description')]
 final class IndexMemoriesTool extends IndexTool
 {
-    protected string $name = 'memories_index';
-
     public function __construct(private readonly CurrentActor $current) {}
 
     #[Override]
@@ -36,7 +36,6 @@ final class IndexMemoriesTool extends IndexTool
     protected function itemOf(Model $record): array
     {
         return [
-            'memory' => $record->number,
             'text' => $record->text,
             'weight' => $record->weight,
             'status' => $record->status->value,

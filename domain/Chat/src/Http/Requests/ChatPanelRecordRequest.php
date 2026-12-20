@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Requests\RecordRequest;
-use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
+use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Support\RecordPanelRegistry;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -46,12 +46,12 @@ final class ChatPanelRecordRequest extends RecordRequest
     /**
      * The record with the id of the address, of the type the tab lists.
      *
-     * @param  class-string<ChatRecordsPanelPageLayout>  $page
+     * @param  class-string  $page
      * @return Option<RootModel>
      */
     private function recordOfTab(string $page): Option
     {
-        $reference = RecordReference::to($page::recordClass(), $this->recordId());
+        $reference = RecordReference::to(ListsRecords::of($page)->model, $this->recordId());
 
         return $this->makeApi(RecordTypeRegistry::class)->findRecord($reference);
     }

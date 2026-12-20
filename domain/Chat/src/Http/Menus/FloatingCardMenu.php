@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
-use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -20,7 +20,8 @@ use Override;
  * The menu of a floating window's title: Move and Resize, then Open source chat, Dock back and Close card; none for a
  * card or a record that is gone.
  */
-final readonly class FloatingCardMenu implements ContextMenu, LazyMenu
+#[ContextMenu(self::KEY)]
+final readonly class FloatingCardMenu implements LazyMenu
 {
     /**
      * The key.
@@ -28,15 +29,6 @@ final readonly class FloatingCardMenu implements ContextMenu, LazyMenu
     public const string KEY = 'chat.floating-card';
 
     public function __construct(private DockMenuReader $cards) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return self::KEY;
-    }
 
     /**
      * {@inheritDoc}

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Engine\Testing\Attributes\PageTest;
-use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\Actions\StoredChoiceMenuActionData;
 use App\Http\Menus\PageMenu;
 use Domain\Chat\Http\Pages\FilesIndexPage;
@@ -16,6 +14,8 @@ use Domain\Core\Inboxes\Data\CreateUploadData;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(FilesIndexPage::class)]
 final class FilesIndexPageTest extends EngineTestCase
@@ -50,7 +50,10 @@ final class FilesIndexPageTest extends EngineTestCase
 
         $secret = UploadedFile::fake()->create('secret.txt', 1);
 
-        $this->asActor($stranger, fn () => $this->dispatch(new CreateUploadCommand($elsewhere->id, CreateUploadData::new($secret))));
+        $this->asActor(
+            $stranger,
+            fn () => $this->dispatch(new CreateUploadCommand($elsewhere->id, CreateUploadData::new($secret))),
+        );
 
         $this->get(route('files.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('files/Index')
@@ -109,7 +112,14 @@ final class FilesIndexPageTest extends EngineTestCase
         $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
 
         for ($number = 1; $number <= 51; $number++) {
-            $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::new(UploadedFile::fake()->create("notes-{$number}.txt", 1))));
+            $createUploadData = CreateUploadData::new(UploadedFile::fake()->create("notes-{$number}.txt", 1));
+
+            $this->dispatch(
+                new CreateUploadCommand(
+                    $chat->id,
+                    $createUploadData,
+                ),
+            );
         }
 
         $this->get(route('files.index', ['page' => 2]))->assertInertia(fn (AssertableInertia $page) => $page

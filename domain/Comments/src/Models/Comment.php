@@ -9,12 +9,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
-use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
@@ -33,10 +33,13 @@ use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Events\CommentDeleted;
 use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Events\CommentRepliesMoved;
+use Domain\Comments\Events\CommentResolved;
 use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Concerns\Api\CommentRelationApi;
 use Domain\Comments\Resources\CommentResource;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,6 +60,8 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $parent_comment_id
+ * @property ClearableOption<string> $quote
+ * @property bool $is_resolved
  * @property-read Comment|null $parentComment
  * @property-read Collection<int, Comment> $replies
  * @property-read int|null $replies_count
@@ -64,7 +69,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastNumbers(int $count)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -78,9 +85,11 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('comments')]
+#[Searchable('text')]
 #[SequenceNumber('number')]
 #[ReloadSignal(CommentEvent::class)]
-final class Comment extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
+#[Mentionable(['comment'], ['number' => ColumnMatch::Number])]
+final class Comment extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use CommentRelationApi;
@@ -93,12 +102,21 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     protected const string WORDS_COLUMN = 'text';
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['is_resolved' => false];
+
+    /**
      * @return array<string, string>
      */
     #[Override]
     protected function casts(): array
     {
-        return ['parent_comment_id' => ClearableOption::class];
+        return [
+            'parent_comment_id' => ClearableOption::class,
+            'quote' => ClearableOption::class,
+            'is_resolved' => 'boolean',
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -146,6 +164,18 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Marks the comment as dealt with, so it and its replies no longer stand beside the text.
+     */
+    public function resolve(): void
+    {
+        $this->is_resolved = true;
+
+        $this->save();
+
+        $this->raise(new CommentResolved($this->id, $this->number));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -186,15 +216,6 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      * {@inheritDoc}
      */
     #[Override]
-    public static function searchedAttributes(): array
-    {
-        return ['text'];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'comments.show', "#{$this->number} {$this->text}");
@@ -207,6 +228,19 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     public function asResource(): CommentResource
     {
         return CommentResource::from($this);
+    }
+
+    /**
+     * The id of the comment that starts its talk, which is itself for one that answers nothing.
+     *
+     * @param  array<string, string>  $startIds  the start of each earlier comment, by its id
+     * @return string
+     */
+    public function startIdAmong(array $startIds): string
+    {
+        return $this->parent_comment_id
+            ->map(static fn (string $parentId): string => $startIds[$parentId] ?? $parentId)
+            ->getOrElse($this->id);
     }
 
     /**

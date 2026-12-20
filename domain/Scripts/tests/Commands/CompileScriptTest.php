@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Commands;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Testing\Attributes\CommandTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
+use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
@@ -25,6 +23,8 @@ use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\DB;
 use Override;
 use RuntimeException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
 
 #[CommandTest(CompileScriptCommand::class)]
 final class CompileScriptTest extends EngineTestCase
@@ -48,7 +48,7 @@ final class CompileScriptTest extends EngineTestCase
         $this->dispatch(new CompileScriptCommand($scriptId, new Some('User')));
         $this->dispatch(new CompileScriptCommand($scriptId, new Some('User')));
 
-        $this->assertSame([EchoKeyword::words()], Script::query()->findOrFail($scriptId)->missing);
+        $this->assertSame([Keyword::of(EchoKeyword::class)->words], Script::query()->findOrFail($scriptId)->missing);
         $this->assertCount(1, $this->notificationsCreated());
         $this->assertCount(1, $this->notificationTextsFor($writer->actorId()));
     }
@@ -66,7 +66,7 @@ final class CompileScriptTest extends EngineTestCase
         $this->app->call([new CompileScriptsAgain(), 'handle']);
         $this->app->call([new CompileScriptsAgain(), 'handle']);
 
-        $this->assertSame([EchoKeyword::words()], Script::query()->findOrFail($scriptId)->missing);
+        $this->assertSame([Keyword::of(EchoKeyword::class)->words], Script::query()->findOrFail($scriptId)->missing);
         $this->assertCount(1, $this->notificationsCreated());
     }
 
@@ -144,7 +144,7 @@ final class CompileScriptTest extends EngineTestCase
 
         $this->app->call([new CompileScriptsAgain(), 'handle']);
 
-        $this->assertSame([EchoKeyword::words()], Script::query()->findOrFail($scriptId)->missing);
+        $this->assertSame([Keyword::of(EchoKeyword::class)->words], Script::query()->findOrFail($scriptId)->missing);
     }
 
     /**
@@ -183,7 +183,8 @@ final class CompileScriptTest extends EngineTestCase
 
         $config->set('journal.domains', array_values($domains));
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
+
         $this->app->forgetInstance(CompiledScriptCache::class);
         $this->app->forgetInstance(ScriptRegistry::class);
     }
@@ -197,7 +198,8 @@ final class CompileScriptTest extends EngineTestCase
 
         $config->set('journal.domains', [...$config->get('journal.domains'), EchoWordsDomain::class]);
 
-        $this->app->forgetInstance(DomainRegistry::class);
+        $this->restartDomains();
+
         $this->app->forgetInstance(CompiledScriptCache::class);
         $this->app->forgetInstance(ScriptRegistry::class);
     }

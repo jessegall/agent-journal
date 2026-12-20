@@ -104,12 +104,14 @@ function drop(before: string | null): void {
             </slot>
             <slot name="end" />
         </TabList>
-        <slot v-if="hasPanels" name="panels">
-            <template v-for="tab in tabs" :key="tab.key">
-                <TabPanel :value="tab.key" :scroll="fill">
-                    <slot :name="tab.key" />
-                </TabPanel>
-            </template>
-        </slot>
+        <template v-if="hasPanels">
+            <slot name="panels">
+                <template v-for="tab in tabs" :key="tab.key">
+                    <TabPanel :value="tab.key" :scroll="fill">
+                        <slot :name="tab.key" />
+                    </TabPanel>
+                </template>
+            </slot>
+        </template>
     </div>
 </template>

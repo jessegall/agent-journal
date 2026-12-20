@@ -9,6 +9,7 @@ const openPopovers: symbol[] = [];
 import { nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from "vue";
 import { positionNearAnchor, WINDOW_EDGE, ANCHOR_GAP } from "@/composables/fixedPosition";
 import { hideFromTopLayer, showInTopLayer } from "@/composables/overlayLayer";
+import { PHONE_WIDTH } from "@/composables/useSidebar";
 
 /**
  * The one panel that opens from a button or a point, kept inside the window. It closes on Escape, which gives the focus
@@ -33,6 +34,7 @@ const props = withDefaults(
         closesOnTab?: boolean;
         closesOnFocusLeave?: boolean;
         raised?: boolean;
+        sheetOnPhone?: boolean;
     }>(),
     {
         point: undefined,
@@ -48,6 +50,7 @@ const props = withDefaults(
         closesOnTab: false,
         closesOnFocusLeave: false,
         raised: false,
+        sheetOnPhone: false,
     },
 );
 
@@ -60,6 +63,13 @@ const open = defineModel<boolean>("open", { default: false });
 
 const TOKEN = Symbol("popover");
 
+const SHEET_STYLE = {
+    left: "8px",
+    right: "8px",
+    bottom: "max(8px, env(safe-area-inset-bottom))",
+    maxHeight: "80dvh",
+};
+
 // ----------[ State ]----------
 
 const growth = new ResizeObserver(() => {
@@ -71,6 +81,7 @@ const trigger = useTemplateRef<HTMLElement>("trigger");
 const panelStyle = ref<Record<string, string>>({});
 const minWidth = ref(0);
 const matchedWidth = ref(0);
+const isSheet = ref(false);
 
 // ----------[ Composables ]----------
 
@@ -158,18 +169,27 @@ async function showPanel(): Promise<void> {
         return;
     }
 
+    isSheet.value = props.sheetOnPhone && window.matchMedia(PHONE_WIDTH).matches;
     showInTopLayer(element);
     positionPanel(element);
     growth.observe(element);
 
     if (!props.keepsFocus && !element.contains(document.activeElement)) {
-        element.focus();
+        const target = element.querySelector<HTMLElement>("[autofocus]") ?? element;
+
+        target.focus();
     }
 
     emit("placed");
 }
 
 function positionPanel(element: HTMLElement): void {
+    if (isSheet.value) {
+        panelStyle.value = SHEET_STYLE;
+
+        return;
+    }
+
     const box = triggerBox();
     const width = element.offsetWidth;
 
@@ -193,6 +213,8 @@ function positionPanel(element: HTMLElement): void {
 }
 
 function panelWidth(): string | undefined {
+    if (isSheet.value) return "auto";
+
     const fixed = props.width ?? matchedWidth.value;
 
     return fixed ? `${fixed}px` : undefined;
@@ -292,7 +314,7 @@ defineExpose({
             popover="manual"
             :aria-label="keepsFocus ? undefined : label"
             class="fixed inset-auto m-0 w-max max-w-[calc(100vw-12px)] overflow-y-auto rounded-menu border border-border-2 bg-raised p-0 text-text shadow-pop outline-none"
-            :class="raised ? 'z-(--z-dialog-menu)' : 'z-(--z-menu)'"
+            :class="[raised ? 'z-(--z-dialog-menu)' : 'z-(--z-menu)', { 'backdrop:bg-scrim': isSheet }]"
             :style="{
                 ...panelStyle,
                 width: panelWidth(),

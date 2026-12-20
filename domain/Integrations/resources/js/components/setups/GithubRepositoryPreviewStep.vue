@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type { NextStepData, SetupStepLayoutData } from "@generated/types/core";
+import { postToStep } from "@shared/nextStep";
 import { useForm } from "@inertiajs/vue3";
 import FieldNote from "@components/form/FieldNote.vue";
-import SetupStepBody from "@components/layout/SetupStepBody.vue";
-import type { GithubSetupPage, RepositoryPreviewData } from "@generated/types/integrations";
+import SetupStepBody from "@components/form/SetupStepBody.vue";
+import type { RepositoryPreviewData } from "@generated/types/integrations";
 import { usePageError } from "@shared/usePageError";
 
 /**
@@ -10,17 +12,13 @@ import { usePageError } from "@shared/usePageError";
  * you confirm.
  */
 
-// ----------[ Types ]----------
-
-type StepLayout = NonNullable<GithubSetupPage["layout"]>;
-
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    layout: StepLayout;
+    layout: SetupStepLayoutData;
     preview: RepositoryPreviewData;
     confirmHref: string;
-    connectingHref: string;
+    connectingStep: NextStepData;
 }>();
 
 defineOptions({
@@ -34,16 +32,14 @@ const importError = usePageError("repository");
 // ----------[ Methods ]----------
 
 function confirm(): void {
-    useForm({ ...props.preview, next: props.connectingHref }).post(props.confirmHref, { preserveState: true });
+    postToStep(useForm<RepositoryPreviewData>({ ...props.preview }), props.confirmHref, props.connectingStep);
 }
 </script>
 
 <template>
-    <div class="p-5">
-        <SetupStepBody :layout="layout" @primary="confirm">
-            <template v-if="importError">
-                <FieldNote tone="error" role="alert">{{ importError }}</FieldNote>
-            </template>
-        </SetupStepBody>
-    </div>
+    <SetupStepBody :layout="layout" @primary="confirm">
+        <template v-if="importError">
+            <FieldNote tone="error" role="alert">{{ importError }}</FieldNote>
+        </template>
+    </SetupStepBody>
 </template>

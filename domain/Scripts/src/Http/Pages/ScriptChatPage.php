@@ -7,14 +7,14 @@ namespace Domain\Scripts\Http\Pages;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PageComponentData;
 use App\Http\Screens\Attributes\ChildAddress;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\Http\Resolvers\ScriptChatIdResolver;
-use Override;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,6 +24,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ChildAddress('chat/{inbox}', 'scripts.chat.show')]
+#[PanelComponent('exports/ChatConversation', ChatPageLayout::class)]
+#[ChildScreen('chat', 'scripts.chat', 'scripts.pages.chat.label', Icon::Speech, 30)]
 final class ScriptChatPage extends ScriptPanelPageLayout
 {
     use HasConversation;
@@ -39,58 +41,4 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     #[Ulid]
     #[DataResolver(ScriptChatIdResolver::class)]
     public string $chatId;
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function key(): string
-    {
-        return 'chat';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function label(): string
-    {
-        return __('scripts.pages.chat.label');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function icon(): Icon
-    {
-        return Icon::Speech;
-    }
-
-    /**
-     * The address that opens the newest chat about the script, or the box that starts one.
-     */
-    #[Override]
-    public static function route(): string
-    {
-        return 'scripts.chat';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function position(): int
-    {
-        return 30;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function panelComponent(): PageComponentData
-    {
-        return PageComponentData::ofPage(ChatPageLayout::class, 'exports/ChatConversation');
-    }
 }

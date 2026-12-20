@@ -39,6 +39,8 @@ const contentId = useId();
                 :class="{ 'rotate-90': isOpen }"
             />
         </BaseButton>
-        <div :id="contentId"><slot v-if="isOpen" /></div>
+        <div :id="contentId">
+            <template v-if="isOpen"><slot /></template>
+        </div>
     </section>
 </template>
