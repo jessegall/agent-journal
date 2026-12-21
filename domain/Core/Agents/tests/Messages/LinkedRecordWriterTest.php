@@ -46,6 +46,7 @@ final class LinkedRecordWriterTest extends EngineTestCase
 
         $references = $this->app->make(LinkedRecordWriter::class)->referencesOf($inbox->id);
 
-        $this->assertSame($about, $references->get());
+        $this->assertStringStartsWith("{$about} \"", $references->get());
+        $this->assertStringNotContainsString($other->id, $references->get());
     }
 }

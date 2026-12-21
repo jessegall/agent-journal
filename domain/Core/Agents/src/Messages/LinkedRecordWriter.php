@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use App\Http\Pages\Contracts\ListedRecord;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
@@ -32,10 +33,24 @@ final readonly class LinkedRecordWriter
         $records = $this->records->findRecords($this->links->subjectsOf($inbox));
 
         $references = array_map(
-            static fn (RootModel $record): string => RecordReference::of($record)->toText(),
+            self::nameOf(...),
             array_filter($records, static fn (RootModel $record): bool => ! $record instanceof Inbox),
         );
 
         return Option::when($references !== [], static fn (): string => implode(', ', $references));
+    }
+
+    /**
+     * The reference of the record, with its label when it is listed.
+     */
+    private static function nameOf(RootModel $record): string
+    {
+        $reference = RecordReference::of($record)->toText();
+
+        if ($record instanceof ListedRecord) {
+            return "{$reference} \"{$record->toListItem()->label}\"";
+        }
+
+        return $reference;
     }
 }
