@@ -198,6 +198,7 @@ readonly groupLine: string | null,
 readonly agentMessage: AgentMessageData | null,
 readonly isEdited: boolean,
 readonly records: ChatMessageRecordData[],
+readonly panelHref: string | null,
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {

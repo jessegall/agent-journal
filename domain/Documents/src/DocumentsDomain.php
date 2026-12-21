@@ -32,6 +32,7 @@ use Domain\Documents\Http\Pages\DocumentHistoryPage;
 use Domain\Documents\Http\Pages\DocumentRevisionPage;
 use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Http\Pages\DocumentsIndexPage;
+use Domain\Documents\Marks\CreatedDocumentMark;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
 use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
@@ -70,7 +71,7 @@ use Override;
         ChatDocumentsPage::class,
         ChatDocumentPage::class,
     ],
-    extensions: [DocumentCard::class, ChatDocumentSource::class, DocumentPanelItemSource::class],
+    extensions: [DocumentCard::class, CreatedDocumentMark::class, ChatDocumentSource::class, DocumentPanelItemSource::class],
 )]
 final readonly class DocumentsDomain implements Domain
 {

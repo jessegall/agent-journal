@@ -7,22 +7,27 @@ namespace Domain\Documents\Commands\CreateDocument;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\CurrentRun;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Jobs\DockNewDocument;
+use Domain\Documents\Jobs\MarkNewDocument;
 use Domain\Documents\Models\Document;
 use Generator;
 
 #[Handles(CreateDocumentCommand::class)]
 final readonly class CreateDocumentHandler extends CommandHandler
 {
+    public function __construct(private CurrentRun $run) {}
+
     /**
-     * Creates the document with the next number and docks it in the chat its writer works in.
+     * Creates the document with the next number, and docks and marks it in the chat its writer works in.
      */
     public function handle(Actor $actor, CreateDocumentData $data): Generator
     {
         $document = Document::create($actor, $data);
 
         yield new DockNewDocument($document->id);
+        yield new MarkNewDocument($document->id, $this->run->origin());
 
         return $document;
     }

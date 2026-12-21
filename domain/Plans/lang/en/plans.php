@@ -48,6 +48,11 @@ return [
     'landing.write.label' => 'Write a plan',
     'landing.write.line' => 'Put the tasks toward one goal in order, phase by phase.',
 
+    // ----------[ Mark ]----------
+
+    'mark.created' => 'Plan created',
+    'mark.created_group' => ':count plans created',
+
     // ----------[ Phases ]----------
 
     'phases.show_tasks' => 'Show tasks',

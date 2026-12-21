@@ -136,6 +136,17 @@ final readonly class MarkRegistry
     }
 
     /**
+     * Whether the record of the mark opens beside the chat as it comes in; never for a mark no running domain gives.
+     */
+    public function opensPanel(ChatMarkResource $mark): bool
+    {
+        return $mark->markKey
+            ->flatMap($this->toolMarks->markWithKey(...))
+            ->filter(static fn (ToolMark $toolMark): bool => $toolMark->opensPanel())
+            ->isDefined();
+    }
+
+    /**
      * How high the dialog of the mark opens, which its page needs before the dialog is read.
      */
     public function dialogHeightOf(ChatMarkResource $mark): DialogHeight

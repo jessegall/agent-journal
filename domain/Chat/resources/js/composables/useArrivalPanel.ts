@@ -1,0 +1,43 @@
+import { router } from "@inertiajs/vue3";
+import { watch } from "vue";
+import { useMediaMatch } from "@shared/useMediaMatch";
+import type { ChatEntryData, ChatLayoutData } from "@generated/types/chat";
+
+/** Wide enough for the panel to stand beside the chat, instead of over it. */
+const BESIDE = "(min-width: 64rem)";
+
+/** The chats whose panel the viewer closed after their last message, kept across the pages of a chat. */
+const closedChats = new Set<string>();
+
+/**
+ * Opens the panel beside a chat on what an agent just made, such as a task. A panel that shows something stays as it is,
+ * and one the viewer closed stays closed until they write again.
+ */
+export function useArrivalPanel(layout: () => ChatLayoutData): {
+    openArrival: (arrived: readonly ChatEntryData[]) => void;
+    allowOpening: () => void;
+} {
+    const isBeside = useMediaMatch(BESIDE);
+
+    function openArrival(arrived: readonly ChatEntryData[]): void {
+        const { panel, currentKey } = layout();
+        const href = arrived.findLast((entry) => entry.panelHref !== null)?.panelHref;
+
+        if (!href || !isBeside.value || panel.openKey !== undefined || closedChats.has(currentKey)) return;
+
+        router.visit(href, { preserveScroll: true, preserveState: true });
+    }
+
+    function allowOpening(): void {
+        closedChats.delete(layout().currentKey);
+    }
+
+    watch(
+        () => [layout().currentKey, layout().panel.openKey] as const,
+        ([chat, open], [chatBefore, openBefore]) => {
+            if (chat === chatBefore && open === undefined && openBefore !== undefined) closedChats.add(chat);
+        },
+    );
+
+    return { openArrival, allowOpening };
+}

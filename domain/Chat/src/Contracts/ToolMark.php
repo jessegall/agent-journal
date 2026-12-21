@@ -62,6 +62,14 @@ abstract class ToolMark
     }
 
     /**
+     * Whether the record of a line that just came in opens beside the chat when nothing is open there, such as a new task.
+     */
+    public function opensPanel(): bool
+    {
+        return false;
+    }
+
+    /**
      * The words for several of these lines right after each other, with :count for how many, such as :count tasks
      * created; none for a line that always stands alone.
      *

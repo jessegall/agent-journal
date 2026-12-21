@@ -73,6 +73,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  Option<AgentMessageData>  $agentMessage  the box of messages between agents; none for any other entry
      * @param  bool  $isEdited  whether the writer of a message changed its text
      * @param  list<ChatMessageRecordData>  $records  what was made of a message, such as a task
+     * @param  Option<string>  $panelHref  where a closed panel opens when the entry comes in; none for one that opens nothing
      */
     public function __construct(
         #[Ulid]
@@ -107,6 +108,7 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly bool $isEdited = false,
         #[DataCollectionOf(ChatMessageRecordData::class)]
         public readonly array $records = [],
+        public readonly Option $panelHref = new None(),
     ) {}
 
     /**
@@ -179,6 +181,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  bool  $isInline
      * @param  Option<string>  $href
      * @param  Option<string>  $groupLine
+     * @param  Option<string>  $panelHref
      * @return self
      */
     public static function ofMark(
@@ -196,6 +199,7 @@ final class ChatEntryData extends JournalData implements Contextual
         bool $isInline,
         Option $href,
         Option $groupLine,
+        Option $panelHref,
     ): self {
         $html = e($text);
         $shownIcon = new Some($icon);
@@ -227,11 +231,14 @@ final class ChatEntryData extends JournalData implements Contextual
             $isInline,
             $href,
             $groupLine,
+            panelHref: $panelHref,
         );
     }
 
     /**
      * The chat entry of a record, drawn as the card its domain makes.
+     *
+     * @param  Option<string>  $panelHref
      */
     public static function ofCard(
         string $id,
@@ -240,6 +247,7 @@ final class ChatEntryData extends JournalData implements Contextual
         string $actorId,
         string $at,
         RecordCardData $card,
+        Option $panelHref,
     ): self {
         $type = ChatEntryType::Card;
 
@@ -259,6 +267,7 @@ final class ChatEntryData extends JournalData implements Contextual
             MessageDeliveryData::of(MessageDelivery::Read),
             [],
             new Some($card),
+            panelHref: $panelHref,
         );
     }
 

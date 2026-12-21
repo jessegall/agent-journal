@@ -50,6 +50,12 @@ final class CreatedTaskMark extends ToolMark
     }
 
     #[Override]
+    public function opensPanel(): bool
+    {
+        return true;
+    }
+
+    #[Override]
     public function isInline(): bool
     {
         return true;

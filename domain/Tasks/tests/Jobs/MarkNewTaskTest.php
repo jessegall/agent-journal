@@ -51,7 +51,8 @@ final class MarkNewTaskTest extends EngineTestCase
             ->where('entries.items.0.text', __('tasks.mark.created'))
             ->where('entries.items.0.details.0.value', 'Fix the socket')
             ->where('entries.items.0.isInline', true)
-            ->where('entries.items.0.href', $address));
+            ->where('entries.items.0.href', $address)
+            ->where('entries.items.0.panelHref', $address));
     }
 
     public function test_a_new_task_is_not_docked(): void

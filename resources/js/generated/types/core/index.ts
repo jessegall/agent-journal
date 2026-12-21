@@ -1722,6 +1722,7 @@ hasTopBar: boolean,
 };
 export type RecordFileChangesData = {
 readonly changes: FileChangeData[],
+readonly call: string | null,
 };
 export type RecordReaderData = {
 readonly title: string,

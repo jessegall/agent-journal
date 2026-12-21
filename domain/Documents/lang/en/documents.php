@@ -45,6 +45,11 @@ return [
 
     'from_document.with_meta' => 'Document :number',
 
+    // ----------[ Mark ]----------
+
+    'mark.created' => 'Document created',
+    'mark.created_group' => ':count documents created',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.abstract.description' => 'What it says, in one line.',

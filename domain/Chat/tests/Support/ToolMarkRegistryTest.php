@@ -16,10 +16,10 @@ final class ToolMarkRegistryTest extends EngineTestCase
 {
     public function test_a_tool_without_a_mark_shows_as_a_request_in_its_own_words_with_the_icon_of_its_domain(): void
     {
-        $mark = $this->registry()->markOf('mcp__journal__plans_create')->get();
+        $mark = $this->registry()->markOf('mcp__journal__plans_delete')->get();
 
         $this->assertSame(MarkStep::Request, $mark->step());
-        $this->assertSame('Created a plan', $mark->line());
+        $this->assertSame('Deleted a plan', $mark->line());
         $this->assertSame(Icon::Flag, $mark->icon());
     }
 

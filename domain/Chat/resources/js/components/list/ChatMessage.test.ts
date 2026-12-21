@@ -73,6 +73,7 @@ const agentMessage: ChatEntryData = {
     isBoundary: false,
     isInline: false,
     groupLine: null,
+    panelHref: null,
     agentMessage: null,
     isEdited: false,
     records: [],

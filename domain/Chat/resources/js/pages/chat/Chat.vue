@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ChatConversation from "../../exports/ChatConversation.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
+import { useArrivalPanel } from "../../composables/useArrivalPanel";
 import { pageComponent } from "@layouts/pageComponents";
 import type { ChatShowPage } from "@generated/types/chat";
 
@@ -11,7 +12,7 @@ import type { ChatShowPage } from "@generated/types/chat";
 
 // ----------[ Setup ]----------
 
-defineProps<
+const props = defineProps<
     Required<Pick<ChatShowPage, "layout" | "conversation" | "entries">> &
         Partial<
             Pick<
@@ -30,6 +31,10 @@ defineProps<
 defineOptions({
     inheritAttrs: false,
 });
+
+// ----------[ Composables ]----------
+
+const { openArrival, allowOpening } = useArrivalPanel(() => props.layout);
 </script>
 
 <template>
@@ -44,6 +49,8 @@ defineOptions({
             :agent-message-states="agentMessageStates"
             :agent-text="agentText"
             :dock="dock"
+            @arrive="openArrival"
+            @send="allowOpening"
         />
         <template v-if="layout.panel.component" #panel>
             <component

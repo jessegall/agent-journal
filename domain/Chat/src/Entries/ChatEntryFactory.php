@@ -240,6 +240,7 @@ final readonly class ChatEntryFactory
             $mark->actor_id,
             $at,
             $card,
+            $mark->record()->flatMap($this->panels->addressOf($mark->inbox_id, ?)),
         );
     }
 
@@ -285,6 +286,7 @@ final readonly class ChatEntryFactory
             $mark->is_inline,
             $this->addressOf($mark),
             $this->marks->groupLineOf($mark->asResource()),
+            $this->addressOf($mark)->filter(fn (): bool => $this->marks->opensPanel($mark->asResource())),
         );
     }
 

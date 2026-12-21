@@ -93,6 +93,11 @@ const props = defineProps<
         >
 >();
 
+const emit = defineEmits<{
+    arrive: [entries: ChatEntryData[]];
+    send: [];
+}>();
+
 defineOptions({
     inheritAttrs: false,
 });
@@ -110,6 +115,7 @@ const refused = ref<RefusedMessage | null>(null);
 const waiting = shallowRef<SentMessage[]>([]);
 const editing = ref<{ entry: ChatEntryData; draft: string } | null>(null);
 let sendingKey: string | null = null;
+let toldIds: ReadonlySet<string> = new Set();
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
 
@@ -203,6 +209,9 @@ watch(
 
 watch(newestViewerMessageId, forgetPending);
 
+// Told once no message is being sent, as a page opened meanwhile would end the sending.
+watch([arrivedIds, () => form.processing], tellOfArrivals);
+
 // ----------[ Lifecycle ]----------
 
 onMounted(openChat);
@@ -295,6 +304,8 @@ function sendAgain(): void {
 
 /** Sends the message, or has it wait for the one that is being sent, so they arrive in the order they were written. */
 function queueMessage(sent: SentMessage): void {
+    emit("send");
+
     // A file cannot be kept, so a message with one is only sent now.
     if (sent.files.length === 0) keepUnsent(sent);
 
@@ -374,6 +385,16 @@ function joinedMessage(first: SentMessage, second: SentMessage): SentMessage {
         files: [...first.files, ...second.files],
         replyTo: first.replyTo ?? second.replyTo,
     };
+}
+
+function tellOfArrivals(): void {
+    if (form.processing) return;
+
+    const arrived = shownEntries.value.filter(({ id }) => arrivedIds.value.has(id) && !toldIds.has(id));
+
+    toldIds = arrivedIds.value;
+
+    if (arrived.length > 0) emit("arrive", arrived);
 }
 
 function forgetPending(): void {
