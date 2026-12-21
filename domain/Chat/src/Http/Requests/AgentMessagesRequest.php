@@ -5,22 +5,20 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
-use Domain\Chat\Http\Requests\Concerns\ClosesPanelOfMissingRecord;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Override;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A request about the messages between agents open in the panel beside a chat.
  */
 final class AgentMessagesRequest extends RecordRequest
 {
-    use ClosesPanelOfMissingRecord;
-
     /**
-     * The inbox the agents write in; the chat alone when it shows no box of it.
+     * The inbox the agents write in; not found when the chat shows no box of it.
      */
     #[Override]
     public function record(): InboxContract
@@ -31,7 +29,7 @@ final class AgentMessagesRequest extends RecordRequest
             ->exists();
 
         if (! $isShown) {
-            throw $this->closedPanel();
+            throw new NotFoundHttpException();
         }
 
         return $this->makeApi(InboxesApi::class)

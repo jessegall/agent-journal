@@ -10,19 +10,17 @@ use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Attributes\ListsRecords;
-use Domain\Chat\Http\Requests\Concerns\ClosesPanelOfMissingRecord;
 use Domain\Chat\Support\RecordPanelRegistry;
 use Override;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A request about the record open in the panel beside a chat.
  */
 final class ChatPanelRecordRequest extends RecordRequest
 {
-    use ClosesPanelOfMissingRecord;
-
     /**
-     * The record the address names, of the type of its tab; the chat alone when it does not exist.
+     * The record the address names, of the type of its tab; not found when it does not exist.
      */
     #[Override]
     public function record(): RootModel
@@ -33,7 +31,7 @@ final class ChatPanelRecordRequest extends RecordRequest
         return $this->makeApi(RecordPanelRegistry::class)
             ->listPageOfRoute($routeName)
             ->flatMap($this->recordOfTab(...))
-            ->getOrThrow($this->closedPanel());
+            ->getOrThrow(new NotFoundHttpException());
     }
 
     /**
