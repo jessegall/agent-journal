@@ -1,3 +1,11 @@
 # Plans
 
-Work through a plan one task at a time, in its order. `plans_index` shows how far it is.
+A plan is approved by the user before any work on it starts.
+
+- **Write it** as a draft: `plans_create`, its phases with `phases_create`, their tasks with `phases_add_task`. A draft
+  cannot be approved, and none of its tasks can start.
+- **Hand it over** when it is complete: `plans_update` with the status `awaiting`. The user sees it with an
+  Approve button. Tell the user it is ready, and wait.
+- **Work on it** once it is approved: one task at a time, in its order. The plan starts by itself with its first task;
+  `plans_index` shows how far it is.
+- **Change an approved plan?** Set it back to `draft` first. It then needs approval again. Only a user approves.

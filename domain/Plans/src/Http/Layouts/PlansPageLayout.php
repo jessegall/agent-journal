@@ -148,16 +148,18 @@ abstract class PlansPageLayout extends ListPageLayout
     }
 
     /**
-     * The started plans with how far they came, the drafts, and the plans that ended last.
+     * The plans that await approval, the approved and started ones with how far they came, the drafts, and the plans that ended last.
      */
     #[Override]
     final protected function landingSections(): array
     {
-        $started = $this->linesWith(PlanStatus::Started);
+        $awaiting = $this->linesWith(PlanStatus::AwaitingApproval);
+        $started = $this->linesWith(PlanStatus::Started, PlanStatus::Approved);
         $drafts = $this->linesWith(PlanStatus::Draft);
         $ended = $this->linesWith(PlanStatus::Completed, PlanStatus::Cancelled);
 
         return [
+            ReaderSectionData::counted(__('plans.landing.awaiting_approval'), $awaiting),
             ReaderSectionData::counted(__('plans.landing.started'), $started),
             ReaderSectionData::counted(__('plans.landing.drafts'), $drafts),
             ReaderSectionData::counted(__('plans.landing.ended'), $ended),

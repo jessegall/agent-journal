@@ -66,6 +66,14 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for starting a task that another domain holds back, with its reason.
+     */
+    public static function heldBack(string $reason): self
+    {
+        return new self('task.held_back', $reason);
+    }
+
+    /**
      * The refusal for leaving a blocked task to anyone.
      */
     public static function blocked(int $number): self

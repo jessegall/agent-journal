@@ -6,14 +6,18 @@ namespace Domain\Plans\Data;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Data\RecordCardValueData;
 use Domain\Chat\Enums\RecordCardStatus;
+use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Http\PlanStatusAction;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -86,6 +90,12 @@ final class PlanCardData extends RecordCardData
             $plan->firstTaskIn(TaskStatus::Started, TaskStatus::Testing, TaskStatus::Blocked)->map(self::titleOf(...)),
             $plan->firstTaskIn(TaskStatus::Open)->map(self::titleOf(...)),
         );
+
+        if ($plan->status->is(PlanStatus::AwaitingApproval)) {
+            $values = ['status' => PlanStatus::Approved];
+            $approve = PageActionData::ofCommand(PlanStatusAction::Approve->label(), UpdatePlanCommand::class, $plan->id, $values);
+            $card = $card->withAction(new Some($approve));
+        }
 
         return $card->withValue(RecordCardValueData::text(self::progressOf($plan)))->withIconStatus($plan->status->iconStatus());
     }

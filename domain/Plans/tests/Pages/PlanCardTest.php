@@ -18,6 +18,7 @@ use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Http\PlanCard;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Tests\Support\StartsPlans;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -31,6 +32,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(PlanCard::class)]
 final class PlanCardTest extends EngineTestCase
 {
+    use StartsPlans;
+
     public function test_a_plan_shows_how_many_tasks_are_done_and_the_number_moves_when_one_closes(): void
     {
         $this->actor();
@@ -114,6 +117,8 @@ final class PlanCardTest extends EngineTestCase
 
             $taskIds[$title] = $task->id;
         }
+
+        $this->approvePlan($planId);
 
         $this->dispatch(new UpdateTaskCommand($taskIds['Read'], UpdateTaskData::new(status: TaskStatus::Cancelled)));
         $this->dispatch(new UpdateTaskCommand($taskIds['Draw'], UpdateTaskData::new(status: TaskStatus::Started)));

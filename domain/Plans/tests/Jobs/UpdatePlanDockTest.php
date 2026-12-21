@@ -15,6 +15,7 @@ use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Jobs\UpdatePlanDock;
+use Domain\Plans\Tests\Support\StartsPlans;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -22,6 +23,7 @@ use Tests\Support\EngineTestCase;
 final class UpdatePlanDockTest extends EngineTestCase
 {
     use SeedsDockItems;
+    use StartsPlans;
 
     public function test_a_started_plan_shows_in_the_chat_of_its_agent_and_a_rename_elsewhere_docks_nothing(): void
     {
@@ -29,7 +31,7 @@ final class UpdatePlanDockTest extends EngineTestCase
 
         $planId = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Dock', brief: 'Cards.')))->id;
 
-        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(status: PlanStatus::Started)));
+        $this->startPlan($planId);
 
         $secondChatId = $this->dockChat();
 
@@ -76,7 +78,7 @@ final class UpdatePlanDockTest extends EngineTestCase
     {
         $planId = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Dock', brief: 'Cards.')))->id;
 
-        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(status: PlanStatus::Started)));
+        $this->startPlan($planId);
 
         return $planId;
     }

@@ -23,6 +23,7 @@ final readonly class DispatchedTasks implements DispatchedTaskSource
     public function __construct(
         private RecordTypeRegistry $types,
         private TaskAccess $access,
+        private TaskStartHolds $holds,
         private CommandBus $commands,
     ) {}
 
@@ -39,6 +40,8 @@ final readonly class DispatchedTasks implements DispatchedTaskSource
         $this->access->assertWorksInProjectOf($parent, $task);
 
         $task->assertNotEnded();
+
+        $this->holds->assertMayStart($task);
 
         return $task->id;
     }

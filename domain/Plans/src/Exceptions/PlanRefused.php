@@ -23,6 +23,34 @@ final class PlanRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for an agent that approves a plan.
+     */
+    public static function onlyUsersApprove(int $number): self
+    {
+        return new self('plan.only_users_approve', __('plans.refused.only_users_approve', ['number' => $number]));
+    }
+
+    /**
+     * The refusal for a step the plan's status does not lead to.
+     */
+    public static function noSuchStep(int $number, string $status, string $next): self
+    {
+        return new self('plan.no_such_step', __('plans.refused.no_such_step', [
+            'number' => $number,
+            'status' => $status,
+            'next' => $next,
+        ]));
+    }
+
+    /**
+     * The refusal for changing a plan that a user looks at or approved.
+     */
+    public static function notDraft(int $number, string $status): self
+    {
+        return new self('plan.not_draft', __('plans.refused.not_draft', ['number' => $number, 'status' => $status]));
+    }
+
+    /**
      * The refusal for adding a task the plan holds already.
      */
     public static function taskAlreadyPlanned(int $number, string $taskId): self

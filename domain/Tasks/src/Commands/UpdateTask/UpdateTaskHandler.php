@@ -9,15 +9,17 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\TaskMentionLinker;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
+use Domain\Tasks\Support\TaskStartHolds;
 use Generator;
 
 #[Handles(UpdateTaskCommand::class)]
 final readonly class UpdateTaskHandler extends CommandHandler
 {
-    public function __construct(private TaskAccess $access) {}
+    public function __construct(private TaskAccess $access, private TaskStartHolds $holds) {}
 
     /**
      * Updates the task with the given changes, and links what it names now; starting a task nobody has takes it first.
@@ -37,6 +39,10 @@ final readonly class UpdateTaskHandler extends CommandHandler
         }
 
         $this->access->assertMayWork($actor, $task);
+
+        if ($data->status === TaskStatus::Started && $task->status->isNot(TaskStatus::Started)) {
+            $this->holds->assertMayStart($task);
+        }
 
         $task->updateWith($data);
 

@@ -15,7 +15,7 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 
 /**
- * Docks a plan that started in the chat its agent works in, and takes an ended plan out of every dock.
+ * Docks a plan that awaits approval or started in the chat its agent works in, and takes an ended plan out of every dock.
  */
 #[DisplayOnly]
 #[RequiresOptionalDomain(ChatDomain::class)]
@@ -38,17 +38,17 @@ final readonly class UpdatePlanDock implements Job
             return;
         }
 
-        if ($this->hasStarted()) {
+        if ($this->isNow(PlanStatus::AwaitingApproval) || $this->isNow(PlanStatus::Started)) {
             $this->dockIn($chat, $currentInbox);
         }
     }
 
     /**
-     * Whether it has started.
+     * Whether it came in the status with this change.
      */
-    private function hasStarted(): bool
+    private function isNow(PlanStatus $status): bool
     {
-        return $this->status->is(PlanStatus::Started) && $this->previousStatus->isNot(PlanStatus::Started);
+        return $this->status->is($status) && $this->previousStatus->isNot($status);
     }
 
     /**

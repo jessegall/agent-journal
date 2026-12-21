@@ -19,6 +19,8 @@ final readonly class AddPhaseTaskHandler extends CommandHandler
      */
     public function handle(Plan $plan, Phase $phase, TaskContract $task): PhaseTask
     {
+        $plan->assertIsWritten();
+
         return $phase->addTask($plan, $task);
     }
 }

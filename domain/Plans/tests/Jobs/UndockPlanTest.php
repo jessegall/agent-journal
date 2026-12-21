@@ -8,11 +8,9 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
-use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
-use Domain\Plans\Data\UpdatePlanData;
-use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Jobs\UndockPlan;
+use Domain\Plans\Tests\Support\StartsPlans;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -20,6 +18,7 @@ use Tests\Support\EngineTestCase;
 final class UndockPlanTest extends EngineTestCase
 {
     use SeedsDockItems;
+    use StartsPlans;
 
     public function test_a_deleted_plan_leaves_the_dock(): void
     {
@@ -27,7 +26,7 @@ final class UndockPlanTest extends EngineTestCase
 
         $planId = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Dock', brief: 'Cards.')))->id;
 
-        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(status: PlanStatus::Started)));
+        $this->startPlan($planId);
 
         $this->dispatch(new DeletePlanCommand($planId));
 

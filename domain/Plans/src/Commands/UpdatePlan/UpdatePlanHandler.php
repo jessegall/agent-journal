@@ -4,24 +4,40 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\UpdatePlan;
 
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Plans\Data\UpdatePlanData;
+use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Jobs\UpdatePlanDock;
 use Domain\Plans\Models\Plan;
+use Domain\Tasks\Enums\TaskStatus;
 use Generator;
 
 #[Handles(UpdatePlanCommand::class)]
 final readonly class UpdatePlanHandler extends CommandHandler
 {
+    public function __construct(private CurrentActor $current, private UserActorType $users) {}
+
     /**
-     * Updates the plan, and docks or closes its card by how its status changed.
+     * Updates the plan, which only a user approves, and docks or closes its card by how its status changed.
      */
     public function handle(UpdatePlanCommand $command, Plan $plan, UpdatePlanData $data): Generator
     {
         $previousStatus = $plan->status;
 
+        if ($data->status === PlanStatus::Approved && ! $this->users->includes($this->current->actor())) {
+            throw PlanRefused::onlyUsersApprove($plan->number);
+        }
+
         $plan->updateWith($data);
+
+        // A plan whose work began before it had to be approved goes on at once.
+        if ($plan->status->is(PlanStatus::Approved) && $plan->firstTaskIn(TaskStatus::Started, TaskStatus::Testing)->isDefined()) {
+            $plan->updateWith(UpdatePlanData::fromPlanStatus(PlanStatus::Started));
+        }
 
         yield new UpdatePlanDock($command->planId, $previousStatus, $plan->status);
 

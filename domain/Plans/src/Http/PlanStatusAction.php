@@ -13,12 +13,13 @@ use Domain\Plans\Enums\PlanStatus;
 use Override;
 
 /**
- * An action of a plan's reader that moves the plan to another status: Start, Finish or Cancel.
+ * An action of a plan's reader that moves the plan to another status: Approve, Back to draft, Finish or Cancel.
  */
 enum PlanStatusAction: string implements RecordAction
 {
     use ComparesSelf;
-    case Start = 'start';
+    case Approve = 'approve';
+    case BackToDraft = 'back_to_draft';
     case Finish = 'finish';
     case Cancel = 'cancel';
 
@@ -31,7 +32,9 @@ enum PlanStatusAction: string implements RecordAction
     public static function offeredFor(PlanStatus $status): array
     {
         return match ($status) {
-            PlanStatus::Draft => [self::Start, self::Cancel],
+            PlanStatus::Draft => [self::Cancel],
+            PlanStatus::AwaitingApproval => [self::Approve, self::BackToDraft, self::Cancel],
+            PlanStatus::Approved => [self::BackToDraft, self::Cancel],
             PlanStatus::Started => [self::Finish, self::Cancel],
             PlanStatus::Completed, PlanStatus::Cancelled => [],
         };
@@ -47,7 +50,8 @@ enum PlanStatusAction: string implements RecordAction
         $action = PageActionData::ofCommand($this->label(), UpdatePlanCommand::class, $recordId, $values);
 
         return match ($this) {
-            self::Start, self::Finish => $actions->withPrimaryAction($action),
+            self::Approve, self::Finish => $actions->withPrimaryAction($action),
+            self::BackToDraft => $actions->withAction($action),
             self::Cancel => $actions->withAction($action->withConfirm(__('plans.status_action.cancel_question'))),
         };
     }
@@ -58,7 +62,8 @@ enum PlanStatusAction: string implements RecordAction
     public function label(): string
     {
         return match ($this) {
-            self::Start => __('plans.status_action.label.start'),
+            self::Approve => __('plans.status_action.label.approve'),
+            self::BackToDraft => __('plans.status_action.label.back_to_draft'),
             self::Finish => __('plans.status_action.label.finish'),
             self::Cancel => __('plans.status_action.label.cancel_plan'),
         };
@@ -70,7 +75,8 @@ enum PlanStatusAction: string implements RecordAction
     private function status(): PlanStatus
     {
         return match ($this) {
-            self::Start => PlanStatus::Started,
+            self::Approve => PlanStatus::Approved,
+            self::BackToDraft => PlanStatus::Draft,
             self::Finish => PlanStatus::Completed,
             self::Cancel => PlanStatus::Cancelled,
         };

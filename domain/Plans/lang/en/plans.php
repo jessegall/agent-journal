@@ -41,6 +41,7 @@ return [
 
     // ----------[ Landing ]----------
 
+    'landing.awaiting_approval' => 'Awaiting approval',
     'landing.drafts' => 'Drafts',
     'landing.ended' => 'Ended',
     'landing.line' => '{0} :started started|{1} :started started · 1 draft|[2,*] :started started · :count drafts',
@@ -88,7 +89,7 @@ return [
     'mcp.tools.update.brief.description' => 'The new brief.',
     'mcp.tools.update.description' => 'Changes a plan\'s title, brief or status; what is left out stays.',
     'mcp.tools.update.plan.description' => 'The id of the plan.',
-    'mcp.tools.update.status.description' => 'The new status.',
+    'mcp.tools.update.status.description' => 'The new status: awaiting once the plan is ready for the user, draft to change it again, completed or cancelled. Only a user approves, and it starts by itself with its first task.',
     'mcp.tools.update.title.description' => 'The new title.',
     'mcp.tools.index.description' => 'Lists the plans a page at a time, newest first, with their id, number, title and status.',
 
@@ -115,6 +116,10 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.not_approved' => 'This task belongs to plan :number, which the user has not approved yet. Mark the plan ready with plans_update and the status awaiting, and wait until the user approves it.',
+    'refused.not_draft' => 'Plan :number is :status and cannot be changed now. Set it back to draft first; it then needs approval again.',
+    'refused.no_such_step' => 'Plan :number is :status and cannot become :next. A plan goes from draft to awaiting approval; a user approves it, and it starts with its first task.',
+    'refused.only_users_approve' => 'Only a user approves plan :number. Wait for the approval before you start its tasks.',
     'refused.ended' => 'Plan :number is finished and cannot be changed to :status.',
     'refused.task_already_planned' => 'Task :task_id is already in plan :number.',
     'refused.task_not_planned' => 'Task :task_id is not in plan :number.',
@@ -126,6 +131,8 @@ return [
 
     // ----------[ Status ]----------
 
+    'status.label.approved' => 'Approved',
+    'status.label.awaiting_approval' => 'Awaiting approval',
     'status.label.cancelled' => 'Cancelled',
     'status.label.completed' => 'Completed',
     'status.label.draft' => 'Draft',
@@ -136,7 +143,8 @@ return [
     'status_action.cancel_question' => 'Cancel this plan? Its tasks stay.',
     'status_action.label.cancel_plan' => 'Cancel plan',
     'status_action.label.finish' => 'Finish',
-    'status_action.label.start' => 'Start',
+    'status_action.label.approve' => 'Approve',
+    'status_action.label.back_to_draft' => 'Back to draft',
 
     // ----------[ Title ]----------
 

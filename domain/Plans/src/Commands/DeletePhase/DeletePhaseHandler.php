@@ -16,6 +16,8 @@ final readonly class DeletePhaseHandler extends CommandHandler
      */
     public function handle(Phase $phase): void
     {
+        $phase->root->assertIsWritten();
+
         $phase->delete();
     }
 }

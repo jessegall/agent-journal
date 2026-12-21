@@ -20,7 +20,7 @@ final class PlanPanelItemData extends PanelItemData
     /**
      * The statuses in the order their groups stand; a cancelled plan stands among the completed ones.
      */
-    private const array GROUP_ORDER = [PlanStatus::Started, PlanStatus::Draft, PlanStatus::Completed];
+    private const array GROUP_ORDER = [PlanStatus::AwaitingApproval, PlanStatus::Started, PlanStatus::Approved, PlanStatus::Draft, PlanStatus::Completed];
 
     /**
      * The plan in the group of its status, with its number, and how far it is below its title until it has ended.

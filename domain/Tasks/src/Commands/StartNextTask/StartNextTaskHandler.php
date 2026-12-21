@@ -12,11 +12,17 @@ use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\TaskStartHolds;
 
 #[Handles(StartNextTaskCommand::class)]
 final readonly class StartNextTaskHandler extends CommandHandler
 {
-    public function __construct(private WorkingProjectReader $projects) {}
+    /**
+     * How many of the agent's next tasks are looked at for one that nothing holds back.
+     */
+    private const int TASKS_READ = 50;
+
+    public function __construct(private WorkingProjectReader $projects, private TaskStartHolds $holds) {}
 
     /**
      * Starts the task to be done first, read and locked as it is now, and gives it back; none when nothing is left for
@@ -38,7 +44,11 @@ final readonly class StartNextTaskHandler extends CommandHandler
             ->withStatuses(TaskStatus::Open)
             ->nextFirst()
             ->lockForUpdate()
-            ->option();
+            ->limit(self::TASKS_READ)
+            ->get()
+            ->first($this->holds->isFree(...));
+
+        $next = Option::fromValue($next);
 
         foreach ($next as $task) {
             $task->updateWith(UpdateTaskData::fromTaskStatus(TaskStatus::Started));

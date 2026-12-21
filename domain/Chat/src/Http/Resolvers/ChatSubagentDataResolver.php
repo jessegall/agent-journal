@@ -158,7 +158,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      */
     private function runsOn(AgentContract $agent): string
     {
-        return SubagentFacts::of($agent, $this->drivers->markOf($agent->driver)->label);
+        return SubagentFacts::withPlace($agent, $this->drivers->markOf($agent->driver)->label);
     }
 
     /**

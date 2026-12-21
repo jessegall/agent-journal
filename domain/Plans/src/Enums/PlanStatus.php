@@ -10,7 +10,7 @@ use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 
 /**
- * The status of a plan. Completed and Cancelled end it.
+ * The status of a plan: written as a draft, approved by a user, started by its first task. Completed and Cancelled end it.
  */
 enum PlanStatus: string
 {
@@ -18,6 +18,8 @@ enum PlanStatus: string
     use StaysEnded;
 
     case Draft = 'draft';
+    case AwaitingApproval = 'awaiting';
+    case Approved = 'approved';
     case Started = 'started';
     case Completed = 'completed';
     case Cancelled = 'cancelled';
@@ -29,6 +31,8 @@ enum PlanStatus: string
     {
         return match ($this) {
             self::Draft => __('plans.status.label.draft'),
+            self::AwaitingApproval => __('plans.status.label.awaiting_approval'),
+            self::Approved => __('plans.status.label.approved'),
             self::Started => __('plans.status.label.started'),
             self::Completed => __('plans.status.label.completed'),
             self::Cancelled => __('plans.status.label.cancelled'),
@@ -41,7 +45,7 @@ enum PlanStatus: string
     public function iconStatus(): IconStatus
     {
         return match ($this) {
-            self::Draft => IconStatus::Open,
+            self::Draft, self::AwaitingApproval, self::Approved => IconStatus::Open,
             self::Started => IconStatus::Working,
             self::Completed => IconStatus::Done,
             self::Cancelled => IconStatus::Cancelled,
@@ -54,10 +58,26 @@ enum PlanStatus: string
     public function tone(): StateTone
     {
         return match ($this) {
-            self::Draft => StateTone::Waiting,
+            self::Draft => StateTone::Quiet,
+            self::AwaitingApproval => StateTone::Waiting,
+            self::Approved => StateTone::Good,
             self::Started => StateTone::Busy,
             self::Completed => StateTone::Good,
             self::Cancelled => StateTone::Quiet,
+        };
+    }
+
+    /**
+     * Whether a plan of this status can go to the next one, or stays as it is.
+     */
+    public function leadsTo(self $next): bool
+    {
+        return $next === $this || match ($next) {
+            self::Draft => $this->isOneOf(self::AwaitingApproval, self::Approved),
+            self::AwaitingApproval => $this === self::Draft,
+            self::Approved => $this === self::AwaitingApproval,
+            self::Started => $this === self::Approved,
+            self::Completed, self::Cancelled => true,
         };
     }
 

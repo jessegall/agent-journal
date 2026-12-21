@@ -160,6 +160,8 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $previousStatus = $this->status;
 
+        $this->assertMayChange($data);
+
         $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
 
         $this->save();
@@ -191,6 +193,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function removeTask(TaskContract $task): void
     {
+        $this->assertIsWritten();
         $this->assertHolds($task->id);
         $this->phaseTasksOf($task->id)->delete();
         $this->raise(new PlanTaskRemoved($this->id, $task->id));
@@ -201,6 +204,8 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function addPhase(CreatePhaseData $data): Phase
     {
+        $this->assertIsWritten();
+
         return $this->createPhase($data);
     }
 
@@ -412,6 +417,30 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a change of its texts while a user looks at it or approved it, and a step its status does not lead to.
+     */
+    private function assertMayChange(UpdatePlanData $data): void
+    {
+        if (is_string($data->title) || is_string($data->brief)) {
+            $this->assertIsWritten();
+        }
+
+        if ($data->status instanceof PlanStatus && ! $this->status->isEnded() && ! $this->status->leadsTo($data->status)) {
+            throw PlanRefused::noSuchStep($this->number, $this->status->label(), $data->status->label());
+        }
+    }
+
+    /**
+     * Refuses a change of what stands in the plan while it awaits approval or is approved: it goes back to draft first.
+     */
+    public function assertIsWritten(): void
+    {
+        if ($this->status->isOneOf(PlanStatus::AwaitingApproval, PlanStatus::Approved)) {
+            throw PlanRefused::notDraft($this->number, $this->status->label());
+        }
+    }
+
+    /**
      * Fails unless the plan holds the task.
      */
     private function assertHolds(string $taskId): void
@@ -467,6 +496,18 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     protected function withStatuses(Builder $query, PlanStatus ...$statuses): void
     {
         $query->whereIn('status', $statuses);
+    }
+
+    /**
+     * Keeps the plans that hold the task in one of their phases.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $taskId
+     */
+    #[Scope]
+    protected function holdingTask(Builder $query, string $taskId): void
+    {
+        $query->whereHas('phaseTasks', static fn (Builder $places): Builder => $places->where('task_id', $taskId));
     }
 
     /**

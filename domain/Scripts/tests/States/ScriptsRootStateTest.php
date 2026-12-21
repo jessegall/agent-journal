@@ -347,7 +347,6 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Release', brief: 'Ship it')));
 
-        $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::new(status: PlanStatus::Started)));
         $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::new(status: PlanStatus::Completed)));
 
         $done = "Plan {$plan->number} is done.";

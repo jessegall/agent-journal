@@ -30,6 +30,7 @@ use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\Http\PlanCard;
 use Domain\Plans\Http\PlanPanelItemSource;
+use Domain\Plans\Listeners\StartPlanOfStartedTask;
 use Domain\Plans\Marks\CreatedPlanMark;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
@@ -41,7 +42,9 @@ use Domain\Plans\Mcp\Tools\RemovePlanTaskTool;
 use Domain\Plans\Mcp\Tools\UpdatePlanTool;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Scripting\PlanCompletedTrigger;
+use Domain\Plans\Support\PlanTaskGuard;
 use Domain\Scripts\ScriptsDomain;
+use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\TasksDomain;
 use Override;
 
@@ -76,7 +79,7 @@ use Override;
         ChatPlansPage::class,
         ChatPlanPage::class,
     ],
-    extensions: [PlanCompletedTrigger::class, PlanCard::class, CreatedPlanMark::class, ChatPlanSource::class, PlanPanelItemSource::class],
+    extensions: [PlanTaskGuard::class, PlanCompletedTrigger::class, PlanCard::class, CreatedPlanMark::class, ChatPlanSource::class, PlanPanelItemSource::class],
 )]
 final readonly class PlansDomain implements Domain
 {
@@ -104,7 +107,7 @@ final readonly class PlansDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [TaskUpdated::class => [StartPlanOfStartedTask::class]];
     }
 
     #[Override]

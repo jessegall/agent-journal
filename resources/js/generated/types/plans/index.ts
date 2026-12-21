@@ -112,7 +112,7 @@ export type PlanCompletedPayload = {
 readonly number: number,
 readonly title: string,
 };
-export type PlanListFilter = 'all' | 'started' | 'draft' | 'ended';
+export type PlanListFilter = 'all' | 'started' | 'awaiting' | 'approved' | 'draft' | 'ended';
 export type PlanListItemData = {
 readonly key: string,
 readonly label: string,
@@ -207,8 +207,8 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type PlanStatus = 'draft' | 'started' | 'completed' | 'cancelled';
-export type PlanStatusAction = 'start' | 'finish' | 'cancel';
+export type PlanStatus = 'draft' | 'awaiting' | 'approved' | 'started' | 'completed' | 'cancelled';
+export type PlanStatusAction = 'approve' | 'back_to_draft' | 'finish' | 'cancel';
 export type PlanTasksPage = {
 results?: ListResultsData,
 frame?: ListFrameData,

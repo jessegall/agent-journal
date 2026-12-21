@@ -29,12 +29,12 @@ final class UpdatePlanToolTest extends EngineTestCase
 
         JournalServer::tool(UpdatePlanTool::class, [
             'plan' => $plan->id,
-            'status' => 'started',
+            'status' => 'awaiting',
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('plans', [
             'id' => $plan->id,
-            'status' => 'started',
+            'status' => 'awaiting',
             'title' => self::SAMPLE_SHIP_IT,
         ]);
     }
