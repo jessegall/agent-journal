@@ -23,7 +23,7 @@ const several = computed(() => translate("chat.frontend.list.subagent.reports", 
 
 <template>
     <article
-        class="subagent-box subagent-box-report relative ml-4.5 w-[calc(100%-18px)] max-w-120 rounded-card border border-border-2 bg-bg pt-[9px] text-text-2 @min-[520px]:ml-6 @min-[520px]:w-[calc(100%-24px)]"
+        class="subagent-box subagent-box-report subagent-box-last relative ml-4.5 w-[calc(100%-18px)] max-w-120 rounded-card border border-border-2 bg-bg pt-[9px] text-text-2 @min-[520px]:ml-6 @min-[520px]:w-[calc(100%-24px)]"
         :aria-label="several"
         data-subagent-list
     >
