@@ -36,6 +36,10 @@ final class JournalHookScriptTest extends EngineTestCase
 
         if (getenv('RECEIVED') !== false) {
             file_put_contents(getenv('RECEIVED'), file_get_contents('php://input'));
+
+            if ($_SERVER['REQUEST_URI'] === '/run-texts') {
+                file_put_contents(getenv('RECEIVED').'.texts', file_get_contents('php://input')."\n", FILE_APPEND);
+            }
         }
 
         echo getenv('REPLY');
@@ -138,6 +142,52 @@ final class JournalHookScriptTest extends EngineTestCase
         ], File::json($received));
 
         File::delete($received);
+    }
+
+    public function test_a_longer_text_claude_code_kept_a_summary_of_is_told_once_and_other_thinking_never(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-kept-'.Str::random(8);
+        $transcript = "{$folder}/transcript.jsonl";
+
+        File::ensureDirectoryExists($folder);
+
+        $entry = static fn (string $id, bool $isKept): string => json_encode([
+            'type' => 'assistant',
+            'uuid' => $id,
+            'message' => ['content' => [['type' => 'thinking', 'thinking' => "Words of {$id}"]]],
+            ...($isKept ? ['staysIfReplyIsCut' => true] : []),
+        ], JSON_THROW_ON_ERROR)."\n";
+
+        $told = function (string $hookType, array $more = []) use ($folder, $transcript): array {
+            File::delete("{$folder}/received.json.texts");
+
+            $payload = ['hook_event_name' => $hookType, 'transcript_path' => $transcript, ...$more];
+
+            $this->relay(
+                ['exitCode' => 0],
+                $hookType,
+                json_encode($payload, JSON_THROW_ON_ERROR),
+                "{$folder}/received.json",
+                environment: ['JOURNAL_BUNDLE' => $folder, 'CLAUDE_CONFIG_DIR' => $folder],
+            );
+
+            $texts = File::exists("{$folder}/received.json.texts") ? File::lines("{$folder}/received.json.texts") : [];
+
+            return collect($texts)->filter()
+                ->map(static fn (string $text): string => json_decode($text, true, flags: JSON_THROW_ON_ERROR)['words'])
+                ->values()
+                ->all();
+        };
+
+        File::put($transcript, $entry('earlier', true));
+        $this->assertSame([], $told('SessionStart'));
+
+        File::append($transcript, $entry('thought', false).$entry('first', true).$entry('second', true));
+        $this->assertSame([], $told('PostToolUse', ['agent_id' => 'a63b']));
+        $this->assertSame(['Words of first', 'Words of second'], $told('PostToolUse'));
+        $this->assertSame([], $told('PostToolUse'));
+
+        File::deleteDirectory($folder);
     }
 
     public function test_only_the_last_lines_of_a_transcript_are_read(): void

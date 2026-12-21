@@ -8,6 +8,8 @@
   Leave the command out for a message you already answered with `messages_create`.
 - One answer to the newest message also covers those before it. Reading and the journal's own tools do not count as
   tool uses.
+- What you write between two tools shows in the chat by itself, but of a longer text in a terminal only a summary does.
+  Put an answer or a question to the user in `messages_create`.
 - Write to another agent with `messages_create` and its id. Its answer starts you again; pass it on to whoever asked. Ask
   more with a new message that answers none, as an answer to an answer starts nobody.
 - Answer thanks and acknowledgements with a reaction, `message_reactions_add`.

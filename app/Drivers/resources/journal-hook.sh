@@ -103,9 +103,42 @@ relay_shown_text() {
     local origin
     origin=$(read_origin) || return 0
     jq '{textId: .message_id, index: .index, words: .delta}' "$1/payload" > "$1/shown" 2> /dev/null || return 0
+    send_shown_text "$origin" "$1/shown"
+}
+
+# Sends a piece of text to the journal; one that does not arrive is left out: send_shown_text <origin> <file>
+send_shown_text() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --max-time 3 \
-        --connect-timeout 1 --max-redirs 0 --header 'Content-Type: application/json' --data-binary "@$1/shown" \
-        --output /dev/null "$origin/run-texts" || :
+        --connect-timeout 1 --max-redirs 0 --header 'Content-Type: application/json' --data-binary "@$2" \
+        --output /dev/null "$1/run-texts" || :
+}
+
+# Claude Code shows a longer text its agent writes between two tools and tells no hook of it. It keeps only a summary, as a
+# thought that stays when a reply is cut: each new one goes to the journal once, in the words that were kept. The ones a
+# session began with, as one that goes on has, are noted as told. A terminal alone needs this: a container streams every
+# text. A subagent writes in a transcript of its own.
+relay_kept_texts() {
+    local origin told texts text id
+    [ -n "${JOURNAL_BUNDLE:-}" ] && [ -n "${CLAUDE_CONFIG_DIR:-}" ] && [ -d "$CLAUDE_CONFIG_DIR" ] || return 0
+    jq -e '.agent_id | not' "$1" > /dev/null 2>&1 || return 0
+    told=$CLAUDE_CONFIG_DIR/texts-told
+    texts=$(tail -c 262144 "$2" | jq -cR 'fromjson? // empty
+        | select(.type == "assistant" and .staysIfReplyIsCut == true and .isSidechain != true)
+        | {textId: .uuid, index: 0, words: ([.message.content[]? | select(.type == "thinking") | .thinking] | join("\n"))}
+        | select(.words != "")' 2> /dev/null) || return 0
+    if [ ! -f "$told" ] || jq -e '.hook_event_name == "SessionStart"' "$1" > /dev/null 2>&1; then
+        printf '%s\n' "$texts" | jq -r '.textId // empty' > "$told" 2> /dev/null || :
+        return 0
+    fi
+    [ -n "$texts" ] || return 0
+    origin=$(read_origin) || return 0
+    printf '%s\n' "$texts" | while IFS= read -r text; do
+        id=$(printf '%s\n' "$text" | jq -r '.textId')
+        ! grep -qxF -- "$id" "$told" || continue
+        printf '%s\n' "$id" >> "$told"
+        printf '%s\n' "$text" > "$1.kept"
+        send_shown_text "$origin" "$1.kept"
+    done
 }
 
 # Whether the user typed /journal, which opens the settings and never reaches the model.
@@ -178,6 +211,7 @@ add_context_usage() {
     transcript=$(jq -r '.transcript_path // empty' "$1" 2> /dev/null) || return 0
     [ -n "$transcript" ] && [ -f "$transcript" ] || return 0
     await_tool_line "$1" "$transcript"
+    relay_kept_texts "$1" "$transcript" || :
     tokens=$(tail -c 262144 "$transcript" | tail -n 100 | jq -cR 'fromjson? // empty' | jq -s -f "$reader" 2> /dev/null) || return 0
     [ -n "$tokens" ] || return 0
     jq --argjson usage "$tokens" "$CONTEXT_MERGE" "$1" > "$1.measured" && mv "$1.measured" "$1"
