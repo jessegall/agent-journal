@@ -11,7 +11,6 @@ use App\Http\Data\PanelItemData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatSubagentsData;
 use Domain\Chat\Data\SubagentPanelItemData;
-use Domain\Chat\Entries\AgentMessageItemReader;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -35,7 +34,6 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     public function __construct(
         private ChatRequest $request,
         private AgentsApi $agents,
-        private AgentMessageItemReader $messages,
         private DriverRegistry $drivers,
     ) {}
 
@@ -47,13 +45,9 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     {
         $filters = AgentFilters::startedIn($this->request->runSubject());
         $page = $this->agents->findMany($filters, new Paginated(self::PAGE_SIZE_LIMIT));
-        $agents = new Collection($page->items());
-
-        $subagentIds = $agents->pluck('actorId')->values()->all();
-        $written = $page->currentPage() === 1 ? $this->messages->itemsOf($this->request->recordId(), $subagentIds) : [];
 
         return ChatSubagentsData::from([
-            'items' => [...$this->itemsOf($agents), ...$written],
+            'items' => $this->itemsOf(new Collection($page->items())),
             'pager' => ListPagePagerData::fromPaginator($page),
         ]);
     }
