@@ -87,28 +87,23 @@ describe("PagePanelLayout", () => {
         expect(view.get("p").element.parentElement?.style.flex).toContain("40%");
     });
 
-    it("slides a panel in from the page's full width when it opens on a page where it was closed", async () => {
+    it("gives the page its new width at once when a panel opens", () => {
         draw({ key: "sliding" }).unmount();
         const view = draw({ key: "sliding", openKey: "first" });
-        const page = view.get("[data-page-panel-page]").element as HTMLElement;
 
-        expect(page.style.flex).toContain("100%");
-
-        await nextFrames();
-
-        expect(page.style.flex).toContain("460px");
+        expect((view.get("[data-page-panel-page]").element as HTMLElement).style.flex).toContain("460px");
     });
 
-    it("slides the page back to its full width when the panel closes on the next page", async () => {
+    it("gives the page its full width at once when the panel closes on the next page, while an empty panel slides out", async () => {
         draw({ key: "closing", openKey: "first" }).unmount();
         const view = draw({ key: "closing" });
-        const page = view.get("[data-page-panel-page]").element as HTMLElement;
 
-        expect(page.style.flex).toContain("460px");
+        expect((view.get("[data-page-panel-page]").element as HTMLElement).style.flex).toContain("100%");
+        expect(view.find("[data-page-panel-leaving]").exists()).toBe(true);
 
         await nextFrames();
 
-        expect(page.style.flex).toContain("100%");
+        expect(view.find("[data-page-panel-leaving]").exists()).toBe(false);
     });
 
     it("holds the view options behind the dots after its tabs, and closes with the cross at the end", async () => {

@@ -50,6 +50,11 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     public const string COMMANDS_VARIABLE = 'JOURNAL_COMMANDS';
 
     /**
+     * The variable that holds how many tokens the context of the turn's model holds.
+     */
+    public const string CONTEXT_WINDOW_VARIABLE = 'JOURNAL_CONTEXT_WINDOW';
+
+    /**
      * The token length.
      */
     private const int TOKEN_LENGTH = 40;
@@ -63,6 +68,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private AgentImageResolver $resolver,
         private Journal $journal,
         private RunTextLog $texts,
+        private ContextWindowStore $windows,
     ) {}
 
     /**
@@ -97,6 +103,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $this->recordUsageLimits($settings, $collector);
 
+        $collector->contextWindow->forAll(fn (int $window) => $this->windows->keep($settings, $window));
+
         return $collector->turnReply();
     }
 
@@ -127,6 +135,18 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         }
 
         return $start;
+    }
+
+    /**
+     * The start with the size of its model's context, when an earlier turn reported it.
+     */
+    private function sizedStartOf(DriverStartOptions $start, SessionSettings $settings): DriverStartOptions
+    {
+        return $this->windows->windowFor($settings)
+            ->map(static fn (int $window): DriverStartOptions => $start->withEnvironment(
+                new EnvironmentVariableBag()->with(self::CONTEXT_WINDOW_VARIABLE, (string) $window),
+            ))
+            ->getOrElse($start);
     }
 
     /**
@@ -203,7 +223,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $token = Str::random(self::TOKEN_LENGTH);
         $driverRun = $this->openDriverRun($agent, $settings, $token, $start->driverImage);
         $tokenEnvironment = new EnvironmentVariableBag()->with(DriverStartOptions::TOKEN_VARIABLE, $token);
-        $tokenedStart = $start->withEnvironment($tokenEnvironment);
+        $tokenedStart = $this->sizedStartOf($start, $settings)->withEnvironment($tokenEnvironment);
 
         $runId = $driverRun->id;
 

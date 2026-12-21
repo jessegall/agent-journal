@@ -127,7 +127,7 @@ function restore(kept: ImageSaveData): void {
 
 <template>
     <article class="flex h-full min-h-0 flex-col" data-toolkits-panel>
-        <ReaderColumns class="flex-1" side-width="half" is-side-hidden-when-narrow>
+        <ReaderColumns class="min-h-0 flex-1" side-width="half" is-side-hidden-when-narrow>
             <div class="min-h-0 flex-1 overflow-y-auto">
                 <div class="px-6 pt-5 pb-7 @max-2xl:px-3">
                     <template v-if="!stack.isChanged.value">

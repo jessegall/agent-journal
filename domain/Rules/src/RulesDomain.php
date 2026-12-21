@@ -24,7 +24,7 @@ use Domain\Rules\Mcp\Tools\DeleteRuleTool;
 use Domain\Rules\Mcp\Tools\IndexRulesTool;
 use Domain\Rules\Mcp\Tools\UpdateRuleTool;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\States\RulesRootState;
+use Domain\Rules\Overview\RuleOverviewSection;
 use Override;
 
 /**
@@ -34,8 +34,8 @@ use Override;
     models: ['rule' => Rule::class],
     commands: [CreateRuleCommand::class, UpdateRuleCommand::class, DeleteRuleCommand::class],
     tools: [IndexRulesTool::class, CreateRuleTool::class, UpdateRuleTool::class, DeleteRuleTool::class],
-    states: [RulesRootState::class],
     pages: [RulesIndexPage::class, RuleShowPage::class],
+    extensions: [RuleOverviewSection::class],
 )]
 final readonly class RulesDomain implements Domain
 {

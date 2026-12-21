@@ -135,6 +135,7 @@ return [
     'mcp.tools.delete.agent.description' => 'The id of the agent.',
     'mcp.tools.delete.description' => 'Deletes an agent; its actor stays.',
     'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their id, number, name and model.',
+    'mcp.tools.read_overview.description' => 'Gives everything you need to go on: how to work with the journal, the rules, your memories, tasks and waiting messages, and what to do next. Read it first when you start or when your context was compacted.',
     'mcp.tools.start_wait.answer' => 'You are waiting for this command. End your turn when you have nothing else to do: you are told when it ends.',
     'mcp.tools.start_wait.command.description' => 'The command as you wrote it, such as nohup npm test; its redirections may be left out.',
     'mcp.tools.start_wait.description' => 'Says you wait for a command you started detached in the shell, such as nohup npm test > /tmp/test.log 2>&1 &, so you may end your turn while you hold a started task. The journal wakes you when the command ends. Start it with the shell, not as a background task of your own driver.',
@@ -165,6 +166,10 @@ return [
 
     // ----------[ Pages ]----------
 
+    'overview.journal' => 'How to work with the journal',
+    'overview.message' => '- Message :number (:message) in inbox :inbox',
+    'overview.messages' => 'Messages you have not read',
+    'overview.next' => "## What now\n\nAnswer the messages that wait, then go on with the task you started. With none started, take the next open one that is yours to do.",
     'pages.account_sign_in.failed_title' => 'Sign-in failed',
     'pages.account_sign_in.opening_text' => 'Opening the sign-in page…',
     'pages.account_sign_in.title' => 'Sign in',

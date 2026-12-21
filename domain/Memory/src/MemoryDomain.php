@@ -23,6 +23,7 @@ use Domain\Memory\Http\Pages\MemoryIndexPage;
 use Domain\Memory\Http\Pages\MemoryShowPage;
 use Domain\Memory\Marks\DeletedMemoryMark;
 use Domain\Memory\Marks\EditedMemoryMark;
+use Domain\Memory\Marks\FadedMemoriesMark;
 use Domain\Memory\Marks\SavedMemoryMark;
 use Domain\Memory\Marks\WeighedMemoriesMark;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
@@ -31,6 +32,7 @@ use Domain\Memory\Mcp\Tools\IndexMemoriesTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
 use Domain\Memory\Models\Memory;
+use Domain\Memory\Overview\MemoryOverviewSection;
 use Domain\Memory\States\MemoryMarksState;
 use Domain\Memory\States\MemoryRootState;
 use Domain\Memory\States\MemoryWorkState;
@@ -59,10 +61,12 @@ use Override;
     states: [MemoryRootState::class, MemoryMarksState::class, MemoryWorkState::class, WeighMemoriesState::class],
     pages: [MemoryIndexPage::class, MemoryShowPage::class],
     extensions: [
+        MemoryOverviewSection::class,
         EditedMemoryMark::class,
         SavedMemoryMark::class,
         WeighedMemoriesMark::class,
         DeletedMemoryMark::class,
+        FadedMemoriesMark::class,
         MemoryCard::class,
     ],
 )]
@@ -112,7 +116,7 @@ final readonly class MemoryDomain implements Domain
     {
         return [
             SettingDeclaration::number(
-                MemoryRootState::SESSION_START_MEMORY_LIMIT,
+                MemoryRootState::OVERVIEW_MEMORY_LIMIT,
                 __('memory.settings.label.memories_shown_to'),
                 __('memory.settings.description.memories_shown_to'),
                 20,

@@ -69,6 +69,8 @@ return [
 
     // ----------[ Refused ]----------
 
+    'overview.heading' => 'Skills to read first',
+    'overview.required_skill' => '- Skill :number (:skill): read it with skills_read, id :id.',
     'refused.folder_taken' => ':name would use the folder :folder, which :other uses already. Give it another name.',
 
     // ----------[ Requirement ]----------

@@ -40,7 +40,7 @@ final class MarkProcessOfChatTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_command_of_a_command_the_chat_does_not_know_is_marked_with_a_plain_word(): void
+    public function test_a_command_of_a_command_the_chat_does_not_know_is_marked_without_a_name(): void
     {
         $chatId = $this->dockChat();
         $run = $this->workInRun($this->current()->actor(), $chatId);
@@ -50,7 +50,7 @@ final class MarkProcessOfChatTest extends EngineTestCase
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $chatId,
             'mark_key' => MarkRegistry::PROCESS,
-            'preview' => __('chat.mark_preview_filter.command'),
+            'preview' => null,
         ]);
     }
 

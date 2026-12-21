@@ -15,6 +15,7 @@ use Domain\Chat\Listeners\MarkSessionStart;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\OpensMarks;
+use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -124,7 +125,7 @@ final class MarkSessionStartTest extends EngineTestCase
         $this->assertTrue($this->dialogOf($this->marksIn($inboxId)[0])->content->isDefined());
     }
 
-    public function test_a_fellow_member_reads_a_start_that_holds_the_agent_s_memories(): void
+    public function test_a_fellow_member_reads_what_the_agent_was_told_at_its_start(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
@@ -152,7 +153,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $dialog = $this->dialogOf($this->marksIn($inboxId)[0]);
 
-        $this->assertStringContainsString('Canary', $reply);
+        $this->assertStringContainsString(ReadOverviewTool::NAME, $reply);
         $this->assertSame($reply, $dialog->content->get()->hook->get());
     }
 

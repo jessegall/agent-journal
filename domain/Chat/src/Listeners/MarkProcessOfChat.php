@@ -48,20 +48,12 @@ final readonly class MarkProcessOfChat
      */
     private function mark(RunOrigin $origin, string $processId): void
     {
-        $preview = $this->processes->commandOf($processId)->map($this->executableOf(...));
+        $preview = $this->processes->commandOf($processId)->flatMap($this->previews->programNameOf(...));
         $source = new MarkSource($origin, self::class, MarkRegistry::PROCESS, MarkStep::Process, $processId);
         $content = new MarkContent(['id' => $processId], $preview);
 
         foreach ($this->marks->commandOf($source, MarkRegistry::PROCESS, $content) as $command) {
             $this->commands->dispatch($command);
         }
-    }
-
-    /**
-     * The safe name of the command's program, or a plain word for one the chat does not know.
-     */
-    private function executableOf(string $command): string
-    {
-        return $this->previews->commandLine($command)->title;
     }
 }

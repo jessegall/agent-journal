@@ -290,6 +290,17 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame([$text], $received['journal_texts']);
     }
 
+    public function test_the_context_size_an_earlier_turn_reported_is_passed_on(): void
+    {
+        $received = sys_get_temp_dir().'/journal-sized-'.Str::random(8).'.json';
+
+        $this->relay(['exitCode' => 0], 'Stop', received: $received, environment: ['JOURNAL_CONTEXT_WINDOW' => '400000']);
+
+        $this->assertSame(400_000, File::json($received)['journal_context_window']);
+
+        File::delete($received);
+    }
+
     /**
      * The tokens the hook reports for the transcript; none when it found none.
      *
@@ -326,9 +337,10 @@ final class JournalHookScriptTest extends EngineTestCase
      * @param  string  $payload  the hook's JSON
      * @param  string|null  $received  the file the journal writes what it was sent to
      * @param  string|null  $checkout  the folder kept between the calls of an agent that works on the journal itself
+     * @param  array<string, string>  $environment  what the agent's surroundings hold besides
      * @return ProcessResult
      */
-    private function relay(array $reply, string $hookType, string $payload = '{}', string|null $received = null, string|null $checkout = null): ProcessResult
+    private function relay(array $reply, string $hookType, string $payload = '{}', string|null $received = null, string|null $checkout = null, array $environment = []): ProcessResult
     {
         $folder = $checkout ?? sys_get_temp_dir().'/journal-hook-'.Str::random(8);
         $router = "{$folder}/router.php";
@@ -337,12 +349,12 @@ final class JournalHookScriptTest extends EngineTestCase
 
         File::put($router, self::ROUTER);
 
-        $environment = array_filter([
+        $serverEnvironment = array_filter([
             'REPLY' => json_encode($reply, JSON_THROW_ON_ERROR),
             'RECEIVED' => $received,
         ]);
 
-        $journal = MockServer::start($router, $environment);
+        $journal = MockServer::start($router, $serverEnvironment);
 
         File::put("{$folder}/origin", $journal->address()."\n");
 
@@ -350,6 +362,7 @@ final class JournalHookScriptTest extends EngineTestCase
             'JOURNAL_PROJECT_ROOT' => $checkout === null ? $folder : base_path(),
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => 'token',
+            ...$environment,
             'JOURNAL_CONTEXT_USAGE_READER' => base_path('app/Drivers/Claude/resources/context-usage.jq'),
         ])
             ->input($payload)

@@ -48,6 +48,7 @@ use Domain\Skills\Mcp\Tools\IndexSkillsTool;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Skills\Mcp\Tools\UpdateSkillTool;
 use Domain\Skills\Models\Skill;
+use Domain\Skills\Overview\SkillOverviewSection;
 use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\States\ReadSkillsState;
 use Domain\Skills\States\SkillsRootState;
@@ -92,7 +93,7 @@ use Override;
         SkillDetailsPage::class,
         SkillRevisionPage::class,
     ],
-    extensions: [ReadSkillMark::class, LoadedSkillMark::class, SkillFileSource::class, ReplacedSkillPreviewExtension::class],
+    extensions: [SkillOverviewSection::class, ReadSkillMark::class, LoadedSkillMark::class, SkillFileSource::class, ReplacedSkillPreviewExtension::class],
 )]
 final readonly class SkillsDomain implements Domain
 {

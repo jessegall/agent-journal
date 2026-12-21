@@ -18,7 +18,8 @@ import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
  * A page with its child pages in one panel beside it: each a tab at its own address, or the open one's name where it
  * is no tab, the open one drawn below, and a splitter between the two. The open page's view options stand behind
  * the dots after them and Close at the end; the header of an open record takes the place of the tabs. A page with none
- * open is drawn alone, and so is a panel in the page's place.
+ * open is drawn alone, and so is a panel in the page's place. The page has its new width at once and the panel slides in
+ * and out as a whole, so no text moves to another line on the way.
  */
 
 // ----------[ Setup ]----------
@@ -36,15 +37,11 @@ const props = withDefaults(
 
 const VIEW_OPTIONS = providePanelViewOptions();
 
-const SLIDE =
-    "transition-[flex-basis] duration-200 ease-out in-[.resizing]:transition-none motion-reduce:transition-none";
-
 // ----------[ State ]----------
 
 const frame = useTemplateRef<HTMLElement>("frame");
-const isEntering = ref(props.panel.openKey !== undefined && wasPanelClosed(props.panel.key));
+const isEntering = props.panel.openKey !== undefined && wasPanelClosed(props.panel.key);
 const isLeaving = ref(props.panel.openKey === undefined && wasPanelOpen(props.panel.key));
-const isShown = ref(false);
 
 // ----------[ Composables ]----------
 
@@ -68,21 +65,11 @@ watchEffect(() => notePanelOpen(props.panel.key, isOpen.value));
 
 // ----------[ Lifecycle ]----------
 
-onMounted(enter);
+onMounted(() => window.requestAnimationFrame(finishLeaving));
 
 // ----------[ Methods ]----------
 
-function enter(): void {
-    window.requestAnimationFrame(show);
-}
-
-function show(): void {
-    isShown.value = true;
-    window.requestAnimationFrame(finishEntering);
-}
-
-function finishEntering(): void {
-    isEntering.value = false;
+function finishLeaving(): void {
     isLeaving.value = false;
 }
 
@@ -91,11 +78,7 @@ function isOpenTab(tab: ChildScreenTabData): boolean {
 }
 
 function isBesidePanel(): boolean {
-    if (isLeaving.value) {
-        return true;
-    }
-
-    return isOpen.value && !props.isPanelAlone && !isEntering.value;
+    return isOpen.value && !props.isPanelAlone;
 }
 
 function widthBesidePanel(): string {
@@ -118,10 +101,10 @@ function visit(href: string | undefined): void {
 </script>
 
 <template>
-    <div ref="frame" class="@container/beside relative flex h-full min-h-0 flex-1">
+    <div ref="frame" class="@container/beside relative flex h-full min-h-0 flex-1 overflow-hidden">
         <div
             class="min-h-0 min-w-0 flex-col @max-3xl/beside:basis-full!"
-            :class="[isPanelAlone ? 'hidden' : 'flex', { [SLIDE]: isShown }]"
+            :class="isPanelAlone ? 'hidden' : 'flex'"
             :style="{ flex: `0 0 ${pageWidth}` }"
             data-page-panel-page
         >
@@ -138,10 +121,10 @@ function visit(href: string | undefined): void {
         </template>
         <Transition
             :appear="isEntering"
-            enter-active-class="transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none"
-            enter-from-class="translate-x-6 opacity-0"
-            leave-active-class="absolute inset-y-0 right-0 transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none"
-            leave-to-class="translate-x-full opacity-0"
+            enter-active-class="transition-[translate] duration-200 ease-out motion-reduce:transition-none"
+            enter-from-class="translate-x-full"
+            leave-active-class="absolute inset-y-0 right-0 transition-[translate] duration-200 ease-out motion-reduce:transition-none"
+            leave-to-class="translate-x-full"
             @before-leave="keepWidth"
         >
             <BesidePanel v-if="isOpen" :label="panel.label" data-page-panel @close="visit(panel.closeHref)">
@@ -167,6 +150,18 @@ function visit(href: string | undefined): void {
                     <ScrollPane class="relative"><slot name="panel" /></ScrollPane>
                 </template>
             </BesidePanel>
+        </Transition>
+        <Transition
+            leave-active-class="transition-[translate] duration-200 ease-out motion-reduce:transition-none"
+            leave-to-class="translate-x-full"
+        >
+            <div
+                v-if="isLeaving"
+                class="absolute inset-y-0 right-0 border-l border-border bg-bg @max-xl/beside:w-full!"
+                :style="{ width: `calc(100% - ${widthBesidePanel()})` }"
+                aria-hidden="true"
+                data-page-panel-leaving
+            />
         </Transition>
     </div>
 </template>

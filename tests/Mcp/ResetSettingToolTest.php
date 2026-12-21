@@ -20,13 +20,13 @@ final class ResetSettingToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->dispatch(new UpdateSettingCommand(MemoryRootState::SESSION_START_MEMORY_LIMIT, 5));
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::OVERVIEW_MEMORY_LIMIT, 5));
 
-        JournalServer::tool(ResetSettingTool::class, ['key' => MemoryRootState::SESSION_START_MEMORY_LIMIT])
+        JournalServer::tool(ResetSettingTool::class, ['key' => MemoryRootState::OVERVIEW_MEMORY_LIMIT])
             ->assertHasNoErrors()
             ->assertSee(__('core.mcp.command_tool.done'));
 
-        $this->assertDatabaseMissing('setting_values', ['key' => MemoryRootState::SESSION_START_MEMORY_LIMIT]);
+        $this->assertDatabaseMissing('setting_values', ['key' => MemoryRootState::OVERVIEW_MEMORY_LIMIT]);
     }
 
     public function test_an_agent_cannot_reset_a_setting_only_a_user_changes(): void

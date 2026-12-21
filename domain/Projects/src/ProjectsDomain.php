@@ -126,6 +126,7 @@ use Domain\Projects\Menus\TransferMovingMenu;
 use Domain\Projects\Menus\UnknownFolderMenu;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Overview\ProjectOverviewSection;
 use Domain\Projects\States\ProjectsRootState;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Support\ProjectFolderSource;
@@ -216,6 +217,7 @@ use Override;
         ProjectShowPage::class,
     ],
     extensions: [
+        ProjectOverviewSection::class,
         RunningStorageWork::class,
         ProjectCard::class,
         ProjectCheckoutCard::class,

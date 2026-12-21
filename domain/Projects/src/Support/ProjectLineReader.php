@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Support;
+
+use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectFolderAgent;
+
+/**
+ * Says which projects an agent in a container holds, and in which folders.
+ */
+final readonly class ProjectLineReader
+{
+    public function __construct(private DriverRunStore $runs) {}
+
+    /**
+     * The line about the project on the user's machine the agent works in; none for an agent that works in none.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function machineLineFor(string $actorId): Option
+    {
+        return ProjectFolderAgent::queryUnder(Project::query())
+            ->forActorId($actorId)
+            ->option()
+            ->map(static fn (ProjectFolderAgent $agent): string => __('projects.prompts.machine_project', [
+                'name' => $agent->root->name,
+            ]));
+    }
+
+    /**
+     * A line for each project the agent holds, the one it works in first; none for an agent on a user's own machine.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function linesFor(string $actorId): array
+    {
+        $isElsewhere = $this->runs->openRunOfActor($actorId)->filterNot(self::worksInContainer(...))->isDefined();
+
+        if ($isElsewhere) {
+            return [];
+        }
+
+        $lines = [];
+
+        foreach ($this->machineLineFor($actorId) as $line) {
+            $lines[] = $line;
+        }
+
+        foreach (ProjectCheckout::query()->activeOf($actorId)->get() as $checkout) {
+            $lines[] = self::lineOf($checkout, $lines === []);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The line about the project folder: the one the agent works in, or one beside it.
+     */
+    private static function lineOf(ProjectCheckout $checkout, bool $isCurrent): string
+    {
+        $project = $checkout->project;
+
+        if ($isCurrent) {
+            return __('projects.prompts.current_project', [
+                'name' => $project->name,
+                'folder' => ProjectFolderSource::FOLDER,
+            ]);
+        }
+
+        return __('projects.prompts.other_project', [
+            'name' => $project->name,
+            'folder' => $project->folderBeside(),
+        ]);
+    }
+
+    /**
+     * Whether the run's agent works in a container of the journal.
+     */
+    private static function worksInContainer(DriverRun $run): bool
+    {
+        return $run->driver::worksInAgentContainer();
+    }
+}

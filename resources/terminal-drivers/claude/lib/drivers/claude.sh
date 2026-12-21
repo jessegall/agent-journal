@@ -12,9 +12,11 @@ prepare_driver() {
     copy_project_skills "$JOURNAL_PROJECT_ROOT/.claude/skills" "$config/skills" || return 1
     write_project_commands "$config/commands" || return 1
     cp "$JOURNAL_BUNDLE/claude-journal-command.md" "$config/commands/journal.md" || return 1
-    jq --arg hook "$JOURNAL_BUNDLE/journal-hook.sh" --arg wake "$JOURNAL_BUNDLE/wait-for-work.sh" '
+    jq --arg hook "$JOURNAL_BUNDLE/journal-hook.sh" --arg wake "$JOURNAL_BUNDLE/wait-for-work.sh" \
+        --arg status "$JOURNAL_BUNDLE/claude-status-line.sh" '
         walk(if type == "object" and has("command")
-            then .command |= (sub("__HOOK__"; ($hook | @sh)) | sub("__WAKE__"; ($wake | @sh))) else . end)
+            then .command |= (sub("__HOOK__"; ($hook | @sh)) | sub("__WAKE__"; ($wake | @sh))
+                | sub("__STATUS__"; ($status | @sh))) else . end)
     ' "$JOURNAL_BUNDLE/claude-settings.json" > "$config/settings.json" || return 1
     jq --arg origin "$origin" '.mcpServers.journal.url |= sub("^__ORIGIN__"; $origin)' \
         "$JOURNAL_BUNDLE/claude-mcp.json" > "$config/journal-mcp.json" || return 1

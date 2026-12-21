@@ -12,6 +12,7 @@ use App\Http\Enums\StateTone;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Enums\RecordCardStatus;
+use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Models\Memory;
 use Illuminate\Support\Str;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -51,7 +52,7 @@ final class MemoryCardData extends RecordCardData
      */
     public static function fromMemory(Memory $memory): self
     {
-        $isFaded = $memory->status->isEnded();
+        $isFaded = $memory->status->is(MemoryStatus::Faded);
 
         $badgeTone = $isFaded ? StateTone::Quiet : StateTone::Good;
 
@@ -77,7 +78,7 @@ final class MemoryCardData extends RecordCardData
      */
     private static function badgeLabelOf(Memory $memory): string
     {
-        if ($memory->status->isEnded()) {
+        if ($memory->status->is(MemoryStatus::Faded)) {
             return __('memory.card.from_memory.faded');
         }
 

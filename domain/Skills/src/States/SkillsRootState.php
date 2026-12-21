@@ -8,7 +8,6 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
-use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentActorType;
@@ -34,24 +33,16 @@ final class SkillsRootState extends ActorState
     ) {}
 
     /**
-     * Names each required skill and pushes the reading of them.
+     * Pushes the reading of the required skills, which the overview names.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|ActorState>
+     * @return Generator<mixed, ActorState>
      */
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
     {
         $requiredIds = $this->pinnedSkills->requiredSkillIdsOf($this->actorId);
         $skills = Skill::query()->whereKey($requiredIds)->oldestNumberFirst()->get();
-
-        foreach ($skills as $skill) {
-            yield new ContextLine(__('skills.prompts.required_skill', [
-                'number' => $skill->number,
-                'skill' => $skill->name,
-                'id' => $skill->id,
-            ]));
-        }
 
         if ($skills->isNotEmpty()) {
             $values = ['unreadIds' => $skills->modelKeys()];

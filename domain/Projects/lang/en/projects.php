@@ -317,6 +317,7 @@ return [
 
     // ----------[ Pages ]----------
 
+    'overview.heading' => 'Your projects',
     'pages.add_project.another_label' => 'Add another project',
     'pages.add_project.done_label' => 'Done',
     'pages.deleted_projects.backups' => '{0} No backups|{1} 1 backup, :time|[2,*] :count backups, latest :time',

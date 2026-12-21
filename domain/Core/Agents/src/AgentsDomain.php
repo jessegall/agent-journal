@@ -48,14 +48,17 @@ use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
+use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\States\PublishedTextState;
+use Domain\Core\Agents\States\ReadOverviewState;
 use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\States\StopTurnState;
@@ -93,6 +96,7 @@ use Override;
         UpdateAgentTool::class,
         DeleteAgentTool::class,
         StartAgentWaitTool::class,
+        ReadOverviewTool::class,
     ],
     states: [
         AgentsRootState::class,
@@ -102,6 +106,7 @@ use Override;
         TurnMessagesState::class,
         ReplyToMessageState::class,
         PublishedTextState::class,
+        ReadOverviewState::class,
         HeldNoticesState::class,
         StopTurnState::class,
         ShellLineState::class,
@@ -117,6 +122,7 @@ use Override;
         AccountsSetupPage::class,
     ],
     extensions: [
+        JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentNamePlaceholder::class,
         AgentReferencePlaceholder::class,

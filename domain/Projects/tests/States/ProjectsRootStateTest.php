@@ -16,6 +16,7 @@ use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Models\Project;
 use Domain\Projects\States\ProjectsRootState;
 use Domain\Projects\Support\ProjectFolderSource;
+use Domain\Projects\Support\ProjectLineReader;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Tests\Support\Attributes\StateTest;
@@ -27,7 +28,7 @@ final class ProjectsRootStateTest extends EngineTestCase
     use AllowsFolderAgents;
     use SeedsAgentProjects;
 
-    public function test_a_starting_session_gets_each_project_with_its_folder(): void
+    public function test_the_overview_holds_each_project_with_its_folder(): void
     {
         $this->actor();
 
@@ -37,7 +38,7 @@ final class ProjectsRootStateTest extends EngineTestCase
 
         $this->assertSame(
             [self::currentLine($hermes), self::besideLine($atlas)],
-            $this->projectLinesAt('SessionStart', $agent),
+            $this->app->make(ProjectLineReader::class)->linesFor($agent->actorId),
         );
     }
 

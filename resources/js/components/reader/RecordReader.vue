@@ -62,7 +62,11 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
             </RecordHeader>
         </template>
         <template v-if="hasContent || $slots.main || !fills">
-            <RecordContent :reader="reader" :has-title="!fills" :class="{ 'flex-1': !$slots.default }">
+            <RecordContent
+                :reader="reader"
+                :has-title="!fills"
+                :class="[fills ? 'min-h-0' : 'min-h-fit', { 'flex-1': !$slots.default }]"
+            >
                 <slot name="main" />
             </RecordContent>
         </template>

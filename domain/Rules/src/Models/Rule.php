@@ -14,7 +14,6 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
-use App\Engine\States\ContextLine;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -191,18 +190,6 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
     public function toRecordReader(): RecordReaderData
     {
         return RuleReaderData::from($this);
-    }
-
-    /**
-     * The rule as a line of an agent's context, by its id and its number.
-     */
-    public function toContextLine(): ContextLine
-    {
-        return new ContextLine(__('rules.prompts.rule', [
-            'id' => $this->id,
-            'number' => $this->number,
-            'text' => $this->text,
-        ]));
     }
 
     /**

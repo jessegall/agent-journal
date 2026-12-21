@@ -77,6 +77,8 @@ return [
 
     // ----------[ Refused ]----------
 
+    'overview.heading' => 'Rules that hold',
+    'overview.rule' => '- Rule :number (rule::id): :text',
     'refused.ended' => 'Rule :number is closed and cannot be changed to :status.',
 
     // ----------[ Resource ]----------

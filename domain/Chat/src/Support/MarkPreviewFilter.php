@@ -67,6 +67,11 @@ final readonly class MarkPreviewFilter
     ];
 
     /**
+     * The program that only goes to a folder, which says nothing of what the command does.
+     */
+    private const string FOLDER_CHANGE = 'cd';
+
+    /**
      * The longest muted subject a line holds.
      */
     private const int SUBJECT_LENGTH_LIMIT = 64;
@@ -100,20 +105,30 @@ final readonly class MarkPreviewFilter
     }
 
     /**
-     * The line of a command an agent ran: the name of its first program when it is a known one, else a plain word.
+     * The name of the program a command runs first, the way into its folder left out; none for one the chat does not know.
+     *
+     * @param  string  $command
+     * @return Option<string>
      */
-    public function commandLine(string $command): PreviewLine
+    public function programNameOf(string $command): Option
     {
         $segments = $this->reader->read($command, ShellDialect::Bash)->segments;
-        $first = Option::fromValue($segments[0] ?? null);
-        $executable = $first->flatMap(self::executableOf(...))->map(self::baseNameOf(...));
-        $known = $executable->filter(self::isKnownExecutable(...));
+        $names = array_map(self::baseNameIn(...), $segments);
+        $first = array_find($names, static fn (string $name): bool => $name !== self::FOLDER_CHANGE) ?? self::FOLDER_CHANGE;
 
-        foreach ($known as $name) {
-            return $this->lineOf($name);
-        }
+        return Option::fromValue($first)->filter(self::isKnownExecutable(...));
+    }
 
-        return $this->lineOf(__('chat.mark_preview_filter.command'));
+    /**
+     * The line of a command an agent ran: the name of its first program when it is a known one, else a plain word.
+     */
+    private function commandLine(string $command): PreviewLine
+    {
+        $title = $this->programNameOf($command)->getOrCall(
+            static fn (): string => __('chat.mark_preview_filter.command'),
+        );
+
+        return $this->lineOf($title);
     }
 
     /**
@@ -180,6 +195,14 @@ final readonly class MarkPreviewFilter
     private static function executableOf(CommandSegment $segment): Option
     {
         return $segment->programName();
+    }
+
+    /**
+     * The name of the program the segment runs, without its folder; empty when it is not written out.
+     */
+    private static function baseNameIn(CommandSegment $segment): string
+    {
+        return self::executableOf($segment)->map(self::baseNameOf(...))->getOrElse('');
     }
 
     /**

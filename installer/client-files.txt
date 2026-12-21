@@ -9,6 +9,7 @@ claude-mcp.json	resources/terminal-drivers/claude/claude-mcp.json
 claude-session-item.jq	resources/terminal-drivers/claude/claude-session-item.jq
 claude-settings.json	resources/terminal-drivers/claude/claude-settings.json
 claude-state.jq	resources/terminal-drivers/claude/claude-state.jq
+claude-status-line.sh	app/Drivers/Claude/resources/status-line.sh
 codex-config.toml	resources/terminal-drivers/codex/codex-config.toml
 codex-context-usage.jq	app/Drivers/Codex/resources/context-usage.jq
 codex-hooks.json	app/Drivers/Codex/resources/hooks.json

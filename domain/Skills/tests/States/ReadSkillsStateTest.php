@@ -14,6 +14,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
@@ -26,6 +27,7 @@ use Tests\Support\EngineTestCase;
 #[StateTest(ReadSkillsState::class)]
 final class ReadSkillsStateTest extends EngineTestCase
 {
+    use ReadsOverview;
     use SeedsAccounts;
 
     public function test_an_unread_required_skill_holds_writing_tools_after_three_uses_until_it_is_read(): void
@@ -155,7 +157,11 @@ final class ReadSkillsStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+
+        $this->readOverviewAs($agent);
+
+        return $response;
     }
 
     /**

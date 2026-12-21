@@ -19,6 +19,7 @@ use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Models\Memory;
+use Domain\Memory\Overview\MemoryOverviewSection;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryRootState;
 use Tests\Support\Attributes\StateTest;
@@ -29,48 +30,32 @@ final class MemoryRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    public function test_a_session_start_shows_the_heaviest_memories_first_and_stops_at_the_limit(): void
+    public function test_the_overview_shows_the_heaviest_memories_first_and_stops_at_the_limit(): void
     {
         $agent = $this->agent();
         $light = $this->remember($agent, 'Light one.', 2);
         $heavy = $this->remember($agent, 'Heavy one.', 8);
-        $tie = $this->remember($agent, 'Tie one.', 2);
 
-        $this->remember($agent, 'Dropped.', 0);
+        $this->remember($agent, 'Lightest one.', 1);
 
-        $lines = $this->hook($agent, 'SessionStart')->context->getOrElse('');
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::OVERVIEW_MEMORY_LIMIT, 2));
 
-        $expected = implode("\n", array_map(self::lineOf(...), [$heavy, $light, $tie]));
+        $lines = $this->app->make(MemoryOverviewSection::class)->linesFor($agent);
 
-        $this->assertStringStartsWith($expected, $lines);
-        $this->assertSame(4, substr_count($lines, 'Memory '));
+        $this->assertSame([self::lineOf($heavy), self::lineOf($light)], $lines);
     }
 
-    public function test_the_injected_limit_caps_the_lines(): void
+    public function test_only_a_session_start_after_a_compaction_fades_the_memories(): void
     {
         $agent = $this->agent();
-
-        $this->remember($agent, 'First.', 5);
-        $this->remember($agent, 'Second.', 4);
-        $this->remember($agent, 'Third.', 3);
-
-        $this->dispatch(new UpdateSettingCommand(MemoryRootState::SESSION_START_MEMORY_LIMIT, 2));
-
-        $lines = $this->hook($agent, 'SessionStart')->context->getOrElse('');
-
-        $this->assertSame(2, substr_count($lines, 'Memory '));
-    }
-
-    public function test_a_session_start_after_a_compaction_fades_the_memories_and_leaves_out_those_that_go(): void
-    {
-        $agent = $this->agent();
-        $text = 'Keep the diff small.';
-        $kept = $this->remember($agent, $text, 3);
+        $kept = $this->remember($agent, 'Keep the diff small.', 3);
         $gone = $this->remember($agent, 'An old detail.', 0);
 
-        $lines = $this->hook($agent, 'SessionStart', ['source' => 'compact'])->context->getOrElse('');
+        $this->hook($agent, 'SessionStart');
 
-        $this->assertSame(self::lineOf($kept), $lines);
+        $this->assertSame(3, Memory::query()->findOrFail($kept->id)->asResource()->weight);
+
+        $this->hook($agent, 'SessionStart', ['source' => 'compact']);
 
         $this->assertSame(2, Memory::query()->findOrFail($kept->id)->asResource()->weight);
         $this->assertSame(MemoryStatus::Faded, Memory::query()->findOrFail($gone->id)->asResource()->status);
@@ -151,7 +136,7 @@ final class MemoryRootStateTest extends EngineTestCase
      */
     private static function lineOf(MemoryResource $memory): string
     {
-        return __('memory.prompts.memory', [
+        return __('memory.overview.memory', [
             'number' => $memory->number,
             'id' => $memory->id,
             'weight' => $memory->weight,

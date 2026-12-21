@@ -36,6 +36,7 @@ use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Scripting\StatusEnum;
 use Domain\Tasks\Scripting\TaskCreatedTrigger;
 use Domain\Tasks\States\TasksRootState;
@@ -68,6 +69,7 @@ use Override;
         ChatTaskPage::class,
     ],
     extensions: [
+        TaskOverviewSection::class,
         TaskCreatedTrigger::class,
         StatusEnum::class,
         TaskCard::class,

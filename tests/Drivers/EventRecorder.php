@@ -42,6 +42,13 @@ class EventRecorder implements DriverListener
     public array $contextPercents = [];
 
     /**
+     * How many tokens the context holds at each report.
+     *
+     * @var list<int>
+     */
+    public array $contextWindows = [];
+
+    /**
      * The name of the subscription each report gave, in order.
      *
      * @var list<string>
@@ -101,6 +108,12 @@ class EventRecorder implements DriverListener
     public function fillContext(int $percent): void
     {
         $this->contextPercents[] = $percent;
+    }
+
+    #[Override]
+    public function sizeContext(int $window): void
+    {
+        $this->contextWindows[] = $window;
     }
 
     #[Override]

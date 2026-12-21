@@ -19,6 +19,13 @@
 - The newest state is on top and answers first, until one allows or refuses the call. An exception to a rule of a lower
   state is therefore a state pushed above it.
 
+## The start of a session
+
+- An agent that starts, or whose context was compacted, gets one line: read the overview with `overview_read`. Its tools are held until
+  it did. Nothing else of the journal is injected, as a driver cuts a long start text off.
+- What an agent has to know then is an `OverviewSection` a domain lists in its `extensions`: a heading and its lines, none when there is
+  nothing. The memories, tasks, rules, projects and required skills each are one.
+
 ## Writing one
 
 - It answers a hook in a method marked `#[Hook(HookType::ToolRequested)]`, and an event in a method `on...` that takes it.

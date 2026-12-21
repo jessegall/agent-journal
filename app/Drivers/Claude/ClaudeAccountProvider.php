@@ -133,7 +133,10 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function sharedTerminalFiles(): array
     {
-        return ['claude-context-usage.jq' => 'context-usage.jq'];
+        return [
+            'claude-context-usage.jq' => 'context-usage.jq',
+            'claude-status-line.sh' => 'status-line.sh',
+        ];
     }
 
     /**

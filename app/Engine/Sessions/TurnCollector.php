@@ -64,6 +64,13 @@ final class TurnCollector implements DriverListener
     public private(set) Option $contextPercent;
 
     /**
+     * How many tokens the context of the driver's model holds, once the driver reported it.
+     *
+     * @var Option<int>
+     */
+    public private(set) Option $contextWindow;
+
+    /**
      * The text of the output that ended the turn; none for a turn that ended without a word.
      *
      * @var Option<string>
@@ -93,6 +100,7 @@ final class TurnCollector implements DriverListener
         $this->finalText = None::create();
         $this->subscription = None::create();
         $this->contextPercent = None::create();
+        $this->contextWindow = None::create();
     }
 
     /**
@@ -164,6 +172,15 @@ final class TurnCollector implements DriverListener
     public function fillContext(int $percent): void
     {
         $this->contextPercent = new Some($percent);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sizeContext(int $window): void
+    {
+        $this->contextWindow = new Some($window);
     }
 
     /**

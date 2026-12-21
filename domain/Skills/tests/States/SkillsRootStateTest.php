@@ -14,10 +14,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Overview\SkillOverviewSection;
 use Domain\Skills\States\SkillsRootState;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
@@ -25,6 +27,7 @@ use Tests\Support\EngineTestCase;
 #[StateTest(SkillsRootState::class)]
 final class SkillsRootStateTest extends EngineTestCase
 {
+    use ReadsOverview;
     use SeedsAccounts;
 
     public function test_a_starting_session_names_each_required_skill_and_forgets_what_was_read(): void
@@ -51,17 +54,13 @@ final class SkillsRootStateTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
 
-        $response = $this->beginSession($agent);
-
-        $named = __('skills.prompts.required_skill', [
+        $named = __('skills.overview.required_skill', [
             'number' => $skill->number,
             'skill' => 'Messages',
             'id' => $skill->id,
         ]);
 
-        $this->assertStringContainsString($named, $response->context->getOrElse(''));
-        $this->assertStringContainsString($skill->id, $response->context->getOrElse(''));
-        $this->assertStringNotContainsString('Tasks', $response->context->getOrElse(''));
+        $this->assertSame([$named], $this->app->make(SkillOverviewSection::class)->linesFor($agent));
     }
 
     public function test_a_required_skill_read_in_one_session_holds_again_in_the_next_and_can_be_read_again(): void
@@ -130,7 +129,11 @@ final class SkillsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+
+        $this->readOverviewAs($agent);
+
+        return $response;
     }
 
     /**

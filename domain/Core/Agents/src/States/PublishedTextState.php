@@ -12,8 +12,10 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 
 /**
@@ -30,35 +32,34 @@ final class PublishedTextState extends ActorState
      */
     public Option $sentTextDigest;
 
-    public function __construct(private readonly PublishedTextReader $publishedText) {}
+    public function __construct(
+        private readonly PublishedTextReader $publishedText,
+        private readonly StateBuilder $states,
+    ) {}
 
     // ----------[ Hooks ]----------
 
     /**
-     * Gives the agent the journal's text when its turn starts.
+     * Keeps which text the agent reads in its overview when its session starts.
      *
      * @param  HookCall  $call
-     * @return list<ContextLine>
+     * @return list<never>
      */
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): array
     {
         if ($this->runsOutsideContainer()) {
-            $text = $this->publishedText->textOf($this->actorId);
-
-            $this->sentTextDigest = $text->map(self::digestOf(...));
-
-            return $text->map(self::contextLinesOf(...))->getOrElse([]);
+            $this->sentTextDigest = $this->publishedText->textOf($this->actorId)->map(self::digestOf(...));
         }
 
         return [];
     }
 
     /**
-     * Gives the agent a pinned text newer than the one it was given.
+     * Has the agent read its overview again when its pinned text is newer than the one it was given.
      *
      * @param  HookCall  $call
-     * @return list<ContextLine>
+     * @return list<ActorState|ContextLine>
      */
     #[Hook(HookType::ToolRequested, includesSubagents: false)]
     public function onToolRequested(HookCall $call): array
@@ -69,7 +70,10 @@ final class PublishedTextState extends ActorState
             foreach ($pinned->filter($this->isNewer(...)) as $text) {
                 $this->sentTextDigest = new Some(self::digestOf($text));
 
-                return self::contextLinesOf($text);
+                return [
+                    new ContextLine(__('agents.prompts.instructions_changed', ['tool' => ReadOverviewTool::NAME])),
+                    $this->states->build(ReadOverviewState::class, [], $this->actorId),
+                ];
             }
         }
 
@@ -113,16 +117,5 @@ final class PublishedTextState extends ActorState
     private static function digestOf(string $text): string
     {
         return hash('sha256', $text);
-    }
-
-    /**
-     * The text as the lines the agent is given.
-     *
-     * @param  string  $text
-     * @return list<ContextLine>
-     */
-    private static function contextLinesOf(string $text): array
-    {
-        return [new ContextLine($text)];
     }
 }

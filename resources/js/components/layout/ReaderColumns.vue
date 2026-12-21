@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 /**
- * A record's content across the whole width, and the height it is given: the main column, and a column of facts at its
+ * A record's content across the whole width, and the height its page gives it: the main column, and a column of facts at its
  * right edge when there are facts, of a fixed width or half the width. In a small container the facts stand above the
  * main column, or are left out where the page offers them another way. What goes in each brings its own padding.
  */
@@ -36,7 +36,7 @@ const side = computed(() =>
 </script>
 
 <template>
-    <div class="@container flex min-h-0 flex-col" data-reader-columns>
+    <div class="@container flex flex-col" data-reader-columns>
         <div
             class="flex min-h-0 flex-1 flex-col @3xl:grid @3xl:grid-rows-[minmax(0,1fr)]"
             :class="$slots.facts ? COLUMNS[sideWidth] : '@3xl:grid-cols-1'"

@@ -10,7 +10,6 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
-use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
@@ -21,6 +20,8 @@ use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
+use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
@@ -41,6 +42,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(TerminalAgentRunner::class)]
 final class TerminalAgentRunnerTest extends EngineTestCase
 {
+    use ReadsOverview;
     use StartsTerminalChats;
 
     /**
@@ -307,26 +309,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->assertStringNotContainsString(self::WORDS, $context);
     }
 
-    public function test_a_terminal_agent_is_given_the_journals_text_when_its_session_starts(): void
-    {
-        $run = $this->startedChat();
-
-        $call = new HookCall(
-            'SessionStart',
-            ['source' => 'startup'],
-            ToolType::Other,
-            shellCall: None::create(),
-            toolSummary: None::create(),
-        );
-
-        $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
-        $agent = $this->app->make(ActorResolver::class)->actorOf($run->actorId);
-        $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
-
-        $this->assertStringContainsString($journalText, $context);
-    }
-
-    public function test_a_version_published_to_a_terminal_agent_reaches_it_once_at_its_next_tool_call(): void
+    public function test_a_version_published_to_a_terminal_agent_has_it_read_its_overview_again_once(): void
     {
         Bus::fake([InstallAgentPublication::class]);
 
@@ -353,6 +336,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         );
 
         $this->dispatch(new ListenHookCommand($run->actorId, $sessionCall));
+        $this->readOverviewAs($agent);
 
         $unchanged = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context->getOrElse('');
 
@@ -366,12 +350,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->app->call([new InstallAgentPublication($run->actorId, 2), 'handle']);
 
-        $newerText = $this->app->make(InstructionComposer::class)->textFor($agent);
+        $notice = __('agents.prompts.instructions_changed', ['tool' => ReadOverviewTool::NAME]);
         $published = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context->getOrElse('');
         $again = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context->getOrElse('');
 
-        $this->assertStringNotContainsString($newerText, $unchanged);
-        $this->assertStringContainsString($newerText, $published);
-        $this->assertStringNotContainsString($newerText, $again);
+        $this->assertStringNotContainsString($notice, $unchanged);
+        $this->assertStringContainsString($notice, $published);
+        $this->assertStringNotContainsString($notice, $again);
     }
 }

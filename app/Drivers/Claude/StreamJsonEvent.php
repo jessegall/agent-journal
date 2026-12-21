@@ -9,7 +9,6 @@ use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 
 /**
@@ -294,14 +293,23 @@ final readonly class StreamJsonEvent
      */
     public function contextPercentIn(self $result): Option
     {
+        return $this->contextWindowIn($result)->map(
+            fn (int $window): int => (int) round($this->messageTokens() / $window * 100),
+        );
+    }
+
+    /**
+     * How many tokens the context of the model that wrote this message holds, as the turn's result names it; none for a
+     * result that names no window.
+     *
+     * @param  self  $result
+     * @return Option<int>
+     */
+    public function contextWindowIn(self $result): Option
+    {
         $model = $this->line->text(self::MESSAGE, self::MODEL)->getOrElse(self::MODEL);
-        $window = $result->line->number(self::MODEL_USAGE, $model, self::CONTEXT_WINDOW);
 
-        if ($window === 0) {
-            return None::create();
-        }
-
-        return new Some((int) round($this->messageTokens() / $window * 100));
+        return Option::fromValue($result->line->number(self::MODEL_USAGE, $model, self::CONTEXT_WINDOW), 0);
     }
 
     /**

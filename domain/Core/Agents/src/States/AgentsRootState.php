@@ -21,7 +21,8 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
-use Domain\Core\Agents\Messages\TakeoverTextWriter;
+use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
+use Domain\Core\Agents\Overview\AgentOverview;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Generator;
@@ -37,7 +38,7 @@ final class AgentsRootState extends ActorState
     public function __construct(
         private readonly StateBuilder $states,
         private readonly CurrentInbox $inbox,
-        private readonly TakeoverTextWriter $takeover,
+        private readonly AgentOverview $overview,
         private readonly ActorResolver $actors,
         private readonly ShownTextWriter $shownTexts,
     ) {}
@@ -60,17 +61,33 @@ final class AgentsRootState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Gives an agent back from another driver what was written in the inbox while it was away.
+     * Has the agent read its overview first when it holds anything for it, also after a compaction.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine>
+     * @return Generator<mixed, ActorState|ContextLine>
      */
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
     {
-        foreach ($this->inbox->id()->flatMap($this->missedIn(...)) as $text) {
-            yield new ContextLine($text);
+        $actor = $this->actors->actorOf($this->actorId);
+
+        if ($this->overview->textsFor($actor, $this->inbox->id()) !== []) {
+            yield from $this->readingOfOverview();
         }
+    }
+
+    /**
+     * Has an agent that comes back from another driver read its overview, which holds what it missed.
+     *
+     * @param  HookCall  $call
+     * @return list<ActorState|ContextLine>
+     */
+    #[Hook(HookType::SessionResumed)]
+    public function onSessionResumed(HookCall $call): array
+    {
+        $actor = $this->actors->actorOf($this->actorId);
+
+        return $this->overview->missedBy($actor, $this->inbox->id())->isDefined() ? $this->readingOfOverview() : [];
     }
 
     /**
@@ -166,6 +183,19 @@ final class AgentsRootState extends ActorState
     // ----------[ Internals ]----------
 
     /**
+     * The line that sends the agent to its overview, and the state that holds its tools until it read it.
+     *
+     * @return list<ActorState|ContextLine>
+     */
+    private function readingOfOverview(): array
+    {
+        return [
+            new ContextLine(__('agents.prompts.read_overview', ['tool' => ReadOverviewTool::NAME])),
+            $this->states->build(ReadOverviewState::class, [], $this->actorId),
+        ];
+    }
+
+    /**
      * The value under the source of its notice; an empty list when there is none.
      *
      * @template TValue
@@ -177,18 +207,5 @@ final class AgentsRootState extends ActorState
     private static function bySource(string $source, Option $value = new None()): array
     {
         return $value->map(static fn (mixed $held): array => [$source => $held])->getOrElse([]);
-    }
-
-    /**
-     * What was written in the inbox while the actor worked with another driver; none when it did not.
-     *
-     * @param  string  $inboxId
-     * @return Option<string>
-     */
-    private function missedIn(string $inboxId): Option
-    {
-        $actor = $this->actors->actorOf($this->actorId);
-
-        return $this->takeover->textFor($actor, $inboxId);
     }
 }

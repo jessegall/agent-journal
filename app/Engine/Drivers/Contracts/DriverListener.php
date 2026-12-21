@@ -45,6 +45,11 @@ interface DriverListener
     public function fillContext(int $percent): void;
 
     /**
+     * Receives how many tokens the context of the driver's model holds.
+     */
+    public function sizeContext(int $window): void;
+
+    /**
      * Receives the name of the subscription the driver's account is on.
      */
     public function nameSubscription(string $subscription): void;

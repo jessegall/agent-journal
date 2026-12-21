@@ -107,6 +107,8 @@ return [
 
     // ----------[ Reader ]----------
 
+    'overview.heading' => 'Your tasks',
+    'overview.task' => '- Task :number (task::id), :status: :title',
     'reader.added' => 'Added',
     'reader.brief' => 'Brief',
     'reader.changed' => 'Last change',

@@ -9,10 +9,8 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
-use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
-use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
@@ -21,6 +19,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Overview\AgentOverview;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -187,22 +186,14 @@ final class SwitchAgentAccountTest extends EngineTestCase
     }
 
     /**
-     * What the agent is told as its turn starts.
+     * What the agent reads in its overview as its turn starts.
      */
     private function startOf(Actor $actor): string
     {
-        $call = new HookCall(
-            'SessionStart',
-            [],
-            ToolType::Other,
-            shellCall: None::create(),
-            toolSummary: None::create(),
-        );
+        $inboxId = $this->domain(InboxesApi::class)->messageHeaders(MessageFilters::acrossInboxes()->forActor($actor)->first(1))
+            ->firstOrFail()->inboxId;
 
-        return $this->asActor(
-            $actor,
-            fn (): string => $this->dispatch(new ListenHookCommand($actor->actorId(), $call))->context->getOrElse(''),
-        );
+        return implode("\n", $this->app->make(AgentOverview::class)->textsFor($actor, new Some($inboxId)));
     }
 
     /**

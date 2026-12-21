@@ -46,6 +46,11 @@ return [
     'mark.deleted_group' => ':count memories deleted',
     'mark.edited' => 'Memory edited',
     'mark.edited_group' => ':count memories edited',
+    'mark.faded' => 'Memories faded',
+    'mark.faded_and_removed_count' => ':lowered lost a point, :removed removed',
+    'mark.faded_count' => ':lowered lost a point',
+    'mark.faded_lowered' => 'Weight :from → :to. :memory',
+    'mark.faded_removed' => 'Removed, it was at 0. :memory',
     'mark.number' => 'Memory :number',
     'mark.saved' => 'Memory saved',
     'mark.saved_group' => ':count memories saved',
@@ -73,6 +78,8 @@ return [
 
     // ----------[ Reader Status ]----------
 
+    'overview.heading' => 'Your memories',
+    'overview.memory' => '- Memory :number (memory::id, weight :weight): :memory',
     'reader_status' => 'Status',
 
     // ----------[ Reader Weight ]----------
@@ -90,10 +97,10 @@ return [
     // ----------[ Settings ]----------
 
     'settings.description.context_percents_at' => 'How full an agent\'s context is when it is asked to weigh its memories again.',
-    'settings.description.memories_shown_to' => 'The heaviest memories an agent reads when a session starts.',
+    'settings.description.memories_shown_to' => 'How many of its heaviest memories an agent reads in its overview.',
     'settings.description.tool_uses_before' => 'An agent that worked this many steps without keeping anything is asked for a memory before it stops.',
     'settings.label.context_percents_at' => 'Weigh memories at',
-    'settings.label.memories_shown_to' => 'Memories read at the start',
+    'settings.label.memories_shown_to' => 'Memories in the overview',
     'settings.label.tool_uses_before' => 'Ask for a memory after',
     'settings.unit.memories' => 'memories',
     'settings.unit.percent_full' => '% full',

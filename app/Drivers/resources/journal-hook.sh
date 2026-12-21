@@ -46,6 +46,7 @@ main() {
     origin=$(read_origin) || fail "the journal's address is not set" "$failure"
     start_file_scan "$hook_type" "$folder/payload"
     add_context_usage "$folder/payload"
+    add_known_window "$folder/payload"
     add_reported_window "$folder/payload"
     keep_session "$folder/payload"
     status=$(relay_hook "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
@@ -190,6 +191,14 @@ await_tool_line() {
         [ "$attempt" -lt 10 ] || return 0
         sleep 0.05
     done
+}
+
+# The size of the model's context, as the journal learned it from an earlier turn, for a driver that reports it only when
+# a turn ends.
+add_known_window() {
+    [ -n "${JOURNAL_CONTEXT_WINDOW:-}" ] || return 0
+    jq --argjson window "$JOURNAL_CONTEXT_WINDOW" \
+        '{journal_context_window: $window} + .' "$1" > "$1.sized" && mv "$1.sized" "$1"
 }
 
 # A driver that reports its context and its limits elsewhere, such as Claude in its status line, leaves them in a file

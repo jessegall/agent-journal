@@ -11,12 +11,14 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
+use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Jobs\MarkMemory;
+use Domain\Memory\Marks\FadedMemoriesMark;
 use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
@@ -139,6 +141,40 @@ final class MarkMemoryTest extends EngineTestCase
         $this->assertCount(1, $marks);
         $this->assertSame(__('memory.mark.number', ['number' => $memory->number]), $marks[0]->preview->get());
         $this->assertTrue($marks[0]->is_inline);
+    }
+
+    public function test_a_compaction_is_marked_once_with_what_became_of_each_memory_the_removed_first(): void
+    {
+        $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
+
+        $weights = [
+            $this->saveMemory('Stays')->id => 4,
+            $this->saveMemory('Goes')->id => 0,
+        ];
+
+        $this->asActor(
+            $this->agent,
+            fn () => $this->dispatch(new WeighMemoriesCommand(array_keys($weights), WeighMemoriesData::new($weights))),
+        );
+
+        $this->asActor($this->agent, fn () => $this->dispatch(new FadeMemoriesCommand($this->agent->actorId())));
+
+        $marks = $this->marksOf(FadedMemoriesMark::KEY);
+        $counts = [
+            'lowered' => 1,
+            'removed' => 1,
+        ];
+
+        $preview = __('memory.mark.faded_and_removed_count', $counts);
+        $expected = [
+            $preview,
+            __('memory.mark.faded_removed', ['memory' => 'Goes']),
+            __('memory.mark.faded_lowered', ['from' => 4, 'to' => 3, 'memory' => 'Stays']),
+        ];
+
+        $this->assertCount(1, $marks);
+        $this->assertSame($preview, $marks[0]->preview->get());
+        $this->assertSame($expected, $this->factsOf($marks[0]));
     }
 
     public function test_a_refused_batch_marks_nothing(): void
