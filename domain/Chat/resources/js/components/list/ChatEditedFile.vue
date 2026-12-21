@@ -12,7 +12,7 @@ import type { ChatEditedFileData } from "@generated/types/chat";
 import ChatFileEdit from "./ChatFileEdit.vue";
 
 /**
- * The changed file's path and totals, opening to the edits recorded for it.
+ * The changed file's path and totals, kept in view while its edits scroll past.
  */
 
 // ----------[ Setup ]----------
@@ -52,8 +52,10 @@ function toggle(): void {
 <template>
     <li class="min-w-0 border-b border-line bg-bg" data-chat-edited-file>
         <div
-            class="flex min-w-0 items-center"
+            class="flex min-w-0 items-center bg-inherit"
+            :class="{ 'sticky top-[var(--file-edit-header-offset,0px)] z-2': isOpen }"
             :data-context-menu="file.contextMenu ? editTarget.mark : undefined"
+            data-chat-edited-file-header
         >
             <BaseButton
                 class="flex min-h-10 min-w-0 flex-1 items-center gap-2.25 py-1 pr-4 pl-4 text-left text-field hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-12"

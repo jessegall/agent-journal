@@ -68,9 +68,12 @@ useTabScroll(
         </template>
         <template #main>
             <template v-if="subagent.now"><SubagentNow :now="subagent.now" /></template>
-            <div ref="root" class="mt-3 flex min-w-0 flex-1 flex-col">
+            <div
+                ref="root"
+                class="mt-3 flex min-w-0 flex-1 flex-col [--subagent-tabs-height:2.625rem] pointer-coarse:[--subagent-tabs-height:3.375rem]"
+            >
                 <PanelTabs
-                    class="sticky top-0 z-4 flex-none border-b border-line bg-bg px-3 py-1.5 pointer-coarse:[&_[role=tab]]:h-10"
+                    class="sticky top-0 z-4 h-(--subagent-tabs-height) flex-none border-b border-line bg-bg px-3 pointer-coarse:[&_[role=tab]]:h-10"
                     :tabs="tabs"
                     :open-key="active"
                     :label="subagent.name"
@@ -86,7 +89,12 @@ useTabScroll(
                         <template v-else><EmptyState density="panel" :title="text('no_activity')" /></template>
                     </template>
                     <template #files>
-                        <template v-if="subagent.files.length > 0"><SubagentFiles :files="subagent.files" /></template>
+                        <template v-if="subagent.files.length > 0">
+                            <SubagentFiles
+                                class="[--file-edit-header-offset:var(--subagent-tabs-height)]"
+                                :files="subagent.files"
+                            />
+                        </template>
                         <template v-else><EmptyState density="panel" :title="text('no_files')" /></template>
                     </template>
                     <template #terminal>

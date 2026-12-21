@@ -86,6 +86,21 @@ describe("ChatFileEditList", () => {
         view.unmount();
     });
 
+    it("anchors the header to its scroll area while the file is open", async () => {
+        const view = mount(menuHosted(ChatFileEditList), {
+            props: { files: [file], openByDefault: false, showsWholeFile: false },
+        });
+        const header = view.get("[data-chat-edited-file-header]");
+        const toggle = header.get("[aria-expanded]");
+
+        expect(header.classes()).not.toContain("sticky");
+        await toggle.trigger("click");
+        expect(header.classes()).toContain("sticky");
+        await toggle.trigger("click");
+        expect(header.classes()).not.toContain("sticky");
+        view.unmount();
+    });
+
     it("opens a file from its menu and closes it from the row", async () => {
         let host: ReturnType<typeof provideMenuHost> | null = null;
         const Shell = defineComponent({
