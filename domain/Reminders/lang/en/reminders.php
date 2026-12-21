@@ -39,6 +39,7 @@ return [
 
     // ----------[ Mcp ]----------
 
+    'due.title' => 'Reminder',
     'mcp.tools.create.description' => 'Creates a reminder with the next reminder number.',
     'mcp.tools.create.due_at.description' => 'When it is due, as an ISO 8601 time with its offset, such as 2026-12-24T09:00:00+01:00.',
     'mcp.tools.create.title.description' => 'What to do, in one line.',

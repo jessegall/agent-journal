@@ -21,6 +21,7 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Reminders\Data\CreateReminderData;
@@ -149,6 +150,22 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
         return $deleted;
     }
 
+    /**
+     * Ends the reminder as its time has come; whether it still waited.
+     */
+    public function fire(): bool
+    {
+        if ($this->status->isEnded()) {
+            return false;
+        }
+
+        $this->status = ReminderStatus::Done;
+        $this->save();
+        $this->raise(new ReminderUpdated($this->id, $this->number));
+
+        return true;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -222,5 +239,17 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     protected function withStatuses(Builder $query, ReminderStatus ...$statuses): void
     {
         $query->whereIn('status', $statuses);
+    }
+
+    /**
+     * Limits the query to the waiting reminders whose time has come.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function due(Builder $query, CarbonInterface $time): void
+    {
+        $query->withStatuses(ReminderStatus::Waiting)->where('due_at', '<=', $time);
     }
 }
