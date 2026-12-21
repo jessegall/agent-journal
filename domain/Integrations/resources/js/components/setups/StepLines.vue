@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import StepMark from "./StepMark.vue";
+import StepMark from "@components/feedback/StepMark.vue";
 import type { StepLineData } from "@generated/types/integrations";
 
 /**
@@ -25,7 +25,7 @@ const LINE_TONES: Record<StepLineData["status"], string> = {
     <ol class="m-0 flex list-none flex-col gap-1.5 p-0 text-small" role="status" data-step-lines>
         <template v-for="step in steps" :key="step.label">
             <li class="flex items-center gap-2" :class="LINE_TONES[step.status]" :data-step-status="step.status">
-                <StepMark :status="step.status" />
+                <StepMark size="compact" :status="step.status === 'current' ? 'running' : step.status" />
                 <span class="min-w-0 truncate">{{ step.label }}</span>
             </li>
         </template>
