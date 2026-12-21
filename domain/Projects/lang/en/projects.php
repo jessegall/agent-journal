@@ -33,7 +33,7 @@ return [
     'actions.keep_files' => 'Keep files',
     'actions.label' => 'New project',
     'actions.letters' => 'Change letters',
-    'actions.letters_label' => 'Letters before the number of its tasks',
+    'actions.letters_label' => 'Task prefix',
     'actions.letters_submit' => 'Save letters',
     'actions.link' => 'Link folder',
     'actions.make_place' => 'Create folder',
@@ -212,7 +212,7 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.checkout.checkout_changes_dialog.close' => 'Close',
-    'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'Nothing changed since the last commit.',
+    'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'No changes since last commit',
     'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
     'frontend.docker.project_docker_dialog.close' => 'Close',
     'frontend.docker.project_docker_dialog.title' => 'Docker',
@@ -376,7 +376,7 @@ return [
     'pages.setups.local.step_lines.they_use_your' => 'They use the login of the driver on your machine.',
     'pages.setups.local.step_lines.your_machine_must' => 'Your machine must be on while they work.',
     'pages.setups.local.title' => 'Local project',
-    'pages.setups.local.waiting_label' => 'Waiting for you to run the command',
+    'pages.setups.local.waiting_label' => 'Waiting for command',
     'pages.setups.new.create_label' => 'Create project',
     'pages.setups.new.creating_label' => 'Creating',
     'pages.setups.new.line' => 'The journal keeps its files in a new Git repository. You can publish it to GitHub later.',
