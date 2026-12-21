@@ -15,6 +15,7 @@ readonly tabChoices: Record<string, string>,
 readonly skipsPermissions: boolean,
 readonly canType: boolean,
 readonly parentActorId: string | null,
+readonly copyBranch: string | null,
 };
 export type OpenedLocalRun = {
 readonly run: undefined,
@@ -83,4 +84,5 @@ readonly continueUntil: string | null,
 readonly isContinueAllowed: boolean,
 readonly skipsPermissions: boolean,
 readonly canType: boolean,
+readonly copyBranch: string | null,
 };

@@ -70,10 +70,11 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
                 strtolower((string) Str::ulid()),
                 skipsPermissions: $parentChat->skips_permissions,
                 parentActorId: $command->parentActorId,
+                copyBranch: $options->isWriter ? LocalSubagentLauncher::branchFor($options->name, $agentActorId) : null,
             ),
         );
 
-        $this->launcher->launch($chat, $start, $options->provider, $options->isWriter, new None());
+        $this->launcher->launch($chat, $start, $options->provider, new None());
 
         yield new PublishAgentFilesCommand([$agentActorId]);
 

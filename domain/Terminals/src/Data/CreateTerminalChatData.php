@@ -20,6 +20,7 @@ final class CreateTerminalChatData extends CommandData
      * @param  bool  $skipsPermissions  whether the driver starts without asking permission for each tool
      * @param  bool  $canType  whether the chat's terminal can type a waiting message into its driver
      * @param  string|null  $parentActorId  the agent whose subagent runs in it, without a window
+     * @param  string|null  $copyBranch  the branch of the subagent's own copy of the project; none works in its parent's folder
      */
     public function __construct(
         #[Max(64), Regex('/^[0-9a-z]+$/')]
@@ -29,6 +30,8 @@ final class CreateTerminalChatData extends CommandData
         public readonly bool $skipsPermissions = false,
         public readonly bool $canType = true,
         public readonly string|null $parentActorId = null,
+        #[Max(100)]
+        public readonly string|null $copyBranch = null,
     ) {}
 
     /**
@@ -39,6 +42,7 @@ final class CreateTerminalChatData extends CommandData
      * @param  bool  $skipsPermissions
      * @param  bool  $canType
      * @param  string|null  $parentActorId
+     * @param  string|null  $copyBranch
      * @return static
      */
     public static function new(
@@ -47,6 +51,7 @@ final class CreateTerminalChatData extends CommandData
         bool $skipsPermissions = false,
         bool $canType = true,
         string|null $parentActorId = null,
+        string|null $copyBranch = null,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

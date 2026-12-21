@@ -8,6 +8,7 @@ use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -81,6 +82,20 @@ final class HeadlessScriptTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertSame("subagent {\"session\":\"run9\"} token= parent=known\n", File::get("{$folder}/result"));
+    }
+
+    #[TestWith(['nothing', ['on journal/ada-1', 'again on journal/ada-1']])]
+    #[TestWith(['a file', ['on journal/ada-1', 'copy kept', 'branch kept', 'again on journal/ada-1']])]
+    #[TestWith(['a commit', ['on journal/ada-1', 'copy kept', 'branch kept', 'again on journal/ada-1']])]
+    /**
+     * @param  list<string>  $expected
+     */
+    public function test_a_copy_goes_away_with_the_subagent_only_when_nothing_in_it_is_lost(string $left, array $expected): void
+    {
+        $folder = sys_get_temp_dir().'/subagent-copy-'.Str::random(8);
+        $result = Process::run(['sh', base_path('tests/Fixtures/Terminals/subagent-copy.sh'), $folder, base_path(), $left]);
+
+        $this->assertSame($expected, explode("\n", trim($result->output())), $result->errorOutput());
     }
 
     /**

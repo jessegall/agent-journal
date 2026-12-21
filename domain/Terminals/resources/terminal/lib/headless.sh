@@ -8,13 +8,21 @@ start_subagent() {
     driver=$(start_value "$values" driver)
     JOURNAL_HEADLESS=yes
     export JOURNAL_HEADLESS
-    if ! command -v "$driver" > /dev/null 2>&1; then
-        JOURNAL_TOKEN=$(start_value "$values" token)
-        JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
-        end_chat_run "$(print_text launcher.program_missing driver "$(start_value "$values" driverLabel)")"
-        exit 1
-    fi
+    command -v "$driver" > /dev/null 2>&1 ||
+        refuse_subagent "$values" "$(print_text launcher.program_missing driver "$(start_value "$values" driverLabel)")"
+    SUBAGENT_PARENT_ROOT=$JOURNAL_PROJECT_ROOT
+    SUBAGENT_BRANCH=$(start_value "$values" branch)
+    JOURNAL_PROJECT_ROOT=$(prepare_subagent_folder "$SUBAGENT_BRANCH") ||
+        refuse_subagent "$values" "$(print_text launcher.copy_failed)"
     start_driver "$1" "$values" "$(start_value "$values" token)"
+}
+
+# Ends the subagent before its first turn, with the reason for its parent: refuse_subagent <values> <reason>
+refuse_subagent() {
+    JOURNAL_TOKEN=$(start_value "$1" token)
+    JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
+    end_chat_run "$2"
+    exit 1
 }
 
 # The turns of the subagent until its parent's driver ends, the journal ends its run, or a turn fails:
@@ -25,7 +33,6 @@ run_headless() {
     JOURNAL_DISPLAY_FOLDER="$config/display"
     export JOURNAL_DISPLAY_FOLDER
     mkdir -p "$JOURNAL_DISPLAY_FOLDER"
-    pwd > "$config/folder"
     session=$(cat "$config/resumed" 2> /dev/null)
     sh "$JOURNAL_BUNDLE/wait-for-work.sh" "$driver" "$config" > /dev/null 2>&1 &
     waiter=$!
@@ -97,15 +104,45 @@ read_turn_failure() {
     printf '%s' "${reason:-$(print_text launcher.turn_failed)}" | cut -c1-1000
 }
 
-# A subagent that is started again works on in the folder it was in, such as its own copy of the project.
+# The folder the subagent works in: its parent's when it has no branch, or a copy of the project of its own, which is
+# there again under the same name when the subagent is started again.
 prepare_subagent_folder() {
-    local earlier
-    earlier=$(cat "$(print_chats_folder)/$(start_value "$1" previousRun)/folder" 2> /dev/null)
-    if [ -n "$earlier" ] && [ -d "$earlier" ]; then
-        printf '%s\n' "$earlier"
+    local branch=$1 copy
+    if [ -z "$branch" ]; then
+        printf '%s\n' "$JOURNAL_PROJECT_ROOT"
         return 0
     fi
-    prepare_chat_folder "$1"
+    copy=$(print_subagent_copy "$branch")
+    if [ ! -d "$copy" ]; then
+        mkdir -p "$(dirname "$copy")" || return 1
+        make_subagent_copy "$branch" "$copy" > /dev/null 2>&1 || return 1
+    fi
+    printf '%s\n' "$copy"
+}
+
+print_subagent_copy() {
+    printf '%s/.local/share/journal/worktrees/%s/%s\n' \
+        "$HOME" "$(printf '%s' "$1" | tr / -)" "$(basename "$JOURNAL_PROJECT_ROOT")"
+}
+
+# The copy on the branch of its earlier work, or on a new one from the project's current commit.
+make_subagent_copy() {
+    git -C "$JOURNAL_PROJECT_ROOT" worktree prune
+    if git -C "$JOURNAL_PROJECT_ROOT" show-ref --verify --quiet "refs/heads/$1"; then
+        git -C "$JOURNAL_PROJECT_ROOT" worktree add "$2" "$1"
+    else
+        git -C "$JOURNAL_PROJECT_ROOT" worktree add -b "$1" "$2" HEAD
+    fi
+}
+
+# Takes the copy and its branch away once nothing in them is missing from the project; git itself keeps both otherwise.
+remove_finished_copy() {
+    [ -n "${SUBAGENT_BRANCH:-}" ] || return 0
+    cd "$SUBAGENT_PARENT_ROOT" || return 0
+    git merge-base --is-ancestor "$SUBAGENT_BRANCH" HEAD 2> /dev/null || return 0
+    git worktree remove "$JOURNAL_PROJECT_ROOT" 2> /dev/null || return 0
+    git branch -d "$SUBAGENT_BRANCH" > /dev/null 2>&1
+    rmdir "$(dirname "$JOURNAL_PROJECT_ROOT")" 2> /dev/null || :
 }
 
 # It goes on in the session of its last run, whose files are copied into its new chat folder.

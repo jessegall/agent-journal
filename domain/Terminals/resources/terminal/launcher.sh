@@ -680,9 +680,7 @@ stop_unregistered() {
 start_driver() {
     local origin=$1 values=$2 token=$3 driver config JOURNAL_PROJECT_ROOT=$JOURNAL_PROJECT_ROOT
     shift 3
-    if [ "${JOURNAL_HEADLESS:-}" = yes ]; then
-        JOURNAL_PROJECT_ROOT=$(prepare_subagent_folder "$values") || stop_copy_failed
-    else
+    if [ "${JOURNAL_HEADLESS:-}" != yes ]; then
         JOURNAL_PROJECT_ROOT=$(prepare_chat_folder "$values") || stop_copy_failed
     fi
     export JOURNAL_PROJECT_ROOT
@@ -847,6 +845,7 @@ run_driver() {
     trap 'forget_run "$config"; end_chat_run; exit 129' HUP TERM
     if [ "${JOURNAL_HEADLESS:-}" = yes ]; then
         run_headless "$driver" "$config" "$model" "$effort" "$@"
+        remove_finished_copy
         forget_run "$config"
         end_chat_run "$HEADLESS_FAILURE"
         exit 0

@@ -62,6 +62,7 @@ use Override;
  * @property bool $skips_permissions
  * @property bool $can_type
  * @property ClearableOption<string> $parent_actor_id
+ * @property ClearableOption<string> $copy_branch
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
@@ -132,6 +133,7 @@ final class TerminalChat extends RootModel
             'skips_permissions' => 'boolean',
             'can_type' => 'boolean',
             'parent_actor_id' => ClearableOption::class,
+            'copy_branch' => ClearableOption::class,
         ];
     }
 

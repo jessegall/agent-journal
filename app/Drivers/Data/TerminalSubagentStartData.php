@@ -19,7 +19,7 @@ final class TerminalSubagentStartData extends JournalData
      * @param  string  $model
      * @param  string  $effort
      * @param  string  $skipFlag  the driver's own flag to skip its permission questions; blank when it keeps them
-     * @param  string  $folder  copy for a copy of the project of its own, project for the folder of its parent
+     * @param  string  $branch  the branch of its own copy of the project; blank to work in the folder of its parent
      * @param  string  $previousRun  the run whose session it goes on with; blank for a new one
      */
     public function __construct(
@@ -30,7 +30,7 @@ final class TerminalSubagentStartData extends JournalData
         public readonly string $model,
         public readonly string $effort,
         public readonly string $skipFlag,
-        public readonly string $folder,
+        public readonly string $branch,
         public readonly string $previousRun,
     ) {}
 }

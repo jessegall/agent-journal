@@ -24,6 +24,7 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\LocalSubagentRunner;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -46,8 +47,8 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $start = $this->startsOf($parent)[0];
 
         $this->assertSame(
-            ['codex', 'gpt-6-luna', 'low', 'project', ''],
-            [$start->driver, $start->model, $start->effort, $start->folder, $start->previousRun],
+            ['codex', 'gpt-6-luna', 'low', '', ''],
+            [$start->driver, $start->model, $start->effort, $start->branch, $start->previousRun],
         );
 
         $run = DriverRun::query()->withToken($start->token)->sole();
@@ -57,6 +58,20 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertSame($parent->agent_actor_id, $chat->parent_actor_id->get());
         $this->assertTrue($receipt->checkout->isEmpty());
         $this->assertSame([], $this->startsOf($parent));
+    }
+
+    public function test_a_subagent_that_may_change_files_gets_a_branch_of_its_own_and_keeps_it(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent, ['write']);
+        $chat = TerminalChat::query()->forAgent(Agent::query()->findOrFail($receipt->agentId)->actor_id)->sole();
+        $first = $this->startsOf($parent)[0]->branch;
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->dispatch(new StartLocalSubagentAgainCommand($chat->id));
+
+        $this->assertStringStartsWith('journal/ada-', $first);
+        $this->assertSame($first, $this->startsOf($parent)[0]->branch);
     }
 
     public function test_a_message_to_a_subagent_whose_program_ended_starts_it_again_on_its_session(): void
@@ -118,7 +133,12 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         return TerminalChat::query()->forAgent($run->actorId)->sole();
     }
 
-    private function dispatchedBy(TerminalChat $parent): DispatchedAgentData
+    /**
+     * @param  TerminalChat  $parent
+     * @param  list<string>  $tools
+     * @return DispatchedAgentData
+     */
+    private function dispatchedBy(TerminalChat $parent, array $tools = ['read']): DispatchedAgentData
     {
         $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
             name: 'Critic',
@@ -126,7 +146,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             model: 'gpt-6-luna',
             brief: 'Judge it.',
             effort: 'low',
-            access: ProfileAccessData::from(['tools' => ['read']]),
+            access: ProfileAccessData::from(['tools' => $tools]),
         )));
 
         return $this->asActor($parent->agent_actor_id, function () use ($parent, $profile): DispatchedAgentData {

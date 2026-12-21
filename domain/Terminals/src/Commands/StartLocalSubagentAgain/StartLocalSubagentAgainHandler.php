@@ -43,7 +43,7 @@ final readonly class StartLocalSubagentAgainHandler extends CommandHandler
 
         $terminalChat->startAgain($start->run);
 
-        $this->launcher->launch($terminalChat, $start, $provider, isWriter: false, previousRunId: new Some($previousRunId));
+        $this->launcher->launch($terminalChat, $start, $provider, new Some($previousRunId));
 
         yield new PublishAgentFilesCommand([$terminalChat->agent_actor_id]);
 

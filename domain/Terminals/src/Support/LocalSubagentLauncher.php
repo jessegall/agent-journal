@@ -29,6 +29,16 @@ final readonly class LocalSubagentLauncher
      */
     private const int TOKEN_LENGTH = 64;
 
+    /**
+     * The most characters of an agent's name in the branch of its copy.
+     */
+    private const int BRANCH_NAME_LIMIT = 40;
+
+    /**
+     * How many characters of an agent's id keep the branches of two with the same name apart.
+     */
+    private const int BRANCH_MARK_LENGTH = 6;
+
     public function __construct(
         private AgentsApi $agents,
         private CommandBus $commands,
@@ -65,7 +75,6 @@ final readonly class LocalSubagentLauncher
      * @param  TerminalChat  $chat
      * @param  OpenedLocalRun  $start
      * @param  AccountProvider  $provider
-     * @param  bool  $isWriter
      * @param  Option<string>  $previousRunId  the run whose session it goes on with
      * @return void
      */
@@ -73,7 +82,6 @@ final readonly class LocalSubagentLauncher
         TerminalChat $chat,
         OpenedLocalRun $start,
         AccountProvider $provider,
-        bool $isWriter,
         Option $previousRunId,
     ): void {
         $agent = $this->agents->findMany(AgentFilters::forActors($chat->agent_actor_id))->sole();
@@ -86,12 +94,23 @@ final readonly class LocalSubagentLauncher
             $agent->model->value,
             $agent->effort->value,
             $provider->skipFlagWhen($chat->skips_permissions)->getOrElse(''),
-            $isWriter ? 'copy' : 'project',
+            $chat->copy_branch->getOrElse(''),
             $previousRunId->map(strtolower(...))->getOrElse(''),
         );
 
         $chat->getConnection()->afterCommit(fn () => $chat->parent_actor_id->forAll(
             fn (string $parentActorId) => $this->queue->addSubagent($parentActorId, $values),
         ));
+    }
+
+    /**
+     * The branch for a copy of the project of the agent's own, by its name.
+     */
+    public static function branchFor(string $name, string $agentActorId): string
+    {
+        $slug = Str::limit(Str::slug($name), self::BRANCH_NAME_LIMIT, '');
+        $mark = strtolower(substr($agentActorId, -self::BRANCH_MARK_LENGTH));
+
+        return "journal/{$slug}-{$mark}";
     }
 }

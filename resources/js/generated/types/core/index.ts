@@ -2517,7 +2517,7 @@ readonly driverLabel: string,
 readonly model: string,
 readonly effort: string,
 readonly skipFlag: string,
-readonly folder: string,
+readonly branch: string,
 readonly previousRun: string,
 };
 export type TextBlockData = {
