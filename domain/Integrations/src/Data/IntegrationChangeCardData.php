@@ -10,6 +10,7 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Data\RecordCardValueData;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Domain\Integrations\Models\IntegrationChange;
@@ -42,7 +43,7 @@ final class IntegrationChangeCardData extends RecordCardData
     }
 
     /**
-     * The card of the change, its status as the state of its icon.
+     * The card of the change: that it waits for the viewer, or how far it is, and its status as the state of its icon.
      */
     public static function fromIntegrationChange(IntegrationChange $integrationChange): self
     {
@@ -68,6 +69,10 @@ final class IntegrationChangeCardData extends RecordCardData
             IntegrationChangeDecisionData::from($integrationChange),
         );
 
-        return $card->withIconStatus($current->iconStatus());
+        $value = $status->is(RecordCardStatus::Waiting)
+            ? RecordCardValueData::waitsForViewer()
+            : RecordCardValueData::text($current->label());
+
+        return $card->withValue($value)->withIconStatus($current->iconStatus());
     }
 }

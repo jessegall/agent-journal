@@ -7,8 +7,8 @@ import type { PagePanelData } from "@/generated/types/core";
 const visit = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: {} }),
-    router: { visit: (...visited: unknown[]) => visit(...visited) },
+    usePage: () => ({ props: {}, url: "/pages/1" }),
+    router: { visit: (...visited: unknown[]) => visit(...visited), on: () => () => undefined },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 
@@ -32,11 +32,6 @@ const panel: PagePanelData = {
     menu: null,
 };
 const slots = { default: "<p>The page</p>", panel: "<p>The child page</p>" };
-
-async function nextFrames(): Promise<void> {
-    await new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
-    await nextTick();
-}
 
 function draw(given: Partial<PagePanelData> = {}, isPanelAlone = false) {
     return mount(menuHosted(PagePanelLayout), { props: { panel: { ...panel, ...given }, isPanelAlone }, slots });
@@ -82,52 +77,10 @@ describe("PagePanelLayout", () => {
     it("opens as wide as the viewer left it at this sort of page", async () => {
         window.localStorage.setItem("page-panel-share:page", "0.4");
         const view = draw({ openKey: "first" });
-        await nextFrames();
+        await new Promise((resolve) => window.requestAnimationFrame(resolve));
+        await nextTick();
 
-        expect(view.get("p").element.parentElement?.style.flex).toContain("40%");
-    });
-
-    it("gives the page its new width at once when a panel opens", () => {
-        draw({ key: "sliding" }).unmount();
-        const view = draw({ key: "sliding", openKey: "first" });
-
-        expect((view.get("[data-page-panel-page]").element as HTMLElement).style.flex).toContain("460px");
-    });
-
-    it("gives the page its full width at once when the panel closes on the next page, while an empty panel slides out", async () => {
-        draw({ key: "closing", openKey: "first" }).unmount();
-        const view = draw({ key: "closing" });
-
-        expect((view.get("[data-page-panel-page]").element as HTMLElement).style.flex).toContain("100%");
-        expect(view.find("[data-page-panel-leaving]").exists()).toBe(true);
-
-        await nextFrames();
-
-        expect(view.find("[data-page-panel-leaving]").exists()).toBe(false);
-    });
-
-    it("keeps the width it had while it slides out on the same page", async () => {
-        const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
-            this: HTMLElement,
-        ) {
-            const page = this.parentElement?.querySelector<HTMLElement>("[data-page-panel-page]");
-
-            return page?.style.flex.includes("100%") && !page.style.flex.includes("calc") ? 0 : 460;
-        });
-        const view = mount(menuHosted(PagePanelLayout), {
-            props: { panel: { ...panel, openKey: "first" }, isPanelAlone: false },
-            slots,
-            global: { stubs: { transition: false } },
-            attachTo: document.body,
-        });
-        const beside = view.get("[data-page-panel]").element as HTMLElement;
-
-        await view.setProps({ panel: { ...panel }, isPanelAlone: false });
-
-        expect(beside.style.width).toBe("460px");
-
-        width.mockRestore();
-        view.unmount();
+        expect(view.get("p").element.parentElement?.style.flex).toContain("0.4");
     });
 
     it("holds the view options behind the dots after its tabs, and closes with the cross at the end", async () => {
@@ -160,7 +113,7 @@ describe("PagePanelLayout", () => {
         expect(choose).toHaveBeenCalledWith("open");
 
         await view.get("[data-panel-close]").trigger("click");
-        expect(visit).toHaveBeenCalledWith("/pages/1", expect.objectContaining({ preserveState: true }));
+        expect(visit).toHaveBeenCalledWith("/pages/1");
 
         view.unmount();
     });

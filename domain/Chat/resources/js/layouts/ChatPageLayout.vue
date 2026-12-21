@@ -93,16 +93,24 @@ function moveTab(key: string, before: string | null): void {
 <template>
     <div class="flex h-full min-h-0 flex-col" data-chat-page>
         <PagePanelLayout :panel="layout.panel">
-            <ChatHeader :layout="layout" @close-tab="closeTab" @move-tab="moveTab" @open-switcher="openSwitcher" />
-            <template v-if="layout.offlineNotice">
-                <NoticeBar :text="layout.offlineNotice">
-                    <CopyableText v-if="layout.offlineCommand" :text="layout.offlineCommand" />
-                </NoticeBar>
+            <template #default="{ panel }">
+                <ChatHeader
+                    :layout="layout"
+                    :panel="panel"
+                    @close-tab="closeTab"
+                    @move-tab="moveTab"
+                    @open-switcher="openSwitcher"
+                />
+                <template v-if="layout.offlineNotice">
+                    <NoticeBar :text="layout.offlineNotice">
+                        <CopyableText v-if="layout.offlineCommand" :text="layout.offlineCommand" />
+                    </NoticeBar>
+                </template>
+                <slot name="pins" />
+                <div class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-1 flex-col">
+                    <slot />
+                </div>
             </template>
-            <slot name="pins" />
-            <div class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-1 flex-col">
-                <slot />
-            </div>
             <template #panel><slot name="panel" /></template>
         </PagePanelLayout>
         <ChatSwitcher v-model:open="isSwitcherOpen" :anchor="switcherAnchor" :current-key="layout.currentKey" />

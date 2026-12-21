@@ -4,7 +4,7 @@ import { useFollowBottom } from "@shared/useFollowBottom";
 
 /**
  * A terminal's screen, dark in both colour schemes: what its slot holds in the terminal's type, kept at the newest line
- * as more arrives, with a waiting prompt below it when asked for.
+ * as more arrives, or at its first when it is all there already, with a waiting prompt below it when asked for.
  *
  * @look bg-term
  */
@@ -14,6 +14,7 @@ import { useFollowBottom } from "@shared/useFollowBottom";
 const props = defineProps<{
     content: unknown;
     hasPrompt?: boolean;
+    startsAtTop?: boolean;
 }>();
 
 // ----------[ State ]----------
@@ -22,7 +23,7 @@ const screen = useTemplateRef<HTMLElement>("screen");
 
 // ----------[ Lifecycle ]----------
 
-useFollowBottom(screen, () => props.content);
+if (!props.startsAtTop) useFollowBottom(screen, () => props.content);
 </script>
 
 <template>

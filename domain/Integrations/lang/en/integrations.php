@@ -80,9 +80,14 @@ return [
 
     'change.allow' => 'Allow once',
     'change.asked_by' => 'Asked by',
+    'change.asked_line' => ':name wants to send this',
     'change.output' => 'Answer',
     'change.refuse' => 'Deny',
     'change.service' => 'Service',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.exports.card_body.request' => 'What will be sent',
 
     // ----------[ Change Message ]----------
 

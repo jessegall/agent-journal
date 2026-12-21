@@ -1,4 +1,4 @@
-import { router, usePage } from "@inertiajs/vue3";
+import { usePage } from "@inertiajs/vue3";
 import type { Page, PendingVisit } from "@inertiajs/core";
 import { reloadAutomatically } from "@shared/automaticRequests";
 import type { KeptPropsData } from "@generated/types/core";
@@ -32,7 +32,7 @@ export class KeptPropsMiddleware implements RouterMiddleware {
             start: ({ visit }) => this.noteReload(visit),
             finish: ({ visit }) => void this.readNames.delete(visit.id),
             beforeUpdate: ({ page }) => this.putBack(page),
-            navigate: () => this.readStaleAgain(),
+            success: () => this.readStaleAgain(),
         };
     }
 

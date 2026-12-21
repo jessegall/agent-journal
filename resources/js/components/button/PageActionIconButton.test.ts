@@ -33,16 +33,14 @@ const pin: PageActionData = {
 };
 
 describe("PageActionIconButton", () => {
-    it("is named by its action, runs it through the page and says it was chosen", async () => {
-        const shown = mount(hosted(PageActionIconButton), { props: { action: pin, icon: "pin", pressed: true } });
+    it("is named by its action and runs it through the page", async () => {
+        const shown = mount(hosted(PageActionIconButton), { props: { action: pin, icon: "pin" } });
 
         expect(shown.get("button").attributes("aria-label")).toBe("Pin");
-        expect(shown.get("button").attributes("aria-pressed")).toBe("true");
 
         await shown.get("button").trigger("click");
         await flushPromises();
 
         expect(visit.mock.calls[0][0]).toBe("/actions/pin");
-        expect(shown.findComponent(PageActionIconButton).emitted("chosen")).toHaveLength(1);
     });
 });

@@ -75,15 +75,11 @@ defineExpose({
             <template v-if="isAtBottom && switchOptions.length > 1">
                 <Select v-model="chosenKey" :options="switchOptions" data-floating-switch />
             </template>
-            <ItemMenuButton :mark="windowTarget.mark" :subject="item.fromLabel" />
-            <IconButton
-                icon="chevron-down"
-                size="xs"
-                :label="DOCK_BACK_LABEL"
-                data-dock-back
-                @click="emit('dockBack')"
-            />
+            <ItemMenuButton :mark="windowTarget.mark" :subject="item.fromLabel" square />
+            <IconButton icon="chevron-down" :label="DOCK_BACK_LABEL" data-dock-back @click="emit('dockBack')" />
         </template>
-        <CollapsibleRecordCard v-model:open="isOpen" :card="item.card" />
+        <div class="@container h-full">
+            <CollapsibleRecordCard v-model:open="isOpen" :card="item.card" is-in-window />
+        </div>
     </FloatingWindow>
 </template>

@@ -108,4 +108,38 @@ describe("useKeptPlace", () => {
 
         vi.unstubAllGlobals();
     });
+
+    it("holds what is read when the list gets narrower and its text runs over more lines", async () => {
+        let resize = (): void => undefined;
+
+        vi.stubGlobal(
+            "ResizeObserver",
+            class {
+                constructor(callback: () => void) {
+                    resize = callback;
+                }
+
+                observe(): void {}
+
+                disconnect(): void {}
+            },
+        );
+
+        const { element } = mountRows(["a", "b", "c", "d"]);
+
+        await nextTick();
+        element.scrollTop = 2 * ROW_HEIGHT;
+        element.dispatchEvent(new Event("scroll"));
+        Object.defineProperty(element, "clientWidth", { value: 60 });
+        HTMLParagraphElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+            const index = [...element.children].indexOf(this);
+
+            return new DOMRect(0, index * 2 * ROW_HEIGHT - element.scrollTop, 60, 2 * ROW_HEIGHT);
+        };
+        resize();
+
+        expect(element.scrollTop).toBe(2 * 2 * ROW_HEIGHT);
+
+        vi.unstubAllGlobals();
+    });
 });

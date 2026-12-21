@@ -19,6 +19,7 @@ const card: RecordCardData = {
     href: "/notes/1/terminal",
     contextMenu: null,
     iconStatus: "working",
+    action: null,
 };
 
 describe("CollapsibleRecordCard", () => {
@@ -34,6 +35,16 @@ describe("CollapsibleRecordCard", () => {
 
         expect(toggle.attributes("aria-expanded")).toBe("false");
         expect(shown.get("[data-fold-region] > div").attributes("inert")).toBeDefined();
+    });
+
+    it("says in words how long a record that ended ran, in the colour of how it ended", () => {
+        const value = { text: null, elapsedMs: 8000, isCounting: false, phrase: "Failed after :time", tone: "danger" };
+        const shown = mount(CollapsibleRecordCard, {
+            props: { card: { ...card, value } as RecordCardData, open: false },
+        });
+
+        expect(shown.get("[data-record-card-value]").text()).toBe("Failed after 8 s");
+        expect(shown.get("[data-record-card-value]").classes()).toContain("text-danger");
     });
 
     it("washes once in its state's colour when its record's state changes, not when it is first drawn", async () => {

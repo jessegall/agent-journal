@@ -3,7 +3,8 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 
-type Listener = (event: { detail: { visit: { only: string[]; method: string; preserveState: boolean } } }) => void;
+type Visit = { id: string; only: string[]; method: string; preserveState: boolean; prefetch: boolean };
+type Listener = (event: { detail: { visit: Visit } }) => void;
 
 const listeners: Record<string, Listener> = {};
 
@@ -35,29 +36,43 @@ function mountedVisit() {
     return visit;
 }
 
+function tell(name: "start" | "finish", given: Partial<Visit> = {}): void {
+    const visit = { id: "page", only: [], method: "get", preserveState: false, prefetch: false, ...given };
+
+    listeners[name]!({ detail: { visit } });
+}
+
 describe("usePageVisit", () => {
     it("is under way from the start of a visit to another page until it ends", () => {
         const visit = mountedVisit();
 
-        listeners.start!({ detail: { visit: { only: [], method: "get", preserveState: false } } });
+        tell("start");
         expect(visit.value).toBe(true);
 
-        listeners.finish!({ detail: { visit: { only: [], method: "get", preserveState: false } } });
+        tell("finish");
         expect(visit.value).toBe(false);
     });
 
-    it("leaves a partial reload of the open page out", () => {
+    it("stays under way while a live update reloads a part of the shown page meanwhile", () => {
         const visit = mountedVisit();
 
-        listeners.start!({ detail: { visit: { only: ["results"], method: "get", preserveState: false } } });
+        tell("start");
+        tell("start", { id: "live", only: ["results"], preserveState: true });
+        expect(visit.value).toBe(true);
 
+        tell("finish", { id: "live", only: ["results"], preserveState: true });
+        expect(visit.value).toBe(true);
+
+        tell("finish");
         expect(visit.value).toBe(false);
     });
 
-    it("leaves a visit that keeps the page's state out, such as switching a panel's tab", () => {
+    it("leaves a partial reload, a prefetch and a visit that keeps the page's state out", () => {
         const visit = mountedVisit();
 
-        listeners.start!({ detail: { visit: { only: [], method: "get", preserveState: true } } });
+        tell("start", { only: ["results"] });
+        tell("start", { prefetch: true });
+        tell("start", { preserveState: true });
 
         expect(visit.value).toBe(false);
     });

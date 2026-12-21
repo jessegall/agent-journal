@@ -31,7 +31,16 @@ onMounted(showOpenTab);
 // ----------[ Methods ]----------
 
 function showOpenTab(): void {
-    tabList.value?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    const row = tabList.value;
+    const tab = row?.querySelector<HTMLElement>('[aria-selected="true"]');
+
+    if (!row || !tab) return;
+
+    const before = tab.offsetLeft - row.offsetLeft;
+    const after = before + tab.offsetWidth - row.clientWidth;
+
+    // Only the row scrolls: scrolling the tab into view would drag along the panel that slides in.
+    row.scrollLeft = Math.max(after, Math.min(row.scrollLeft, before));
 }
 
 function moveFocus(step: number): void {

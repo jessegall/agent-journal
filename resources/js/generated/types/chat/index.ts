@@ -1,4 +1,4 @@
-import { DriverMarkData, RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, StateTone, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -170,8 +170,7 @@ export type ChatDockData = {
 readonly chatKey: string,
 readonly items: DockItemData[],
 readonly label: string,
-readonly foldLabel: string,
-readonly unfoldLabel: string,
+readonly closeFinished: PageActionData | null,
 };
 export type ChatEntryData = {
 contextMenu: MenuReferenceData | null,
@@ -582,7 +581,6 @@ readonly command: string,
 readonly emptyText: string,
 readonly isRunning: boolean,
 readonly output: string | null,
-readonly stop: PageActionData | null,
 readonly label: string,
 readonly title: string,
 readonly icon: Icon,
@@ -593,6 +591,7 @@ readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
 };
 export type ComposerData = {
 readonly keyPattern: string,
@@ -635,6 +634,7 @@ export type DockItemData = {
 readonly key: string,
 readonly card: RecordCardData,
 readonly isPinned: boolean,
+readonly isFinished: boolean,
 readonly pin: PageActionData,
 readonly close: PageActionData,
 readonly fromLabel: string,
@@ -869,12 +869,15 @@ readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
 };
 export type RecordCardStatus = 'open' | 'waiting' | 'ended';
 export type RecordCardValueData = {
 readonly text: string | null,
 readonly elapsedMs: number | null,
 readonly isCounting: boolean,
+readonly phrase: string | null,
+readonly tone: StateTone,
 };
 export type ReplyToChatMarkData = {
 readonly body: string,
@@ -897,6 +900,9 @@ readonly file: string | null,
 export type SetExpandedMenuActionData = {
 readonly subject: string,
 readonly isExpanded: boolean,
+type: string,
+};
+export type ShowInWindowMenuActionData = {
 type: string,
 };
 export type ShownDestination = {

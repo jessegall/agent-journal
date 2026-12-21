@@ -52,16 +52,27 @@ describe("QuestionAnswer", () => {
         expect(body.emitted("changed")).toHaveLength(1);
     });
 
-    it("sends the one choice made last, with what was added in own words", async () => {
+    it("sends the one choice made last, which empties the field, and own words in place of a choice", async () => {
         const body = mount(QuestionAnswer, { props: { question: { ...question, choices: CHOICES } } });
         const inputs = body.findAll<HTMLInputElement>("input[type=radio]");
 
+        const field = body.get<HTMLTextAreaElement>("textarea");
+
         await inputs[0].setValue(true);
+        await field.setValue("Neither.");
+
+        expect(inputs[0].element.checked).toBe(false);
+
         await inputs[1].setValue(true);
-        await body.get("textarea").setValue("For now.");
+
+        expect(field.element.value).toBe("");
+
+        await body.get("[data-question-answer-form]").trigger("submit");
+        await inputs[0].setValue(true);
+        await field.setValue("Neither.");
         await body.get("[data-question-answer-form]").trigger("submit");
 
-        expect(sent).toEqual(["SQLite\n\nFor now."]);
+        expect(sent).toEqual(["SQLite", "Neither."]);
     });
 
     it("sends several choices each on a line of its own", async () => {

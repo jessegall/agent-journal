@@ -33,6 +33,7 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
+use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
@@ -119,6 +120,7 @@ use Override;
         ShowRecordCommand::class,
         DockRecordCommand::class,
         UndockItemsCommand::class,
+        UndockChatItemsCommand::class,
         ReplyToChatMarkCommand::class,
         WriteChatMarkCommand::class,
         CreateChatPinCommand::class,

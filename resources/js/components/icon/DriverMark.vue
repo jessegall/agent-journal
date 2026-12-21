@@ -55,7 +55,7 @@ const hasFailed = computed(() => props.state === "failed");
             </span>
         </template>
         <template v-if="hasFailed || state === 'waiting'">
-            <IconCornerMark :has-failed="hasFailed" />
+            <IconCornerMark :mark="hasFailed ? 'failed' : 'waiting'" />
         </template>
     </span>
 </template>

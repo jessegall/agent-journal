@@ -10,7 +10,6 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Support\SafeMarkdown;
-use Illuminate\Support\Str;
 
 /**
  * Reads how often words stand in the text of a record, as a reader sees that text.
@@ -30,14 +29,6 @@ final readonly class QuotedTextReader
     }
 
     /**
-     * The Markdown as a reader sees it: on one line and without its marks.
-     */
-    public static function plainTextOf(string $markdown): string
-    {
-        return Str::squish(html_entity_decode(strip_tags(SafeMarkdown::htmlOf($markdown)), ENT_QUOTES | ENT_HTML5));
-    }
-
-    /**
      * The text of the record as a reader sees it; none for a record that is gone or has no text.
      *
      * @param  RecordReference  $record
@@ -49,6 +40,6 @@ final readonly class QuotedTextReader
             ->filter(static fn (object $found): bool => $found instanceof ReadableRecord)
             ->map(static fn (ReadableRecord $found): RecordReaderData => $found->toRecordReader())
             ->flatMap(static fn (RecordReaderData $reader): Option => $reader->bodyMarkdown)
-            ->map(self::plainTextOf(...));
+            ->map(SafeMarkdown::plainTextOf(...));
     }
 }

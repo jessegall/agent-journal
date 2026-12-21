@@ -72,7 +72,6 @@ return [
     'frontend.list.agent_message.and_more' => ':name and :count more',
     'frontend.list.agent_message.count' => ':count messages',
     'frontend.list.agent_message.to' => 'to',
-    'frontend.dock.open' => 'Open',
     'frontend.pins.close' => 'Close: :text',
     'frontend.pins.label' => 'Pinned at the top',
     'frontend.pins.more' => ':count more pinned',
@@ -108,9 +107,11 @@ return [
     'frontend.display.terminal_panel.show' => 'Show',
     'frontend.display.terminal_panel.with_output' => 'With output',
     'frontend.dock.dock_back' => 'Dock back',
+    'frontend.dock.output' => 'What it printed',
+    'frontend.dock.docked' => ':count docked',
     'frontend.dock.finished' => ':count finished',
+    'frontend.dock.waiting' => '{1} :count waits for you|[2,*] :count wait for you',
     'frontend.dock.resize' => 'Resize',
-    'frontend.dock.undock' => 'Undock',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
     'frontend.exports.conversation.reads_along' => 'You read along in this chat.',
     'frontend.exports.conversation.to_newest' => 'Newest message',
@@ -220,12 +221,19 @@ return [
     'chat_start.no_account' => 'Add an account first to run an agent.',
     'chat_start.send_label' => 'Send',
 
+    // ----------[ Card Value ]----------
+
+    'card_value.waits_for_you' => 'Waits for you',
+
     // ----------[ Command Card ]----------
 
+    'command_card.failed_after' => 'Failed after :time',
     'command_card.label' => 'Command',
     'command_card.nothing_printed' => 'No output.',
     'command_card.output_when_ended' => 'Output appears when the command finishes.',
     'command_card.stop' => 'Stop',
+    'command_card.stopped_after' => 'Stopped after :time',
+    'command_card.took' => 'Took :time',
 
     // ----------[ Controllers ]----------
 
@@ -238,13 +246,14 @@ return [
 
     // ----------[ Dock ]----------
 
-    'dock.close_label' => 'Close',
-    'dock.fold_label' => 'Collapse dock',
+    'dock.close_finished_label' => 'Close all',
+    'dock.close_label' => 'Close card',
     'dock.from_label' => 'From: :chat',
     'dock.label' => 'Dock',
-    'dock.pin_label' => 'Pin',
-    'dock.unfold_label' => 'Expand dock',
-    'dock.unpin_label' => 'Unpin',
+    'dock.open_label' => 'Open',
+    'dock.pin_label' => 'Keep it here',
+    'dock.unpin_label' => 'Stop keeping it here',
+    'dock.window_label' => 'Show in a window',
 
     // ----------[ Dock Form ]----------
 
@@ -264,9 +273,9 @@ return [
 
     'dock_item_refused.gone' => 'This cannot be shown in this chat.',
     'dock_item_refused.no_chat' => 'You are not working in a chat, so there is nowhere to dock this.',
-    'dock_item_refused.no_room' => 'This chat has no room for another card. Close or unpin one.',
+    'dock_item_refused.no_room' => 'This chat has no room for another card. Close one, or stop keeping one here.',
     'dock_item_refused.not_docked' => 'This is not docked in your chat.',
-    'dock_item_refused.pinned' => 'This card is pinned. Ask the user to close it.',
+    'dock_item_refused.pinned' => 'The user keeps this card here. Ask them to close it.',
     'dock_item_refused.waiting' => 'This card waits for the user. It closes when they answer.',
 
     // ----------[ Domain ]----------
@@ -409,7 +418,7 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.tools.close_dock_item.description' => 'Take a card out of the dock of the chat you work in. A card the user pinned or that waits for them stays.',
+    'mcp.tools.close_dock_item.description' => 'Take a card out of the dock of the chat you work in. A card the user keeps there or that waits for them stays.',
     'mcp.tools.close_dock_item.done' => 'Closed a docked card',
     'mcp.tools.close_dock_item.record.description' => 'The record, such as memory:5.',
     'mcp.tools.create_dock_item.description' => 'Dock a record as a card above the message box of the chat you work in, so the user sees how it is now.',

@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
 use Domain\Chat\Data\ChatDockData;
+use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
+use Illuminate\Support\Arr;
 use Override;
 
 /**
@@ -45,8 +50,27 @@ final readonly class ChatDockDataResolver implements PageResolver
             'chatKey' => $this->request->recordId(),
             'items' => $shownItems,
             'label' => __('chat.dock.label'),
-            'foldLabel' => __('chat.dock.fold_label'),
-            'unfoldLabel' => __('chat.dock.unfold_label'),
+            'closeFinished' => $this->closeFinishedOf($items, $shownItems),
         ]);
+    }
+
+    /**
+     * The action that closes the cards that are done, each by the version the page shows; none while none is done.
+     *
+     * @param  list<DockItem>  $items
+     * @param  list<DockItemData>  $shownItems
+     * @return Option<PageActionData>
+     */
+    private function closeFinishedOf(array $items, array $shownItems): Option
+    {
+        $finished = array_filter($shownItems, static fn (DockItemData $shown): bool => $shown->isFinished);
+        $versions = Arr::only(array_column($items, 'version', 'id'), array_column($finished, 'key'));
+
+        return Option::when($versions !== [], fn (): PageActionData => PageActionData::ofCommand(
+            __('chat.dock.close_finished_label'),
+            UndockChatItemsCommand::class,
+            $this->request->recordId(),
+            ['versions' => $versions],
+        ));
     }
 }

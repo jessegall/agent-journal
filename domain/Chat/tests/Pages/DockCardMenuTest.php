@@ -10,6 +10,7 @@ use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
+use Domain\Chat\Http\Menus\Actions\ShowInWindowMenuActionData;
 use Domain\Chat\Http\Menus\DockCardMenu;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -29,8 +30,9 @@ final class DockCardMenuTest extends EngineTestCase
         $cardKeys = array_column($groups[0]->items, 'key');
 
         $this->assertSame('card', $groups[0]->key);
-        $this->assertCount(2, $cardKeys);
-        $this->assertNotContains('move', $cardKeys);
+        $this->assertCount(3, $cardKeys);
+        $this->assertSame(ShowInWindowMenuActionData::TYPENAME, $groups[0]->items[2]->action->get()->type);
+        $this->assertSame('close', $groups[1]->key);
         $this->assertSame(MenuGroupData::DELETE, end($groups)->key);
     }
 

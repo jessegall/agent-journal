@@ -86,6 +86,11 @@ readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
 export type PlanCardData = {
+readonly finishedTaskCount: number,
+readonly taskCount: number,
+readonly doneLine: string,
+readonly currentTask: string | null,
+readonly nextTask: string | null,
 readonly label: string,
 readonly title: string,
 readonly icon: Icon,
@@ -96,6 +101,7 @@ readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
 };
 export type PlanCompletedPayload = {
 readonly number: number,

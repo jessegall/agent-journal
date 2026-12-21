@@ -48,6 +48,7 @@ readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
 export type DocumentCardData = {
+readonly start: string,
 readonly label: string,
 readonly title: string,
 readonly icon: Icon,
@@ -58,6 +59,7 @@ readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
 };
 export type DocumentChapterData = {
 readonly chapter: number,

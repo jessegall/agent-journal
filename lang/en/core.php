@@ -420,6 +420,8 @@ return [
     'frontend.layout.pan_zoom_area.fit_it_all' => 'Fit to view',
     'frontend.layout.pan_zoom_area.zoom_in' => 'Zoom in',
     'frontend.layout.pan_zoom_area.zoom_out' => 'Zoom out',
+    'frontend.panel.content.failed' => 'This could not be loaded.',
+    'frontend.panel.content.try_again' => 'Try again',
     'frontend.layout.splitter.resize_panes' => 'Resize panes',
     'frontend.list.box.choose_the_active_item' => 'Select item',
     'frontend.list.box.menus_and_lists' => 'Menus and lists',

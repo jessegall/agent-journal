@@ -10,28 +10,16 @@ import type { PageActionData } from "@/generated/types/core";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     action: PageActionData;
     icon: IconName;
-    pressed?: boolean;
-}>();
-
-const emit = defineEmits<{
-    chosen: [];
 }>();
 
 // ----------[ Composables ]----------
 
 const { choose } = useHostedActions();
-
-// ----------[ Methods ]----------
-
-function press(): void {
-    choose(props.action);
-    emit("chosen");
-}
 </script>
 
 <template>
-    <IconButton :icon="icon" size="xs" :label="action.label" :pressed="pressed" @click="press" />
+    <IconButton :icon="icon" :label="action.label" @click="choose(action)" />
 </template>

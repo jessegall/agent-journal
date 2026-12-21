@@ -10,6 +10,7 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Data\RecordCardValueData;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Questions\Models\Question;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -40,7 +41,7 @@ final class QuestionCardData extends RecordCardData
     }
 
     /**
-     * The card of the question, its status as the state of its icon.
+     * The card of the question: that it waits for the viewer, or how it ended, and its status as the state of its icon.
      */
     public static function fromQuestion(Question $question): self
     {
@@ -60,6 +61,10 @@ final class QuestionCardData extends RecordCardData
             QuestionAnswerData::from($question),
         );
 
-        return $card->withIconStatus($question->status->iconStatus());
+        $value = $question->status->isEnded()
+            ? RecordCardValueData::text($question->status->label())
+            : RecordCardValueData::waitsForViewer();
+
+        return $card->withValue($value)->withIconStatus($question->status->iconStatus());
     }
 }

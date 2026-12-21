@@ -9,6 +9,7 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
+use Domain\Chat\Data\RecordCardValueData;
 
 /**
  * What became of a command, as its card and its dialog both say it: it runs, it was stopped, it ended without a known
@@ -74,6 +75,23 @@ enum ProcessOutcome: string
             self::Running => StateTone::Busy,
             self::Success => StateTone::Good,
             self::Stopped, self::Finished, self::Failed => StateTone::Warn,
+        };
+    }
+
+    /**
+     * How long the process ran, as its card shows it: counted on while it runs, and red once it failed.
+     */
+    public function valueOf(int $elapsedMs): RecordCardValueData
+    {
+        return match ($this) {
+            self::Running => RecordCardValueData::running($elapsedMs),
+            self::Success, self::Finished => RecordCardValueData::ended($elapsedMs, __('chat.command_card.took')),
+            self::Stopped => RecordCardValueData::ended($elapsedMs, __('chat.command_card.stopped_after')),
+            self::Failed => RecordCardValueData::ended(
+                $elapsedMs,
+                __('chat.command_card.failed_after'),
+                StateTone::Danger,
+            ),
         };
     }
 }
