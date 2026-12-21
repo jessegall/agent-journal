@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageCommandInput;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Contracts\PageCommandGuard;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
@@ -51,6 +54,8 @@ final readonly class RunReaderActionController
         private CommandBuilder $builder,
         private CommandBus $commands,
         private PageActionResponder $responder,
+        private Journal $journal,
+        private CurrentActor $current,
     ) {}
 
     /**
@@ -62,6 +67,8 @@ final readonly class RunReaderActionController
     {
         $class = $this->handlers->commandNamed($command)->getOrThrow(new NotFoundHttpException());
         $built = $this->builder->build($class, $input);
+        $this->assertAllowed($built);
+
         $result = $this->commands->dispatch($built);
 
         if ($request->expectsJson()) {
@@ -71,6 +78,20 @@ final readonly class RunReaderActionController
         $notice = self::noticeOf($command, $result, $request);
 
         return $this->responseTo($class, $request, $result, $notice);
+    }
+
+    /**
+     * Refuses a command a domain does not let the user run on its records.
+     */
+    private function assertAllowed(Command $command): void
+    {
+        $user = $this->current->actor();
+
+        foreach ($this->journal->extensions()->implementing(PageCommandGuard::class)->make() as $guard) {
+            if (! $guard->allows($command, $user)) {
+                throw new NotFoundHttpException();
+            }
+        }
     }
 
     /**

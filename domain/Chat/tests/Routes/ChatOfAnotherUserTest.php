@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Http\Actions\ReaderActionAddress;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
+use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Illuminate\Http\UploadedFile;
@@ -72,6 +77,48 @@ final class ChatOfAnotherUserTest extends EngineTestCase
         $this->dispatch(new ChangeInboxAccessCommand($chat->id, $guest->actorId(), InboxAccess::Full));
 
         $this->post("/chats/{$chat->id}/messages", ['body' => 'Hi'])->assertRedirect();
+    }
+
+    public function test_nobody_lets_themselves_in_or_changes_a_chat_by_a_button_address(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Private', members: [$this->actor()]);
+        $guest = $this->newActor();
+
+        $this->post(ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']))->assertRedirect();
+
+        $this->withExceptionHandling()->actingAs($guest);
+        $this->current()->actAs($guest);
+
+        $entering = ReaderActionAddress::of(AddInboxMemberCommand::class, $chat->id, ['member' => $guest->actorId()]);
+        $renaming = ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Mine']);
+
+        $this->post($entering)->assertNotFound();
+        $this->post($renaming)->assertNotFound();
+        $this->assertNotContains($guest->actorId(), $inboxes->memberActorIds($chat->id));
+
+        $this->dispatch(new AddInboxMemberCommand($chat->id, $guest->actorId(), InboxAccess::Read));
+
+        $takingPart = ['member' => $guest->actorId(), 'access' => 'full'];
+
+        $this->post(ReaderActionAddress::of(ChangeInboxAccessCommand::class, $chat->id, $takingPart))->assertNotFound();
+        $this->post($renaming)->assertNotFound();
+        $this->assertFalse($inboxes->mayWrite($chat->id, $guest->actorId()));
+    }
+
+    public function test_the_agent_of_a_chat_is_changed_only_by_who_takes_part_in_it(): void
+    {
+        $user = $this->actor();
+        $agentActor = $this->agentActor();
+
+        $this->domain(InboxesApi::class)->create(label: 'Private', members: [$user, $agentActor]);
+
+        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
+        $change = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactPercent' => 60]);
+
+        $this->post($change)->assertRedirect();
+
+        $this->withExceptionHandling()->actingAs($this->newActor())->post($change)->assertNotFound();
     }
 
     public function test_a_file_of_a_chat_is_not_found_for_a_user_who_is_not_in_it(): void

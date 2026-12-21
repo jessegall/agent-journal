@@ -39,6 +39,7 @@ use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Data\ComposerPropsData;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Http\AgentCompactionSetting;
+use Domain\Chat\Http\ChatAgentCommandGuard;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
@@ -138,6 +139,7 @@ use Override;
     ],
     extensions: [
         AgentCompactionSetting::class,
+        ChatAgentCommandGuard::class,
         CommandCard::class,
         ChatMenu::class,
         MessageMenu::class,

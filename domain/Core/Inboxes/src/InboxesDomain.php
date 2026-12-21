@@ -35,6 +35,7 @@ use Domain\Core\Inboxes\Commands\UnpinInboxMember\UnpinInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
+use Domain\Core\Inboxes\Http\InboxCommandGuard;
 use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
 use Domain\Core\Inboxes\Mcp\Tools\AddInboxMemberTool;
@@ -112,7 +113,7 @@ use Override;
         ReadUploadTool::class,
     ],
     pages: [InboxesIndexPage::class, InboxShowPage::class],
-    extensions: [UploadContainerExtension::class],
+    extensions: [UploadContainerExtension::class, InboxCommandGuard::class],
 )]
 final readonly class InboxesDomain implements Domain
 {
