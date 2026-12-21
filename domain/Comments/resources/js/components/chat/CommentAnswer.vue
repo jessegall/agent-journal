@@ -63,7 +63,9 @@ const { isLong } = useFoldedText(answer, () => props.moment.answer, FOLDED);
                     {{ clockTime(entry.at) }}
                 </time>
                 <Link
-                    :href="moment.href"
+                    :href="entry.href ?? moment.href"
+                    preserve-scroll
+                    preserve-state
                     class="-my-0.75 -mr-1.5 ml-0.5 flex h-6 flex-none items-center gap-0.75 rounded-control pr-1 pl-1.75 text-small text-text-2 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
                     data-comment-open
                     @click="$emit('open')"

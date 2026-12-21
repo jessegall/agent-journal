@@ -304,6 +304,7 @@ final readonly class ChatEntryFactory
             $mark->actor_id,
             $mark->created_at->toIso8601String(),
             $moment,
+            $this->panels->addressOf($mark->inbox_id, RecordReference::fromText($moment->about)),
         );
     }
 

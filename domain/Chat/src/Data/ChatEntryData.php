@@ -320,7 +320,17 @@ final class ChatEntryData extends JournalData implements Contextual
     }
 
     /**
-     * The chat entry of a record that its own domain draws where it came up.
+     * The chat entry of a record that its own domain draws where it came up, with where what it is about opens beside the
+     * chat.
+     *
+     * @param  string  $id
+     * @param  string  $position
+     * @param  ChatAuthorData  $author
+     * @param  string  $actorId
+     * @param  string  $at
+     * @param  RecordMomentData  $moment
+     * @param  Option<string>  $href
+     * @return self
      */
     public static function ofMoment(
         string $id,
@@ -329,6 +339,7 @@ final class ChatEntryData extends JournalData implements Contextual
         string $actorId,
         string $at,
         RecordMomentData $moment,
+        Option $href,
     ): self {
         return new self(
             $id,
@@ -346,6 +357,7 @@ final class ChatEntryData extends JournalData implements Contextual
             MessageDeliveryData::of(MessageDelivery::Read),
             [],
             None::create(),
+            href: $href,
             moment: new Some($moment),
         );
     }

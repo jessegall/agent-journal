@@ -23,6 +23,7 @@ const props = defineProps<{
 
 const answers = computed(() => props.entries.map((entry) => ({ entry, moment: entry.moment as CommentMomentData })));
 const record = computed(() => answers.value[0].moment);
+const recordHref = computed(() => props.entries[0].href ?? record.value.href);
 </script>
 
 <template>
@@ -35,7 +36,9 @@ const record = computed(() => answers.value[0].moment);
             <Icon name="speech" :size="14" class="flex-none text-tone-warn" />
             <span class="flex-none">{{ translate("comments.frontend.chat.comment_on") }}</span>
             <Link
-                :href="record.href"
+                :href="recordHref"
+                preserve-scroll
+                preserve-state
                 class="flex min-w-0 items-center gap-1.25 rounded-control font-medium text-text decoration-text-4 underline-offset-3 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
                 :title="record.title"
                 data-comment-record

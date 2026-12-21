@@ -15,6 +15,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class RecordMomentData extends JournalData
 {
+    /**
+     * @param  PageComponentData  $component
+     * @param  string  $about  the reference of the record it is about, such as the document a comment is on
+     * @param  string  $label
+     */
     public function __construct(
         public readonly PageComponentData $component,
         public readonly string $about,
