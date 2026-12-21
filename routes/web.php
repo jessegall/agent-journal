@@ -34,6 +34,10 @@ use App\Http\Controllers\SignIn\SignInController;
 use App\Http\Controllers\SignIn\SignOutController;
 use App\Http\Controllers\Texts\AddTextFileController;
 use App\Http\Controllers\Texts\ShowTextFileController;
+use App\Http\Controllers\Users\AddUserController;
+use App\Http\Controllers\Users\ChangeUserRoleController;
+use App\Http\Controllers\Users\DeleteUserController;
+use App\Http\Controllers\Users\JoinAsUserController;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Middleware\SensitiveRoute;
@@ -67,6 +71,10 @@ Route::post('/settings/factory-reset', RequestFactoryResetController::class)->mi
     'auth',
     SignInThrottle::class.':password,password',
 ])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.factory-reset');
+Route::post('/settings/users', AddUserController::class)->middleware('auth')->name('settings.users.store');
+Route::post('/settings/users/{user}/role', ChangeUserRoleController::class)->middleware('auth')->name('settings.users.role');
+Route::post('/settings/users/{user}/delete', DeleteUserController::class)->middleware('auth')->name('settings.users.delete');
+Route::post('/join/{user}', JoinAsUserController::class)->middleware(['guest', 'signed:relative'])->defaults(SensitiveRoute::DEFAULT, true)->name('join.store');
 Route::post('/settings/{setting}', UpdateSettingController::class)->middleware('auth')->name('settings.update');
 Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware('auth')->name('settings.reset');
 Route::post('/publications', PublishAgentFilesController::class)->middleware('auth')->name('publications.store');

@@ -8,11 +8,14 @@ use App\Engine\Actors\Concerns\ActsAsActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Dto\CreateFirstUserData;
 use App\Engine\Actors\Exceptions\SetupClosed;
+use App\Engine\Actors\Exceptions\UserRefused;
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
 use App\Engine\Options\Option;
 use App\Events\UserCreated;
+use App\Events\UserDeleted;
 use App\Events\UserTwoStepConfirmed;
+use App\Events\UserUpdated;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -20,8 +23,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Foundation\Auth;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Override;
+use SensitiveParameter;
 
 /**
  * A user who signs in, on Laravel's default login; signed in, they act in the journal as this actor.
@@ -38,6 +43,8 @@ use Override;
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
+ * @property bool $is_owner
+ * @property CarbonImmutable|null $joined_at
  * @property-read \App\Engine\Actors\Models\Actor $actor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -71,13 +78,15 @@ final class User extends Auth\User implements Actor, EventRaiser
         return [
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'immutable_datetime',
+            'is_owner' => 'boolean',
+            'joined_at' => 'immutable_datetime',
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * The journal's first user.
+     * The journal's first user, who is its owner.
      */
     public static function createFirst(CreateFirstUserData $data): self
     {
@@ -90,6 +99,36 @@ final class User extends Auth\User implements Actor, EventRaiser
         $user->email = $data->email;
         $user->password = $data->password;
         $user->name = trim("{$data->firstName} {$data->lastName}");
+        $user->is_owner = true;
+        $user->joined_at = CarbonImmutable::now();
+
+        $user->save();
+
+        $user->raise(new UserCreated($user->actorId()));
+
+        return $user;
+    }
+
+    /**
+     * A user an owner adds, who cannot sign in until they join with a password of their own.
+     */
+    public static function invite(self $owner, string $firstName, string $lastName, string $email): self
+    {
+        $owner->assertIsOwner();
+
+        if (self::query()->whereRaw('lower(email) = lower(?)', [$email])->exists()) {
+            throw UserRefused::emailTaken();
+        }
+
+        $user = new self();
+
+        $user->first_name = $firstName;
+        $user->last_name = $lastName;
+        $user->name = trim("{$firstName} {$lastName}");
+        $user->email = $email;
+        // Nobody knows it, so the user signs in only after choosing their own.
+        $user->password = Str::random(64);
+        $user->is_owner = false;
 
         $user->save();
 
@@ -129,6 +168,65 @@ final class User extends Auth\User implements Actor, EventRaiser
     }
 
     /**
+     * Lets an added user in with the password they chose.
+     */
+    public function join(#[SensitiveParameter] string $password): void
+    {
+        if ($this->hasJoined()) {
+            throw UserRefused::hasJoined();
+        }
+
+        $this->password = $password;
+        $this->joined_at = CarbonImmutable::now();
+
+        $this->save();
+
+        $this->raise(new UserUpdated($this->actorId()));
+    }
+
+    /**
+     * Makes the user an owner, or no owner any more.
+     */
+    public function changeRole(self $owner, bool $isOwner): void
+    {
+        $owner->assertIsOwner();
+
+        if (! $isOwner) {
+            $this->assertAnotherOwnerStays();
+        }
+
+        $this->is_owner = $isOwner;
+
+        $this->save();
+
+        $this->raise(new UserUpdated($this->actorId()));
+    }
+
+    /**
+     * Deletes the user; their actor stays, so what they wrote keeps their name.
+     */
+    public function deleteBy(self $owner): void
+    {
+        $owner->assertIsOwner();
+
+        if ($owner->is($this)) {
+            throw UserRefused::isYourself();
+        }
+
+        $this->delete();
+
+        $this->raise(new UserDeleted($this->actorId(), $owner->actorId()));
+    }
+
+    /**
+     * Whether the user chose a password, and so can sign in.
+     */
+    public function hasJoined(): bool
+    {
+        return Option::fromValue($this->joined_at)->isDefined();
+    }
+
+    /**
      * Whether the user turned two-step sign-in on in the last minutes, while the backup codes are still shown.
      */
     public function hasJustConfirmedTwoStep(): bool
@@ -150,6 +248,28 @@ final class User extends Auth\User implements Actor, EventRaiser
     {
         if (self::query()->exists()) {
             throw SetupClosed::firstUserExists();
+        }
+    }
+
+    /**
+     * Refuses a user who does not manage the users.
+     */
+    private function assertIsOwner(): void
+    {
+        if (! $this->is_owner) {
+            throw UserRefused::notAnOwner();
+        }
+    }
+
+    /**
+     * Refuses a change that leaves the journal without an owner who can sign in.
+     */
+    private function assertAnotherOwnerStays(): void
+    {
+        $others = self::query()->whereKeyNot($this->id)->where('is_owner', true)->whereNotNull('joined_at');
+
+        if ($others->doesntExist()) {
+            throw UserRefused::lastOwner();
         }
     }
 

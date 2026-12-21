@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Http\Pages\Settings\UsersSettingsPage;
+use App\Http\Pages\Setups\Join\JoinPage;
+use App\Engine\Actors\Commands\AddUser\AddUserCommand;
+use App\Engine\Actors\Commands\ChangeUserRole\ChangeUserRoleCommand;
 use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
+use App\Engine\Actors\Commands\DeleteUser\DeleteUserCommand;
+use App\Engine\Actors\Commands\JoinAsUser\JoinAsUserCommand;
 use App\Engine\Bus\Command;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
@@ -156,6 +162,10 @@ final class CoreClassRegistry
     private const array COMMANDS = [
         CreateFirstUserCommand::class,
         ConfirmTwoStepCommand::class,
+        AddUserCommand::class,
+        ChangeUserRoleCommand::class,
+        DeleteUserCommand::class,
+        JoinAsUserCommand::class,
         CreateLinkCommand::class,
         DeleteLinkCommand::class,
         RecordAgentSessionCommand::class,
@@ -243,6 +253,8 @@ final class CoreClassRegistry
         RequestLogSettingsPage::class,
         RequestLogEntryPage::class,
         DeveloperSettingsPage::class,
+        UsersSettingsPage::class,
+        JoinPage::class,
         ServicesSettingsPage::class,
         ServiceLogPage::class,
         DomainSettingsPage::class,

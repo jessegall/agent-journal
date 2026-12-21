@@ -996,6 +996,16 @@ readonly isFile: boolean,
 };
 export type InstructionSection = 1 | 2 | 3 | 4 | 5;
 export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';
+export type JoinPage = {
+passwordLabel: string,
+passwordHint: string,
+creatingLabel: string,
+createHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type JournalData = object;
 export type JournalDto = object;
 export type JournalResource = object;
@@ -2096,7 +2106,7 @@ readonly unit: string | null,
 readonly isChanged: boolean,
 readonly choices: SettingChoiceData[],
 };
-export type SettingGroup = 'system' | 'system-log' | 'request-log' | 'services' | 'domain' | 'disposable-agents' | 'developer';
+export type SettingGroup = 'system' | 'system-log' | 'request-log' | 'services' | 'domain' | 'disposable-agents' | 'developer' | 'users';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
@@ -2529,6 +2539,37 @@ readonly windowMinutes: number,
 readonly usedPercent: number,
 readonly resetsAt: string,
 readonly reportedAt: string,
+};
+export type UserItemData = {
+readonly id: string,
+readonly name: string,
+readonly email: string,
+readonly role: string,
+readonly joinHref: string | null,
+readonly actions: PageActionData[],
+};
+export type UsersData = {
+readonly users: UserItemData[],
+readonly addHref: string,
+};
+export type UsersSettingsPage = {
+users?: UsersData,
+title: string,
+section?: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent?: PageComponentData | null,
+sectionFooterComponent?: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections: SettingSearchSectionData[],
+emptyText: string,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type VersionData = {
 readonly fields: ReaderFieldData[],

@@ -9,9 +9,9 @@ use Illuminate\Validation\Rules\Password;
 use Override;
 
 /**
- * The password of the first account, the last value its setup is given.
+ * The password a user chooses: for the first account at the end of its setup, or on joining with the link of an owner.
  */
-final class CreateFirstUserRequest extends FormRequest
+final class ChoosePasswordRequest extends FormRequest
 {
     /**
      * The rules the password follows: at least 12 characters, with a capital letter, a number and a symbol.

@@ -26,6 +26,7 @@ use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\RecordTypeTaken;
 use App\Engine\Drivers;
+use App\Engine\Drivers\Accounts\Listeners\GiveAccountsOfDeletedUser;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Files;
@@ -73,6 +74,7 @@ use App\Engine\Updates;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
 use App\Engine\Updates\Console\UpdateChangeNotifier;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
+use App\Events\UserDeleted;
 use App\Mcp\Events\ToolRefused;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
@@ -135,6 +137,7 @@ final class EngineServiceProvider extends ServiceProvider
         DriverRunStarted::class => [RecordRunStartSign::class],
         FileChangesRecorded::class => [PublishChange::class, CompareChange::class],
         SettingUpdated::class => [WriteUpdateSwitch::class],
+        UserDeleted::class => [GiveAccountsOfDeletedUser::class],
         Looping::class => [RecordWorkerHeartbeat::class],
         ShellSegmentStopped::class => [FinishBackgroundProcess::class],
         AgentContainerStopped::class => [StopProcessesOfContainer::class],

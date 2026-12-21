@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Events\UserDeleted;
 use Domain\Core\Inboxes\Commands\AddInboxFavorite\AddInboxFavoriteCommand;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
@@ -38,6 +39,7 @@ use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Http\InboxCommandGuard;
 use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
+use Domain\Core\Inboxes\Listeners\GiveChatsOfDeletedUser;
 use Domain\Core\Inboxes\Mcp\Tools\AddInboxMemberTool;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
 use Domain\Core\Inboxes\Mcp\Tools\CreateInboxTool;
@@ -150,7 +152,7 @@ final readonly class InboxesDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [UserDeleted::class => [GiveChatsOfDeletedUser::class]];
     }
 
     /**
