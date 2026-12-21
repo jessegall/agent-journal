@@ -43,12 +43,10 @@ final class RecordNativeSubagentTurnTest extends EngineTestCase
         $runId = $this->runOf($this->host()->actorId, 'claude');
 
         $this->play($runId, 'claude', 'subagent start');
-        $this->travel(6)->minutes();
         $this->dispatch(new EndDriverRunCommand($runId));
 
         $end = SubagentMessage::query()->latest('id')->firstOrFail();
 
         $this->assertSame(SubagentMessageType::End, $end->type);
-        $this->assertSame(6, $end->minutes);
     }
 }

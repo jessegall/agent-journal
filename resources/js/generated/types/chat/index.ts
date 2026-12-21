@@ -955,6 +955,9 @@ readonly badge: BadgeData | null,
 readonly type: SubagentMessageType,
 readonly isBySubagent: boolean,
 readonly title: string | null,
+readonly mark: DriverMarkData | null,
+readonly changes: string | null,
+readonly state: SubagentStateData | null,
 };
 export type SubagentPanelItemData = {
 readonly group: ListItemGroupData | null,
@@ -1008,12 +1011,14 @@ export type SubagentStateData = {
 readonly agentId: string,
 readonly status: SubagentStatus,
 readonly label: string,
+readonly facts: string,
 readonly title: string | null,
 readonly workingSince: string | null,
 };
 export type SubagentTalk = {
 readonly content: SubagentMessageContent,
 readonly subagent: undefined,
+readonly state: SubagentStateData | null,
 };
 export type UndockItemData = {
 readonly version?: number,

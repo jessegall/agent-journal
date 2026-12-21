@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * How a subagent of the chat's agent is doing now, below what the two wrote last.
+ * How a subagent of the chat's agent is doing now, and what it runs on.
  */
 #[TypeScript]
 final class SubagentStateData extends JournalData
@@ -19,7 +19,8 @@ final class SubagentStateData extends JournalData
     /**
      * @param  string  $agentId
      * @param  SubagentStatus  $status
-     * @param  string  $label
+     * @param  string  $label  that it starts or works, or how it ended
+     * @param  string  $facts  its driver, its model and how hard that thinks
      * @param  Option<string>  $title  a few words for its work
      * @param  Option<string>  $workingSince  when it started, for one that works now
      */
@@ -28,6 +29,7 @@ final class SubagentStateData extends JournalData
         public readonly string $agentId,
         public readonly SubagentStatus $status,
         public readonly string $label,
+        public readonly string $facts,
         public readonly Option $title,
         public readonly Option $workingSince,
     ) {}

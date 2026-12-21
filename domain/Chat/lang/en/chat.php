@@ -76,14 +76,13 @@ return [
     'frontend.list.agent_message.and_more' => ':name and :count more',
     'frontend.list.agent_message.count' => ':count messages',
     'frontend.list.agent_message.to' => 'to',
-    'frontend.list.subagent.agents' => ':count agents',
     'frontend.list.subagent.before' => '{1} 1 earlier message|[2,*] :count earlier messages',
-    'frontend.list.subagent.hours' => ':label · :hours h :minutes min',
-    'frontend.list.subagent.job' => 'Job for :name',
+    'frontend.list.subagent.delivered' => 'Delivered',
+    'frontend.list.subagent.hours' => ':hours h :minutes min',
     'frontend.list.subagent.less' => 'Show less',
     'frontend.list.subagent.message_of' => 'Message from :name',
     'frontend.list.subagent.message_to' => 'Message to :name',
-    'frontend.list.subagent.minutes' => ':label · :count min',
+    'frontend.list.subagent.minutes' => ':minutes min',
     'frontend.list.subagent.more' => 'Show all :count lines',
     'frontend.list.subagent.newest_only' => 'Show only the latest',
     'frontend.list.subagent.open' => 'Open',
@@ -92,7 +91,7 @@ return [
     'frontend.list.subagent.report' => 'Report',
     'frontend.list.subagent.report_of' => 'Report from :name',
     'frontend.list.subagent.reports' => ':count reports',
-    'frontend.list.subagent.several_jobs' => 'Jobs for :count agents',
+    'frontend.list.subagent.started' => ':name started :count agents',
     'frontend.pins.close' => 'Close: :text',
     'frontend.pins.label' => 'Pinned at the top',
     'frontend.pins.more' => ':count more pinned',
@@ -552,10 +551,11 @@ return [
 
     // ----------[ Subagent Message ]----------
 
-    'subagent_message.broken_off' => 'Interrupted after :time · No report',
-    'subagent_message.delivered' => 'Delivered',
+    'subagent_message.broken_off' => 'Interrupted after :time',
     'subagent_message.files' => ':count file changed|:count files changed',
     'subagent_message.finished' => 'Finished in :time',
+    'subagent_message.starting' => 'Starting',
+    'subagent_message.stopped' => 'Stopped · No report',
     'subagent_message.working' => 'Running',
 
     // ----------[ Toolbar ]----------

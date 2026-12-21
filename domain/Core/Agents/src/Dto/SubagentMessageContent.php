@@ -20,7 +20,7 @@ final class SubagentMessageContent extends JournalDto
      * @param  bool  $isBySubagent
      * @param  Option<string>  $title
      * @param  Option<string>  $text  none for an end without a report, and for a job its driver does not say
-     * @param  int  $minutes  how many whole minutes after the subagent started it was written
+     * @param  int  $changedFiles  how many files the subagent had changed when it wrote its report
      */
     public function __construct(
         public readonly string $agentId,
@@ -28,7 +28,7 @@ final class SubagentMessageContent extends JournalDto
         public readonly bool $isBySubagent,
         public readonly Option $title,
         public readonly Option $text,
-        public readonly int $minutes,
+        public readonly int $changedFiles,
     ) {}
 
     /**
@@ -46,7 +46,7 @@ final class SubagentMessageContent extends JournalDto
             $message->is_by_subagent,
             $message->title,
             $text,
-            $message->minutes,
+            $message->changed_files,
         );
     }
 }

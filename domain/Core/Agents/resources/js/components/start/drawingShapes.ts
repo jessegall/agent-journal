@@ -1,34 +1,13 @@
-/** The drawing of an agent's room: blocks on a floor, seen from above at an angle, as the points of an SVG. */
+import { blockDrawing } from "@shared/blockDrawing";
 
-export type Face = { points: string; look: string };
+/** The drawing of an agent's room: blocks on a floor. */
 
 const UNIT = 7.6;
 const ORIGIN = { x: 88, y: 52 };
 const WALL_HEIGHT = 5.4;
 const SHEETS = [0, 1, 2, 3];
 
-/** Where a place in the room stands in the drawing. */
-function point(x: number, y: number, z = 0): string {
-    const across = ORIGIN.x + (x - y) * 0.866 * UNIT;
-    const down = ORIGIN.y + (x + y) * 0.5 * UNIT - z * UNIT;
-
-    return `${across.toFixed(1)},${down.toFixed(1)}`;
-}
-
-function face(look: string, ...points: string[]): Face {
-    return { points: points.join(" "), look };
-}
-
-/** The three sides of a block that show, from its nearest corner on. */
-function block(x: number, y: number, z: number, width: number, depth: number, height: number): Face[] {
-    const [endX, endY, top] = [x + width, y + depth, z + height];
-
-    return [
-        face("left", point(x, endY, z), point(endX, endY, z), point(endX, endY, top), point(x, endY, top)),
-        face("right", point(endX, y, z), point(endX, endY, z), point(endX, endY, top), point(endX, y, top)),
-        face("top", point(x, y, top), point(endX, y, top), point(endX, endY, top), point(x, endY, top)),
-    ];
-}
+const { point, face, block } = blockDrawing(UNIT, ORIGIN);
 
 function line(from: string, to: string): string {
     return `M${from}L${to}`;

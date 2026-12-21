@@ -205,6 +205,14 @@ final readonly class HookCall
     }
 
     /**
+     * Whether the agent asks its driver for a subagent with the call.
+     */
+    public function isSubagentRequest(): bool
+    {
+        return $this->isOf(HookType::ToolRequested) && $this->toolType->is(ToolType::Subagent);
+    }
+
+    /**
      * Why the agent starts a panic with this call; none for any other call.
      *
      * @return Option<string>

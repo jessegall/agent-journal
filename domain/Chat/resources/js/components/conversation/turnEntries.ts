@@ -5,7 +5,8 @@ export type EntryGroup = { entry: ChatEntryData; marks: ChatEntryData[] };
 
 /**
  * The turn the entry joins; undefined when it starts a turn of its own. Between two texts there is one box for the
- * messages with each subagent, one for the jobs given and one fold of steps, so they never take turns with each other.
+ * messages with each subagent, one place for the subagents started and one fold of steps. A start is never folded: the
+ * steps after it are a fold of their own.
  */
 export function turnToJoin<Turn extends EntryGroup>(turns: readonly Turn[], entry: ChatEntryData): Turn | undefined {
     const last = turns.at(-1);
@@ -26,8 +27,6 @@ function subagentTurnToJoin<Turn extends EntryGroup>(turns: readonly Turn[], ent
 
     if (type === "job") return findBack(turns, (turn) => typeOf(turn) === "job", isStepTurn);
     if (type === "report") return findBack(turns, (turn) => typeOf(turn) === "report", never);
-    if (type === "end") return undefined;
-
     return findBack(
         turns,
         (turn) => typeOf(turn) === "message" && agentOf(turn) === agentId,
@@ -58,7 +57,7 @@ function isStepTurn(turn: EntryGroup): boolean {
 }
 
 function isPassedBySteps(turn: EntryGroup): boolean {
-    return typeOf(turn) === "job" || typeOf(turn) === "message";
+    return typeOf(turn) === "message";
 }
 
 function isAbout(turn: EntryGroup, agentId: string): boolean {

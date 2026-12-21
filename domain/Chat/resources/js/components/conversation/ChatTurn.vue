@@ -31,9 +31,10 @@ const props = defineProps<{
     agentMessageStates?: AgentMessageStateData[];
     subagentStates?: SubagentStateData[];
     newestSubagentIds?: ReadonlySet<string>;
+    arrivedIds?: ReadonlySet<string>;
 }>();
 
-const NONE_NEWEST: ReadonlySet<string> = new Set();
+const NONE: ReadonlySet<string> = new Set();
 
 const emit = defineEmits<{
     readAgain: [entry: ChatEntryData];
@@ -73,7 +74,8 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
             <SubagentBoxes
                 :entries="turn.marks"
                 :states="subagentStates ?? []"
-                :newest-ids="newestSubagentIds ?? NONE_NEWEST"
+                :newest-ids="newestSubagentIds ?? NONE"
+                :arrived-ids="arrivedIds ?? NONE"
             />
         </template>
         <template #marks>

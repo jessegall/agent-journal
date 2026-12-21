@@ -25,8 +25,6 @@ use Domain\Chat\Support\AgentPlaceBadge;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordPanelRegistry;
-use Domain\Chat\Support\WorkingTime;
-use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -205,14 +203,14 @@ final readonly class ChatEntryFactory
     {
         $content = $talk->content;
         $writerId = $content->isBySubagent ? $talk->subagent->actorId : $mark->actor_id;
-        $isEnd = $content->type->is(SubagentMessageType::End);
+        $changedFiles = $content->changedFiles;
 
         return ChatEntryData::ofSubagentMessage(
             $mark->id,
             ChronologicalPosition::of($mark)->toText(),
             $writerId,
             $this->authorOf($writerId),
-            $isEnd ? __('chat.subagent_message.broken_off', ['time' => WorkingTime::of($content->minutes)]) : $content->text->getOrElse(''),
+            $content->text->getOrElse(''),
             $mark->created_at->toIso8601String(),
             route('chats.subagents.show', ['inbox' => $mark->inbox_id, 'record' => $content->agentId]),
             new SubagentMessageData(
@@ -223,6 +221,9 @@ final readonly class ChatEntryFactory
                 $content->type,
                 $content->isBySubagent,
                 $content->title->orElse($talk->subagent->role),
+                $this->authorOf($talk->subagent->actorId)->mark,
+                Option::when($changedFiles > 0, static fn (): string => trans_choice('chat.subagent_message.files', $changedFiles)),
+                $talk->state,
             ),
         );
     }

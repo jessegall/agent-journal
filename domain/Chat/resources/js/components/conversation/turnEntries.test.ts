@@ -49,10 +49,10 @@ it("starts new boxes after a text and gives each subagent its own", () => {
     expect(turns).toEqual(["message wren x2", "message finch x1", "message x1", "message wren x1"]);
 });
 
-it("puts jobs given at once together, also with the steps that gave them between", () => {
+it("puts subagents started at once together, also with steps between, and never folds a start", () => {
     const turns = turnsOf(text(), step(), subagent("job"), step(), subagent("job", "finch"), step());
 
-    expect(turns).toEqual(["message x1", "mark x3", "job wren x2"]);
+    expect(turns).toEqual(["message x1", "mark x1", "job wren x2", "mark x2"]);
 });
 
 it("never puts a message in a box above the report of the same subagent", () => {
@@ -61,8 +61,8 @@ it("never puts a message in a box above the report of the same subagent", () => 
     expect(turns).toEqual(["message wren x1", "report wren x1", "message wren x1", "mark x1"]);
 });
 
-it("keeps reports in a row together, and an end apart", () => {
-    const turns = turnsOf(subagent("report"), subagent("report", "finch"), subagent("end", "heron"), step());
+it("keeps reports in a row together", () => {
+    const turns = turnsOf(subagent("report"), subagent("report", "finch"), step());
 
-    expect(turns).toEqual(["report wren x2", "end heron x1", "mark x1"]);
+    expect(turns).toEqual(["report wren x2", "mark x1"]);
 });

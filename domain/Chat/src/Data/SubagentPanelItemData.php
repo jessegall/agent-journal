@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Enums\Icon;
 use App\Http\Data\PanelItemData;
 use Domain\Chat\Support\AgentPlaceBadge;
+use Domain\Chat\Support\SubagentFacts;
 use Domain\Chat\Support\WorkingTime;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Dto\SubagentProgress;
@@ -32,7 +33,7 @@ final class SubagentPanelItemData extends PanelItemData
             ->withIconStatus($status->iconStatus(), $status->label())
             ->inGroup($status->group())
             ->withNote(self::noteOf($progress))
-            ->withFacts(self::factsOf($agent, $driver))
+            ->withFacts(SubagentFacts::of($agent, $driver))
             ->withBadge(AgentPlaceBadge::of($agent));
     }
 
@@ -46,13 +47,5 @@ final class SubagentPanelItemData extends PanelItemData
         }
 
         return $progress->changedAt->ago();
-    }
-
-    /**
-     * What the subagent runs on: its driver, its model and how hard that thinks, with what it is there for.
-     */
-    private static function factsOf(AgentContract $agent, string $driver): string
-    {
-        return implode(' · ', [$driver, $agent->model->label(), $agent->effort->label(), ...$agent->role]);
     }
 }

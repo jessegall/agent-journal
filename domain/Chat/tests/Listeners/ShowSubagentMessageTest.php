@@ -4,11 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
+use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Dto\SubagentWords;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -71,6 +79,8 @@ final class ShowSubagentMessageTest extends EngineTestCase
             ->where('entries.items.0.text', 'Write the texts.')
             ->where('entries.items.0.subagentMessage.type', 'job')
             ->where('entries.items.0.subagentMessage.agentId', $this->child->id)
+            ->where('entries.items.0.subagentMessage.state.status', SubagentStatus::Finished->value)
+            ->where('entries.items.1.subagentMessage.state', null)
             ->where('entries.items.0.href', route('chats.subagents.show', [$this->chatId, $this->child->id]))
             ->where('entries.items.1.subagentMessage.isBySubagent', false)
             ->where('entries.items.2.subagentMessage.type', 'report')
@@ -80,6 +90,32 @@ final class ShowSubagentMessageTest extends EngineTestCase
             ->where('subagentStates.0.status', SubagentStatus::Finished->value));
 
         $this->assertFalse(ChatMark::query()->messageBoxes()->exists());
+    }
+
+    public function test_a_subagent_that_ran_and_wrote_nothing_is_no_longer_about_to_start(): void
+    {
+        $status = fn (): string => $this->get("/chats/{$this->chatId}")->inertiaProps('subagentStates.0.status');
+
+        $this->assertSame(SubagentStatus::Waiting->value, $status());
+
+        $this->travel(1)->minutes();
+
+        $driver = AppServerDriver::class;
+        $token = DriverRun::hashOf('child');
+        $open = new CreateDriverRunCommand($this->child->actorId, $this->workId, $token, $driver, DriverRunType::Turn);
+
+        $this->dispatch(new EndDriverRunCommand($this->dispatch($open)->id));
+
+        $this->assertSame(SubagentStatus::Interrupted->value, $status());
+    }
+
+    public function test_an_end_without_a_report_shows_only_at_the_start_of_the_subagent(): void
+    {
+        $words = SubagentWords::ending(None::create());
+
+        $this->dispatch(new RecordSubagentMessageCommand($this->child->id, $words, InboxSubject::of($this->chatId)));
+
+        $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 1));
     }
 
     public function test_a_subagent_of_an_agent_without_a_chat_shows_in_no_chat(): void

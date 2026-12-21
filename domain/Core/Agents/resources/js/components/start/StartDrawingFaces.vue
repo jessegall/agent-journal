@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Face } from "./drawingShapes";
+import type { Face } from "@shared/blockDrawing";
 
 /**
  * The sides of one object in the drawing of an agent's room.
