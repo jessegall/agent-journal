@@ -30,7 +30,7 @@
         {
             "type": "text",
             "lines": [
-                "Choose the conversation a new chat carries on. Only this folder's sessions on this machine show here."
+                "Choose a session to go on with it in its own chat. One that never had a chat gets a new one."
             ],
             "look": "note"
         },

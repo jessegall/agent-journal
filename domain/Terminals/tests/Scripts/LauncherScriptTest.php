@@ -329,6 +329,18 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertSame($oneLinePrompt, $values['sessions'][1]['title']);
     }
 
+    public function test_a_chosen_session_goes_on_in_its_own_chat_and_in_a_new_one_only_when_it_has_none(): void
+    {
+        $home = $this->runStartScreen('chosen_sessions');
+
+        $this->assertSame([
+            'ran: 0 continued=chat of run-ran resumed=',
+            'gone: 0 continued= resumed=gone',
+            'open: 3 continued= resumed=',
+            'plain: 0 continued= resumed=plain',
+        ], explode("\n", $this->written($home, 'chosen')));
+    }
+
     public function test_a_session_that_ran_in_a_chat_is_known_by_the_run_that_went_on_the_furthest(): void
     {
         $home = $this->resumeSession();

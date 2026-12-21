@@ -57,7 +57,7 @@ return [
     'menus.disconnected.reconnect' => 'Reconnect',
     'menus.disconnected.title' => 'Disconnected from {state.journal}',
     'menus.disconnected.without_journal' => 'Go on without the journal',
-    'menus.driver_sessions.hint' => 'Choose the conversation a new chat carries on. Only this folder\'s sessions on this machine show here.',
+    'menus.driver_sessions.hint' => 'Choose a session to go on with it in its own chat. One that never had a chat gets a new one.',
     'menus.driver_sessions.title' => 'Sessions',
     'menus.journal_offline.quit' => 'Quit',
     'menus.journal_offline.retry' => 'Try again',

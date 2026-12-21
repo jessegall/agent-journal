@@ -3,8 +3,9 @@
 # part of the start screen that STEP names, and writes what happened to files in the home folder: stale_refresh (a read
 # overtaken by a choice), esc (the person leaves), refused (a start the journal refuses once), unreachable (a start
 # the journal cannot be reached for), reachable (a journal that answers lets the start go on quietly), unreached_plain
-# (a journal that cannot be reached, without a person at the terminal, names the address and why) and named_chat (the
-# chat named on the command line goes on with the session of its last run).
+# (a journal that cannot be reached, without a person at the terminal, names the address and why) named_chat (the
+# chat named on the command line goes on with the session of its last run) and chosen_sessions (what a session chosen
+# under S goes on in: its chat, or a new one when it never had a chat or that chat is gone).
 set -u
 
 SCREEN_JSON='{"key":"start","title":"Start","refreshAddress":"/terminal/menus/v1/start","sections":[],"values":{"model":"old","revision":"first"}}'
@@ -144,6 +145,31 @@ named_chat() {
     }
     (main chat 01chat) > "$HOME/stdout" 2> "$HOME/stderr"
     printf '%s\n' "$?" > "$HOME/status"
+}
+
+# Each session chosen writes what is carried on: the chat of its run, or the session itself in a new chat.
+chosen_sessions() {
+    local session folder
+    START_FOLDER=$HOME/start
+    JOURNAL_ORIGIN=http://127.0.0.1:1
+    JOURNAL_SCREEN_KEY=key
+    choose_driver_session() { printf '%s\n' "$session"; }
+    go_on_with_chat() {
+        case "$3" in
+            run-gone) return 4 ;;
+            run-open) return 1 ;;
+        esac
+        printf 'chat of %s\n' "$3"
+    }
+    for session in ran gone open plain; do
+        rm -rf "$START_FOLDER" && mkdir -p "$START_FOLDER"
+        printf '{"values":{"driver":"claude"}}\n' > "$START_FOLDER/screen.json"
+        folder=$JOURNAL_SERVER_FOLDER/chats/run-$session/projects/$(printf '%s' "$JOURNAL_PROJECT_ROOT" | tr -c '0-9A-Za-z' '-')
+        [ "$session" = plain ] || { mkdir -p "$folder" && printf '{"type":"user"}\n' > "$folder/$session.jsonl"; }
+        (action_resume_session) 2> /dev/null
+        printf '%s: %s continued=%s resumed=%s\n' "$session" "$?" "$(cat "$START_FOLDER/continued" 2> /dev/null)" \
+            "$(cat "$START_FOLDER/resumed" 2> /dev/null)" >> "$HOME/chosen"
+    done
 }
 
 load_launcher

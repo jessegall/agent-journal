@@ -254,8 +254,10 @@ action_continue_conversation() {
 # S on the start screen: the chosen driver's earlier sessions of this folder. One that ran in a chat goes on in that chat,
 # as journal chat <id> does; one that never did, or whose chat is deleted, is carried on by the chat that starts at once.
 action_resume_session() {
-    local session run status=0
-    session=$(choose_driver_session "$(jq -r '.values.driver // empty' "$START_FOLDER/screen.json")") || return 3
+    local driver session run status=0
+    driver=$(jq -r '.values.driver // empty' "$START_FOLDER/screen.json")
+    load_driver "$driver" || return 3
+    session=$(choose_driver_session "$driver") || return 3
     run=$(find_session_run "$JOURNAL_PROJECT_ROOT" "$session") || run=
     if [ -n "$run" ]; then
         MISSING_CHAT_IS_QUIET=yes go_on_with_chat "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$run" "$START_FOLDER" \
