@@ -7,11 +7,12 @@ import { ref } from "vue";
 import ChatSwitcher from "../components/menu/ChatSwitcher.vue";
 import ChatHeader from "../components/layout/ChatHeader.vue";
 import { useChatSwitcherShortcut } from "../composables/useChatSwitcherShortcut";
+import { pressedJournalLink } from "@shared/writtenLinks";
 import type { ChatLayoutData } from "@generated/types/chat";
 
 /**
  * The chat page's frame: the header with the chats you have open, what is pinned below it, the conversation in the
- * reading width, and the chat's child pages in the panel beside it. The list of chats opens from the open chat's tab.
+ * reading width, and the chat's child pages in the panel beside it, where a record linked in a text opens too. The list of chats opens from the open chat's tab.
  */
 
 // ----------[ Setup ]----------
@@ -30,6 +31,18 @@ const switcherAnchor = ref<HTMLElement | null>(null);
 useChatSwitcherShortcut(openSwitcherFromKeyboard);
 
 // ----------[ Methods ]----------
+
+/** Opens a record a text links to beside the chat, in the tab its sort of record has there; any other link is left alone. */
+function openBesideChat(event: MouseEvent): void {
+    const url = pressedJournalLink(event);
+    const [, list, record, ...rest] = url?.pathname.split("/") ?? [];
+    const tab = props.layout.panel.tabs.find(({ href }) => list && href.endsWith(`/${list}`));
+
+    if (!url || !tab || !record || rest.length > 0) return;
+
+    event.preventDefault();
+    router.visit(`${tab.href}/${record}`, { preserveScroll: true, preserveState: true });
+}
 
 function openSwitcher(anchor: HTMLElement): void {
     switcherAnchor.value = anchor;
@@ -91,7 +104,7 @@ function moveTab(key: string, before: string | null): void {
 </script>
 
 <template>
-    <div class="flex h-full min-h-0 flex-col" data-chat-page>
+    <div class="flex h-full min-h-0 flex-col" data-chat-page @click="openBesideChat">
         <PagePanelLayout :panel="layout.panel">
             <template #default="{ panel }">
                 <ChatHeader

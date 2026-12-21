@@ -6,9 +6,10 @@ import { KeptPropsMiddleware, SHOWN_PAGE_HEADER } from "./keptProps";
 const browser = vi.hoisted(() => ({
     page: {} as Record<string, unknown>,
     reload: vi.fn(),
+    visit: vi.fn(),
 }));
 
-vi.mock("@inertiajs/vue3", () => ({ usePage: () => browser.page, router: {} }));
+vi.mock("@inertiajs/vue3", () => ({ usePage: () => browser.page, router: { visit: browser.visit } }));
 vi.mock("@shared/automaticRequests", () => ({ reloadAutomatically: browser.reload }));
 
 let isLive = true;
@@ -17,6 +18,7 @@ let middleware: KeptPropsMiddleware;
 beforeEach(() => {
     isLive = true;
     browser.reload.mockReset();
+    browser.visit.mockReset();
     vi.restoreAllMocks();
     browser.page = {
         component: "record/Record",
@@ -135,14 +137,23 @@ describe("the page that comes back", () => {
         ["another page is shown by now", () => (browser.page.url = "/lists")],
         ["a value is not there", () => (browser.page.props = { entries: undefined })],
     ])("is loaded whole when %s, and the page shown stays until then", (_, change) => {
-        const assign = vi.spyOn(window.location, "assign").mockImplementation(() => undefined);
+        vi.useFakeTimers();
         change();
 
         const page = show(answer(["entries"]));
 
-        expect(assign).toHaveBeenCalledExactlyOnceWith("/records/1/activity");
+        vi.runAllTimers();
+        vi.useRealTimers();
+
+        expect(browser.visit).toHaveBeenCalledExactlyOnceWith("/records/1/activity");
         expect(page.props).toEqual(browser.page.props);
         expect(page.url).toBe(browser.page.url);
+
+        const visit = visitTo("/records/1/activity");
+
+        middleware.handlers().before?.({ visit } as never);
+
+        expect(visit.headers[SHOWN_PAGE_HEADER]).toBeUndefined();
     });
 });
 
