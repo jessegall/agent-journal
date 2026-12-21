@@ -38,11 +38,6 @@ final readonly class KeptDriverLauncher
      */
     private const string KEEP_COMMAND = '/usr/local/bin/journal-provider-keep';
 
-    /**
-     * What a driver that is open says first to each connection, as journal-provider-attach writes it.
-     */
-    private const string OPEN_LINE = '{"journal":"open"}';
-
     public function __construct(
         private DockerService $docker,
         private DriverCommandWriter $writer,
@@ -80,7 +75,7 @@ final readonly class KeptDriverLauncher
                 if ($driver->digest === $digest) {
                     $this->reuseToken($start, $driver);
 
-                    return new KeptConnection($connection, $this->kept, $start->actorId, $driver);
+                    return new KeptConnection($connection, $this->kept, $start->actorId, $driver, hasSaidOpen: true);
                 }
 
                 $connection->close();
@@ -91,7 +86,8 @@ final readonly class KeptDriverLauncher
     }
 
     /**
-     * Starts the driver in its agent's container, where it stays open for the time set, and connects to it.
+     * Starts the driver in its agent's container, where it stays open for the time set; the connection is made once the turn
+     * reads or writes.
      */
     private function startNew(DriverProcessOptions $start, string $containerId, string $digest): KeptConnection
     {
@@ -109,11 +105,7 @@ final readonly class KeptDriverLauncher
 
         $connection = new SocketConnection($this->socketOf($start->actorId, $driver));
 
-        if (! self::isOpen($connection)) {
-            throw DriverUnreachable::at($this->folderOf($start->actorId, $driver));
-        }
-
-        return new KeptConnection($connection, $this->kept, $start->actorId, $driver);
+        return new KeptConnection($connection, $this->kept, $start->actorId, $driver, hasSaidOpen: false);
     }
 
     /**
@@ -141,7 +133,7 @@ final readonly class KeptDriverLauncher
      */
     private static function isOpen(SocketConnection $connection): bool
     {
-        return $connection->readLine()->filter(static fn (string $line): bool => $line === self::OPEN_LINE)->isDefined();
+        return $connection->readLine()->filter(static fn (string $line): bool => $line === KeptConnection::OPEN_LINE)->isDefined();
     }
 
     /**

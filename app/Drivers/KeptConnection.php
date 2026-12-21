@@ -13,18 +13,31 @@ use Override;
  * The line connection of one turn to a driver that is held open in its agent's container. Letting go of it leaves the
  * driver open for the agent's next turn; closing it ends the driver.
  */
-final readonly class KeptConnection implements DriverConnection
+final class KeptConnection implements DriverConnection
 {
+    /**
+     * What a driver that is open says first to each connection, as journal-provider-attach writes it.
+     */
+    public const string OPEN_LINE = '{"journal":"open"}';
+
     /**
      * The line that has the driver held open, as journal-provider-attach reads it.
      */
     private const string KEEP_LINE = '{"journal":"keep"}';
 
+    /**
+     * @param  SocketConnection  $connection
+     * @param  KeptDriverStore  $kept
+     * @param  string  $actorId
+     * @param  KeptDriverData  $driver
+     * @param  bool  $hasSaidOpen  whether the driver's first line was read already
+     */
     public function __construct(
-        private SocketConnection $connection,
-        private KeptDriverStore $kept,
-        private string $actorId,
-        private KeptDriverData $driver,
+        private readonly SocketConnection $connection,
+        private readonly KeptDriverStore $kept,
+        private readonly string $actorId,
+        private readonly KeptDriverData $driver,
+        private bool $hasSaidOpen,
     ) {}
 
     /**
@@ -42,7 +55,15 @@ final readonly class KeptConnection implements DriverConnection
     #[Override]
     public function readLine(): Option
     {
-        return $this->connection->readLine();
+        $line = $this->connection->readLine();
+
+        if ($this->hasSaidOpen) {
+            return $line;
+        }
+
+        $this->hasSaidOpen = true;
+
+        return $line->filter(static fn (string $said): bool => $said === self::OPEN_LINE)->isDefined() ? $this->connection->readLine() : $line;
     }
 
     /**
