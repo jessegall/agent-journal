@@ -6,7 +6,9 @@ namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Sessions\TurnQueue;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
@@ -26,7 +28,7 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
      * Runs the agent's turn on the notice and writes its reply in the inbox; an agent that runs in a place of its own
      * gets the notice there instead.
      */
-    public function handle(InboxTurnRunner $runner, TurnQueue $turns, AgentRunnerResolver $runners): void
+    public function handle(InboxTurnRunner $runner, TurnQueue $turns, AgentRunnerResolver $runners, AgentsApi $agents): void
     {
         foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
             $claimingRunner->deliver(TextNotice::of($this->actorId, $this->inboxId, $this->notice));
@@ -34,16 +36,21 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
             return;
         }
 
-        $turns->run($this->actorId, $this, fn () => $this->reply($runner));
+        $turns->run($this->actorId, $this, fn () => $this->reply($runner, $agents));
     }
 
     /**
-     * Runs the turn on the notice; a turn its folder refuses writes only the refusal.
+     * Runs the turn on the notice; a turn its folder refuses writes only the refusal. While commands of the agent keep it
+     * from starting, the notice is held: it comes with the turn that starts once the last of them ended.
      */
-    private function reply(InboxTurnRunner $runner): void
+    private function reply(InboxTurnRunner $runner, AgentsApi $agents): void
     {
         try {
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
+        } catch (CommandsStillRunning) {
+            $agents->holdNotice(TextNotice::of($this->actorId, $this->inboxId, $this->notice));
+
+            return;
         } catch (DomainRefusal $refusal) {
             $runner->refuse($this->inboxId, $refusal);
 

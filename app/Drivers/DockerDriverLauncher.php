@@ -23,6 +23,7 @@ use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Drivers\Events\AgentContainerStopped;
+use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\None;
@@ -437,7 +438,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $running = $this->processes->runningInBackgroundOf($actorId);
 
         if ($running !== []) {
-            throw DriverStartRefused::commandsRunning(array_map(self::commandOf(...), $running));
+            throw CommandsStillRunning::named(array_map(self::commandOf(...), $running));
         }
     }
 

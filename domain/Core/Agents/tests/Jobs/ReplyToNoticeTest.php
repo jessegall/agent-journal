@@ -6,9 +6,12 @@ namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Drivers\Exceptions\CommandsStillRunning;
+use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Tests\Support\Attributes\Tests;
@@ -19,6 +22,7 @@ use Tests\Support\RecordedDriver;
 final class ReplyToNoticeTest extends EngineTestCase
 {
     use ResolvesMessages;
+    use SeedsAccounts;
 
     /**
      * The words the recorded driver was given.
@@ -50,5 +54,26 @@ final class ReplyToNoticeTest extends EngineTestCase
         $this->assertSame($agent->actorId(), $messages[0]->actorId);
         $this->assertSame('apple', $messages[0]->body);
         $this->assertTrue($messages[0]->repliesToMessageId->isEmpty());
+    }
+
+    public function test_a_notice_waits_quietly_while_commands_keep_the_agent_from_starting(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+
+        $this->mock(DriverLauncher::class)
+            ->shouldIgnoreMissing()
+            ->shouldReceive('assertStartable')
+            ->andThrow(CommandsStillRunning::named(['the server']));
+
+        $this->app->call([new ReplyToNotice($agent->actorId(), $inbox->id, self::NOTICE), 'handle']);
+
+        $this->assertSame([], $this->messagesIn($inbox->id));
+
+        $held = ActorFrame::query()->where('actor_id', $agent->actorId())->get()
+            ->first(static fn (ActorFrame $frame): bool => $frame->type === 'agents.held_notices');
+
+        $this->assertContains(self::NOTICE, $held->data['heldNotices']);
     }
 }

@@ -15,6 +15,7 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\MountType;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverProcessOptions;
+use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\None;
@@ -308,7 +309,7 @@ final class DockerDriverLauncherTest extends EngineTestCase
 
         $launcher->assertStartable($scratchStart);
 
-        $this->assertThrows(fn () => $launcher->start($siteStart), DriverStartRefused::class);
+        $this->assertThrows(fn () => $launcher->start($siteStart), CommandsStillRunning::class);
         $this->assertCount(1, $docker->startedContainers);
         $this->assertSame([], $docker->removedContainers);
     }
