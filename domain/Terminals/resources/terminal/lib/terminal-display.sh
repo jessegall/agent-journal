@@ -7,6 +7,7 @@ set -u
 . "$(dirname "$0")/switch-key.sh"
 
 SWITCH_KEY=$(switch_key_bytes "${JOURNAL_SWITCH_KEY:-F12}")
+EMPTY_READS_OF_LOST_TERMINAL=6
 PASTE_START=$(printf '\033[200~')
 PASTE_END=$(printf '\033[201~')
 
@@ -152,7 +153,7 @@ use_raw_keys() {
 # they are left.
 # Large reads and the shell's own matching keep a long paste fast.
 read_keys() {
-    local folder=$1 driver_pid=$2 is_pasting=no text typed
+    local folder=$1 driver_pid=$2 is_pasting=no empty_reads=0 empty_second='' text typed
     while kill -0 "$driver_pid" 2>/dev/null; do
         keep_driver_shown "$folder"
         dd bs=65536 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
@@ -162,6 +163,13 @@ read_keys() {
             is_pasting=$(paste_state "$text" "$is_pasting")
             keep_unsent_text "$folder"
             pass_to_driver "$folder" "$typed"
+        elif [ "$(date +%s)" = "$empty_second" ]; then
+            # A read without a key waits half a second; one of a terminal that is gone comes back at once.
+            empty_reads=$((empty_reads + 1))
+            [ "$empty_reads" -lt "$EMPTY_READS_OF_LOST_TERMINAL" ] || break
+        else
+            empty_second=$(date +%s)
+            empty_reads=1
         fi
         press_requested_escape "$folder"
         type_waiting_line "$folder"
