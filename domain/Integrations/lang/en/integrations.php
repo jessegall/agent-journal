@@ -40,7 +40,7 @@ return [
 
     // ----------[ Account Resource ]----------
 
-    'account_resource.disconnected_notice' => ':label disconnected.',
+    'account_resource.disconnected_notice' => ':label disconnected',
 
     // ----------[ Account Status ]----------
 
@@ -351,7 +351,7 @@ return [
 
     // ----------[ Repository Import Resource ]----------
 
-    'repository_import_resource.action_notice' => 'Cloning :repository.',
+    'repository_import_resource.action_notice' => 'Cloning :repository',
 
     // ----------[ Repository Publication Refused ]----------
 
