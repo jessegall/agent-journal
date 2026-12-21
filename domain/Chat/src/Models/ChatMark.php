@@ -113,6 +113,7 @@ final class ChatMark extends RootModel
         'details' => '[]',
         'version' => 0,
         'preview' => Option::NONE,
+        'is_inline' => false,
     ];
 
     /**
