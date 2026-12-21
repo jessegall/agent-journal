@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { computed, onMounted, ref, useTemplateRef, watchEffect } from "vue";
+import { computed, onMounted, ref, useTemplateRef, watch, watchEffect } from "vue";
 import { notePanelOpen, wasPanelClosed, wasPanelOpen } from "@shared/panelOpenState";
 import BesidePanel from "@components/layout/BesidePanel.vue";
 import Splitter from "@components/layout/Splitter.vue";
@@ -33,6 +33,8 @@ const frame = useTemplateRef<HTMLElement>("frame");
 const isEntering = props.panel.openKey !== undefined && wasPanelClosed(props.panel.key);
 const isLeaving = ref(props.panel.openKey === undefined && wasPanelOpen(props.panel.key));
 
+let widthOpen = 0;
+
 // ----------[ Composables ]----------
 
 const share = useStoredNumber(`page-panel-share:${props.panel.key}`, null);
@@ -50,6 +52,9 @@ const dragged = computed({
 // ----------[ Watchers ]----------
 
 watchEffect(() => notePanelOpen(props.panel.key, isOpen.value));
+
+// Measured before the page takes the room of a panel that closes, which leaves the panel none.
+watch(isOpen, noteWidth, { flush: "pre" });
 
 // ----------[ Lifecycle ]----------
 
@@ -73,10 +78,12 @@ function shareOfFirstWidth(): number {
     return 1 - props.width / (frame.value?.clientWidth ?? 2 * props.width);
 }
 
-function keepWidth(element: Element): void {
-    const panel = element as HTMLElement;
+function noteWidth(): void {
+    widthOpen = frame.value?.querySelector<HTMLElement>("[data-page-panel]")?.offsetWidth ?? 0;
+}
 
-    panel.style.width = `${panel.offsetWidth}px`;
+function keepWidth(element: Element): void {
+    (element as HTMLElement).style.width = `${widthOpen}px`;
 }
 
 function visit(href: string | undefined): void {

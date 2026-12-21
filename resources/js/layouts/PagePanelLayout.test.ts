@@ -106,6 +106,30 @@ describe("PagePanelLayout", () => {
         expect(view.find("[data-page-panel-leaving]").exists()).toBe(false);
     });
 
+    it("keeps the width it had while it slides out on the same page", async () => {
+        const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
+            this: HTMLElement,
+        ) {
+            const page = this.parentElement?.querySelector<HTMLElement>("[data-page-panel-page]");
+
+            return page?.style.flex.includes("100%") && !page.style.flex.includes("calc") ? 0 : 460;
+        });
+        const view = mount(menuHosted(PagePanelLayout), {
+            props: { panel: { ...panel, openKey: "first" }, isPanelAlone: false },
+            slots,
+            global: { stubs: { transition: false } },
+            attachTo: document.body,
+        });
+        const beside = view.get("[data-page-panel]").element as HTMLElement;
+
+        await view.setProps({ panel: { ...panel }, isPanelAlone: false });
+
+        expect(beside.style.width).toBe("460px");
+
+        width.mockRestore();
+        view.unmount();
+    });
+
     it("holds the view options behind the dots after its tabs, and closes with the cross at the end", async () => {
         const choose = vi.fn();
         const option = { label: "Lines", choices: [{ value: "open", label: "Open" }], chosen: "lines", choose };
