@@ -22,6 +22,16 @@ final readonly class HookPayload
     private const string EVENT = 'hook_event_name';
 
     /**
+     * The event Claude reports a failed tool with, in place of the one of a finished tool.
+     */
+    private const string TOOL_FAILURE_EVENT = 'PostToolUseFailure';
+
+    /**
+     * What a failed tool says of its failure, for a command its code and what it printed.
+     */
+    private const string ERROR = 'error';
+
+    /**
      * The tool name.
      */
     private const string TOOL_NAME = 'tool_name';
@@ -130,24 +140,41 @@ final readonly class HookPayload
     }
 
     /**
-     * Whether the hook reports this event.
+     * Whether the hook reports this event; a tool that failed is a finished one.
      */
     public function isEvent(HookType $hookType): bool
     {
+        if ($hookType->is(HookType::ToolFinished) && $this->isToolFailure()) {
+            return true;
+        }
+
         return $this->line->isTextAt($hookType->value, self::EVENT);
     }
 
     /**
      * The event the journal answers: a session start that resumes the same session is a resume, as the session keeps
-     * everything it was given at its start. A payload that names no event is refused.
+     * everything it was given at its start, and a tool that failed is a finished one. A payload that names no event is
+     * refused.
      */
     public function callEvent(): string
     {
+        if ($this->isToolFailure()) {
+            return HookType::ToolFinished->value;
+        }
+
         if ($this->isResume()) {
             return HookType::SessionResumed->value;
         }
 
         return $this->line->text(self::EVENT)->getOrThrow(HookPayloadInvalid::withoutEvent());
+    }
+
+    /**
+     * Whether the hook reports a tool that failed, such as a command that ended with another code than 0.
+     */
+    private function isToolFailure(): bool
+    {
+        return $this->line->isTextAt(self::TOOL_FAILURE_EVENT, self::EVENT);
     }
 
     /**
@@ -294,6 +321,10 @@ final readonly class HookPayload
      */
     public function responseStdout(): Option
     {
+        if ($this->isToolFailure()) {
+            return $this->line->text(self::ERROR);
+        }
+
         return $this->line->text(self::TOOL_RESPONSE, self::STDOUT);
     }
 

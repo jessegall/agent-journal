@@ -76,6 +76,17 @@
                 ]
             }
         ],
+        "PostToolUseFailure": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "journal-hook claude PostToolUse",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
         "Stop": [
             {
                 "hooks": [

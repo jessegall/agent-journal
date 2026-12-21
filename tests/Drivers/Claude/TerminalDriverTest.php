@@ -137,7 +137,7 @@ final class TerminalDriverTest extends EngineTestCase
         $folder = sys_get_temp_dir().'/context-'.Str::random(8);
         $limits = '"rate_limits":{"five_hour":{"used_percentage":12,"resets_at":1797700000}}';
         $context = '"context_window":{"used_percentage":42.5,"context_window_size":400000}';
-        $input = "{\"session_id\":\"session-1\",{$context},{$limits}}";
+        $input = "{\"session_id\":\"session-1\",\"model\":{\"id\":\"claude-opus-5-5\"},{$context},{$limits}}";
         $script = base_path('app/Drivers/Claude/resources/status-line.sh');
 
         Process::env(['JOURNAL_CONTEXT_FOLDER' => $folder])->input($input)->run(['sh', $script])->throw();
@@ -145,6 +145,7 @@ final class TerminalDriverTest extends EngineTestCase
         $actual = File::json("{$folder}/session-1.json");
 
         $this->assertSame([
+            'model' => 'claude-opus-5-5',
             'percent' => 42.5,
             'window' => 400_000,
             'limits' => [[

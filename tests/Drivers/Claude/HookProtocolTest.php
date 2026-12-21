@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\States\Enums\HookType;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -139,6 +140,30 @@ final class HookProtocolTest extends EngineTestCase
             'hookEventName' => 'PostToolUse',
             'additionalContext' => self::SAMPLE_READ_THE_NOTE,
         ], $output);
+    }
+
+    public function test_a_command_that_failed_is_a_finished_one_and_is_answered_under_its_own_event(): void
+    {
+        $hooks = new HookProtocol();
+        $error = "Exit code 1\ncat: missing.txt: No such file or directory";
+
+        $call = $hooks->callOf([
+            'hook_event_name' => 'PostToolUseFailure',
+            'tool_name' => 'Bash',
+            'tool_use_id' => 'toolu_1',
+            'tool_input' => ['command' => 'cat missing.txt'],
+            'error' => $error,
+        ], None::create());
+
+        $this->assertTrue($call->isOf(HookType::ToolFinished));
+        $this->assertSame($error, $call->shellCall->get()->output->get());
+
+        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
+
+        $this->assertSame([
+            'hookEventName' => 'PostToolUseFailure',
+            'additionalContext' => self::SAMPLE_READ_THE_NOTE,
+        ], json_decode($reply['stdout'], true)['hookSpecificOutput']);
     }
 
     public function test_context_lines_go_to_standard_output(): void

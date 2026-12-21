@@ -155,6 +155,8 @@ final class LauncherScriptTest extends EngineTestCase
                 'sonnet',
                 '--effort',
                 'high',
+                '--append-system-prompt',
+                'launcher.chat_instructions',
                 '--dangerously-skip-permissions',
                 '--chrome',
                 self::CHROME_VALUE,

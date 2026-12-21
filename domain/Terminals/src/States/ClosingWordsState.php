@@ -6,6 +6,7 @@ namespace Domain\Terminals\States;
 
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -31,11 +32,22 @@ use Generator;
 final class ClosingWordsState extends ActorState
 {
     /**
+     * The tool an agent sends a message with.
+     */
+    private const string MESSAGE_TOOL = 'messages_create';
+
+    /**
      * The closing words written in this turn, so a stop repeated in one turn writes them once.
      *
      * @var Option<string>
      */
     public Option $writtenWords;
+
+    /**
+     * Whether the agent answered in the journal with its tool and did no other work since: what it closes with then only
+     * tells that it answered.
+     */
+    public bool $hasJustAnswered = false;
 
     public function __construct(private readonly CurrentRun $run, private readonly RunTextLog $texts) {}
 
@@ -51,13 +63,32 @@ final class ClosingWordsState extends ActorState
     public function onPromptSubmitted(HookCall $call): array
     {
         $this->writtenWords = new None();
+        $this->hasJustAnswered = false;
+
+        return [];
+    }
+
+    /**
+     * Notes an answer the agent sent with its tool, and work it did after one.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    public function onToolFinished(HookCall $call): array
+    {
+        if ($this->isAnswerInChat($call)) {
+            $this->hasJustAnswered = true;
+        } elseif (! $call->toolType->isAlwaysAllowed()) {
+            $this->hasJustAnswered = false;
+        }
 
         return [];
     }
 
     /**
      * Writes the texts of the agent's turn, the closing words last, in the chat as the agent's message, once: the reply
-     * of its turn when the agent may stop.
+     * of its turn when the agent may stop. Words that only close an answer sent with a tool stay in the terminal.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, OnDelivery>
@@ -80,7 +111,7 @@ final class ClosingWordsState extends ActorState
 
             $body = $this->bodyOf($words);
 
-            if ($body === '') {
+            if ($body === '' || $this->hasJustAnswered) {
                 $this->closeTurn();
 
                 return;
@@ -94,6 +125,19 @@ final class ClosingWordsState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent sent a message in this chat with its tool; one to another agent is none.
+     */
+    private function isAnswerInChat(HookCall $call): bool
+    {
+        $isMessage = $call->toolName->filter(JournalTool::isNamed(...))->map(JournalTool::nameOf(...))->select(self::MESSAGE_TOOL);
+        $target = $call->payload['tool_input']['to'] ?? null;
+
+        return $isMessage->isDefined() && is_string($target) && TerminalChat::query()->forAgent($this->actorId)->option()
+            ->filter(static fn (TerminalChat $chat): bool => str_contains($target, $chat->inbox_id))
+            ->isDefined();
+    }
 
     /**
      * Every text of the turn in its order, the closing words last; the closing words alone when a message cannot hold

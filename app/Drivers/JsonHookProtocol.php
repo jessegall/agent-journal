@@ -411,7 +411,8 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * The reply to a tool hook with context lines, which a driver reads only from the hook's JSON output.
+     * The reply to a tool hook with context lines, which a driver reads only from the hook's JSON output, under the event
+     * it reported itself.
      *
      * @param  HookCall  $call
      * @param  string  $context
@@ -420,7 +421,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     private function toolReplyOf(HookCall $call, string $context): array
     {
         $output = [
-            'hookEventName' => $call->event,
+            'hookEventName' => $call->payload['hook_event_name'] ?? $call->event,
             'additionalContext' => $context,
         ];
 

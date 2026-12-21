@@ -94,6 +94,17 @@
                 ]
             }
         ],
+        "PostToolUseFailure": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh __HOOK__ claude PostToolUse",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
         "Stop": [
             {
                 "hooks": [

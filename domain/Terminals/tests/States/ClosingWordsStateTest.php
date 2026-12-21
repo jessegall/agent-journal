@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\CurrentRun;
@@ -235,6 +236,34 @@ final class ClosingWordsStateTest extends EngineTestCase
         );
     }
 
+    public function test_words_that_only_close_an_answer_sent_with_a_tool_are_not_written(): void
+    {
+        $chat = $this->chat();
+        $answer = ['tool_input' => ['to' => $chat->inbox_id]];
+
+        $this->useTool($chat, 'mcp__journal__messages_create', ToolType::Journal, $answer);
+        $this->useTool($chat, 'mcp__journal__memories_create', ToolType::Journal);
+        $this->hook($chat, 'Stop', ['last_assistant_message' => 'I replied in the journal.']);
+
+        $this->assertSame([], $this->messagesOf($chat));
+
+        $this->useTool($chat, 'mcp__journal__messages_create', ToolType::Journal, $answer);
+        $this->useTool($chat, 'Bash', ToolType::Shell);
+        $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    public function test_a_message_to_another_agent_leaves_the_closing_words(): void
+    {
+        $chat = $this->chat();
+
+        $this->useTool($chat, 'mcp__journal__messages_create', ToolType::Journal, ['tool_input' => ['to' => 'agent:7']]);
+        $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
+    }
+
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void
     {
         $chat = $this->chat();
@@ -360,5 +389,20 @@ final class ClosingWordsStateTest extends EngineTestCase
 
             $this->dispatch(new ReceiveHookCallCommand($runId, $call));
         });
+    }
+
+    /**
+     * The agent used the tool.
+     *
+     * @param  TerminalChat  $chat
+     * @param  string  $name
+     * @param  ToolType  $type
+     * @param  array<string, mixed>  $payload
+     */
+    private function useTool(TerminalChat $chat, string $name, ToolType $type, array $payload = []): void
+    {
+        $call = new HookCall('PostToolUse', $payload, $type, toolName: new Some($name), shellCall: None::create(), toolSummary: None::create());
+
+        $this->dispatch(new ListenHookCommand($chat->agent_actor_id, $call));
     }
 }
