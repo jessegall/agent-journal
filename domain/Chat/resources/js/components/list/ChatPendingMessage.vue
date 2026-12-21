@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import ChatDivider from "../conversation/ChatDivider.vue";
+import MessageReplyLine from "../conversation/MessageReplyLine.vue";
 import ChatBubble from "../display/ChatBubble.vue";
+import type { ChatReplyData } from "@generated/types/chat";
 
 /**
  * Your message on its way, drawn as your own message rising into place, until the chat holds it and draws it in its place. The
@@ -11,6 +13,7 @@ import ChatBubble from "../display/ChatBubble.vue";
 
 defineProps<{
     text: string;
+    replyTo: ChatReplyData | null;
     timeLine: string | null;
     isFirst: boolean;
 }>();
@@ -22,7 +25,15 @@ defineProps<{
     </template>
     <div class="mb-9 flex flex-col" data-turn-pending>
         <div class="flex max-w-[78%] flex-col items-end self-end">
-            <ChatBubble is-own :class="isFirst ? 'chat-message-rise' : 'chat-message-land'" data-chat-pending-message>
+            <ChatBubble
+                is-own
+                class="flex flex-col gap-0.5"
+                :class="isFirst ? 'chat-message-rise' : 'chat-message-land'"
+                data-chat-pending-message
+            >
+                <template v-if="replyTo">
+                    <MessageReplyLine :message="replyTo" />
+                </template>
                 <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
             </ChatBubble>
         </div>

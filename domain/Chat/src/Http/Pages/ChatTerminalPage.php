@@ -22,7 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[PanelComponent('components/display/ChatTerminalPanel')]
-#[ChildScreen('terminal', 'chats.terminal', 'chat.pages.terminal.label', Icon::Terminal, 20)]
+#[ChildScreen('terminal', 'chats.terminal', 'chat.pages.terminal.label', Icon::Terminal, 20, isTab: false)]
 #[EmptyNotice('chat.pages.terminal.empty_notice.title', 'chat.pages.terminal.empty_notice.text')]
 final class ChatTerminalPage extends ChatPanelPageLayout
 {

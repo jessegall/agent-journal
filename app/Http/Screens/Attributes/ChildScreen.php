@@ -10,7 +10,8 @@ use Attribute;
 
 /**
  * Makes a page a child of the page its layout names: its key among that page's children, which is also its part of the
- * address, the route that opens it, the translation key of its name, its icon, and where it stands, lowest first.
+ * address, the route that opens it, the translation key of its name, its icon, where it stands, lowest first, and
+ * whether the page it belongs to shows it as a tab; one that is no tab opens from a menu or a link.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class ChildScreen
@@ -21,6 +22,7 @@ final readonly class ChildScreen
         private string $labelKey,
         public Icon $icon,
         public int $position,
+        public bool $isTab = true,
     ) {}
 
     /**

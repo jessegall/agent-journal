@@ -430,6 +430,26 @@ it.each([
     );
 });
 
+it("draws the message a sent one answers above it from the start", async () => {
+    submit.mockClear();
+    const answered = entry("m1", "message", { author: { name: "Ada" }, text: "Which one?" } as Partial<ChatEntryData>);
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([answered]) },
+        global,
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await page.findComponent(ChatTurn).vm.$emit("replyTo", answered);
+    await composer.vm.$emit("update:modelValue", "The blue one");
+    await composer.vm.$emit("send");
+
+    expect(page.findComponent(ChatPendingMessage).props("replyTo")).toEqual({
+        id: "m1",
+        authorName: "Ada",
+        text: "Which one?",
+    });
+});
+
 it("draws the line of time a sent message will get above its bubble, so nothing moves when it lands", async () => {
     submit.mockClear();
     const hourAgo = new Date(Date.now() - 2 * 3_600_000).toISOString();

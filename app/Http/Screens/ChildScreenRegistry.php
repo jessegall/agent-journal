@@ -96,7 +96,9 @@ final readonly class ChildScreenRegistry implements Contracts\ChildScreenRegistr
         $tabs = [];
 
         foreach ($this->childrenOf($parent) as $page) {
-            $tabs[] = ChildScreenTabData::ofPage($page, $parameters);
+            if (ChildScreen::of($page)->isTab) {
+                $tabs[] = ChildScreenTabData::ofPage($page, $parameters);
+            }
         }
 
         return $tabs;

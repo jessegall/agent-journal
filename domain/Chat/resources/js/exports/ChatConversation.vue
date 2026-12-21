@@ -34,6 +34,10 @@ type SentMessage = {
     replyTo: ChatReplyData | null;
 };
 
+type PendingMessage = Pick<SentMessage, "body" | "replyTo"> & {
+    isUnderReply: boolean;
+};
+
 type MessageValues = {
     body: string;
     files: File[];
@@ -72,8 +76,7 @@ const REPLY_TEXT_LENGTH = 140;
 // ----------[ State ]----------
 
 const replyingTo = ref<ChatReplyData | null>(null);
-const pendingText = ref<string | null>(null);
-const isPendingUnderReply = ref(false);
+const pending = ref<PendingMessage | null>(null);
 const refused = ref<RefusedMessage | null>(null);
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
@@ -129,14 +132,14 @@ const turns = computed(() => {
 });
 
 const pendingTimeLine = computed(() => {
-    if (pendingText.value === null) return null;
+    if (pending.value === null) return null;
 
     const sentAt = new Date().toISOString();
 
     return timeLineOf(sentAt, shownEntries.value.at(-1)?.at, new Date());
 });
 
-const isBlank = computed(() => shownEntries.value.length === 0 && pendingText.value === null && refused.value === null);
+const isBlank = computed(() => shownEntries.value.length === 0 && pending.value === null && refused.value === null);
 const newestViewerMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
 const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) => type === "message")?.id);
 
@@ -152,7 +155,7 @@ watch(
     () => composer.value?.focus(),
 );
 
-watch(newestViewerMessageId, forgetPendingText);
+watch(newestViewerMessageId, forgetPending);
 
 // ----------[ Lifecycle ]----------
 
@@ -167,7 +170,7 @@ function newestEntryIdOf(): string | undefined {
 function shownTextOf(): string {
     return [
         newestEntryIdOf(),
-        pendingText.value,
+        pending.value?.body,
         thought.value,
         reply.value.map(({ html, code }) => html ?? code?.code),
     ].join();
@@ -198,8 +201,7 @@ function sendAgain(): void {
 
 function sendMessage(sent: SentMessage): void {
     let isSettled = false;
-    pendingText.value = sent.body;
-    isPendingUnderReply.value = reply.value.length > 0;
+    pending.value = { body: sent.body, replyTo: sent.replyTo, isUnderReply: reply.value.length > 0 };
     form.transform(() => valuesOf(sent)).submit(writeChatMessage(props.conversation.key), {
         preserveScroll: true,
         onSuccess: () => {
@@ -220,12 +222,12 @@ function valuesOf(sent: SentMessage): MessageValues {
 }
 
 function refuse(sent: SentMessage, reason: string | null): void {
-    pendingText.value = null;
+    pending.value = null;
     refused.value = { sent, reason };
 }
 
-function forgetPendingText(): void {
-    pendingText.value = null;
+function forgetPending(): void {
+    pending.value = null;
 }
 
 function putBackRefused(): void {
@@ -409,9 +411,10 @@ async function openChat(): Promise<void> {
                         />
                     </div>
                 </template>
-                <template v-if="pendingText && !isPendingUnderReply">
+                <template v-if="pending && !pending.isUnderReply">
                     <ChatPendingMessage
-                        :text="pendingText"
+                        :text="pending.body"
+                        :reply-to="pending.replyTo"
                         :time-line="pendingTimeLine"
                         :is-first="shownEntries.length === 0"
                     />
@@ -420,14 +423,19 @@ async function openChat(): Promise<void> {
                     <div
                         v-if="thought || reply.length > 0"
                         class="flex flex-col"
-                        :class="pendingText && isPendingUnderReply ? 'mb-2' : 'mb-9'"
+                        :class="pending?.isUnderReply ? 'mb-2' : 'mb-9'"
                         data-turn-writing
                     >
                         <ChatAgentText :label="agentBar?.thinkingLabel ?? ''" :thought="thought" :reply="reply" />
                     </div>
                 </Transition>
-                <template v-if="pendingText && isPendingUnderReply">
-                    <ChatPendingMessage :text="pendingText" :time-line="pendingTimeLine" :is-first="false" />
+                <template v-if="pending?.isUnderReply">
+                    <ChatPendingMessage
+                        :text="pending.body"
+                        :reply-to="pending.replyTo"
+                        :time-line="pendingTimeLine"
+                        :is-first="false"
+                    />
                 </template>
                 <template v-if="refused">
                     <div class="mb-6 flex flex-col" data-turn-refused>

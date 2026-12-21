@@ -62,6 +62,13 @@ describe("PagePanelLayout", () => {
         expect(tabs.map((tab) => tab.attributes("href"))).toEqual(["/pages/1/first", "/pages/1/second"]);
     });
 
+    it("names an open child page that is no tab in place of the tabs", () => {
+        const view = draw({ openKey: "third", heading: "Third" });
+
+        expect(view.find("[data-page-panel-tabs]").exists()).toBe(false);
+        expect(view.get("[data-page-panel] header").text()).toContain("Third");
+    });
+
     it("gives the open child page the place of the page, which stays as it is", () => {
         const view = draw({ openKey: "first" }, true);
 

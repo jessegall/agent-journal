@@ -11,11 +11,11 @@ import Splitter from "@components/layout/Splitter.vue";
 import PanelHeader from "@components/panel/PanelHeader.vue";
 import PanelTabs from "@components/tabs/PanelTabs.vue";
 import { useStoredNumber } from "@shared/useStoredNumber";
-import type { PagePanelData } from "@/generated/types/core";
+import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
 
 /**
- * A page with its child pages in one panel beside it: each a tab at its own address, or the open one's name where the
- * panel has no tabs, the open one drawn below, and a splitter between the two. The open page's view options stand behind
+ * A page with its child pages in one panel beside it: each a tab at its own address, or the open one's name where it
+ * is no tab, the open one drawn below, and a splitter between the two. The open page's view options stand behind
  * the dots after them and Close at the end; a page with none open is drawn alone, and so is a panel in the page's place.
  */
 
@@ -52,6 +52,7 @@ const panelTarget = useMenuTarget(() => ({ key: "panel", subject: props.panel.ke
 // ----------[ Computed ]----------
 
 const isOpen = computed(() => props.panel.openKey !== undefined);
+const hasOpenTab = computed(() => props.panel.tabs.length > 1 && props.panel.tabs.some(isOpenTab));
 const pageWidth = computed(() => (isBesidePanel() ? widthBesidePanel() : "100%"));
 
 const dragged = computed({
@@ -81,6 +82,10 @@ function show(): void {
 function finishEntering(): void {
     isEntering.value = false;
     isLeaving.value = false;
+}
+
+function isOpenTab(tab: ChildScreenTabData): boolean {
+    return tab.key === props.panel.openKey;
 }
 
 function isBesidePanel(): boolean {
@@ -146,7 +151,7 @@ function visit(href: string | undefined): void {
                     :data-context-menu="panel.menu ? panelTarget.mark : undefined"
                     @close="visit(panel.closeHref)"
                 >
-                    <template v-if="panel.tabs.length > 1" #tabs>
+                    <template v-if="hasOpenTab" #tabs>
                         <PanelTabs :tabs="panel.tabs" :open-key="panel.openKey" :label="panel.label" />
                     </template>
                     <template v-if="VIEW_OPTIONS.length > 0" #menu>
