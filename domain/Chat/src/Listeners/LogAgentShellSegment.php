@@ -13,8 +13,8 @@ use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Support\MarkPreviewFilter;
 
 /**
- * Adds each command an agent's shell starts to the activity of its run, as the safe name of its program, for the
- * status line of the chat the run works in.
+ * Adds each command an agent's shell starts to the activity of its run, as its program with its arguments,
+ * for the status line of the chat the run works in.
  */
 #[DisplayOnly]
 final readonly class LogAgentShellSegment
@@ -33,7 +33,7 @@ final readonly class LogAgentShellSegment
     {
         foreach ($this->segments->segment($started->segmentId) as $segment) {
             foreach ($this->runs->originOfCall($segment->callId) as $origin) {
-                $line = $this->previews->commandLine($segment->text);
+                $line = $this->previews->runningLine($segment->text);
 
                 $this->feed->add($origin, ChatAgentActivityData::ofLine($started->segmentId, $origin->actorId, $line));
             }

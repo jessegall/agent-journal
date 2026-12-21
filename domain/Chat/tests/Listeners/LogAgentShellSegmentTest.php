@@ -27,6 +27,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Event;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
@@ -67,7 +68,41 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
 
-    public function test_a_started_command_shows_its_command_and_none_of_its_arguments(): void
+    public function test_a_started_command_shows_its_program_with_its_arguments_on_one_line(): void
+    {
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+
+        $this->startCommand($runId, "/opt/bin/frobnicate --all\n  notes.md");
+
+        $shown = $this->recentOf($runId)[0];
+
+        $this->assertSame(['frobnicate', '--all notes.md'], [$shown->title, $shown->subject->get()]);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function sensitiveCommands(): array
+    {
+        return [
+            'a password' => ['git config --password=hunter2'],
+            'a variable' => ['API_KEY=hunter2 git push'],
+            'a header' => ['git push -H "Authorization: hunter2"'],
+            'a login in an address' => ['git push https://me:hunter2@example.com'],
+        ];
+    }
+
+    #[DataProvider('sensitiveCommands')]
+    public function test_a_command_with_a_password_or_a_token_shows_none_of_its_arguments(string $command): void
+    {
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+
+        $this->startCommand($runId, $command);
+
+        $this->assertTrue($this->recentOf($runId)[0]->subject->isEmpty());
+    }
+
+    public function test_a_started_command_with_a_key_shows_its_command_and_none_of_its_arguments(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
@@ -79,7 +114,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         $this->assertStringNotContainsString(self::SECRET, json_encode($this->recentOf($runId), JSON_THROW_ON_ERROR));
     }
 
-    public function test_an_unknown_command_shows_a_plain_word(): void
+    public function test_an_unknown_command_with_a_key_shows_a_plain_word(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 

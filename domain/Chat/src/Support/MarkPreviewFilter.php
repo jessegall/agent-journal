@@ -6,14 +6,16 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Options\Option;
 use App\Engine\Parsing\MatchRemover;
+use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use Domain\Chat\Dto\PreviewLine;
+use Illuminate\Support\Str;
 
 /**
  * Turns what an agent ran into the few safe words a chat shows of it: a known tool's words or a known program's
- * name, never its input, its arguments, its paths or what it answered.
+ * name, never its input, its paths or what it answered. Only a command that runs shows its arguments, without a key.
  */
 final readonly class MarkPreviewFilter
 {
@@ -21,6 +23,11 @@ final readonly class MarkPreviewFilter
      * The longest title a line holds.
      */
     private const int TITLE_LENGTH_LIMIT = 120;
+
+    /**
+     * What a command that carries a password or a token looks like: a word for one with a value, or a login in an address.
+     */
+    private const string SENSITIVE = '~(?:passw(?:or)?d|passphrase|secret|token|credential|bearer|api[_-]?key|authorization)|://[^/\s]+@~i';
 
     /**
      * The programs whose names a chat may show; any other shows as a command.
@@ -107,6 +114,29 @@ final readonly class MarkPreviewFilter
         }
 
         return $this->lineOf(__('chat.mark_preview_filter.command'));
+    }
+
+    /**
+     * The line of a command while it runs: its program with its arguments beside it on one line; the safe name of the
+     * program alone when the command holds what looks like a key or a password.
+     */
+    public function runningLine(string $command): PreviewLine
+    {
+        if (! MessageKeyFilter::allows($command) || preg_match(self::SENSITIVE, $command) === 1) {
+            return $this->commandLine($command);
+        }
+
+        $segments = $this->reader->read($command, ShellDialect::Bash)->segments;
+        $executable = Option::fromValue($segments[0] ?? null)->flatMap(self::executableOf(...));
+
+        foreach ($executable as $program) {
+            $arguments = Str::squish(Str::after($command, $program));
+            $shown = mb_substr(self::cleaned($arguments), 0, self::TITLE_LENGTH_LIMIT);
+
+            return new PreviewLine($this->title(self::baseNameOf($program)), Option::fromValue($shown));
+        }
+
+        return $this->commandLine($command);
     }
 
     /**

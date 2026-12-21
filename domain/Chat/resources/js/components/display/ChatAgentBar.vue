@@ -91,7 +91,7 @@ function queueNew(activities: ChatAgentActivityData[]): void {
                 <template v-if="command">
                     <span
                         :key="command.key"
-                        class="min-w-0 truncate font-mono text-[10px] font-semibold text-text-4/80"
+                        class="min-w-0 truncate font-mono text-small font-medium text-text-4/80"
                         data-chat-activity-line
                     >
                         <span data-chat-activity-title>{{ command.title }}</span>
