@@ -86,6 +86,7 @@ return [
     'frontend.dock.finished' => ':count finished',
     'frontend.dock.resize' => 'Resize',
     'frontend.dock.undock' => 'Undock',
+    'frontend.exports.conversation.to_newest' => 'Newest message',
     'frontend.exports.process_mark.exit' => 'Exit :code',
     'frontend.exports.session_mark.empty' => 'Nothing was given.',
     'frontend.exports.session_mark.file' => 'Instruction file',

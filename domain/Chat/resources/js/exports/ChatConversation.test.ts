@@ -543,3 +543,23 @@ it("draws the line of time a sent message will get above its bubble, so nothing 
 
     expect(lines.at(-1)?.props("text")).toBe(timeLineOf(new Date().toISOString(), hourAgo, new Date()));
 });
+
+it("offers the way back to the newest message only while the reader scrolled up", async () => {
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([entry("m1", "message"), entry("m2", "message")]) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+    const log = page.get("[role=log]").element as HTMLElement;
+
+    await nextTick();
+    expect(page.find("[data-to-newest]").exists()).toBe(false);
+
+    Object.defineProperty(log, "scrollHeight", { value: 2000, configurable: true });
+    log.scrollTop = 900;
+    log.dispatchEvent(new Event("scroll"));
+    log.scrollTop = 100;
+    log.dispatchEvent(new Event("scroll"));
+    await nextTick();
+
+    expect(page.find("[data-to-newest]").exists()).toBe(true);
+});

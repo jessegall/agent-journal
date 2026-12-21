@@ -43,6 +43,7 @@ export const texts = {
     "chat.frontend.dock.open": "Open",
     "chat.frontend.dock.resize": "Resize",
     "chat.frontend.dock.undock": "Undock",
+    "chat.frontend.exports.conversation.to_newest": "Newest message",
     "chat.frontend.exports.process_mark.exit": "Exit :code",
     "chat.frontend.exports.session_mark.empty": "Nothing was given.",
     "chat.frontend.exports.session_mark.file": "Instruction file",

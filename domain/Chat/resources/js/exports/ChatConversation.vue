@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
+import IconText from "@components/text/IconText.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useKeptPlace } from "@shared/useKeptPlace";
 import { useGlidingTurns } from "../composables/useGlidingTurns";
@@ -507,7 +510,21 @@ async function openChat(): Promise<void> {
                 </div>
             </PageScroll>
         </div>
-        <div class="flex flex-col gap-1.5" :class="agentBar || agentMenu ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
+        <div
+            class="relative flex flex-col gap-1.5"
+            :class="agentBar || agentMenu ? 'pb-1.5' : 'pb-3.5'"
+            data-chat-footer
+        >
+            <template v-if="!isFollowing && !isBlank">
+                <SecondaryButton
+                    size="small"
+                    class="absolute bottom-full left-1/2 z-(--z-strip) mb-3 -translate-x-1/2 shadow-pop"
+                    data-to-newest
+                    @click="followAgain"
+                >
+                    <IconText icon="chevron-down" :text="translate('chat.frontend.exports.conversation.to_newest')" />
+                </SecondaryButton>
+            </template>
             <template v-if="dock">
                 <ChatDock :dock="dock" @emptied="composer?.focus()" />
             </template>
