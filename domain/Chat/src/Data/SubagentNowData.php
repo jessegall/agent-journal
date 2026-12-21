@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -35,12 +36,10 @@ final class SubagentNowData extends JournalData
     /**
      * Why a subagent that is still wrote no report.
      */
-    public static function ofStill(SubagentStatus $status): self
+    public static function ofStill(SubagentProgress $progress): self
     {
-        if ($status->is(SubagentStatus::Interrupted)) {
-            return new self($status, Icon::Stop, __('chat.pages.subagents.interrupted_reason'));
-        }
+        $icon = $progress->status->isOver() ? Icon::Stop : Icon::Clock;
 
-        return new self($status, Icon::Clock, __('chat.pages.subagents.no_report'));
+        return new self($progress->status, $icon, $progress->label());
     }
 }

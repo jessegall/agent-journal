@@ -1075,6 +1075,8 @@ readonly label: string,
 readonly facts: string,
 readonly title: string | null,
 readonly workingSince: string | null,
+readonly menu: MenuReferenceData,
+readonly isDismissed: boolean,
 };
 export type SubagentTalk = {
 readonly content: SubagentMessageContent,

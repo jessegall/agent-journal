@@ -85,7 +85,17 @@ final readonly class UserChatReader
      */
     public function isUserChat(string $inboxId): bool
     {
-        return $this->isUserAmong($this->inboxes->memberActorIds($inboxId));
+        return $this->userIn($inboxId)->isDefined();
+    }
+
+    /**
+     * The user in the chat, if it has one.
+     *
+     * @return Option<Actor>
+     */
+    public function userIn(string $inboxId): Option
+    {
+        return $this->userAmong($this->inboxes->memberActorIds($inboxId));
     }
 
     /**
@@ -93,19 +103,19 @@ final readonly class UserChatReader
      */
     private function hasUser(InboxContract $inbox): bool
     {
-        return $this->isUserAmong($inbox->memberActorIds());
+        return $this->userAmong($inbox->memberActorIds())->isDefined();
     }
 
     /**
-     * Whether one of the actors is a user.
+     * The first member who is a user, if any.
      *
      * @param  list<string>  $actorIds
-     * @return bool
+     * @return Option<Actor>
      */
-    private function isUserAmong(array $actorIds): bool
+    private function userAmong(array $actorIds): Option
     {
         $members = array_map($this->actors->actorOf(...), $actorIds);
 
-        return array_any($members, new UserActorType()->includes(...));
+        return Option::fromValue(array_find($members, new UserActorType()->includes(...)));
     }
 }

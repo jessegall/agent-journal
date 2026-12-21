@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
-use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\PanelComponent;
@@ -12,8 +11,6 @@ use App\Http\Screens\Attributes\SharedTab;
 use Domain\Chat\Data\ChatSubagentData;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatSubagentDataResolver;
-use Domain\Core\Agents\Events\AgentEvent;
-use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -35,9 +32,7 @@ final class ChatSubagentPage extends ChatPanelPageLayout
     #[Computed]
     public LiveProp|ChatSubagentData $subagent {
         get => DataResolver::liveReadOf($this->subagents->resolve(...), [
-            DriverRunEvent::class,
-            MessageEvent::class,
-            AgentEvent::class,
+            ...$this->agents->subagentProgressSignals(),
             ...$this->subagents->reloadSignals(),
         ]);
     }

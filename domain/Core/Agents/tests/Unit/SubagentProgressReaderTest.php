@@ -5,21 +5,28 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Unit;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
+use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
@@ -38,7 +45,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $result = 'nine';
         $waiting = $this->progressOf($child);
 
-        $this->assertSame(SubagentStatus::Waiting, $waiting->status);
+        $this->assertSame(SubagentStatus::Starting, $waiting->status);
         $this->assertTrue($waiting->work->isDefined());
         $this->assertTrue($waiting->result->isEmpty());
 
@@ -49,7 +56,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'Count again.'));
 
-        $this->assertSame(SubagentStatus::Waiting, $this->progressOf($child)->status);
+        $this->assertSame(SubagentStatus::Starting, $this->progressOf($child)->status);
     }
 
     public function test_a_subagent_does_not_run_while_only_its_parent_works_in_their_inbox(): void
@@ -60,15 +67,33 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         $this->asActor($child, fn (): string => $this->write($inboxId, 'nine'));
 
-        $runs = $this->createStub(DriverRunStore::class);
-
-        $runs->method('workingSubjectsOf')->willReturn([InboxSubject::of($inboxId)]);
-        $runs->method('workingActorIds')->willReturnOnConsecutiveCalls([$parent->actorId()], [$child->actorId()]);
-
-        $this->app->instance(DriverRunStore::class, $runs);
+        $this->startToolRun($parent, $inboxId, 'parent.php');
 
         $this->assertSame(SubagentStatus::Finished, $this->progressOf($child)->status);
+
+        $this->startToolRun($child, $inboxId, 'child.php');
+
         $this->assertSame(SubagentStatus::Running, $this->progressOf($child)->status);
+    }
+
+    public function test_a_child_stays_starting_until_a_hook_and_stops_once_its_run_ends(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId] = $this->assignedFamily();
+        $token = DriverRun::hashOf('child');
+        $run = $this->dispatch(new CreateDriverRunCommand($child->actorId(), $inboxId, $token, AppServerDriver::class));
+
+        $this->assertSame(SubagentStatus::Starting, $this->progressOf($child)->status);
+
+        $call = HookCall::ofHookType(HookType::PromptSubmitted);
+        $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
+
+        $this->assertSame(SubagentStatus::Running, $this->progressOf($child)->status);
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        $this->assertSame(SubagentStatus::Stopped, $this->progressOf($child)->status);
     }
 
     public function test_the_activity_of_a_subagent_holds_only_its_own_runs(): void
@@ -86,6 +111,36 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $this->assertSame('child.php', $calls[0]->request->detail->get());
     }
 
+    public function test_a_child_waiting_for_a_command_names_the_reason(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId] = $this->assignedFamily();
+        $wait = new AgentWaitStarted($child->actorId(), 'segment', 'npm test', 'Tests', new Some($inboxId));
+
+        $this->dispatch(new ListenEventCommand($child->actorId(), $wait));
+
+        $progress = $this->progressOf($child);
+        $this->assertSame(SubagentStatus::Waiting, $progress->status);
+        $this->assertSame(__('agents.subagent_status.wait.command'), $progress->label());
+    }
+
+    public function test_a_child_waiting_for_its_own_subagent_shows_that_agents_name(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId] = $this->assignedFamily();
+        $nested = $this->agentOn($child->accountId);
+        $nestedInbox = $this->domain(InboxesApi::class)->create(label: 'Routes', members: [$child, $nested]);
+        $data = AssignmentReceiptData::new(InboxSubject::of($inboxId), hash('sha256', 'nested'), hash('sha256', 'read'));
+        $command = new AssignSubagentCommand($child->id, $nested->id, $nestedInbox->id, 'Read the API routes.', $data);
+        $this->asActor($child, fn () => $this->dispatch($command));
+
+        $progress = $this->progressOf($child);
+        $this->assertSame(SubagentStatus::Waiting, $progress->status);
+        $this->assertSame(__('agents.subagent_status.wait.agent', ['name' => $nested->name]), $progress->label());
+    }
+
     public function test_an_agent_that_is_no_subagent_is_left_out(): void
     {
         [$parent] = $this->assignedFamily();
@@ -101,9 +156,8 @@ final class SubagentProgressReaderTest extends EngineTestCase
      */
     private function startToolRun(AgentResource $agent, string $inboxId, string $file): void
     {
-        $subject = InboxSubject::of($inboxId);
         $token = DriverRun::hashOf($file);
-        $run = $this->dispatch(new CreateDriverRunCommand($agent->actorId(), $subject, $token, StreamJsonDriver::class));
+        $run = $this->dispatch(new CreateDriverRunCommand($agent->actorId(), $inboxId, $token, StreamJsonDriver::class));
         $call = new HookCall('PreToolUse', [], ToolType::Read, toolName: new Some('Read'), toolSummary: new Some($file));
 
         $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));

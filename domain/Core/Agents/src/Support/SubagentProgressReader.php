@@ -4,14 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\NativeSubagentReader;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Contracts\KnownFrameReader;
+use Domain\Core\Agents\Contracts\SubagentWaitSource;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentProgress;
+use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -20,7 +33,15 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class SubagentProgressReader
 {
-    public function __construct(private NativeSubagentReader $nativeSubagents, private DriverRunStore $runs) {}
+    public function __construct(
+        private NativeSubagentReader $nativeSubagents,
+        private DriverRunStore $runs,
+        private KnownFrameReader $frames,
+        private AssignmentReader $assignments,
+        private AgentStartsReader $starts,
+        private Journal $journal,
+        private UserChatReader $userChats,
+    ) {}
 
     /**
      * How far each of the subagents is, by its id; an agent that is no subagent is left out.
@@ -30,7 +51,21 @@ final readonly class SubagentProgressReader
      */
     public function progressOf(Collection $agents): array
     {
+        if ($agents->isEmpty()) {
+            return [];
+        }
+
         return [...$this->nativeProgressOf($agents), ...$this->journalProgressOf($agents)];
+    }
+
+    /**
+     * Events that can change the wait reason from another domain.
+     *
+     * @return list<class-string<BusMessage>>
+     */
+    public function waitSignals(): array
+    {
+        return array_merge(...array_map(static fn (SubagentWaitSource $source): array => $source->reloadSignals(), $this->waitSources()));
     }
 
     /**
@@ -94,32 +129,141 @@ final readonly class SubagentProgressReader
     private function journalProgressOf(Collection $agents): array
     {
         $agentIds = $agents->pluck('id')->values()->all();
+        $byId = $agents->keyBy('id');
         $assignments = AgentAssignment::query()->forChildren($agentIds)->get()->load(['message', 'newestMessage']);
 
-        $workingSubjects = $this->runs->workingSubjectsOf(self::subjectsOf($assignments));
-        $workingIds = $this->runs->workingActorIds();
         $progress = [];
 
         foreach ($assignments as $assignment) {
-            // The one who gave the work also works in this inbox, while it reads the answer.
-            $isWorking = in_array(InboxSubject::of($assignment->inbox_id), $workingSubjects, true)
-                && in_array($assignment->child_actor_id, $workingIds, true);
-
-            $progress[$assignment->child_id] = SubagentProgress::ofJournal($assignment, $isWorking);
+            $progress[$assignment->child_id] = $this->assignmentProgress($assignment, $byId[$assignment->child_id]);
         }
 
         return $progress;
     }
 
     /**
-     * The subject of the turns about each assignment.
-     *
-     * @param  Collection<int, AgentAssignment>  $assignments
-     * @return list<string>
+     * How far the child is on its own turn in the inbox of the assignment.
      */
-    private static function subjectsOf(Collection $assignments): array
+    private function assignmentProgress(AgentAssignment $assignment, Agent $child): SubagentProgress
     {
-        return array_map(InboxSubject::of(...), $assignments->pluck('inbox_id')->values()->all());
+        $subject = InboxSubject::of($assignment->inbox_id);
+        $messageAt = $assignment->newestMessage->created_at ?? $assignment->created_at;
+        $run = $this->runs->newestRunOf($assignment->child_actor_id, $subject)->filter(
+            static fn (DriverRun $run): bool => $run->isActive() || $run->updated_at->greaterThanOrEqualTo($messageAt),
+        );
+        $waitingFor = $this->waitingFor($assignment, $child, $subject, $run);
+        $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined());
+        $changedAt = $run->map(static fn (DriverRun $run) => $run->updated_at)->getOrElse($messageAt);
+
+        return SubagentProgress::ofJournal($assignment, $status, $changedAt->toImmutable(), $waitingFor);
+    }
+
+    /**
+     * The current stage of the assignment, taking the end of the run and its report into account.
+     *
+     * @param  AgentAssignment  $assignment
+     * @param  Option<DriverRun>  $run
+     * @param  bool  $isWaiting
+     * @return SubagentStatus
+     */
+    private function assignmentStatus(AgentAssignment $assignment, Option $run, bool $isWaiting): SubagentStatus
+    {
+        if ($isWaiting) {
+            return SubagentStatus::Waiting;
+        }
+
+        foreach ($run->filter(self::isInTurn(...)) as $turn) {
+            return $turn->hasNewestHookCalls() ? SubagentStatus::Running : SubagentStatus::Starting;
+        }
+
+        if ($assignment->result()->isDefined()) {
+            return SubagentStatus::Finished;
+        }
+
+        if ($run->isDefined()) {
+            return $run->get()->is_stop_requested ? SubagentStatus::Interrupted : SubagentStatus::Stopped;
+        }
+
+        if ($this->starts->hasFailed($assignment->child_actor_id, $assignment->inbox_id)) {
+            return SubagentStatus::Interrupted;
+        }
+
+        return $this->assignments->isOpen($assignment->asResource()) ? SubagentStatus::Starting : SubagentStatus::Interrupted;
+    }
+
+    /**
+     * Whether this run has a turn that can still produce a report.
+     */
+    private static function isInTurn(DriverRun $run): bool
+    {
+        return ! $run->is_ended
+            && ($run->type->is(DriverRunType::Turn) || $run->isTurnOpen() || ! $run->hasNewestHookCalls());
+    }
+
+    /**
+     * The reason the child is waiting on this assignment, if any.
+     *
+     * @param  AgentAssignment  $assignment
+     * @param  Agent  $child
+     * @param  string  $subject
+     * @param  Option<DriverRun>  $run
+     * @return Option<string>
+     */
+    private function waitingFor(AgentAssignment $assignment, Agent $child, string $subject, Option $run): Option
+    {
+        foreach ($this->frames->statesOf($child) as $state) {
+            if ($state instanceof WaitingState && $state->isWaitingIn($assignment->inbox_id)) {
+                return new Some(__('agents.subagent_status.wait.command'));
+            }
+        }
+
+        if ($run->filter(self::isInTurn(...))->isDefined()) {
+            return new None();
+        }
+
+        foreach ($this->waitSources() as $source) {
+            if ($source->waitsForUser($child, $assignment->inbox_id)) {
+                return new Some($this->waitingForUser($child, $assignment->inbox_id));
+            }
+        }
+
+        if ($assignment->result()->isDefined()) {
+            return new None();
+        }
+
+        $children = $child->children()->inSubject($subject)->get();
+        $progress = $this->progressOf($children);
+        $working = $children->first(static fn (Agent $agent): bool => isset($progress[$agent->id])
+            && ! $progress[$agent->id]->status->isOver());
+
+        return Option::fromValue($working)->map(
+            static fn (Agent $agent): string => __('agents.subagent_status.wait.agent', ['name' => $agent->name]),
+        );
+    }
+
+    /**
+     * Who can answer a question asked from the assignment.
+     */
+    private function waitingForUser(Agent $child, string $inboxId): string
+    {
+        $user = $this->userChats->userIn($inboxId);
+
+        if ($user->isEmpty()) {
+            $user = $child->origin_subject->flatMap(InboxSubject::inboxIdOf(...))->flatMap($this->userChats->userIn(...));
+        }
+
+        return $user->map(static fn (Actor $actor): string => __('agents.subagent_status.wait.agent', ['name' => $actor->name()]))
+            ->getOrElse(__('agents.subagent_status.wait.user'));
+    }
+
+    /**
+     * The installed domains that report a wait for a user.
+     *
+     * @return list<SubagentWaitSource>
+     */
+    private function waitSources(): array
+    {
+        return array_values($this->journal->extensions()->implementing(SubagentWaitSource::class)->make());
     }
 
     /**

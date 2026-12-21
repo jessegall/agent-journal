@@ -9,11 +9,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Actions\ReaderActionAddress;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
+use Domain\Core\Agents\Commands\DismissSubagent\DismissSubagentCommand;
 use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Dto\SubagentWords;
@@ -23,6 +26,8 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Data\CreateQuestionData;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -96,7 +101,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
     {
         $status = fn (): string => $this->get("/chats/{$this->chatId}")->inertiaProps('subagentStates.0.status');
 
-        $this->assertSame(SubagentStatus::Waiting->value, $status());
+        $this->assertSame(SubagentStatus::Starting->value, $status());
 
         $this->travel(1)->minutes();
 
@@ -106,7 +111,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($this->dispatch($open)->id));
 
-        $this->assertSame(SubagentStatus::Interrupted->value, $status());
+        $this->assertSame(SubagentStatus::Stopped->value, $status());
     }
 
     public function test_an_end_without_a_report_shows_only_at_the_start_of_the_subagent(): void
@@ -116,6 +121,44 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->dispatch(new RecordSubagentMessageCommand($this->child->id, $words, InboxSubject::of($this->chatId)));
 
         $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 1));
+    }
+
+    public function test_all_three_views_show_who_the_subagent_is_waiting_for(): void
+    {
+        $user = $this->current()->actor();
+        $token = DriverRun::hashOf('asking-child');
+        $run = $this->dispatch(new CreateDriverRunCommand($this->child->actorId, $this->workId, $token, AppServerDriver::class));
+        $this->app->make(CurrentRun::class)->enter($run);
+        $question = CreateQuestionData::new('Which language comes first?', 'We can start with German or Dutch.');
+        $this->asActor($this->child, fn () => $this->dispatch(new CreateQuestionCommand($question)));
+        $this->dispatch(new EndDriverRunCommand($run->id));
+        $label = __('agents.subagent_status.wait.agent', ['name' => $user->name()]);
+
+        $this->get(route('chats.subagents', ['inbox' => $this->chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagentStates.0.label', $label)
+            ->where('items.items.0.line', $label));
+        $this->get(route('chats.subagents.show', [$this->chatId, $this->child->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('subagent.reader.state.label', $label));
+    }
+
+    public function test_dismissal_hides_the_subagent_in_the_lists_and_keeps_its_view_and_messages(): void
+    {
+        $this->write($this->child, 'All five are ready.');
+        $panel = route('chats.subagents', ['inbox' => $this->chatId]);
+        $detail = route('chats.subagents.show', [$this->chatId, $this->child->id]);
+        $action = ReaderActionAddress::of(DismissSubagentCommand::class, $this->child->id);
+
+        $this->get($detail)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagent.reader.menu.groups.0.items.1.action.page.href', $action));
+
+        $this->from($detail)->post($action)->assertRedirect($detail);
+
+        $this->get($panel)->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('items.items', 0)
+            ->where('subagentStates.0.isDismissed', true)
+            ->where('entries.items.1.subagentMessage.type', 'report'));
+
+        $this->get($detail)->assertInertia(fn (AssertableInertia $page) => $page->has('subagent.reportHtml'));
     }
 
     public function test_a_subagent_of_an_agent_without_a_chat_shows_in_no_chat(): void

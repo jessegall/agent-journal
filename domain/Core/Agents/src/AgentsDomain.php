@@ -26,6 +26,7 @@ use App\Enums\Icon;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Commands\DismissSubagent\DismissSubagentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
@@ -43,6 +44,7 @@ use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
+use Domain\Core\Agents\Http\Menus\SubagentMenu;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Http\Pages\AccountSignInPage;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
@@ -102,6 +104,7 @@ use Override;
     models: ['agent' => Agent::class],
     commands: [
         AssignSubagentCommand::class,
+        DismissSubagentCommand::class,
         ObserveNativeSubagentCommand::class,
         RecordAgentBranchCommand::class,
         CreateAgentCommand::class,
@@ -157,6 +160,7 @@ use Override;
         AgentReferencePlaceholder::class,
         InboxSubject::class,
         AccountMenu::class,
+        SubagentMenu::class,
         FirstWordsReceiver::class,
         AssignmentAnswer::class,
     ],

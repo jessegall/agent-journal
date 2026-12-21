@@ -521,15 +521,12 @@ return [
     'pages.subagents.did.write' => '{1} Changed :name|[2,*] Changed :count files',
     'pages.subagents.empty_notice.text' => 'Agents that work in this chat show here.',
     'pages.subagents.empty_notice.title' => 'No agents yet',
-    'pages.subagents.interrupted_reason' => 'Parent session ended · No report',
     'pages.subagents.label' => 'Agents',
-    'pages.subagents.no_report' => 'No report yet',
     'pages.subagents.now.read' => 'Reading :name',
     'pages.subagents.now.shell' => 'Running a command',
     'pages.subagents.now.subagent' => 'Starting a subagent',
     'pages.subagents.now.write' => 'Changing :name',
     'pages.subagents.numbered' => 'Agent :number',
-    'pages.subagents.open_agent' => 'Open agent',
     'pages.subagents.started_by' => 'Started by :parent',
     'pages.subagents.stop' => 'Stop',
     'pages.terminal.empty_notice.text' => 'Commands the agent runs appear here with their output.',
@@ -576,12 +573,7 @@ return [
 
     // ----------[ Subagent Message ]----------
 
-    'subagent_message.broken_off' => 'Interrupted after :time',
     'subagent_message.files' => ':count file changed|:count files changed',
-    'subagent_message.finished' => 'Finished in :time',
-    'subagent_message.starting' => 'Starting',
-    'subagent_message.stopped' => 'Stopped · No report',
-    'subagent_message.working' => 'Running',
 
     // ----------[ Toolbar ]----------
 

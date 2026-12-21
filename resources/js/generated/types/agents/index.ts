@@ -215,6 +215,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly effort: string,
 readonly compactPercent: number,
+readonly isDismissed: boolean,
 readonly subagentType: SubagentType | null,
 readonly originSubject: string | null,
 readonly nativeKey: string | null,
@@ -464,6 +465,7 @@ readonly newestTool: DriverRunHookCallResource | null,
 readonly result: string | null,
 readonly startedAt: string,
 readonly changedAt: string,
+readonly waitingFor: string | null,
 };
 export type SubagentStartOptions = {
 readonly provider: string,
@@ -472,7 +474,7 @@ readonly effort: string,
 readonly role: string,
 readonly isWriter: boolean,
 };
-export type SubagentStatus = 'running' | 'waiting' | 'interrupted' | 'finished';
+export type SubagentStatus = 'starting' | 'running' | 'waiting' | 'interrupted' | 'stopped' | 'finished';
 export type SubagentType = 'journal' | 'native';
 export type SubagentWords = {
 readonly type: SubagentMessageType,

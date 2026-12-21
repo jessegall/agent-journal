@@ -106,7 +106,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         }
 
         if (! $progress->isRunning()) {
-            return new Some(SubagentNowData::ofStill($progress->status));
+            return new Some(SubagentNowData::ofStill($progress));
         }
 
         $text = Option::fromValue(array_last($messages))

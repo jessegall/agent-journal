@@ -12,6 +12,14 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class AgentRefused extends DomainRefusal
 {
     /**
+     * Refuses dismissing an agent whose work is still in progress.
+     */
+    public static function cannotDismiss(): self
+    {
+        return new self('agent.cannot_dismiss', __('agents.refused.cannot_dismiss'));
+    }
+
+    /**
      * Refuses moving an agent to an account it cannot work on where it works now.
      */
     public static function accountUnusable(string $name, string $account): self

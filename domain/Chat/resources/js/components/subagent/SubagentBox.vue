@@ -43,7 +43,7 @@ const spokenName = computed(() => {
 const footer = computed((): { icon: IconName; text: string; look: string } => {
     if (message.value.changes) return { icon: "tick", text: message.value.changes, look: "[&_svg]:text-tone-good" };
 
-    if (props.state?.status === "waiting" && !message.value.isBySubagent) {
+    if (props.state?.status === "starting" && !message.value.isBySubagent) {
         return { icon: "clock", text: translate("chat.frontend.list.subagent.delivered"), look: "" };
     }
 
