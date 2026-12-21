@@ -1,5 +1,4 @@
 export type AccountLimitsData = {
-readonly title: string,
 readonly limits: UsageData[],
 readonly reportedAt: string,
 };

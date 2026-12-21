@@ -14,6 +14,7 @@ export const texts = {
     "agents.frontend.account_name.label": "Name",
     "agents.frontend.account_sign_in.cancel": "Cancel",
     "chat.frontend.agent_menu.add_account": "Add an account",
+    "chat.frontend.agent_menu.context_and_usage": "Context and usage",
     "chat.frontend.agent_menu.effort": "Effort",
     "chat.frontend.agent_menu.find": "Find a model",
     "chat.frontend.agent_menu.label": "Agent",

@@ -1221,9 +1221,8 @@ return [
     // ----------[ Usage ]----------
 
     'usage.context' => 'Context',
-    'usage.days' => '{1} 1 day|[2,*] :count days',
-    'usage.hours' => '{1} 1 hour|[2,*] :count hours',
-    'usage.limits_of' => 'Limits of :label',
+    'usage.days' => '{1} Usage 1 day|[2,*] Usage :count days',
+    'usage.hours' => '{1} Usage 1 hour|[2,*] Usage :count hours',
 
     // ----------[ Filters ]----------
 

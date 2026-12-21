@@ -59,7 +59,7 @@ final class UsageData extends JournalData
     }
 
     /**
-     * The length of a limit's window in words, such as 5 hours or 7 days.
+     * What a limit counts, in words, such as Usage 5 hours or Usage 7 days.
      */
     private static function windowLabel(int $minutes): string
     {

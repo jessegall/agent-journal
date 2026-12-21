@@ -151,6 +151,7 @@ return [
     'frontend.reader.subagent_reader.open_agent' => 'Open agent',
     'frontend.reader.subagent_reader.task' => 'Task',
     'frontend.agent_menu.add_account' => 'Add an account',
+    'frontend.agent_menu.context_and_usage' => 'Context and usage',
     'frontend.agent_menu.effort' => 'Effort',
     'frontend.agent_menu.find' => 'Find a model',
     'frontend.agent_menu.label' => 'Agent',

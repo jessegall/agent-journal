@@ -20,7 +20,7 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
             ->component('editor/Editor')
             ->where('text.title', 'Access')
             ->where('text.saveHref', null)
-            ->where('text.body', fn (string $body): bool => ! str_starts_with($body, '# ') && str_contains($body, '## '))
+            ->where('text.body', fn (string $body): bool => str_starts_with(trim($body), '- Use your own account'))
             ->has('panels', 1)
             ->where('breadcrumbs.0.href', route('instructions.index')));
     }
