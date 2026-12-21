@@ -268,8 +268,10 @@ return [
     'pages.setups.github_repositories.search_label' => 'Search repositories',
     'pages.setups.github_repositories.title' => 'Choose a repository',
     'pages.setups.github_repositories.try_again_label' => 'Try again',
-    'pages.setups.github_repository_preview.line' => 'Branch :branch at commit :commit will be cloned into a new project.',
+    'pages.setups.github_repository_preview.branch_label' => 'Branch',
+    'pages.setups.github_repository_preview.line' => 'The branch you choose is cloned into a new project.',
     'pages.setups.github_repository_preview.primary.label' => 'Clone',
+    'pages.setups.github_repository_preview.search_label' => 'Search branches',
     'pages.setups.github_repository_preview.title' => 'Clone :repository?',
     'pages.setups.github_token.connecting_label' => 'Connecting',
     'pages.setups.github_token.line' => 'Paste a token from GitHub.',
@@ -329,8 +331,13 @@ return [
     'remote_mcp_refused.tools' => 'The server has more than :limit tools.',
     'remote_mcp_refused.unreadable' => 'No MCP server answers at this address. Check the address.',
 
+    // ----------[ Repository Branch ]----------
+
+    'repository_branch.line' => 'Commit :commit',
+
     // ----------[ Repository Import Refused ]----------
 
+    'repository_import_refused.branch_gone' => ':repository has no branch named :branch. Choose another branch.',
     'repository_import_refused.empty' => ':repository has no commit yet, so there is nothing to clone.',
     'repository_import_refused.listing_failed' => 'GitHub did not answer. Try again.',
     'repository_import_refused.not_allowed' => 'Import :number cannot be changed to :status.',

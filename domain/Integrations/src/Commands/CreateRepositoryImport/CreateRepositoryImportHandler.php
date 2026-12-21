@@ -24,8 +24,8 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     ) {}
 
     /**
-     * Makes, in one transaction, the project with its volume and the import of the commit the preview showed, and yields
-     * the job that clones it; the same commit confirmed again gives the import it made before.
+     * Makes, in one transaction, the project with its volume and the import of the branch and commit the preview showed,
+     * and yields the job that clones it; the same branch and commit confirmed again gives the import it made before.
      *
      * @param  CreateRepositoryImportCommand  $command
      * @param  IntegrationAccount  $account
@@ -40,11 +40,11 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
         CreateRepositoryImportData $data,
     ): Generator {
         $preview = $this->previews
-            ->previewOf($account->githubReference(), $account->secretOwner(), $data->repository)
+            ->previewOf($account->githubReference(), $account->secretOwner(), $data->repository, $data->branch)
             ->at($data->commit);
 
         $confirmed = RepositoryImport::query()
-            ->confirmedAs($command->accountId, $preview->repository, $preview->commit)
+            ->confirmedAs($command->accountId, $preview)
             ->option();
 
         foreach ($confirmed as $import) {

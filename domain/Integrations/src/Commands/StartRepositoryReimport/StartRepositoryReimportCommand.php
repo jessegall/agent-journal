@@ -13,7 +13,7 @@ use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\RepositoryImportResource;
 
 /**
- * Clones a failed import's repository again, at the newest commit of its default branch, into a new volume of the same
+ * Clones a failed import's repository again, at the newest commit of the same branch, into a new volume of the same
  * project.
  *
  * @extends RepositoryImportCommand<RepositoryImportResource>

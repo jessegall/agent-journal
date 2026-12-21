@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Pages;
 
 use Domain\Integrations\Http\Pages\Setups\GithubRepositoryPreviewSetupPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -16,7 +17,7 @@ final class GithubRepositoryPreviewSetupPageTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
-    public function test_the_chosen_repository_shows_its_branch_and_commit_before_it_is_cloned(): void
+    public function test_the_chosen_repository_shows_every_branch_and_its_commit_before_it_is_cloned(): void
     {
         $this->fakeSecrets();
         $this->fakeGithub();
@@ -35,13 +36,24 @@ final class GithubRepositoryPreviewSetupPageTest extends EngineTestCase
                 ->where('preview.repository', self::READABLE_REPOSITORY)
                 ->where('preview.branch', self::READABLE_BRANCH)
                 ->where('preview.commit', self::READABLE_COMMIT)
-                ->where('layout.line', __('integrations.pages.setups.github_repository_preview.line', [
-                    'branch' => self::READABLE_BRANCH,
-                    'commit' => substr(self::READABLE_COMMIT, 0, 7),
-                ]))
+                ->has('branchPicker.branches', self::UNNAMED_BRANCH_COUNT + 3)
+                ->where('branchPicker.branches', $this->offersSecondBranch(...))
                 ->where('confirmHref', route('setup.connect.github.repositories.store')));
 
         Queue::assertNothingPushed();
         $this->assertDatabaseEmpty('repository_imports');
+    }
+
+    /**
+     * Whether the branch past the first hundred is offered with its commit.
+     *
+     * @param  Collection<int, array<string, string>>  $branches
+     * @return bool
+     */
+    private function offersSecondBranch(Collection $branches): bool
+    {
+        $other = $branches->firstWhere('name', self::SECOND_BRANCH);
+
+        return $other['commit'] === self::SECOND_COMMIT;
     }
 }

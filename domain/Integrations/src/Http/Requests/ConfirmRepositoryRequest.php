@@ -15,7 +15,7 @@ final class ConfirmRepositoryRequest extends SetupRepositoryRequest
     use HasNextStep;
 
     /**
-     * The repository is owner/name; the commit is a full Git commit.
+     * The repository is owner/name; the branch is a name; the commit is a full Git commit.
      *
      * @return array<string, mixed>
      */
@@ -24,8 +24,17 @@ final class ConfirmRepositoryRequest extends SetupRepositoryRequest
     {
         return [
             ...$this->repositoryAndNextRules(),
+            'branch' => ['required', 'string', 'max:255'],
             'commit' => ['required', 'string', 'regex:/^([0-9a-f]{40}|[0-9a-f]{64})$/'],
         ];
+    }
+
+    /**
+     * The branch chosen in the preview.
+     */
+    public function branch(): string
+    {
+        return (string) $this->validated('branch');
     }
 
     /**

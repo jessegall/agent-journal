@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\RepositoryBranchData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Dto\ServiceRequest;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -17,8 +18,8 @@ use Domain\Integrations\IntegrationRegistry;
 use SensitiveParameter;
 
 /**
- * Reads from GitHub's API, through the checked client, which repositories a token reads and what a repository's newest
- * commit is. It keeps nothing.
+ * Reads from GitHub's API, through the checked client, which repositories a token reads, and which branches a
+ * repository has with their newest commits. It keeps nothing.
  */
 final readonly class GithubClient
 {
@@ -43,6 +44,11 @@ final readonly class GithubClient
     private const int REPOSITORY_CHARACTER_LIMIT = 200;
 
     /**
+     * What the full name of a branch starts with in Git.
+     */
+    private const string BRANCH_PREFIX = 'refs/heads/';
+
+    /**
      * A full commit hash, SHA-1 or SHA-256.
      */
     private const string COMMIT_HASH = '/^([0-9a-f]{40}|[0-9a-f]{64})$/D';
@@ -61,25 +67,52 @@ final readonly class GithubClient
     }
 
     /**
-     * The repository's default branch and the commit at its tip; refused when the token cannot read it or it has no
-     * commit.
+     * The branch of the repository, its default one when none is given, and the commit at its tip; refused when the token
+     * cannot read the repository, it has no commit or the branch is not there.
+     *
+     * @param  string  $token
+     * @param  string  $repository
+     * @param  Option<string>  $branch
+     * @return RepositoryPreviewData
      */
-    public function previewOf(#[SensitiveParameter] string $token, string $repository): RepositoryPreviewData
-    {
+    public function previewOf(
+        #[SensitiveParameter] string $token,
+        string $repository,
+        Option $branch = new None(),
+    ): RepositoryPreviewData {
         $found = $this->repositoryOf($token, $repository);
 
-        $branch = $this->client->textOf(
+        foreach ($branch as $name) {
+            $refusal = RepositoryImportRefused::branchGone($repository, $name);
+
+            return $this->previewAt($token, $repository, $name, $refusal);
+        }
+
+        $default = $this->client->textOf(
             $this->github(),
             $found['default_branch'] ?? null,
             self::BRANCH_CHARACTER_LIMIT,
             $token,
         );
 
-        return RepositoryPreviewData::from([
-            'repository' => $repository,
-            'branch' => $branch,
-            'commit' => $this->tipOf($token, $repository, $branch),
-        ]);
+        return $this->previewAt($token, $repository, $default, RepositoryImportRefused::empty($repository));
+    }
+
+    /**
+     * Every branch of the repository with the commit at its tip, by name; refused when GitHub does not answer with a list
+     * of them.
+     *
+     * @param  string  $token
+     * @param  string  $repository
+     * @return list<RepositoryBranchData>
+     */
+    public function branchesOf(#[SensitiveParameter] string $token, string $repository): array
+    {
+        // GitHub answers this read with every branch at once, where its list of branches gives a hundred at a time.
+        $read = ServiceRequest::list("repos/{$repository}/git/matching-refs/heads/", []);
+        $listed = $this->responseTo($read, $token, RepositoryImportRefused::listingFailed());
+
+        return array_values(array_map($this->branchOf(...), $listed));
     }
 
     /**
@@ -192,13 +225,47 @@ final readonly class GithubClient
     }
 
     /**
-     * The full hash of the commit at the tip of the branch; refused when the repository has no commit.
+     * The branch of the repository and the commit at its tip; refused with the refusal given when it is not there.
      */
-    private function tipOf(#[SensitiveParameter] string $token, string $repository, string $branch): string
+    private function previewAt(
+        #[SensitiveParameter] string $token,
+        string $repository,
+        string $branch,
+        RepositoryImportRefused $refusal,
+    ): RepositoryPreviewData {
+        $path = "repos/{$repository}/git/ref/heads/".rawurlencode($branch);
+        $reference = $this->responseTo(ServiceRequest::record($path), $token, $refusal);
+
+        return RepositoryPreviewData::from([
+            'repository' => $repository,
+            'branch' => $branch,
+            'commit' => $this->commitOf($reference),
+        ]);
+    }
+
+    /**
+     * The branch a listed Git reference stands for; refused for anything else.
+     */
+    private function branchOf(mixed $reference): RepositoryBranchData
     {
-        $path = "repos/{$repository}/commits/".rawurlencode($branch);
-        $refusal = RepositoryImportRefused::empty($repository);
-        $commit = $this->responseTo(ServiceRequest::record($path), $token, $refusal)['sha'] ?? null;
+        $name = data_get($reference, 'ref');
+
+        if (! is_string($name) || ! str_starts_with($name, self::BRANCH_PREFIX)) {
+            throw IntegrationAccountRefused::unusableResponse($this->github()->name);
+        }
+
+        return RepositoryBranchData::from([
+            'name' => substr($name, strlen(self::BRANCH_PREFIX)),
+            'commit' => $this->commitOf($reference),
+        ]);
+    }
+
+    /**
+     * The full hash of the commit a Git reference points to; refused for anything else.
+     */
+    private function commitOf(mixed $reference): string
+    {
+        $commit = data_get($reference, 'object.sha');
 
         if (! is_string($commit) || preg_match(self::COMMIT_HASH, $commit) !== 1) {
             throw IntegrationAccountRefused::unusableResponse($this->github()->name);

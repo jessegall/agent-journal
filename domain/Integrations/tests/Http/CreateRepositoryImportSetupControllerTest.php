@@ -32,12 +32,40 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
             'importId' => null,
         ]])
             ->post(route('setup.connect.github.repositories.store'), [
-                ...$this->importData()->toArray(),
+                ...$this->importData(self::SECOND_BRANCH)->toArray(),
                 'next' => '/setup/github/connecting',
             ])
             ->assertRedirect(route('setup.connect.github.connecting'));
 
-        $this->assertDatabaseHas('repository_imports', ['repository' => self::READABLE_REPOSITORY]);
+        $this->assertDatabaseHas('repository_imports', [
+            'repository' => self::READABLE_REPOSITORY,
+            'branch' => self::SECOND_BRANCH,
+            'commit' => self::SECOND_COMMIT,
+        ]);
+    }
+
+    public function test_a_branch_that_is_gone_goes_back_with_why(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $account = $this->connectedAccount($this->actor());
+
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => null,
+        ]])
+            ->from(route('setup.connect.github.repositories.preview'))
+            ->post(route('setup.connect.github.repositories.store'), [
+                'repository' => self::READABLE_REPOSITORY,
+                'branch' => 'gone',
+                'commit' => self::READABLE_COMMIT,
+                'next' => '/setup/github/connecting',
+            ])
+            ->assertRedirect(route('setup.connect.github.repositories.preview'))
+            ->assertSessionHasErrors('branch');
     }
 
     public function test_a_repository_the_account_cannot_read_goes_back_with_why(): void
@@ -56,6 +84,7 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
             ->from(route('setup.connect.github.repositories'))
             ->post(route('setup.connect.github.repositories.store'), [
                 'repository' => self::UNREADABLE_REPOSITORY,
+                'branch' => self::READABLE_BRANCH,
                 'commit' => self::READABLE_COMMIT,
                 'next' => '/setup/github/connecting',
             ])

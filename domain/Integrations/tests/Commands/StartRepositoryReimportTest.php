@@ -45,6 +45,19 @@ final class StartRepositoryReimportTest extends EngineTestCase
         );
     }
 
+    public function test_a_failed_clone_of_a_chosen_branch_clones_that_branch_again(): void
+    {
+        $failed = $this->failedImport(self::SECOND_BRANCH);
+
+        $again = $this->dispatch(new StartRepositoryReimportCommand($failed->id));
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $again->id,
+            'branch' => self::SECOND_BRANCH,
+            'commit' => self::SECOND_COMMIT,
+        ]);
+    }
+
     public function test_an_import_that_did_not_fail_is_not_cloned_again(): void
     {
         $failed = $this->failedImport();
