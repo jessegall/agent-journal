@@ -58,7 +58,7 @@ const form = useForm({});
 const isPhone = useMediaMatch(PHONE_SCREEN);
 const isTouch = useMediaMatch(TOUCH_SCREEN);
 const { chosen, letGo } = useChosenWords(() => props.text);
-const { place, placeOffer, placeCard, showWords } = useCardPlace(() => props.text);
+const { place, roomBelow, placeOffer, placeCard, showWords } = useCardPlace(() => props.text);
 
 // ----------[ Computed ]----------
 
@@ -188,15 +188,21 @@ async function showCard(key: string | null): Promise<void> {
 
     showOpened(props.text, key);
 
-    if (key === null) return;
+    if (key === null) {
+        roomBelow.value = 0;
+
+        return;
+    }
 
     await nextTick();
 
     const element = card.value;
     const height = element?.offsetHeight ?? 0;
 
-    if (!isPhone.value) placeCard(wordRects(), height);
+    if (isPhone.value) roomBelow.value = height;
+    else placeCard(wordRects(), height);
 
+    await nextTick();
     showWords(wordRects(), isPhone.value ? height : 0);
 
     if (!element?.contains(document.activeElement)) element?.focus({ preventScroll: true });
@@ -300,19 +306,26 @@ function undo(): void {
 <template>
     <Teleport :to="overlayTarget()" :disabled="!isTouch">
         <template v-if="isOffered">
-            <SecondaryButton
-                class="z-(--z-comment) shadow-pop"
-                :class="isTouch ? 'fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] h-11' : 'absolute'"
+            <div
+                class="z-(--z-comment) flex"
+                :class="isTouch ? 'fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))]' : 'absolute'"
                 :style="isTouch ? undefined : place"
-                data-comment-offer
-                @mousedown.prevent
-                @click="startWriting"
             >
-                <Icon name="speech" :size="14" />
-                {{ translate("comments.frontend.panel.comment") }}
-            </SecondaryButton>
+                <SecondaryButton
+                    size="small"
+                    class="flex-1 shadow-pop pointer-coarse:h-11"
+                    data-comment-offer
+                    @mousedown.prevent
+                    @click="startWriting"
+                >
+                    <Icon name="speech" :size="14" />
+                    {{ translate("comments.frontend.panel.comment") }}
+                </SecondaryButton>
+            </div>
         </template>
     </Teleport>
+    <!-- Room below the text, for a card or a sheet at its last words. -->
+    <div :style="{ height: `${roomBelow}px` }" aria-hidden="true" />
     <CommentCardFrame
         :is-open="cardKey !== null"
         :is-phone="isPhone"

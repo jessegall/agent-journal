@@ -24,16 +24,21 @@ const TOP_ROOM = 56;
 export function useCardPlace(frame: () => HTMLElement | null) {
     const place: Ref<Record<string, string>> = ref({});
 
+    /** The height to keep free below the text, for a card that has room neither under the last words nor above them. */
+    const roomBelow = ref(0);
+
     function boxOf(rects: DOMRect[], within: DOMRect): WordsBox | null {
         const first = rects.at(0);
         const last = rects.at(-1);
 
         if (first === undefined || last === undefined) return null;
 
+        const lastLine = rects.filter((rect) => rect.bottom > last.top + last.height / 2);
+
         return {
             top: first.top - within.top,
             bottom: last.bottom - within.top,
-            left: last.left - within.left,
+            left: Math.min(...lastLine.map((rect) => rect.left)) - within.left,
             right: last.right - within.left,
         };
     }
@@ -51,7 +56,10 @@ export function useCardPlace(frame: () => HTMLElement | null) {
         place.value = { left: `${left}px`, top: `${box.bottom + GAP}px` };
     }
 
-    /** Puts the card at the words, or in the middle of what is read for a comment without words in the text. */
+    /**
+     * Puts the card at the words, as they will stand once they are in sight, or in the middle of what is read for a
+     * comment without words in the text.
+     */
     function placeCard(rects: DOMRect[], height: number): void {
         const element = frame();
         const reader = readerOf(element);
@@ -60,7 +68,9 @@ export function useCardPlace(frame: () => HTMLElement | null) {
 
         const within = element.getBoundingClientRect();
         const box = boxOf(rects, within);
-        const seenTop = reader.getBoundingClientRect().top - within.top;
+        const seenTop = reader.getBoundingClientRect().top - within.top + distanceTo(reader, rects, 0);
+
+        roomBelow.value = 0;
 
         if (box === null) {
             place.value = { left: "0px", top: `${Math.max(0, seenTop + WITHOUT_WORDS)}px` };
@@ -68,40 +78,50 @@ export function useCardPlace(frame: () => HTMLElement | null) {
             return;
         }
 
-        const seenBottom = seenTop + reader.clientHeight;
-        const isSeen = box.top >= seenTop && box.bottom <= seenBottom;
-        const hasRoomBelow = box.bottom + GAP + height <= seenBottom;
+        const below = box.bottom + GAP;
+        const hasRoomBelow = below + height <= seenTop + reader.clientHeight;
         const hasRoomAbove = box.top - GAP - height >= seenTop + TOP_ROOM;
         const left = `${Math.max(0, Math.min(box.left, within.width - CARD_WIDTH))}px`;
 
-        place.value =
-            isSeen && !hasRoomBelow && hasRoomAbove
-                ? { left, bottom: `${within.height - box.top + GAP}px` }
-                : { left, top: `${box.bottom + GAP}px` };
+        if (!hasRoomBelow && hasRoomAbove) {
+            place.value = { left, bottom: `${within.height - box.top + GAP}px` };
+
+            return;
+        }
+
+        if (!hasRoomBelow) roomBelow.value = Math.max(0, below + height - within.height);
+
+        place.value = { left, top: `${below}px` };
     }
 
     /** Scrolls to the words when they are out of sight, or under what covers the lower part of the reader. */
-    function showWords(rects: DOMRect[], coveredHeight = 0): void {
+    function showWords(rects: DOMRect[], coveredHeight: number): void {
         const reader = readerOf(frame());
+
+        reader?.scrollBy({
+            top: distanceTo(reader, rects, coveredHeight),
+            behavior: prefersReducedMotion() ? "instant" : "smooth",
+        });
+    }
+
+    /** How far the reader scrolls to show the words; nothing while they are in sight. */
+    function distanceTo(reader: HTMLElement, rects: DOMRect[], coveredHeight: number): number {
         const first = rects.at(0);
         const last = rects.at(-1);
 
-        if (!reader || !first || !last) return;
+        if (!first || !last) return 0;
 
         const seen = reader.getBoundingClientRect();
         const isSeen = first.top >= seen.top + TOP_ROOM && last.bottom <= seen.bottom - coveredHeight;
+        const wanted = first.top - seen.top - READING_LINE;
+        const furthest = reader.scrollHeight - reader.clientHeight - reader.scrollTop;
 
-        if (isSeen) return;
-
-        reader.scrollBy({
-            top: first.top - seen.top - READING_LINE,
-            behavior: prefersReducedMotion() ? "instant" : "smooth",
-        });
+        return isSeen ? 0 : Math.max(-reader.scrollTop, Math.min(wanted, furthest));
     }
 
     function readerOf(element: HTMLElement | null): HTMLElement | null {
         return element?.closest<HTMLElement>("[data-reader-scroll]") ?? null;
     }
 
-    return { place, placeOffer, placeCard, showWords };
+    return { place, roomBelow, placeOffer, placeCard, showWords };
 }
