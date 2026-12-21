@@ -311,6 +311,18 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the query to the memories of these actors.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function forActors(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds);
+    }
+
+    /**
      * Limits the memories to those of the actor.
      *
      * @param  Builder<self>  $query

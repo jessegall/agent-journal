@@ -18,7 +18,11 @@ use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
+use Domain\Memory\Http\ChatMemorySource;
 use Domain\Memory\Http\MemoryCard;
+use Domain\Memory\Http\MemoryPanelItemSource;
+use Domain\Memory\Http\Pages\ChatMemoriesPage;
+use Domain\Memory\Http\Pages\ChatMemoryPage;
 use Domain\Memory\Http\Pages\MemoryIndexPage;
 use Domain\Memory\Http\Pages\MemoryShowPage;
 use Domain\Memory\Marks\DeletedMemoryMark;
@@ -59,7 +63,7 @@ use Override;
         WeighMemoriesTool::class,
     ],
     states: [MemoryRootState::class, MemoryMarksState::class, MemoryWorkState::class, WeighMemoriesState::class],
-    pages: [MemoryIndexPage::class, MemoryShowPage::class],
+    pages: [MemoryIndexPage::class, MemoryShowPage::class, ChatMemoriesPage::class, ChatMemoryPage::class],
     extensions: [
         MemoryOverviewSection::class,
         EditedMemoryMark::class,
@@ -68,6 +72,8 @@ use Override;
         DeletedMemoryMark::class,
         FadedMemoriesMark::class,
         MemoryCard::class,
+        ChatMemorySource::class,
+        MemoryPanelItemSource::class,
     ],
 )]
 final readonly class MemoryDomain implements Domain

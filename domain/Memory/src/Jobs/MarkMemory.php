@@ -9,6 +9,8 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
@@ -92,7 +94,7 @@ final readonly class MarkMemory implements Job
                 $this->mark($chat, $origin, $preview, [
                     'number' => $memory->number,
                     'text' => $memory->text,
-                ]);
+                ], new Some(RecordReference::of($memory)));
             }
         }
     }
@@ -104,10 +106,16 @@ final readonly class MarkMemory implements Job
      * @param  RunOrigin  $origin
      * @param  string  $preview
      * @param  array<string, mixed>  $payload
+     * @param  Option<RecordReference>  $memory  the memory the mark opens; none for a mark of several or a deleted one
      * @return void
      */
-    private function mark(ChatApi $chat, RunOrigin $origin, string $preview, array $payload = []): void
-    {
+    private function mark(
+        ChatApi $chat,
+        RunOrigin $origin,
+        string $preview,
+        array $payload = [],
+        Option $memory = new None(),
+    ): void {
         $chat->mark(
             $origin,
             self::class,
@@ -116,6 +124,7 @@ final readonly class MarkMemory implements Job
             self::KEYS[$this->tool],
             $preview,
             $payload,
+            $memory,
         );
     }
 

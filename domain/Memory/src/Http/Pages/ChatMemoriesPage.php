@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Memory\Http\Pages;
+
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Enums\Icon;
+use App\Http\Screens\Attributes\ChildScreen;
+use Domain\Chat\Attributes\EmptyNotice;
+use Domain\Chat\Attributes\ListsRecords;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
+use Domain\Memory\Models\Memory;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One chat with the memories of its agents listed in the panel beside it.
+ */
+#[TypeScript]
+#[ListsRecords(Memory::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
+#[ChildScreen('memories', 'chats.memories', 'memory.chat_panel.label', Icon::Bulb, 90)]
+#[EmptyNotice('memory.chat_panel.empty_notice.title', 'memory.chat_panel.empty_notice.text')]
+final class ChatMemoriesPage extends ChatRecordsPanelPageLayout {}

@@ -14,6 +14,12 @@ return [
     'card.from_memory.label' => 'Memory :number',
     'card.from_memory.weight' => 'Weight :weight',
 
+    // ----------[ Chat Panel ]----------
+
+    'chat_panel.empty_notice.text' => 'What the agent of this chat remembers shows here.',
+    'chat_panel.empty_notice.title' => 'No memories yet',
+    'chat_panel.label' => 'Memories',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Agents remember what matters between conversations, and you can read and weigh what they keep.',
