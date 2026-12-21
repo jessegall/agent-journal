@@ -11,7 +11,11 @@ start_waiting_subagents() {
 }
 
 print_parent_of() {
-    ps -o ppid= -p "$1" | tr -d ' '
+    if [ -r "/proc/$1/status" ]; then
+        sed -n 's/^PPid:[[:space:]]*//p' "/proc/$1/status"
+    else
+        ps -o ppid= -p "$1" | tr -d ' '
+    fi
 }
 
 # The subagent gets nothing of the session it is started from: neither its key nor what its driver says of itself.

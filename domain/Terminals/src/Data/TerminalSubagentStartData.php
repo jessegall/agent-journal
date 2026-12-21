@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Drivers\Data;
+namespace Domain\Terminals\Data;
 
 use App\Engine\Data\JournalData;
 

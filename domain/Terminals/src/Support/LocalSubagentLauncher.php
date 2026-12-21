@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
-use App\Drivers\Contracts\TerminalProcessQueue;
-use App\Drivers\Data\TerminalSubagentStartData;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
@@ -15,6 +13,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\ProjectContract;
+use Domain\Terminals\Data\TerminalSubagentStartData;
 use Domain\Terminals\Dto\OpenedLocalRun;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Str;
@@ -42,7 +41,7 @@ final readonly class LocalSubagentLauncher
     public function __construct(
         private AgentsApi $agents,
         private CommandBus $commands,
-        private TerminalProcessQueue $queue,
+        private LocalSubagentQueue $queue,
     ) {}
 
     /**
@@ -99,7 +98,7 @@ final readonly class LocalSubagentLauncher
         );
 
         $chat->getConnection()->afterCommit(fn () => $chat->parent_actor_id->forAll(
-            fn (string $parentActorId) => $this->queue->addSubagent($parentActorId, $values),
+            fn (string $parentActorId) => $this->queue->add($parentActorId, $values),
         ));
     }
 

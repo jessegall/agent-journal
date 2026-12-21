@@ -29,9 +29,15 @@ final class HeadlessScriptTest extends EngineTestCase
     private const string FLAGS = '--json --skip-git-repo-check --dangerously-bypass-hook-trust --model gpt-6-luna --config model_reasoning_effort="low" --skip -';
 
     /**
-     * What the parent's waiter runs to start a subagent: it writes what it was given to the file RESULT names.
+     * A journal command that can start subagents: it writes what a subagent was given to the file RESULT names.
      */
-    private const string LAUNCHER = 'printf "%s %s token=%s parent=%s\n" "$1" "$(cat)" "${JOURNAL_TOKEN:-}" "${JOURNAL_PARENT_PID:+known}" > "$RESULT"';
+    private const string LAUNCHER = <<<'SH'
+        . "$JOURNAL_BUNDLE/lib/headless.sh"
+        case $1 in
+            subagents) start_waiting_subagents "$(head -n 1 "$JOURNAL_ORIGIN_FILE")" ;;
+            subagent) printf '%s token=%s parent=%s\n' "$(cat)" "${JOURNAL_TOKEN:-}" "${JOURNAL_PARENT_PID:+known}" > "$RESULT" ;;
+        esac
+        SH;
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_every_line_is_a_turn_on_one_session_and_a_stopped_turn_is_no_failure(): void
@@ -52,7 +58,7 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertSame('failure=Not signed in.', array_last($turns));
     }
 
-    public function test_the_waiter_of_the_parent_starts_a_subagent_that_knows_nothing_of_its_parents_session(): void
+    public function test_a_terminal_starts_a_subagent_with_the_newest_command_that_can_and_without_its_parents_session(): void
     {
         $folder = sys_get_temp_dir().'/subagent-'.Str::random(8);
 
@@ -60,6 +66,7 @@ final class HeadlessScriptTest extends EngineTestCase
 
         $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
             'REPORT_FILE' => "{$folder}/report.jsonl",
+            'PROCESS_COMMAND' => File::get(base_path('domain/Terminals/resources/terminal/run-subagents.sh')),
             'SUBAGENT_SESSION' => 'run9',
         ]);
 
@@ -67,9 +74,14 @@ final class HeadlessScriptTest extends EngineTestCase
 
         $waiter = $this->waiterIn($folder, 'codex');
 
-        File::put(dirname($waiter).'/launcher.sh', self::LAUNCHER);
+        $newest = "{$folder}/.local/share/journal/newest";
+
+        File::ensureDirectoryExists("{$newest}/lib");
+        File::copy(base_path('domain/Terminals/resources/terminal/lib/headless.sh'), "{$newest}/lib/headless.sh");
+        File::put("{$newest}/launcher.sh", self::LAUNCHER);
 
         $result = Process::env([
+            'HOME' => $folder,
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_SERVER_FOLDER' => $folder,
             'JOURNAL_TOKEN' => 'token-of-the-parent',
@@ -81,7 +93,7 @@ final class HeadlessScriptTest extends EngineTestCase
         $journal->stop();
 
         $this->assertTrue($result->successful(), $result->errorOutput());
-        $this->assertSame("subagent {\"session\":\"run9\"} token= parent=known\n", File::get("{$folder}/result"));
+        $this->assertSame("{\"session\":\"run9\"} token= parent=known\n", File::get("{$folder}/result"));
     }
 
     #[TestWith(['nothing', ['on journal/ada-1', 'again on journal/ada-1']])]

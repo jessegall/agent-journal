@@ -4,10 +4,8 @@ kind: StatefulSet
 metadata: {name: journal}
 spec:
   serviceName: journal-headless
-  {{- if eq .Values.stage "beside" }}
-  # The pod goes on as it is until the copy of the app beside it answers.
-  updateStrategy: {type: OnDelete}
-  {{- end }}
+  # Beside a new copy of the app, the pod goes on as it is until that copy answers: the partition leaves out its number, 0.
+  updateStrategy: {type: RollingUpdate, rollingUpdate: {partition: {{ ternary 1 0 (eq .Values.stage "beside") }}}}
   replicas: {{ if has .Values.stage (list "serve" "beside" "update") }}1{{ else }}0{{ end }}
   selector: {matchLabels: {journal-role: journal}}
   persistentVolumeClaimRetentionPolicy: {whenDeleted: Retain, whenScaled: Retain}

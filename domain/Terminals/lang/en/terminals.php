@@ -164,6 +164,7 @@ return [
     // ----------[ Subagent ]----------
 
     'subagent.stopped' => 'I had to stop: :reason',
+    'subagent.terminal_too_old' => 'the journal command on this computer is older than the journal. Run journal in a new terminal and choose Update.',
 
     // ----------[ Terminal Texts ]----------
 

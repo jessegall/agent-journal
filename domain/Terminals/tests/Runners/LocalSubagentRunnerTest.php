@@ -6,8 +6,6 @@ namespace Domain\Terminals\Tests\Runners;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\TerminalDriver;
-use App\Drivers\Contracts\TerminalProcessQueue;
-use App\Drivers\Data\TerminalSubagentStartData;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Sessions\CurrentRun;
@@ -25,8 +23,10 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
+use Domain\Terminals\Data\TerminalSubagentStartData;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\LocalSubagentRunner;
+use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
@@ -123,6 +123,34 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertSame($login, Agent::query()->findOrFail($receipt->agentId)->account_id);
     }
 
+    public function test_the_terminal_is_told_as_of_any_command_and_takes_the_subagent_once(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+
+        $starts = $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertOk()->json('starts');
+
+        $this->assertStringContainsString('launcher.sh" subagents', $starts[0]['command']);
+
+        $child = Agent::query()->findOrFail($receipt->agentId);
+        $session = strtolower(TerminalChat::query()->forAgent($child->actor_id)->sole()->driver_run_id);
+
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonPath('subagents.0.session', $session);
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertExactJson(['subagents' => []]);
+    }
+
+    public function test_a_terminal_that_cannot_start_a_subagent_says_so_to_the_parent(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'), ['unable' => 1])->assertOk();
+
+        $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+
+        $this->assertStringContainsString('choose Update', $this->bodiesWrittenBy($receipt->inboxId, $child)[0]);
+    }
+
     /**
      * The chat of an agent that works in a terminal.
      */
@@ -164,6 +192,6 @@ final class LocalSubagentRunnerTest extends EngineTestCase
      */
     private function startsOf(TerminalChat $parent): array
     {
-        return $this->app->make(TerminalProcessQueue::class)->take($parent->agent_actor_id)->subagents;
+        return $this->app->make(LocalSubagentQueue::class)->take($parent->agent_actor_id);
     }
 }
