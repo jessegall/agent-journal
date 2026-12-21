@@ -23,7 +23,7 @@ return [
     'account.users.not_allowed' => 'Cannot use it',
     'account.removal_of.with_confirm' => 'Delete :label? :consequence',
     'account.remove' => 'Delete',
-    'account.removed' => 'Account deleted.',
+    'account.removed' => 'Account deleted',
     'account.rename' => 'Rename',
     'account.settings' => 'Settings',
     'account.signed_in' => 'Signed in',
@@ -41,20 +41,20 @@ return [
 
     'accounts.add_line' => 'Claude or Codex, with your own plan',
     'accounts.title' => 'Accounts',
-    'accounts.way_line' => 'Sign in with a Claude or Codex account.',
+    'accounts.way_line' => 'Sign in with Claude or Codex',
     'accounts.agents' => '{0} None working, :all in all|[1,*] :count working, :all in all',
     'accounts.no_agents' => 'None yet',
-    'accounts.empty' => 'No accounts yet. Agents can start once you add one.',
+    'accounts.empty' => 'No accounts yet · Add one to start agents',
 
     // ----------[ Actions ]----------
 
     'actions.delete_busy_question' => 'Delete :name anyway? :reason',
     'actions.delete_question' => 'Delete this agent?',
-    'actions.deleted' => 'Agent deleted.',
+    'actions.deleted' => 'Agent deleted',
     'actions.force_delete' => 'Delete anyway',
     'actions.go_offline' => 'Go offline',
     'actions.go_offline_question' => 'Take :name offline? What it runs now stops.',
-    'actions.gone_offline' => 'Agent offline.',
+    'actions.gone_offline' => 'Agent offline',
     'actions.open' => 'Open agent',
     'actions.rename' => 'Rename',
 
@@ -77,7 +77,7 @@ return [
     'add_account_dialog.of_providers.opening_text' => 'Opening the sign-in page…',
     'add_account_dialog.of_providers.provider_label' => 'Provider',
     'add_account_dialog.of_providers.send_code_label' => 'Connect',
-    'add_account_dialog.of_providers.sign_in_step_line' => 'The sign-in page opened in a new tab.',
+    'add_account_dialog.of_providers.sign_in_step_line' => 'Sign-in page opened in a new tab',
     'add_account_dialog.of_providers.sign_in_step_title' => 'Sign in',
     'add_account_dialog.of_providers.starting_text' => 'Starting the sign-in… Right after an update this can take a minute.',
     'add_account_dialog.of_providers.title' => 'Add an account',
@@ -204,7 +204,7 @@ return [
     'pages.account_sign_in.opening_text' => 'Opening the sign-in page…',
     'pages.account_sign_in.title' => 'Sign in',
     'pages.setups.accounts.another_label' => 'Connect another account',
-    'pages.setups.accounts.build_connected_layout.line' => 'Agents on the server use your account.',
+    'pages.setups.accounts.build_connected_layout.line' => 'Your account for server agents',
     'pages.setups.accounts.build_connected_layout.title' => 'Account connected',
     'pages.setups.accounts.connected_state' => 'Signed in',
     'pages.setups.accounts.continue_label' => 'Continue',
@@ -233,7 +233,7 @@ return [
     'reader.parent' => 'Parent',
     'reader.parent_removed' => 'Deleted',
     'reader.resume' => 'Resume',
-    'reader.session_commands' => 'Commands: :names.',
+    'reader.session_commands' => 'Commands: :names',
     'reader.session_used' => 'Last used :time',
     'reader.sessions' => 'Sessions',
     'reader.start_fresh' => 'Start fresh',
@@ -272,7 +272,7 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => ':name saved.',
+    'resource.action_notice' => ':name saved',
 
     // ----------[ Settings ]----------
 
@@ -317,7 +317,7 @@ return [
     'starts.failed.image' => 'Could not install its programs',
     'starts.failed.project' => 'Could not copy the project',
     'starts.failed.prompt' => 'Could not read your message',
-    'starts.failure.build' => 'Its programs could not be installed.',
+    'starts.failure.build' => 'Program installation failed',
     'starts.failure.disk_full' => 'There was not enough space to install the programs. Make some room and try again.',
     'starts.failure.signed_out' => 'The account it works with is signed out. Sign in again, and then try again.',
     'starts.few_minutes' => 'a few minutes',
