@@ -528,7 +528,9 @@ function spaceBelow(index: number): string {
 async function openAtNewest(): Promise<void> {
     await nextTick();
 
-    if (goToMessage(messageIdIn(window.location.hash))) return;
+    const askedId = new URLSearchParams(window.location.search).get("message");
+
+    if (askedId !== null && goToMessage(askedId)) return;
 
     const firstUnreadKey = props.entries.firstUnreadKey;
     const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
@@ -544,7 +546,7 @@ function followReplyLine(event: MouseEvent): void {
 
     if (line === null) return;
 
-    const id = messageIdIn(line.hash);
+    const id = line.hash.slice("#message-".length);
 
     event.preventDefault();
 
@@ -569,11 +571,6 @@ function goToNewest(): void {
         preserveUrl: true,
         onSuccess: () => void followAgain(),
     });
-}
-
-/** The message an address or a reply line names behind its #. */
-function messageIdIn(hash: string): string {
-    return hash.slice("#message-".length);
 }
 
 function goToMessage(id: string): boolean {

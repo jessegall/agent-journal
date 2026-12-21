@@ -202,6 +202,22 @@ it("shows the reply line of another's message only when it replies to another th
     expect(shown).toEqual([true, false, true, false, true]);
 });
 
+it("opens at the message the address names", async () => {
+    const asked = document.createElement("article");
+    asked.id = "message-m1";
+    asked.scrollIntoView = vi.fn();
+    document.body.append(asked);
+    window.history.replaceState({}, "", "?message=m1");
+
+    shallowMount(ChatConversation, { props: { conversation, entries: list([entry("m1", "message")]) } });
+    await nextTick();
+
+    expect(asked.scrollIntoView).toHaveBeenCalledOnce();
+
+    asked.remove();
+    window.history.replaceState({}, "", window.location.pathname);
+});
+
 it("opens the chat once, in the background, when it comes on the screen", async () => {
     post.mockClear();
     const page = shallowMount(ChatConversation, {

@@ -60,12 +60,10 @@ final readonly class TaskMessagesResolver implements PageResolver
      */
     private static function lineOf(MessageContract $message): ReaderLineData
     {
-        $address = route('chats.show', ['inbox' => $message->inboxId, 'message' => $message->id]);
-
         return ReaderLineData::linkingToWithTime(
             Str::limit(Str::squish($message->body), self::SHOWN_CHARACTERS),
             $message->createdAt->toImmutable(),
-            "{$address}#message-{$message->id}",
+            route('chats.show', ['inbox' => $message->inboxId, 'message' => $message->id]),
         );
     }
 }
