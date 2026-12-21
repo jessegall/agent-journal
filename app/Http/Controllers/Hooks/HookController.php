@@ -15,8 +15,10 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Contracts\PreparedStartRegistry;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Mcp\ToolUseReader;
@@ -40,6 +42,7 @@ final readonly class HookController
         private DisplayDelivery $delivery,
         private Dispatcher $events,
         private ToolUseReader $toolUses,
+        private Settings $settings,
     ) {}
 
     /**
@@ -57,7 +60,9 @@ final readonly class HookController
             return new JsonResponse($this->replyToStart($hooks, $run, $call, $hookId));
         }
 
-        return new JsonResponse($hooks->replyOf($call, $this->responseTo($run, $call)));
+        $response = $this->responseTo($run, $call);
+
+        return new JsonResponse($this->shownReplyOf($hooks, $run, $call, $response, $hooks->replyOf($call, $response)));
     }
 
     /**
@@ -81,7 +86,31 @@ final readonly class HookController
 
         $this->prepareStart($origin, $hookId, $call, $response, $stdout);
 
-        return $reply;
+        return $this->shownReplyOf($hooks, $run, $call, $response, $reply);
+    }
+
+    /**
+     * The reply as it is, or, for a terminal while the developer setting is on, with the context lines shown there.
+     *
+     * @param  ProviderHookProtocol  $hooks
+     * @param  DriverRun  $run
+     * @param  HookCall  $call
+     * @param  HookResponse  $response
+     * @param  array{stdout?: string, stderr?: string, exitCode: int}  $reply
+     * @return array{stdout?: string, stderr?: string, exitCode: int}
+     */
+    private function shownReplyOf(
+        ProviderHookProtocol $hooks,
+        DriverRun $run,
+        HookCall $call,
+        HookResponse $response,
+        array $reply,
+    ): array {
+        if (! $run->type->is(DriverRunType::Terminal) || ! $this->settings->switchOf(ProviderHookProtocol::SHOW_CONTEXT)) {
+            return $reply;
+        }
+
+        return $hooks->withShownContext($reply, $call, $response);
     }
 
     /**

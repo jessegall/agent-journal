@@ -153,6 +153,44 @@ final class HookProtocolTest extends EngineTestCase
         ], $reply);
     }
 
+    public function test_shown_context_lines_stand_in_the_message_to_the_user_too(): void
+    {
+        $hooks = new HookProtocol();
+        $response = new HookResponse(HookDecision::Neutral, context: Some::create(self::SAMPLE_READ_THE_NOTE));
+
+        foreach (['PreToolUse', 'PostToolUse', 'UserPromptSubmit', 'SessionStart'] as $event) {
+            $call = $hooks->callOf([
+                'hook_event_name' => $event,
+                'tool_name' => 'Bash',
+            ], None::create());
+
+            $reply = $hooks->withShownContext($hooks->replyOf($call, $response), $call, $response);
+
+            $this->assertSame([
+                'hookSpecificOutput' => [
+                    'hookEventName' => $event,
+                    'additionalContext' => self::SAMPLE_READ_THE_NOTE,
+                ],
+                'systemMessage' => self::SAMPLE_READ_THE_NOTE,
+            ], json_decode($reply['stdout'], true));
+        }
+    }
+
+    public function test_an_answer_without_context_lines_or_a_refusal_shows_nothing_more(): void
+    {
+        $hooks = new HookProtocol();
+        $call = $hooks->callOf(['hook_event_name' => 'Stop'], None::create());
+
+        foreach ([
+            HookResponse::neutral(),
+            new HookResponse(HookDecision::Deny, Some::create('Answer first.')),
+        ] as $response) {
+            $reply = $hooks->replyOf($call, $response);
+
+            $this->assertSame($reply, $hooks->withShownContext($reply, $call, $response));
+        }
+    }
+
     public function test_each_tool_says_what_it_does_as_recorded_from_claude(): void
     {
         $hooks = new HookProtocol();

@@ -18,6 +18,11 @@ use App\Engine\Options\Option;
 interface ProviderHookProtocol
 {
     /**
+     * The switch of the settings for whether a terminal shows the lines the journal adds to its agent's context.
+     */
+    public const string SHOW_CONTEXT = 'hooks.show_context';
+
+    /**
      * The hook call the driver's payload stands for.
      *
      * @param  array<string, mixed>  $payload
@@ -52,6 +57,17 @@ interface ProviderHookProtocol
      * @return array{stdout?: string, stderr?: string, exitCode: int}
      */
     public function replyOf(HookCall $call, HookResponse $response): array;
+
+    /**
+     * The reply that also shows the user, in the driver's terminal, the context lines the agent reads with it; the reply
+     * as it is for an answer without them, or a driver that cannot show them.
+     *
+     * @param  array{stdout?: string, stderr?: string, exitCode: int}  $reply
+     * @param  HookCall  $call
+     * @param  HookResponse  $response
+     * @return array{stdout?: string, stderr?: string, exitCode: int}
+     */
+    public function withShownContext(array $reply, HookCall $call, HookResponse $response): array;
 
     /**
      * Whether the driver runs the shell line a hook answer rewrites in place of the one it requested.

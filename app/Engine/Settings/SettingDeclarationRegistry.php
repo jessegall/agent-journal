@@ -6,6 +6,7 @@ namespace App\Engine\Settings;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
@@ -78,6 +79,12 @@ final readonly class SettingDeclarationRegistry
                 SettingType::Switch,
                 default: $this->isHotReloadOn,
                 isForUsers: true,
+            ),
+            SettingDeclaration::switch(
+                ProviderHookProtocol::SHOW_CONTEXT,
+                __('core.engine.settings.declaration_registry.engine_settings.show_context'),
+                __('core.engine.settings.declaration_registry.engine_settings.show_context_description'),
+                SettingGroup::Developer,
             ),
         ];
     }

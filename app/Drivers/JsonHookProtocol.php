@@ -292,6 +292,15 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withShownContext(array $reply, HookCall $call, HookResponse $response): array
+    {
+        return $reply;
+    }
+
+    /**
      * Gives the reply to a hook call that lets the driver go on: the context lines it reads, as JSON for a tool hook. A driver that cannot run a rewritten shell line runs the line it was given.
      *
      * @param  HookCall  $call

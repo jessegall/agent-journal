@@ -6,16 +6,20 @@ namespace Tests\Http;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
+use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use App\Http\Controllers\Hooks\HookController;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -86,6 +90,38 @@ final class HookControllerTest extends EngineTestCase
             HookCalled::class,
             fn (HookCalled $call) => $call->event === 'PreToolUse' && $call->toolName->isSameAs(new Some('Bash')),
         );
+    }
+
+    public function test_a_terminal_shows_the_added_context_only_while_the_developer_setting_is_on(): void
+    {
+        $agent = $this->agentActor();
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent]);
+
+        foreach ([DriverRunType::Terminal, DriverRunType::Turn] as $type) {
+            $token = self::TOKEN.$type->value;
+
+            $this->dispatch(
+                new CreateDriverRunCommand(
+                    $agent->actorId(),
+                    $inbox->id,
+                    DriverRun::hashOf($token),
+                    driver: StreamJsonDriver::class,
+                    type: $type,
+                ),
+            );
+
+            foreach ([false, true] as $isOn) {
+                $this->dispatch(new UpdateSettingCommand(ProviderHookProtocol::SHOW_CONTEXT, $isOn));
+                $this->asActor($this->actor(), fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Use the blue one.'));
+
+                $payload = $this->recorded('tool finished');
+                $reply = $this->withToken($token)->postJson('/hooks/claude', $payload)->assertOk()->json('stdout');
+                $isShown = $isOn && $type->is(DriverRunType::Terminal);
+
+                $this->assertStringContainsString('additionalContext', $reply);
+                $this->assertSame($isShown, str_contains($reply, 'systemMessage'));
+            }
+        }
     }
 
     public function test_a_shell_command_of_each_provider_is_kept_with_its_output(): void

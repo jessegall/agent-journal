@@ -88,6 +88,33 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
+     * Claude shows the user the system message of a hook's JSON output, and reads the context lines from that output when
+     * there is one.
+     */
+    #[Override]
+    public function withShownContext(array $reply, HookCall $call, HookResponse $response): array
+    {
+        if ($response->decision->isRefusal()) {
+            return $reply;
+        }
+
+        foreach ($response->context as $context) {
+            $isToolHook = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
+
+            $output = $isToolHook ? json_decode($reply['stdout'], true, flags: JSON_THROW_ON_ERROR) : [
+                'hookSpecificOutput' => [
+                    'hookEventName' => $call->event,
+                    'additionalContext' => $context,
+                ],
+            ];
+
+            $reply['stdout'] = json_encode([...$output, 'systemMessage' => $context], JSON_THROW_ON_ERROR);
+        }
+
+        return $reply;
+    }
+
+    /**
      * Claude reads a tool hook's context lines, and runs a rewritten shell line in place of the one it requested, only
      * from the hook's own output.
      *
