@@ -258,6 +258,7 @@ function react(entry: ChatEntryData, reaction: string): void {
     const isGiven = entry.reactions.some((given) => given.reaction === reaction && given.isViewers);
     const options = { preserveScroll: true, preserveState: true, preserveUrl: true, only: ["entries"] };
     useForm({ reaction }).submit(isGiven ? removeReaction(message) : addReaction(message), options);
+    void nextTick(() => composer.value?.focus());
 }
 
 function readAgain(entry: ChatEntryData): void {

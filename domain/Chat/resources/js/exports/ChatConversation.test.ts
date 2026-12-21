@@ -6,6 +6,7 @@ import { nextTick, reactive } from "vue";
 import type { ChatAgentMenuData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
 const submit = vi.fn();
+const focusComposer = vi.fn();
 const transformed: (() => unknown)[] = [];
 const visit = vi.fn();
 const post = vi.fn();
@@ -88,7 +89,7 @@ const COMPOSER = defineComponent({
     props: ChatComposer.props,
     emits: ["update:modelValue", "update:files", "send", "stop", "cancelReply"],
     setup(_, { expose }) {
-        expose({ focus: () => undefined });
+        expose({ focus: focusComposer });
 
         return () => h("div");
     },
@@ -208,7 +209,7 @@ it("gives a reaction the viewer has not given, and takes back one the viewer gav
     const reactions = [{ reaction: "👍", count: 1, isViewers: true }];
     const page = shallowMount(ChatConversation, {
         props: { conversation, entries: list([entry("a1", "message", { reactions })]) },
-        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+        global: { ...global, stubs: { InfiniteScroll: false, ChatComposer: COMPOSER } },
     });
     const turn = page.findComponent(ChatTurn);
     const message = turn.props("turn").entry;
@@ -217,6 +218,20 @@ it("gives a reaction the viewer has not given, and takes back one the viewer gav
     await turn.vm.$emit("react", message, "🎉");
 
     expect(submit.mock.calls.map(([address]) => address.method)).toEqual(["delete", "post"]);
+});
+
+it("puts the cursor back in the message box once a reaction is given", async () => {
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([entry("a1", "message", { reactions: [] })]) },
+        global,
+    });
+    const turn = page.findComponent(ChatTurn);
+    focusComposer.mockClear();
+
+    turn.vm.$emit("react", turn.props("turn").entry, "🎉");
+    await nextTick();
+
+    expect(focusComposer).toHaveBeenCalledOnce();
 });
 
 it("keeps a message whose send was interrupted for the writer to review", async () => {
