@@ -18,7 +18,7 @@ return [
 
     // ----------[ Chat Panel ]----------
 
-    'chat_panel.empty_notice.text' => 'What the agent of this chat remembers shows here.',
+    'chat_panel.empty_notice.text' => 'Memories of this chat’s agent',
     'chat_panel.empty_notice.title' => 'No memories yet',
     'chat_panel.label' => 'Memories',
 
@@ -29,7 +29,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A memory is something an agent must not forget, however long its conversation gets.',
+    'empty_notice.text' => 'Things agents need to remember',
     'empty_notice.title' => 'No memories yet',
 
     // ----------[ Filters ]----------

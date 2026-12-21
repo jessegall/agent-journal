@@ -32,6 +32,7 @@ use Domain\Questions\Mcp\Tools\IndexQuestionsTool;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Scripting\QuestionCreatedTrigger;
+use Domain\Questions\Support\QuestionWaitSource;
 use Domain\Scripts\ScriptsDomain;
 use Override;
 
@@ -61,6 +62,7 @@ use Override;
         ChatQuestionSource::class,
         QuestionPanelItemSource::class,
         QuestionChatMenuExtension::class,
+        QuestionWaitSource::class,
     ],
 )]
 final readonly class QuestionsDomain implements Domain

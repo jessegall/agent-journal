@@ -23,7 +23,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'An inbox holds the messages between you and your agents.',
+    'empty_notice.text' => 'Messages between you and your agents',
     'empty_notice.title' => 'No inboxes yet',
 
     // ----------[ Filters ]----------

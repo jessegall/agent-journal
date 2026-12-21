@@ -87,7 +87,7 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.exports.card_body.request' => 'What will be sent',
+    'frontend.exports.card_body.request' => 'Request',
 
     // ----------[ Change Message ]----------
 
@@ -110,7 +110,7 @@ return [
     'change_status.sending' => 'Sending',
     'change_status.sent' => 'Sent',
     'change_status.unknown' => 'Outcome unknown',
-    'change_status.waiting' => 'Waits for you',
+    'change_status.waiting' => 'Needs you',
 
     // ----------[ Clone ]----------
 
@@ -126,7 +126,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'An integration connects the journal to a service you already use.',
+    'empty_notice.text' => 'Connected services',
     'empty_notice.title' => 'No integrations yet',
 
     // ----------[ Form ]----------
@@ -173,7 +173,7 @@ return [
     // ----------[ Lists ]----------
 
     'lists.account' => 'Account',
-    'lists.empty' => 'This list is empty.',
+    'lists.empty' => 'No items',
     'lists.first' => 'First 20',
     'lists.issues' => 'Issues',
     'lists.items' => 'Items',
@@ -270,7 +270,7 @@ return [
     'pages.setups.github_connecting.try_again_label' => 'Try again',
     'pages.setups.github_repositories.line' => 'Signed in as :login',
     'pages.setups.github_repositories.loading_text' => 'Loading repositories',
-    'pages.setups.github_repositories.no_match_text' => 'No repository matches.',
+    'pages.setups.github_repositories.no_match_text' => 'No matching repositories',
     'pages.setups.github_repositories.search_label' => 'Search repositories',
     'pages.setups.github_repositories.title' => 'Choose a repository',
     'pages.setups.github_repositories.try_again_label' => 'Try again',

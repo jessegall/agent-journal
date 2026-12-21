@@ -22,7 +22,7 @@ const FOLDED = "subagent-text-folded";
     <FoldableText
         :text="entry.html"
         :folded-class="FOLDED"
-        :content-class="`mt-1 text-field leading-[1.55] [overflow-wrap:anywhere] subagent-text-${entry.subagentMessage!.type}`"
+        :content-class="`mt-1 text-small leading-[1.55] [&_.text-body]:text-small [overflow-wrap:anywhere] subagent-text-${entry.subagentMessage!.type}`"
         button-class="relative mt-0.5 -ml-1 flex h-6 items-center gap-1 rounded-control px-1 text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
         :content-attributes="{ 'data-subagent-text': '' }"
         :button-attributes="{ 'data-subagent-more': '' }"

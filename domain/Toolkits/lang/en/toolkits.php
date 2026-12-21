@@ -72,7 +72,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Toolkits you make show in this list.',
+    'empty_notice.text' => 'Your toolkits',
     'empty_notice.title' => 'No toolkits here',
 
     // ----------[ Filters ]----------
@@ -110,14 +110,14 @@ return [
     'frontend.editor.create' => 'Create',
     'frontend.editor.create_title' => 'New toolkit',
     'frontend.editor.edit_title' => 'Edit toolkit',
-    'frontend.editor.empty' => 'Add a tool below, or make a new one.',
+    'frontend.editor.empty' => 'Add or create a tool',
     'frontend.editor.gives' => 'Gives :commands',
     'frontend.editor.held' => 'In this toolkit',
     'frontend.editor.name' => 'Name',
     'frontend.editor.new_mark' => 'New',
     'frontend.editor.new_tool' => 'New tool',
     'frontend.editor.no_tool' => 'No tool has “:words”',
-    'frontend.editor.none' => 'Nothing has “:words”',
+    'frontend.editor.none' => 'No matches for “:words”',
     'frontend.editor.none_to_add' => 'No toolkits to add',
     'frontend.editor.others' => 'Add a tool',
     'frontend.editor.save' => 'Save',
@@ -314,7 +314,7 @@ return [
 
     // ----------[ Tools ]----------
 
-    'tools.empty_notice.text' => 'Make a tool from an install step, or import an archive.',
+    'tools.empty_notice.text' => 'Create a tool or import an archive',
     'tools.empty_notice.title' => 'No tools yet',
     'tools.tab_line' => 'A tool is one command, and the install step that puts it on an image.',
     'tools.way_line' => 'Give agents a command from an install step.',

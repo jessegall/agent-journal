@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use Illuminate\Support\Facades\File;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+
+#[ScriptTest('.docker/app/Dockerfile')]
+final class ImageSourcesTest extends EngineTestCase
+{
+    public function test_every_file_the_vite_config_imports_from_the_project_reaches_the_image_build(): void
+    {
+        preg_match_all("~from\s+['\"]\./([\w.-]+?)(?:\.ts)?['\"]~", File::get(base_path('vite.config.ts')), $imports);
+        $allowed = array_map(
+            static fn (string $line): string => substr($line, 1),
+            preg_grep('~^!~', file(base_path('.dockerignore'), FILE_IGNORE_NEW_LINES)) ?: [],
+        );
+
+        $missing = array_diff(['vite.config.ts', ...array_map(static fn (string $name): string => "{$name}.ts", $imports[1])], $allowed);
+
+        $this->assertNotEmpty($imports[1]);
+        $this->assertSame([], array_values($missing), 'Add these to .dockerignore with a leading !');
+    }
+}

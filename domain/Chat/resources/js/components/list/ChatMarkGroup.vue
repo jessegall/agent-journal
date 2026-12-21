@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
+import Icon from "@components/icon/Icon.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
 import QuietLine from "@components/list/QuietLine.vue";
 import { translate } from "@shared/translate";
@@ -35,11 +37,36 @@ const count = computed(() => {
         translate("chat.frontend.list.mark_group.steps", { count: total })
     );
 });
+
+const search = computed(() => props.marks[0].search);
+const words = computed(() => props.marks.map((mark) => mark.search?.words).join(", "));
+const searchCount = computed(() => {
+    const results = props.marks.reduce((total, mark) => total + (mark.search?.count ?? 0), 0);
+
+    return translate("chat.frontend.search.group", {
+        searches: props.marks.length,
+        results: translate("chat.frontend.search.results", { count: results }),
+    });
+});
 </script>
 
 <template>
-    <div class="flex flex-col self-start" data-chat-mark-group>
+    <div class="flex min-w-0 flex-col self-start" :class="{ 'w-full max-w-140': search }" data-chat-mark-group>
+        <BaseButton
+            v-if="search"
+            class="flex min-h-6 w-full min-w-0 items-center gap-1.75 rounded-sm text-left text-badge text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:min-h-9"
+            :aria-expanded="isOpen"
+            data-chat-mark-group-toggle
+            @click="isOpen = !isOpen"
+        >
+            <Icon name="search" :size="14" class="shrink-0" />
+            <span class="max-w-24 shrink-0 truncate">{{ marks[0].author.name }}</span>
+            <span :title="words" class="min-w-0 truncate text-text-2">{{ words }}</span>
+            <span class="ml-auto shrink-0">{{ searchCount }}</span>
+            <Icon :name="isOpen ? 'chevron-down' : 'chevron'" :size="12" />
+        </BaseButton>
         <QuietLine
+            v-else
             :icon="isOpen ? 'chevron-down' : 'chevron'"
             :text="count"
             :aria-expanded="isOpen"
@@ -47,7 +74,7 @@ const count = computed(() => {
             @click="isOpen = !isOpen"
         />
         <FoldRegion :is-open="isOpen">
-            <div class="mt-2 ml-1.5 flex flex-col gap-1.5 border-l border-line pl-3.5" data-chat-mark-group-items>
+            <div class="mt-2 ml-1.5 flex min-w-0 flex-col gap-1.5 border-l border-line pl-3.5" data-chat-mark-group-items>
                 <template v-for="mark in marks" :key="mark.id">
                     <ChatMarkLine :mark="mark" @open="emit('open', mark)" />
                 </template>

@@ -33,7 +33,7 @@ return [
     // ----------[ Empty Notice ]----------
 
     'empty_notice.title' => 'No instructions yet',
-    'empty_notice.text' => 'Add instructions every agent reads, alongside the journal\'s own.',
+    'empty_notice.text' => 'Instructions for all agents',
 
     // ----------[ Actions ]----------
 

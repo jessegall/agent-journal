@@ -42,6 +42,8 @@ function stateOf(agentId: string, status: string, label: string): SubagentStateD
         facts: "Claude Code · Opus 5 · High",
         title: null,
         workingSince: null,
+        menu: { mark: `agents.subagent/${agentId}` },
+        isDismissed: false,
     } as SubagentStateData;
 }
 
@@ -83,6 +85,15 @@ describe("SubagentBoxes", () => {
         expect(boxesOf([kept], { states: [] }).get("[data-subagent-state]").text()).toBe("Done");
     });
 
+    it("hides dismissed starts from a team and still shows their reports", () => {
+        const given = { states: [{ ...states[0], isDismissed: true }, states[1]] };
+        const starts = boxesOf([entryOf("1", "job"), entryOf("2", "job", "finch")], given);
+
+        expect(starts.findAll("[data-subagent-start]")).toHaveLength(1);
+        expect(starts.get("[data-subagent-start]").attributes("href")).toBe("/chats/a/subagents/finch");
+        expect(boxesOf([entryOf("3", "report")], given).find("[data-subagent-box]").exists()).toBe(true);
+    });
+
     it("puts several starts in one frame, with a cube and a line each, and no cubes from seven on", () => {
         const two = boxesOf([entryOf("1", "job"), entryOf("2", "job", "finch")]);
 
@@ -116,13 +127,21 @@ describe("SubagentBoxes", () => {
     });
 
     it("says at a message only that it was read or still waits for the subagent", () => {
-        const waiting = [stateOf("wren", "waiting", "Starting")];
+        const waiting = [stateOf("wren", "starting", "Starting")];
         const footer = (given: object) =>
             boxesOf([entryOf("1", "message")], given)
                 .get("[data-subagent-footer] svg")
                 .html();
 
         expect(footer({ newest: "1", states: waiting })).not.toBe(footer({ newest: "2", states: waiting }));
+    });
+
+    it("does not show the location badge on messages or reports", () => {
+        const messages = [entryOf("1", "message"), entryOf("2", "message", "wren", true)];
+        const report = entryOf("3", "report", "wren", true);
+
+        expect(boxesOf(messages).find("[data-item-badge]").exists()).toBe(false);
+        expect(boxesOf([report]).find("[data-item-badge]").exists()).toBe(false);
     });
 
     it("shows the newest of several messages, with the ones before it behind a press", async () => {

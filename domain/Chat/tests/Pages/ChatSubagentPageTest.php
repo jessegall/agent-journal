@@ -171,6 +171,7 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->open($chatId, $this->newestSubagentIn($chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagent.reader.state.label', SubagentStatus::Interrupted->label())
             ->where('subagent.now.status', SubagentStatus::Interrupted->value)
+            ->where('subagent.now.label', SubagentStatus::Interrupted->label())
             ->where('subagent.now.line', __('chat.pages.subagents.interrupted_reason')));
     }
 

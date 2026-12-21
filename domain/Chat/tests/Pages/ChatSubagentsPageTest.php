@@ -49,9 +49,9 @@ final class ChatSubagentsPageTest extends EngineTestCase
             ->has('items.items', 2)
             ->where('items.items.0.label', static fn (string $name): bool => $name !== self::RECORDED_TITLE)
             ->where('items.items.0.facts', static fn (string $facts): bool => str_ends_with($facts, self::RECORDED_TITLE))
-            ->where('items.items.0.line', null)
+            ->where('items.items.0.line', SubagentStatus::Running->label())
             ->where('items.items.0.group.key', SubagentStatus::Running->value)
-            ->where('items.items.1.line', null)
+            ->where('items.items.1.line', SubagentStatus::Finished->label())
             ->where('items.items.1.group.key', SubagentStatus::Finished->value)
             ->where('items.items.1.group.isFolded', true));
     }

@@ -100,7 +100,12 @@ final class SearchToolTest extends EngineTestCase
             'words' => 'socket',
             'record' => "inbox:{$inbox->id}",
         ])
-            ->assertSee(['"attribute":"messages.body"', 'The socket drops.', '"part":2'])
+            ->assertSee([
+                route('inboxes.show', $inbox->id, absolute: false),
+                '"attribute":"messages.body"',
+                'The socket drops.',
+                '"part":2',
+            ])
             ->assertDontSee(['Hello.', 'Another socket.']);
     }
 
