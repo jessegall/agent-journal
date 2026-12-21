@@ -44,6 +44,15 @@ final class TasksRootStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $passed->decision);
     }
 
+    public function test_a_stop_after_another_states_refusal_is_still_refused_for_a_started_task(): void
+    {
+        $agent = $this->agentWithStartedTask();
+
+        $refused = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(true)));
+
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+    }
+
     public function test_a_stop_with_no_task_started_passes(): void
     {
         $this->actor();

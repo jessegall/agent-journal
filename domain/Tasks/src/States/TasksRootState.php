@@ -72,10 +72,15 @@ final class TasksRootState extends ActorState
     public bool $needsNextTask = false;
 
     /**
-     * Whether the agent used a tool since the journal last told it to take an open task, so a stop right after that
-     * passes and ends the loop.
+     * Whether the agent used a tool since this state last refused its stop, so a stop right after that refusal passes
+     * and ends the loop.
      */
     public bool $hasWorkedSinceOpenTaskNudge = true;
+
+    /**
+     * The tasks this state last refused a stop for, as their ids; empty before its first refusal.
+     */
+    public string $refusedFor = '';
 
     /**
      * The status a task of the agent was changed in since its last tool, when many of them ask for a nudge; empty for none.
@@ -120,7 +125,10 @@ final class TasksRootState extends ActorState
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): Generator
     {
-        $this->hasWorkedSinceOpenTaskNudge = true;
+        // A journal command, such as weighing memories or writing a log, is no work that lets the agent stop.
+        if ($call->toolType->isNot(ToolType::Journal)) {
+            $this->hasWorkedSinceOpenTaskNudge = true;
+        }
 
         if ($call->toolType->is(ToolType::Write)) {
             $this->edits++;
@@ -149,24 +157,31 @@ final class TasksRootState extends ActorState
     public function onStopRequested(HookCall $call): Generator
     {
         $started = $this->startedTasks();
+        $next = $started === [] ? $this->nextOpenTask() : new None();
+        $refused = $started;
 
-        if ($started !== []) {
-            if (! $call->isAfterRefusedStop()) {
-                yield StateResponse::refuseStop(self::refusalFor($started));
-            }
+        foreach ($next as $task) {
+            $refused = [$task];
+        }
+
+        $refusedFor = implode(',', array_map(static fn (Task $task): string => $task->id, $refused));
+
+        // Only this state's own refusal for the same tasks lets the next stop pass, unless the agent worked since; a
+        // refusal of another state, such as a memory request, does not.
+        if ($refusedFor === '' || (! $this->hasWorkedSinceOpenTaskNudge && $refusedFor === $this->refusedFor)) {
+            return;
+        }
+
+        $this->hasWorkedSinceOpenTaskNudge = false;
+        $this->refusedFor = $refusedFor;
+
+        foreach ($next as $task) {
+            yield StateResponse::refuseStop(__('tasks.prompts.next_open', ['named' => $task->nameForAgents()]));
 
             return;
         }
 
-        if (! $this->hasWorkedSinceOpenTaskNudge) {
-            return;
-        }
-
-        foreach ($this->nextOpenTask() as $next) {
-            $this->hasWorkedSinceOpenTaskNudge = false;
-
-            yield StateResponse::refuseStop(__('tasks.prompts.next_open', ['named' => $next->nameForAgents()]));
-        }
+        yield StateResponse::refuseStop(self::refusalFor($started));
     }
 
     // ----------[ Events ]----------
