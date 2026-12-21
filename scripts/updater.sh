@@ -149,7 +149,7 @@ run_update() {
     # A request made while the update ran asked for this same update.
     rm -f -- "$updates/request"
     [ "$result" = failed ] || step=
-    [ "$result" = failed ] || clear_build_cache "$updates"
+    [ "$result" = failed ] || clear_build_cache "$folder" "$updates"
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
     report_status "$folder" "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
     notify_update "$folder"
@@ -188,10 +188,10 @@ notify_update() {
     (cd "$1" && run_in_app php artisan journal:update-reported) > /dev/null 2>&1 || :
 }
 
-# After an update, clears Docker's build cache when the journal's setting says so; the next update then builds anew.
+# After an update, clears what the build left when the journal's setting says so; the next update then builds anew.
 clear_build_cache() {
-    [ "$(cat "$1/build-cache" 2> /dev/null)" = clear ] || return 0
-    docker builder prune -af > /dev/null 2>&1 || :
+    [ "$(cat "$2/build-cache" 2> /dev/null)" = clear ] || return 0
+    clear_image_cache "$1" "$(sed -n 's/^JOURNAL_CLUSTER=//p' "$1/.env" 2> /dev/null)"
 }
 
 # The phase update.sh marked last, such as "build <commit>"; nothing before it marks one.

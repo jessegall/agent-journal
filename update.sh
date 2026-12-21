@@ -160,6 +160,10 @@ require_tools() {
     for tool in curl tar gzip head grep sed find sort cksum cat mv rm mkdir date df; do
         command -v "$tool" >/dev/null 2>&1 || fail "$(print_text update.tool_needed tool "$tool")"
     done
+    runs_in_cluster . || require_docker
+}
+
+require_docker() {
     command -v docker >/dev/null 2>&1 || fail "$(print_text update.docker_needed)"
     docker info --format '{{.ServerVersion}}' >/dev/null 2>&1 || fail "$(print_text update.docker_silent)"
 }

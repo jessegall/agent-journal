@@ -11,12 +11,13 @@ run_cluster_update() {
     commit=$(cat "$work/target")
     read_cluster_settings
     connect_to_cluster "$folder" "$work" || fail "$(print_text update.cluster_silent context "$context")"
+    builds_without_docker "$context" || require_docker
     PATH=$(add_tools "$(provide_jq "$work")")
     provide_cluster_helm
     make_build_space "$work"
     mark_phase "$lock" "build $commit"
     print_text update.building
-    build_cluster_images "$release" "$registry" "$commit" || fail "$(print_text update.image_not_built)"
+    build_cluster_images "$release" "$registry" "$commit" "$context" || fail "$(print_text update.image_not_built)"
     deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
     values=$(prepare_cluster_values)
     ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || fail "$(print_text update.work_started)"

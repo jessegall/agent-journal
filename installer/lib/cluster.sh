@@ -17,9 +17,21 @@ find_cluster() {
     local context
     # What reads k3s's config sets it for this look only.
     (
-        ! is_admin_without_password || use_k3s_config "$INSTALL_WORK"
+        if is_admin_without_password; then
+            use_k3s_config "$INSTALL_WORK"
+        elif is_k3s_closed; then
+            printf 'default\n'
+            exit 0
+        fi
         context=$(current_cluster) && can_get_images "$context" && printf '%s\n' "$context"
     )
+}
+
+# Whether this machine's own k3s is the only cluster here and shows its config to an administrator alone. k3s names its
+# context default.
+is_k3s_closed() {
+    [ -z "${KUBECONFIG:-}" ] && [ ! -f "${HOME:-/root}/.kube/config" ] && [ -e /etc/rancher/k3s/k3s.yaml ] &&
+        [ ! -r /etc/rancher/k3s/k3s.yaml ]
 }
 
 # Whether the cluster can get the images built here: from a registry named, or loaded into it on this machine.
@@ -241,9 +253,19 @@ cluster_dns_address() {
     kubectl --request-timeout=15s -n kube-system get service kube-dns -o jsonpath='{.spec.clusterIP}' 2> /dev/null | grep .
 }
 
-# Builds the journal's three images of the release with Docker on this machine, named by the registry and the commit.
+# Whether the images are built without Docker: it does not run here, and the cluster is the k3s of this machine.
+builds_without_docker() {
+    needs_k3s_rights "$1" && ! docker info --format '{{.ServerVersion}}' > /dev/null 2>&1
+}
+
+# Builds the journal's three images of the release on this machine, named by the registry and the commit; without Docker
+# they go straight into the k3s of this machine.
 build_cluster_images() {
-    local release=$1 registry=$2 commit=$3
+    local release=$1 registry=$2 commit=$3 context=$4
+    if builds_without_docker "$context"; then
+        run_k3s_build "$release" "$release" "$registry" "$commit"
+        return
+    fi
     docker build -f "$release/.docker/app/Dockerfile" --target app --build-arg VITE_REVERB_APP_KEY=journal6 \
         -t "$registry/app:$commit" "$release" &&
         docker build -f "$release/.docker/app/Dockerfile" --target credentials -t "$registry/credentials:$commit" "$release" &&
@@ -254,6 +276,7 @@ build_cluster_images() {
 # this machine that kubectl's context names; nothing when it is neither.
 deliver_cluster_images() {
     local registry=$1 commit=$2 context=$3 image
+    ! builds_without_docker "$context" || return 0
     if [ -n "${JOURNAL_IMAGE_REGISTRY:-}" ]; then
         for image in app credentials web; do
             docker push "$registry/$image:$commit" || return 1
@@ -266,6 +289,24 @@ deliver_cluster_images() {
         minikube) load_into_minikube "$registry" "$commit" ;;
         *) load_into_k3s "$registry" "$commit" ;;
     esac
+}
+
+# Runs the build of a machine without Docker as root, from the release named first.
+run_k3s_build() {
+    local release=$1 root=
+    shift
+    [ "$(id -u)" -eq 0 ] || root=sudo
+    $root sh "$release/installer/lib/build-in-k3s.sh" "$@"
+}
+
+# Clears what earlier builds left: BuildKit's where the k3s of this machine is built for without Docker, else Docker's.
+# The context is empty for a journal that runs in Docker.
+clear_image_cache() {
+    if [ -n "$2" ] && builds_without_docker "$2"; then
+        run_k3s_build "$1" clear || :
+    else
+        docker builder prune -af > /dev/null 2>&1 || :
+    fi
 }
 
 load_cluster_images() {

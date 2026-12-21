@@ -1,0 +1,103 @@
+#!/bin/sh
+# Builds the journal's three images on a machine without Docker and gives them to its k3s. BuildKit, which Docker builds
+# with too, runs only while this script does. Runs as root:
+#   sh build-in-k3s.sh <release folder> <registry> <commit>
+#   sh build-in-k3s.sh clear
+set -eu
+
+BUILDKIT_VERSION=v0.35.2
+
+# Where BuildKit and what it built before stay between two builds, so an update builds only what changed.
+STORE=${JOURNAL_BUILD_STORE:-/var/lib/journal-build}
+
+main() {
+    local scripts release registry commit
+    scripts=$(cd "$(dirname "$0")/../.." && pwd)
+    if [ "$1" = clear ]; then
+        rm -rf -- "$STORE"
+        return 0
+    fi
+    release=$1 registry=$2 commit=$3
+    # shellcheck disable=SC1091
+    . "$scripts/scripts/lib/jq.sh"
+    umask 077
+    mkdir -p "$STORE"
+    WORK=$(mktemp -d "$STORE/build.XXXXXXXX")
+    BUILDER=
+    trap stop_builder EXIT
+    trap 'exit 1' INT TERM
+    provide_buildkit
+    start_builder
+    build_image app "$release/.docker/app" --opt target=app --opt build-arg:VITE_REVERB_APP_KEY=journal6
+    build_image credentials "$release/.docker/app" --opt target=credentials
+    build_image web "$release/.docker/web"
+    run_buildctl prune --keep-duration 168h > /dev/null 2>&1 || :
+}
+
+# Puts BuildKit's pinned release on the PATH, downloaded once and checked against its digest.
+provide_buildkit() {
+    local tools machine sum
+    tools=$STORE/buildkit-$BUILDKIT_VERSION
+    if [ ! -d "$tools" ]; then
+        case "$(uname -m)" in
+            x86_64 | amd64) machine=amd64 sum=4c4f173e211d644cc02b04f6af5701d570888edcc28509e2b2835fa1cff49b67 ;;
+            aarch64 | arm64) machine=arm64 sum=57def7822b3159b49843bcce41adde80f5622d0f28352acd5779a082b6ab9eb1 ;;
+            *) stop "BuildKit has no release for $(uname -m)." ;;
+        esac
+        curl -fsSL --retry 3 --connect-timeout 15 -o "$WORK/buildkit.tar.gz" \
+            "https://github.com/moby/buildkit/releases/download/$BUILDKIT_VERSION/buildkit-$BUILDKIT_VERSION.linux-$machine.tar.gz"
+        [ "$(sha256_of "$WORK/buildkit.tar.gz")" = "$sum" ] || stop "BuildKit's download does not match its digest."
+        mkdir "$WORK/buildkit"
+        tar -xzf "$WORK/buildkit.tar.gz" -C "$WORK/buildkit"
+        rm -rf -- "$STORE"/buildkit-*
+        mv "$WORK/buildkit" "$tools"
+    fi
+    PATH=$tools/bin:$PATH
+    export PATH
+}
+
+# Starts BuildKit and waits until it answers.
+start_builder() {
+    local tries=0
+    buildkitd --root "$STORE/cache" --addr "unix://$WORK/buildkit.sock" --containerd-worker=false --oci-worker=true \
+        --oci-worker-net=host > "$WORK/buildkit.log" 2>&1 &
+    BUILDER=$!
+    until run_buildctl debug workers > /dev/null 2>&1; do
+        tries=$((tries + 1))
+        if [ "$tries" -gt 60 ] || ! kill -0 "$BUILDER" 2> /dev/null; then
+            tail -n 5 "$WORK/buildkit.log" >&2
+            stop "BuildKit did not start."
+        fi
+        sleep 1
+    done
+}
+
+# Builds one image from the Dockerfile in the folder, with BuildKit's options, and gives it to k3s.
+build_image() {
+    local name=$1 recipe=$2 image
+    shift 2
+    image=$registry/$name:$commit
+    run_buildctl build --progress=plain --frontend dockerfile.v0 --local "context=$release" --local "dockerfile=$recipe" \
+        "$@" --output "type=docker,name=$image,dest=$WORK/$name.tar"
+    k3s ctr images import "$WORK/$name.tar"
+    rm -f -- "$WORK/$name.tar"
+}
+
+run_buildctl() {
+    buildctl --addr "unix://$WORK/buildkit.sock" "$@"
+}
+
+stop_builder() {
+    if [ -n "$BUILDER" ]; then
+        kill "$BUILDER" 2> /dev/null || :
+        wait "$BUILDER" 2> /dev/null || :
+    fi
+    rm -rf -- "$WORK"
+}
+
+stop() {
+    printf '%s\n' "$1" >&2
+    exit 1
+}
+
+main "$@"

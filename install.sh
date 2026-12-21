@@ -112,7 +112,7 @@ install_into_cluster() {
     namespace=$(cluster_namespace)
     registry=${JOURNAL_IMAGE_REGISTRY:-docker.io/journal}
     address=$(cluster_address) || fail "$(print_text install.cluster_no_address)"
-    require_docker_engine
+    builds_without_docker "$context" || require_docker_engine
     if [ "$shown" = yes ]; then
         install_cluster_with_screens
     else

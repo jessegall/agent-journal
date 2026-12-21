@@ -80,6 +80,34 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::NODE_ADDRESS.'/setup/open/ab12cd34ef56ab78', $run->output);
     }
 
+    public function test_a_k3s_on_a_machine_without_docker_gets_its_images_from_buildkit(): void
+    {
+        $docker = $this->localCluster();
+        $world = WorldWithoutDocker::of($docker);
+        $commit = $this->publishRelease($docker);
+
+        $run = $this->install($docker, $world->settings());
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame(["journal/app:$commit", "journal/credentials:$commit", "journal/web:$commit"], $world->images());
+        $this->assertTrue($world->isTidy());
+        $this->assertStringContainsString(self::NODE_ADDRESS.'/setup/open/ab12cd34ef56ab78', $run->output);
+    }
+
+    public function test_the_screens_offer_the_k3s_of_a_machine_without_docker_and_ask_for_docker_only_when_it_is_not_chosen(): void
+    {
+        $docker = $this->localCluster();
+
+        WorldWithoutDocker::of($docker);
+
+        $this->assertSame("place\nlocation", $this->screensOf($docker, 'cluster'));
+        $this->assertSame("place\ndocker\nchecks\nlocation", $this->screensOf($docker, 'server'));
+
+        $docker->removeTool('k3s');
+
+        $this->assertSame("docker\nchecks\nplace\nlocation", $this->screensOf($docker, 'server'));
+    }
+
     public function test_an_address_given_is_where_the_journal_is_opened_such_as_through_a_tunnel(): void
     {
         $docker = $this->localCluster();
@@ -362,6 +390,44 @@ final class ClusterInstallScriptTest extends EngineTestCase
             'JOURNAL_REPOSITORY' => $address,
             'JOURNAL_BRANCH' => 'version-6',
         ]);
+    }
+
+    /**
+     * The screens the installer shows one after the other when the place is chosen, each played by its name.
+     */
+    private function screensOf(RecordedDocker $docker, string $place): string
+    {
+        $root = dirname(__DIR__, 2);
+        $script = "{$docker->home}/screens.sh";
+
+        // The first screen reads the keys of a terminal, which a test has none of.
+        file_put_contents("{$docker->home}/install-menu.sh", str_replace(
+            ' < /dev/tty > /dev/null 2> /dev/tty',
+            '',
+            (string) file_get_contents("$root/installer/lib/install-menu.sh"),
+        ));
+
+        file_put_contents($script, <<<SH
+            set -eu
+            . "$root/installer/lib/cluster.sh"
+            . "$root/installer/lib/agents-docker.sh"
+            . "$root/installer/lib/install-docker.sh"
+            . "\$HOME/install-menu.sh"
+            INSTALL_WORK=\$HOME/work
+            run_one_screen() { :; }
+            offer_docker() { echo docker >> "\$HOME/screens"; }
+            inspect_machine() { echo checks >> "\$HOME/screens"; }
+            choose_machine() { echo place >> "\$HOME/screens"; echo '{"place": "$place", "address": "a"}' > "\$(print_location_file)"; }
+            choose_install_location() { echo location >> "\$HOME/screens"; }
+            : > "\$HOME/screens"
+            install_menu_run "$root" folder address:1
+            SH);
+
+        $run = $docker->run($script);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        return trim((string) file_get_contents("{$docker->home}/screens"));
     }
 
     /**

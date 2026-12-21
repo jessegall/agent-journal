@@ -142,6 +142,25 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertStringNotContainsString('helm rollback', $calls);
     }
 
+    public function test_a_machine_without_docker_builds_its_updates_and_leaves_nothing_of_them_when_the_journal_goes(): void
+    {
+        $world = WorldWithoutDocker::of($this->docker);
+
+        $run = $this->docker->run("{$this->folder}/update.sh", $world->settings());
+
+        $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
+
+        $this->assertSame(
+            ["journal/app:{$this->commit}", "journal/credentials:{$this->commit}", "journal/web:{$this->commit}"],
+            $world->images(),
+        );
+
+        $this->docker->run("{$this->folder}/scripts/uninstall.sh", $world->settings());
+
+        $this->assertDirectoryDoesNotExist("{$this->docker->home}/build");
+        $this->assertDirectoryDoesNotExist($this->folder);
+    }
+
     public function test_a_release_that_does_not_start_makes_way_for_the_one_before_it(): void
     {
         File::put("{$this->docker->home}/breaks", '');

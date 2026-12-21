@@ -19,6 +19,7 @@ remove_cluster_journal() {
     connect_to_cluster "$folder" "$folder/.update" || return 1
     kubectl delete namespace "$namespace" --ignore-not-found --timeout=10m
     remove_cluster_images "$(cat .installed-commit)"
+    ! needs_k3s_rights "$context" || run_k3s_build "$folder" clear || :
 }
 
 # Removes the journal's volumes, with the database, the logins and the agents' work, and starts it anew on empty ones.
