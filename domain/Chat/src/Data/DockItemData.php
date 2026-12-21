@@ -5,17 +5,21 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
+use App\Http\Enums\IconStatus;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Dto\DockItemActionPair;
 use Domain\Chat\Enums\DockItemCloser;
+use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A card docked above a chat's message box: its record's card, whether it is pinned, and its pin and close actions.
+ * A card docked above a chat's message box: its record's card, whether the user keeps it there, whether it is done, and
+ * its pin and close actions. A failed card and a kept one are never done.
  */
 #[TypeScript]
 final class DockItemData extends JournalData
@@ -24,6 +28,7 @@ final class DockItemData extends JournalData
         public readonly string $key,
         public readonly RecordCardData $card,
         public readonly bool $isPinned,
+        public readonly bool $isFinished,
         public readonly PageActionData $pin,
         public readonly PageActionData $close,
         public readonly string $fromLabel,
@@ -40,6 +45,7 @@ final class DockItemData extends JournalData
             $item->id,
             $card,
             $item->is_pinned,
+            self::isFinished($item, $card),
             $actions->pin,
             $actions->close,
             __('chat.dock.from_label', ['chat' => $chat->label]),
@@ -85,7 +91,17 @@ final class DockItemData extends JournalData
     }
 
     /**
-     * What the pin action of the item does: pin it, or unpin it while it is pinned.
+     * Whether the card may go: its record has ended without failing, and the user does not keep it.
+     */
+    private static function isFinished(DockItem $item, RecordCardData $card): bool
+    {
+        $hasFailed = $card->iconStatus->isSameAs(new Some(IconStatus::Failed));
+
+        return $card->status->is(RecordCardStatus::Ended) && ! $hasFailed && ! $item->is_pinned;
+    }
+
+    /**
+     * What the pin action of the item does: keep it in the dock, or stop doing so while it is kept.
      */
     private static function pinLabelOf(DockItem $item): string
     {

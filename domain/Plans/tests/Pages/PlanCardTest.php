@@ -19,6 +19,7 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Http\PlanCard;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
@@ -58,14 +59,14 @@ final class PlanCardTest extends EngineTestCase
 
         $after = $this->cardOf($planId)->value?->text->get();
 
-        $this->assertSame(__('plans.progress_line.of_tasks_done', [
-            'finished_task_count' => 0,
-            'task_count' => 2,
+        $this->assertSame(__('plans.card.from_plan.progress', [
+            'finished' => 0,
+            'total' => 2,
         ]), $before);
 
-        $this->assertSame(__('plans.progress_line.of_tasks_done', [
-            'finished_task_count' => 1,
-            'task_count' => 2,
+        $this->assertSame(__('plans.card.from_plan.progress', [
+            'finished' => 1,
+            'total' => 2,
         ]), $after);
 
         $this->assertSame(PlanStatus::Draft->label(), $this->cardOf($planId)->badge->label);
@@ -91,9 +92,41 @@ final class PlanCardTest extends EngineTestCase
 
         $cards = $this->domain(RecordCardRegistry::class)->cardsOf($references);
 
-        $this->assertCount(2, DB::getQueryLog());
+        $this->assertCount(3, DB::getQueryLog());
         $this->assertSame(RecordCardStatus::Ended, $cards[$references[0]->toText()]->status);
         $this->assertSame(RecordCardStatus::Open, $cards[$references[1]->toText()]->status);
+    }
+
+    public function test_a_plan_names_the_task_that_goes_on_and_the_one_that_is_next_in_the_order_of_its_phases(): void
+    {
+        $this->actor();
+
+        $planId = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Dock', brief: 'Cards.')))->id;
+
+        foreach (['Read', 'Draw', 'Try'] as $title) {
+            $phase = $this->dispatch(
+                new CreatePhaseCommand($planId, CreatePhaseData::new(title: $title, goal: 'Works.')),
+            );
+
+            $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: $title, brief: 'It drops.')));
+
+            $this->dispatch(new AddPhaseTaskCommand($planId, $phase->id, $task->id));
+
+            $taskIds[$title] = $task->id;
+        }
+
+        $this->dispatch(new UpdateTaskCommand($taskIds['Read'], UpdateTaskData::new(status: TaskStatus::Cancelled)));
+        $this->dispatch(new UpdateTaskCommand($taskIds['Draw'], UpdateTaskData::new(status: TaskStatus::Started)));
+
+        $card = $this->cardOf($planId);
+
+        $this->assertSame([1, 3], [$card->finishedTaskCount, $card->taskCount]);
+        $this->assertSame('Draw', $card->currentTask->get());
+        $this->assertSame('Try', $card->nextTask->get());
+
+        $this->dispatch(new DeleteTaskCommand($taskIds['Try']));
+
+        $this->assertTrue($this->cardOf($planId)->nextTask->isEmpty());
     }
 
     /**

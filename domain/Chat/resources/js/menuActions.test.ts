@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
 import { MenuBinding, provideMenuCapability } from "@shared/menuActions";
-import executors, { chatMessage } from "./menuActions";
+import executors, { chatMessage, dockedCard } from "./menuActions";
 
 describe("the message actions", () => {
     it("run on the message the menu is bound to, with the reaction the action holds", () => {
@@ -22,5 +22,20 @@ describe("the message actions", () => {
         expect(controls.quote).toHaveBeenCalledOnce();
         expect(controls.copy).toHaveBeenCalledOnce();
         expect(controls.react).toHaveBeenCalledWith("🎉");
+    });
+});
+
+describe("the action of a docked card", () => {
+    it("shows the card the menu is bound to in a window", () => {
+        const showInWindow = vi.fn();
+        const binding = new MenuBinding({
+            key: "chat.dock-card",
+            subject: "d1",
+            capabilities: [provideMenuCapability(dockedCard, { showInWindow })],
+        });
+
+        executors["chat.show-in-window"].execute({ type: "chat.show-in-window" } as never, { binding } as never);
+
+        expect(showInWindow).toHaveBeenCalledOnce();
     });
 });

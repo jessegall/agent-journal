@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
+import Chip from "@components/display/Chip.vue";
 import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
 import PanelItemIcon from "@components/list/PanelItemIcon.vue";
@@ -80,6 +81,11 @@ const settingsPlace = computed(() =>
                         <span class="mr-1.5 text-text-4 tabular-nums" data-panel-item-number>#{{ item.number }}</span>
                     </template>
                     <span :class="{ 'font-medium': hasLine && size !== 'compact' }">{{ shown(item.label) }}</span>
+                    <template v-if="item.badge">
+                        <Chip class="ml-1.5 align-[1px]" variant="faint" :title="item.badge.hint" data-item-badge>
+                            {{ item.badge.label }}
+                        </Chip>
+                    </template>
                     <template v-if="item.iconStatusLabel">
                         <span class="sr-only">{{ item.iconStatusLabel }}</span>
                     </template>

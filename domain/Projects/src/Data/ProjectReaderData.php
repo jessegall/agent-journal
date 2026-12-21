@@ -8,14 +8,11 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Data\DialogReferenceData;
-use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderNoticeData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\UsageData;
 use Domain\Projects\Enums\ProjectLinkStatus;
-use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLink;
@@ -37,7 +34,7 @@ final class ProjectReaderData extends RecordReaderData
     /**
      * The access line.
      */
-    private const string ACCESS_LINE = './scripts/folder-access.sh';
+    public const string ACCESS_LINE = './scripts/folder-access.sh';
 
     /**
      * The project with its folder, and the line that links a folder of the user's machine while its link waits, or the
@@ -221,7 +218,7 @@ final class ProjectReaderData extends RecordReaderData
     /**
      * Whether a restore of the backup was tested, or why not.
      */
-    private static function restoreTestOf(ProjectBackup $backup): string
+    public static function restoreTestOf(ProjectBackup $backup): string
     {
         if ($backup->is_restore_tested) {
             return __('projects.reader.backup_tested');
@@ -320,10 +317,7 @@ final class ProjectReaderData extends RecordReaderData
         }
 
         if ($storage->isDeletable()) {
-            $values['action'] = PageActionData::dialog(
-                __('projects.storage_delete_dialog.delete'),
-                DialogReferenceData::forRecord(DeleteStorageDialog::class, $storage->id),
-            );
+            $values['action'] = ProjectActionsData::deleteStorageActionOf($storage);
         }
 
         return ReaderLineData::from($values);
@@ -407,7 +401,7 @@ final class ProjectReaderData extends RecordReaderData
      * @param  ProjectStorage  $storage
      * @return Option<UsageData>
      */
-    private static function spaceOf(ProjectStorage $storage): Option
+    public static function spaceOf(ProjectStorage $storage): Option
     {
         $isMeasured = $storage->free_bytes->isDefined() && $storage->total_bytes->getOrElse(0) > 0;
 

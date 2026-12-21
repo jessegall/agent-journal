@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, PageComponentData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, PageComponentData } from '../core';
 export type CommentActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -61,6 +61,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type CommentReceiptResource = {
 readonly id: string,

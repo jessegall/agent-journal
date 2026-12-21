@@ -11,6 +11,7 @@ import { markLiveReloadsAutomatic } from "@shared/automaticRequests";
 import { forgetPrivateAtSignOut } from "@shared/privateStorage";
 import { RequestBurstMiddleware } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
+import { historyClaimRegistry } from "@/framework/historyClaims";
 import { pressedControlRegistry } from "@/framework/pressedControls";
 import { MaintenanceWaitMiddleware } from "@/framework/maintenanceWait";
 import { versionReloader } from "@/framework/versionReloader";
@@ -25,6 +26,7 @@ import.meta.hot?.dispose(browserErrors.stop);
 
 markLiveReloadsAutomatic();
 pressedControlRegistry.watchPresses();
+historyClaimRegistry.watchHistory();
 versionReloader.watchTyping();
 forgetPrivateAtSignOut();
 

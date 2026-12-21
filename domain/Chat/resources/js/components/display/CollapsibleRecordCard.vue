@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
-import RecordCardIcon from "./RecordCardIcon.vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
+import CardLineIcon from "./CardLineIcon.vue";
 import RecordCardValue from "./RecordCardValue.vue";
 import Icon from "@components/icon/Icon.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
@@ -11,15 +12,16 @@ import type { StateTone } from "@generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 
 /**
- * A record's card that folds to one line with its icon, state, kind, title and one value; open, a long title shows whole and its
- * body, which brings its own padding, stands under it. The buttons given to it stand beside them, `openControls` only
- * while it is open. A changed state colours the card once; its parent draws the frame.
+ * A record's card that folds to one line: its icon with its state, its kind, its title, one value, what can be done at
+ * once and the controls given to it. Open, a long title wraps and its body, which brings its own padding, stands under it.
+ * A changed state colours the card once; its parent draws the frame. In a window it fills the height it is given.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     card: RecordCardData;
+    isInWindow?: boolean;
 }>();
 
 defineEmits<{
@@ -49,7 +51,10 @@ const bodyId = useId();
 
 // ----------[ Computed ]----------
 
-const toggleLabel = computed(() => `${props.card.label}: ${props.card.title}, ${props.card.badge.label}`);
+const isDone = computed(() => props.card.status === "ended" && props.card.iconStatus !== "failed");
+const isWaiting = computed(() => props.card.value?.tone === "waiting");
+const state = computed(() => (isWaiting.value ? props.card.value?.text : props.card.badge.label));
+const toggleLabel = computed(() => `${props.card.label}: ${props.card.title}, ${state.value}`);
 
 // ----------[ Watchers ]----------
 
@@ -67,7 +72,13 @@ function wash(): void {
 </script>
 
 <template>
-    <article class="relative overflow-clip" :data-card-open="isOpen || undefined" data-record-card>
+    <article
+        class="relative overflow-clip"
+        :class="isInWindow && 'flex min-h-full flex-col'"
+        :data-card-open="isOpen || undefined"
+        :data-card-window="isInWindow || undefined"
+        data-record-card
+    >
         <template v-if="washes">
             <span
                 :key="washes"
@@ -75,9 +86,11 @@ function wash(): void {
                 :class="WASH_TONES[card.badge.tone]"
             />
         </template>
-        <div class="sticky top-0 z-1 flex min-h-[34px] items-start gap-1 bg-bg-2 pr-2">
+        <div
+            class="sticky top-0 z-1 flex min-h-9 items-start gap-0.5 bg-bg-2 pr-2 @max-[480px]:min-h-11 @max-[480px]:pr-1"
+        >
             <BaseButton
-                class="flex min-h-[34px] min-w-0 flex-1 items-center gap-1.5 py-1 pr-1.5 pl-3 text-left text-small text-text-3 hover:text-text-2"
+                class="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5 pr-2 pl-3 text-left text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus @max-[480px]:min-h-11"
                 :aria-expanded="isOpen"
                 :aria-controls="bodyId"
                 :aria-label="toggleLabel"
@@ -90,29 +103,35 @@ function wash(): void {
                     class="shrink-0 transition-transform duration-(--duration-pop) ease-journal motion-reduce:transition-none"
                     :class="isOpen && 'rotate-90'"
                 />
-                <RecordCardIcon :card="card" />
+                <CardLineIcon :card="card" />
                 <span class="max-w-[40%] shrink-0 truncate @max-[480px]:hidden">{{ card.label }}</span>
                 <span
-                    class="min-w-0 flex-1 text-body font-medium text-text"
-                    :class="isOpen ? 'text-pretty [overflow-wrap:anywhere]' : 'truncate'"
-                    data-record-card-line-title
+                    class="flex min-w-0 flex-1 items-center gap-2"
+                    :class="isOpen && '@max-[480px]:flex-col @max-[480px]:items-start @max-[480px]:gap-0'"
                 >
-                    {{ shown(card.title) }}
+                    <span
+                        class="min-w-0 flex-1 text-body"
+                        :class="[
+                            isOpen ? 'text-pretty [overflow-wrap:anywhere]' : 'truncate',
+                            isDone ? 'text-text-2' : 'font-medium text-text',
+                        ]"
+                        data-record-card-line-title
+                    >
+                        {{ shown(card.title) }}
+                    </span>
+                    <template v-if="card.value">
+                        <RecordCardValue :value="card.value" :class="isWaiting && '@max-[480px]:hidden'" />
+                    </template>
                 </span>
-                <template v-if="card.value">
-                    <RecordCardValue :value="card.value" />
-                </template>
             </BaseButton>
-            <span
-                class="grid h-[34px] transition-[grid-template-columns,opacity] duration-(--duration-pop) ease-journal motion-reduce:transition-none"
-                :class="isOpen ? 'grid-cols-[1fr] opacity-100' : 'grid-cols-[0fr] opacity-0'"
-                :inert="!isOpen"
-            >
-                <span class="flex min-w-0 items-center gap-1 overflow-hidden"><slot name="openControls" /></span>
+            <span class="flex h-9 flex-none items-center gap-0.5 @max-[480px]:h-11">
+                <template v-if="card.action">
+                    <PageActionButton class="mr-1 @max-[480px]:h-8" :action="card.action" data-record-card-action />
+                </template>
+                <slot name="controls" />
             </span>
-            <span class="flex h-[34px] flex-none items-center gap-1"><slot name="controls" /></span>
         </div>
-        <FoldRegion :id="bodyId" :is-open="isOpen">
+        <FoldRegion :id="bodyId" :is-open="isOpen" :class="isInWindow && isOpen && 'relative flex-1'">
             <template v-if="card.body">
                 <component :is="pageComponent(card.body)" :card="card" @changed="$emit('changed')" />
             </template>

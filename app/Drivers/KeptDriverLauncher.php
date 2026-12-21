@@ -20,7 +20,8 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 
 /**
@@ -39,6 +40,13 @@ final readonly class KeptDriverLauncher
      */
     private const string KEEP_COMMAND = '/usr/local/bin/journal-provider-keep';
 
+    /**
+     * How often to look whether a closed driver is gone, and how long to wait between.
+     */
+    private const int GONE_TRIES = 60;
+
+    private const int GONE_MILLISECONDS = 100;
+
     public function __construct(
         private DockerService $docker,
         private DriverCommandWriter $writer,
@@ -47,7 +55,6 @@ final readonly class KeptDriverLauncher
         private DriverRunStore $runs,
         private CommandBus $commands,
         private Settings $settings,
-        private Filesystem $files,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
     ) {}
@@ -65,7 +72,7 @@ final readonly class KeptDriverLauncher
      */
     public function hasOpenDriver(string $actorId): bool
     {
-        return $this->isOn() && $this->kept->find($actorId)->filter($this->hasFolder($actorId, ?))->isDefined();
+        return $this->isOn() && $this->kept->find($actorId)->filter($this->isRunning($actorId, ?))->isDefined();
     }
 
     /**
@@ -89,7 +96,12 @@ final readonly class KeptDriverLauncher
                 }
 
                 $connection->close();
+
+                $this->waitUntilGone($start->actorId, $driver);
             }
+
+            // The container's user empties the folder and cannot remove it.
+            File::deleteDirectory($this->folderOf($start->actorId, $driver));
         }
 
         return $this->startNew($start, $containerId, $digest);
@@ -116,6 +128,22 @@ final readonly class KeptDriverLauncher
         $connection = new SocketConnection($this->socketOf($start->actorId, $driver));
 
         return new KeptConnection($connection, $this->kept, $start->actorId, $driver, hasSaidOpen: false);
+    }
+
+    /**
+     * Waits until a driver that was closed has ended, which empties its folder: two of them at once would hold the same
+     * session, and the second one is refused.
+     */
+    private function waitUntilGone(string $actorId, KeptDriverData $driver): void
+    {
+        $tries = 0;
+
+        while ($this->isRunning($actorId, $driver) && $tries < self::GONE_TRIES) {
+            clearstatcache();
+            Sleep::for(self::GONE_MILLISECONDS)->milliseconds();
+
+            $tries++;
+        }
     }
 
     /**
@@ -160,11 +188,19 @@ final readonly class KeptDriverLauncher
     }
 
     /**
-     * Whether the folder of the driver is there, which goes when the driver ends. Connecting to look would end it.
+     * Whether the driver has not ended yet, which removes its group file. Connecting to look would end it.
      */
-    private function hasFolder(string $actorId, KeptDriverData $driver): bool
+    private function isRunning(string $actorId, KeptDriverData $driver): bool
     {
-        return $this->files->exists($this->folderOf($actorId, $driver));
+        return File::exists($this->groupFileOf($actorId, $driver));
+    }
+
+    /**
+     * The file that is there for as long as the driver runs.
+     */
+    private function groupFileOf(string $actorId, KeptDriverData $driver): string
+    {
+        return $this->folderOf($actorId, $driver).'/provider.group';
     }
 
     private function socketOf(string $actorId, KeptDriverData $driver): UnixSocket

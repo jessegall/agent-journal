@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Drivers\Data\TerminalProcessStartData;
 use App\Drivers\Data\TerminalProcessWorkData;
+use App\Drivers\Data\TerminalSubagentStartData;
 use App\Engine\Options\Option;
 use Illuminate\Cache\CacheManager;
 use Override;
@@ -42,6 +43,15 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     public function addStop(string $actorId, string $processId): void
     {
         $this->add($actorId, TerminalProcessWorkData::ofStop($processId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addSubagent(string $parentActorId, TerminalSubagentStartData $subagent): void
+    {
+        $this->add($parentActorId, TerminalProcessWorkData::ofSubagent($subagent));
     }
 
     /**

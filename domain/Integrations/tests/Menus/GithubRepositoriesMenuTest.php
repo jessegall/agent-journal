@@ -20,7 +20,7 @@ final class GithubRepositoriesMenuTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
-    public function test_the_repositories_of_the_connected_account_can_be_cloned_from_the_menu(): void
+    public function test_a_repository_of_the_connected_account_goes_on_to_the_choice_of_its_branch(): void
     {
         $this->fakeSecrets();
 
@@ -34,7 +34,7 @@ final class GithubRepositoriesMenuTest extends EngineTestCase
 
         $this->fakeGithub();
 
-        $this->connectedAccount($this->actor());
+        $account = $this->connectedAccount($this->actor());
 
         $mark = MenuReferenceData::to(GithubRepositoriesMenu::class, GithubRepositoriesMenu::SUBJECT)->mark;
 
@@ -43,7 +43,15 @@ final class GithubRepositoriesMenuTest extends EngineTestCase
 
         $reply = $this->menuReply($mark);
 
-        $this->assertSame(self::READABLE_REPOSITORY, $reply['menu']['groups'][0]['items'][0]['label']);
+        $item = $reply['menu']['groups'][0]['items'][0];
+
+        $choosing = route('setup.connect.github.account.repository.choose', [
+            'integration' => $account->id,
+            'repository' => self::READABLE_REPOSITORY,
+        ]);
+
+        $this->assertSame(self::READABLE_REPOSITORY, $item['label']);
+        $this->assertSame($choosing, $item['action']['page']['href']);
 
         $this->assertSame(
             DialogReferenceData::to(GithubProjectDialog::class)->key,

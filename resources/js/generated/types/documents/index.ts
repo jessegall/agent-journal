@@ -1,4 +1,4 @@
-import { RecordReaderData, BreadcrumbData, PanelItemData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, EditorTextData, ChildScreenTabData, PagePanelData, EditorDetailData, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
+import { RecordReaderData, BreadcrumbData, PanelItemData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, EditorTextData, ChildScreenTabData, PagePanelData, EditorDetailData, ListItemGroupData, ReaderSettingData, BadgeData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
 import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 import { CommentPanelData } from '../comments';
@@ -51,6 +51,7 @@ readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
 export type DocumentCardData = {
+readonly start: string,
 readonly label: string,
 readonly title: string,
 readonly icon: Icon,
@@ -61,6 +62,7 @@ readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
 };
 export type DocumentChapterData = {
 readonly chapter: number,
@@ -128,6 +130,7 @@ readonly group: ListItemGroupData | null,
 readonly note: string | null,
 readonly settings: ReaderSettingData[],
 readonly number: number | null,
+readonly badge: BadgeData | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -176,6 +179,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type DocumentReadingData = {
 readonly document: number,

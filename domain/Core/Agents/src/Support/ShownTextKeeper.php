@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Support;
+
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Sessions\Dto\RunOrigin;
+
+/**
+ * Keeps what an agent wrote in a turn that did not finish as its message, so nothing the user could read is lost.
+ */
+final readonly class ShownTextKeeper
+{
+    public function __construct(private ShownTextWriter $texts, private CommandBus $commands) {}
+
+    /**
+     * Writes the text of the run that stands in no message yet.
+     */
+    public function keep(RunOrigin $origin): void
+    {
+        foreach ($this->texts->batchesOfStopped($origin) as $batch) {
+            foreach ($batch->steps as $command) {
+                $this->commands->dispatch($command);
+            }
+        }
+    }
+}

@@ -35,7 +35,7 @@ function choose(label: string, isChosen: boolean, takesSeveral: boolean): void {
     >
         <template v-for="choice in choices" :key="choice.label">
             <label
-                class="flex cursor-pointer items-start gap-2.5 border-b border-line px-3 py-2 last:border-b-0 hover:bg-hover has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus"
+                class="flex cursor-pointer items-start gap-2.5 border-b border-line px-3 py-2 @max-[480px]:py-2.5 last:border-b-0 hover:bg-hover has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus"
                 :class="{ 'bg-hover': chosen.includes(choice.label) }"
                 :data-question-choice="choice.label"
             >

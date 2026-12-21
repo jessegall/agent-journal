@@ -31,6 +31,7 @@ use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
@@ -257,6 +258,10 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             }
 
             $endedRun = DriverRun::query()->findOrFail($runId);
+
+            if ($sessionId->isDefined() && ! $collector->hasEnded && $endedRun->isActive()) {
+                throw TurnBrokenOff::inRun($origin);
+            }
 
             $collector->refusedStopTexts = $endedRun->textsOfRefusedStops();
             $collector->hasJustAnswered = $endedRun->hasJustAnswered();

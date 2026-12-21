@@ -83,6 +83,11 @@ final class TurnCollector implements DriverListener
      */
     private Option $finalText;
 
+    /**
+     * Whether the driver said how the turn ended, well or not.
+     */
+    public private(set) bool $hasEnded = false;
+
     private bool $isCompleted = false;
 
     /**
@@ -119,6 +124,7 @@ final class TurnCollector implements DriverListener
             return;
         }
 
+        $this->hasEnded = true;
         $this->finalText = $output->text;
         $this->isCompleted = $output->type->is(DriverOutputType::TurnCompleted);
     }

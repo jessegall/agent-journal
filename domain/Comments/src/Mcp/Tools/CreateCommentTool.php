@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use App\Http\Support\SafeMarkdown;
 use App\Mcp\CommandTool;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
@@ -66,7 +67,7 @@ final class CreateCommentTool extends CommandTool
     private function quotedOnce(CreateCommentData $data): CreateCommentData
     {
         foreach ($data->quote as $quote) {
-            $shownQuote = QuotedTextReader::plainTextOf($quote);
+            $shownQuote = SafeMarkdown::plainTextOf($quote);
             $count = $this->texts->countIn(RecordReference::fromText($data->record), $shownQuote);
 
             if ($count > 1) {

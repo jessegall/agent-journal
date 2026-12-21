@@ -3,6 +3,7 @@ import type {
     EditMessageMenuActionData,
     OpenPinMenuActionData,
     SetExpandedMenuActionData,
+    ShowInWindowMenuActionData,
     QuoteMessageMenuActionData,
     ReactToMessageMenuActionData,
     ReplyToMessageMenuActionData,
@@ -23,6 +24,9 @@ export const chatMessage = menuCapability<ChatMessageControls>("chat message");
 
 /** What a pin at the top of a chat lends to its menu: opening it as a press on it does. */
 export const chatPin = menuCapability<{ open: () => void }>("chat pin");
+
+/** What a docked card lends to its menu: showing it in a window of its own. */
+export const dockedCard = menuCapability<{ showInWindow: () => void }>("docked card");
 
 /** The controls of the message the menu is bound to. */
 function controlsOf(context: Execution): ChatMessageControls {
@@ -57,6 +61,10 @@ export default {
     },
     "chat.open-pin": {
         execute: (action: OpenPinMenuActionData, context: Execution) => context.binding.require(chatPin).open(),
+    },
+    "chat.show-in-window": {
+        execute: (action: ShowInWindowMenuActionData, context: Execution) =>
+            context.binding.require(dockedCard).showInWindow(),
     },
     "chat.set-expanded": {
         execute: (action: SetExpandedMenuActionData, context: Execution) => setExpanded(action, context),

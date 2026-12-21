@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
-import IconButton from "@components/button/IconButton.vue";
+import { computed, useTemplateRef } from "vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
-import FinishedCardsLine from "./FinishedCardsLine.vue";
-import DockedCard from "./DockedCard.vue";
+import type { ChatDockData, DockItemData } from "@generated/types/chat";
 import { useDockFolds } from "../../composables/useDockFolds";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
-import type { ChatDockData, DockItemData } from "@generated/types/chat";
+import DockedCard from "./DockedCard.vue";
+import DockFold from "./DockFold.vue";
+import DockFoldList from "./DockFoldList.vue";
+import DockTopLine from "./DockTopLine.vue";
+import FinishedCardsLine from "./FinishedCardsLine.vue";
+import { moveFocusFrom, revealCard, waitsForViewer } from "./dockCards";
 
 /**
- * The cards docked above a chat's message box in one frame, the newest nearest it. Collapsed, it stays so until a card
- * it was collapsed without arrives; a new card arrives open and is scrolled to. Cards that are done share one line.
+ * The cards docked above a chat's message box in one frame, the newest nearest it. Several cards have a line on top that
+ * folds the dock to itself; it stays so until a card it was folded without arrives. A new card arrives open and is
+ * scrolled to, and cards that are done share one line. It is mounted anew for another chat.
  */
 
 // ----------[ Setup ]----------
@@ -26,7 +30,6 @@ const emit = defineEmits<{
 // ----------[ State ]----------
 
 const list = useTemplateRef<HTMLElement>("list");
-const arrivedKeys = ref<string[]>([]);
 
 // ----------[ Composables ]----------
 
@@ -37,24 +40,17 @@ const { isFloating } = useFloatingDockItems();
 
 const itemKeys = computed(() => props.dock.items.map((item) => item.key));
 const dockedItems = computed(() => props.dock.items.filter((item) => !isFloating(item.key)));
-const finishedItems = computed(() => dockedItems.value.filter(isFinished));
+const waitingCount = computed(() => dockedItems.value.filter(waitsForViewer).length);
+const finishedItems = computed(() => dockedItems.value.filter((item) => item.isFinished));
 const hasFinishedLine = computed(() => finishedItems.value.length > 1);
 const shownItems = computed(() => (hasFinishedLine.value ? dockedItems.value.filter(isLive) : dockedItems.value));
-const isOpen = computed(() => !folds.isDockCollapsed(props.dock.chatKey, itemKeys.value));
-const foldLabel = computed(() => (isOpen.value ? props.dock.foldLabel : props.dock.unfoldLabel));
-
-// ----------[ Watchers ]----------
-
-watch(() => [props.dock.chatKey, itemKeys.value] as const, showArrivals);
+const hasTopLine = computed(() => dockedItems.value.length > 1);
+const isOpen = computed(() => !hasTopLine.value || !folds.isDockCollapsed(props.dock.chatKey, itemKeys.value));
 
 // ----------[ Methods ]----------
 
-function isFinished(item: DockItemData): boolean {
-    return item.card.status === "ended" && item.card.iconStatus !== "failed" && !item.isPinned;
-}
-
 function isLive(item: DockItemData): boolean {
-    return !isFinished(item);
+    return !item.isFinished;
 }
 
 function toggle(): void {
@@ -63,81 +59,55 @@ function toggle(): void {
     folds.openDock(props.dock.chatKey);
 }
 
-function showArrivals(
-    [chatKey, keys]: readonly [string, string[]],
-    [chatKeyBefore, keysBefore]: readonly [string, string[]],
-): void {
-    const isSameChat = chatKey === chatKeyBefore;
-
-    arrivedKeys.value = isSameChat ? keys.filter((key) => !keysBefore.includes(key)) : [];
-
-    if (arrivedKeys.value.length) void nextTick(scrollToNewest);
+function reveal(card: Element | null | undefined): void {
+    if (card && list.value) void revealCard(card, list.value);
 }
 
-function scrollToNewest(): void {
-    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    list.value?.scrollTo({ top: list.value.scrollHeight, behavior: isStill ? "instant" : "smooth" });
+function revealOpened(key: string): void {
+    reveal(list.value?.querySelector(`[data-dock-key="${key}"]`));
 }
 
-function focusAfterClose(index: number): void {
-    void nextTick(() => focusNext(index));
-}
+async function passFocusOn(leaving: Element): Promise<void> {
+    const isTaken = await moveFocusFrom(leaving, list.value);
 
-function focusNext(index: number): void {
-    const closes = list.value?.querySelectorAll<HTMLElement>("[data-dock-close]") ?? [];
-    const next = closes[index + 1] ?? closes[index - 1];
-
-    if (next) return next.focus();
-
-    emit("emptied");
+    if (!isTaken) emit("emptied");
 }
 </script>
 
 <template>
-    <template v-if="dockedItems.length">
-        <section class="relative flex flex-col gap-1.5" :aria-label="dock.label" data-chat-dock>
-            <div :class="isOpen ? 'absolute right-0 bottom-full' : 'flex items-center justify-end'">
-                <IconButton
-                    :icon="isOpen ? 'chevron-down' : 'chevron'"
-                    size="xs"
-                    :label="foldLabel"
-                    :expanded="isOpen"
-                    data-dock-fold
-                    @click="toggle"
-                />
-            </div>
-            <FoldRegion :is-open="isOpen">
-                <div
-                    ref="list"
-                    class="@container flex max-h-[33vh] flex-col divide-y divide-line overflow-y-auto rounded-[10px] border border-line bg-bg-2"
-                    data-dock-list
-                >
-                    <template v-if="hasFinishedLine">
-                        <FinishedCardsLine :items="finishedItems" @closed="focusAfterClose(0)" />
-                    </template>
-                    <template v-for="(item, index) in shownItems" :key="item.key">
-                        <DockedCard
-                            :class="arrivedKeys.includes(item.key) && 'dock-card-arrive'"
-                            :item="item"
-                            @closed="focusAfterClose(index)"
+    <DockFold class="-mb-1.5" :is-shown="dockedItems.length > 0" @leaving="passFocusOn">
+        <section :aria-label="dock.label" data-chat-dock>
+            <div class="@container mb-1.5 overflow-clip rounded-[10px] border border-line bg-bg-2">
+                <DockFold :is-shown="hasTopLine">
+                    <div>
+                        <DockTopLine
+                            :class="isOpen && 'border-b border-line'"
+                            :count="dockedItems.length"
+                            :waiting-count="waitingCount"
+                            :is-open="isOpen"
+                            @toggle="toggle"
                         />
-                    </template>
-                </div>
-            </FoldRegion>
+                    </div>
+                </DockFold>
+                <FoldRegion :is-open="isOpen">
+                    <div ref="list" class="max-h-[50vh] overflow-x-hidden overflow-y-auto" data-dock-list>
+                        <DockFold :is-shown="hasFinishedLine" @leaving="passFocusOn">
+                            <FinishedCardsLine
+                                :class="shownItems.length > 0 && 'border-b border-line'"
+                                :items="finishedItems"
+                                :close-all="dock.closeFinished"
+                                @opened="revealOpened"
+                                @leaving="passFocusOn"
+                            />
+                        </DockFold>
+                        <DockFoldList :items="shownItems" @arrived="reveal" @leaving="passFocusOn">
+                            <template #default="{ item }">
+                                <DockedCard :item="item" @opened="revealOpened(item.key)" />
+                            </template>
+                        </DockFoldList>
+                    </div>
+                </FoldRegion>
+            </div>
         </section>
-    </template>
+    </DockFold>
 </template>
-
-<style>
-.dock-card-arrive {
-    animation: dock-card-arrive 240ms var(--ease-journal);
-}
-
-@keyframes dock-card-arrive {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-}
-</style>

@@ -126,6 +126,14 @@ final class PageActionData extends JournalData
     }
 
     /**
+     * The action under another name, where the words around it say what it is about.
+     */
+    public function named(string $label): self
+    {
+        return clone ($this, ['label' => $label]);
+    }
+
+    /**
      * The same action that cannot be chosen now, with the reason beside it.
      */
     public function withDisabledReason(string $reason): self

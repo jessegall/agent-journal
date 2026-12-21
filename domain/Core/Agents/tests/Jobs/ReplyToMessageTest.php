@@ -12,6 +12,7 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Live\RecordsChanged;
@@ -324,6 +325,20 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         Exceptions::assertReported(ValueError::class);
 
         $this->assertSame(AgentRefused::turnBroken()->getMessage(), $this->start()->failure->get()->reason);
+    }
+
+    public function test_an_answer_whose_driver_ends_halfway_stays_and_the_chat_says_so(): void
+    {
+        $lines = explode("\n", trim($this->recordingNamed(self::RECORDING)));
+        $unended = array_slice($lines, 0, -1);
+
+        Exceptions::fake();
+
+        $this->letAgentReply(self::QUESTION, $this->driverPlaying(implode("\n", $unended), self::QUESTION, ?));
+
+        Exceptions::assertReported(TurnBrokenOff::class);
+
+        $this->assertSame([AgentRefused::turnBroken()->getMessage(), 'apple'], $this->replies());
     }
 
     public function test_a_reply_with_a_key_is_replaced_by_a_notice(): void

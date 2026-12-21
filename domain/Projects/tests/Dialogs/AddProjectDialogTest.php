@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Dialogs;
 use App\Http\Data\DialogReferenceData;
 use Domain\Projects\Http\Dialogs\AddProjectDialog;
 use Domain\Projects\Http\Dialogs\FolderProjectDialog;
+use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
@@ -29,6 +30,7 @@ final class AddProjectDialogTest extends EngineTestCase
                 'step' => 1,
                 'count' => 3,
             ])
+            ->where('dialog.choice.layout.options.0.dialog.key', DialogReferenceData::to(NewProjectDialog::class)->key)
             ->where(
                 'dialog.choice.layout.options',
                 fn (Collection $options): bool => $options->contains(

@@ -55,12 +55,28 @@ final readonly class AgentAccountAccess
     {
         foreach ($this->current->acting() as $actor) {
             $isAllowed = $account->isAllowedFor($actor->actorId())
-                || $this->accountsFor($actor->actorId(), $account->provider)->contains($account);
+                || $this->accountsFor($actor->actorId(), $account->provider)->contains($account)
+                || $this->isLoginBeside($account, $actor->actorId());
 
             if (! $isAllowed) {
                 throw AccountRefused::notAllowed($account->label);
             }
         }
+    }
+
+    /**
+     * Whether the account is the login, on their own computer, of a user the actor works for as an agent on that computer.
+     */
+    private function isLoginBeside(Account $account, string $actorId): bool
+    {
+        foreach ($account->actor_id as $userId) {
+            return Agent::query()->forActorId($actorId)->option()
+                ->filter(static fn (Agent $agent): bool => $agent->isLocal())
+                ->map(fn (Agent $agent): bool => in_array($userId, $this->userIdsOf($agent), true))
+                ->getOrElse(false);
+        }
+
+        return false;
     }
 
     /**

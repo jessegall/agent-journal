@@ -142,7 +142,7 @@ final class KeptDriverLauncherTest extends EngineTestCase
         $second->close();
     }
 
-    public function test_a_turn_with_other_arguments_ends_the_open_driver_and_starts_its_own(): void
+    public function test_a_turn_with_other_arguments_starts_its_own_driver_once_the_open_one_is_gone(): void
     {
         $first = $this->turn('token-1');
         $program = $this->programOf($first, 'one');
@@ -151,11 +151,8 @@ final class KeptDriverLauncherTest extends EngineTestCase
 
         $second = $this->turn('token-2', model: 'opus');
 
+        $this->assertFalse(posix_kill((int) $program, 0));
         $this->assertNotSame($program, $this->programOf($second, 'two'));
-
-        while (posix_kill((int) $program, 0)) {
-            usleep(20_000);
-        }
 
         $second->close();
     }

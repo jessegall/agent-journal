@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\CodeBlockData;
 use App\Http\Data\PageActionData;
 use Domain\Integrations\Models\IntegrationChange;
+use Illuminate\Container\Container;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,6 +25,7 @@ final class IntegrationChangeDecisionData extends JournalData
      * @param  string  $outputLabel
      * @param  Option<PageActionData>  $allow  none for anyone but the owner, and once it is decided
      * @param  Option<PageActionData>  $refuse  none when allow is
+     * @param  string  $askedLine  who wants to send it
      */
     public function __construct(
         public readonly CodeBlockData $request,
@@ -30,6 +33,7 @@ final class IntegrationChangeDecisionData extends JournalData
         public readonly string $outputLabel,
         public readonly Option $allow,
         public readonly Option $refuse,
+        public readonly string $askedLine,
     ) {}
 
     /**
@@ -40,6 +44,7 @@ final class IntegrationChangeDecisionData extends JournalData
         $actions = IntegrationChangeActionsData::from($integrationChange)->actions;
 
         $address = $integrationChange->getAccount()->describedAddress();
+        $names = Container::getInstance()->make(ActorNameReader::class);
         $key = "integration-change.{$integrationChange->id}";
 
         return self::from([
@@ -50,6 +55,9 @@ final class IntegrationChangeDecisionData extends JournalData
             'outputLabel' => __('integrations.change.output'),
             'allow' => Option::fromArraysValue($actions, 0),
             'refuse' => Option::fromArraysValue($actions, 1),
+            'askedLine' => __('integrations.change.asked_line', [
+                'name' => $names->nameOf($integrationChange->actor_id),
+            ]),
         ]);
     }
 }

@@ -1,4 +1,4 @@
-import { RecordReaderData, BreadcrumbData, PanelItemData, ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
+import { RecordReaderData, BreadcrumbData, PanelItemData, ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, BadgeData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
 import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type ChatPlanPage = {
@@ -89,6 +89,11 @@ readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
 export type PlanCardData = {
+readonly finishedTaskCount: number,
+readonly taskCount: number,
+readonly doneLine: string,
+readonly currentTask: string | null,
+readonly nextTask: string | null,
 readonly label: string,
 readonly title: string,
 readonly icon: Icon,
@@ -99,6 +104,7 @@ readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
 };
 export type PlanCompletedPayload = {
 readonly number: number,
@@ -124,6 +130,7 @@ readonly group: ListItemGroupData | null,
 readonly note: string | null,
 readonly settings: ReaderSettingData[],
 readonly number: number | null,
+readonly badge: BadgeData | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -169,6 +176,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type PlanResource = {
 readonly id: string,

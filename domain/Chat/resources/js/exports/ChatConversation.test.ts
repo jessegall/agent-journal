@@ -308,6 +308,25 @@ it("sends a message without an answer again by itself, and says so only when non
     expect(page.findComponent(ChatRefusedMessage).props("text")).toBe("Hello");
 });
 
+it("shows a message sent again only once when it had arrived", async () => {
+    vi.useFakeTimers();
+    submit.mockClear();
+    const page = shallowMount(ChatConversation, { props: { conversation, entries: list() } });
+    const composer = page.findComponent(ChatComposer);
+    const own = entry("m2", "message", { isByViewer: true, text: "Hello" } as Partial<ChatEntryData>);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+    submit.mock.calls[0][1].onFinish();
+    await page.setProps({ newestEntries: list([entry("m1", "message"), own]) });
+    vi.runOnlyPendingTimers();
+    await nextTick();
+    vi.useRealTimers();
+
+    expect(submit).toHaveBeenCalledTimes(2);
+    expect(page.findComponent(ChatPendingMessage).exists()).toBe(false);
+});
+
 it("lets go of a message the server took", async () => {
     submit.mockClear();
     const page = shallowMount(ChatConversation, {

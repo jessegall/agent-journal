@@ -25,6 +25,7 @@ final class TerminalChatResource extends JournalResource
      * @param  string  $inboxId
      * @param  string  $projectId
      * @param  string  $driverRunId
+     * @param  Option<string>  $parentActorId
      * @param  string  $startCode
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
@@ -38,6 +39,7 @@ final class TerminalChatResource extends JournalResource
      * @param  bool  $isContinueAllowed
      * @param  bool  $skipsPermissions
      * @param  bool  $canType
+     * @param  Option<string>  $copyBranch
      */
     public function __construct(
         public readonly string $id,
@@ -46,6 +48,7 @@ final class TerminalChatResource extends JournalResource
         public readonly string $inboxId,
         public readonly string $projectId,
         public readonly string $driverRunId,
+        public readonly Option $parentActorId,
         public readonly string $startCode,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
@@ -59,5 +62,6 @@ final class TerminalChatResource extends JournalResource
         public readonly bool $isContinueAllowed,
         public readonly bool $skipsPermissions,
         public readonly bool $canType,
+        public readonly Option $copyBranch,
     ) {}
 }

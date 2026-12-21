@@ -1,0 +1,55 @@
+#!/bin/sh
+# Runs a subagent through run_headless with a mock Codex and a mock waiter, which hands over two lines, stops the turn of
+# a third and then ends the chat, or lets a fourth fail: headless-subagent.sh <folder> <root of the repository>
+set -u
+
+folder=$1
+root=$2
+JOURNAL_BUNDLE="$folder/bundle"
+JOURNAL_SERVER_FOLDER="$folder/server"
+JOURNAL_PROJECT_ROOT="$folder"
+config="$folder/server/chats/run2"
+export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT
+
+mkdir -p "$JOURNAL_BUNDLE/lib" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$config"
+: > "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
+: > "$JOURNAL_BUNDLE/lib/project-skills.sh"
+
+cat > "$JOURNAL_BUNDLE/wait-for-work.sh" <<'MOCK'
+give() {
+    while [ -e "$JOURNAL_DISPLAY_FOLDER/wake-line" ] || [ "$(grep -c . "$2/done")" != "$3" ]; do sleep 0.1; done
+    printf '%s' "$1" > "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
+    mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
+}
+: > "$2/done"
+give 'first line' "$2" 0
+give 'second line' "$2" 1
+give 'a long turn' "$2" 2
+while [ ! -e "$2/long" ]; do sleep 0.1; done
+: > "$JOURNAL_DISPLAY_FOLDER/interrupt"
+while [ -e "$JOURNAL_DISPLAY_FOLDER/interrupt" ]; do sleep 0.1; done
+[ "${AFTER:-}" != failure ] || { give 'broken' "$2" 2; sleep 20; }
+: > "$2/disconnected"
+MOCK
+
+cat > "$folder/tools/codex" <<'MOCK'
+#!/bin/sh
+prompt=$(cat)
+printf '%s < %s\n' "$*" "$prompt" >> "$CODEX_HOME/turns"
+printf '{"type":"thread.started","thread_id":"thread-1"}\n'
+case "$prompt" in
+    'a long turn') : > "$CODEX_HOME/long" && sleep 60 ;;
+    broken) printf '{"type":"turn.failed","error":{"message":"Not signed in."}}\n' && exit 1 ;;
+esac
+echo done >> "$CODEX_HOME/done"
+MOCK
+chmod +x "$folder/tools/codex"
+PATH="$folder/tools:$PATH"
+
+print_text() { printf '%s' "$1"; }
+. "$root/domain/Terminals/resources/terminal/lib/headless.sh"
+. "$root/resources/terminal-drivers/codex/lib/drivers/codex.sh"
+
+run_headless codex "$config" gpt-6-luna low --skip
+printf 'failure=%s\n' "$HEADLESS_FAILURE" >> "$config/turns"
+cat "$config/turns"

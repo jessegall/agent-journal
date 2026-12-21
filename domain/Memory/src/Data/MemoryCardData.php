@@ -11,6 +11,7 @@ use App\Http\Data\ReaderStateData;
 use App\Http\Enums\StateTone;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Data\RecordCardValueData;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Models\Memory;
@@ -63,7 +64,7 @@ final class MemoryCardData extends RecordCardData
 
         $status = $isFaded ? RecordCardStatus::Ended : RecordCardStatus::Open;
 
-        return new self(
+        $card = new self(
             __('memory.card.from_memory.label', ['number' => $memory->number]),
             Str::limit($memory->text, self::TITLE_LENGTH),
             $badge,
@@ -71,6 +72,8 @@ final class MemoryCardData extends RecordCardData
             route('memories.show', $memory->id),
             $memory->text,
         );
+
+        return $card->withValue(RecordCardValueData::text(self::badgeLabelOf($memory)));
     }
 
     /**

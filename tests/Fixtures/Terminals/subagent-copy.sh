@@ -1,0 +1,32 @@
+#!/bin/sh
+# Makes the copy of a subagent, leaves work in it or not, ends it, and tells what is left: subagent-copy.sh <folder>
+# <root of the repository> <nothing|a file|a commit>
+set -u
+
+HOME=$1
+JOURNAL_PROJECT_ROOT="$1/project"
+SUBAGENT_BRANCH=journal/ada-1
+SUBAGENT_PARENT_ROOT=$JOURNAL_PROJECT_ROOT
+export HOME
+
+mkdir -p "$JOURNAL_PROJECT_ROOT"
+cd "$JOURNAL_PROJECT_ROOT" || exit 1
+git init -q
+git config user.email ada@example.com
+git config user.name Ada
+git commit -q --allow-empty -m start
+
+. "$2/domain/Terminals/resources/terminal/lib/headless.sh"
+
+JOURNAL_PROJECT_ROOT=$(prepare_subagent_folder "$SUBAGENT_BRANCH") || exit 1
+cd "$JOURNAL_PROJECT_ROOT" || exit 1
+printf 'on %s\n' "$(git branch --show-current)"
+case "$3" in
+    'a file') echo work > work.txt ;;
+    'a commit') git commit -q --allow-empty -m work ;;
+esac
+remove_finished_copy
+[ -d "$JOURNAL_PROJECT_ROOT" ] && echo 'copy kept'
+git -C "$SUBAGENT_PARENT_ROOT" show-ref --quiet "$SUBAGENT_BRANCH" && echo 'branch kept'
+JOURNAL_PROJECT_ROOT=$SUBAGENT_PARENT_ROOT
+cd "$(prepare_subagent_folder "$SUBAGENT_BRANCH")" && printf 'again on %s\n' "$(git branch --show-current)"

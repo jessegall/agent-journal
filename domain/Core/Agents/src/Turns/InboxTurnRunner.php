@@ -17,6 +17,7 @@ use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Sessions\Contracts\SessionRunner;
 use App\Engine\Sessions\Dto\TurnReply;
+use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Sessions\SessionSettings;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
@@ -27,6 +28,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentStartsReader;
+use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Agents\Support\UserChatReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -46,6 +48,7 @@ final readonly class InboxTurnRunner
         private AgentAccountAccess $access,
         private StartRecorder $starts,
         private AgentStartsReader $startsReader,
+        private ShownTextKeeper $texts,
     ) {}
 
     /**
@@ -129,7 +132,7 @@ final readonly class InboxTurnRunner
     /**
      * Runs the turn on the prompt, which holds these messages, oldest first: the agent has read exactly those once its
      * driver takes the prompt, and its reply is to the newest of them, or for its user when that one answers the agent. A turn that ends without a reply, such as one that
-     * failed, writes nothing.
+     * failed, writes nothing; of one that broke off, what the user could read stays.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
@@ -148,7 +151,14 @@ final readonly class InboxTurnRunner
         $actor = $this->actors->actorOf($actorId);
         $newestId = Option::fromValue(array_key_last($versions));
         $delivery = $this->deliveryOf($actorId, $inboxId, $versions);
-        $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
+
+        try {
+            $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
+        } catch (TurnBrokenOff $broken) {
+            $this->texts->keep($broken->origin);
+
+            throw $broken;
+        }
 
         $this->starts->finish($actorId, $inboxId);
 

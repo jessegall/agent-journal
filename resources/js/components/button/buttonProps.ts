@@ -12,9 +12,9 @@ export type ButtonProps = {
 };
 
 /**
- * What a button with words in a frame takes too: its size, and whether it fills its place with its words centred.
+ * What a button with words in a frame takes too: its size, where touch is small with a mouse and easy to hit with a finger, and whether it fills its place with its words centred.
  */
 export type FramedButtonProps = ButtonProps & {
-    size?: "small" | "normal" | "large";
+    size?: "small" | "touch" | "normal" | "large";
     isWide?: boolean;
 };

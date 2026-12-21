@@ -17,6 +17,7 @@ withDefaults(defineProps<FramedButtonProps & { colors: string }>(), {
 
 const SIZE_CLASSES = {
     small: "h-6 px-[9px] text-small",
+    touch: "h-6 px-[9px] text-small pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.25 pointer-coarse:after:inset-x-0",
     normal: "h-7 px-[11px] text-field",
     large: "h-9 px-3 text-field",
 } as const;

@@ -28,7 +28,7 @@ final class InstallReadyMenuTest extends EngineTestCase
 
     public function test_each_way_to_complete_the_install_sets_whether_the_build_cache_is_kept(): void
     {
-        $list = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[4];
+        $list = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[5];
 
         $expected = [
             MenuAction::setValue('build_cache', 'keep')->selection(),
@@ -45,7 +45,7 @@ final class InstallReadyMenuTest extends EngineTestCase
 
     public function test_the_keys_choose_open_the_address_and_esc_closes_the_finished_install(): void
     {
-        $keys = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[5];
+        $keys = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[6];
 
         $expected = [
             MenuAction::choose()->selection(),

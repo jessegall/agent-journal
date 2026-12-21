@@ -26,7 +26,7 @@ final readonly class UndockItemsHandler extends CommandHandler
         $items = DockItem::query()->openOfRecord($record)->get()->values()->all();
 
         foreach ($items as $item) {
-            $item->closeForRecord($data);
+            $item->closeWithOthers($data);
         }
 
         return $items;

@@ -64,6 +64,7 @@ use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
+use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\States\AgentsRootState;
@@ -144,6 +145,7 @@ use Override;
         InboxSubject::class,
         AccountMenu::class,
         FirstWordsReceiver::class,
+        AssignmentAnswer::class,
     ],
 )]
 final readonly class AgentsDomain implements Domain

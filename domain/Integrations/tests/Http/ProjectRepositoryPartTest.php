@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Http;
+
+use App\Http\Data\DialogReferenceData;
+use App\Http\Enums\StateTone;
+use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
+use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
+use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
+use Domain\Integrations\Data\UpdateRepositoryImportData;
+use Domain\Integrations\Models\RepositoryImport;
+use Domain\Integrations\Resources\RepositoryImportResource;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
+use Illuminate\Support\Collection;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\EngineTestCase;
+
+final class ProjectRepositoryPartTest extends EngineTestCase
+{
+    use SeedsIntegrations;
+
+    public function test_a_clone_that_failed_says_why_and_offers_to_clone_again(): void
+    {
+        $failed = $this->failedImport();
+
+        $this->showsPageOf($failed, fn (AssertableInertia $page) => $page
+            ->where('sections.state.label', __('integrations.project_page.state.failed'))
+            ->has('sections.notices', 1)
+            ->where('sections.notices.0.tone', StateTone::Danger->value)
+            ->where('sections.notices.0.text', __('integrations.clone.commit_gone'))
+            ->where('sections.notices.0.actions.0.label', __('integrations.reclone_menu.clone_again'))
+            ->where('sections.ways', [])
+            ->where('sections.removal.rows.0.line', __('projects.page.removal.nothing_lost')));
+    }
+
+    public function test_a_project_being_cloned_shows_only_what_is_brought_in(): void
+    {
+        $failed = $this->failedImport();
+
+        $this->dispatch(new StartRepositoryReimportCommand($failed->id));
+
+        $this->showsPageOf($failed, fn (AssertableInertia $page) => $page
+            ->where('sections.state.label', __('integrations.project_page.state.coming'))
+            ->has('sections.notices', 1)
+            ->where('sections.notices.0.tone', StateTone::Busy->value)
+            ->where('sections.notices.0.text', str_contains(?, self::READABLE_BRANCH))
+            ->missing('sections.files')
+            ->missing('sections.agents')
+            ->where('sections.ways', []));
+    }
+
+    public function test_a_cloned_project_shows_the_repository_with_the_branch_and_commit_it_came_from(): void
+    {
+        $failed = $this->failedImport();
+        $again = $this->dispatch(new StartRepositoryReimportCommand($failed->id));
+
+        $this->dispatch(new UpdateRepositoryImportCommand($again->id, UpdateRepositoryImportData::cloned()));
+
+        $commit = RepositoryImport::query()->findOrFail($again->id)->shortCommit();
+
+        $this->showsPageOf($failed, fn (AssertableInertia $page) => $page
+            ->where('sections.notices', [])
+            ->where('sections.files.rows', [])
+            ->where('sections.files.places', fn (Collection $places): bool => $places->contains(
+                static fn (array $place): bool => $place['key'] === 'repository'
+                    && $place['commit']['branch'] === self::READABLE_BRANCH
+                    && $place['commit']['commit'] === $commit
+                    && str_starts_with($place['actions'][0]['href'], 'https://github.com/'),
+            ))
+            ->where('sections.moments', fn (Collection $moments): bool => $moments->contains(
+                'text',
+                __('integrations.project_page.fetched_moment', ['branch' => self::READABLE_BRANCH]),
+            )));
+    }
+
+    public function test_a_project_without_files_can_also_get_a_repository_from_github(): void
+    {
+        $this->actor();
+
+        $empty = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Empty')));
+
+        $this->get("/projects/{$empty->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sections.ways', fn (Collection $ways): bool => $ways->contains(
+                'title',
+                __('integrations.project_page.way.title'),
+            )));
+    }
+
+    public function test_a_project_on_no_repository_can_be_published_from_the_empty_place_of_github(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $this->connectedAccount($this->actor());
+
+        $project = $this->publishableProject();
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sections.files.places', fn (Collection $places): bool => $places->contains(
+                static fn (array $place): bool => $place['key'] === 'repository'
+                    && $place['isEmpty']
+                    && $place['actions'][0]['dialog']['key']
+                        === DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key,
+            )));
+    }
+
+    /**
+     * Opens the page of the import's project and checks it.
+     *
+     * @param  RepositoryImportResource  $import
+     * @param  callable(AssertableInertia): AssertableInertia  $check
+     */
+    private function showsPageOf(RepositoryImportResource $import, callable $check): void
+    {
+        $this->get(route('projects.show', $import->projectId->get()))->assertInertia($check);
+    }
+}

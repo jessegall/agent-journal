@@ -58,7 +58,7 @@ function answer(names: string[], overrides: Record<string, unknown> = {}): Page 
 
 function show(page: Page): Page {
     middleware.handlers().beforeUpdate?.({ page } as never);
-    middleware.handlers().navigate?.({ page } as never);
+    middleware.handlers().success?.({ page } as never);
 
     return page;
 }
@@ -166,7 +166,7 @@ describe("a kept value whose reload was under way", () => {
         startReload(["dock"]);
         show(answer(["dock"]));
         finishReload();
-        middleware.handlers().navigate?.({} as never);
+        middleware.handlers().success?.({} as never);
 
         expect(browser.reload).toHaveBeenCalledOnce();
     });

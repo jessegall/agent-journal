@@ -37,11 +37,11 @@ final readonly class CreateRepositoryImportSetupController
     }
 
     /**
-     * Creates the import of the repository's previewed commit with the account.
+     * Creates the import of the repository's chosen branch at the previewed commit with the account.
      */
     private function createImport(string $accountId, ConfirmRepositoryRequest $request): RepositoryImportResource
     {
-        $data = CreateRepositoryImportData::new($request->repository(), $request->commit());
+        $data = CreateRepositoryImportData::new($request->repository(), $request->commit(), $request->branch());
 
         $command = new CreateRepositoryImportCommand($accountId, $data);
 

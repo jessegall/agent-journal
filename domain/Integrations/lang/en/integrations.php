@@ -80,9 +80,14 @@ return [
 
     'change.allow' => 'Allow once',
     'change.asked_by' => 'Asked by',
+    'change.asked_line' => ':name wants to send this',
     'change.output' => 'Answer',
     'change.refuse' => 'Deny',
     'change.service' => 'Service',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.exports.card_body.request' => 'What will be sent',
 
     // ----------[ Change Message ]----------
 
@@ -201,6 +206,7 @@ return [
     'mcp.tools.create_account.note' => 'Send this link to a user who can sign in. They open it and connect the account for you within 10 minutes.',
     'mcp.tools.create_account.provider.description' => 'The service. GitHub when left out.',
     'mcp.tools.create_repository_import.account.description' => 'The id of the connected integration account.',
+    'mcp.tools.create_repository_import.branch.description' => 'The name of the branch to clone, such as develop. Leave it out for the default branch of the repository.',
     'mcp.tools.create_repository_import.description' => 'Clones a repository the connected account can read, and makes a project of it once it is cloned.',
     'mcp.tools.create_repository_import.repository.description' => 'The repository, written owner/name.',
     'mcp.tools.delete_account.account.description' => 'The id of the integration account.',
@@ -268,8 +274,10 @@ return [
     'pages.setups.github_repositories.search_label' => 'Search repositories',
     'pages.setups.github_repositories.title' => 'Choose a repository',
     'pages.setups.github_repositories.try_again_label' => 'Try again',
-    'pages.setups.github_repository_preview.line' => 'Branch :branch at commit :commit will be cloned into a new project.',
+    'pages.setups.github_repository_preview.branch_label' => 'Branch',
+    'pages.setups.github_repository_preview.line' => 'The branch you choose is cloned into a new project.',
     'pages.setups.github_repository_preview.primary.label' => 'Clone',
+    'pages.setups.github_repository_preview.search_label' => 'Search branches',
     'pages.setups.github_repository_preview.title' => 'Clone :repository?',
     'pages.setups.github_token.connecting_label' => 'Connecting',
     'pages.setups.github_token.line' => 'Paste a token from GitHub.',
@@ -329,8 +337,13 @@ return [
     'remote_mcp_refused.tools' => 'The server has more than :limit tools.',
     'remote_mcp_refused.unreadable' => 'No MCP server answers at this address. Check the address.',
 
+    // ----------[ Repository Branch ]----------
+
+    'repository_branch.line' => 'Commit :commit',
+
     // ----------[ Repository Import Refused ]----------
 
+    'repository_import_refused.branch_gone' => ':repository has no branch named :branch. Choose another branch.',
     'repository_import_refused.empty' => ':repository has no commit yet, so there is nothing to clone.',
     'repository_import_refused.listing_failed' => 'GitHub did not answer. Try again.',
     'repository_import_refused.not_allowed' => 'Import :number cannot be changed to :status.',
@@ -459,4 +472,19 @@ return [
     'unavailable_action.path' => 'Has a path the journal cannot fill in.',
     'unavailable_action.sign_in' => 'Needs a sign-in the journal cannot do.',
     'unavailable_action.too_large' => 'Takes too many values.',
+
+    // ----------[ Project Page ]----------
+
+    'project_page.coming.title' => 'Getting the files from GitHub',
+    'project_page.coming.text' => ':repository, branch :branch. A chat you start now waits until they are here.',
+    'project_page.failed.title' => 'The files could not be fetched',
+    'project_page.failed.no_reason' => 'No reason was given.',
+    'project_page.fetched' => 'Fetched :time',
+    'project_page.fetched_moment' => 'Fetched from GitHub, branch :branch',
+    'project_page.not_on_github' => 'Not on GitHub.',
+    'project_page.publishing' => 'Publishing to GitHub now.',
+    'project_page.state.coming' => 'Getting its files',
+    'project_page.state.failed' => 'No files',
+    'project_page.way.title' => 'On GitHub',
+    'project_page.way.line' => 'Get a copy of a repository, as a new project',
 ];

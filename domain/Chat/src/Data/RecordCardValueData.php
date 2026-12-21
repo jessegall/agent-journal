@@ -8,11 +8,12 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Enums\StateTone;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The one value a card shows beside its title as quiet text: a text, such as 12 of 30, or how long its record ran,
- * counted on while it runs.
+ * The one value a card shows beside its title: a text, such as 12 of 30, or how long its record ran, counted on while it
+ * runs, in words such as Took :time. Its tone says that the record waits for the viewer or failed.
  */
 #[TypeScript]
 final class RecordCardValueData extends JournalData
@@ -21,11 +22,15 @@ final class RecordCardValueData extends JournalData
      * @param  Option<string>  $text
      * @param  Option<int>  $elapsedMs
      * @param  bool  $isCounting
+     * @param  Option<string>  $phrase  the words around the time, with :time where it stands
+     * @param  StateTone  $tone
      */
     private function __construct(
         public readonly Option $text,
         public readonly Option $elapsedMs,
         public readonly bool $isCounting,
+        public readonly Option $phrase = new None(),
+        public readonly StateTone $tone = StateTone::Quiet,
     ) {}
 
     /**
@@ -37,10 +42,26 @@ final class RecordCardValueData extends JournalData
     }
 
     /**
+     * That the record waits for the viewer.
+     */
+    public static function waitsForViewer(): self
+    {
+        return new self(new Some(__('chat.card_value.waits_for_you')), new None(), false, tone: StateTone::Waiting);
+    }
+
+    /**
      * How long the record ran so far, counted on by the page while it runs.
      */
-    public static function elapsed(int $elapsedMs, bool $isCounting): self
+    public static function running(int $elapsedMs): self
     {
-        return new self(new None(), new Some($elapsedMs), $isCounting);
+        return new self(new None(), new Some($elapsedMs), true);
+    }
+
+    /**
+     * How long the record ran until it ended, in the words of the phrase.
+     */
+    public static function ended(int $elapsedMs, string $phrase, StateTone $tone = StateTone::Quiet): self
+    {
+        return new self(new None(), new Some($elapsedMs), false, new Some($phrase), $tone);
     }
 }

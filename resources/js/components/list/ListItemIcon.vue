@@ -46,7 +46,7 @@ const hasCornerMark = computed(() => hasFailed.value || props.state === "waiting
             <template v-if="name"><Icon :name="name" :size="ICON_SIZES[size ?? 'md']" :state="state" /></template>
         </slot>
         <template v-if="hasCornerMark">
-            <IconCornerMark :has-failed="hasFailed" :label="stateLabel" />
+            <IconCornerMark :mark="hasFailed ? 'failed' : 'waiting'" :label="stateLabel" />
         </template>
     </span>
 </template>

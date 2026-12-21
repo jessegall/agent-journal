@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Contracts\CurrentRun;
@@ -18,7 +19,10 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\SubagentRunner;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Dto\SubagentStartOptions;
+use Domain\Core\Agents\Support\SubagentRunnerResolver;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\DispatchRequest;
@@ -28,6 +32,7 @@ use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\ProjectFilters;
 
 #[Handles(DispatchAgentCommand::class)]
@@ -39,6 +44,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private ProfilesApi $profiles,
         private ProjectsApi $projects,
         private DriverRunStore $runs,
+        private SubagentRunnerResolver $runners,
     ) {}
 
     /**
@@ -81,13 +87,28 @@ final readonly class DispatchAgentHandler extends CommandHandler
         DispatchRequest $request,
     ): DispatchedAgentData {
         $mode = $data->modeFor($profile->writesFiles() && $this->worksInProject($origin));
-        $conversation = $this->startSubagent($profile, $data, $parent);
+        $runner = $this->runners->runnerForSubagentsOf($parent->actorId);
+
+        $conversation = $runner
+            ->map(static fn (SubagentRunner $runner): StartedConversationData => $runner->startSubagent(
+                $parent->actorId,
+                new SubagentStartOptions(
+                    $profile->driver,
+                    $profile->model,
+                    $profile->effort,
+                    $data->name,
+                    $mode->is(DispatchMode::Worktree),
+                ),
+            ))
+            ->getOrCall(fn (): StartedConversationData => $this->startSubagent($profile, $data, $parent));
+
+        $this->profiles->addAgent($profile->id, $conversation->agentActorId);
 
         $child = $this->agents->findMany(AgentFilters::forActors($conversation->agentActorId))->sole();
 
         $this->assign($child, $conversation->inbox->id, $data, $parent, $request);
 
-        $checkout = $this->projects->startSubagentCheckout(
+        $checkout = $runner->isDefined() ? new None() : $this->projects->startSubagentCheckout(
             $origin->runId,
             $conversation->agentActorId,
             $conversation->inbox->id,
@@ -98,7 +119,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * Creates the subagent on the newest account of the profile's driver that the parent may use, and puts it on the profile.
+     * Creates the subagent in the journal's containers, on the newest account of the profile's driver that the parent may use.
      */
     private function startSubagent(ProfileContract $profile, DispatchAgentData $data, AgentContract $parent): StartedConversationData
     {
@@ -107,7 +128,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $account = Option::fromValue($accounts->first())
             ->getOrThrow(DelegationRefused::noAccount());
 
-        $conversation = $this->agents->startConversation(
+        return $this->agents->startConversation(
             $account->id,
             label: $data->name,
             driver: $profile->driver->agentDriver(),
@@ -115,10 +136,6 @@ final readonly class DispatchAgentHandler extends CommandHandler
             effort: $profile->effort,
             name: $data->name,
         );
-
-        $this->profiles->addAgent($profile->id, $conversation->agentActorId);
-
-        return $conversation;
     }
 
     /**

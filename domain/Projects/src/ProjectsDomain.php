@@ -87,6 +87,7 @@ use Domain\Projects\Http\Pages\Setups\ReadySetupPage;
 use Domain\Projects\Http\Pages\UnusedFilesPage;
 use Domain\Projects\Http\ProjectAgentsReaderExtension;
 use Domain\Projects\Http\ProjectCard;
+use Domain\Projects\Http\ProjectChatsPart;
 use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\Setups\NewProjectSetupOption;
@@ -229,8 +230,8 @@ use Override;
         MachineReaderExtension::class,
         StoredProjectChoiceSource::class,
         AgentProjectSetting::class,
-        FolderSetupOption::class,
         NewProjectSetupOption::class,
+        FolderSetupOption::class,
         ProjectInstructionSource::class,
         ProjectNamePlaceholder::class,
         ProjectFolderPlaceholder::class,
@@ -238,6 +239,7 @@ use Override;
         ProjectChatMenuExtension::class,
         ProjectCheckoutMenuExtension::class,
         ProjectAgentsReaderExtension::class,
+        ProjectChatsPart::class,
         ChooseServerMenu::class,
         ConfirmGetMenu::class,
         ConfirmSendMenu::class,

@@ -20,11 +20,6 @@ use Override;
 final readonly class RepositoryImportReaderExtension implements ReaderExtension
 {
     /**
-     * The short commit length.
-     */
-    private const int SHORT_COMMIT_LENGTH = 7;
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -91,12 +86,10 @@ final readonly class RepositoryImportReaderExtension implements ReaderExtension
      */
     private static function cloningOf(RepositoryImport $import): string
     {
-        $commit = substr($import->commit, 0, self::SHORT_COMMIT_LENGTH);
-
         return __('integrations.reader_extension.cloning_value', [
             'repository' => $import->repository,
             'branch' => $import->branch,
-            'commit' => $commit,
+            'commit' => $import->shortCommit(),
         ]);
     }
 }

@@ -51,6 +51,7 @@ use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\MoveProjectStorageData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
+use Domain\Projects\Data\ProjectPageData;
 use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\RecordStorageInspectionData;
@@ -1029,6 +1030,46 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function lastOperation(): HasOne
     {
         return $this->hasOne(StorageOperation::class, 'project_id')->latest('id');
+    }
+
+    /**
+     * The newest moves of files to or from the user's machine that finished, as many as the page shows.
+     *
+     * @return HasMany<ProjectTransfer, $this>
+     */
+    public function recentTransfers(): HasMany
+    {
+        return $this->hasMany(ProjectTransfer::class, 'project_id')->completed()->latest('updated_at')->limit(ProjectPageData::MOMENT_MAXIMUM);
+    }
+
+    /**
+     * The newest separate copies an agent got, as many as the page shows.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function recentCopies(): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->separateCopy()->latest()->limit(ProjectPageData::MOMENT_MAXIMUM);
+    }
+
+    /**
+     * The newest written backups, as many as the page shows.
+     *
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function recentBackups(): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'project_id')->withLocation()->latest()->limit(ProjectPageData::MOMENT_MAXIMUM);
+    }
+
+    /**
+     * The newest work that copied or restored the files and finished, as many as the page shows.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function recentMoves(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')->finishedMove()->latest('updated_at')->limit(ProjectPageData::MOMENT_MAXIMUM);
     }
 
     /**

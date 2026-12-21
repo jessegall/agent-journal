@@ -50,6 +50,8 @@ type SentMessage = {
     body: string;
     files: File[];
     replyTo: ChatReplyData | null;
+    /** Kept by the browser from before the page was loaded. */
+    isKept?: boolean;
 };
 
 type PendingMessage = Pick<SentMessage, "chat" | "body" | "replyTo"> & {
@@ -300,7 +302,7 @@ function startEdit(entry: ChatEntryData): void {
 }
 
 function editLast(): void {
-    const last = shownEntries.value.findLast((entry) => entry.isByViewer && entry.type === "message");
+    const last = shownEntries.value.findLast(isOwnMessage);
 
     if (last !== undefined) startEdit(last);
 }
@@ -350,7 +352,7 @@ function sendUnsent(): void {
     const known = new Set([sendingKey, ...waiting.value.map(({ key }) => key)]);
 
     for (const message of unsentMessages(props.conversation.key)) {
-        if (!known.has(message.key)) queueMessage({ ...message, files: [] });
+        if (!known.has(message.key)) queueMessage({ ...message, files: [], isKept: true });
     }
 }
 
@@ -371,12 +373,17 @@ function sendMessage(sent: SentMessage, attempt = 0): void {
     let isSettled = false;
     retryTimer = null;
     sendingKey = sent.key;
-    pending.value = {
-        chat: sent.chat,
-        body: sent.body,
-        replyTo: sent.replyTo,
-        isUnderReply: reply.value.length > 0,
-    };
+
+    // A message sent again may stand in the chat already, where a second one would stay for good.
+    if (attempt === 0 && !isShownAlready(sent)) {
+        pending.value = {
+            chat: sent.chat,
+            body: sent.body,
+            replyTo: sent.replyTo,
+            isUnderReply: reply.value.length > 0,
+        };
+    }
+
     form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
         preserveScroll: true,
         onSuccess: () => {
@@ -407,6 +414,15 @@ function sendMessage(sent: SentMessage, attempt = 0): void {
             sendNext();
         },
     });
+}
+
+/** Whether a message this browser kept from before the page was loaded is the last one the viewer wrote in the chat. */
+function isShownAlready({ isKept, body }: SentMessage): boolean {
+    return isKept === true && shownEntries.value.findLast(isOwnMessage)?.text.trim() === body.trim();
+}
+
+function isOwnMessage(entry: ChatEntryData): boolean {
+    return entry.isByViewer && entry.type === "message";
 }
 
 function valuesOf(sent: SentMessage): MessageValues {
@@ -808,7 +824,7 @@ defineExpose({ focusMessageBox });
                 </div>
             </template>
             <template v-if="dock">
-                <ChatDock :dock="dock" @emptied="composer?.focus()" />
+                <ChatDock :key="dock.chatKey" :dock="dock" @emptied="composer?.focus()" />
             </template>
             <template v-if="conversation.mayWrite">
                 <ChatComposer

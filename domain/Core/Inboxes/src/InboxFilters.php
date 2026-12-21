@@ -70,6 +70,17 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the inboxes one of the actors is a member of too.
+     *
+     * @param  list<string>  $actorIds
+     * @return self
+     */
+    public function withAnyOf(array $actorIds): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withAnyMember($actorIds));
+    }
+
+    /**
      * Keeps the inboxes the filter shows: the active ones or those in the archive.
      */
     public function matching(ArchiveFilter $filter): self
