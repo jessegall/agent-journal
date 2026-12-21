@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Attributes ]----------
 
+    'access.full' => 'Takes part',
+    'access.read' => 'Reads along',
     'attributes.uploaded_files.validate' => 'Only files can be attached to a message.',
 
     // ----------[ Domain ]----------

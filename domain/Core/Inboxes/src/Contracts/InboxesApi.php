@@ -47,6 +47,11 @@ interface InboxesApi extends ResourceApi
     public function memberActorIds(string $inboxId): array;
 
     /**
+     * Whether the actor takes part in the inbox and does not only read along.
+     */
+    public function mayWrite(string $inboxId, string $actorId): bool;
+
+    /**
      * Creates an inbox with these members.
      *
      * @param  string  $label

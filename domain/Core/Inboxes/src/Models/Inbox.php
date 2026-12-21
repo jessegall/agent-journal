@@ -33,12 +33,14 @@ use Domain\Core\Inboxes\Data\InboxListItemData;
 use Domain\Core\Inboxes\Data\InboxReaderData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
+use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\Events\InboxRenamed;
 use Domain\Core\Inboxes\Events\InboxUnarchived;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
@@ -203,10 +205,10 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     /**
      * Adds the actor to the inbox's members.
      */
-    public function addMember(Actor $actor): void
+    public function addMember(Actor $actor, InboxAccess $access = InboxAccess::Full): void
     {
         $this->assertNotMember($actor);
-        $this->createMember($actor);
+        $this->createMember($actor, $access);
         $this->raise(new InboxMemberAdded($this->id, $actor->actorId()));
     }
 
@@ -218,6 +220,15 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
         $this->assertMember($actor);
         $this->members()->forActor($actor)->delete();
         $this->raise(new InboxMemberRemoved($this->id, $actor->actorId()));
+    }
+
+    /**
+     * Gives the member another access.
+     */
+    public function changeAccessOf(Actor $actor, InboxAccess $access): void
+    {
+        $this->membershipOf($actor)->changeAccess($access);
+        $this->raise(new InboxMemberUpdated($this->id, $actor->actorId()));
     }
 
     /**
@@ -509,6 +520,14 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public static function limitToViewer(ModelQuery $query, Actor $viewer): void
     {
         $query->withMember($viewer);
+    }
+
+    /**
+     * Whether the actor takes part in the inbox and does not only read along.
+     */
+    public function mayWrite(string $actorId): bool
+    {
+        return $this->members()->where('actor_id', $actorId)->where('access', InboxAccess::Full)->exists();
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Domain\Chat\Support;
 use App\Engine\Actors\CurrentActor;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 /**
  * Decides who may see a chat: its members alone. A conversation of agents alone has no user among them, and opens from
@@ -14,7 +15,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
  */
 final readonly class ChatAccess
 {
-    public function __construct(private CurrentActor $current, private AgentsApi $agents) {}
+    public function __construct(private CurrentActor $current, private AgentsApi $agents, private InboxesApi $inboxes) {}
 
     /**
      * Whether the acting user may see a chat with these members.
@@ -29,5 +30,13 @@ final readonly class ChatAccess
         }
 
         return $this->agents->findMany(AgentFilters::forActors($memberIds))->count() === count($memberIds);
+    }
+
+    /**
+     * Whether the acting user may change the chat: write in it, react, stop its agent or give it other settings.
+     */
+    public function mayWrite(string $inboxId): bool
+    {
+        return $this->inboxes->mayWrite($inboxId, $this->current->actor()->actorId());
     }
 }

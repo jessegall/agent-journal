@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Models\Concerns\Api;
 
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
@@ -92,8 +93,8 @@ trait InboxMembersApi
      *
      * @return InboxMember
      */
-    protected function createMember(Actor $actor): InboxMember
+    protected function createMember(Actor $actor, InboxAccess $access = InboxAccess::Full): InboxMember
     {
-        return InboxMember::create($this, $actor);
+        return InboxMember::create($this, $actor, $access);
     }
 }

@@ -6,7 +6,10 @@ namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +49,29 @@ final class ChatOfAnotherUserTest extends EngineTestCase
         }
 
         $this->assertSame([], $open);
+    }
+
+    public function test_someone_invited_to_read_along_reads_and_changes_nothing_until_they_may_take_part(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Private', members: [$this->actor()]);
+        $message = $inboxes->send($chat->id, 'Hello');
+        $guest = $this->newActor();
+
+        $this->dispatch(new AddInboxMemberCommand($chat->id, $guest->actorId(), InboxAccess::Read));
+
+        $this->withExceptionHandling()->actingAs($guest);
+
+        $this->get("/chats/{$chat->id}")->assertOk();
+        $this->post("/chats/{$chat->id}/pin")->assertRedirect();
+
+        foreach (['messages', 'agent', 'rename', 'archive', 'delete', "messages/{$message->id}/reactions"] as $change) {
+            $this->post("/chats/{$chat->id}/{$change}", ['body' => 'Hi', 'reaction' => '👍'])->assertForbidden();
+        }
+
+        $this->dispatch(new ChangeInboxAccessCommand($chat->id, $guest->actorId(), InboxAccess::Full));
+
+        $this->post("/chats/{$chat->id}/messages", ['body' => 'Hi'])->assertRedirect();
     }
 
     public function test_a_file_of_a_chat_is_not_found_for_a_user_who_is_not_in_it(): void

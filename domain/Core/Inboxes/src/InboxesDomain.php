@@ -12,6 +12,7 @@ use Domain\Core\Inboxes\Commands\AddInboxFavorite\AddInboxFavoriteCommand;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
+use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
@@ -79,6 +80,7 @@ use Override;
         AddInboxFavoriteCommand::class,
         RemoveInboxFavoriteCommand::class,
         RemoveInboxMemberCommand::class,
+        ChangeInboxAccessCommand::class,
         CreateMessageCommand::class,
         WriteTurnReplyCommand::class,
         OpenInboxCommand::class,

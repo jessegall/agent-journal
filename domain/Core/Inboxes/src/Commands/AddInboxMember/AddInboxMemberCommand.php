@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Commands\AddInboxMember;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Core\Inboxes\Commands\InboxCommand;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 
@@ -22,5 +23,6 @@ final readonly class AddInboxMemberCommand extends InboxCommand
         public string $inboxId,
         #[Target(Actor::class)]
         public string $memberId,
+        public InboxAccess $access = InboxAccess::Full,
     ) {}
 }

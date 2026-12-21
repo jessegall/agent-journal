@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Events\InboxMemberFavoriteAdded;
 use Domain\Core\Inboxes\Events\InboxMemberFavoriteRemoved;
 use Domain\Core\Inboxes\Events\InboxMemberHidden;
@@ -32,6 +33,7 @@ use Override;
  * @property string $inbox_id
  * @property string $actor_id
  * @property Carbon $created_at
+ * @property InboxAccess $access
  * @property bool $is_hidden
  * @property Carbon $opened_at
  * @property float $tab_position
@@ -65,6 +67,7 @@ final class InboxMember extends ChildModel
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'access' => InboxAccess::Full->value,
         'is_hidden' => false,
         'is_pinned' => false,
         'is_favorite' => false,
@@ -77,6 +80,7 @@ final class InboxMember extends ChildModel
     protected function casts(): array
     {
         return [
+            'access' => InboxAccess::class,
             'is_hidden' => 'boolean',
             'is_pinned' => 'boolean',
             'is_favorite' => 'boolean',
@@ -90,7 +94,7 @@ final class InboxMember extends ChildModel
     /**
      * Made only by its inbox.
      */
-    public static function create(Inbox $inbox, Actor $actor): self
+    public static function create(Inbox $inbox, Actor $actor, InboxAccess $access = InboxAccess::Full): self
     {
         $member = new self();
 
@@ -98,6 +102,7 @@ final class InboxMember extends ChildModel
 
         $member->setInbox($inbox);
 
+        $member->access = $access;
         $member->opened_at = now();
         $member->tab_position = (float) now()->format('U.u');
 
@@ -107,6 +112,15 @@ final class InboxMember extends ChildModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Gives the member another access.
+     */
+    public function changeAccess(InboxAccess $access): void
+    {
+        $this->access = $access;
+        $this->save();
+    }
 
     /**
      * Hides the inbox from the member's open inboxes; nothing for one that is hidden already.

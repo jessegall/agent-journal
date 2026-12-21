@@ -100,6 +100,17 @@ final readonly class InboxesApi implements Contracts\InboxesApi
      * {@inheritDoc}
      */
     #[Override]
+    public function mayWrite(string $inboxId, string $actorId): bool
+    {
+        return Inbox::query()->whereKey($inboxId)->option()
+            ->filter(static fn (Inbox $inbox): bool => $inbox->mayWrite($actorId))
+            ->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function create(string $label, Actor|array ...$members): InboxContract
     {
         $actors = ArgumentReader::itemsOf($members);

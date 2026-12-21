@@ -10,6 +10,7 @@ return [
 
     // ----------[ Actions ]----------
 
+    'access.reads_along' => 'You read along in this chat and cannot change anything in it.',
     'actions.label' => 'New chat',
 
     // ----------[ Agent Bar ]----------
