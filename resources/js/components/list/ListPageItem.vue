@@ -2,7 +2,7 @@
 import TypeLine from "@components/text/TypeLine.vue";
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
-import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
 import ListItemActions from "@components/list/ListItemActions.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
@@ -75,12 +75,12 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
             </span>
         </template>
         <template v-if="item.contextMenu">
-            <span
-                class="absolute top-1/2 right-2 -translate-y-1/2 opacity-0 group-focus-within/item:opacity-100 group-hover/item:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:opacity-100"
+            <HoverItemMenu
+                class="right-2"
                 :class="{ 'opacity-100': selected }"
-            >
-                <ItemMenuButton :mark="item.contextMenu.mark" :subject="item.label" />
-            </span>
+                :mark="item.contextMenu.mark"
+                :subject="item.label"
+            />
         </template>
     </div>
 </template>

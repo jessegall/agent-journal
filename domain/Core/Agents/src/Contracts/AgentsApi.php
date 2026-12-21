@@ -12,6 +12,8 @@ use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentStatus;
+use Domain\Core\Agents\Dto\SubagentActivity;
+use Domain\Core\Agents\Dto\SubagentProgress;
 use Illuminate\Container\Attributes\Bind;
 
 /**
@@ -99,6 +101,19 @@ interface AgentsApi extends ResourceApi
         string $requestDigest,
         string $inputDigest,
     ): void;
+
+    /**
+     * How far each of the subagents is, by its id; an agent that is no subagent is left out.
+     *
+     * @param  list<string>  $agentIds
+     * @return array<string, SubagentProgress>
+     */
+    public function subagentProgressOf(array $agentIds): array;
+
+    /**
+     * The newest tools the subagent used and files it changed.
+     */
+    public function subagentActivityOf(string $agentId): SubagentActivity;
 
     /**
      * Links the record to each of these actors that is an agent, which read it or was given it, once.

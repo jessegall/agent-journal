@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Plans\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
+use App\Http\Data\ReaderStateData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Plans\Data\PlanPanelItemData;
@@ -18,7 +20,7 @@ use Override;
  */
 #[ForRecord(Plan::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class PlanPanelItems implements PanelItemSource
+final readonly class PlanPanelItemSource implements PanelItemSource
 {
     public function __construct(private PlanProgressReader $progress) {}
 
@@ -33,5 +35,24 @@ final readonly class PlanPanelItems implements PanelItemSource
         $this->progress->count($plans);
 
         return array_values(PlanPanelItemData::collect($plans));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function readerStateOf(string $recordId): Option
+    {
+        $plan = Option::fromValue(Plan::query()->find($recordId));
+
+        return $plan->map(self::stateOf(...));
+    }
+
+    /**
+     * The status of the plan, in its tone.
+     */
+    private static function stateOf(Plan $plan): ReaderStateData
+    {
+        return ReaderStateData::of($plan->status->label(), $plan->status->tone());
     }
 }

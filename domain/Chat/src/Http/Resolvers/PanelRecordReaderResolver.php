@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Http\Data\RecordReaderData;
-use App\Http\Pages\Contracts\HasReaderState;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Support\ReaderDecorator;
 use Domain\Chat\Http\Requests\ChatPanelRecordRequest;
+use Domain\Chat\Support\PanelItemSourceRegistry;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -20,7 +20,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class PanelRecordReaderResolver implements PageResolver
 {
-    public function __construct(private ChatPanelRecordRequest $request, private ReaderDecorator $decorator) {}
+    public function __construct(
+        private ChatPanelRecordRequest $request,
+        private ReaderDecorator $decorator,
+        private PanelItemSourceRegistry $sources,
+    ) {}
 
     /**
      * The record as its reader shows it, with its actions and what the domains add to it; not found when it shows none.
@@ -35,7 +39,8 @@ final readonly class PanelRecordReaderResolver implements PageResolver
         }
 
         $reader = $this->decorator->applyTo($record->toRecordReader(), $record);
+        $state = $this->sources->sourceOf($record::class)->readerStateOf($this->request->recordId());
 
-        return $record instanceof HasReaderState ? $reader->withState($record->readerState()) : $reader;
+        return $state->map($reader->withState(...))->getOrElse($reader);
     }
 }

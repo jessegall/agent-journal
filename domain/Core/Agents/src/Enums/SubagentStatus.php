@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Enums;
+
+use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Http\Data\ListItemGroupData;
+use App\Http\Enums\IconStatus;
+use App\Http\Enums\StateTone;
+
+/**
+ * The status of a subagent, whoever started it: at work, waiting for its next turn, interrupted before it was done, or
+ * finished.
+ */
+enum SubagentStatus: string
+{
+    use ComparesSelf;
+
+    case Running = 'running';
+    case Waiting = 'waiting';
+    case Interrupted = 'interrupted';
+    case Finished = 'finished';
+
+    /**
+     * The status of a native child.
+     */
+    public static function ofNative(NativeStatus $status): self
+    {
+        return match ($status) {
+            NativeStatus::Running => self::Running,
+            NativeStatus::Interrupted => self::Interrupted,
+            NativeStatus::Finished => self::Finished,
+        };
+    }
+
+    /**
+     * The word that names the status.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Running => __('agents.subagent_status.label.running'),
+            self::Waiting => __('agents.subagent_status.label.waiting'),
+            self::Interrupted => __('agents.subagent_status.label.interrupted'),
+            self::Finished => __('agents.subagent_status.label.finished'),
+        };
+    }
+
+    /**
+     * The group of a list the subagents of the status stand in, the finished ones folded.
+     */
+    public function group(): ListItemGroupData
+    {
+        return ListItemGroupData::ofStatus($this, $this->label(), self::cases(), $this->is(self::Finished));
+    }
+
+    /**
+     * The state the subagent's icon shows.
+     */
+    public function iconStatus(): IconStatus
+    {
+        return match ($this) {
+            self::Running => IconStatus::Working,
+            self::Waiting => IconStatus::Waiting,
+            self::Interrupted => IconStatus::Failed,
+            self::Finished => IconStatus::Done,
+        };
+    }
+
+    /**
+     * The tone the subagent's state badge shows in.
+     */
+    public function tone(): StateTone
+    {
+        return match ($this) {
+            self::Running => StateTone::Busy,
+            self::Waiting => StateTone::Warn,
+            self::Interrupted => StateTone::Danger,
+            self::Finished => StateTone::Good,
+        };
+    }
+}

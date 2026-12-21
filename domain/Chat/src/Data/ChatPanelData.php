@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageNoticeData;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -29,7 +28,7 @@ final class ChatPanelData extends JournalData
     public function __construct(
         public readonly string $key,
         public readonly PageNoticeData $emptyNotice,
-        public readonly Option $endedNotice = new None(),
+        public readonly Option $endedNotice,
     ) {}
 
     /**

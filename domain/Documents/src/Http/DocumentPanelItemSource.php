@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\PanelItemSource;
@@ -17,7 +19,7 @@ use Override;
  */
 #[ForRecord(Document::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class DocumentPanelItems implements PanelItemSource
+final readonly class DocumentPanelItemSource implements PanelItemSource
 {
     /**
      * {@inheritDoc}
@@ -28,5 +30,14 @@ final readonly class DocumentPanelItems implements PanelItemSource
         $documents = Document::offeredQuery()->latest('updated_at')->findMany($recordIds);
 
         return array_values(DocumentPanelItemData::collect($documents->all()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function readerStateOf(string $recordId): Option
+    {
+        return None::create();
     }
 }

@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Contracts\DriverRegistry;
-use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
@@ -28,9 +27,9 @@ final readonly class RecordHookCallHandler extends CommandHandler
     ) {}
 
     /**
-     * Records the hook call on the driver run, with the files the run's driver says it changed, and gives it back; a
-     * shell command it lets through becomes a process only while the run works and nobody requested it to stop, and a
-     * terminal's driver that ends its session ends the run.
+     * Records the hook call on the driver run, with the files the run's driver says it changed and the native child that
+     * did, and gives it back; a shell command it lets through becomes a process only while the run works and nobody
+     * requested it to stop, and a terminal's driver that ends its session ends the run.
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
@@ -41,7 +40,7 @@ final readonly class RecordHookCallHandler extends CommandHandler
             Process::create($this->actors->actorOf($run->actor_id), $run, CreateProcessData::of($hookCall->id, $shell));
         }
 
-        $run->recordFileChanges(RecordFileChangesData::new($this->changesOf($run, $command->call)));
+        $run->recordFileChanges($this->changesOf($run, $command->call), $hookCall->native_subagent_key);
 
         if ($run->isEndedBy($command->call)) {
             $run->end();
@@ -67,10 +66,12 @@ final readonly class RecordHookCallHandler extends CommandHandler
      *
      * @param  DriverRun  $run
      * @param  HookCall  $call
-     * @return list<FileChangeData>
+     * @return RecordFileChangesData
      */
-    private function changesOf(DriverRun $run, HookCall $call): array
+    private function changesOf(DriverRun $run, HookCall $call): RecordFileChangesData
     {
-        return $this->drivers->fileWatcherFor($run->driver)->changesOf($call);
+        $changes = $this->drivers->fileWatcherFor($run->driver)->changesOf($call);
+
+        return RecordFileChangesData::new($changes);
     }
 }

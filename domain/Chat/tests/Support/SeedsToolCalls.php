@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Support;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -29,14 +30,24 @@ trait SeedsToolCalls
 
     /**
      * Starts a run of the chat's agent in its folder and gives its id.
+     *
+     * @param  Actor  $actor
+     * @param  string  $inboxId
+     * @param  string  $token
+     * @param  class-string<Driver>  $driver
+     * @return string
      */
-    protected function startChatRun(Actor $actor, string $inboxId, string $token = 'token'): string
-    {
+    protected function startChatRun(
+        Actor $actor,
+        string $inboxId,
+        string $token = 'token',
+        string $driver = StreamJsonDriver::class,
+    ): string {
         $command = new CreateDriverRunCommand(
             $actor->actorId(),
             $inboxId,
             DriverRun::hashOf($token),
-            StreamJsonDriver::class,
+            $driver,
             workingFolder: new Some(self::RUN_FOLDER),
         );
 

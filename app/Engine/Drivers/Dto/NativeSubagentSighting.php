@@ -27,6 +27,14 @@ final class NativeSubagentSighting extends JournalDto
     ) {}
 
     /**
+     * Which child was seen.
+     */
+    public function identity(): NativeSubagentIdentity
+    {
+        return new NativeSubagentIdentity($this->occurrence, $this->session);
+    }
+
+    /**
      * The digest of the driver's session the child ran in.
      */
     public function sessionDigest(): string

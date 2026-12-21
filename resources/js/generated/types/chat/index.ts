@@ -1,4 +1,4 @@
-import { DriverMarkData, PageActionData, CreationFormData, Icon, BreadcrumbData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, DriverTextType } from '../core';
+import { DriverMarkData, PageActionData, CreationFormData, Icon, BreadcrumbData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DriverTextType } from '../core';
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -374,6 +374,28 @@ export type ChatStopData = {
 readonly url: string,
 readonly label: string,
 readonly isRequested: boolean,
+};
+export type ChatSubagentData = {
+readonly reader: RecordReaderData,
+readonly work: string | null,
+readonly files: SubagentFileData[],
+readonly activity: ChatActivityData[],
+readonly agentHref: string,
+};
+export type ChatSubagentPage = {
+subagent?: ChatSubagentData,
+chatSwitcher?: ChatSwitcherData,
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
+agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
+dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
+conversation?: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type ChatSubagentsData = {
 readonly items: PanelItemData[],
@@ -754,6 +776,51 @@ export type SetExpandedMenuActionData = {
 readonly subject: string,
 readonly isExpanded: boolean,
 type: string,
+};
+export type SubagentFileData = {
+readonly path: string,
+readonly added: number,
+readonly removed: number,
+};
+export type SubagentPanelItemData = {
+readonly group: ListItemGroupData | null,
+readonly note: string | null,
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly icon: Icon,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
+readonly contextMenu: MenuReferenceData | null,
+readonly actions: PageActionData[],
+readonly href: string | null,
+readonly isUnread: boolean,
+readonly lineType: string | null,
+readonly section: string | null,
+};
+export type SubagentReaderData = {
+readonly title: string,
+readonly icon?: Icon,
+readonly meta?: string,
+readonly subtitle?: string,
+readonly facts: string[],
+readonly contextMenu: MenuReferenceData | null,
+readonly menu: MenuData | null,
+readonly fields: ReaderFieldData[],
+readonly settings: ReaderSettingData[],
+readonly body?: string,
+readonly bodyHtml?: string,
+readonly textBlocks: TextBlockData[],
+readonly sections: ReaderSectionData[],
+readonly factSections: ReaderSectionData[],
+readonly notices: ReaderNoticeData[],
+readonly outline?: ReaderOutlineData,
+readonly emptyText?: string,
+readonly foldedFacts?: string,
+readonly iconStatus?: IconStatus,
+readonly state?: ReaderStateData,
+readonly bodyTitle?: string,
+readonly leadingSection?: ReaderSectionData,
 };
 export type UndockItemData = {
 readonly version?: number,

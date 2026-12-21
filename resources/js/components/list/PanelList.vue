@@ -1,22 +1,35 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import ListGroup from "@components/list/ListGroup.vue";
 import PanelListItem from "@components/list/PanelListItem.vue";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
-import { keepGroupOpen, keepListPlace, keptGroupOpen, takeListPlace, type ListPlace } from "@shared/listPlaces";
+import {
+    keepGroupOpen,
+    keepListPosition,
+    keptGroupOpen,
+    takeListPosition,
+    type ListPosition,
+} from "@shared/listPositions";
 import { translate } from "@shared/translate";
 import { useSettledItems } from "@shared/useSettledItems";
 
 /**
  * The items of a panel under the groups they name, or in one list when they name none. A group that has ended is folded
- * behind its count until a user opens it, or while nothing else is there. The way back from an item leads to the same
- * place, with that item selected.
+ * behind its count until a user opens it, or while nothing else is there. The way back from an item leads back to that
+ * item, with it selected.
  */
 
 // ----------[ Types ]----------
 
-type ShownGroup = { key: string; group: ListItemGroupData | null; count: number; items: PanelItemData[] };
+type ShownGroup = {
+    key: string;
+    group: ListItemGroupData | null;
+    count: number;
+    items: PanelItemData[];
+    hidesOlder: boolean;
+};
 
 // ----------[ Setup ]----------
 
@@ -24,7 +37,6 @@ const props = defineProps<{
     items: PanelItemData[];
 }>();
 
-const ADDRESS = usePage().url.split("?")[0];
 const FIRST_COUNT = 20;
 
 // ----------[ State ]----------
@@ -36,6 +48,7 @@ const selectedKey = ref<string>();
 
 // ----------[ Composables ]----------
 
+const ADDRESS = usePage().url.split("?")[0];
 const settled = useSettledItems(() => props.items);
 
 // ----------[ Computed ]----------
@@ -46,7 +59,10 @@ const groups = computed<ShownGroup[]>(() =>
     [...Map.groupBy(settled.value, (item) => item.group?.key ?? "")].map(([key, items]) => {
         const group = items[0].group;
 
-        return { key, group, count: items.length, items: isOpen(group) ? firstOf(key, items) : [] };
+        const shown = isOpen(group) ? firstOf(key, items) : [];
+        const hidesOlder = shown.length > 0 && shown.length < items.length;
+
+        return { key, group, count: items.length, items: shown, hidesOlder };
     }),
 );
 
@@ -56,7 +72,7 @@ watch(settled, keepFocus);
 
 // ----------[ Lifecycle ]----------
 
-onMounted(returnToPlace);
+onMounted(returnToPosition);
 
 // ----------[ Methods ]----------
 
@@ -75,24 +91,27 @@ function setOpen(key: string, isGroupOpen: boolean): void {
     keepGroupOpen(ADDRESS, key, isGroupOpen);
 }
 
-function keepPlace(itemKey: string): void {
-    keepListPlace(ADDRESS, { itemKey, scrollTop: scroller()?.scrollTop ?? 0 });
+function keepPosition(itemKey: string): void {
+    keepListPosition(ADDRESS, { itemKey, scrollTop: scroller()?.scrollTop ?? 0 });
 }
 
-function returnToPlace(): void {
-    const place = takeListPlace(ADDRESS);
+function returnToPosition(): void {
+    const position = takeListPosition(ADDRESS);
 
-    if (place === undefined) return;
+    if (position === undefined) return;
 
-    selectedKey.value = place.itemKey;
+    selectedKey.value = position.itemKey;
 
-    // The visit that leads here sets the scroll of the whole page in the next frame; the list goes to its place after it.
-    window.setTimeout(() => window.requestAnimationFrame(() => goTo(place)));
+    afterPageScroll(() => goTo(position));
 }
 
-function goTo(place: ListPlace): void {
-    scroller()?.scrollTo({ top: place.scrollTop });
-    focusItem(place.itemKey);
+function afterPageScroll(run: () => void): void {
+    window.setTimeout(() => window.requestAnimationFrame(run));
+}
+
+function goTo(position: ListPosition): void {
+    scroller()?.scrollTo({ top: position.scrollTop });
+    focusItem(position.itemKey);
 }
 
 async function keepFocus(): Promise<void> {
@@ -134,18 +153,17 @@ function scroller(): HTMLElement | null {
                     />
                 </template>
                 <template v-for="item in shown.items" :key="item.key">
-                    <PanelListItem :item="item" :selected="item.key === selectedKey" @click="keepPlace(item.key)" />
+                    <PanelListItem :item="item" :selected="item.key === selectedKey" @click="keepPosition(item.key)" />
                 </template>
-                <template v-if="shown.items.length > 0 && shown.items.length < shown.count">
-                    <button
+                <template v-if="shown.hidesOlder">
+                    <BaseButton
                         key="older"
-                        type="button"
                         class="block w-full px-4 py-2.5 text-left text-small text-text-3 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                         data-panel-list-older
                         @click="wholeGroups.add(shown.key)"
                     >
                         {{ translate("core.frontend.list.panel_list.show_older") }}
-                    </button>
+                    </BaseButton>
                 </template>
             </template>
         </TransitionGroup>

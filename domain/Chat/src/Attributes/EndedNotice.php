@@ -27,9 +27,11 @@ final readonly class EndedNotice
      */
     public static function find(string $page): Option
     {
+        $icon = ChildScreen::of($page)->icon;
+
         return Reflector::of($page)->findAttribute(self::class)->map(
             static fn (self $notice): PageNoticeData => PageNoticeData::of(
-                ChildScreen::of($page)->icon,
+                $icon,
                 __($notice->titleKey),
                 __($notice->textKey),
             ),

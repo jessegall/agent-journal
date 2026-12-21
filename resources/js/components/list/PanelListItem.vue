@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
-import Icon from "@components/icon/Icon.vue";
-import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
-import ListItemIcon from "@components/list/ListItemIcon.vue";
+import PanelItemIcon from "@components/list/PanelItemIcon.vue";
 import type { PanelItemData } from "@/generated/types/core";
+import { isLargeItem } from "@shared/panelItems";
 
 /**
  * An item of a list in a panel, with a line under it from edge to edge: large with its second line while something goes
@@ -22,7 +22,7 @@ const props = defineProps<{
 
 // ----------[ Computed ]----------
 
-const isLarge = computed(() => props.item.line !== null);
+const isLarge = computed(() => isLargeItem(props.item));
 const hasEnded = computed(() => props.item.group?.isFolded === true);
 
 const noteWhileMenuShows = computed(() =>
@@ -44,26 +44,7 @@ const noteWhileMenuShows = computed(() =>
         >
             <ListItem variant="panel" :opens="Boolean(item.href)" static :selected="selected" :dim="hasEnded">
                 <template v-if="item.icon" #lead>
-                    <span class="grid w-8 flex-none place-items-center">
-                        <ListItemIcon
-                            :state="item.iconStatus"
-                            :state-label="item.iconStatusLabel ?? undefined"
-                            :size="isLarge ? undefined : 'sm'"
-                        >
-                            <Transition
-                                enter-active-class="transition-[opacity,scale,rotate] duration-240 ease-out motion-reduce:transition-none"
-                                enter-from-class="scale-40 -rotate-90 opacity-0"
-                                leave-active-class="hidden"
-                            >
-                                <Icon
-                                    :key="item.iconStatus ?? 'none'"
-                                    :name="item.icon"
-                                    :size="isLarge ? 16 : 13"
-                                    :state="item.iconStatus"
-                                />
-                            </Transition>
-                        </ListItemIcon>
-                    </span>
+                    <PanelItemIcon :item="item" />
                 </template>
                 <template #title>
                     <span :class="{ 'font-medium': isLarge }">{{ item.label }}</span>
@@ -84,11 +65,7 @@ const noteWhileMenuShows = computed(() =>
             </ListItem>
         </component>
         <template v-if="item.contextMenu">
-            <span
-                class="absolute top-1/2 right-3 -translate-y-1/2 opacity-0 group-focus-within/item:opacity-100 group-hover/item:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:opacity-100"
-            >
-                <ItemMenuButton :mark="item.contextMenu.mark" :subject="item.label" />
-            </span>
+            <HoverItemMenu class="right-3" :mark="item.contextMenu.mark" :subject="item.label" />
         </template>
     </div>
 </template>

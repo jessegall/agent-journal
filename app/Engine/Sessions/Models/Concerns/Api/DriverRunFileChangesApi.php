@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Dto\CreateDriverRunFileChangeData;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -102,8 +102,8 @@ trait DriverRunFileChangesApi
      *
      * @return DriverRunFileChange
      */
-    protected function createFileChange(FileChangeData $change): DriverRunFileChange
+    protected function createFileChange(CreateDriverRunFileChangeData $data): DriverRunFileChange
     {
-        return DriverRunFileChange::create($this, $change);
+        return DriverRunFileChange::create($this, $data);
     }
 }

@@ -74,6 +74,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $named = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Named')));
 
         $this->domain(InboxesApi::class)->send($chatId, "Look at task {$named->number}.");
+
         $this->workInRun($user, $chatId);
 
         $made = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Made')));

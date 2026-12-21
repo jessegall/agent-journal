@@ -22,7 +22,7 @@ use Domain\Questions\Http\Pages\QuestionsChatPage;
 use Domain\Questions\Http\Pages\QuestionShowPage;
 use Domain\Questions\Http\Pages\QuestionsIndexPage;
 use Domain\Questions\Http\QuestionCard;
-use Domain\Questions\Http\QuestionPanelItems;
+use Domain\Questions\Http\QuestionPanelItemSource;
 use Domain\Questions\Marks\NewQuestionMark;
 use Domain\Questions\Mcp\Tools\AnswerQuestionTool;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
@@ -58,7 +58,7 @@ use Override;
         QuestionCreatedTrigger::class,
         QuestionCard::class,
         ChatQuestionSource::class,
-        QuestionPanelItems::class,
+        QuestionPanelItemSource::class,
         QuestionChatMenuExtension::class,
     ],
 )]

@@ -18,4 +18,5 @@ trait AgentAssignmentRelationApi
     use AgentAssignmentChildActorApi;
     use AgentAssignmentInboxApi;
     use AgentAssignmentMessageApi;
+    use AgentAssignmentNewestMessageApi;
 }

@@ -30,6 +30,11 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string DRIVER_PROMPT_PATTERN = '/\A<(task-notification>|(agent|teammate|cross-session)-message\s|channel\s+source="journal-channel")/';
 
     /**
+     * A path in the worktree Claude makes for a native child, named by the child's id.
+     */
+    private const string SUBAGENT_WORKTREE_PATTERN = '#\A.*/\.claude/worktrees/agent-[^/]+/(?<path>.+)\z#';
+
+    /**
      * Claude's tools by what they do; Bash may read or write.
      */
     protected const array TOOL_TYPES = [
@@ -87,6 +92,19 @@ final readonly class HookProtocol extends JsonHookProtocol
     public static function isDriverFeedback(string $prompt): bool
     {
         return str_contains($prompt, self::NOTICE_MARK) || preg_match(self::DRIVER_PROMPT_PATTERN, $prompt) === 1;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function pathInSubagentWorktree(string $path): string
+    {
+        if (preg_match(self::SUBAGENT_WORKTREE_PATTERN, $path, $match) !== 1) {
+            return $path;
+        }
+
+        return $match['path'];
     }
 
     /**

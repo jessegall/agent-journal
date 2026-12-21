@@ -451,6 +451,8 @@ return [
     'frontend.shell.navigation_list.more_pages' => 'More pages',
     'frontend.shell.navigation_list.pages' => 'Pages',
     'frontend.tabs.close' => 'Close :label',
+    'frontend.text.folded_text.show_all' => 'Show all',
+    'frontend.text.folded_text.show_less' => 'Show less',
     'frontend.usage.last_report' => 'Last report :time ago',
     'frontend.usage.limit_reached' => 'Limit reached, :reset',
     'frontend.usage.resets_in' => 'resets in :time',

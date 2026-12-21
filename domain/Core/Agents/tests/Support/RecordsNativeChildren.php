@@ -27,6 +27,16 @@ trait RecordsNativeChildren
     use SeedsAccounts;
 
     /**
+     * The few words Claude Code was recorded giving for the work of its child.
+     */
+    protected const string RECORDED_TITLE = 'Reply with the word pear';
+
+    /**
+     * The work Claude Code was recorded giving its child.
+     */
+    protected const string RECORDED_WORK = "Reply with exactly the single word: pear\n\nDo not use any tools. Do not add anything else.";
+
+    /**
      * A new host agent.
      */
     private function host(): AgentResource
@@ -84,10 +94,21 @@ trait RecordsNativeChildren
     }
 
     /**
-     * Plays the recorded hook call of the driver on the run, for the child the id names.
+     * Plays the recorded hook call of the driver on the run, for the child the id names, with the given fields changed.
+     *
+     * @param  string  $runId
+     * @param  string  $driver
+     * @param  string  $name
+     * @param  string  $childId
+     * @param  array<string, mixed>  $changes
      */
-    private function play(string $runId, string $driver, string $name, string $childId = 'agent-redacted'): void
-    {
+    private function play(
+        string $runId,
+        string $driver,
+        string $name,
+        string $childId = 'agent-redacted',
+        array $changes = [],
+    ): void {
         $json = (string) file_get_contents(base_path("tests/Recordings/Hooks/{$driver}-hooks.json"));
 
         $recording = json_decode(
@@ -95,7 +116,7 @@ trait RecordsNativeChildren
             true,
         );
 
-        $payload = $recording['payloads'][$name];
+        $payload = array_replace_recursive($recording['payloads'][$name], $changes);
 
         if (array_key_exists('agent_id', $payload)) {
             $payload['agent_id'] = $childId;
@@ -104,6 +125,35 @@ trait RecordsNativeChildren
         $call = $this->protocolOf($driver)->callOf($payload, None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+    }
+
+    /**
+     * Plays the request of the native child to write a new file with one line, and its finish.
+     */
+    private function writeFile(string $runId, string $path): void
+    {
+        $request = [
+            'tool_name' => 'Write',
+            'tool_use_id' => 'toolu-write',
+            'tool_input' => [
+                'file_path' => $path,
+                'content' => 'one',
+            ],
+        ];
+
+        $finish = [
+            ...$request,
+            'hook_event_name' => 'PostToolUse',
+            'tool_response' => [
+                'type' => 'create',
+                'filePath' => $path,
+                'content' => 'one',
+                'structuredPatch' => [],
+            ],
+        ];
+
+        $this->play($runId, 'claude', 'subagent tool call', changes: $request);
+        $this->play($runId, 'claude', 'subagent tool call', changes: $finish);
     }
 
     /**

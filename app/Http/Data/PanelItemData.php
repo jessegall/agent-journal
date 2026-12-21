@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
@@ -35,13 +34,13 @@ class PanelItemData extends ListPageItemData
         string $key,
         string $label,
         Icon $icon,
-        Option $line = new None(),
-        Option $iconStatus = new None(),
-        Option $iconStatusLabel = new None(),
-        Option $contextMenu = new None(),
-        Option $href = new None(),
-        public readonly Option $group = new None(),
-        public readonly Option $note = new None(),
+        Option $line,
+        Option $iconStatus,
+        Option $iconStatusLabel,
+        Option $contextMenu,
+        Option $href,
+        public readonly Option $group,
+        public readonly Option $note,
     ) {
         parent::__construct(
             key: $key,

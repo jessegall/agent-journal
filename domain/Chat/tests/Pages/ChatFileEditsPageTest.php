@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
@@ -12,6 +13,7 @@ use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -20,6 +22,7 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatFileEditsPage::class)]
 final class ChatFileEditsPageTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
     use SeedsToolCalls;
 
     public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines(): void
@@ -86,5 +89,36 @@ final class ChatFileEditsPageTest extends EngineTestCase
                 ->has('items', 2)
                 ->where('items.0.change.path', 'first.md')
                 ->where('items.1.change.path', 'second.md'));
+    }
+
+    public function test_what_a_native_subagent_changed_shows_only_at_the_subagent(): void
+    {
+        $actor = $this->actor();
+        $host = $this->host();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $host]);
+        $runId = $this->startChatRun($host, $chat->id, driver: TerminalDriver::class);
+        $byHost = new FileChangeData(self::RUN_FOLDER.'/shared.md', FileChangeType::Update, 3, 0, []);
+
+        $this->play($runId, 'claude', 'subagent start');
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$byHost])));
+
+        $this->writeFile($runId, self::RUN_FOLDER.'/shared.md');
+        $this->writeFile($runId, self::RUN_FOLDER.'/subagent.md');
+
+        $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('items', 1)
+                ->where('items.0.change.path', 'shared.md')
+                ->where('items.0.change.added', 3));
+
+        $uri = route('chats.subagents.show', [
+            'inbox' => $chat->id,
+            'record' => $this->newestSubagentIn($chat->id)->id,
+        ]);
+
+        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('subagent.files', 2)
+            ->where('subagent.files.1.path', 'shared.md')
+            ->where('subagent.files.1.added', 1));
     }
 }

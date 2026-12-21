@@ -6,10 +6,10 @@ namespace App\Engine\Sessions\Models;
 
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\ChildModel;
-use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Sessions\Dto\CreateDriverRunFileChangeData;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunFileChangeRelationApi;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -30,6 +30,7 @@ use Override;
  * @property int $added
  * @property int $removed
  * @property DataCollection<int, FileChangeEntryData> $entries
+ * @property ClearableOption<string> $native_subagent_key
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read DriverRun $root
@@ -55,6 +56,7 @@ final class DriverRunFileChange extends ChildModel
     {
         return [
             'moved_from' => ClearableOption::class,
+            'native_subagent_key' => ClearableOption::class,
             'type' => FileChangeType::class,
             'entries' => DataCollection::asCast(FileChangeEntryData::class),
         ];
@@ -65,16 +67,15 @@ final class DriverRunFileChange extends ChildModel
     /**
      * Made only by its run, from one change its file watcher reported.
      */
-    public static function create(DriverRun $run, FileChangeData $change): self
+    public static function create(DriverRun $run, CreateDriverRunFileChangeData $data): self
     {
         $fileChange = new self();
 
         $fileChange->setDriverRun($run);
 
-        $fileChange->fillFromData($change);
+        $fileChange->fillFromData($data);
 
-        $fileChange->moved_from = $change->movedFromPath();
-        $fileChange->entries = DataCollection::of(FileChangeEntryData::class, $change->entries);
+        $fileChange->entries = DataCollection::of(FileChangeEntryData::class, $data->entries);
 
         $fileChange->save();
 
@@ -114,6 +115,29 @@ final class DriverRunFileChange extends ChildModel
     protected function oldestFirst(Builder $query): void
     {
         $query->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
+     * Limits the changes to those no native child is known to have made.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function byAgentItself(Builder $query): void
+    {
+        $query->whereNull('native_subagent_key');
+    }
+
+    /**
+     * Limits the changes to those the native child made.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $key
+     */
+    #[Scope]
+    protected function bySubagent(Builder $query, string $key): void
+    {
+        $query->where('native_subagent_key', $key);
     }
 
     /**

@@ -331,6 +331,18 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertTrue($hooks->nativeSubagentOf($start)->isEmpty());
     }
 
+    public function test_a_recorded_tool_call_of_a_child_and_the_finish_of_its_start_name_the_same_child(): void
+    {
+        $hooks = new HookProtocol();
+
+        $calling = $hooks->callingSubagentOf(self::recordedPayload('subagent tool call'))->get();
+        $dispatched = $hooks->dispatchedSubagentOf(self::recordedPayload('subagent launched'))->get();
+
+        $this->assertEquals($calling, $dispatched);
+        $this->assertTrue($hooks->callingSubagentOf(self::recordedPayload('subagent launch'))->isEmpty());
+        $this->assertTrue($hooks->dispatchedSubagentOf(self::recordedPayload('subagent launch'))->isEmpty());
+    }
+
     /**
      * A hook payload recorded from the driver.
      *

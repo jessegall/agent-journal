@@ -364,6 +364,15 @@ readonly workingFolder: string | null,
 readonly driverImage: DriverImageData | null,
 readonly folderKey: string | null,
 };
+export type CreateDriverRunFileChangeData = {
+readonly path: string,
+readonly movedFrom: string | null,
+readonly type: FileChangeType,
+readonly added: number,
+readonly removed: number,
+readonly entries: FileChangeEntryData[],
+readonly nativeSubagentKey: string | null,
+};
 export type CreateDriverRunHookCallData = {
 readonly id?: string,
 readonly event: string,
@@ -661,6 +670,7 @@ readonly type: FileChangeType,
 readonly added: number,
 readonly removed: number,
 readonly entries: FileChangeEntryData[],
+readonly nativeSubagentKey: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: DriverRunResource | null,
@@ -681,6 +691,7 @@ readonly detail: string | null,
 readonly refusal: string | null,
 readonly decision: HookDecision | null,
 readonly nativeSubagentKey: string | null,
+readonly dispatchedSubagentKey: string | null,
 readonly root: DriverRunResource | null,
 };
 export type DriverRunResource = {
@@ -882,6 +893,7 @@ readonly input: string,
 readonly output: string,
 readonly printed: string | null,
 readonly webPages: WebPage[],
+readonly handedWork: string | null,
 };
 export type HookType = 'SessionStart' | 'SessionResume' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd' | 'Wake' | 'SubagentStart' | 'SubagentStop';
 export type HostConfigData = {
@@ -1379,6 +1391,16 @@ readonly occurrence: string,
 readonly sequence: number,
 readonly isStarted: boolean,
 readonly name: string | null,
+};
+export type NativeSubagentIdentity = {
+readonly occurrence: string,
+readonly session: string,
+};
+export type NativeSubagentReport = {
+readonly title: string | null,
+readonly work: string | null,
+readonly newestTool: DriverRunHookCallResource | null,
+readonly result: string | null,
 };
 export type NativeSubagentSighting = {
 readonly occurrence: string,

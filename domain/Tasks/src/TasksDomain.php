@@ -28,7 +28,7 @@ use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
-use Domain\Tasks\Http\TaskPanelItems;
+use Domain\Tasks\Http\TaskPanelItemSource;
 use Domain\Tasks\Marks\CreatedTaskMark;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
@@ -75,7 +75,7 @@ use Override;
         TaskCard::class,
         CreatedTaskMark::class,
         ChatTaskSource::class,
-        TaskPanelItems::class,
+        TaskPanelItemSource::class,
         AgentTasksMenuExtension::class,
     ],
 )]

@@ -37,6 +37,16 @@ final readonly class HookPayload
     private const string AGENT_TYPE = 'agent_type';
 
     /**
+     * The field of a tool's response that holds the identity of the native child the tool started.
+     */
+    private const string DISPATCHED_AGENT_ID = 'agentId';
+
+    /**
+     * The field of a tool's input that holds the work a native child is given.
+     */
+    private const string PROMPT = 'prompt';
+
+    /**
      * The field that holds the driver's own session.
      */
     private const string SESSION_ID = 'session_id';
@@ -168,6 +178,26 @@ final readonly class HookPayload
     public function agentType(): Option
     {
         return $this->line->text(self::AGENT_TYPE);
+    }
+
+    /**
+     * The identity of the native child the tool answered it started; none when it started none.
+     *
+     * @return Option<string>
+     */
+    public function dispatchedAgentId(): Option
+    {
+        return $this->line->text(self::TOOL_RESPONSE, self::DISPATCHED_AGENT_ID);
+    }
+
+    /**
+     * The work the tool gives a native child; none when the input holds none.
+     *
+     * @return Option<string>
+     */
+    public function handedWork(): Option
+    {
+        return $this->toolInputText(self::PROMPT);
     }
 
     /**

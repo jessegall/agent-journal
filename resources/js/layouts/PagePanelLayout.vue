@@ -1,25 +1,17 @@
 <script setup lang="ts">
-import ViewMenu from "@components/menu/ViewMenu.vue";
-import ScrollPane from "@components/layout/ScrollPane.vue";
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from "vue";
 import { notePanelOpen, wasPanelClosed, wasPanelOpen } from "@shared/panelOpenState";
-import { providePanelViewOptions } from "@shared/panelViewOptions";
-import { useMenuTarget } from "@shared/useContextMenu";
 import BesidePanel from "@components/layout/BesidePanel.vue";
 import Splitter from "@components/layout/Splitter.vue";
-import PanelHeader from "@components/panel/PanelHeader.vue";
-import PanelRecord from "@components/panel/PanelRecord.vue";
-import PanelTabs from "@components/tabs/PanelTabs.vue";
+import PanelContent from "@components/panel/PanelContent.vue";
 import { useStoredNumber } from "@shared/useStoredNumber";
-import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
+import type { PagePanelData } from "@/generated/types/core";
 
 /**
- * A page with its child pages in one panel beside it: each a tab at its own address, or the open one's name where it
- * is no tab, the open one drawn below, and a splitter between the two. The open page's view options stand behind
- * the dots after them and Close at the end; the header of an open record takes the place of the tabs. A page with none
- * open is drawn alone, and so is a panel in the page's place. The page has its new width at once and the panel slides in
- * and out as a whole, so no text moves to another line on the way.
+ * A page with its child pages in one panel beside it, each at its own address, and a splitter between the two. A page
+ * with none open is drawn alone, and so is a panel in the page's place. The page has its new width at once and the panel
+ * slides in and out as a whole, so no text moves to another line on the way.
  */
 
 // ----------[ Setup ]----------
@@ -35,8 +27,6 @@ const props = withDefaults(
     },
 );
 
-const VIEW_OPTIONS = providePanelViewOptions();
-
 // ----------[ State ]----------
 
 const frame = useTemplateRef<HTMLElement>("frame");
@@ -46,12 +36,10 @@ const isLeaving = ref(props.panel.openKey === undefined && wasPanelOpen(props.pa
 // ----------[ Composables ]----------
 
 const share = useStoredNumber(`page-panel-share:${props.panel.key}`, null);
-const panelTarget = useMenuTarget(() => ({ key: "panel", subject: props.panel.key, menu: props.panel.menu }));
 
 // ----------[ Computed ]----------
 
 const isOpen = computed(() => props.panel.openKey !== undefined);
-const hasOpenTab = computed(() => props.panel.tabs.length > 1 && props.panel.tabs.some(isOpenTab));
 const pageWidth = computed(() => (isBesidePanel() ? widthBesidePanel() : "100%"));
 
 const dragged = computed({
@@ -71,10 +59,6 @@ onMounted(() => window.requestAnimationFrame(finishLeaving));
 
 function finishLeaving(): void {
     isLeaving.value = false;
-}
-
-function isOpenTab(tab: ChildScreenTabData): boolean {
-    return tab.key === props.panel.openKey;
 }
 
 function isBesidePanel(): boolean {
@@ -128,27 +112,7 @@ function visit(href: string | undefined): void {
             @before-leave="keepWidth"
         >
             <BesidePanel v-if="isOpen" :label="panel.label" data-page-panel @close="visit(panel.closeHref)">
-                <template v-if="panel.backHref">
-                    <PanelRecord :panel="panel">
-                        <ScrollPane fills><slot name="panel" /></ScrollPane>
-                    </PanelRecord>
-                </template>
-                <template v-else>
-                    <PanelHeader
-                        :title="panel.heading ?? panel.label"
-                        :close-label="panel.closeLabel"
-                        :data-context-menu="panel.menu ? panelTarget.mark : undefined"
-                        @close="visit(panel.closeHref)"
-                    >
-                        <template v-if="hasOpenTab" #tabs>
-                            <PanelTabs :tabs="panel.tabs" :open-key="panel.openKey" :label="panel.label" />
-                        </template>
-                        <template v-if="VIEW_OPTIONS.length > 0" #menu>
-                            <ViewMenu :label="panel.label" :options="VIEW_OPTIONS" data-panel-menu />
-                        </template>
-                    </PanelHeader>
-                    <ScrollPane class="relative"><slot name="panel" /></ScrollPane>
-                </template>
+                <PanelContent :panel="panel" @close="visit(panel.closeHref)"><slot name="panel" /></PanelContent>
             </BesidePanel>
         </Transition>
         <Transition

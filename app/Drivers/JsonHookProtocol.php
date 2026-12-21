@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Dto\HookToolUse;
+use App\Engine\Drivers\Dto\NativeSubagentIdentity;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Dto\WebPage;
 use App\Engine\Drivers\Enums\HookDecision;
@@ -81,6 +82,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             $hook->responseJson(),
             $hook->printedText(),
             $this->webPagesOf($hook),
+            $this->handedWorkOf($hook),
         );
     }
 
@@ -118,6 +120,90 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         ];
 
         return Some::create(NativeSubagentSighting::from($sighting));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function callingSubagentOf(array $payload): Option
+    {
+        $hook = HookPayload::fromArray($payload);
+
+        return self::identityOf($hook, $hook->agentId());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function dispatchedSubagentOf(array $payload): Option
+    {
+        $hook = HookPayload::fromArray($payload);
+
+        if (! $this->hasDispatchedSubagent($hook)) {
+            return None::create();
+        }
+
+        return self::identityOf($hook, $hook->dispatchedAgentId());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function pathInSubagentWorktree(string $path): string
+    {
+        return $path;
+    }
+
+    /**
+     * The native child with the id, in the session of the hook; none without an id or a session.
+     *
+     * @param  HookPayload  $hook
+     * @param  Option<string>  $agentId
+     * @return Option<NativeSubagentIdentity>
+     */
+    private static function identityOf(HookPayload $hook, Option $agentId = new None()): Option
+    {
+        foreach ($agentId as $id) {
+            return $hook->sessionId()->map(
+                static fn (string $session): NativeSubagentIdentity => new NativeSubagentIdentity($id, $session),
+            );
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The work the tool of the hook gives a native child; none for a tool that starts none.
+     *
+     * @param  HookPayload  $hook
+     * @return Option<string>
+     */
+    private function handedWorkOf(HookPayload $hook): Option
+    {
+        if ($this->startsSubagent($hook)) {
+            return $hook->handedWork();
+        }
+
+        return None::create();
+    }
+
+    /**
+     * Whether the hook reports the finish of a tool that starts a native child.
+     */
+    private function hasDispatchedSubagent(HookPayload $hook): bool
+    {
+        return $hook->isEvent(HookType::ToolFinished) && $this->startsSubagent($hook);
+    }
+
+    /**
+     * Whether the tool of the hook starts a native child.
+     */
+    private function startsSubagent(HookPayload $hook): bool
+    {
+        return $this->toolTypeOf($hook->toolName())->is(ToolType::Subagent);
     }
 
     /**

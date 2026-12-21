@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
+use App\Http\Data\ReaderStateData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Tasks\Data\TaskPanelItemData;
@@ -18,7 +20,7 @@ use Override;
  */
 #[ForRecord(Task::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class TaskPanelItems implements PanelItemSource
+final readonly class TaskPanelItemSource implements PanelItemSource
 {
     /**
      * {@inheritDoc}
@@ -26,16 +28,35 @@ final readonly class TaskPanelItems implements PanelItemSource
     #[Override]
     public function itemsOf(array $recordIds): array
     {
-        $tasks = Task::query()->with('lastLog')->findMany($recordIds)->sortBy(self::placeOf(...));
+        $tasks = Task::query()->findMany($recordIds)->load('lastLog')->sortBy(self::positionOf(...));
 
         return array_values(TaskPanelItemData::collect($tasks->all()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function readerStateOf(string $recordId): Option
+    {
+        $task = Option::fromValue(Task::query()->find($recordId));
+
+        return $task->map(self::stateOf(...));
+    }
+
+    /**
+     * The status of the task, in its tone.
+     */
+    private static function stateOf(Task $task): ReaderStateData
+    {
+        return ReaderStateData::of($task->status->label(), $task->status->tone());
     }
 
     /**
      * Where the task stands in its group: an open one by its number, the lowest first, any other by its last change, the
      * newest first.
      */
-    private static function placeOf(Task $task): int
+    private static function positionOf(Task $task): int
     {
         if ($task->status->is(TaskStatus::Open)) {
             return $task->number;

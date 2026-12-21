@@ -74,7 +74,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     public function fileChangeOf(string $subject, string $changeId): Option
     {
         $runs = DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
-        $change = $runs->flatMap->getNewestFileChanges(self::READ_LIMIT)->firstWhere('id', $changeId);
+        $change = $runs->flatMap->getNewestFileChangesByAgent(self::READ_LIMIT)->firstWhere('id', $changeId);
 
         return Option::fromValue($change)->map(
             static fn (DriverRunFileChange $found): DriverRunFileChangeResource => $found->asResource(),

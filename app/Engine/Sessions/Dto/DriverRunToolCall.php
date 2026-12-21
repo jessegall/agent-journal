@@ -6,8 +6,10 @@ namespace App\Engine\Sessions\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Dto\WebPage;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use Closure;
 
 /**
  * A tool a run requested to use: the hook call it came with, what the tool was given, what it answered and printed
@@ -38,6 +40,25 @@ final class DriverRunToolCall extends JournalDto
     public function toolName(): string
     {
         return $this->request->toolName->get();
+    }
+
+    /**
+     * The call of a tool that reads or changes one file, with that file named by the path; any other call as it is.
+     *
+     * @param  Closure(string): string  $pathOf  gives the path to show for the one the tool was given
+     * @return self
+     */
+    public function withFilePath(Closure $pathOf): self
+    {
+        if ($this->request->toolType->isNotOneOf(ToolType::Read, ToolType::Write)) {
+            return $this;
+        }
+
+        return $this->request->detail
+            ->map($pathOf)
+            ->map($this->request->withDetail(...))
+            ->map(fn (DriverRunHookCallResource $request): self => clone ($this, ['request' => $request]))
+            ->getOrElse($this);
     }
 
     /**

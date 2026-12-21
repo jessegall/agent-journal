@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Inertia\Testing\AssertableInertia;
@@ -35,42 +34,36 @@ final class ChatSubagentsPageTest extends EngineTestCase
             ->has('items.pager'));
     }
 
-    public function test_the_native_children_started_in_the_chat_are_listed_newest_first(): void
+    public function test_the_native_children_stand_in_the_group_of_their_status_with_what_they_do(): void
     {
         [$chatId, $runId] = $this->hostInChat();
 
-        $this->play($runId, 'claude', 'subagent start', 'first');
-        $this->play($runId, 'claude', 'subagent start', 'second');
-
-        $newest = $this->domain(AgentsApi::class)
-            ->findMany(AgentFilters::startedIn(InboxSubject::of($chatId))->limit(1))
-            ->firstOrFail();
+        $this->play($runId, 'claude', 'subagent start', 'done');
+        $this->play($runId, 'claude', 'subagent stop', 'done');
+        $this->play($runId, 'claude', 'subagent launch');
+        $this->play($runId, 'claude', 'subagent start', 'busy');
+        $this->play($runId, 'claude', 'subagent tool call', 'busy');
 
         $this->get(route('chats.subagents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.items', 2)
-            ->where('items.items.0.label', $newest->familyLabel)
-            ->where('items.items.0.line', __('chat.pages.subagents.native_line')));
+            ->where('items.items.0.label', self::RECORDED_TITLE)
+            ->where('items.items.0.line', __('chat.pages.subagents.now.read', ['detail' => 'notes.txt']))
+            ->where('items.items.0.group.key', SubagentStatus::Running->value)
+            ->where('items.items.1.line', null)
+            ->where('items.items.1.group.key', SubagentStatus::Finished->value)
+            ->where('items.items.1.group.isFolded', true));
     }
 
-    public function test_twenty_six_children_take_two_pages(): void
+    public function test_a_child_whose_session_ended_first_is_interrupted(): void
     {
         [$chatId, $runId] = $this->hostInChat();
 
-        foreach (range(1, 26) as $child) {
-            $this->play($runId, 'claude', 'subagent start', "child-{$child}");
-        }
+        $this->play($runId, 'claude', 'subagent start');
+
+        $this->dispatch(new EndDriverRunCommand($runId));
 
         $this->get(route('chats.subagents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items.items', 25)
-            ->where('items.pager.lastPage', 2));
-
-        $uri = route('chats.subagents', [
-            'inbox' => $chatId,
-            'page' => 2,
-        ]);
-
-        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items.items', 1));
+            ->where('items.items.0.group.key', SubagentStatus::Interrupted->value));
     }
 
     /**
