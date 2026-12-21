@@ -6,11 +6,11 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete :name? Its token stays in your messages.',
-    'actions.deleted' => 'Secret deleted.',
+    'actions.deleted' => 'Secret deleted',
     'actions.label' => 'New secret',
     'actions.replace' => 'Replace',
     'actions.replace_title' => 'Replace :name',
-    'actions.replaced' => 'Value replaced.',
+    'actions.replaced' => 'Value replaced',
 
     // ----------[ Creation Forms ]----------
 
@@ -24,7 +24,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Save a key or a password once. In a chat you use its token.',
+    'empty_notice.text' => 'Save a key or password · Use its token in chat',
     'empty_notice.title' => 'No secrets',
 
     // ----------[ Form ]----------
@@ -36,7 +36,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Save a key or a password under a name.',
+    'landing.way_line' => 'Save a key or password',
 
     // ----------[ Navigation ]----------
 
@@ -54,7 +54,7 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.created_notice' => ':name saved.',
+    'resource.created_notice' => ':name saved',
 
     // ----------[ Title ]----------
 
