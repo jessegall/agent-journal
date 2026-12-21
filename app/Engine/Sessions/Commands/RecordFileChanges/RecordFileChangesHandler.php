@@ -13,11 +13,11 @@ use App\Engine\Sessions\Models\DriverRun;
 final readonly class RecordFileChangesHandler extends CommandHandler
 {
     /**
-     * Records each reported change under the run.
+     * Records each reported change under the run, those of a subagent's command under that subagent.
      */
     public function handle(DriverRun $run, RecordFileChangesData $data): DriverRun
     {
-        $run->recordFileChanges($data);
+        $run->recordFileChanges($data, $data->call->flatMap($run->callingSubagentKeyOf(...)));
 
         return $run;
     }

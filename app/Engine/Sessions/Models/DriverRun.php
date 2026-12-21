@@ -1101,6 +1101,19 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The key of the native child that asked for the tool call; none for a call of the agent itself.
+     *
+     * @param  string  $driverCallId
+     * @return Option<string>
+     */
+    public function callingSubagentKeyOf(string $driverCallId): Option
+    {
+        $call = Option::fromValue($this->toolCallsWithDriverIds([$driverCallId])->first());
+
+        return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_subagent_key);
+    }
+
+    /**
      * The key of a native child: the same for all its hook calls, and distinct for every driver, session and child.
      */
     private function nativeSubagentKeyOf(NativeSubagentIdentity $child): string

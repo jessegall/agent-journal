@@ -76,6 +76,7 @@ screen-plain-answer.jq	resources/terminal/screen-plain-answer.jq
 screen-plain-input.jq	resources/terminal/screen-plain-input.jq
 screen-plain.jq	resources/terminal/screen-plain.jq
 settings-screen.sh	domain/Terminals/resources/terminal/settings-screen.sh
+shell-changes.sh	domain/Terminals/resources/terminal/shell-changes.sh
 skip-flags	domain/Terminals/resources/terminal/skip-flags
 switch-key.sh	domain/Terminals/resources/terminal/switch-key.sh
 texts.tsv	resources/terminal/texts.tsv
