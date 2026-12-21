@@ -29,6 +29,8 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\ShellLineRewrite;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\StateResponse;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\FolderReach;
 use Domain\Core\Agents\Support\ShellLineRefusal;
 use Generator;
 
@@ -89,6 +91,19 @@ final class ShellLineState extends ActorState
                 return;
             }
 
+            foreach ($this->ownFolderOf($call) as $folder) {
+                $outside = new FolderReach($folder)->outsideOf($line);
+
+                if ($outside !== []) {
+                    yield StateResponse::deny(__('agents.prompts.outside_own_folder', [
+                        'folder' => $folder,
+                        'paths' => implode(', ', $outside),
+                    ]));
+
+                    return;
+                }
+            }
+
             $isRewritten = $this->runsRewrittenShellLines();
 
             if (! $isRewritten && str_contains($shell->command, self::SECRET_TOKEN_START)) {
@@ -106,6 +121,18 @@ final class ShellLineState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The folder a local subagent works in, which its shell lines may not reach outside of; none for any other agent.
+     *
+     * @return Option<string>
+     */
+    private function ownFolderOf(HookCall $call): Option
+    {
+        return Agent::query()->forActorId($this->actorId)->option()
+            ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal())
+            ->flatMap(static fn (): Option => $call->workingFolder());
+    }
 
     /**
      * Whether the agent's driver runs a rewritten shell line, which its hook protocol answers.
