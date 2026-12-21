@@ -6,7 +6,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this skill?',
-    'actions.deleted' => 'Skill deleted.',
+    'actions.deleted' => 'Skill deleted',
     'actions.label' => 'New skill',
 
     // ----------[ Domain ]----------
@@ -86,8 +86,8 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => ':name is :setting.',
-    'resource.created_notice' => 'Skill created.',
+    'resource.action_notice' => ':name · :setting',
+    'resource.created_notice' => 'Skill created',
 
     // ----------[ Settings ]----------
 
