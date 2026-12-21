@@ -20,6 +20,9 @@ CONTEXT_MERGE='if ($usage | type) == "object"
 PANIC_TOOL_USES=10
 IN_PANIC=no
 
+# How many seconds a hook waits for a journal that is starting, such as after an update.
+START_SECONDS=${JOURNAL_START_SECONDS:-40}
+
 main() {
     local protocol hook_type failure limit origin folder status code
     protocol=$1
@@ -49,8 +52,9 @@ main() {
     add_known_window "$folder/payload"
     add_reported_window "$folder/payload"
     keep_session "$folder/payload"
-    status=$(relay_hook "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
-    # A closed session stays closed, also in a panic.
+    ! is_journal_tool "$folder/payload" || failure=0
+    status=$(relay_until_answered "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
+    # A closed session stays closed, also in a panic and for the journal's own tools.
     [ "$status" != 401 ] || failure=$(choose_failure_code "$hook_type")
     verify_status "$status" "$failure"
     code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
@@ -243,6 +247,30 @@ relay_hook() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
         --max-time "$4" --connect-timeout 10 --max-redirs 0 --header 'Content-Type: application/json' \
         --data-binary "@$3/payload" --output "$3/reply" --write-out '%{http_code}' "$1/hooks/$2"
+}
+
+# A journal that starts refuses the connection, or the server before it answers 502, 503 or 504: the hook asks again
+# every second until it is there.
+relay_until_answered() {
+    local status code attempt=0
+    while :; do
+        code=0
+        status=$(relay_hook "$@") || code=$?
+        case "$code:$status" in
+            7:* | 52:* | 0:502 | 0:503 | 0:504) ;;
+            *) break ;;
+        esac
+        attempt=$((attempt + 1))
+        [ "$attempt" -le "$START_SECONDS" ] || break
+        sleep 1
+    done
+    printf '%s' "$status"
+    return "$code"
+}
+
+# Whether the hook is about one of the journal's own tools, which nothing but the journal's own answer may hold.
+is_journal_tool() {
+    jq -e '(.tool_name // "") | startswith("mcp__journal__")' "$1" > /dev/null 2>&1
 }
 
 explain_curl_exit() {

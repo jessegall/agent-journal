@@ -33,6 +33,8 @@ final class IndexTasksTool extends IndexTool
         return [
             'title' => $record->title,
             'status' => $record->status->value,
+            'priority' => $record->priority,
+            'complexity' => $record->complexity->getOrElse(null),
         ];
     }
 

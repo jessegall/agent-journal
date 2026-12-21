@@ -6,7 +6,9 @@ namespace Domain\Tasks\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
+use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
@@ -23,6 +25,10 @@ final class UpdateTaskData extends CommandData
         public readonly string|Optional $brief = new Optional(),
         public readonly TaskStatus|Optional $status = new Optional(),
         public readonly string|Optional $outcome = new Optional(),
+        #[Between(TaskPriority::LOWEST, TaskPriority::HIGHEST)]
+        public readonly int|Optional $priority = new Optional(),
+        #[Between(1, 5)]
+        public readonly int|Optional $complexity = new Optional(),
     ) {}
 
     /**
@@ -33,6 +39,8 @@ final class UpdateTaskData extends CommandData
         string|Optional $brief = new Optional(),
         TaskStatus|Optional $status = new Optional(),
         string|Optional $outcome = new Optional(),
+        int|Optional $priority = new Optional(),
+        int|Optional $complexity = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

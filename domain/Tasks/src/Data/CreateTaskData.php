@@ -6,7 +6,10 @@ namespace Domain\Tasks\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Tasks\Enums\TaskPriority;
+use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
@@ -23,6 +26,10 @@ final class CreateTaskData extends CommandData
         #[Max(200)]
         public readonly string $title,
         public readonly Option $brief,
+        #[Between(TaskPriority::LOWEST, TaskPriority::HIGHEST)]
+        public readonly int $priority = TaskPriority::Normal->value,
+        #[Between(1, 5)]
+        public readonly Option $complexity = new None(),
     ) {}
 
     /**
@@ -32,8 +39,12 @@ final class CreateTaskData extends CommandData
      * @param  string|Option<string>|null  $brief
      * @return static
      */
-    public static function new(string $title, string|Option|null $brief = null): static
-    {
+    public static function new(
+        string $title,
+        string|Option|null $brief = null,
+        int $priority = TaskPriority::Normal->value,
+        int|Option|null $complexity = null,
+    ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 }

@@ -10,11 +10,13 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -35,6 +37,24 @@ final class UpdateTaskTest extends EngineTestCase
 
         $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Started], [$updated->title, $updated->status]);
         $this->assertRaised(TaskUpdated::class, fn (TaskUpdated $event) => $event->status->is(TaskStatus::Started));
+    }
+
+    public function test_a_new_task_is_of_normal_priority_and_takes_another_and_a_complexity(): void
+    {
+        $task = $this->task();
+
+        $this->assertSame(TaskPriority::Normal->value, $task->priority);
+        $this->assertTrue($task->complexity->isEmpty());
+
+        $updated = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(priority: 33, complexity: 4)));
+
+        $this->assertSame([33, 4], [$updated->priority, $updated->complexity->get()]);
+    }
+
+    public function test_a_priority_or_complexity_outside_its_range_is_refused(): void
+    {
+        $this->assertThrows(fn () => UpdateTaskData::new(priority: 51), ValidationException::class);
+        $this->assertThrows(fn () => UpdateTaskData::new(complexity: 6), ValidationException::class);
     }
 
     public function test_an_ended_task_keeps_its_outcome_and_only_reopens(): void

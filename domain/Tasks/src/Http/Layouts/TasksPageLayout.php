@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\CreationOptionData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -20,6 +21,7 @@ use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Filters\TaskListFilter;
 use Domain\Tasks\Models\Task;
@@ -173,6 +175,12 @@ abstract class TasksPageLayout extends ListPageLayout
                 __('tasks.creation_forms.label.brief'),
                 __('tasks.creation_forms.placeholder.what_done_looks'),
             ),
+            CreationFieldData::choice(
+                'priority',
+                __('tasks.reader.priority'),
+                array_map(self::optionOf(...), array_reverse(TaskPriority::cases())),
+                new Some((string) TaskPriority::Normal->value),
+            ),
         ];
 
         $title = __('tasks.creation_forms.title');
@@ -203,7 +211,7 @@ abstract class TasksPageLayout extends ListPageLayout
      */
     private static function stateLineOf(Task $task): ReaderLineData
     {
-        return self::lineOf($task, $task->status->label());
+        return self::lineOf($task, $task->standing());
     }
 
     /**
@@ -248,7 +256,7 @@ abstract class TasksPageLayout extends ListPageLayout
     }
 
     /**
-     * The first few tasks in one of the statuses, lowest number first.
+     * The first few tasks in one of the statuses, in the order they are to be done.
      *
      * @param  TaskStatus  ...$statuses
      * @return Collection<int, Task>
@@ -257,8 +265,19 @@ abstract class TasksPageLayout extends ListPageLayout
     {
         return $this->scoped(Task::query())
             ->withStatuses(...$statuses)
-            ->lowestNumberFirst()
+            ->nextFirst()
             ->limit(self::LANDING_MAXIMUM)
             ->get();
+    }
+
+    /**
+     * A named priority as an option of the new task.
+     */
+    private static function optionOf(TaskPriority $priority): CreationOptionData
+    {
+        return CreationOptionData::from([
+            'value' => (string) $priority->value,
+            'label' => $priority->label(),
+        ]);
     }
 }

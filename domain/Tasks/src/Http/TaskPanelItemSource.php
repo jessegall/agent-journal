@@ -53,15 +53,16 @@ final readonly class TaskPanelItemSource implements PanelItemSource
     }
 
     /**
-     * Where the task stands in its group: an open one by its number, the lowest first, any other by its last change, the
-     * newest first.
+     * Where the task stands in its group: an open one by its priority and then its number, any other by its last change.
+     *
+     * @return array{int, int}
      */
-    private static function positionOf(Task $task): int
+    private static function positionOf(Task $task): array
     {
         if ($task->status->is(TaskStatus::Open)) {
-            return $task->number;
+            return [-$task->priority, $task->number];
         }
 
-        return -$task->lastChangeAt()->getTimestamp();
+        return [0, -$task->lastChangeAt()->getTimestamp()];
     }
 }

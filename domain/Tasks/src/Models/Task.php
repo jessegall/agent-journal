@@ -33,6 +33,7 @@ use Domain\Tasks\Data\TaskListItemData;
 use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Dto\TaskLogView;
+use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Events\TaskDeleted;
@@ -114,7 +115,10 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['status' => TaskStatus::Open];
+    protected $attributes = [
+        'status' => TaskStatus::Open,
+        'priority' => TaskPriority::Normal->value,
+    ];
 
     /**
      * {@inheritDoc}
@@ -126,6 +130,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             'status' => TaskStatus::class,
             'brief' => ClearableOption::class,
             'outcome' => ClearableOption::class,
+            'complexity' => ClearableOption::class,
         ];
     }
 
@@ -225,6 +230,18 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Its status, with its priority when that is not the normal one.
+     */
+    public function standing(): string
+    {
+        if ($this->priority === TaskPriority::Normal->value || $this->hasEnded()) {
+            return $this->status->label();
+        }
+
+        return implode(' · ', [$this->status->label(), TaskPriority::labelOf($this->priority)]);
+    }
 
     /**
      * {@inheritDoc}
@@ -409,6 +426,15 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected function lowestNumberFirst(Builder $query): void
     {
         $query->orderBy('number');
+    }
+
+    /**
+     * In the order they are to be done: the highest priority first, then the lowest number.
+     */
+    #[Scope]
+    protected function nextFirst(Builder $query): void
+    {
+        $query->orderByDesc('priority')->orderBy('number');
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -32,6 +33,11 @@ final class UpdateTaskTool extends CommandTool
                 ->enum(TaskStatus::class)
                 ->description(__('tasks.mcp.tools.update.status.description')),
             'outcome' => $schema->string()->description(__('tasks.mcp.tools.update.outcome.description')),
+            'priority' => $schema->integer()
+                ->min(TaskPriority::LOWEST)
+                ->max(TaskPriority::HIGHEST)
+                ->description(__('tasks.mcp.tools.create.priority.description')),
+            'complexity' => $schema->integer()->min(1)->max(5)->description(__('tasks.mcp.tools.create.complexity.description')),
         ];
     }
 }

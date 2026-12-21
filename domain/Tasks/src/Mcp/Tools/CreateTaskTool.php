@@ -6,6 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Enums\TaskPriority;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -26,6 +27,11 @@ final class CreateTaskTool extends CommandTool
         return [
             'title' => $schema->string()->description(__('tasks.mcp.tools.create.title.description'))->required(),
             'brief' => $schema->string()->description(__('tasks.mcp.tools.create.brief.description'))->required(),
+            'priority' => $schema->integer()
+                ->min(TaskPriority::LOWEST)
+                ->max(TaskPriority::HIGHEST)
+                ->description(__('tasks.mcp.tools.create.priority.description')),
+            'complexity' => $schema->integer()->min(1)->max(5)->description(__('tasks.mcp.tools.create.complexity.description')),
         ];
     }
 }

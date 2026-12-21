@@ -51,6 +51,7 @@ beforeEach(() => {
 afterEach(() => {
     vi.useRealTimers();
     document.body.innerHTML = "";
+    localStorage.clear();
 });
 
 it("folds the group that has ended behind its count until it is pressed", async () => {
@@ -63,6 +64,25 @@ it("folds the group that has ended behind its count until it is pressed", async 
     await heads[1].trigger("click");
 
     expect(keysOf(view)).toEqual(["one", "two", "three"]);
+});
+
+it("folds any group and keeps it folded in the same panel of another chat", async () => {
+    url = "/chats/one/tasks";
+
+    const view = draw([itemIn(STARTED, "one"), itemIn(COMPLETED, "two")]);
+
+    await view.findAll("[data-list-group]")[0].trigger("click");
+
+    expect(keysOf(view)).toEqual([]);
+
+    view.unmount();
+    url = "/chats/two/tasks";
+
+    const other = draw([itemIn(STARTED, "three"), itemIn(COMPLETED, "four")]);
+
+    await nextTick();
+
+    expect(keysOf(other)).toEqual([]);
 });
 
 it("opens the fold while nothing else is there", () => {

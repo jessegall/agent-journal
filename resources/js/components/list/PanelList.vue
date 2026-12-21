@@ -5,20 +5,15 @@ import BaseButton from "@components/button/BaseButton.vue";
 import ListGroup from "@components/list/ListGroup.vue";
 import PanelListItem from "@components/list/PanelListItem.vue";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
-import {
-    keepGroupOpen,
-    keepListPosition,
-    keptGroupOpen,
-    takeListPosition,
-    type ListPosition,
-} from "@shared/listPositions";
+import { keepStored, readStored } from "@shared/browserStorage";
+import { keepListPosition, takeListPosition, type ListPosition } from "@shared/listPositions";
 import { translate } from "@shared/translate";
 import { useSettledItems } from "@shared/useSettledItems";
 
 /**
- * The items of a panel under the groups they name, or in one list when they name none. A group that has ended is folded
- * behind its count until a user opens it, or while nothing else is there. The way back from an item leads back to that
- * item, with it selected.
+ * The items of a panel under the groups they name, or in one list when they name none. Every group folds behind its count,
+ * and stays the way a user left it, in the same panel of every chat. One that has ended is folded until a user opens it, or
+ * while nothing else is there. The way back from an item leads back to that item, with it selected.
  */
 
 // ----------[ Types ]----------
@@ -38,6 +33,7 @@ const props = defineProps<{
 }>();
 
 const FIRST_COUNT = 20;
+const OPEN = "open";
 
 // ----------[ State ]----------
 
@@ -49,6 +45,7 @@ const selectedKey = ref<string>();
 // ----------[ Composables ]----------
 
 const ADDRESS = usePage().url.split("?")[0];
+const PANEL = ADDRESS.split("/").pop();
 const settled = useSettledItems(() => props.items);
 
 // ----------[ Computed ]----------
@@ -72,14 +69,27 @@ watch(settled, keepFocus);
 
 // ----------[ Lifecycle ]----------
 
+onMounted(readFolds);
 onMounted(returnToPosition);
 
 // ----------[ Methods ]----------
 
 function isOpen(group: ListItemGroupData | null): boolean {
-    if (!group?.isFolded) return true;
+    if (group === null) return true;
 
-    return pressed.get(group.key) ?? keptGroupOpen(ADDRESS, group.key) ?? hasAllEnded.value;
+    return pressed.get(group.key) ?? (!group.isFolded || hasAllEnded.value);
+}
+
+function readFolds(): void {
+    for (const { key } of groups.value) {
+        const stored = readStored("local", storageKeyOf(key));
+
+        if (stored) pressed.set(key, stored === OPEN);
+    }
+}
+
+function storageKeyOf(group: string): string {
+    return `panel-group.${PANEL}.${group}`;
 }
 
 function firstOf(key: string, items: PanelItemData[]): PanelItemData[] {
@@ -88,7 +98,7 @@ function firstOf(key: string, items: PanelItemData[]): PanelItemData[] {
 
 function setOpen(key: string, isGroupOpen: boolean): void {
     pressed.set(key, isGroupOpen);
-    keepGroupOpen(ADDRESS, key, isGroupOpen);
+    keepStored("local", storageKeyOf(key), isGroupOpen ? OPEN : "folded");
 }
 
 function keepPosition(itemKey: string): void {
@@ -147,7 +157,7 @@ function scroller(): HTMLElement | null {
                         key="head"
                         :label="shown.group.label"
                         :count="shown.count"
-                        :is-folding="shown.group.isFolded"
+                        is-folding
                         :open="isOpen(shown.group)"
                         @update:open="setOpen(shown.key, $event)"
                     />

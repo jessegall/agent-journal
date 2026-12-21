@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -18,12 +19,20 @@ use Tests\Support\MockServer;
 final class JournalHookScriptTest extends EngineTestCase
 {
     /**
-     * A journal that answers every hook with the reply the environment names.
+     * A journal that answers every hook with the reply the environment names, the first one with the status of a server
+     * that is starting when the environment names one.
      */
     private const string ROUTER = <<<'PHP'
         <?php
 
         header('Content-Type: application/json');
+
+        if (getenv('STARTS') !== false && ! is_file(getenv('STARTS'))) {
+            touch(getenv('STARTS'));
+            http_response_code((int) getenv('START_STATUS'));
+
+            return;
+        }
 
         if (getenv('RECEIVED') !== false) {
             file_put_contents(getenv('RECEIVED'), file_get_contents('php://input'));
@@ -200,6 +209,24 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame(0, $this->relayInCheckout('PreToolUse', self::shellCall('ls'), ['stdout' => 5])->exitCode());
     }
 
+    #[TestWith([502])]
+    #[TestWith([503])]
+    #[TestWith([504])]
+    public function test_a_hook_waits_for_a_journal_that_is_starting(int $status): void
+    {
+        $result = $this->relay(['stdout' => 'Go on.', 'exitCode' => 0], 'PreToolUse', self::shellCall('ls'), startStatus: $status);
+
+        $this->assertSame([0, 'Go on.'], [$result->exitCode(), $result->output()]);
+    }
+
+    public function test_a_journal_that_stays_away_holds_a_shell_line_but_none_of_its_own_tools(): void
+    {
+        $shell = $this->callWithoutJournal(self::shellCall('ls'));
+        $tool = $this->callWithoutJournal(json_encode(['tool_name' => 'mcp__journal__tasks_update'], JSON_THROW_ON_ERROR));
+
+        $this->assertSame([2, 0], [$shell->exitCode(), $tool->exitCode()]);
+    }
+
     public function test_no_panic_starts_outside_the_journals_checkout(): void
     {
         $payload = self::shellCall('journal panic "why"');
@@ -338,9 +365,10 @@ final class JournalHookScriptTest extends EngineTestCase
      * @param  string|null  $received  the file the journal writes what it was sent to
      * @param  string|null  $checkout  the folder kept between the calls of an agent that works on the journal itself
      * @param  array<string, string>  $environment  what the agent's surroundings hold besides
+     * @param  int|null  $startStatus  the status of the first answer, while the journal is still starting
      * @return ProcessResult
      */
-    private function relay(array $reply, string $hookType, string $payload = '{}', string|null $received = null, string|null $checkout = null, array $environment = []): ProcessResult
+    private function relay(array $reply, string $hookType, string $payload = '{}', string|null $received = null, string|null $checkout = null, array $environment = [], int|null $startStatus = null): ProcessResult
     {
         $folder = $checkout ?? sys_get_temp_dir().'/journal-hook-'.Str::random(8);
         $router = "{$folder}/router.php";
@@ -352,6 +380,8 @@ final class JournalHookScriptTest extends EngineTestCase
         $serverEnvironment = array_filter([
             'REPLY' => json_encode($reply, JSON_THROW_ON_ERROR),
             'RECEIVED' => $received,
+            'STARTS' => $startStatus === null ? null : "{$folder}/started",
+            'START_STATUS' => $startStatus,
         ]);
 
         $journal = MockServer::start($router, $serverEnvironment);
@@ -373,6 +403,27 @@ final class JournalHookScriptTest extends EngineTestCase
         if ($checkout === null) {
             File::deleteDirectory($folder);
         }
+
+        return $result;
+    }
+
+    /**
+     * Runs the hook before a tool while no journal answers at its address.
+     */
+    private function callWithoutJournal(string $payload): ProcessResult
+    {
+        $origin = tempnam(sys_get_temp_dir(), 'origin');
+
+        File::put($origin, "http://127.0.0.1:9\n");
+
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => $origin,
+            'JOURNAL_START_SECONDS' => '0',
+        ])
+            ->input($payload)
+            ->run(['sh', base_path('app/Drivers/resources/journal-hook.sh'), 'claude', 'PreToolUse']);
+
+        File::delete($origin);
 
         return $result;
     }

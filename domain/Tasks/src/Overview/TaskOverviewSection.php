@@ -36,7 +36,7 @@ final readonly class TaskOverviewSection implements OverviewSection
         foreach ([TaskStatus::Started, TaskStatus::Blocked, TaskStatus::Testing, TaskStatus::Open] as $status) {
             $ofStatus = $owned->clone()->withStatuses($status);
             $leftOut = $ofStatus->count() - self::TASKS_PER_STATUS_LIMIT;
-            $tasks = $ofStatus->lowestNumberFirst()->limit(self::TASKS_PER_STATUS_LIMIT)->get();
+            $tasks = $ofStatus->nextFirst()->limit(self::TASKS_PER_STATUS_LIMIT)->get();
 
             foreach ($tasks as $task) {
                 $lines[] = self::lineOf($task);
@@ -58,7 +58,7 @@ final readonly class TaskOverviewSection implements OverviewSection
         return __('tasks.overview.task', [
             'id' => $task->id,
             'number' => $task->number,
-            'status' => $task->status->label(),
+            'status' => $task->standing(),
             'title' => $task->title,
         ]);
     }
