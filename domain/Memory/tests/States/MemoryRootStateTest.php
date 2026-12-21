@@ -42,7 +42,8 @@ final class MemoryRootStateTest extends EngineTestCase
 
         $lines = $this->app->make(MemoryOverviewSection::class)->linesFor($agent);
 
-        $this->assertSame([self::lineOf($heavy), self::lineOf($light)], $lines);
+        $this->assertSame([self::lineOf($heavy), self::lineOf($light)], array_slice($lines, 0, 2));
+        $this->assertStringContainsString('left out: 1.', $lines[2]);
     }
 
     public function test_only_a_session_start_after_a_compaction_fades_the_memories(): void

@@ -31,7 +31,7 @@ final class MemoryWorkStateTest extends EngineTestCase
     {
         $agent = $this->agent();
 
-        $this->useTools($agent, 10);
+        $this->useTools($agent, 40);
 
         $first = $this->hook($agent, 'Stop');
         $second = $this->hook($agent, 'Stop');
@@ -45,7 +45,7 @@ final class MemoryWorkStateTest extends EngineTestCase
     {
         $agent = $this->agent();
 
-        $this->useTools($agent, 9);
+        $this->useTools($agent, 39);
 
         $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
     }
@@ -54,7 +54,7 @@ final class MemoryWorkStateTest extends EngineTestCase
     {
         $agent = $this->agent();
 
-        $this->useTools($agent, 10);
+        $this->useTools($agent, 40);
 
         $this->remember($agent, 'Keep the diff small.', 5);
 
@@ -66,7 +66,7 @@ final class MemoryWorkStateTest extends EngineTestCase
         $agent = $this->agent();
         $memory = $this->remember($agent, 'Keep the diff small.', 5);
 
-        $this->useTools($agent, 10);
+        $this->useTools($agent, 40);
 
         $this->asActor(
             $agent,
@@ -82,7 +82,7 @@ final class MemoryWorkStateTest extends EngineTestCase
     {
         $agent = $this->agent();
 
-        $this->useTools($agent, 10);
+        $this->useTools($agent, 40);
 
         $this->remember($this->agent(), 'Keep the diff small.', 5);
 

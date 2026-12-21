@@ -81,7 +81,7 @@ return [
     // ----------[ Overview ]----------
 
     'overview.heading' => 'Your memories',
-    'overview.left_out' => '- And :count lighter ones: read them with memories_index.',
+    'overview.left_out' => '- Lighter ones left out: :count. Read them with memories_index.',
     'overview.memory' => '- Memory :number (memory::id, weight :weight): :memory',
 
     // ----------[ Reader Status ]----------
