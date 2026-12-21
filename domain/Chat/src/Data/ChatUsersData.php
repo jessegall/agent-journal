@@ -14,14 +14,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The other users of the journal, each with what they may do in a chat.
  */
 #[TypeScript]
-final class ChatPeopleData extends JournalData
+final class ChatUsersData extends JournalData
 {
     /**
      * The title of the dialog.
      */
     #[Computed]
     public string $title {
-        get => __('chat.people.title');
+        get => __('chat.users.title');
     }
 
     /**
@@ -29,7 +29,7 @@ final class ChatPeopleData extends JournalData
      */
     #[Computed]
     public string $line {
-        get => $this->people === [] ? __('chat.people.nobody') : __('chat.people.line');
+        get => $this->users === [] ? __('chat.users.nobody') : __('chat.users.line');
     }
 
     /**
@@ -37,14 +37,14 @@ final class ChatPeopleData extends JournalData
      */
     #[Computed]
     public string $closeLabel {
-        get => __('chat.people.close_label');
+        get => __('chat.users.close_label');
     }
 
     /**
-     * @param  list<ReaderSettingData>  $people  each user with the choice of what they may do
+     * @param  list<ReaderSettingData>  $users  each user with the choice of what they may do
      */
     public function __construct(
         #[DataCollectionOf(ReaderSettingData::class)]
-        public readonly array $people,
+        public readonly array $users,
     ) {}
 }

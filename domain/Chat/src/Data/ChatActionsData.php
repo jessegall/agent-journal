@@ -12,7 +12,7 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
-use Domain\Chat\Http\Dialogs\ChatPeopleDialog;
+use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Illuminate\Support\Str;
 
@@ -35,7 +35,7 @@ final class ChatActionsData extends RecordActionsData
      */
     public static function fromChat(InboxContract $chat): self
     {
-        return self::of([self::favoriteActionOf($chat), self::peopleActionOf($chat)])
+        return self::of([self::favoriteActionOf($chat), self::usersActionOf($chat)])
             ->withForm(__('chat.chat_actions.rename'), self::renameFormOf($chat))
             ->withForm(__('chat.pin_form.label'), self::pinFormOf($chat))
             ->withAction(self::archivingOf($chat))
@@ -98,11 +98,11 @@ final class ChatActionsData extends RecordActionsData
     /**
      * Opens who the chat is shared with.
      */
-    private static function peopleActionOf(InboxContract $chat): PageActionData
+    private static function usersActionOf(InboxContract $chat): PageActionData
     {
         return PageActionData::dialog(
-            __('chat.people.label'),
-            DialogReferenceData::forRecord(ChatPeopleDialog::class, $chat->id),
+            __('chat.users.label'),
+            DialogReferenceData::forRecord(ChatUsersDialog::class, $chat->id),
         );
     }
 

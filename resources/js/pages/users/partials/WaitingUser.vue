@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { UserItemData } from "@/generated/types/core";
 import JoinLink from "./JoinLink.vue";
-import PersonFace from "./PersonFace.vue";
-import PersonMenu from "./PersonMenu.vue";
+import UserFace from "./UserFace.vue";
+import UserMenu from "./UserMenu.vue";
 
 /**
  * Someone who was added and has not joined yet, with the link they join with in sight.
@@ -24,7 +24,7 @@ defineProps<{
         data-waiting
     >
         <div class="flex min-w-0 flex-1 items-center gap-3 pr-9 sm:pr-0">
-            <PersonFace :user="user" />
+            <UserFace :user="user" />
             <div class="min-w-0">
                 <h3 class="m-0 truncate text-empty font-semibold text-text">{{ user.name }}</h3>
                 <p class="m-0 truncate text-small text-text-3">{{ user.email }}</p>
@@ -34,7 +34,7 @@ defineProps<{
             <JoinLink class="sm:max-w-140" :href="user.joinHref" :name="user.name" />
         </template>
         <div class="absolute top-3 right-3 sm:static">
-            <PersonMenu :user="user" />
+            <UserMenu :user="user" />
         </div>
     </li>
 </template>

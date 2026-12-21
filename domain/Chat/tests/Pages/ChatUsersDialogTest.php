@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Http\Data\DialogReferenceData;
 use App\Http\Requests\DialogRequest;
-use Domain\Chat\Http\Dialogs\ChatPeopleDialog;
+use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
@@ -14,8 +14,8 @@ use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatPeopleDialog::class)]
-final class ChatPeopleDialogTest extends EngineTestCase
+#[Tests(ChatUsersDialog::class)]
+final class ChatUsersDialogTest extends EngineTestCase
 {
     public function test_another_user_is_invited_gets_another_right_and_is_taken_out_again(): void
     {
@@ -46,7 +46,7 @@ final class ChatPeopleDialogTest extends EngineTestCase
 
         $this->withExceptionHandling()->actingAs($guest);
         $this->get('/files', [
-            DialogRequest::DIALOG => DialogReferenceData::forRecord(ChatPeopleDialog::class, $chatId)->key,
+            DialogRequest::DIALOG => DialogReferenceData::forRecord(ChatUsersDialog::class, $chatId)->key,
             DialogRequest::RECORD => $chatId,
         ])->assertNotFound();
     }
@@ -75,10 +75,10 @@ final class ChatPeopleDialogTest extends EngineTestCase
     {
         $choices = [];
 
-        $dialog = DialogReferenceData::forRecord(ChatPeopleDialog::class, $chatId);
+        $dialog = DialogReferenceData::forRecord(ChatUsersDialog::class, $chatId);
 
         $this->assertDialog('/files', $dialog, static function (AssertableInertia $page) use (&$choices): void {
-            $choices = $page->has('dialog.people', 1)->toArray()['props']['dialog']['people'][0]['choices'];
+            $choices = $page->has('dialog.users', 1)->toArray()['props']['dialog']['users'][0]['choices'];
         });
 
         return $choices;

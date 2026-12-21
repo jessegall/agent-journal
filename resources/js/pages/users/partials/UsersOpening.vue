@@ -4,7 +4,7 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import type { UserItemData } from "@/generated/types/core";
-import PersonFace from "./PersonFace.vue";
+import UserFace from "./UserFace.vue";
 
 /**
  * The opening of the page: everyone's faces, how many there are and who still has to join, and the way to add someone.
@@ -37,9 +37,9 @@ const line = computed(() =>
 </script>
 
 <template>
-    <section class="flex flex-col gap-4 sm:flex-row sm:items-center" data-people-opening>
+    <section class="flex flex-col gap-4 sm:flex-row sm:items-center" data-users-opening>
         <div class="flex pl-1.5" aria-hidden="true">
-            <PersonFace
+            <UserFace
                 v-for="user in users.slice(0, SHOWN)"
                 :key="user.id"
                 class="-ml-1.5 ring-2 ring-bg"

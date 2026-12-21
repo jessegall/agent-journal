@@ -17,7 +17,7 @@ defineProps<{
 
 <template>
     <template v-if="!user.isYou">
-        <Menu :label="translate('core.frontend.users.more_for', { name: user.name })" data-person-menu>
+        <Menu :label="translate('core.frontend.users.more_for', { name: user.name })" data-user-menu>
             <PageActionMenuItem v-if="user.changeRole" :action="user.changeRole" />
             <PageActionMenuItem v-if="user.delete" :action="user.delete" />
         </Menu>

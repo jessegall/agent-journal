@@ -39,7 +39,7 @@ network:
   dnsPods: {k8s-app: kube-dns}
   controllerNamespace: ""
   controllerPods: {}
-# The address people open the journal at when it has no domain of its own, such as http://203.0.113.7:30700; a domain
+# The address users open the journal at when it has no domain of its own, such as http://203.0.113.7:30700; a domain
 # set under ingress takes its place.
 address: ""
 # A port on every node that reaches the front door, for a cluster without an Ingress; none by default.

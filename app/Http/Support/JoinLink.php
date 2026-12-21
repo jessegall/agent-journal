@@ -38,7 +38,7 @@ final readonly class JoinLink
     {
         $end = CarbonImmutable::now()->addDays(self::DAYS);
 
-        // Signed without the host, as a proxy may pass the journal another one than people type.
+        // Signed without the host, as a proxy may pass the journal another one than users type.
         return $this->urls->temporarySignedRoute($route, $end, ['user' => $user->id], absolute: false);
     }
 }

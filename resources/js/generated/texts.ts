@@ -312,7 +312,7 @@ export const texts = {
     "core.frontend.users.close": "Close",
     "core.frontend.users.copied": "Copied",
     "core.frontend.users.copy_link": "Copy link",
-    "core.frontend.users.count": ":count people",
+    "core.frontend.users.count": ":count users",
     "core.frontend.users.done": "Done",
     "core.frontend.users.email": "Email",
     "core.frontend.users.everyone_joined": "Everyone has joined",

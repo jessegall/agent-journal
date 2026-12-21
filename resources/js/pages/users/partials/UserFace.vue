@@ -4,7 +4,7 @@ import { initialsOf } from "@shared/initials";
 import type { UserItemData } from "@/generated/types/core";
 
 /**
- * The face of a person: their initials in a soft colour of their own, in a dashed ring until they joined, and solid for you.
+ * The face of a user: their initials in a soft colour of their own, in a dashed ring until they joined, and solid for you.
  */
 
 // ----------[ Setup ]----------
@@ -42,7 +42,7 @@ const tint = computed(() => {
         :class="look"
         :style="tint"
         aria-hidden="true"
-        data-person-face
+        data-user-face
     >
         {{ initialsOf(user.name) }}
     </span>

@@ -8,7 +8,7 @@ import Field from "@components/form/Field.vue";
 import { translate } from "@shared/translate";
 import type { UsersData } from "@/generated/types/core";
 import JoinLink from "./JoinLink.vue";
-import PersonFace from "./PersonFace.vue";
+import UserFace from "./UserFace.vue";
 
 /**
  * Adding someone in two steps: who they are, and then the link to send them.
@@ -24,7 +24,7 @@ const emit = defineEmits<{
     close: [addedId: string | undefined];
 }>();
 
-const FORM_ID = "add-person";
+const FORM_ID = "add-user";
 
 // ----------[ State ]----------
 
@@ -57,9 +57,9 @@ function add(): void {
 <template>
     <Dialog open header size="sm" :title="title" @close="emit('close', added?.id)">
         <template v-if="added?.joinHref">
-            <div class="flex rise-in flex-col gap-4 px-4 py-4" data-person-added>
+            <div class="flex rise-in flex-col gap-4 px-4 py-4" data-user-added>
                 <div class="flex items-center gap-3">
-                    <PersonFace :user="added" />
+                    <UserFace :user="added" />
                     <div class="min-w-0" role="status">
                         <p class="m-0 truncate text-empty font-semibold text-text">
                             {{ translate("core.frontend.users.added", { name: added.name }) }}

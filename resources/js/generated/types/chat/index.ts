@@ -362,12 +362,6 @@ conversation?: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type ChatPeopleData = {
-title: string,
-line: string,
-closeLabel: string,
-readonly people: ReaderSettingData[],
-};
 export type ChatPinData = {
 readonly key: string,
 readonly text: string,
@@ -554,6 +548,12 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatTerminalPrompt = '$' | '#' | '>';
+export type ChatUsersData = {
+title: string,
+line: string,
+closeLabel: string,
+readonly users: ReaderSettingData[],
+};
 export type ChatsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,

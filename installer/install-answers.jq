@@ -1,5 +1,5 @@
 # The answers of the installer's screens as name=value lines, each value as JSON: where the journal goes, where it
-# runs, its name, whether it may read the home folder, and on a server how people reach it and at which domain.
+# runs, its name, whether it may read the home folder, and on a server how users reach it and at which domain.
 # Input: the saved place.
 
 "folder=" + (.folder | tojson),

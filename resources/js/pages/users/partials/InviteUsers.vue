@@ -23,7 +23,7 @@ const STEPS = [
 <template>
     <section
         class="grid items-center gap-x-8 gap-y-5 rounded-card border border-dashed border-border-3 px-3.5 py-4.5 sm:col-span-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] sm:px-6 sm:py-5"
-        data-invite-people
+        data-invite-users
     >
         <div class="flex flex-col items-stretch gap-3 sm:items-start">
             <div>

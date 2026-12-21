@@ -73,12 +73,12 @@ final class ShareAccountControllerTest extends EngineTestCase
         $dialog = $this->dialog();
 
         $this->assertFalse($dialog['isForEveryone']);
-        $this->assertSame([false, true], array_column($dialog['people'][0]['choices'], 'isCurrent'));
+        $this->assertSame([false, true], array_column($dialog['users'][0]['choices'], 'isCurrent'));
 
-        $this->post($dialog['people'][0]['choices'][0]['action']['href']);
+        $this->post($dialog['users'][0]['choices'][0]['action']['href']);
 
         $this->assertTrue($this->mayUse($this->grace));
-        $this->assertSame([true, false], array_column($this->dialog()['people'][0]['choices'], 'isCurrent'));
+        $this->assertSame([true, false], array_column($this->dialog()['users'][0]['choices'], 'isCurrent'));
 
         $this->post($dialog['everyone']['choices'][0]['action']['href']);
 

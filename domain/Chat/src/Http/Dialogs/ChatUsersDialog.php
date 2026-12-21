@@ -12,7 +12,7 @@ use App\Http\Data\ReaderSettingData;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
 use App\Models\User;
-use Domain\Chat\Data\ChatPeopleData;
+use Domain\Chat\Data\ChatUsersData;
 use Domain\Chat\Support\ChatAccess;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
@@ -26,8 +26,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Reads who a chat can be shared with: every other user, with the choice to invite them to read along or to take part,
  * and to take the invitation back. Only for a user who takes part in the chat.
  */
-#[DialogComponent('components/dialog/ChatPeopleDialog')]
-final readonly class ChatPeopleDialog implements PageDialog
+#[DialogComponent('components/dialog/ChatUsersDialog')]
+final readonly class ChatUsersDialog implements PageDialog
 {
     public function __construct(
         private DialogRequest $request,
@@ -40,7 +40,7 @@ final readonly class ChatPeopleDialog implements PageDialog
      * {@inheritDoc}
      */
     #[Override]
-    public function content(): ChatPeopleData
+    public function content(): ChatUsersData
     {
         $chatId = $this->request->recordId();
 
@@ -52,7 +52,7 @@ final readonly class ChatPeopleDialog implements PageDialog
             ->filter(fn (User $user): bool => $user->actorId() !== $this->current->actor()->actorId())
             ->map(fn (User $user): ReaderSettingData => $this->settingOf($chatId, $user));
 
-        return new ChatPeopleData(array_values($others->all()));
+        return new ChatUsersData(array_values($others->all()));
     }
 
     /**
@@ -65,7 +65,7 @@ final readonly class ChatPeopleDialog implements PageDialog
         $mayWrite = $this->inboxes->mayWrite($chatId, $userId);
 
         $choices = [self::choiceOf(
-            __('chat.people.not_invited'),
+            __('chat.users.not_invited'),
             RemoveInboxMemberCommand::class,
             $chatId,
             ['member' => $userId],

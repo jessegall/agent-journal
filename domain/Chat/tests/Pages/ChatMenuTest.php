@@ -25,7 +25,7 @@ final class ChatMenuTest extends EngineTestCase
         $page = $delete['items'][0]['action']['page'];
         $expected = [
             __('chat.chat_actions.add_to_favorites'),
-            __('chat.people.label'),
+            __('chat.users.label'),
             __('chat.chat_actions.rename'),
             __('chat.pin_form.label'),
             __('chat.chat_actions.archive'),

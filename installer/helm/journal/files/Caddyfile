@@ -1,4 +1,4 @@
-# The journal's front door in a cluster: 54708 serves people through the Ingress at the one host the journal answers to,
+# The journal's front door in a cluster: 54708 serves users through the Ingress at the one host the journal answers to,
 # and 54700 takes only the calls agents make back to the journal. Every forwarded header is set here, never passed on: the visitor's
 # address is the first one, read from the right, that is no proxy of the cluster.
 {

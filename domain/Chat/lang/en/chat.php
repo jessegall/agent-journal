@@ -46,10 +46,13 @@ return [
 
     'agent_mark.line' => ':state · :driver · :model',
 
-    // ----------[ Archived Notice ]----------
+    // ----------[ Agent Place ]----------
 
     'agent_place.local' => 'Local',
     'agent_place.local_hint' => 'Runs on your own computer',
+
+    // ----------[ Archived Notice ]----------
+
     'archived_notice.text' => 'Archive a chat to keep it out of the list.',
     'archived_notice.title' => 'No archived chats',
 
@@ -60,14 +63,14 @@ return [
     'agent_message.read_only' => 'You read along here. To change something, write to your agent.',
     'agent_message.working' => ':name is working',
 
-    // ----------[ People ]----------
+    // ----------[ Users ]----------
 
-    'people.close_label' => 'Close',
-    'people.label' => 'People',
-    'people.line' => 'Only the people you invite see this chat.',
-    'people.nobody' => 'Nobody else uses this journal yet.',
-    'people.not_invited' => 'Not invited',
-    'people.title' => 'People in this chat',
+    'users.close_label' => 'Close',
+    'users.label' => 'Users',
+    'users.line' => 'Only the users you invite see this chat.',
+    'users.nobody' => 'Nobody else uses this journal yet.',
+    'users.not_invited' => 'Not invited',
+    'users.title' => 'Users in this chat',
 
     // ----------[ Frontend ]----------
 

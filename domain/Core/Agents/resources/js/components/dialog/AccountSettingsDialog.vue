@@ -26,10 +26,10 @@ defineProps<{
                         <ReaderSettingSelect :setting="content.everyone" data-account-everyone />
                         <template v-if="!content.isForEveryone">
                             <ReaderSettingSelect
-                                v-for="person in content.people"
-                                :key="person.title"
-                                :setting="person"
-                                data-account-person
+                                v-for="user in content.users"
+                                :key="user.title"
+                                :setting="user"
+                                data-account-user
                             />
                         </template>
                     </div>

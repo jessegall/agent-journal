@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * One fact of a person's card: its name at the left and its value at the right, cut off when it is long.
+ * One fact of a user's card: its name at the left and its value at the right, cut off when it is long.
  */
 
 // ----------[ Setup ]----------

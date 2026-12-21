@@ -35,7 +35,7 @@ readonly title: string,
 readonly renameUrl: string,
 readonly everyone: ReaderSettingData | null,
 readonly isForEveryone: boolean,
-readonly people: ReaderSettingData[],
+readonly users: ReaderSettingData[],
 readonly actions: PageActionData[],
 };
 export type AccountShowPage = {
