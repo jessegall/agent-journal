@@ -152,17 +152,20 @@ is_settings_command() {
 # Blocks the prompt, and shows the settings through the terminal display or the journal's tmux; elsewhere it says how
 # to open them.
 open_settings() {
-    local reason
+    local reason bundle
+    bundle=${JOURNAL_BUNDLE:-/usr/local/share/journal}
+    . "$bundle/lib/texts.sh"
+    JOURNAL_TEXTS=$bundle/texts.tsv
     if reason=$(request_display_settings); then
         :
     elif [ -n "${JOURNAL_SWITCH_SOCKET:-}" ] && tmux -S "$JOURNAL_SWITCH_SOCKET" select-window -t settings 2> /dev/null; then
-        reason="The settings are open. Press ${JOURNAL_SWITCH_KEY:-F12} to come back."
+        reason=$(print_text hook.settings_open key "${JOURNAL_SWITCH_KEY:-F12}")
     elif [ -z "${JOURNAL_SWITCH_KEY:-}" ]; then
-        reason="Start this driver with journal $1 to open Settings."
+        reason=$(print_text hook.settings_start driver "$1")
     elif [ "$JOURNAL_SWITCH_KEY" = off ]; then
-        reason="Open the settings with journal settings in another terminal."
+        reason=$(print_text hook.settings_other_terminal)
     else
-        reason="Press $JOURNAL_SWITCH_KEY to open the settings."
+        reason=$(print_text hook.settings_key key "$JOURNAL_SWITCH_KEY")
     fi
     jq -n --arg reason "$reason" '{decision: "block", reason: $reason}'
 }

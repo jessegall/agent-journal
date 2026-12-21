@@ -28,6 +28,8 @@ COPY journal-provider-attach.sh /usr/local/bin/journal-provider-attach
 RUN chmod 0755 /usr/local/bin/journal-provider-keep /usr/local/bin/journal-provider-attach
 # Every driver's hooks run this script, which relays them to the journal.
 COPY journal-hook.sh /usr/local/bin/journal-hook
+COPY texts.sh /usr/local/share/journal/lib/texts.sh
+COPY texts.tsv /usr/local/share/journal/texts.tsv
 RUN chmod 0755 /usr/local/bin/journal-hook
 # After each finished tool the hook starts this scan, which reports the files the working folder changed.
 COPY journal-file-scan.sh /usr/local/bin/journal-file-scan

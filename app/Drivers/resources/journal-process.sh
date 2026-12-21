@@ -13,7 +13,7 @@ main() {
     echo "$$" > "$file.group"
     export JOURNAL_PROCESS="$process"
     export JOURNAL_CODE_FILE="$file.code"
-    exec journal-command-executor "$process" bash -c "$3" > "$file.log" 2>&1 < /dev/null
+    exec journal-command-executor "$process" sh -c "$3" > "$file.log" 2>&1 < /dev/null
 }
 
 main "$@"
