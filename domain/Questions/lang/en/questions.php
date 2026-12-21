@@ -47,7 +47,7 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.exports.card_body.answer' => 'Answer',
-    'frontend.exports.card_body.own_words' => 'Or answer in your own words',
+    'frontend.exports.card_body.own_words' => 'Your answer',
     'frontend.exports.card_body.several' => 'Select multiple',
     'frontend.exports.card_body.write_your_answer' => 'Write your answer',
 
