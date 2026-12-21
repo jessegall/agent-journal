@@ -14,6 +14,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
@@ -74,7 +75,7 @@ use Override;
 #[SequenceNumber('number')]
 #[Searchable('title', 'text')]
 #[ReloadSignal(NotificationEvent::class)]
-final class Notification extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
+final class Notification extends RootModel implements ActionableRecord, ListedRecord, PrivateRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -183,6 +184,15 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
             'notifications.show',
             "#{$this->number} {$this->title}",
         )->withLine($this->status->value);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->addressedTo($viewer->actorId());
     }
 
     /**

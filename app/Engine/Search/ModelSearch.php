@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Search;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
+use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\Dto\SearchQuery;
 use Illuminate\Database\Eloquent\Collection;
@@ -66,6 +68,10 @@ final readonly class ModelSearch
 
         foreach ($query->recordId as $recordId) {
             $found->whereKey($recordId);
+        }
+
+        if (is_a($this->model, PrivateRecord::class, true)) {
+            $query->viewer->forAll(fn (Actor $viewer) => $this->model::limitToViewer($found, $viewer));
         }
 
         return $found->limit($query->limit)->get()->load($matches->loadedSections());

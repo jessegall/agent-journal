@@ -14,6 +14,7 @@ use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -31,6 +32,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(ChatEntriesDataResolver::class)]
 final class ChatEntriesDataResolverTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     /**
      * Enough messages for three pages.
      */
@@ -205,10 +208,10 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->assertSame($this->queryCountOf($short), $this->queryCountOf($long));
     }
 
-    public function test_a_shared_card_that_is_gone_leaves_no_line_for_somebody_outside_the_chat(): void
+    public function test_a_shared_card_that_is_gone_leaves_no_line_for_a_user_who_reads_along_with_agents(): void
     {
-        $member = $this->actor();
-        $inboxId = $this->chatWith($member);
+        $user = $this->actor();
+        $inboxId = $this->chatWith($this->agentActor());
 
         $question = $this->dispatch(
             new CreateQuestionCommand(CreateQuestionData::new('Which database?', 'It matters later.')),
@@ -223,16 +226,10 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->dispatch(new CreateChatMarkCommand($inboxId, $data));
 
-        $outsider = $this->newActor();
-
-        $this->actingAs($outsider);
         $this->assertCount(1, $this->entriesOf($inboxId)['items']);
 
-        $this->actingAs($member);
-        $this->asActor($member, fn () => $this->dispatch(new DeleteQuestionCommand($question->id)));
-        $this->assertCount(1, $this->entriesOf($inboxId)['items']);
+        $this->asActor($user, fn () => $this->dispatch(new DeleteQuestionCommand($question->id)));
 
-        $this->actingAs($outsider);
         $this->assertSame([], $this->entriesOf($inboxId)['items']);
     }
 

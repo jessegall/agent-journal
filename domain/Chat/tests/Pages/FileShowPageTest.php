@@ -140,7 +140,7 @@ final class FileShowPageTest extends EngineTestCase
             ->has('results.items', 0));
     }
 
-    public function test_a_file_of_a_chat_the_viewer_is_not_in_opens_too(): void
+    public function test_a_file_of_a_chat_the_viewer_is_not_in_is_not_found(): void
     {
         Storage::fake('uploads');
 
@@ -156,8 +156,8 @@ final class FileShowPageTest extends EngineTestCase
             fn () => $this->dispatch(new CreateUploadCommand($elsewhere->id, CreateUploadData::new($shared))),
         );
 
-        $this->get(route('files.show', $upload->id))->assertOk();
-        $this->get(route('files.content', $upload->id))->assertOk();
+        $this->withExceptionHandling()->get(route('files.show', $upload->id))->assertNotFound();
+        $this->get(route('files.content', $upload->id))->assertNotFound();
     }
 
     /**

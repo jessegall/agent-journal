@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Routes;
+
+use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route as Routes;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\EngineTestCase;
+
+#[CoversClass(ChatRequest::class)]
+final class ChatOfAnotherUserTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    public function test_no_address_of_a_chat_opens_it_for_a_user_who_is_not_in_it(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Private', members: [$this->actor(), $this->agentActor()]);
+        $message = $inboxes->send($chat->id, 'Only for me');
+
+        $this->withExceptionHandling()->actingAs($this->newActor());
+
+        $open = [];
+
+        foreach (Routes::getRoutes()->getRoutes() as $route) {
+            if (! str_starts_with($route->uri(), 'chats/{inbox}')) {
+                continue;
+            }
+
+            $path = str_replace(['{inbox}', '{message}'], [$chat->id, $message->id], $route->uri());
+            $path = preg_replace('/\{\w+\??\}/', $message->id, $path);
+            $response = $this->followingRedirects()->call(self::methodOf($route), $path);
+
+            if ($response->status() !== 404) {
+                $open[] = "{$response->status()} {$route->uri()}";
+            }
+        }
+
+        $this->assertSame([], $open);
+    }
+
+    public function test_a_file_of_a_chat_is_not_found_for_a_user_who_is_not_in_it(): void
+    {
+        Storage::fake('uploads');
+
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Private', members: [$this->actor()]);
+
+        $this->post("/chats/{$chat->id}/messages", [
+            'body' => 'Look',
+            'files' => [UploadedFile::fake()->createWithContent('plan.txt', 'Only for me')],
+        ]);
+
+        $uploadId = DB::table('uploads')->value('id');
+
+        $this->get("/files/{$uploadId}/content")->assertOk();
+        $this->withExceptionHandling()->actingAs($this->newActor());
+        $this->get("/files/{$uploadId}/content")->assertNotFound();
+    }
+
+    public function test_the_search_finds_a_chat_and_its_messages_for_its_members_alone(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Private', members: [$this->actor()]);
+
+        $inboxes->send($chat->id, 'Only the zeppelin knows');
+
+        $this->assertCount(1, $this->found('zeppelin'));
+
+        $this->actingAs($this->newActor());
+
+        $this->assertSame([], $this->found('zeppelin'));
+        $this->assertSame([], $this->found('Private'));
+    }
+
+    /**
+     * What the search box finds for the signed-in user.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function found(string $words): array
+    {
+        $found = [];
+
+        $this->get('/files?search='.$words)->assertInertia(static function (AssertableInertia $page) use (&$found): void {
+            $page->reloadOnly('searchResults', static function (AssertableInertia $results) use (&$found): void {
+                $found = $results->toArray()['props']['searchResults'];
+            });
+        });
+
+        return $found;
+    }
+
+    private static function methodOf(Route $route): string
+    {
+        return $route->methods()[0];
+    }
+}

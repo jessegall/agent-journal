@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext\Resolvers;
 
+use App\Engine\Actors\CurrentActor;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Search;
 use App\Http\AppContext\SearchResultData;
@@ -28,7 +29,7 @@ final readonly class SearchResultsResolver implements PageResolver
      */
     private const int LIMIT = 20;
 
-    public function __construct(private Request $request, private Search $search) {}
+    public function __construct(private Request $request, private Search $search, private CurrentActor $current) {}
 
     /**
      * The hits for the words in the request, none when there are no words.
@@ -39,7 +40,7 @@ final readonly class SearchResultsResolver implements PageResolver
     public function resolve(): array
     {
         $words = $this->request->string(self::WORDS)->toString();
-        $hits = $this->search->find(new SearchQuery($words, self::LIMIT));
+        $hits = $this->search->find(new SearchQuery($words, self::LIMIT, viewer: $this->current->acting()));
 
         $results = SearchResultData::collect($hits);
 

@@ -9,6 +9,7 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryCursor;
+use Domain\Chat\Support\ChatAccess;
 use Domain\Chat\Support\ChatInboxReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -136,13 +137,22 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
-     * The inbox the address names with its members; none when it does not exist.
+     * The inbox the address names with its members; none when it does not exist or the viewer may not see it.
      *
      * @return Option<InboxContract>
      */
     private function inbox(): Option
     {
-        return $this->inbox ??= $this->makeApi(ChatInboxReader::class)->findById($this->recordId());
+        return $this->inbox ??= $this->makeApi(ChatInboxReader::class)->findById($this->recordId())
+            ->filter($this->isOpenToViewer(...));
+    }
+
+    /**
+     * Whether the viewer may see the chat.
+     */
+    private function isOpenToViewer(InboxContract $inbox): bool
+    {
+        return $this->makeApi(ChatAccess::class)->isOpenTo($inbox->memberActorIds());
     }
 
     /**

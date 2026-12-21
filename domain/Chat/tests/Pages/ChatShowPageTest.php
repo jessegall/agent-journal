@@ -482,7 +482,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringContainsString('.ProcessEvent', $listeners);
     }
 
-    public function test_someone_removed_from_a_chat_still_reads_it_at_its_address(): void
+    public function test_someone_removed_from_a_chat_no_longer_reads_it_at_its_address(): void
     {
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
@@ -492,9 +492,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(new RemoveInboxMemberCommand($chat->id, $viewer->actorId()));
 
-        $this->get("/chats/{$chat->id}")->assertOk();
-
-        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/open")->assertRedirect("/chats/{$chat->id}");
+        $this->withExceptionHandling()->get("/chats/{$chat->id}")->assertNotFound();
     }
 
     public function test_the_newest_entries_come_only_when_they_are_read_again(): void
@@ -1013,7 +1011,7 @@ final class ChatShowPageTest extends EngineTestCase
             ),
         );
 
-        $members = [$this->actor(), $participant];
+        $members = [$this->current()->acting()->getOrCall($this->actor(...)), $participant];
 
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members);
 

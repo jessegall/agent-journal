@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Search\Dto;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -22,6 +23,7 @@ final class SearchQuery extends JournalDto
      * @param  Option<string>  $type  the type of record to look in, such as document
      * @param  Option<string>  $attribute  the attribute to look in, such as title or messages.body
      * @param  Option<string>  $recordId  the one record of the type to look inside
+     * @param  Option<Actor>  $viewer  the user who looks, who finds no record that belongs to others; none to look in all
      */
     public function __construct(
         public readonly string $words,
@@ -29,6 +31,7 @@ final class SearchQuery extends JournalDto
         public readonly Option $type = new None(),
         public readonly Option $attribute = new None(),
         public readonly Option $recordId = new None(),
+        public readonly Option $viewer = new None(),
     ) {}
 
     /**

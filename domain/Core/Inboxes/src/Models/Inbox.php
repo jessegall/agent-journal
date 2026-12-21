@@ -7,12 +7,14 @@ namespace Domain\Core\Inboxes\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
@@ -105,7 +107,7 @@ use Override;
 #[ReloadSignal(InboxEvent::class)]
 #[Searchable('label', 'messages.body', 'uploads.name')]
 #[Mentionable(['chat', 'inbox', 'conversation'], ['label' => ColumnMatch::CloseText])]
-final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
+final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, PrivateRecord, ReadableRecord, SearchableRecord
 {
     use InboxRelationApi;
     use MatchesWords;
@@ -498,6 +500,15 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'inboxes.show', $this->label);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->withMember($viewer);
     }
 
     /**
