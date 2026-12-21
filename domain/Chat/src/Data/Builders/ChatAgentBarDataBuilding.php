@@ -135,6 +135,17 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the start line set.
+     *
+     * @param  Option<string>|string  $startLine
+     * @return self
+     */
+    public function startLine(mixed $startLine): self
+    {
+        return $this->with('startLine', $startLine);
+    }
+
+    /**
      * The builder with the location set.
      *
      * @param  Option<ProjectLocationData>|ProjectLocationData  $location

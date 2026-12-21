@@ -1,0 +1,67 @@
+// @vitest-environment happy-dom
+import { shallowMount } from "@vue/test-utils";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { AgentStartData, AgentStartsData } from "@generated/types/agents";
+import StartFailure from "../components/start/StartFailure.vue";
+import StartList from "../components/start/StartList.vue";
+import StartSteps from "../components/start/StartSteps.vue";
+import AgentStarts from "./AgentStarts.vue";
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+function start(id: string, given: Partial<AgentStartData> = {}): AgentStartData {
+    const mark = { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true };
+
+    return {
+        id,
+        name: id,
+        mark,
+        status: "running",
+        secondsRunning: 0,
+        line: "Making its container",
+        steps: [],
+        failure: null,
+        ...given,
+    };
+}
+
+function startsOf(...starts: AgentStartData[]): AgentStartsData {
+    return { title: "Getting ready", description: "Only the first time", starts };
+}
+
+function areDetailsHidden(view: ReturnType<typeof shallowMount>): boolean {
+    return view.get("[data-start-details]").classes().includes("invisible");
+}
+
+it("starts with one line and keeps the room of its steps, which come after a few seconds", async () => {
+    const view = shallowMount(AgentStarts, { props: { starts: startsOf(start("Ada")) } });
+
+    expect(view.text()).toContain("Getting ready");
+    expect(view.findComponent(StartSteps).exists()).toBe(true);
+    expect(areDetailsHidden(view)).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(areDetailsHidden(view)).toBe(false);
+    view.unmount();
+});
+
+it("shows the steps at once after a reload halfway, and says aloud what happens", () => {
+    const view = shallowMount(AgentStarts, { props: { starts: startsOf(start("Ada", { secondsRunning: 90 })) } });
+
+    expect(areDetailsHidden(view)).toBe(false);
+    expect(view.get("[role=status]").text()).toContain("Making its container");
+    view.unmount();
+});
+
+it("shows each agent of a group, and why the one that failed did", () => {
+    const failure = { reason: "No room", output: null, actions: [] };
+    const starts = startsOf(start("Ada"), start("Grace", { status: "failed", failure }));
+    const view = shallowMount(AgentStarts, { props: { starts } });
+
+    expect(areDetailsHidden(view)).toBe(false);
+    expect(view.findComponent(StartList).props("starts")).toHaveLength(2);
+    expect(view.findAllComponents(StartFailure)).toHaveLength(1);
+    expect(view.findComponent(StartFailure).props("withReason")).toBe(false);
+    view.unmount();
+});

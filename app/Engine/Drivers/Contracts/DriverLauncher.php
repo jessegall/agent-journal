@@ -8,7 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverProcessOptions;
+use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
+use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\AgentSession;
@@ -44,13 +47,25 @@ interface DriverLauncher
     public function stopAgentContainer(string $actorId): void;
 
     /**
-     * Refuses a start that would replace the actor's container while commands it started there still run.
+     * The steps the start takes; none when the actor's driver is open already. A start that would replace the actor's
+     * container while commands it started there still run is refused.
      *
      * @param  DriverProcessOptions  $start
+     * @return list<StartStep>
      *
-     * @throws DriverStartRefused naming those commands
+     * @throws StartNotReady while the image the start runs on is still being built
+     * @throws CommandsStillRunning naming those commands
      */
-    public function assertStartable(DriverProcessOptions $start): void;
+    public function stepsOf(DriverProcessOptions $start): array;
+
+    /**
+     * Refuses while the provider's image is not built yet, and has it built.
+     *
+     * @param  AccountProvider  $provider
+     *
+     * @throws StartNotReady
+     */
+    public function assertImageReady(AccountProvider $provider): void;
 
     /**
      * The receipt of the image the agent's driver runs on, for a launcher that runs drivers in images; none for one

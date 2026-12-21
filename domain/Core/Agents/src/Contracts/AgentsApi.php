@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Data\AgentStartsData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
@@ -31,6 +32,15 @@ interface AgentsApi extends ResourceApi
      * How the agent stands in the inbox while it runs no turn.
      */
     public function statusIn(string $actorId, string $inboxId): AgentStatus;
+
+    /**
+     * The agents that get ready for the first time in the inbox or could not start, as a page shows them; none when there
+     * is nothing to show.
+     *
+     * @param  string  $inboxId
+     * @return Option<AgentStartsData>
+     */
+    public function startsIn(string $inboxId): Option;
 
     /**
      * The newest active chat of the agent with a user; none for one that only writes with agents, such as a subagent.

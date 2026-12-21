@@ -29,6 +29,16 @@ final readonly class PromptDelivery
     }
 
     /**
+     * A delivery of which only the moment the prompt is handed over is followed.
+     *
+     * @param  Closure(): void  $begin
+     */
+    public static function begunBy(Closure $begin): self
+    {
+        return new self($begin, self::nothing(...), self::nothing(...));
+    }
+
+    /**
      * Runs the write that hands the prompt over, and reports what became of it; nothing is reported for a prompt of which
      * the driver never reported whether it has it.
      *

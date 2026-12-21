@@ -40,6 +40,7 @@ use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
+use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Support\UserChatReader;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -68,6 +69,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         private AgentAccountAccess $access,
         private PresenceReader $presence,
         private Dispatcher $jobs,
+        private AgentStartsReader $starts,
     ) {}
 
     // ----------[ Agents ]----------
@@ -89,7 +91,23 @@ final readonly class AgentsApi implements Contracts\AgentsApi
 
         $awaited = Option::fromValue($wait)->map(static fn (WaitingState $state): string => $state->title);
 
-        return new AgentStatus($actorId, $owesReply, $this->runsElsewhere($actorId), $awaited);
+        return new AgentStatus(
+            $actorId,
+            $owesReply,
+            $this->runsElsewhere($actorId),
+            $awaited,
+            $this->starts->lineOf($actorId, $inboxId),
+            $this->starts->hasFailed($actorId, $inboxId),
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startsIn(string $inboxId): Option
+    {
+        return $this->starts->startsIn($inboxId);
     }
 
     /**

@@ -12,6 +12,11 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class AccountRefused extends DomainRefusal
 {
     /**
+     * The code of a refusal for an account without a login.
+     */
+    private const string LOGIN_MISSING = 'account.login_missing';
+
+    /**
      * Refuses an account that is not for the user, or for nobody in the agent's chat.
      */
     public static function notAllowed(string $label): self
@@ -24,10 +29,18 @@ final class AccountRefused extends DomainRefusal
      */
     public static function loginMissing(string $accountId, string $provider): self
     {
-        return new self('account.login_missing', __('core.engine.drivers.accounts.refused.login_missing', [
+        return new self(self::LOGIN_MISSING, __('core.engine.drivers.accounts.refused.login_missing', [
             'provider' => $provider,
             'account_id' => $accountId,
         ]));
+    }
+
+    /**
+     * Whether signing in to the account again lifts the refusal.
+     */
+    public function isLoginMissing(): bool
+    {
+        return $this->refusal === self::LOGIN_MISSING;
     }
 
     /**

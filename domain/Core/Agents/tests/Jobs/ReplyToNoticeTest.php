@@ -64,7 +64,7 @@ final class ReplyToNoticeTest extends EngineTestCase
 
         $this->mock(DriverLauncher::class)
             ->shouldIgnoreMissing()
-            ->shouldReceive('assertStartable')
+            ->shouldReceive('stepsOf')
             ->andThrow(CommandsStillRunning::named(['the server']));
 
         $this->app->call([new ReplyToNotice($agent->actorId(), $inbox->id, self::NOTICE), 'handle']);

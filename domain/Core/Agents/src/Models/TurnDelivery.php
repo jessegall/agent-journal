@@ -44,6 +44,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> accepted()
  * @method static \App\Engine\Domains\ModelQuery<static> containingAny(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -287,6 +288,17 @@ final class TurnDelivery extends RootModel
     protected function sending(Builder $query): void
     {
         $query->where('status', TurnDeliveryStatus::Sending);
+    }
+
+    /**
+     * Limits the deliveries to those the driver took.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function accepted(Builder $query): void
+    {
+        $query->where('status', TurnDeliveryStatus::Accepted);
     }
 
     /**

@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, ReaderSettingData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, DriverRunToolCall, DriverRunFileChangeResource, DriverRunHookCallResource } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, ReaderSettingData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, StartStep, DriverRunToolCall, DriverRunFileChangeResource, DriverRunHookCallResource } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -250,11 +250,52 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type AgentStartData = {
+readonly id: string,
+readonly name: string,
+readonly mark: DriverMarkData,
+readonly status: AgentStartStatus,
+readonly secondsRunning: number,
+readonly line: string,
+readonly steps: AgentStartStepData[],
+readonly failure: AgentStartFailureData | null,
+};
+export type AgentStartFailureData = {
+readonly reason: string,
+readonly output: string | null,
+readonly actions: PageActionData[],
+};
+export type AgentStartResource = {
+readonly id: string,
+readonly actorId: string,
+readonly inboxId: string,
+readonly cause: StartCause,
+readonly status: AgentStartStatus,
+readonly steps: StartProgressData[],
+readonly failure: StartFailureData | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type AgentStartStatus = 'running' | 'finished' | 'failed';
+export type AgentStartStepData = {
+readonly key: string,
+readonly label: string,
+readonly status: StartStepStatus,
+readonly secondsRunning: number | null,
+readonly duration: string | null,
+};
+export type AgentStartsData = {
+readonly title: string,
+readonly description: string | null,
+readonly starts: AgentStartData[],
+};
 export type AgentStatus = {
 readonly actorId: string,
 readonly owesReply: boolean,
 readonly runsElsewhere: boolean,
 readonly awaited: string | null,
+readonly startLine: string | null,
+readonly hasFailedStart: boolean,
 };
 export type AgentsIndexPage = {
 results?: ListResultsData,
@@ -354,10 +395,28 @@ export type StartAgentWaitData = {
 readonly command: string,
 readonly title: string,
 };
+export type StartCause = 'first' | 'update' | 'again';
 export type StartConversationData = {
 readonly label: string,
 readonly agent: CreateAgentData,
 };
+export type StartFailureData = {
+readonly reason: string,
+readonly output: string | null,
+readonly isSignInNeeded: boolean,
+};
+export type StartObservation = {
+readonly status: AgentStartStatus,
+readonly steps: StartStep[],
+readonly cause: StartCause,
+readonly failure: StartFailureData | null,
+};
+export type StartProgressData = {
+readonly step: StartStep,
+readonly status: StartStepStatus,
+readonly changedAt: string,
+};
+export type StartStepStatus = 'waiting' | 'running' | 'done' | 'failed';
 export type StartedConversationData = {
 readonly agentActorId: string,
 readonly inbox: undefined,

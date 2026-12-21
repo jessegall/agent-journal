@@ -12,6 +12,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -45,6 +46,7 @@ use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
@@ -62,8 +64,11 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartAgentWaitData;
+use Domain\Core\Agents\Data\StartFailureData;
+use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -81,6 +86,7 @@ final class ChatShowPageTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsDockItems;
+    use SeedsStarts;
     use SeedsToolCalls;
 
     public function test_messages_and_marks_show_in_the_order_they_happened(): void
@@ -192,6 +198,50 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentBar.isWorking', false)
             ->where('agentBar.stop', null));
+    }
+
+    public function test_a_first_start_shows_its_steps_and_the_bar_what_it_is_at(): void
+    {
+        $agent = $this->agentStartingAt(StartStep::MakeContainer, $this->actor());
+        $chatId = $this->startOf($agent)->inbox_id;
+
+        $this->travel(90)->seconds();
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentStarts.starts.0.name', 'Ada')
+            ->where('agentStarts.starts.0.secondsRunning', 90)
+            ->where('agentStarts.starts.0.steps.0.status', 'running')
+            ->where('agentStarts.starts.0.steps.0.secondsRunning', 90)
+            ->where('agentStarts.starts.0.steps.1.status', 'waiting')
+            ->where('agentBar.restingLabel', RestingStatus::Starting->label())
+            ->where('agentBar.startLine', __('agents.starts.doing.container')));
+
+        $this->startFor($agent, $chatId, StartObservation::finished());
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentStarts', null)
+            ->where('agentBar.startLine', null));
+    }
+
+    public function test_a_later_start_stands_only_in_the_bar_until_it_fails(): void
+    {
+        $agent = $this->agentStartingAt(StartStep::StartDriver, $this->actor());
+        $chatId = $this->startOf($agent)->inbox_id;
+
+        $this->startFor($agent, $chatId, StartObservation::finished());
+        $this->startFor($agent, $chatId, StartObservation::running([StartStep::MakeContainer]));
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentStarts', null)
+            ->where('agentBar.startLine', __('agents.starts.doing.container')));
+
+        $failure = new StartFailureData('No room.');
+
+        $this->startFor($agent, $chatId, StartObservation::failed($failure, [StartStep::MakeContainer]));
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentStarts.starts.0.failure.reason', 'No room.')
+            ->where('agentBar.restingLabel', RestingStatus::Waiting->label()));
     }
 
     public function test_the_bar_says_that_a_stop_was_requested(): void

@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Dto;
+
+use App\Engine\Data\JournalDto;
+use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Domain\Core\Agents\Data\StartFailureData;
+use Domain\Core\Agents\Data\StartProgressData;
+use Domain\Core\Agents\Enums\AgentStartStatus;
+use Domain\Core\Agents\Enums\StartCause;
+use Domain\Core\Agents\Enums\StartStepStatus;
+use Spatie\LaravelData\Attributes\Validation\Present;
+
+/**
+ * What was seen of an agent's start: the steps that run now, or that it finished or failed.
+ */
+final class StartObservation extends JournalDto
+{
+    /**
+     * @param  AgentStartStatus  $status
+     * @param  list<StartStep>  $steps  the steps that run now, or those that failed
+     * @param  StartCause  $cause
+     * @param  Option<StartFailureData>  $failure
+     */
+    private function __construct(
+        public readonly AgentStartStatus $status,
+        #[Present]
+        public readonly array $steps,
+        public readonly StartCause $cause = StartCause::Again,
+        public readonly Option $failure = new None(),
+    ) {}
+
+    /**
+     * The start is at these steps now.
+     *
+     * @param  list<StartStep>  $steps
+     * @param  StartCause  $cause
+     * @return self
+     */
+    public static function running(array $steps, StartCause $cause = StartCause::Again): self
+    {
+        return new self(AgentStartStatus::Running, $steps, $cause);
+    }
+
+    /**
+     * The agent began to answer.
+     */
+    public static function finished(): self
+    {
+        return new self(AgentStartStatus::Finished, []);
+    }
+
+    /**
+     * The start stopped at the steps that ran.
+     *
+     * @param  StartFailureData  $failure
+     * @param  list<StartStep>  $steps
+     * @param  StartCause  $cause
+     * @return self
+     */
+    public static function failed(StartFailureData $failure, array $steps, StartCause $cause = StartCause::Again): self
+    {
+        return new self(AgentStartStatus::Failed, $steps, $cause, new Some($failure));
+    }
+
+    /**
+     * The steps of the start after this was seen, in their order: those known before, and for a new start what it still
+     * goes through.
+     *
+     * @param  list<StartProgressData>  $before
+     * @return list<StartProgressData>
+     */
+    public function stepsAfter(array $before): array
+    {
+        $steps = [];
+
+        foreach (StartStep::cases() as $step) {
+            $known = array_find($before, static fn (StartProgressData $progress): bool => $progress->step->is($step));
+            $progress = Option::fromValue($known)->orElse(Option::when($this->includes($step), self::waitingStep($step, ...)));
+
+            foreach ($progress as $found) {
+                $steps[] = $found->movedTo($this->statusOf($found));
+            }
+        }
+
+        return $steps;
+    }
+
+    /**
+     * Whether a new start seen this way goes through the step: it runs now, or comes after the ones that do.
+     */
+    private function includes(StartStep $step): bool
+    {
+        return in_array($step, $this->steps, true) || (! $step->isPreparation() && ! $this->isPast($step));
+    }
+
+    /**
+     * How far the step is now. A step before the ones that run is done, and so is a preparation that runs no more; one
+     * that still ran when another failed has to run again.
+     */
+    private function statusOf(StartProgressData $progress): StartStepStatus
+    {
+        $isCurrent = in_array($progress->step, $this->steps, true);
+
+        return match (true) {
+            $isCurrent => $this->failure->isDefined() ? StartStepStatus::Failed : StartStepStatus::Running,
+            $this->hasStopped($progress) => StartStepStatus::Waiting,
+            $this->isPast($progress->step), $progress->step->isPreparation() => StartStepStatus::Done,
+            default => StartStepStatus::Waiting,
+        };
+    }
+
+    /**
+     * Whether the step ran until another one failed.
+     */
+    private function hasStopped(StartProgressData $progress): bool
+    {
+        return $this->status->is(AgentStartStatus::Failed) && $progress->status->is(StartStepStatus::Running);
+    }
+
+    /**
+     * Whether every step that runs now comes after the step.
+     */
+    private function isPast(StartStep $step): bool
+    {
+        return array_all($this->steps, static fn (StartStep $current): bool => $current->comesAfter($step));
+    }
+
+    /**
+     * The step before it began.
+     */
+    private static function waitingStep(StartStep $step): StartProgressData
+    {
+        return StartProgressData::startingNow($step, StartStepStatus::Waiting);
+    }
+}

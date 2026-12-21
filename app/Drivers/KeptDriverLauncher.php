@@ -68,6 +68,14 @@ final readonly class KeptDriverLauncher
     }
 
     /**
+     * Whether the agent has a driver open that its next turn may go on with.
+     */
+    public function hasOpenDriver(string $actorId): bool
+    {
+        return $this->isOn() && $this->kept->find($actorId)->filter($this->isRunning($actorId, ?))->isDefined();
+    }
+
+    /**
      * The connection of a turn to the agent's open driver.
      *
      * @param  DriverProcessOptions  $start
@@ -128,10 +136,9 @@ final readonly class KeptDriverLauncher
      */
     private function waitUntilGone(string $actorId, KeptDriverData $driver): void
     {
-        $group = $this->folderOf($actorId, $driver).'/provider.group';
         $tries = 0;
 
-        while (File::exists($group) && $tries < self::GONE_TRIES) {
+        while ($this->isRunning($actorId, $driver) && $tries < self::GONE_TRIES) {
             clearstatcache();
             Sleep::for(self::GONE_MILLISECONDS)->milliseconds();
 
@@ -178,6 +185,22 @@ final readonly class KeptDriverLauncher
         foreach ($run as $open) {
             $this->commands->dispatch(new ReuseRunTokenCommand($open->id, $driver->tokenHash));
         }
+    }
+
+    /**
+     * Whether the driver has not ended yet, which removes its group file. Connecting to look would end it.
+     */
+    private function isRunning(string $actorId, KeptDriverData $driver): bool
+    {
+        return File::exists($this->groupFileOf($actorId, $driver));
+    }
+
+    /**
+     * The file that is there for as long as the driver runs.
+     */
+    private function groupFileOf(string $actorId, KeptDriverData $driver): string
+    {
+        return $this->folderOf($actorId, $driver).'/provider.group';
     }
 
     private function socketOf(string $actorId, KeptDriverData $driver): UnixSocket

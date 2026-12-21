@@ -216,7 +216,13 @@ final class SessionRunnerTest extends EngineTestCase
             public function stopAgentContainer(string $actorId): void {}
 
             #[Override]
-            public function assertStartable(DriverProcessOptions $start): void {}
+            public function stepsOf(DriverProcessOptions $start): array
+            {
+                return [];
+            }
+
+            #[Override]
+            public function assertImageReady(AccountProvider $provider): void {}
 
             #[Override]
             public function driverImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option

@@ -63,9 +63,15 @@ final readonly class ContainerRecordedLauncher implements DriverLauncher
     }
 
     #[Override]
-    public function assertStartable(DriverProcessOptions $start): void
+    public function stepsOf(DriverProcessOptions $start): array
     {
-        $this->containers->assertStartable($start);
+        return $this->containers->stepsOf($start);
+    }
+
+    #[Override]
+    public function assertImageReady(AccountProvider $provider): void
+    {
+        $this->containers->assertImageReady($provider);
     }
 
     #[Override]

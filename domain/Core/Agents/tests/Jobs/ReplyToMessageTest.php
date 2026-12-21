@@ -8,19 +8,33 @@ use App\Drivers\AgentContainer;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\DockerDriverLauncher;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Exceptions\TurnBrokenOff;
+use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Live\RecordsChanged;
 use Closure;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\DeliveryVersionData;
+use Domain\Core\Agents\Enums\AgentStartStatus;
+use Domain\Core\Agents\Enums\StartCause;
+use Domain\Core\Agents\Enums\StartStepStatus;
+use Domain\Core\Agents\Events\AgentStartCreated;
+use Domain\Core\Agents\Events\AgentStartEvent;
+use Domain\Core\Agents\Events\AgentStartMoved;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Models\AgentStart;
+use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\PlaysRecordedReplies;
+use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
@@ -142,7 +156,146 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $this->assertSame(['Which fruit?'], $this->bodiesWrittenBy($sharedId, $this->agent->actorId()));
     }
 
-    public function test_why_a_turn_could_not_start_stands_in_the_chat(): void
+    public function test_a_first_start_goes_through_its_steps_and_the_next_turn_is_no_first_one(): void
+    {
+        $changes = [];
+        $starts = [];
+
+        Event::listen(AgentStartEvent::class, static function (AgentStartEvent $change) use (&$changes): void {
+            $changes[] = $change::class;
+        });
+
+        $this->letAgentReply(
+            self::QUESTION,
+            $this->driverShowing(self::RECORDING, self::QUESTION, ?),
+            function () use (&$starts): void {
+                $starts[] = $this->start();
+            },
+        );
+
+        $this->assertSame(StartCause::First, $starts[0]->cause);
+        $this->assertSame(
+            [StartStep::BuildImage, StartStep::MakeContainer],
+            $starts[0]->stepsThatAre(StartStepStatus::Done),
+        );
+        $this->assertSame([StartStep::StartDriver], $starts[0]->stepsThatAre(StartStepStatus::Running));
+        $this->assertSame(AgentStartStatus::Finished, $this->start()->status);
+        $this->assertSame([AgentStartCreated::class, ...array_fill(0, 4, AgentStartMoved::class)], $changes);
+
+        $this->letAgentReply(
+            'Which fruit word did you reply with first?',
+            $this->driverResuming(...),
+            function () use (&$starts): void {
+                $starts[] = $this->start();
+            },
+        );
+
+        $this->assertSame(StartCause::Again, $starts[1]->cause);
+    }
+
+    public function test_a_start_waits_for_its_image_and_goes_on_as_soon_as_that_is_built(): void
+    {
+        $job = $this->sendMessage(self::QUESTION);
+
+        Queue::fake();
+
+        $this->app->call([$job, 'handle']);
+
+        $this->assertSame([StartStep::BuildImage], $this->start()->stepsThatAre(StartStepStatus::Running));
+
+        $laterTry = Queue::pushed(ReplyToMessage::class)->sole();
+
+        $this->assertFalse($laterTry->isEarly);
+
+        $this->app->call([Queue::pushed(PrepareProviderImage::class)->sole(), 'handle']);
+
+        $earlyTry = Queue::pushed(ReplyToMessage::class)->last();
+
+        $this->assertTrue($earlyTry->isEarly);
+
+        $this->runWith($earlyTry, $this->driverShowing(self::RECORDING, self::QUESTION, ?));
+
+        $this->assertSame(['apple'], $this->replies());
+
+        $this->app->call([$laterTry, 'handle']);
+
+        $this->assertSame(['apple'], $this->replies());
+    }
+
+    public function test_a_start_whose_image_cannot_be_built_fails_with_what_was_printed_until_it_is_tried_again(): void
+    {
+        $job = $this->sendMessage(self::QUESTION);
+
+        Queue::fake();
+
+        $this->app->call([$job, 'handle']);
+
+        $laterTry = Queue::pushed(ReplyToMessage::class)->sole();
+        $error = ImageBuildFailed::of('agent', 'write /usr/lib: no space left on device');
+
+        Queue::pushed(PrepareProviderImage::class)->sole()->failed($error);
+
+        $failure = $this->start()->failure->get();
+
+        $this->assertSame(AgentStartStatus::Failed, $this->start()->status);
+        $this->assertSame([StartStep::BuildImage], $this->start()->stepsThatAre(StartStepStatus::Failed));
+        $this->assertSame(__('agents.starts.failure.disk_full'), $failure->reason);
+        $this->assertSame($error->getMessage(), $failure->output->get());
+        $this->assertSame([], $this->replies());
+
+        $this->app->call([$laterTry, 'handle']);
+
+        Queue::assertPushed(ReplyToMessage::class, 1);
+
+        $delivery = TurnDelivery::query()->waiting()->sole();
+
+        $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, DeliveryVersionData::new($delivery->version)));
+
+        $this->assertSame([StartStep::BuildImage], $this->start()->stepsThatAre(StartStepStatus::Running));
+        $this->assertTrue($this->start()->failure->isEmpty());
+
+        Queue::assertPushed(ReplyToMessage::class, 2);
+    }
+
+    public function test_a_start_ends_once_the_message_it_was_for_is_gone(): void
+    {
+        $job = $this->sendMessage(self::QUESTION);
+
+        Queue::fake();
+
+        $this->app->call([$job, 'handle']);
+
+        $this->assertSame(AgentStartStatus::Running, $this->start()->status);
+
+        $this->dispatch(new DeleteMessageCommand($this->inboxId, $job->messageId));
+
+        $this->app->call([Queue::pushed(ReplyToMessage::class)->sole(), 'handle']);
+
+        $this->assertSame(AgentStartStatus::Finished, $this->start()->status);
+    }
+
+    public function test_another_agent_reads_why_a_turn_could_not_start_as_the_reply(): void
+    {
+        $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
+        $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $inboxes = $this->domain(InboxesApi::class);
+        $sharedId = $inboxes->create(label: 'Fruit', members: [$this->agent, $other])->id;
+
+        Queue::fake();
+
+        $this->asActor($other, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
+
+        $this->app->call([Queue::pushed(ReplyToMessage::class)->last(), 'handle']);
+
+        Queue::pushed(PrepareProviderImage::class)->sole()->failed(ImageBuildFailed::unfinished('agent'));
+
+        $reason = __('agents.starts.failure.build');
+
+        $this->assertSame([$reason], $this->bodiesWrittenBy($sharedId, $this->agent->actorId()));
+        $this->assertSame(AgentStartStatus::Finished, $this->start()->status);
+    }
+
+    public function test_why_a_turn_could_not_start_stands_at_the_start_in_the_chat(): void
     {
         $refusal = AgentRefused::accountUnusable('Ada', 'Main');
 
@@ -152,10 +305,12 @@ final class ReplyToMessageTest extends AgentContainerTestCase
             static fn (): never => throw $refusal,
         );
 
-        $this->assertSame([$refusal->getMessage()], $this->replies());
+        $this->assertSame([], $this->replies());
+        $this->assertSame($refusal->getMessage(), $this->start()->failure->get()->reason);
+        $this->assertSame([StartStep::StartDriver], $this->start()->stepsThatAre(StartStepStatus::Failed));
     }
 
-    public function test_a_turn_that_breaks_on_an_error_says_so_in_the_chat_and_reports_it(): void
+    public function test_a_turn_that_breaks_on_an_error_says_so_at_the_start_in_the_chat_and_reports_it(): void
     {
         $error = new ValueError('broken');
 
@@ -169,7 +324,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
         Exceptions::assertReported(ValueError::class);
 
-        $this->assertSame([AgentRefused::turnBroken()->getMessage()], $this->replies());
+        $this->assertSame(AgentRefused::turnBroken()->getMessage(), $this->start()->failure->get()->reason);
     }
 
     public function test_an_answer_whose_driver_ends_halfway_stays_and_the_chat_says_so(): void
@@ -212,6 +367,22 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         Closure $work = static function (): void {},
     ): void
     {
+        $this->runWith($this->sendMessage($body), $recordingOf, $work);
+    }
+
+    /**
+     * The start of the agent for the chat.
+     */
+    private function start(): AgentStart
+    {
+        return AgentStart::query()->sole();
+    }
+
+    /**
+     * Sends the message from the chat's page, and gives the reply it queued.
+     */
+    private function sendMessage(string $body): ReplyToMessage
+    {
         $this->travel(1)->seconds();
 
         $queue = Queue::getFacadeRoot();
@@ -226,6 +397,22 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
         Queue::swap($queue);
 
+        return $job;
+    }
+
+    /**
+     * Runs the reply with a driver that answers the messages that wait now.
+     *
+     * @param  ReplyToMessage  $job
+     * @param  Closure(string): RecordedDriver  $recordingOf  the driver's recording for the prompt it is shown
+     * @param  Closure(): mixed  $work  what happens while the driver starts
+     * @return void
+     */
+    private function runWith(
+        ReplyToMessage $job,
+        Closure $recordingOf,
+        Closure $work = static function (): void {},
+    ): void {
         $filters = MessageFilters::inInbox($this->inboxId)->waitingFor($this->agent);
         $prompts = [__('core.prompts.no_commands')];
 

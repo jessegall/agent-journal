@@ -10,8 +10,9 @@ import { translate } from "@shared/translate";
 
 /**
  * The agent's status in the foot of a chat's message box, in one quiet colour: what the agent does in a word, and after
- * it, always at the same place, the command it runs, of which only what changes rolls up into place, or what it waits for. Nothing in it takes
- * a click.
+ * it, always at the same place, the command it runs, of which only what changes rolls up into place, what its start is
+ * at once that takes over a second, or what it waits for. The word goes while the chat shows the start itself, and its
+ * room stays. Nothing in it takes a click.
  */
 
 // ----------[ Setup ]----------
@@ -20,9 +21,11 @@ const props = withDefaults(
     defineProps<{
         bar: ChatAgentBarData;
         activity?: ChatAgentActivityData[];
+        isStartInSight?: boolean;
     }>(),
     {
         activity: () => [],
+        isStartInSight: false,
     },
 );
 
@@ -51,9 +54,16 @@ const state = computed(() => {
     return waitingFor.value === null ? props.bar.restingLabel : props.bar.waitingLabel;
 });
 
+const isStartShown = computed(() => props.isStartInSight && props.bar.startLine !== null && !isLost.value);
+
+const startLine = computed(() =>
+    isStartShown.value || props.bar.startLine === props.bar.restingLabel ? null : props.bar.startLine,
+);
+
 const isCommandShown = computed(
     () => !isLost.value && props.bar.isWorking && !isStopping.value && !queue.isThinking.value,
 );
+
 const command = computed(() => (isCommandShown.value ? queue.shown.value : null));
 
 // ----------[ Watchers ]----------
@@ -90,8 +100,8 @@ function queueNew(activities: ChatAgentActivityData[]): void {
         <div class="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden" data-running-command>
             <StateBadge
                 role="status"
-                class="flex-none"
-                :class="isLost ? 'w-28' : 'w-16'"
+                class="flex-none transition-opacity duration-(--duration-hover)"
+                :class="[isLost ? 'w-28' : 'w-16', { 'opacity-0': isStartShown }]"
                 :label="state"
                 :tone="isOffline || isLost ? 'waiting' : 'quiet'"
                 :pulses="bar.isWorking"
@@ -107,12 +117,30 @@ function queueNew(activities: ChatAgentActivityData[]): void {
                         data-chat-activity-line
                     />
                 </template>
-                <template v-else-if="waitingFor">
-                    <span class="min-w-0 truncate text-small text-text-4" data-chat-waiting-for>
-                        {{ waitingFor }}
+                <template v-else-if="startLine ?? waitingFor">
+                    <span
+                        :key="startLine ? 'start' : 'wait'"
+                        class="min-w-0 truncate text-small text-text-4"
+                        :class="{ 'chat-start-line': startLine }"
+                        data-chat-agent-note
+                    >
+                        {{ startLine ?? waitingFor }}
                     </span>
                 </template>
             </RollTransition>
         </div>
     </div>
 </template>
+
+<style>
+/* A quick start is over before it is told what it is at. */
+.chat-start-line {
+    animation: chat-start-line 180ms 1s both;
+}
+
+@keyframes chat-start-line {
+    from {
+        opacity: 0;
+    }
+}
+</style>
