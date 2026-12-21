@@ -154,7 +154,7 @@ final class MarkToolUseTest extends EngineTestCase
 
     public function test_a_plan_request_draws_one_line_with_the_plan_icon_and_none_of_its_input(): void
     {
-        $hookId = $this->requestIn('mcp__journal__plans_create', HookDecision::Neutral);
+        $hookId = $this->requestIn('mcp__journal__plans_index', HookDecision::Neutral);
 
         $mark = ChatMark::query()->forToolCall($hookId)->firstOrFail();
 
@@ -171,8 +171,8 @@ final class MarkToolUseTest extends EngineTestCase
 
         $this->enterChatRun($runId);
 
-        $this->useTool($runId, 'mcp__journal__plans_create', ToolType::Other);
-        $this->useTool($runId, 'mcp__journal__plans_create', ToolType::Other);
+        $this->useTool($runId, 'mcp__journal__plans_index', ToolType::Other);
+        $this->useTool($runId, 'mcp__journal__plans_index', ToolType::Other);
 
         $this->assertSame(2, ChatMark::query()->inInbox($this->chatId)->count());
     }
@@ -184,9 +184,16 @@ final class MarkToolUseTest extends EngineTestCase
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
     }
 
+    public function test_sending_a_message_draws_no_request_line(): void
+    {
+        $this->requestIn('mcp__journal__messages_create', HookDecision::Neutral);
+
+        $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
+    }
+
     public function test_a_refused_request_draws_one_line_that_reads_request_refused(): void
     {
-        $hookId = $this->requestIn('mcp__journal__plans_create', HookDecision::Deny);
+        $hookId = $this->requestIn('mcp__journal__plans_index', HookDecision::Deny);
 
         $mark = ChatMark::query()->forToolCall($hookId)->firstOrFail();
 
@@ -204,7 +211,7 @@ final class MarkToolUseTest extends EngineTestCase
                 $actorId,
                 "inbox:{$this->chatId}",
                 'PreToolUse',
-                toolName: new Some('mcp__journal__plans_create'),
+                toolName: new Some('mcp__journal__plans_index'),
                 shell: None::create(),
                 detail: None::create(),
                 toolUseId: None::create(),

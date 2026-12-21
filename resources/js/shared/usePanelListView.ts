@@ -63,7 +63,9 @@ export function usePanelListView(
     function offerParts(listed: PanelItemData[]): void {
         for (const item of listed) {
             if (item.line !== null) offered.add("line");
-            if (item.setting !== null) offered.add("priority").add("complexity");
+            for (const { mark } of item.settings) {
+                if (mark !== null) offered.add(mark);
+            }
         }
     }
 

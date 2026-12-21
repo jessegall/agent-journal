@@ -37,7 +37,11 @@ final class QuestionPanelItemData extends PanelItemData
             ->withIconStatus($question->status->iconStatus(), $question->status->label())
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($question)))
             ->inGroup(self::groupOf($question->status))
-            ->withNote(self::noteOf($question));
+            ->withNumber($question->number);
+
+        if ($question->status->is(QuestionStatus::Revoked)) {
+            return $item->withNote($question->status->label());
+        }
 
         if ($question->status->isEnded()) {
             return $item;
@@ -56,17 +60,5 @@ final class QuestionPanelItemData extends PanelItemData
         $group = $status->isEnded() ? QuestionStatus::Answered : $status;
 
         return ListItemGroupData::ofStatus($group, $group->label(), self::GROUP_ORDER, $status->isEnded());
-    }
-
-    /**
-     * The number of the question, after its status when it was revoked.
-     */
-    private static function noteOf(Question $question): string
-    {
-        if ($question->status->is(QuestionStatus::Revoked)) {
-            return "{$question->status->label()} · {$question->number}";
-        }
-
-        return (string) $question->number;
     }
 }

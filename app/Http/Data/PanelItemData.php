@@ -29,9 +29,9 @@ class PanelItemData extends ListPageItemData
      * @param  Option<MenuReferenceData>  $contextMenu
      * @param  Option<string>  $href
      * @param  Option<ListItemGroupData>  $group  the group it stands in; none in a list without groups
-     * @param  Option<string>  $note  a short text at its right end, such as the number of its record
-     * @param  Option<ReaderSettingData>  $setting  a setting to choose on the line itself, such as a priority
-     * @param  Option<int>  $complexity  how hard its record is, from 1 to 5
+     * @param  Option<string>  $note  a short text at its right end, such as how long an agent works
+     * @param  list<ReaderSettingData>  $settings  the settings to choose on the line itself, such as a priority
+     * @param  Option<int>  $number  the number of its record, in front of the title
      */
     public function __construct(
         string $key,
@@ -44,8 +44,8 @@ class PanelItemData extends ListPageItemData
         Option $href,
         public readonly Option $group,
         public readonly Option $note,
-        public readonly Option $setting = new None(),
-        public readonly Option $complexity = new None(),
+        public readonly array $settings = [],
+        public readonly Option $number = new None(),
     ) {
         parent::__construct(
             key: $key,
@@ -68,6 +68,14 @@ class PanelItemData extends ListPageItemData
     }
 
     /**
+     * The item with the number of its record in front of its title.
+     */
+    public function withNumber(int $number): static
+    {
+        return clone ($this, ['number' => new Some($number)]);
+    }
+
+    /**
      * The item with a short text at its right end.
      */
     public function withNote(string $note): static
@@ -76,15 +84,11 @@ class PanelItemData extends ListPageItemData
     }
 
     /**
-     * The item with a setting to choose on its line, and how hard its record is when somebody said.
-     *
-     * @param  ReaderSettingData  $setting
-     * @param  Option<int>  $complexity
-     * @return static
+     * The item with settings to choose on its line, in the order they stand there.
      */
-    public function withLevels(ReaderSettingData $setting, Option $complexity): static
+    public function withSettings(ReaderSettingData ...$settings): static
     {
-        return clone ($this, ['setting' => new Some($setting), 'complexity' => $complexity]);
+        return clone ($this, ['settings' => $settings]);
     }
 
     /**

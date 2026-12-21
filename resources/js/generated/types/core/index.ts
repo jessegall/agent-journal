@@ -1550,8 +1550,8 @@ export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, T
 export type PanelItemData = {
 readonly group: ListItemGroupData | null,
 readonly note: string | null,
-readonly setting: ReaderSettingData | null,
-readonly complexity: number | null,
+readonly settings: ReaderSettingData[],
+readonly number: number | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,

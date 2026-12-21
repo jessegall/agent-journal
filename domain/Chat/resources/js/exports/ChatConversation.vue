@@ -581,16 +581,16 @@ function followReplyLine(event: MouseEvent): void {
 
 /** To the newest message; when the reader stands around an older one, the end of the chat is read first. */
 function goToNewest(): void {
-    if (isAtEnd.value) return void followAgain();
+    forgetNamed(() => {
+        if (isAtEnd.value) return void followAgain();
 
-    forgetNamed(() =>
         router.reload({
             only: ["entries"],
             reset: ["entries"],
             preserveUrl: true,
             onSuccess: () => void followAgain(),
-        }),
-    );
+        });
+    });
 }
 
 /** Puts the message in the middle and stays there, also as the chat grows. */

@@ -5,9 +5,7 @@ import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
 import PanelItemIcon from "@components/list/PanelItemIcon.vue";
 import type { PanelItemData } from "@/generated/types/core";
-import LevelMark from "@components/display/LevelMark.vue";
 import SettingMenu from "@components/reader/SettingMenu.vue";
-import { translate } from "@shared/translate";
 import { useShownPaths } from "@shared/shownPath";
 import type { PanelListPart, PanelListSize } from "@shared/usePanelListView";
 
@@ -28,6 +26,8 @@ const props = defineProps<{
 const NOTE_UNDER_MENU =
     "group-focus-within/item:opacity-0 group-hover/item:opacity-0 group-has-aria-expanded/item:opacity-0 pointer-coarse:opacity-100!";
 
+const SETTING_WIDTHS = { compact: 24, normal: 28, large: 32 };
+
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
@@ -35,15 +35,13 @@ const { shown } = useShownPaths();
 // ----------[ Computed ]----------
 
 const hasLine = computed(() => props.item.line !== null && props.parts.includes("line"));
-const hasPriority = computed(() => props.item.setting !== null && props.parts.includes("priority"));
-const hasComplexity = computed(() => props.item.setting !== null && props.parts.includes("complexity"));
 const hasEnded = computed(() => props.item.group?.isFolded === true);
 
-const complexityTitle = computed(() =>
-    props.item.complexity === null
-        ? undefined
-        : translate("core.frontend.list.panel_list_item.complexity", { complexity: props.item.complexity }),
+const shownSettings = computed(() =>
+    props.item.settings.filter(({ mark }) => mark !== null && props.parts.includes(mark)),
 );
+
+const settingsWidth = computed(() => `${shownSettings.value.length * SETTING_WIDTHS[props.size]}px`);
 
 const noteWhileMenuShows = computed(() => {
     if (!props.item.contextMenu) return undefined;
@@ -51,7 +49,7 @@ const noteWhileMenuShows = computed(() => {
     return [NOTE_UNDER_MENU, props.size !== "compact" && "pointer-coarse:mr-8"];
 });
 
-const priorityPlace = computed(() =>
+const settingsPlace = computed(() =>
     props.item.contextMenu && props.size !== "compact" ? "right-12 pointer-coarse:right-20" : "right-12",
 );
 </script>
@@ -78,20 +76,18 @@ const priorityPlace = computed(() =>
                     <PanelItemIcon :item="item" :size="size" :has-line="hasLine" />
                 </template>
                 <template #title>
+                    <template v-if="item.number !== null">
+                        <span class="mr-1.5 text-text-4 tabular-nums" data-panel-item-number>#{{ item.number }}</span>
+                    </template>
                     <span :class="{ 'font-medium': hasLine && size !== 'compact' }">{{ shown(item.label) }}</span>
                     <template v-if="item.iconStatusLabel">
                         <span class="sr-only">{{ item.iconStatusLabel }}</span>
                     </template>
                 </template>
                 <template v-if="hasLine" #subline>{{ shown(item.line ?? "") }}</template>
-                <template v-if="item.note" #trail>
-                    <template v-if="hasComplexity">
-                        <span class="inline-flex flex-none" :title="complexityTitle" data-panel-item-complexity>
-                            <LevelMark mark="complexity" :level="item.complexity" :is-large="size === 'large'" />
-                        </span>
-                    </template>
-                    <template v-if="hasPriority">
-                        <span class="flex-none" :class="size === 'large' ? 'w-7' : 'w-6'" />
+                <template v-if="item.note || item.contextMenu || shownSettings.length > 0" #trail>
+                    <template v-if="shownSettings.length > 0">
+                        <span class="-mr-1 flex-none" :style="{ width: settingsWidth }" />
                     </template>
                     <span
                         class="min-w-7 flex-none text-right text-text-4 tabular-nums"
@@ -103,9 +99,16 @@ const priorityPlace = computed(() =>
                 </template>
             </ListItem>
         </component>
-        <template v-if="hasPriority && item.setting">
-            <div class="absolute top-1/2 z-1 -translate-y-1/2" :class="priorityPlace">
-                <SettingMenu mark-only :size="size" :setting="item.setting" :subject="shown(item.label)" />
+        <template v-if="shownSettings.length > 0">
+            <div class="absolute top-1/2 z-1 flex -translate-y-1/2" :class="settingsPlace">
+                <SettingMenu
+                    v-for="setting in shownSettings"
+                    :key="setting.title"
+                    mark-only
+                    :size="size"
+                    :setting="setting"
+                    :subject="shown(item.label)"
+                />
             </div>
         </template>
         <template v-if="item.contextMenu">

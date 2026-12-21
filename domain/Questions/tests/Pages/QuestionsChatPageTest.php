@@ -39,7 +39,7 @@ final class QuestionsChatPageTest extends EngineTestCase
             ->where('items.0.key', $question->id)
             ->where('items.0.href', route('chats.questions.show', ['inbox' => $chat->id, 'record' => $question->id]))
             ->where('items.0.group.key', QuestionStatus::Open->value)
-            ->where('items.0.note', (string) $question->number));
+            ->where('items.0.number', $question->number));
 
         $this->get(
             route('chats.questions', ['inbox' => $other->id]),

@@ -39,7 +39,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
             ->has('items', 1)
             ->where('items.0.href', $panelAddress)
             ->where('items.0.group', null)
-            ->has('items.0.note')
+            ->has('items.0.number')
             ->where('dock.items.0.card.href', $panelAddress)
             ->where('dock.items.0.card.contextMenu', null));
     }

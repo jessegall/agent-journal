@@ -31,7 +31,11 @@ final class PlanPanelItemData extends PanelItemData
             ->withIconStatus($plan->status->iconStatus(), $plan->status->label())
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($plan)))
             ->inGroup(self::groupOf($plan->status))
-            ->withNote(self::noteOf($plan));
+            ->withNumber($plan->number);
+
+        if ($plan->status->is(PlanStatus::Cancelled)) {
+            return $item->withNote($plan->status->label());
+        }
 
         if ($plan->status->isEnded()) {
             return $item;
@@ -48,17 +52,5 @@ final class PlanPanelItemData extends PanelItemData
         $group = $status->isEnded() ? PlanStatus::Completed : $status;
 
         return ListItemGroupData::ofStatus($group, $group->label(), self::GROUP_ORDER, $status->isEnded());
-    }
-
-    /**
-     * The number of the plan, after its status when it was cancelled.
-     */
-    private static function noteOf(Plan $plan): string
-    {
-        if ($plan->status->is(PlanStatus::Cancelled)) {
-            return "{$plan->status->label()} · {$plan->number}";
-        }
-
-        return (string) $plan->number;
     }
 }

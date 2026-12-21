@@ -214,7 +214,6 @@ export const texts = {
     "core.frontend.list.pager.pages": "Pages",
     "core.frontend.list.pager.previous": "Previous",
     "core.frontend.list.panel_list.show_older": "Show older",
-    "core.frontend.list.panel_list_item.complexity": "Complexity: :complexity of 5",
     "core.frontend.menu.context.menus_and_lists": "Menus and lists",
     "core.frontend.menu.context.open_the_context_menu": "Open context menu",
     "core.frontend.menu.view_popover.view": "View",

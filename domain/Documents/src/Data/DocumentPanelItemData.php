@@ -25,6 +25,6 @@ final class DocumentPanelItemData extends PanelItemData
         return self::atRoute($document->id, $document->title, Icon::Documents, 'documents.show')
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($document)))
             ->withLine(implode(' · ', array_filter($parts)))
-            ->withNote((string) $document->number);
+            ->withNumber($document->number);
     }
 }

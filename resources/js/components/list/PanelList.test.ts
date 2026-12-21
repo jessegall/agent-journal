@@ -36,9 +36,13 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         actions: [],
         group,
         note: null,
-        setting: null,
-        complexity: null,
+        settings: [],
+        number: null,
     };
+}
+
+function settingOf(mark: "priority" | "complexity"): PanelItemData["settings"][number] {
+    return { title: mark, mark, choices: [] };
 }
 
 function draw(items: PanelItemData[]) {
@@ -159,17 +163,15 @@ it("draws every list in the size the user chose, with the parts chosen for that 
 });
 
 it("offers the priority and the complexity only where an item has them, and hides what is switched off", async () => {
-    const setting = { title: "Priority", mark: "priority", choices: [] } as unknown as PanelItemData["setting"];
-    const item = { ...itemIn(STARTED, "one"), note: "7", setting, complexity: 3 };
+    const item = { ...itemIn(STARTED, "one"), note: "7", settings: [settingOf("complexity"), settingOf("priority")] };
     const view = mount(panelHosted(PanelList), { props: { items: [item] }, attachTo: document.body });
     await nextTick();
 
     expect(panelViewOptions().map((option) => option.label)).toEqual(["Size, in every list", "Priority", "Complexity"]);
-    expect(view.find("[data-setting-menu]").exists()).toBe(true);
+    expect(view.findAll("[data-setting-menu]")).toHaveLength(2);
 
     panelViewOptions()[1].choose("off");
     panelViewOptions()[2].choose("off");
     await nextTick();
     expect(view.find("[data-setting-menu]").exists()).toBe(false);
-    expect(view.find("[data-panel-item-complexity]").exists()).toBe(false);
 });
