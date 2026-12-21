@@ -1,11 +1,11 @@
 <script setup lang="ts">
-/** A small static label. Faint swaps the stronger border and text for the hairline and muted text. */
+/** A small static label. Faint swaps the stronger border and text for the hairline and muted text; inverse is small and dark, and light in the dark theme. */
 
 // ----------[ Setup ]----------
 
 withDefaults(
     defineProps<{
-        variant?: "default" | "faint" | "danger" | "filled";
+        variant?: "default" | "faint" | "danger" | "filled" | "inverse";
     }>(),
     {
         variant: "default",
@@ -15,13 +15,14 @@ withDefaults(
 
 <template>
     <span
-        class="inline-flex items-center gap-1 rounded-badge border px-1.5 text-badge leading-[17px]"
+        class="inline-flex items-center gap-1 rounded-badge"
         :class="
             {
-                faint: 'border-line text-text-3',
-                default: 'border-border-2 text-text-2',
-                filled: 'h-5.5 border-transparent bg-chip px-2 text-text-2',
-                danger: 'border-danger/40 bg-danger/8 text-danger',
+                faint: 'border border-line px-1.5 text-badge leading-[17px] text-text-3',
+                default: 'border border-border-2 px-1.5 text-badge leading-[17px] text-text-2',
+                filled: 'h-5.5 border border-transparent bg-chip px-2 text-badge leading-[17px] text-text-2',
+                danger: 'border border-danger/40 bg-danger/8 px-1.5 text-badge leading-[17px] text-danger',
+                inverse: 'bg-text px-1 text-[10px] leading-[14px] font-medium text-bg',
             }[variant]
         "
     >

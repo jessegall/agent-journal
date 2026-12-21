@@ -49,7 +49,7 @@ const badge = computed(() => (props.several ? null : message.value.badge));
             </span>
         </span>
         <template v-if="badge">
-            <Chip class="flex-none" variant="faint" :title="badge.hint" data-item-badge>{{ badge.label }}</Chip>
+            <Chip class="flex-none" variant="inverse" :title="badge.hint" data-item-badge>{{ badge.label }}</Chip>
         </template>
         <template v-if="title">
             <span class="min-w-0 flex-1 truncate">{{ title }}</span>

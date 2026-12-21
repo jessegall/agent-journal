@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Drivers\Codex\Model;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
@@ -52,6 +53,17 @@ final class ChatSubagentsPageTest extends EngineTestCase
             ->where('items.items.1.line', null)
             ->where('items.items.1.group.key', SubagentStatus::Finished->value)
             ->where('items.items.1.group.isFolded', true));
+    }
+
+    public function test_a_child_shows_its_driver_effort_and_the_model_it_was_asked_to_run_on(): void
+    {
+        [$chatId, $runId] = $this->hostInChat();
+
+        $this->play($runId, 'claude', 'subagent launch', changes: ['tool_input' => ['model' => Model::Luna->value]]);
+        $this->play($runId, 'claude', 'subagent start');
+
+        $this->get(route('chats.subagents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('items.items.0.facts', static fn (string $facts): bool => str_contains($facts, Model::Luna->label())));
     }
 
     public function test_a_child_whose_session_ended_first_is_interrupted(): void

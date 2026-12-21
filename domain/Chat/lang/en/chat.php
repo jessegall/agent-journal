@@ -499,6 +499,7 @@ return [
     'pages.new.title' => 'New chat',
     'pages.subagents.empty_notice.text' => 'Agents started in this chat, and agents its agent writes with, appear here.',
     'pages.subagents.empty_notice.title' => 'No agents yet',
+    'pages.subagents.facts' => ':driver · :model · :effort',
     'pages.subagents.interrupted_reason' => 'The session of its parent ended before it was done. It wrote no report.',
     'pages.subagents.interrupted_title' => 'Why it stopped',
     'pages.subagents.label' => 'Agents',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -19,6 +20,7 @@ final class NativeSubagentData extends JournalData
      * @param  int  $sequence  the number of the run's hook call that reported it
      * @param  bool  $isStarted  whether it reported the start rather than the stop
      * @param  Option<string>  $name  what the child is to do, or the kind of child the driver named, such as general-purpose; none for neither
+     * @param  Option<string>  $model  the model it was asked to run on; none when it runs on that of its parent
      */
     public function __construct(
         public readonly string $key,
@@ -27,5 +29,6 @@ final class NativeSubagentData extends JournalData
         public readonly int $sequence,
         public readonly bool $isStarted,
         public readonly Option $name,
+        public readonly Option $model = new None(),
     ) {}
 }

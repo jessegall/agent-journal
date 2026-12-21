@@ -1169,6 +1169,7 @@ final class DriverRun extends RootModel
         return NativeSubagentData::from([
             'key' => $this->nativeSubagentKeyOf($seen->identity()),
             'name' => $this->nameOf($seen),
+            'model' => $this->requestOf($seen)->flatMap(static fn (DriverRunHookCall $request): Option => $request->askedModel()),
             'sessionDigest' => $seen->sessionDigest(),
             'occurrence' => $seen->occurrence,
             'sequence' => $hookCall->number,
@@ -1185,12 +1186,21 @@ final class DriverRun extends RootModel
      */
     private function nameOf(NativeSubagentSighting $seen): Option
     {
-        $job = $seen->isStarted ? $this->firstAwaitingSubagentRequest() : new None();
-
-        return $job
+        return $this->requestOf($seen)
             ->flatMap(static fn (DriverRunHookCall $request): Option => $request->detail)
             ->map(Str::limit(?, self::SUBAGENT_NAME_LIMIT, ''))
             ->orElse($seen->name);
+    }
+
+    /**
+     * The call of the tool that asked for the native child that starts.
+     *
+     * @param  NativeSubagentSighting  $seen
+     * @return Option<DriverRunHookCall>
+     */
+    private function requestOf(NativeSubagentSighting $seen): Option
+    {
+        return $seen->isStarted ? $this->firstAwaitingSubagentRequest() : new None();
     }
 
     /**

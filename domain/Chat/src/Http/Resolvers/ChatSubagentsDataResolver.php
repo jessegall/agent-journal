@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Domains\Paginated;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\PanelItemData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -35,6 +36,7 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
         private ChatRequest $request,
         private AgentsApi $agents,
         private AgentMessageItemReader $messages,
+        private DriverRegistry $drivers,
     ) {}
 
     /**
@@ -84,6 +86,6 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
             'record' => $agent->id,
         ]);
 
-        return SubagentPanelItemData::ofSubagent($agent, $progress, $address);
+        return SubagentPanelItemData::ofSubagent($agent, $progress, $this->drivers->markOf($agent->driver)->label, $address);
     }
 }
