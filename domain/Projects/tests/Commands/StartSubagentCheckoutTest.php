@@ -9,7 +9,9 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
-use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Projects\WorkingFolderReader;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
@@ -157,16 +159,18 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $this->createCheckout($runId, $child, $inboxId, DispatchMode::Direct);
     }
 
-    public function test_a_parent_run_in_its_scratch_folder_is_refused(): void
+    public function test_a_subagent_of_a_run_without_a_project_only_reads_and_gets_no_folder(): void
     {
         [$host] = $this->hostWithCheckout();
-        $runId = $this->runOf($host->actorId, 'claude', None::create());
+        $runId = $this->runOf($host->actorId, 'claude', new Some(WorkingFolderReader::SCRATCH_FOLDER));
         $child = $this->childActor();
         $inboxId = $this->assignmentInbox($child);
 
+        $this->assertTrue($this->createCheckout($runId, $child, $inboxId, DispatchMode::Direct)->isEmpty());
+
         $this->expectExceptionObject(ProjectRefused::noCheckout());
 
-        $this->createCheckout($runId, $child, $inboxId, DispatchMode::Direct);
+        $this->createCheckout($runId, $child, $inboxId, DispatchMode::Worktree);
     }
 
     /**
@@ -211,10 +215,10 @@ final class StartSubagentCheckoutTest extends EngineTestCase
     /**
      * Gives the subagent its folder from the run, in the mode it works in.
      */
-    private function createCheckout(string $runId, Actor $child, string $inboxId, DispatchMode $mode): void
+    private function createCheckout(string $runId, Actor $child, string $inboxId, DispatchMode $mode): Option
     {
         $data = StartSubagentCheckoutData::new($mode);
 
-        $this->dispatch(new StartSubagentCheckoutCommand($runId, $child->actorId(), $inboxId, $data));
+        return $this->dispatch(new StartSubagentCheckoutCommand($runId, $child->actorId(), $inboxId, $data));
     }
 }

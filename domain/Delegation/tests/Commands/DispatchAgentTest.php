@@ -58,12 +58,12 @@ final class DispatchAgentTest extends EngineTestCase
         $this->assertSame([DispatchMode::Direct, true, ProjectCheckoutStatus::Ready], [
             $receipt->workspaceMode,
             $receipt->isReadOnly,
-            $receipt->checkout->status,
+            $receipt->checkout->get()->status,
         ]);
 
         $this->assertSame([$checkout->project_id, $checkout->branch->getOrElse(null)], [
-            $receipt->checkout->projectId,
-            $receipt->checkout->branch->getOrElse(null),
+            $receipt->checkout->get()->projectId,
+            $receipt->checkout->get()->branch->getOrElse(null),
         ]);
     }
 }

@@ -7,6 +7,7 @@ namespace Domain\Projects\Commands\StartSubagentCheckout;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Commands\ProjectCommand;
@@ -17,7 +18,7 @@ use Domain\Projects\Resources\ProjectCheckoutResource;
  * Gives a subagent the folder it works in: a share of the checkout its parent's run mounted, or a copy of that
  * project on a branch of its own.
  *
- * @extends ProjectCommand<ProjectCheckoutResource>
+ * @extends ProjectCommand<Option<ProjectCheckoutResource>>
  */
 #[InternalCommand]
 final readonly class StartSubagentCheckoutCommand extends ProjectCommand

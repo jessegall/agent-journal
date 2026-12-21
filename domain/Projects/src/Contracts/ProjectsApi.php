@@ -41,14 +41,21 @@ interface ProjectsApi extends ResourceApi
     public function changeRemote(string $projectId, string $remote): void;
 
     /**
-     * Gives a subagent its folder from the checkout its parent's run mounted: a share to read, or a copy of its own.
+     * Gives a subagent its folder from the checkout its parent's run mounted: a share to read, or a copy of its own;
+     * none for one that only reads while the run works in no project.
+     *
+     * @param  string  $runId
+     * @param  string  $childActorId
+     * @param  string  $inboxId
+     * @param  DispatchMode  $mode
+     * @return Option<ProjectCheckoutContract>
      */
     public function startSubagentCheckout(
         string $runId,
         string $childActorId,
         string $inboxId,
         DispatchMode $mode,
-    ): ProjectCheckoutContract;
+    ): Option;
 
     /**
      * Creates a project named after the repository at the remote, with the work of filling it from there.

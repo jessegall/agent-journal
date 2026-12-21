@@ -22,6 +22,8 @@ use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\ProfilesApi;
+use Domain\Projects\Contracts\ProjectCheckoutContract;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
 
@@ -144,10 +146,10 @@ final readonly class DispatchAgentHandler extends CommandHandler
     {
         $gone = DelegationRefused::assignmentGone();
         $held = $this->projects->findMany(ProjectFilters::forAssignment($assignment->inboxId))->first();
-        $project = Option::fromValue($held)->getOrThrow($gone);
+        $checkout = Option::fromValue($held)->map(static fn (ProjectContract $project): ProjectCheckoutContract => $project->checkout());
         $found = $this->agents->findMany(AgentFilters::forActors($assignment->childActorId))->first();
         $child = Option::fromValue($found)->getOrThrow($gone);
 
-        return DispatchedAgentData::ofAssignment($child, $parent, $project->checkout(), $assignment->inboxId);
+        return DispatchedAgentData::ofAssignment($child, $parent, $checkout, $assignment->inboxId);
     }
 }

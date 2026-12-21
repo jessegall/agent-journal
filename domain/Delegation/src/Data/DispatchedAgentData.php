@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Delegation\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Enums\DispatchMode;
@@ -16,6 +17,14 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class DispatchedAgentData extends JournalData
 {
+    /**
+     * @param  string  $agentId
+     * @param  string  $parentId
+     * @param  string  $inboxId
+     * @param  DispatchMode  $workspaceMode
+     * @param  bool  $isReadOnly
+     * @param  Option<ProjectCheckoutContract>  $checkout  the project folder it works in; none when its parent works in none
+     */
     public function __construct(
         #[Ulid]
         public readonly string $agentId,
@@ -25,16 +34,23 @@ final class DispatchedAgentData extends JournalData
         public readonly string $inboxId,
         public readonly DispatchMode $workspaceMode,
         public readonly bool $isReadOnly,
-        public readonly ProjectCheckoutContract $checkout,
+        public readonly Option $checkout,
     ) {}
 
     /**
      * The receipt of the subagent working in the checkout for the parent, in the mode it was given.
+     *
+     * @param  AgentContract  $child
+     * @param  AgentContract  $parent
+     * @param  Option<ProjectCheckoutContract>  $checkout
+     * @param  DispatchMode  $mode
+     * @param  string  $inboxId
+     * @return self
      */
     public static function of(
         AgentContract $child,
         AgentContract $parent,
-        ProjectCheckoutContract $checkout,
+        Option $checkout,
         DispatchMode $mode,
         string $inboxId,
     ): self {
@@ -50,18 +66,21 @@ final class DispatchedAgentData extends JournalData
 
     /**
      * The receipt of an earlier dispatch, with the mode of its checkout: a share to read or a copy of its own.
+     *
+     * @param  AgentContract  $child
+     * @param  AgentContract  $parent
+     * @param  Option<ProjectCheckoutContract>  $checkout
+     * @param  string  $inboxId
+     * @return self
      */
     public static function ofAssignment(
         AgentContract $child,
         AgentContract $parent,
-        ProjectCheckoutContract $checkout,
+        Option $checkout,
         string $inboxId,
     ): self {
-        $mode = DispatchMode::Worktree;
-
-        if ($checkout->isReadOnly) {
-            $mode = DispatchMode::Direct;
-        }
+        $isWriter = $checkout->filterNot(static fn (ProjectCheckoutContract $held): bool => $held->isReadOnly)->isDefined();
+        $mode = $isWriter ? DispatchMode::Worktree : DispatchMode::Direct;
 
         return self::of($child, $parent, $checkout, $mode, $inboxId);
     }

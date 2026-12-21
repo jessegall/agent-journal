@@ -17,7 +17,6 @@ use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Contracts\ImportOperation;
-use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
@@ -88,7 +87,7 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
         string $childActorId,
         string $inboxId,
         DispatchMode $mode,
-    ): ProjectCheckoutContract {
+    ): Option {
         $data = StartSubagentCheckoutData::new($mode);
 
         return $this->commands->dispatch(new StartSubagentCheckoutCommand($runId, $childActorId, $inboxId, $data));

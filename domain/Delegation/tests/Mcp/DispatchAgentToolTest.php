@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Tests\Mcp;
 
-use App\Engine\Options\None;
+use App\Engine\Options\Some;
+use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Mcp\JournalServer;
@@ -18,6 +19,7 @@ use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Projects\Enums\CheckoutRole;
+use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -246,19 +248,27 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('agents', 1);
     }
 
-    public function test_a_run_without_a_project_folder_is_refused(): void
+    public function test_a_subagent_that_only_reads_needs_no_project_and_one_that_writes_does(): void
     {
         [$host] = $this->hostWithCheckout();
-        $runId = $this->runOf($host->actorId, 'claude', None::create());
+        $runId = $this->runOf($host->actorId, 'claude', new Some(WorkingFolderReader::SCRATCH_FOLDER));
 
         $this->dispatchAs($host, $runId, [
             'profile' => $this->readerProfile(),
             'name' => 'Ada',
             'work' => self::WORK,
         ])
+            ->assertHasNoErrors();
+
+        $this->dispatchAs($host, $runId, [
+            'profile' => $this->readerProfile(),
+            'name' => 'Grace',
+            'work' => self::WORK,
+            'workspaceMode' => DispatchMode::Worktree->value,
+        ])
             ->assertHasErrors([ProjectRefused::noCheckout()->getMessage()]);
 
-        $this->assertDatabaseCount('agents', 1);
+        $this->assertDatabaseCount('agents', 2);
     }
 
     public function test_the_longest_name_fits_and_one_more_character_is_refused(): void
