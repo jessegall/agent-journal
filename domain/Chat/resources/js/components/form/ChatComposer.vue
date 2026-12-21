@@ -26,10 +26,12 @@ const props = withDefaults(
         sendLabel: string;
         isSending: boolean;
         replyTo?: ChatReplyData | null;
+        isEditing?: boolean;
         stop?: ChatStopData | null;
     }>(),
     {
         replyTo: null,
+        isEditing: false,
         stop: null,
     },
 );
@@ -37,6 +39,8 @@ const props = withDefaults(
 const emit = defineEmits<{
     send: [];
     cancelReply: [];
+    cancelEdit: [];
+    editLast: [];
     stop: [];
 }>();
 
@@ -45,6 +49,8 @@ const files = defineModel<File[]>("files", { default: () => [] });
 
 const REPLYING_TO_LABEL = translate("chat.frontend.form.composer.replying_to");
 const CANCEL_REPLY_LABEL = translate("chat.frontend.form.composer.cancel_the_reply");
+const EDITING_LABEL = translate("chat.frontend.form.composer.editing");
+const CANCEL_EDIT_LABEL = translate("chat.frontend.form.composer.cancel_the_edit");
 const STOP_HINT = translate("chat.frontend.form.composer.press_escape_again_to");
 const STOP_READY_AFTER_MS = 500;
 const STOP_HINT_MS = 3000;
@@ -158,6 +164,7 @@ function act(): void {
 }
 
 function pressEscape(): void {
+    if (props.isEditing) return emit("cancelEdit");
     if (props.replyTo !== null) return emit("cancelReply");
     if (props.stop === null || props.stop.isRequested) return;
 
@@ -169,6 +176,14 @@ function pressEscape(): void {
 
     isHintShown.value = true;
     hintTimer = window.setTimeout(hideHint, STOP_HINT_MS);
+}
+
+/** Arrow up in an empty box takes the last message sent back to change it. */
+function pressUp(event: KeyboardEvent): void {
+    if (body.value !== "" || files.value.length > 0 || props.isEditing) return;
+
+    event.preventDefault();
+    emit("editLast");
 }
 
 // ----------[ Exports ]----------
@@ -187,6 +202,12 @@ defineExpose({
         @click="focusField"
         @submit.prevent="send"
     >
+        <template v-if="isEditing">
+            <ComposerLine class="mx-1 mt-1 mb-2" data-chat-editing>
+                <span class="min-w-0 flex-1 truncate">{{ EDITING_LABEL }}</span>
+                <CloseButton size="xs" :label="CANCEL_EDIT_LABEL" @click.stop="emit('cancelEdit')" />
+            </ComposerLine>
+        </template>
         <template v-if="replyTo">
             <ComposerLine class="mx-1 mt-1 mb-2" data-chat-replying-to>
                 <span class="flex-none">{{ REPLYING_TO_LABEL }}</span>
@@ -227,6 +248,7 @@ defineExpose({
                 </template>
             </span>
             <Textarea
+                @keydown.up.exact="pressUp"
                 ref="field"
                 v-model="body"
                 bare

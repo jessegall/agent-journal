@@ -610,6 +610,9 @@ readonly markInboxIds: string[],
 export type DockSpace = {
 readonly openItems: undefined[],
 };
+export type EditMessageMenuActionData = {
+type: string,
+};
 export type FileActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],

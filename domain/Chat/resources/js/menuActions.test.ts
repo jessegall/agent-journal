@@ -5,7 +5,7 @@ import executors, { chatMessage } from "./menuActions";
 
 describe("the message actions", () => {
     it("run on the message the menu is bound to, with the reaction the action holds", () => {
-        const controls = { reply: vi.fn(), quote: vi.fn(), copy: vi.fn(), react: vi.fn() };
+        const controls = { reply: vi.fn(), quote: vi.fn(), edit: vi.fn(), copy: vi.fn(), react: vi.fn() };
         const binding = new MenuBinding({
             key: "chat.message",
             subject: "m1",

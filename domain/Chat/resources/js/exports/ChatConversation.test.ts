@@ -623,3 +623,35 @@ it("sends again, with the same key, what was still on its way when the page was 
 
     expect(window.localStorage.getItem(`chat-outbox:${conversation.key}`)).toBeNull();
 });
+
+it("takes the last message sent back into the box, saves the change and gives back what was being written", async () => {
+    submit.mockClear();
+    const mine = entry("mine", "message", { isByViewer: true, text: "Helo" } as Partial<ChatEntryData>);
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([mine, entry("theirs", "message", { text: "Hi" })]) },
+        global: {
+            renderStubDefaultSlot: true,
+            stubs: { InfiniteScroll: false, ChatComposer: { ...COMPOSER, props: ["modelValue", "isEditing"] } },
+        },
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    composer.vm.$emit("update:modelValue", "Half a thought");
+    composer.vm.$emit("editLast");
+    await nextTick();
+
+    expect(composer.props()).toMatchObject({ modelValue: "Helo", isEditing: true });
+
+    composer.vm.$emit("update:modelValue", "Hello");
+    composer.vm.$emit("send");
+    await nextTick();
+
+    expect(submit.mock.calls[0][0]).toMatchObject({ method: "patch" });
+    expect(composer.props()).toMatchObject({ modelValue: "Half a thought", isEditing: false });
+    expect(page.findAllComponents(ChatTurn)[0].props("turn").entry.text).toBe("Hello");
+
+    submit.mock.calls[0][1].onError({});
+    await nextTick();
+
+    expect(page.findAllComponents(ChatTurn)[0].props("turn").entry.text).toBe("Helo");
+});

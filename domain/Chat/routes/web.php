@@ -13,6 +13,7 @@ use Domain\Chat\Http\Controllers\DownloadChatUploadController;
 use Domain\Chat\Http\Controllers\KeepOnlyChatTabController;
 use Domain\Chat\Http\Controllers\MoveChatTabController;
 use Domain\Chat\Http\Controllers\OpenChatController;
+use Domain\Chat\Http\Controllers\OwnMessageController;
 use Domain\Chat\Http\Controllers\PinChatTabController;
 use Domain\Chat\Http\Controllers\RemoveChatFavoriteController;
 use Domain\Chat\Http\Controllers\RenameChatController;
@@ -27,6 +28,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/files/{upload}/content', ShowFileContentController::class)->name('files.content');
 Route::post('/chats', CreateChatController::class)->name('chats.store');
 Route::post('/chats/{inbox}/messages', WriteChatMessageController::class)->name('chats.messages.store');
+Route::patch('/chats/{inbox}/messages/{message}', [OwnMessageController::class, 'update'])->name('chats.messages.update');
+Route::post('/chats/{inbox}/messages/{message}/delete', [OwnMessageController::class, 'delete'])
+    ->name('chats.messages.delete');
 Route::post('/chats/{inbox}/open', OpenChatController::class)->name('chats.open');
 Route::post('/chats/{inbox}/agent', UpdateChatAgentController::class)->name('chats.agent.update');
 Route::post('/chats/{inbox}/move', MoveChatTabController::class)->name('chats.move');

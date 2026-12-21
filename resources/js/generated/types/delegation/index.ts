@@ -16,5 +16,5 @@ readonly parentId: string,
 readonly inboxId: string,
 readonly workspaceMode: DispatchMode,
 readonly isReadOnly: boolean,
-readonly checkout: undefined,
+readonly checkout: undefined | null,
 };

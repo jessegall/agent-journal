@@ -96,6 +96,8 @@ return [
     'frontend.form.composer.attach_files' => 'Attach files',
     'frontend.form.composer.cancel_the_reply' => 'Cancel reply',
     'frontend.form.composer.key_found' => 'This looks like a key. Save it as a secret or remove it.',
+    'frontend.form.composer.cancel_the_edit' => 'Stop changing the message',
+    'frontend.form.composer.editing' => 'You are changing a message you sent',
     'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
     'frontend.form.composer.remove_key' => 'Remove',
     'frontend.form.composer.replying_to' => 'Replying to',
@@ -381,6 +383,9 @@ return [
     // ----------[ Message Menu ]----------
 
     'message_menu.copy_message' => 'Copy message',
+    'message_menu.delete_line' => 'The agent may have read it already.',
+    'message_menu.delete_question' => 'Delete this message?',
+    'message_menu.edit' => 'Edit',
     'message_menu.quote' => 'Quote',
     'message_menu.react' => 'React',
     'message_menu.reply' => 'Reply',

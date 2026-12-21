@@ -1,5 +1,6 @@
 import type {
     CopyMessageMenuActionData,
+    EditMessageMenuActionData,
     SetExpandedMenuActionData,
     QuoteMessageMenuActionData,
     ReactToMessageMenuActionData,
@@ -7,10 +8,11 @@ import type {
 } from "@generated/types/chat";
 import { expandable, menuCapability, type Execution } from "@shared/menuActions";
 
-/** What a message lends to its menu: writing a reply to it, quoting it and giving it a reaction, in its own chat. */
+/** What a message lends to its menu: writing a reply to it, quoting it, changing it and giving it a reaction, in its own chat. */
 export type ChatMessageControls = {
     reply: () => void;
     quote: () => void;
+    edit: () => void;
     copy: () => void;
     react: (reaction: string) => void;
 };
@@ -38,6 +40,9 @@ export default {
     },
     "chat.quote": {
         execute: (action: QuoteMessageMenuActionData, context: Execution) => controlsOf(context).quote(),
+    },
+    "chat.edit": {
+        execute: (action: EditMessageMenuActionData, context: Execution) => controlsOf(context).edit(),
     },
     "chat.copy": {
         execute: (action: CopyMessageMenuActionData, context: Execution) => controlsOf(context).copy(),

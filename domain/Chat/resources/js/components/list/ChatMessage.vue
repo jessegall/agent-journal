@@ -44,6 +44,7 @@ const props = withDefaults(
 const emit = defineEmits<{
     reply: [];
     quote: [];
+    edit: [];
     react: [reaction: string];
 }>();
 
@@ -61,6 +62,7 @@ const messageTarget = useMenuTarget(() => ({
         provideMenuCapability(chatMessage, {
             reply: () => emit("reply"),
             quote: () => emit("quote"),
+            edit: () => emit("edit"),
             copy: () => void copy(props.message.text),
             react,
         }),

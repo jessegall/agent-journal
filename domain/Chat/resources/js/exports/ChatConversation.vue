@@ -24,7 +24,12 @@ import ChatTurn from "../components/conversation/ChatTurn.vue";
 import ChatDivider from "../components/conversation/ChatDivider.vue";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { open as openedChat } from "@generated/routes/chats";
-import { addReaction, removeReaction, store as writeChatMessage } from "@generated/routes/chats/messages";
+import {
+    addReaction,
+    removeReaction,
+    store as writeChatMessage,
+    update as updateMessage,
+} from "@generated/routes/chats/messages";
 import { useDialog } from "@shared/useDialog";
 import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
@@ -103,6 +108,7 @@ const replyingTo = ref<ChatReplyData | null>(null);
 const pending = ref<PendingMessage | null>(null);
 const refused = ref<RefusedMessage | null>(null);
 const waiting = shallowRef<SentMessage[]>([]);
+const editing = ref<{ entry: ChatEntryData; draft: string } | null>(null);
 let sendingKey: string | null = null;
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
@@ -226,6 +232,8 @@ function addFiles(files: File[]): void {
 }
 
 function writeMessage(): void {
+    if (editing.value !== null) return saveEdit(editing.value.entry);
+
     const sent: SentMessage = {
         key: newMessageKey(),
         chat: props.conversation.key,
@@ -239,6 +247,39 @@ function writeMessage(): void {
     form.files = [];
     replyingTo.value = null;
     void followAgain();
+}
+
+/** Puts the text of the message in the box; what was being written there waits until the change is saved or left. */
+function startEdit(entry: ChatEntryData): void {
+    editing.value = { entry, draft: editing.value?.draft ?? form.body };
+    form.body = entry.text;
+    void nextTick(() => composer.value?.focus());
+}
+
+function editLast(): void {
+    const last = shownEntries.value.findLast((entry) => entry.isByViewer && entry.type === "message");
+
+    if (last !== undefined) startEdit(last);
+}
+
+function endEdit(): void {
+    form.body = editing.value?.draft ?? "";
+    editing.value = null;
+}
+
+function saveEdit(entry: ChatEntryData): void {
+    const body = form.body;
+    const restore = (): void => changeEntry(entry.id, { text: entry.text });
+
+    endEdit();
+    changeEntry(entry.id, { text: body });
+    useForm({ body }).submit(updateMessage({ inbox: props.conversation.key, message: entry.id }), {
+        preserveScroll: true,
+        preserveState: true,
+        onError: restore,
+        onHttpException: restore,
+        onNetworkError: restore,
+    });
 }
 
 function sendAgain(): void {
@@ -601,6 +642,7 @@ async function openChat(): Promise<void> {
                                 @read-again="readAgain"
                                 @reply-to="replyTo"
                                 @quote="quote"
+                                @edit="startEdit"
                                 @react="react"
                             />
                         </div>
@@ -686,7 +728,10 @@ async function openChat(): Promise<void> {
                 :reply-to="replyingTo"
                 :stop="agentBar?.stop ?? null"
                 @send="writeMessage"
+                :is-editing="editing !== null"
                 @cancel-reply="replyingTo = null"
+                @cancel-edit="endEdit"
+                @edit-last="editLast"
                 @stop="stopTurn"
             />
             <template v-if="agentBar || agentMenu">

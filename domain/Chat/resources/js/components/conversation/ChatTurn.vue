@@ -34,6 +34,7 @@ const emit = defineEmits<{
     readAgain: [entry: ChatEntryData];
     replyTo: [entry: ChatEntryData];
     quote: [entry: ChatEntryData];
+    edit: [entry: ChatEntryData];
     react: [entry: ChatEntryData, reaction: string];
     openMark: [id: string];
 }>();
@@ -80,6 +81,7 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
                     :is-newest="turn.isNewest"
                     @reply="emit('replyTo', entry)"
                     @quote="emit('quote', entry)"
+                    @edit="emit('edit', entry)"
                     :controls="conversation.messageControls"
                     @react="emit('react', entry, $event)"
                 />

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Data\PageActionData;
 use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
@@ -13,6 +15,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\Actions\CopyMessageMenuActionData;
+use Domain\Chat\Http\Menus\Actions\EditMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\QuoteMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReactToMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReplyToMessageMenuActionData;
@@ -44,7 +47,7 @@ final readonly class MessageMenu implements LazyMenu
      */
     private const string CLIPBOARD_GROUP = 'clipboard';
 
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private CurrentActor $current) {}
 
     /**
      * {@inheritDoc}
@@ -54,7 +57,7 @@ final readonly class MessageMenu implements LazyMenu
     {
         $named = $this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($request->subject));
 
-        return Option::fromValue($named->first())->map(self::ofMessage(...));
+        return Option::fromValue($named->first())->map($this->ofMessage(...));
     }
 
     /**
@@ -71,14 +74,40 @@ final readonly class MessageMenu implements LazyMenu
     /**
      * The menu of the message.
      */
-    private static function ofMessage(MessageHeader $message): MenuData
+    private function ofMessage(MessageHeader $message): MenuData
     {
+        $isOwn = $message->actorId === $this->current->actor()->actorId();
+
         $menu = MenuData::forSubject(self::KEY, $message->id, [
             MenuGroupData::items(self::MESSAGE_GROUP, [self::reply(), self::quote(), self::react()]),
             MenuGroupData::items(self::CLIPBOARD_GROUP, [self::copy()]),
+            ...($isOwn ? self::ownGroups($message) : []),
         ]);
 
         return $menu->withTime($message->createdAt);
+    }
+
+    /**
+     * What only the writer of a message can do with it: change it, and delete it after asking.
+     *
+     * @param  MessageHeader  $message
+     * @return list<MenuGroupData>
+     */
+    private static function ownGroups(MessageHeader $message): array
+    {
+        $edit = MenuItemData::action(
+            'edit',
+            __('chat.message_menu.edit'),
+            EditMessageMenuActionData::from([]),
+            Icon::Lines,
+        );
+
+        $address = route('chats.messages.delete', ['inbox' => $message->inboxId, 'message' => $message->id]);
+        $delete = PageActionData::post(__('core.page_action.delete'), $address)
+            ->withConfirm(__('chat.message_menu.delete_question'))
+            ->withConfirmLine(__('chat.message_menu.delete_line'));
+
+        return [MenuGroupData::items('own', [$edit]), MenuGroupData::ofActions('delete', [$delete])];
     }
 
     /**

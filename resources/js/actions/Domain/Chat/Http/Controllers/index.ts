@@ -1,6 +1,7 @@
 import ShowFileContentController from './ShowFileContentController'
 import CreateChatController from './CreateChatController'
 import WriteChatMessageController from './WriteChatMessageController'
+import OwnMessageController from './OwnMessageController'
 import OpenChatController from './OpenChatController'
 import UpdateChatAgentController from './UpdateChatAgentController'
 import MoveChatTabController from './MoveChatTabController'
@@ -23,6 +24,7 @@ const Controllers = {
     ShowFileContentController: Object.assign(ShowFileContentController, ShowFileContentController),
     CreateChatController: Object.assign(CreateChatController, CreateChatController),
     WriteChatMessageController: Object.assign(WriteChatMessageController, WriteChatMessageController),
+    OwnMessageController: Object.assign(OwnMessageController, OwnMessageController),
     OpenChatController: Object.assign(OpenChatController, OpenChatController),
     UpdateChatAgentController: Object.assign(UpdateChatAgentController, UpdateChatAgentController),
     MoveChatTabController: Object.assign(MoveChatTabController, MoveChatTabController),
