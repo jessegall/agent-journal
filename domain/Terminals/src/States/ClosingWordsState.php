@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\States;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalTool;
@@ -19,9 +20,13 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\TypedPromptReader;
 use Generator;
 
 /**
@@ -49,7 +54,18 @@ final class ClosingWordsState extends ActorState
      */
     public bool $hasJustAnswered = false;
 
-    public function __construct(private readonly CurrentRun $run, private readonly RunTextLog $texts) {}
+    /**
+     * Whether a user typed what the turn answers; the journal started it otherwise, such as for another agent's message.
+     */
+    public bool $isTyped = true;
+
+    public function __construct(
+        private readonly CurrentRun $run,
+        private readonly RunTextLog $texts,
+        private readonly TypedPromptReader $prompts,
+        private readonly InboxesApi $inboxes,
+        private readonly ActorResolver $actors,
+    ) {}
 
     // ----------[ Hooks ]----------
 
@@ -64,6 +80,7 @@ final class ClosingWordsState extends ActorState
     {
         $this->writtenWords = new None();
         $this->hasJustAnswered = false;
+        $this->isTyped = $this->prompts->isTyped(trim((string) $call->promptText()), $this->actorId);
 
         return [];
     }
@@ -117,6 +134,12 @@ final class ClosingWordsState extends ActorState
                 return;
             }
 
+            foreach ($this->questionOfAgent($chat) as $question) {
+                yield new AtomicCommandBatch($this->answerTo($question, $body));
+
+                return;
+            }
+
             yield new OnDelivery(
                 fn (): array => [$this->batchOf($chat->inbox_id, $body, isTurnReply: true)],
                 otherwise: new Some(fn (): array => [$this->batchOf($chat->inbox_id, $body, isTurnReply: false)]),
@@ -137,6 +160,49 @@ final class ClosingWordsState extends ActorState
         return $isMessage->isDefined() && is_string($target) && TerminalChat::query()->forAgent($this->actorId)->option()
             ->filter(static fn (TerminalChat $chat): bool => str_contains($target, $chat->inbox_id))
             ->isDefined();
+    }
+
+    /**
+     * The question of another agent the turn answers: the last message the agent read when no user started the turn, in
+     * an inbox beside its chat, that answers nothing itself and has no answer yet.
+     *
+     * @param  TerminalChat  $chat
+     * @return Option<MessageContract>
+     */
+    private function questionOfAgent(TerminalChat $chat): Option
+    {
+        if ($this->isTyped) {
+            return new None();
+        }
+
+        $read = MessageFilters::acrossInboxes()->seenBy($this->actors->actorOf($this->actorId))->withQuoteAndFiles()->last(1);
+
+        return Option::fromValue($this->inboxes->findMessages($read)->first())
+            ->filter(fn (MessageContract $message): bool => $message->actorId !== $this->actorId
+                && $message->inboxId !== $chat->inbox_id
+                && $message->quotedMessage()->isEmpty());
+    }
+
+    /**
+     * The command that answers the agent with the words, and closes the turn.
+     *
+     * @param  MessageContract  $question
+     * @param  string  $words
+     * @return Generator<int, CreateTerminalMessageCommand>
+     */
+    private function answerTo(MessageContract $question, string $words): Generator
+    {
+        $data = CreateMessageData::new($words);
+
+        yield new CreateTerminalMessageCommand(
+            $this->actorId,
+            $question->inboxId,
+            $data,
+            [],
+            repliesToMessageId: new Some($question->id),
+        );
+
+        $this->closeTurn();
     }
 
     /**

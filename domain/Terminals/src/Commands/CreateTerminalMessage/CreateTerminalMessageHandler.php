@@ -34,6 +34,7 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
             fn (): MessageHeader => $this->inboxes->send(
                 $command->inboxId,
                 $command->data->body,
+                $command->repliesToMessageId,
                 origin: $turn,
                 files: $command->data->files,
             ),

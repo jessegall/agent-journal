@@ -16,6 +16,7 @@ use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -26,6 +27,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use RuntimeException;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
@@ -262,6 +264,33 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
         $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    public function test_what_an_agent_closes_with_after_a_question_of_another_agent_answers_that_agent(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $chat = $this->chat();
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $other = $this->newActor();
+        $shared = $inboxes->create(label: 'Tests', members: [$agent, $other]);
+        $question = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
+
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => '']);
+        $this->asActor($agent, static fn () => $inboxes->findMessageById($question->id));
+        $this->hook($chat, 'Stop', ['last_assistant_message' => 'All of them.']);
+
+        $answer = $inboxes->findMessages(MessageFilters::inInbox($shared->id)->withQuoteAndFiles()->last(1))->first();
+
+        $this->assertSame('All of them.', $answer->body);
+        $this->assertSame($question->id, $answer->quotedMessage()->get()->id);
+        $this->assertSame([], $this->messagesOf($chat));
+
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => 'How are you?']);
+        $this->hook($chat, 'Stop', ['last_assistant_message' => 'Fine.']);
+
+        $this->assertSame(['How are you?', 'Fine.'], array_column($this->messagesOf($chat), 'body'));
     }
 
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void

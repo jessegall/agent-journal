@@ -4,13 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\States;
 
-use App\Engine\Actors\Contracts\ActorDriverReader;
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\JournalPrompt;
-use App\Engine\Options\Option;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -20,6 +15,7 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\TypedPromptReader;
 use Generator;
 use Override;
 
@@ -32,8 +28,7 @@ final class TerminalChatState extends ActorState
 {
     public function __construct(
         private readonly StateBuilder $states,
-        private readonly ActorDriverReader $drivers,
-        private readonly ActorResolver $actors,
+        private readonly TypedPromptReader $prompts,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -62,7 +57,7 @@ final class TerminalChatState extends ActorState
     {
         $prompt = trim((string) $call->promptText());
 
-        if ($this->isNotTyped($prompt)) {
+        if (! $this->prompts->isTyped($prompt, $this->actorId)) {
             return;
         }
 
@@ -85,29 +80,5 @@ final class TerminalChatState extends ActorState
         yield new CreateTerminalMessageCommand($chat->owner_id, $chat->inbox_id, CreateMessageData::new($prompt), [
             $this->actorId,
         ]);
-    }
-
-    /**
-     * Whether the prompt is empty, the journal's own or the driver's own feedback, so the user did not write it.
-     */
-    private function isNotTyped(string $prompt): bool
-    {
-        if (Option::fromValue($prompt)->isEmpty() || JournalPrompt::isGiven($prompt)) {
-            return true;
-        }
-
-        foreach ($this->drivers->providerOf($this->actors->actorOf($this->actorId)) as $provider) {
-            return self::isFeedbackOf($provider, $prompt);
-        }
-
-        return false;
-    }
-
-    /**
-     * Whether the provider's hook protocol reads the prompt as its driver's own feedback.
-     */
-    private static function isFeedbackOf(AccountProvider $provider, string $prompt): bool
-    {
-        return $provider->hookProtocol()::isDriverFeedback($prompt);
     }
 }

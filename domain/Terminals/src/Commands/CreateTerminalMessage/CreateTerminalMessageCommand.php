@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Commands\CreateTerminalMessage;
 
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\TerminalCommand;
@@ -24,6 +26,7 @@ final readonly class CreateTerminalMessageCommand extends TerminalCommand
      * @param  CreateMessageData  $data
      * @param  list<string>  $readerIds  the actors that already have the message, as they heard it in the driver
      * @param  bool  $isTurnReply  whether the agent closed its turn with it
+     * @param  Option<string>  $repliesToMessageId  the message it answers
      */
     public function __construct(
         public string $writerId,
@@ -31,5 +34,6 @@ final readonly class CreateTerminalMessageCommand extends TerminalCommand
         public CreateMessageData $data,
         public array $readerIds,
         public bool $isTurnReply = false,
+        public Option $repliesToMessageId = new None(),
     ) {}
 }

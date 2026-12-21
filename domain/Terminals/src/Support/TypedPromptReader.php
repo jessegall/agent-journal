@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Support;
+
+use App\Engine\Actors\Contracts\ActorDriverReader;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\JournalPrompt;
+use App\Engine\Options\Option;
+
+/**
+ * Tells what a user typed in a terminal from what the journal or the driver itself put there.
+ */
+final readonly class TypedPromptReader
+{
+    public function __construct(private ActorDriverReader $drivers, private ActorResolver $actors) {}
+
+    /**
+     * Whether a user typed the prompt: it is not empty, the journal's own or the driver's own feedback.
+     */
+    public function isTyped(string $prompt, string $actorId): bool
+    {
+        if (Option::fromValue($prompt)->isEmpty() || JournalPrompt::isGiven($prompt)) {
+            return false;
+        }
+
+        return $this->drivers->providerOf($this->actors->actorOf($actorId))
+            ->filter(static fn (AccountProvider $provider): bool => $provider->hookProtocol()::isDriverFeedback($prompt))
+            ->isEmpty();
+    }
+}
