@@ -26,6 +26,7 @@ final class PlainMark extends ToolMark
      * @param  list<class-string<JournalTool>>  $tools
      * @param  Option<class-string>  $writer
      * @param  Option<class-string<MarkDialog>>  $dialog
+     * @param  bool  $isInline  whether it stands in the chat itself, outside the folded steps
      */
     public function __construct(
         private readonly string $key,
@@ -35,6 +36,7 @@ final class PlainMark extends ToolMark
         private readonly array $tools = [],
         private readonly Option $writer = new None(),
         private readonly Option $dialog = new None(),
+        private readonly bool $isInline = false,
     ) {}
 
     #[Override]
@@ -77,5 +79,11 @@ final class PlainMark extends ToolMark
     public function dialog(): Option
     {
         return $this->dialog;
+    }
+
+    #[Override]
+    public function isInline(): bool
+    {
+        return $this->isInline;
     }
 }

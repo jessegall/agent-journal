@@ -70,6 +70,7 @@ final readonly class ChatMarkFactory
                 Icon::Stop,
                 MarkStep::Lifecycle,
                 writer: new Some(MarkStoppedRun::class),
+                isInline: true,
             ),
             new PanicMark(),
             new PlainMark(
