@@ -67,7 +67,7 @@ final readonly class WorldWithoutDocker
     }
 
     /**
-     * The images k3s was given, by the names BuildKit was told to give them.
+     * The images k3s was given and told to keep, by the names BuildKit was told to give them.
      *
      * @return list<string>
      */
@@ -75,7 +75,17 @@ final readonly class WorldWithoutDocker
     {
         preg_match_all('#name=docker\.io/([^,]+),#', $this->calls(), $names);
 
-        return substr_count($this->calls(), 'k3s ctr images import') === count($names[1]) ? $names[1] : [];
+        return array_values(array_filter($names[1], $this->isKept(...)));
+    }
+
+    /**
+     * Whether k3s took the image in and was told to keep it.
+     */
+    private function isKept(string $image): bool
+    {
+        $label = "k3s ctr images label docker.io/$image io.cri-containerd.pinned=pinned";
+
+        return str_contains($this->calls(), 'k3s ctr images import') && str_contains($this->calls(), $label);
     }
 
     /**

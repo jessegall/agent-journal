@@ -22,10 +22,34 @@ run_cluster_steps() {
     show_step finished ""
 }
 
-# One stage of the chart, waited for.
+# One stage of the chart, waited for; a part of it that keeps stopping ends the wait, as it never gets ready.
 start_cluster_stage() {
-    install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$1" ||
-        fail "$(print_text install.cluster_stage_failed namespace "$namespace")"
+    local stage seconds=0 stopping
+    install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$1" &
+    stage=$!
+    while kill -0 "$stage" 2> /dev/null; do
+        sleep 1
+        seconds=$((seconds + 1))
+        [ "$((seconds % 5))" -eq 0 ] || continue
+        stopping=$(find_stopping_part "$namespace")
+        [ -z "$stopping" ] || end_stopping_stage "$stage" "$stopping"
+    done
+    wait "$stage" || fail "$(print_text install.cluster_stage_failed namespace "$namespace")"
+}
+
+# Ends the stage whose part keeps stopping, and says which part it is with the last it printed.
+end_stopping_stage() {
+    local pod=${2%% *} part=${2#* }
+    stop_process_tree "$1"
+    kubectl --request-timeout=15s -n "$namespace" logs "$pod" -c "$part" --previous --tail=8 >&2 || :
+    fail "$(print_text install.cluster_part_stopping namespace "$namespace" pod "$pod" part "$part")"
+}
+
+# The first pod and the part of it that stopped again and again, as "pod part"; nothing while none does.
+find_stopping_part() {
+    kubectl --request-timeout=15s -n "$1" get pods -o json 2> /dev/null |
+        jq -r --argjson times 4 '[.items[] | .metadata.name as $pod | .status | (.initContainerStatuses // []) + (.containerStatuses // [])
+            | .[] | select(.restartCount >= $times and .state.waiting.reason == "CrashLoopBackOff") | "\($pod) \(.name)"] | first // empty' 2> /dev/null || :
 }
 
 # A helm 3 on the PATH, downloaded for the install when the machine has none.

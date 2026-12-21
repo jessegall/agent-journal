@@ -22,5 +22,18 @@
     "output": "apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: RkFLRQ==\n    server: https://127.0.0.1:6443\n  name: default\ncontexts:\n- context:\n    cluster: default\n    user: default\n  name: default\ncurrent-context: default\nkind: Config\nusers:\n- name: default\n  user:\n    client-certificate-data: RkFLRQ==\n    client-key-data: RkFLRQ==\n",
     "error": "",
     "exit": 0
+  },
+  {
+    "arguments": [
+      "k3s",
+      "ctr",
+      "images",
+      "label",
+      "@ANY@",
+      "io.cri-containerd.pinned=pinned"
+    ],
+    "output": "io.cri-containerd.pinned=pinned,io.cri-containerd.image=managed\n",
+    "error": "",
+    "exit": 0
   }
 ]

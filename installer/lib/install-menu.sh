@@ -434,14 +434,6 @@ stop_install_worker() {
     rm -f -- "$INSTALL_WORK/worker"
 }
 
-stop_process_tree() {
-    local child
-    for child in $(pgrep -P "$1" 2> /dev/null); do
-        stop_process_tree "$child"
-    done
-    kill "$1" 2> /dev/null || :
-}
-
 install_progress_file() {
     printf '%s/install-progress.json\n' "$(dirname "$(print_location_file)")"
 }

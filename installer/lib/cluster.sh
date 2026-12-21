@@ -324,10 +324,14 @@ load_into_minikube() {
     done
 }
 
-# A k3s on this machine takes the images into its own store, as root.
+# A k3s on this machine takes the images into its own store, as root, marked as ones to keep: a clean-up of unused images
+# would take them away before the first pod uses them, and no registry has them.
 load_into_k3s() {
-    local root=
+    local root='' image
     command -v k3s > /dev/null 2>&1 || return 1
     [ "$(id -u)" -eq 0 ] || root=sudo
-    docker save "$1/app:$2" "$1/credentials:$2" "$1/web:$2" | $root k3s ctr images import - > /dev/null
+    docker save "$1/app:$2" "$1/credentials:$2" "$1/web:$2" | $root k3s ctr images import - > /dev/null || return 1
+    for image in app credentials web; do
+        $root k3s ctr images label "$1/$image:$2" io.cri-containerd.pinned=pinned > /dev/null || return 1
+    done
 }

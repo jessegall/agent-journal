@@ -43,6 +43,15 @@ final class ClusterInstallScriptTest extends EngineTestCase
         exit 1
         SH;
 
+    /**
+     * A helm 3 whose install waits for pods that never get ready.
+     */
+    private const string WAITING_HELM = <<<'SH'
+        #!/bin/sh
+        if [ "$1" = version ]; then echo v3.19.0; exit 0; fi
+        sleep 60
+        SH;
+
     private RecordedDocker|null $docker = null;
 
     private ReleaseRepository|null $repository = null;
@@ -74,6 +83,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         );
 
         $this->assertContains('k3s ctr images import -', $calls);
+        $this->assertCount(3, preg_grep('/^k3s ctr images label .+ io\.cri-containerd\.pinned=pinned$/', $calls) ?: []);
         $this->assertContains('k3s kubectl config view --raw', $calls);
         $this->assertLessThan($this->stageAt($calls, 'schema'), $this->stageAt($calls, 'data'));
         $this->assertLessThan($this->stageAt($calls, 'serve'), $this->stageAt($calls, 'schema'));
@@ -235,6 +245,38 @@ final class ClusterInstallScriptTest extends EngineTestCase
 
         $this->assertFalse($run->hasSucceeded());
         $this->assertStringContainsString($failure, $run->output.$run->errorOutput);
+    }
+
+    public function test_a_part_that_keeps_stopping_ends_the_wait_and_says_which_part_and_what_it_printed(): void
+    {
+        $docker = $this->localCluster();
+
+        $docker->addExecutable('helm', self::WAITING_HELM);
+
+        mkdir("{$docker->home}/recorded");
+        rename("{$docker->home}/bin/kubectl", "{$docker->home}/recorded/kubectl");
+
+        $docker->addExecutable('kubectl', <<<'SH'
+            #!/bin/sh
+            case "$*" in
+                *'get pods -o json')
+                    echo '{"items":[{"metadata":{"name":"journal-0"},"status":{"containerStatuses":[
+                        {"name":"app","restartCount":4,"state":{"waiting":{"reason":"CrashLoopBackOff"}}}]}}]}'
+                    ;;
+                *'logs journal-0 -c app --previous'*) echo 'the port is taken' ;;
+                *) exec "$HOME/recorded/kubectl" "$@" ;;
+            esac
+            SH);
+
+        $this->publishRelease($docker);
+
+        $run = $this->install($docker);
+        $names = [':namespace' => 'agent-journal', ':pod' => 'journal-0', ':part' => 'app'];
+        $failure = strtr($this->terminalText('install.cluster_part_stopping'), $names);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString($failure, $run->output.$run->errorOutput);
+        $this->assertStringContainsString('the port is taken', $run->output.$run->errorOutput);
     }
 
     public function test_a_key_the_cluster_does_not_take_ends_the_install_before_anything_starts(): void
