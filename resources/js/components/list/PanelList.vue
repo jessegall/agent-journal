@@ -8,6 +8,8 @@ import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
 import { keepStored, readStored } from "@shared/browserStorage";
 import { keepListPosition, takeListPosition, type ListPosition } from "@shared/listPositions";
 import { translate } from "@shared/translate";
+import { showPanelViewOptions } from "@shared/panelViewOptions";
+import { usePanelListView } from "@shared/usePanelListView";
 import { useSettledItems } from "@shared/useSettledItems";
 
 /**
@@ -41,12 +43,16 @@ const list = useTemplateRef<HTMLElement>("list");
 const pressed = reactive(new Map<string, boolean>());
 const wholeGroups = reactive(new Set<string>());
 const selectedKey = ref<string>();
+const isResizing = ref(false);
 
 // ----------[ Composables ]----------
 
 const ADDRESS = usePage().url.split("?")[0];
 const PANEL = ADDRESS.split("/").pop();
 const settled = useSettledItems(() => props.items);
+const { size, parts, options } = usePanelListView(PANEL ?? "", () => props.items);
+
+showPanelViewOptions(() => options.value);
 
 // ----------[ Computed ]----------
 
@@ -66,6 +72,7 @@ const groups = computed<ShownGroup[]>(() =>
 // ----------[ Watchers ]----------
 
 watch(settled, keepFocus);
+watch([size, parts], keepPlace);
 
 // ----------[ Lifecycle ]----------
 
@@ -133,6 +140,24 @@ async function keepFocus(): Promise<void> {
     if (focused !== undefined) focusItem(focused, isOnSetting ? "[data-setting-menu] button" : "a");
 }
 
+// The first item in view stays where it is when the lines become higher or lower, without sliding there.
+async function keepPlace(): Promise<void> {
+    const pane = scroller();
+    const top = pane?.getBoundingClientRect().top ?? 0;
+    const first = [...(list.value?.querySelectorAll<HTMLElement>("[data-panel-item]") ?? [])].find(
+        (item) => item.getBoundingClientRect().bottom > top,
+    );
+
+    if (pane === null || first === undefined) return;
+
+    const before = first.getBoundingClientRect().top;
+
+    isResizing.value = true;
+    await nextTick();
+    if (pane.scrollTop > 0) pane.scrollTop += first.getBoundingClientRect().top - before;
+    isResizing.value = false;
+}
+
 function focusItem(key: string, part = "a"): void {
     if (document.activeElement !== document.body) return;
 
@@ -147,7 +172,9 @@ function scroller(): HTMLElement | null {
 <template>
     <div ref="list" data-panel-list>
         <TransitionGroup
-            move-class="transition-transform duration-240 ease-out motion-reduce:transition-none"
+            :move-class="
+                isResizing ? undefined : 'transition-transform duration-240 ease-out motion-reduce:transition-none'
+            "
             enter-active-class="transition-opacity duration-240 ease-out motion-reduce:transition-none"
             enter-from-class="opacity-0"
             leave-active-class="hidden"
@@ -158,13 +185,20 @@ function scroller(): HTMLElement | null {
                         key="head"
                         :label="shown.group.label"
                         :count="shown.count"
+                        :size="size"
                         is-folding
                         :open="isOpen(shown.group)"
                         @update:open="setOpen(shown.key, $event)"
                     />
                 </template>
                 <template v-for="item in shown.items" :key="item.key">
-                    <PanelListItem :item="item" :selected="item.key === selectedKey" @click="keepPosition(item.key)" />
+                    <PanelListItem
+                        :item="item"
+                        :size="size"
+                        :parts="parts"
+                        :selected="item.key === selectedKey"
+                        @click="keepPosition(item.key)"
+                    />
                 </template>
                 <template v-if="shown.hidesOlder">
                     <BaseButton

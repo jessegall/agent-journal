@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Icon from "@components/icon/Icon.vue";
 import GroupLabel from "@components/list/GroupLabel.vue";
+import type { PanelListSize } from "@shared/usePanelListView";
 
 /**
  * The head of a group in a list: a band from edge to edge with the group's name and how many items it holds, which stays
@@ -17,11 +18,15 @@ withDefaults(
         isFolding?: boolean;
         variant?: "panel" | "page";
         hasLine?: boolean;
+        size?: PanelListSize;
     }>(),
     {
         variant: "panel",
+        size: "normal",
     },
 );
+
+const HEIGHTS = { compact: "h-7", normal: "h-8", large: "h-9" };
 
 const isOpen = defineModel<boolean>("open", { default: true });
 </script>
@@ -33,7 +38,7 @@ const isOpen = defineModel<boolean>("open", { default: true });
         :aria-expanded="isFolding ? isOpen : undefined"
         class="sticky top-0 z-2 flex w-full flex-none items-center gap-1.5 px-4 text-left"
         :class="{
-            'h-8 border-b border-line bg-bg-2': variant === 'panel',
+            [`${HEIGHTS[size]} border-b border-line bg-bg-2`]: variant === 'panel',
             'h-8.5 bg-bg pt-1': variant === 'page',
             'before:absolute before:inset-x-4 before:-top-px before:h-px before:bg-line': hasLine,
             'bottom-0 shadow-[0_-1px_0_var(--line)] outline-none before:absolute before:inset-x-2 before:inset-y-[3px] before:rounded-control hover:before:bg-hover focus-visible:before:outline-2 focus-visible:before:-outline-offset-2 focus-visible:before:outline-focus':
@@ -44,7 +49,7 @@ const isOpen = defineModel<boolean>("open", { default: true });
     >
         <GroupLabel
             class="relative"
-            :class="{ 'font-medium text-text-2': variant === 'panel' }"
+            :class="{ 'font-medium text-text-2': variant === 'panel', 'text-body!': size === 'large' }"
             :role="variant === 'page' ? 'heading' : undefined"
             :aria-level="variant === 'page' ? 2 : undefined"
         >

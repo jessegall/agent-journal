@@ -2,9 +2,14 @@ import { computed, type ComputedRef, type Ref } from "vue";
 import type { SelectChoice } from "@components/form/Select.vue";
 import { useStoredChoice } from "@shared/useStoredChoice";
 
-/** One setting of how something is shown, with its choices and the one the viewer chose. */
+/**
+ * One setting of how something is shown, with its choices and the one the viewer chose: a small menu of them, or beside
+ * each other, or a switch, which is on at its first choice and may stand under a heading.
+ */
 export type ViewOption = {
     label: string;
+    control?: "segments" | "switch";
+    heading?: string;
     choices: readonly SelectChoice<string>[];
     chosen: string;
     choose: (value: string) => void;

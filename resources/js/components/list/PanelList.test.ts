@@ -3,13 +3,17 @@ import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
+import { panelHosted, panelViewOptions } from "@shared/testing/panelHost";
 
 let url = "/list";
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: {}, url }),
+    router: { on: () => () => undefined },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
+
+vi.mock("@shared/usePageActions", () => ({ useHostedActions: () => ({ choose: vi.fn() }) }));
 
 const { default: PanelList } = await import("./PanelList.vue");
 
@@ -127,4 +131,45 @@ it("selects and focuses the item it was left by", async () => {
 
     expect(view.get("[data-selected]").text()).toBe("two");
     expect(document.activeElement?.getAttribute("href")).toBe("/list/two");
+});
+
+it("draws every list in the size the user chose, with the parts chosen for that size", async () => {
+    localStorage.setItem("panel-list-size", "compact");
+    const item = { ...itemIn(STARTED, "one"), line: "Two minutes ago" };
+    const view = mount(panelHosted(PanelList), { props: { items: [item] }, attachTo: document.body });
+    await nextTick();
+
+    expect(view.text()).not.toContain("Two minutes ago");
+    expect(panelViewOptions().map((option) => option.label)).toEqual(["Size, in every list", "Line under the title"]);
+
+    panelViewOptions()[1].choose("on");
+    await nextTick();
+    expect(view.text()).toContain("Two minutes ago");
+
+    panelViewOptions()[0].choose("large");
+    await nextTick();
+    panelViewOptions()[1].choose("off");
+    await nextTick();
+    expect(view.text()).not.toContain("Two minutes ago");
+
+    panelViewOptions()[0].choose("compact");
+    await nextTick();
+    expect(view.text()).toContain("Two minutes ago");
+    expect(localStorage.getItem("panel-list-size")).toBe("compact");
+});
+
+it("offers the priority and the complexity only where an item has them, and hides what is switched off", async () => {
+    const setting = { title: "Priority", mark: "priority", choices: [] } as unknown as PanelItemData["setting"];
+    const item = { ...itemIn(STARTED, "one"), note: "7", setting, complexity: 3 };
+    const view = mount(panelHosted(PanelList), { props: { items: [item] }, attachTo: document.body });
+    await nextTick();
+
+    expect(panelViewOptions().map((option) => option.label)).toEqual(["Size, in every list", "Priority", "Complexity"]);
+    expect(view.find("[data-setting-menu]").exists()).toBe(true);
+
+    panelViewOptions()[1].choose("off");
+    panelViewOptions()[2].choose("off");
+    await nextTick();
+    expect(view.find("[data-setting-menu]").exists()).toBe(false);
+    expect(view.find("[data-panel-item-complexity]").exists()).toBe(false);
 });

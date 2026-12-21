@@ -6,6 +6,7 @@ import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
+import type { PanelListSize } from "@shared/usePanelListView";
 import type { ReaderSettingData } from "@/generated/types/core";
 
 /**
@@ -18,6 +19,7 @@ import type { ReaderSettingData } from "@/generated/types/core";
 const props = defineProps<{
     setting: ReaderSettingData;
     markOnly?: boolean;
+    size?: PanelListSize;
     subject?: string;
 }>();
 
@@ -25,7 +27,9 @@ const WITH_NAME =
     "h-7 gap-1.5 rounded-button border border-border-2 bg-bg px-2.5 text-field text-text hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-expanded:bg-sel pointer-coarse:h-8";
 
 const MARK_ONLY =
-    "relative size-7 justify-center rounded-control hover:bg-sel focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-expanded:bg-sel pointer-coarse:after:absolute pointer-coarse:after:-inset-y-2 pointer-coarse:after:inset-x-0";
+    "relative justify-center rounded-control hover:bg-sel focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-expanded:bg-sel pointer-coarse:after:absolute pointer-coarse:after:-inset-y-2 pointer-coarse:after:inset-x-0";
+
+const MARK_SIZES = { compact: "h-5.5 w-6", normal: "size-7", large: "size-8" };
 
 // ----------[ Composables ]----------
 
@@ -52,7 +56,7 @@ const label = computed(() =>
         :label="label"
         :align="markOnly ? 'right' : 'left'"
         :keeps-mounted="false"
-        :trigger-class="markOnly ? MARK_ONLY : WITH_NAME"
+        :trigger-class="markOnly ? `${MARK_ONLY} ${MARK_SIZES[size ?? 'normal']}` : WITH_NAME"
         sheet-on-phone
         :data-setting-menu="setting.title.toLowerCase()"
     >
@@ -61,7 +65,7 @@ const label = computed(() =>
                 <span class="text-text-3">{{ setting.title }}</span>
             </template>
             <template v-if="setting.mark">
-                <LevelMark :mark="setting.mark" :level="current?.level ?? null" />
+                <LevelMark :mark="setting.mark" :level="current?.level ?? null" :is-large="size === 'large'" />
             </template>
             <template v-if="!markOnly">
                 {{ value }}

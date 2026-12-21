@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import NameBlock from "@components/text/NameBlock.vue";
+import type { PanelListSize } from "@shared/usePanelListView";
 
 /**
  * One row of a list: a lead slot, a NameBlock of the title and subline, and a trail of fixed-width cells that line up
@@ -22,6 +23,7 @@ const props = withDefaults(
         isInset?: boolean;
         hasMenu?: boolean;
         hasButton?: boolean;
+        size?: PanelListSize;
     }>(),
     {
         variant: "single",
@@ -33,11 +35,21 @@ const props = withDefaults(
         isInset: false,
         hasMenu: false,
         hasButton: false,
+        size: "normal",
     },
 );
 
 const PANEL_HIGHLIGHT =
-    "before:absolute before:inset-x-2 before:inset-y-1 before:-z-1 before:rounded-field before:transition-colors before:duration-(--duration-hover) group-focus-visible/link:before:outline-2 group-focus-visible/link:before:-outline-offset-2 group-focus-visible/link:before:outline-focus";
+    "before:absolute before:inset-x-2 before:-z-1 before:rounded-field before:transition-colors before:duration-(--duration-hover) group-focus-visible/link:before:outline-2 group-focus-visible/link:before:-outline-offset-2 group-focus-visible/link:before:outline-focus";
+
+const PANEL_SHAPE = {
+    compact: "min-h-7.5 gap-2 py-1 text-field before:inset-y-0.5 pointer-coarse:min-h-11",
+    normal: "min-h-10.5 gap-2.5 py-2.5 text-field before:inset-y-1 pointer-coarse:min-h-12",
+    large: "min-h-15 gap-3 py-3.25 text-empty before:inset-y-1",
+};
+
+const PANEL_LINES = { compact: 1, normal: 2, large: 3 } as const;
+const PANEL_LINES_WHEN_DIM = { compact: 1, normal: 1, large: 2 } as const;
 
 // ----------[ Computed ]----------
 
@@ -47,9 +59,15 @@ const shape = computed(
             single: "flex items-center gap-2.5 py-1.5",
             two: "flex min-h-[53px] items-center gap-2.5 py-2",
             grid: "grid items-center gap-3 py-1",
-            panel: "relative isolate flex min-h-10.5 items-center gap-2.5 border-b border-line px-4 py-2.5",
+            panel: `relative isolate flex items-center border-b border-line px-4 ${PANEL_SHAPE[props.size]}`,
         })[props.variant],
 );
+
+const titleLines = computed(() => {
+    if (props.variant !== "panel") return 1;
+
+    return props.dim ? PANEL_LINES_WHEN_DIM[props.size] : PANEL_LINES[props.size];
+});
 
 const padding = computed(() => {
     if (props.variant === "panel") return undefined;
@@ -104,7 +122,8 @@ function moveBetweenOptions(event: KeyboardEvent): void {
             bare
                 ? undefined
                 : [
-                      'w-full text-left text-field transition-colors duration-(--duration-hover) outline-none',
+                      'w-full text-left transition-colors duration-(--duration-hover) outline-none',
+                      variant !== 'panel' && 'text-field',
                       shape,
                       padding,
                       static && !opens && 'cursor-default',
@@ -120,7 +139,7 @@ function moveBetweenOptions(event: KeyboardEvent): void {
         </template>
         <template v-else>
             <slot name="lead" />
-            <NameBlock :dim="dim" :wraps="variant === 'panel' && !dim">
+            <NameBlock :dim="dim" :lines="titleLines" :size="size">
                 <template #title>
                     <slot name="title" />
                 </template>
