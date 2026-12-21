@@ -197,8 +197,8 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $result = Process::env($this->environmentIn($folder))->run([
             'sh',
             '-c',
-            "journal-command-executor --secrets {$id} --piped segment-1 printf '%s' '{$token}'"
-                ." | journal-command-executor --secrets {$id} segment-2 sed 's/^/got /; s/value/value!/'",
+            "JOURNAL_LINE_SECRETS={$id} JOURNAL_LINE_PIPED=yes journal-command-executor segment-1 printf '%s' '{$token}'"
+                ." | JOURNAL_LINE_SECRETS={$id} journal-command-executor segment-2 sed 's/^/got /; s/value/value!/'",
         ]);
 
         $this->assertSame("got {$token}!", trim($result->output()));
@@ -206,8 +206,8 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $plain = Process::env($this->environmentIn($folder))->run([
             'sh',
             '-c',
-            "journal-command-executor --secrets {$id} --piped segment-1 printf '%s' '{$token}'"
-                ." | journal-command-executor --secrets {$id} segment-2 cat",
+            "JOURNAL_LINE_SECRETS={$id} JOURNAL_LINE_PIPED=yes journal-command-executor segment-1 printf '%s' '{$token}'"
+                ." | JOURNAL_LINE_SECRETS={$id} journal-command-executor segment-2 cat",
         ]);
 
         $this->assertSame($token, trim($plain->output()));

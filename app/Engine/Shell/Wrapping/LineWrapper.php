@@ -33,14 +33,15 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     private const string DETACH_OPTION = '--detach';
 
     /**
-     * The wrapper's option that names the secrets of the line, so each segment masks their values in what it prints.
+     * The variable that names the secrets of the line to the wrapper, so each segment masks their values in what it
+     * prints; a wrapper of an older version does nothing with it.
      */
-    private const string SECRETS_OPTION = '--secrets';
+    private const string SECRETS_VARIABLE = 'JOURNAL_LINE_SECRETS';
 
     /**
-     * The wrapper's option for a segment whose output goes to the next one, which gets it unmasked.
+     * The variable of a segment whose output goes to the next one, which gets it unmasked.
      */
-    private const string PIPED_OPTION = '--piped';
+    private const string PIPED_VARIABLE = 'JOURNAL_LINE_PIPED';
 
     /**
      * The token of a secret, with its id.
@@ -183,21 +184,22 @@ final readonly class LineWrapper implements Contracts\LineWrapper
      */
     private function prefixOf(CommandSegment $segment, WrappedSegmentData $wrapped, array $secretIds): string
     {
-        $words = [self::WRAPPER];
-
-        if ($segment->join->is(Join::Background)) {
-            $words[] = self::DETACH_OPTION;
-        }
+        $words = [];
 
         if ($secretIds !== []) {
-            $words[] = self::SECRETS_OPTION;
-            $words[] = "'".implode(' ', $secretIds)."'";
+            $words[] = self::SECRETS_VARIABLE."='".implode(' ', $secretIds)."'";
         }
 
         $isPiped = $segment->join->is(Join::Pipe) || $segment->join->is(Join::PipeWithErrors);
 
         if ($secretIds !== [] && $isPiped) {
-            $words[] = self::PIPED_OPTION;
+            $words[] = self::PIPED_VARIABLE.'=yes';
+        }
+
+        $words[] = self::WRAPPER;
+
+        if ($segment->join->is(Join::Background)) {
+            $words[] = self::DETACH_OPTION;
         }
 
         $words[] = $wrapped->id;

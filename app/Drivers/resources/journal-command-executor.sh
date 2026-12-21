@@ -1,28 +1,21 @@
 #!/bin/sh
 # Runs one command of a shell line the journal rewrote; a sender beside it notifies the journal when it started and stopped.
-#   journal-command-executor [--detach] [--secrets <ids>] [--piped] <segment id> <program> [arguments...]
-#   (JOURNAL_TOKEN in the environment)
+#   journal-command-executor [--detach] <segment id> <program> [arguments...]   (JOURNAL_TOKEN in the environment)
 # A token such as [[secret:01j...]] in an argument is filled in with the value of the secret. What the command prints
-# shows the token again, also for the secrets of the rest of the line, which --secrets names; the output of a segment
-# that pipes on goes to the next one as it is.
+# shows the token again, also for the secrets of the rest of the line, which JOURNAL_LINE_SECRETS names; the output of a segment
+# that pipes on, with JOURNAL_LINE_PIPED, goes to the next one as it is.
 set -u
 
 SECRETS_FOLDER=
-IS_PIPED=no
+IS_PIPED=${JOURNAL_LINE_PIPED:-no}
 
 main() {
-    local segment code secrets='' filled
+    local segment code secrets=${JOURNAL_LINE_SECRETS:-} filled
     if [ "$1" = --detach ]; then
         shift
         detach_session "$@"
     fi
-    while :; do
-        case "$1" in
-            --secrets) secrets=$2; shift 2 ;;
-            --piped) IS_PIPED=yes; shift ;;
-            *) break ;;
-        esac
-    done
+    unset JOURNAL_LINE_SECRETS JOURNAL_LINE_PIPED
     segment=$1
     shift
     secrets="$secrets $(tokens_in "$@")"

@@ -16,14 +16,15 @@ final readonly class ContextWindowStore
     public function __construct(private Repository $cache) {}
 
     /**
-     * The tokens the context of the model holds; none before a turn on it reported them.
+     * The tokens the context of the model holds; none before a turn on it reported them. Redis gives a number back as
+     * text.
      *
      * @param  SessionSettings  $settings
      * @return Option<int>
      */
     public function windowFor(SessionSettings $settings): Option
     {
-        return Option::fromValue($this->cache->get(self::keyOf($settings)));
+        return Option::fromValue($this->cache->get(self::keyOf($settings)))->map(intval(...));
     }
 
     /**

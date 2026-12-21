@@ -110,12 +110,13 @@ final class LineWrapperTest extends EngineTestCase
     {
         $id = '01jbbbbbbbbbbbbbbbbbbbbbbb';
         $line = $this->wrap("printf '%s' '[[secret:{$id}]]' | login --stdin; ls");
-        $wrapper = LineWrapper::WRAPPER." --secrets '{$id}'";
+        $secrets = "JOURNAL_LINE_SECRETS='{$id}'";
+        $wrapper = LineWrapper::WRAPPER;
 
         $this->assertSame(implode('', [
-            "{$wrapper} --piped {$line->segments[0]->id} printf '%s' '[[secret:{$id}]]' | ",
-            "{$wrapper} {$line->segments[1]->id} login --stdin; ",
-            "{$wrapper} {$line->segments[2]->id} ls",
+            "{$secrets} JOURNAL_LINE_PIPED=yes {$wrapper} {$line->segments[0]->id} printf '%s' '[[secret:{$id}]]' | ",
+            "{$secrets} {$wrapper} {$line->segments[1]->id} login --stdin; ",
+            "{$secrets} {$wrapper} {$line->segments[2]->id} ls",
         ]), $line->source);
     }
 
