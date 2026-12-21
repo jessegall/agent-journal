@@ -76,4 +76,20 @@ final readonly class AgentFilters extends ResourceFilters
     {
         return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inSubject($subject));
     }
+
+    /**
+     * The agents still shown in the lists.
+     */
+    public function undismissed(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->undismissed());
+    }
+
+    /**
+     * The agents that changed most recently first.
+     */
+    public function recentlyChanged(): self
+    {
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->latest('updated_at')->newestNumberFirst());
+    }
 }

@@ -82,6 +82,8 @@ interface AgentContract extends Actor, ApiRecord
      */
     public bool $isNative { get; }
 
+    public bool $isDismissed { get; }
+
     /**
      * Whether a page offers its model and effort to choose: not for a subagent of a driver, nor for a driver that keeps its
      * own settings.

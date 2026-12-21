@@ -42,14 +42,16 @@ const newIds = useNewSubagents(
 // ----------[ Computed ]----------
 
 const starts = computed(() =>
-    props.entries.map((entry) => {
+    props.entries.flatMap((entry) => {
         const message = entry.subagentMessage!;
         const state = props.states.find(({ agentId }) => agentId === message.agentId) ?? message.state;
+        if (state?.isDismissed) return [];
+
         const time = timeOf(state);
         const job = jobBelow(`${message.name} ${state?.facts}`, message.title, entry.text);
         const words = [job, state?.label, time].filter(Boolean).join(". ");
 
-        return { entry, state, job, time, mark: message.mark, spoken: `${message.name}: ${words}` };
+        return [{ entry, state, job, time, mark: message.mark, spoken: `${message.name}: ${words}` }];
     }),
 );
 
@@ -59,7 +61,7 @@ const parent = computed(() => props.entries[0].subagentMessage!.parent);
 const frameInk = computed(() => ({ "--ink": inkOf(only.value ? only.value.mark : parent.value.mark) }));
 
 const spokenTeam = computed(() =>
-    translate("chat.frontend.list.subagent.started", { name: parent.value.name, count: props.entries.length }),
+    translate("chat.frontend.list.subagent.started", { name: parent.value.name, count: starts.value.length }),
 );
 
 // ----------[ Methods ]----------
@@ -93,6 +95,7 @@ function waitOf(place: number): Record<string, string> {
         :style="frameInk"
         :aria-label="only.spoken"
         :data-status="only.state?.status"
+        :data-context-menu="only.state?.menu.mark"
         :data-new="isFrameNew || undefined"
         data-subagent-start
     >
@@ -116,7 +119,7 @@ function waitOf(place: number): Record<string, string> {
         />
     </Link>
     <section
-        v-else
+        v-else-if="starts.length"
         class="subagent-frame w-full max-w-120 overflow-hidden rounded-[14px] border bg-bg"
         :style="frameInk"
         :aria-label="spokenTeam"
@@ -149,6 +152,7 @@ function waitOf(place: number): Record<string, string> {
                     :aria-label="spoken"
                     data-subagent-start
                     :data-status="state?.status"
+                    :data-context-menu="state?.menu.mark"
                 >
                     <SubagentStartWords
                         data-start-words

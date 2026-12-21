@@ -44,6 +44,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  Carbon  $updatedAt
      * @param  DriverEffort  $effort
      * @param  int  $compactPercent  how full its context gets before it is compacted; 0 leaves it to its driver
+     * @param  bool  $isDismissed
      * @param  Option<SubagentType>  $subagentType
      * @param  Option<string>  $originSubject
      * @param  Option<string>  $nativeKey
@@ -69,6 +70,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly Carbon $updatedAt,
         public readonly DriverEffort $effort,
         public readonly int $compactPercent,
+        public readonly bool $isDismissed,
         public readonly Option $subagentType,
         public readonly Option $originSubject,
         public readonly Option $nativeKey,

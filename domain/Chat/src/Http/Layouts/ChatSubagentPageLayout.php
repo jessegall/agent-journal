@@ -6,7 +6,6 @@ namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Data\ChildScreenTabData;
@@ -15,9 +14,6 @@ use Domain\Chat\Http\Pages\ChatSubagentOverviewPage;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Http\Resolvers\ChatSubagentDataResolver;
-use Domain\Core\Agents\Events\AgentEvent;
-use Domain\Core\Agents\Events\AgentWaitEvent;
-use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -42,10 +38,7 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     #[Computed]
     public LiveProp|ChatSubagentData $subagent {
         get => DataResolver::liveReadOf($this->subagents->resolve(...), [
-            DriverRunEvent::class,
-            MessageEvent::class,
-            AgentEvent::class,
-            AgentWaitEvent::class,
+            ...$this->agents->subagentProgressSignals(),
             ...$this->subagents->reloadSignals(),
         ]);
     }

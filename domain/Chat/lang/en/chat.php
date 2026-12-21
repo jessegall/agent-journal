@@ -529,10 +529,8 @@ return [
     'pages.subagents.now.reading' => 'Reading',
     'pages.subagents.now.running' => 'Running',
     'pages.subagents.now.subagent' => 'Starting a subagent',
-    'pages.subagents.now.waiting_for' => 'for :name',
     'pages.subagents.now.writing' => 'Writing',
     'pages.subagents.numbered' => 'Agent :number',
-    'pages.subagents.open_agent' => 'Open agent',
     'pages.subagents.started_by' => 'Started by :parent',
     'pages.subagents.stop' => 'Stop',
     'pages.terminal.empty_notice.text' => 'Agent commands and output',
@@ -586,12 +584,7 @@ return [
 
     // ----------[ Subagent Message ]----------
 
-    'subagent_message.broken_off' => 'Interrupted after :time',
     'subagent_message.files' => ':count file changed|:count files changed',
-    'subagent_message.finished' => 'Finished in :time',
-    'subagent_message.starting' => 'Starting',
-    'subagent_message.stopped' => 'Stopped · No report',
-    'subagent_message.working' => 'Running',
 
     // ----------[ Toolbar ]----------
 

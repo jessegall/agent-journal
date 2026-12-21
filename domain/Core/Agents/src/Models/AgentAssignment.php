@@ -49,6 +49,7 @@ use Override;
  * @property-read Actor $parentActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forChildActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forChildren(list<string> $childIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forInboxes(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forParentActor(string $actorId)
@@ -196,6 +197,16 @@ final class AgentAssignment extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The brief as written, if the original message is still there.
+     *
+     * @return Option<string>
+     */
+    public function brief(): Option
+    {
+        return Option::fromValue($this->message)->map(static fn (Message $message): string => $message->body);
+    }
 
     /**
      * What the child wrote last; none while the newest message of the inbox is not its own.

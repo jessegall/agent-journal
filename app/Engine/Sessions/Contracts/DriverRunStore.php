@@ -140,12 +140,13 @@ interface DriverRunStore
     public function contextPercentOf(array $actorIds): Option;
 
     /**
-     * The newest run of the actor, ended or not; none for an actor that never ran.
+     * The newest run of the actor, ended or not, in the subject when given.
      *
      * @param  string  $actorId
+     * @param  string|null  $subject
      * @return Option<DriverRun>
      */
-    public function newestRunOf(string $actorId): Option;
+    public function newestRunOf(string $actorId, string|null $subject = null): Option;
 
     /**
      * The first run in a terminal that began about one of the subjects at or after the time.

@@ -199,9 +199,15 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function newestRunOf(string $actorId): Option
+    public function newestRunOf(string $actorId, string|null $subject = null): Option
     {
-        return DriverRun::query()->forActors([$actorId])->newestFirst()->option();
+        $query = DriverRun::query()->forActors([$actorId])->newestFirst();
+
+        if ($subject !== null) {
+            $query->withSubject($subject);
+        }
+
+        return $query->option();
     }
 
     /**
@@ -266,7 +272,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function newestOriginOf(string $actorId, string $subject): Option
     {
-        return DriverRun::query()->forOrigin($actorId, $subject)->newestFirst()->option()
+        return $this->newestRunOf($actorId, $subject)
             ->map(static fn (DriverRun $run): RunOrigin => $run->origin());
     }
 

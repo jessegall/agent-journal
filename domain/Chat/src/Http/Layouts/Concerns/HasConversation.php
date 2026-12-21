@@ -41,6 +41,7 @@ use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentStatesResolver;
 use Domain\Chat\Support\ChatAccess;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AgentStartsData;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
@@ -110,6 +111,12 @@ trait HasConversation
     #[Hidden, FromContainer(RecordCardRegistry::class)]
     public RecordCardRegistry $recordCards;
 
+    #[Hidden, FromContainer(AgentsApi::class)]
+    public AgentsApi $agents;
+
+    #[Hidden, FromContainer(SubagentStatesResolver::class)]
+    public SubagentStatesResolver $subagentsInChat;
+
     /**
      * The messages and marks of the conversation, a page at a time.
      *
@@ -152,12 +159,10 @@ trait HasConversation
     #[KeptValue('inbox')]
     #[DataCollectionOf(SubagentStateData::class)]
     #[TypeScriptType('list<'.SubagentStateData::class.'>')]
-    #[DataResolver(SubagentStatesResolver::class, reloadSignals: [
-        DriverRunEvent::class,
-        MessageEvent::class,
-        AgentEvent::class,
-    ])]
-    public LiveProp|array $subagentStates;
+    #[Computed]
+    public LiveProp|array $subagentStates {
+        get => DataResolver::liveReadOf($this->subagentsInChat->resolve(...), $this->agents->subagentProgressSignals());
+    }
 
     /**
      * The agent's latest commands, read again as it does more.

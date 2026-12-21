@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\NativeSubagentReport;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use Carbon\CarbonImmutable;
@@ -29,6 +28,7 @@ final class SubagentProgress extends JournalDto
      * @param  Option<string>  $result  what it wrote when it was done
      * @param  CarbonImmutable  $startedAt
      * @param  CarbonImmutable  $changedAt
+     * @param  Option<string>  $waitingFor
      */
     public function __construct(
         public readonly SubagentStatus $status,
@@ -38,6 +38,7 @@ final class SubagentProgress extends JournalDto
         public readonly Option $result,
         public readonly CarbonImmutable $startedAt,
         public readonly CarbonImmutable $changedAt,
+        public readonly Option $waitingFor = new None(),
     ) {}
 
     /**
@@ -60,39 +61,40 @@ final class SubagentProgress extends JournalDto
     }
 
     /**
-     * The progress of a journal subagent on its assignment: done once it wrote the newest message of their inbox.
+     * The progress of a journal subagent on its assignment.
+     *
+     * @param  AgentAssignment  $assignment
+     * @param  SubagentStatus  $status
+     * @param  CarbonImmutable  $changedAt
+     * @param  Option<string>  $waitingFor
+     * @return self
      */
-    public static function ofJournal(AgentAssignment $assignment, bool $isWorking): self
-    {
-        $result = $assignment->result()->filterNot(static fn (): bool => $isWorking);
-        $work = new Some($assignment->message->body);
-        $changedAt = $assignment->newestMessage->created_at ?? $assignment->created_at;
+    public static function ofJournal(
+        AgentAssignment $assignment,
+        SubagentStatus $status,
+        CarbonImmutable $changedAt,
+        Option $waitingFor,
+    ): self {
+        $result = $assignment->result()->filter(static fn (): bool => $status->is(SubagentStatus::Finished));
 
         return new self(
-            self::journalStatusOf($assignment, $isWorking),
+            $status,
             new None(),
-            $work,
+            $assignment->brief(),
             new None(),
             $result,
             $assignment->created_at->toImmutable(),
-            $changedAt->toImmutable(),
+            $changedAt,
+            $waitingFor,
         );
     }
 
     /**
-     * The status of a journal subagent: finished once it is still and wrote the newest message.
+     * The status words wherever the subagent is shown.
      */
-    private static function journalStatusOf(AgentAssignment $assignment, bool $isWorking): SubagentStatus
+    public function label(): string
     {
-        if ($isWorking) {
-            return SubagentStatus::Running;
-        }
-
-        if ($assignment->result()->isDefined()) {
-            return SubagentStatus::Finished;
-        }
-
-        return SubagentStatus::Waiting;
+        return $this->waitingFor->getOrElse($this->status->label());
     }
 
     /**
@@ -101,14 +103,6 @@ final class SubagentProgress extends JournalDto
     public function isRunning(): bool
     {
         return $this->status->is(SubagentStatus::Running);
-    }
-
-    /**
-     * Whether it stopped before it was done.
-     */
-    public function isInterrupted(): bool
-    {
-        return $this->status->is(SubagentStatus::Interrupted);
     }
 
     /**

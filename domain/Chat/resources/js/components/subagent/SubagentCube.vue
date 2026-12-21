@@ -172,7 +172,7 @@ const ink = computed(() => ({ "--ink": inkOf(props.mark) }));
     fill: var(--line);
 }
 
-.subagent-cube[data-status="waiting"] [data-cube] {
+.subagent-cube:is([data-status="starting"], [data-status="waiting"]) [data-cube] {
     animation: subagent-breathe 1.8s ease-in-out 0.8s infinite;
 }
 

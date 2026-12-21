@@ -78,6 +78,14 @@ final class WaitingState extends ActorState
         return $this->isDone;
     }
 
+    /**
+     * Whether the command in this inbox is still running.
+     */
+    public function isWaitingIn(string $inboxId): bool
+    {
+        return ! $this->isDone && ! $this->hasStopped && $this->inboxId->select($inboxId)->isDefined();
+    }
+
     // ----------[ Lifecycle ]----------
 
     /**

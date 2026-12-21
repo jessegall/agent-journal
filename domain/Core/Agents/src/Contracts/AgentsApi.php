@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -159,6 +160,13 @@ interface AgentsApi extends ResourceApi
      * @return array<string, SubagentProgress>
      */
     public function subagentProgressOf(array $agentIds): array;
+
+    /**
+     * The events that can change the progress shown for a subagent.
+     *
+     * @return list<class-string<BusMessage>>
+     */
+    public function subagentProgressSignals(): array;
 
     /**
      * What agents and their subagents wrote each other, by its id; one whose message was deleted is left out.
