@@ -155,14 +155,37 @@ final class TerminalDriverTest extends EngineTestCase
         ], $actual);
     }
 
-    public function test_its_context_reader_reports_the_tokens_in_use(): void
+    public function test_its_context_reader_reports_the_tokens_in_use_and_what_the_last_answer_says(): void
     {
-        $transcript = '[{"type":"assistant","message":{"usage":{"input_tokens":10,"cache_read_input_tokens":90}}}]';
+        $answer = static fn (string $uuid, string $id, array $content): array => [
+            'type' => 'assistant',
+            'uuid' => $uuid,
+            'message' => [
+                'id' => $id,
+                'content' => [$content],
+                'usage' => [
+                    'input_tokens' => 10,
+                    'cache_read_input_tokens' => 90,
+                ],
+            ],
+        ];
+
+        $text = static fn (string $words): array => [
+            'type' => 'text',
+            'text' => $words,
+        ];
+
+        $transcript = json_encode([
+            $answer('u1', 'first', $text('Before.')),
+            $answer('u2', 'last', $text('I look.')),
+            $answer('u3', 'last', ['type' => 'tool_use']),
+        ], JSON_THROW_ON_ERROR);
+
         $reader = base_path('app/Drivers/Claude/resources/context-usage.jq');
 
         $usage = Process::input($transcript)->run(['jq', '-c', '-f', $reader])->throw()->output();
 
-        $this->assertSame('100', trim($usage));
+        $this->assertSame('{"tokens":100,"texts":[{"id":"u2","text":"I look."}]}', trim($usage));
     }
 
     public function test_its_image_trusts_the_folder_the_driver_works_in(): void

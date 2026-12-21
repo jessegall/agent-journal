@@ -42,7 +42,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
 
         $this->cache->put(self::keyOf($origin), $texts, self::KEPT_SECONDS_LIMIT);
 
-        if (! MessageKeyFilter::allows($text)) {
+        if ($this->isTold($origin, $piece->textId, $text) || ! MessageKeyFilter::allows($text)) {
             return;
         }
 
@@ -77,11 +77,27 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      * {@inheritDoc}
      */
     #[Override]
-    public function markWritten(RunOrigin $origin): void
+    public function textsWith(RunOrigin $origin, array $told): array
+    {
+        $new = array_filter($this->newOf($origin, $told), MessageKeyFilter::allows(...));
+
+        return [...$this->textsOf($origin), ...array_values($new)];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function markWritten(RunOrigin $origin, array $told = []): void
     {
         $lengths = array_map(strlen(...), $this->writtenIn($origin));
 
         $this->cache->put(self::lengthsKeyOf($origin), $lengths, self::KEPT_SECONDS_LIMIT);
+
+        $awaited = $this->newOf($origin, $told);
+        $known = [...$this->toldOf($origin), ...array_fill_keys(array_keys($told), ''), ...$awaited];
+
+        $this->cache->put(self::toldKeyOf($origin), $known, self::KEPT_SECONDS_LIMIT);
 
         $this->forgetShown($origin);
     }
@@ -116,8 +132,58 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     {
         $this->cache->forget(self::keyOf($origin));
         $this->cache->forget(self::lengthsKeyOf($origin));
+        $this->cache->forget(self::toldKeyOf($origin));
 
         $this->forgetShown($origin);
+    }
+
+    /**
+     * The told texts that are new here: not told before, and not added already, whole or up to where it is.
+     *
+     * @param  RunOrigin  $origin
+     * @param  array<string, string>  $told
+     * @return array<string, string>
+     */
+    private function newOf(RunOrigin $origin, array $told): array
+    {
+        $added = array_filter(array_map(trim(...), $this->writtenIn($origin)));
+        $texts = array_filter(array_map(trim(...), array_diff_key($told, $this->toldOf($origin))));
+
+        return array_filter(
+            $texts,
+            static fn (string $text): bool => ! array_any(
+                $added,
+                static fn (string $start): bool => str_starts_with($text, $start),
+            ),
+        );
+    }
+
+    /**
+     * Whether the added text is one the driver told of before, which stands in a message then; the whole text is awaited
+     * no longer.
+     */
+    private function isTold(RunOrigin $origin, string $textId, string $text): bool
+    {
+        $told = $this->toldOf($origin);
+
+        $id = array_find_key(
+            $told,
+            static fn (string $whole): bool => $whole !== '' && str_starts_with($whole, trim($text)),
+        );
+
+        if ($id === null) {
+            return false;
+        }
+
+        $lengths = [...$this->lengthsInMessagesOf($origin), $textId => strlen($text)];
+
+        $this->cache->put(self::lengthsKeyOf($origin), $lengths, self::KEPT_SECONDS_LIMIT);
+
+        if ($told[$id] === trim($text)) {
+            $this->cache->put(self::toldKeyOf($origin), [...$told, $id => ''], self::KEPT_SECONDS_LIMIT);
+        }
+
+        return true;
     }
 
     /**
@@ -160,6 +226,25 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private function lengthsInMessagesOf(RunOrigin $origin): array
     {
         return $this->cache->get(self::lengthsKeyOf($origin), []);
+    }
+
+    /**
+     * The texts the driver told of, by its id of each; empty for one that is awaited no longer.
+     *
+     * @param  RunOrigin  $origin
+     * @return array<string, string>
+     */
+    private function toldOf(RunOrigin $origin): array
+    {
+        return $this->cache->get(self::toldKeyOf($origin), []);
+    }
+
+    /**
+     * The cache key of the texts the driver told of.
+     */
+    private static function toldKeyOf(RunOrigin $origin): string
+    {
+        return "run-texts-told:{$origin->runId}";
     }
 
     /**

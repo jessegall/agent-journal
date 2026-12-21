@@ -65,9 +65,11 @@ final class ClosingWordsState extends ActorState
     #[Hook(HookType::ToolRequested, includesSubagents: false)]
     public function onToolRequested(HookCall $call): Generator
     {
+        $told = $call->writtenTexts();
+
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
             $write = fn (): array => $this->run->origin()
-                ->flatMap($this->shownBatchOf($chat->inbox_id, ?))
+                ->flatMap(fn (RunOrigin $origin): Option => $this->shownBatchOf($chat->inbox_id, $origin, $told))
                 ->map(static fn (AtomicCommandBatch $batch): array => [$batch])
                 ->getOrElse([]);
 
@@ -156,14 +158,15 @@ final class ClosingWordsState extends ActorState
      *
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
+     * @param  array<string, string>  $told  the texts the driver told of with its tool
      * @return Option<AtomicCommandBatch>
      */
-    private function shownBatchOf(string $inboxId, RunOrigin $origin): Option
+    private function shownBatchOf(string $inboxId, RunOrigin $origin, array $told): Option
     {
-        return Option::fromValue(implode("\n\n", $this->texts->textsOf($origin)))
+        return Option::fromValue(implode("\n\n", $this->texts->textsWith($origin, $told)))
             ->filter(static fn (string $body): bool => mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT)
             ->map(fn (string $body): AtomicCommandBatch => new AtomicCommandBatch(
-                $this->writeShown($inboxId, $body, $origin),
+                $this->writeShown($inboxId, $body, $origin, $told),
             ));
     }
 
@@ -173,13 +176,14 @@ final class ClosingWordsState extends ActorState
      * @param  string  $inboxId
      * @param  string  $body
      * @param  RunOrigin  $origin
+     * @param  array<string, string>  $told
      * @return Generator<int, CreateTerminalMessageCommand>
      */
-    private function writeShown(string $inboxId, string $body, RunOrigin $origin): Generator
+    private function writeShown(string $inboxId, string $body, RunOrigin $origin, array $told): Generator
     {
         yield new CreateTerminalMessageCommand($this->actorId, $inboxId, CreateMessageData::new($body), [], false);
 
-        $this->texts->markWritten($origin);
+        $this->texts->markWritten($origin, $told);
     }
 
     /**

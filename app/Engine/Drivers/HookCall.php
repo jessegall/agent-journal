@@ -51,6 +51,11 @@ final readonly class HookCall
     private const string PANIC = 'journal_panic';
 
     /**
+     * The payload key the hook relay adds with what the agent wrote in the answer the call belongs to.
+     */
+    private const string TEXTS = 'journal_texts';
+
+    /**
      * The payload key and value a session start carries when it follows a compaction.
      */
     private const string SESSION_SOURCE = 'source';
@@ -179,6 +184,24 @@ final readonly class HookCall
     public function panicReason(): Option
     {
         return Option::fromValue($this->payload[self::PANIC] ?? null)->filter(is_string(...));
+    }
+
+    /**
+     * What the agent wrote so far in the answer the call belongs to, by the driver's id of each text; empty for a driver
+     * that does not tell.
+     *
+     * @return array<string, string>
+     */
+    public function writtenTexts(): array
+    {
+        $reported = $this->payload[self::TEXTS] ?? [];
+
+        $texts = array_filter(
+            is_array($reported) ? $reported : [],
+            static fn (mixed $text): bool => is_string($text['id'] ?? null) && is_string($text['text'] ?? null),
+        );
+
+        return array_column($texts, 'text', 'id');
     }
 
     /**

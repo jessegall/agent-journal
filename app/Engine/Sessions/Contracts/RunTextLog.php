@@ -28,9 +28,23 @@ interface RunTextLog
     public function textsOf(RunOrigin $origin): array;
 
     /**
-     * Keeps that everything written so far stands in a message, also of a text that is still being written.
+     * What stands in no message yet, with the texts the driver told of with a tool, which may come before the same text
+     * is added, or after it.
+     *
+     * @param  RunOrigin  $origin
+     * @param  array<string, string>  $told  by the driver's id of each
+     * @return list<string>
      */
-    public function markWritten(RunOrigin $origin): void;
+    public function textsWith(RunOrigin $origin, array $told): array;
+
+    /**
+     * Keeps that everything written so far stands in a message, also of a text that is still being written, and that the
+     * texts the driver told of do. Such a text is not shown again when it is added later.
+     *
+     * @param  RunOrigin  $origin
+     * @param  array<string, string>  $told  by the driver's id of each
+     */
+    public function markWritten(RunOrigin $origin, array $told = []): void;
 
     /**
      * The words the turn closes with, without the start of them that stands in a message already.

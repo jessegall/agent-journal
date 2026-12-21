@@ -3,14 +3,15 @@
 #   journal-hook <hook protocol> <moment>   (the hook's JSON on standard input, JOURNAL_TOKEN in the environment)
 set -eu
 
-# Adds what a driver's context reader found to the hook: a number of tokens, or the tokens with the context's window and
-# the limits of the subscription.
+# Adds what a driver's context reader found to the hook: a number of tokens, or the tokens with the context's window,
+# the limits of the subscription and what the agent wrote.
 CONTEXT_MERGE='if ($usage | type) == "object"
     then . + ({
         journal_context_tokens: $usage.tokens,
         journal_context_window: $usage.window,
         journal_subscription: $usage.subscription,
-        journal_usage_limits: $usage.limits
+        journal_usage_limits: $usage.limits,
+        journal_texts: $usage.texts
     } | with_entries(select(.value)))
     else . + {journal_context_tokens: $usage} end'
 

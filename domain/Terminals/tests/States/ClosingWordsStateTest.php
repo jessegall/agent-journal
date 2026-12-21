@@ -205,6 +205,52 @@ final class ClosingWordsStateTest extends EngineTestCase
         ], array_column($this->messagesOf($chat), 'body'));
     }
 
+    public function test_a_text_the_driver_tells_of_with_a_tool_stands_before_it_once_and_the_same_closing_words_still_come(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $texts = $this->app->make(RunTextLog::class);
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $told = ['journal_texts' => [['id' => 'line-1', 'text' => self::SAMPLE_CLOSING_WORDS]]];
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
+
+        $texts->add($origin, RunTextPieceData::new('shown-1', 0, 'The folder is '));
+
+        $this->assertSame([], $texts->textsOf($origin));
+
+        $texts->add($origin, RunTextPieceData::new('shown-1', 1, 'renamed.'));
+
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
+
+        $texts->add($origin, RunTextPieceData::new('shown-2', 0, self::SAMPLE_CLOSING_WORDS));
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        $this->assertSame(
+            ['Rename the folder.', self::SAMPLE_CLOSING_WORDS, self::SAMPLE_CLOSING_WORDS],
+            array_column($this->messagesOf($chat), 'body'),
+        );
+    }
+
+    public function test_a_text_shown_before_the_driver_tells_of_it_is_written_once(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+
+        $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('shown-1', 0, "I look.\n"));
+
+        $told = ['journal_texts' => [['id' => 'line-1', 'text' => 'I look.']]];
+
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
+
+        $this->assertSame(['I look.'], array_column($this->messagesOf($chat), 'body'));
+    }
+
     public function test_a_turn_whose_last_words_stand_in_a_message_already_writes_nothing_more(): void
     {
         $run = $this->startedChat();

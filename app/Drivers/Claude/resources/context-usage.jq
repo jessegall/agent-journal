@@ -1,8 +1,23 @@
-# The tokens Claude's context holds after its last answer: that answer's input, cache-read and cache-written tokens,
-# read from the transcript's last lines; nothing when no answer is among them. Claude reports its window only to its
-# status line, which keeps it for the hook relay.
-[.[] | select(.type == "assistant") | .message.usage? | select(. != null)]
-| last
-| if . == null then empty
-  else (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)
-  end
+# What the last lines of Claude's transcript tell of its conversation; nothing when no answer is among them.
+#   tokens: what the context holds after the last answer, its input, cache-read and cache-written tokens. Claude reports
+#           its window only to its status line, which keeps it for the hook relay.
+#   texts:  what the last answer says so far, each text with its id, as Claude itself reports a text only once the whole
+#           answer ends, which is after its first tools.
+[.[] | select(.type == "assistant" and (.isSidechain | not))] as $answers
+| ($answers | map(.message.usage? | select(. != null)) | last) as $usage
+| ($answers | last | .message.id) as $id
+| [$answers[]
+    | select($id != null and .message.id == $id)
+    | .uuid as $uuid
+    | .message.content
+    | arrays[]
+    | select(.type == "text")
+    | {id: $uuid, text: .text}] as $texts
+| {
+    tokens: (if $usage == null then null
+        else ($usage.input_tokens // 0) + ($usage.cache_creation_input_tokens // 0) + ($usage.cache_read_input_tokens // 0)
+        end),
+    texts: (if $texts == [] then null else $texts end)
+}
+| with_entries(select(.value != null))
+| select(. != {})
