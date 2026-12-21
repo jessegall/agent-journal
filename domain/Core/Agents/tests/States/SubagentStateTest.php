@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -15,6 +21,7 @@ use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Illuminate\Support\Facades\Queue;
@@ -58,6 +65,43 @@ final class SubagentStateTest extends EngineTestCase
         $this->openRun($child, '8');
 
         $this->assertStringNotContainsString($brief, $this->sessionStartOf($child)->context->getOrElse(''));
+    }
+
+    public function test_a_subagent_that_stops_without_a_report_is_told_to_report_first(): void
+    {
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRun($child, $inboxId);
+        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->findMessageById($briefId));
+
+        $stop = $this->stopOf($child, '');
+
+        $report = __('agents.prompts.report_before_stop', ['inbox' => $inboxId, 'message' => $briefId]);
+
+        $this->assertSame(HookDecision::Deny, $stop->decision);
+        $this->assertSame($report, $stop->reason->getOrElse(''));
+    }
+
+    public function test_a_subagent_whose_closing_words_are_its_report_may_stop(): void
+    {
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRun($child, $inboxId);
+        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->findMessageById($briefId));
+
+        $report = __('agents.prompts.report_before_stop', ['inbox' => $inboxId, 'message' => $briefId]);
+
+        $this->assertNotSame($report, $this->stopOf($child, 'The routes are read.')->reason->getOrElse(''));
+    }
+
+    public function test_a_subagent_that_reported_may_stop_without_words(): void
+    {
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRun($child, $inboxId);
+        $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $briefId));
+
+        $this->assertNotSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
     }
 
     public function test_a_question_of_the_subagent_wakes_its_parent_the_answer_the_subagent_and_the_result_the_parent(): void
@@ -183,6 +227,19 @@ final class SubagentStateTest extends EngineTestCase
             'type' => 'agents.subagent_results',
             'actor_id' => $parent->actorId(),
         ]);
+    }
+
+    /**
+     * The answer to the actor's driver asking to stop with the closing words.
+     */
+    private function stopOf(Actor $actor, string $words): HookResponse
+    {
+        $call = new HookCall('Stop', ['last_assistant_message' => $words], ToolType::Other);
+
+        return $this->asActor(
+            $actor,
+            fn (): HookResponse => $this->dispatch(new ListenHookCommand($actor->actorId(), $call)),
+        );
     }
 
     /**

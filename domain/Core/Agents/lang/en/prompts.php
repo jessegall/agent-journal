@@ -18,6 +18,7 @@ return [
     'reacted' => ':name reacted :reaction to your message :message. Does it say yes to something you asked or offered? Do that. Otherwise it needs no answer: go on, or end with a few words to :name.',
     'read_overview' => 'Read your overview with :tool before anything else: it holds what you need to go on.',
     'read_overview_first' => 'Read your overview with :tool first.',
+    'report_before_stop' => 'Report to your parent first: answer message :message in inbox :inbox with messages_create, with what you found or changed. Then stop.',
     'reply_before_stop' => 'Message :number has no answer yet. Answer it with messages_create, repliesToMessage :message; when what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
     'reply_dropped' => 'You had already answered message :message, so this second answer was not sent.',
     'reply_first' => 'First answer message :number: messages_create, repliesToMessage :message, or a reaction.',

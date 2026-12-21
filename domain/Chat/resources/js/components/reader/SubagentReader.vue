@@ -15,7 +15,7 @@ import SubagentFiles from "../display/SubagentFiles.vue";
 import SubagentNow from "../display/SubagentNow.vue";
 import SubagentOverview from "../display/SubagentOverview.vue";
 import SubagentTalk from "../display/SubagentTalk.vue";
-import SubagentTerminal from "../display/SubagentTerminal.vue";
+import ChatTerminal from "../display/ChatTerminal.vue";
 
 /**
  * A subagent of a chat as it works: what it does now, and under tabs that stay in sight its tasks with its log, what it
@@ -97,7 +97,11 @@ const tabs = computed(() => [
                             <template v-else><EmptyState density="panel" :title="text('no_files')" /></template>
                         </TabPanel>
                         <TabPanel value="terminal" class="flex flex-1 flex-col">
-                            <template v-if="commands.length > 0"><SubagentTerminal :lines="commands" /></template>
+                            <template v-if="commands.length > 0">
+                                <div class="relative min-h-80 flex-1" data-subagent-terminal>
+                                    <div class="absolute inset-0"><ChatTerminal :lines="commands" /></div>
+                                </div>
+                            </template>
                             <template v-else><EmptyState density="panel" :title="text('no_commands')" /></template>
                         </TabPanel>
                     </template>
