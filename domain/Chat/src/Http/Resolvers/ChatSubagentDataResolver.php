@@ -31,6 +31,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Dto\SubagentProgress;
+use Domain\Core\Agents\Enums\SubagentStatus;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -72,14 +73,15 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         $messages = $this->agents->conversationWithSubagent($agent->id);
         $inboxId = (string) $this->request->route('inbox');
         $parent = $this->parentNameOf($agent);
+        $run = $this->runOf($agent, $progress);
 
         return new ChatSubagentData(
             key: $agent->id,
             name: $agent->name,
             parentName: $parent,
             reader: SubagentReaderData::ofSubagent($agent, $progress, self::originOf($parent), $this->runsOn($agent)),
-            stop: $this->stopOf($agent, $progress),
-            now: $this->nowOf($progress, $activity, $messages),
+            stop: $this->stopOf($run),
+            now: $this->nowOf($agent, $progress, $activity, $messages, $run, $inboxId),
             reportHtml: $progress->result->map(SafeMarkdown::htmlOf(...)),
             changedAt: $progress->changedAt,
             work: $progress->work,
@@ -92,46 +94,107 @@ final readonly class ChatSubagentDataResolver implements PageResolver
     }
 
     /**
-     * What it does now, or why it is still; none for one that is finished, or that did nothing yet.
+     * What the subagent is doing or waiting for, with its last activity when idle.
      *
+     * @param  AgentContract  $agent
      * @param  SubagentProgress  $progress
      * @param  SubagentActivity  $activity
      * @param  array<string, SubagentMessageContent>  $messages
+     * @param  Option<DriverRun>  $run
+     * @param  string  $inboxId
      * @return Option<SubagentNowData>
      */
-    private function nowOf(SubagentProgress $progress, SubagentActivity $activity, array $messages): Option
-    {
+    private function nowOf(
+        AgentContract $agent,
+        SubagentProgress $progress,
+        SubagentActivity $activity,
+        array $messages,
+        Option $run,
+        string $inboxId,
+    ): Option {
         if ($progress->isFinished()) {
             return new None();
         }
 
-        if (! $progress->isRunning()) {
-            return new Some(SubagentNowData::ofStill($progress->status));
+        if ($progress->isInterrupted()) {
+            $reason = new Some(__('chat.pages.subagents.interrupted_reason'));
+
+            return new Some(new SubagentNowData($progress->status, $progress->status->label(), $reason));
         }
 
         $text = Option::fromValue(array_last($messages))
             ->filter(static fn (SubagentMessageContent $message): bool => $message->isBySubagent)
             ->flatMap(static fn (SubagentMessageContent $message): Option => $message->text);
 
+        $awaited = $agent->isNative ? new None() : $this->agents->statusIn($agent->actorId, $inboxId)->awaited;
+
+        foreach ($awaited as $name) {
+            $reason = new Some(__('chat.pages.subagents.now.waiting_for', ['name' => $name]));
+            $label = __('chat.agent_bar.waiting_label');
+
+            return new Some(new SubagentNowData(SubagentStatus::Waiting, $label, $reason, $text));
+        }
+
         $newest = Option::fromArraysValue($activity->toolCalls, 0);
 
-        return $newest->map(fn (DriverRunToolCall $call): SubagentNowData => $this->activities->nowOf($call, $text));
+        if (! $progress->isRunning()) {
+            $last = $newest->map($this->activities->pastWordsOf(...));
+
+            return new Some(new SubagentNowData($progress->status, __('chat.agent_bar.idle'), $last, $text));
+        }
+
+        return $newest->filter(static fn (DriverRunToolCall $call): bool => self::isCurrentTool($call, $agent, $run))
+            ->map(fn (DriverRunToolCall $call): SubagentNowData => $this->activities->nowOf($call, $text))
+            ->orElse(new Some(new SubagentNowData(
+                $progress->status,
+                __('chat.agent_bar.thinking_label'),
+                text: $text,
+            )));
     }
 
     /**
-     * The way to stop its turn, while it works on one; none for a subagent only its driver can stop.
+     * Whether the tool still runs in the current turn.
+     *
+     * @param  DriverRunToolCall  $call
+     * @param  AgentContract  $agent
+     * @param  Option<DriverRun>  $run
+     * @return bool
+     */
+    private static function isCurrentTool(DriverRunToolCall $call, AgentContract $agent, Option $run): bool
+    {
+        if ($call->finishedAt->isDefined() || $call->request->refusal->isDefined()) {
+            return false;
+        }
+
+        return $agent->isNative || $run->map(static fn (DriverRun $open): string => $open->id)
+            ->select($call->request->driverRunId)->isDefined();
+    }
+
+    /**
+     * The subagent's own current run, when the journal can stop it.
      *
      * @param  AgentContract  $agent
      * @param  SubagentProgress  $progress
-     * @return Option<PageActionData>
+     * @return Option<DriverRun>
      */
-    private function stopOf(AgentContract $agent, SubagentProgress $progress): Option
+    private function runOf(AgentContract $agent, SubagentProgress $progress): Option
     {
         if ($agent->isNative || ! $progress->isRunning()) {
             return new None();
         }
 
-        return $this->runs->openRunOfActor($agent->actorId)
+        return $this->runs->openRunOfActor($agent->actorId);
+    }
+
+    /**
+     * The way to stop the run, until a stop has been requested.
+     *
+     * @param  Option<DriverRun>  $run
+     * @return Option<PageActionData>
+     */
+    private function stopOf(Option $run): Option
+    {
+        return $run
             ->filterNot(static fn (DriverRun $run): bool => $run->is_stop_requested)
             ->map(static fn (DriverRun $run): PageActionData => PageActionData::ofCommand(
                 __('chat.pages.subagents.stop'),

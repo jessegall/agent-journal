@@ -1016,8 +1016,8 @@ readonly state: SubagentStateData | null,
 };
 export type SubagentNowData = {
 readonly status: SubagentStatus,
-readonly icon: Icon,
-readonly line: string,
+readonly label: string,
+readonly line: string | null,
 readonly text: string | null,
 readonly runningSince: string | null,
 };

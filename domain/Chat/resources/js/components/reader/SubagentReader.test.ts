@@ -125,6 +125,39 @@ it("shows the newest it did and its brief while it wrote nothing in a log", () =
     expect(overview.findAll("[data-subagent-activity-line]")).toHaveLength(2);
 });
 
+it("shows a running command with elapsed time and removes the timer when the agent thinks again", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-21T10:00:02Z"));
+    const now = {
+        status: "running" as const,
+        label: "Running",
+        line: "· npm test",
+        text: null,
+        runningSince: "2026-12-21T10:00:00Z",
+    };
+    const view = draw({ now });
+
+    try {
+        const status = view.get("[data-subagent-now]");
+        expect(status.get("[data-chat-state]").text()).toBe("Running");
+        expect(status.get("[data-chat-agent-note]").text()).toBe("· npm test");
+        expect(status.get("[data-agent-elapsed]").text()).toBe("2 s");
+
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(status.get("[data-agent-elapsed]").text()).toBe("3 s");
+
+        await view.setProps({ subagent: {
+            ...SUBAGENT,
+            now: { ...now, label: "Thinking", line: null, runningSince: null },
+        } });
+        expect(status.get("[data-chat-state]").text()).toBe("Thinking");
+        expect(status.find("[data-agent-elapsed]").exists()).toBe(false);
+    } finally {
+        view.unmount();
+        vi.useRealTimers();
+    }
+});
+
 it("shows the log in place of what it did, the older lines behind a button", async () => {
     const log = ["5", "4", "3", "2"].map((key) => ({
         key,

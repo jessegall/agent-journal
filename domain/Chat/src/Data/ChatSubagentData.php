@@ -26,7 +26,7 @@ final class ChatSubagentData extends JournalData
      * @param  Option<string>  $parentName  none once the agent that started it was deleted
      * @param  RecordReaderData  $reader
      * @param  Option<PageActionData>  $stop  none for a subagent that is still, or only its driver can stop
-     * @param  Option<SubagentNowData>  $now  none for one that is finished, or that did nothing yet
+     * @param  Option<SubagentNowData>  $now  none once the subagent finishes
      * @param  Option<string>  $reportHtml
      * @param  CarbonImmutable  $changedAt
      * @param  Option<string>  $work

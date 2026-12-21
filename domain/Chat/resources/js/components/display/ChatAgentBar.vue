@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
-import StateBadge from "@components/feedback/StateBadge.vue";
 import type { ChatAgentActivityData, ChatAgentBarData } from "@generated/types/chat";
-import RollingCommand from "./RollingCommand.vue";
-import RollTransition from "./RollTransition.vue";
+import AgentStatusLine from "./AgentStatusLine.vue";
 import { useActivityQueue } from "../../composables/useActivityQueue";
 import { useLiveConnection } from "@/composables/useLiveConnection";
 import { translate } from "@shared/translate";
@@ -97,38 +95,16 @@ function queueNew(activities: ChatAgentActivityData[]): void {
 
 <template>
     <div class="flex h-6 min-w-0 flex-1 items-center" data-chat-agent-bar>
-        <div class="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden" data-running-command>
-            <StateBadge
-                role="status"
-                class="flex-none transition-opacity duration-(--duration-hover)"
-                :class="[isLost ? 'w-28' : 'w-16', { 'opacity-0': isStartShown }]"
-                :label="state"
-                :tone="isOffline || isLost ? 'waiting' : 'quiet'"
-                :pulses="bar.isWorking"
-                data-chat-state
-            />
-            <RollTransition>
-                <template v-if="command">
-                    <RollingCommand
-                        :key="command.title"
-                        :title="command.title"
-                        :subject="command.subject"
-                        class="flex-1 font-mono text-meta font-medium text-text-4/80"
-                        data-chat-activity-line
-                    />
-                </template>
-                <template v-else-if="startLine ?? waitingFor">
-                    <span
-                        :key="startLine ? 'start' : 'wait'"
-                        class="min-w-0 truncate text-small text-text-4"
-                        :class="{ 'chat-start-line': startLine }"
-                        data-chat-agent-note
-                    >
-                        {{ startLine ?? waitingFor }}
-                    </span>
-                </template>
-            </RollTransition>
-        </div>
+        <AgentStatusLine
+            :label="state"
+            :tone="isOffline || isLost ? 'waiting' : 'quiet'"
+            :pulses="bar.isWorking"
+            :badge-class="[isLost ? 'w-28' : 'w-16', { 'opacity-0': isStartShown }]"
+            :command="command"
+            :note="startLine ?? waitingFor"
+            :note-class="startLine ? 'chat-start-line' : undefined"
+            data-running-command
+        />
     </div>
 </template>
 

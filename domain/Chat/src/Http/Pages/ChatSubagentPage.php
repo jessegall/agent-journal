@@ -13,6 +13,7 @@ use Domain\Chat\Data\ChatSubagentData;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatSubagentDataResolver;
 use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
@@ -38,6 +39,7 @@ final class ChatSubagentPage extends ChatPanelPageLayout
             DriverRunEvent::class,
             MessageEvent::class,
             AgentEvent::class,
+            AgentWaitEvent::class,
             ...$this->subagents->reloadSignals(),
         ]);
     }
