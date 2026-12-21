@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Events\ShellClassificationCreated;
+use App\Engine\Shell\Events\ShellClassificationUpdated;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -124,6 +125,19 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
      * @return list<never>
      */
     public function onShellClassificationCreated(ShellClassificationCreated $event): array
+    {
+        unset($this->unclassified[$event->shape]);
+
+        return [];
+    }
+
+    /**
+     * Lets go of a command also when its shape was known already and was classified again.
+     *
+     * @param  ShellClassificationUpdated  $event
+     * @return list<never>
+     */
+    public function onShellClassificationUpdated(ShellClassificationUpdated $event): array
     {
         unset($this->unclassified[$event->shape]);
 

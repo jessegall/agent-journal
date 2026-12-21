@@ -34,8 +34,20 @@ final class SegmentShapeTest extends EngineTestCase
                 'gh auth login --with-token <value>',
             ],
             'a word with too many digits' => ['docker logs a1b2c3d4e5', 'docker logs <value>'],
+            'a number glued to an option keeps only its letter' => ['cut -c1-140', 'cut -c'],
+            'a sign glued to an option keeps only its letter' => ['cut -d: -f2-', 'cut -d -f'],
+            'an option of several letters stays whole' => ['tar -xzf notes.tar.gz', 'tar -xzf <path>'],
+            'paths in a row stand once' => ['npx prettier --write a/b.ts c.vue', 'npx prettier --write <path>'],
             'a value glued to an option keeps only its letter' => ['gcc -Isrc/include main.c', 'gcc -I <path>'],
         ];
+    }
+
+    public function test_a_command_with_a_text_below_it_has_the_shape_of_the_command_alone(): void
+    {
+        $shapes = $this->app->make(SegmentShape::class);
+
+        $this->assertSame('python3 -I -', $shapes->ofCommand("python3 -I - <<'E'"));
+        $this->assertSame('python3 -I -', $shapes->ofCommand('python3 -I - <<EOF'));
     }
 
     #[DataProvider('segments')]

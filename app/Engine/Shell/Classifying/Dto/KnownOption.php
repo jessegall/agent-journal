@@ -29,7 +29,7 @@ final class KnownOption extends JournalDto
     ) {}
 
     /**
-     * Whether the argument is this option: one of its names, or --name=value for a long option that takes a value.
+     * Whether the argument is this option: one of its names, or for one that takes a value --name=value or -c1-80.
      */
     public function matches(string $argument): bool
     {
@@ -53,11 +53,30 @@ final class KnownOption extends JournalDto
     }
 
     /**
-     * Whether the argument holds this option and its value together, --name=value.
+     * Whether the argument holds this option and its value together, --name=value or -c1-80.
      */
     private function carriesValue(string $argument): bool
     {
-        return $this->takesValue && array_any($this->names, $this->isValuePrefixOf($argument));
+        if (! $this->takesValue) {
+            return false;
+        }
+
+        return array_any($this->names, $this->isValuePrefixOf($argument))
+            || array_any($this->names, $this->isLetterBeforeValueIn($argument));
+    }
+
+    /**
+     * Gives whether a one letter name with its value right after it is the argument. A value that starts with a letter is
+     * left out, as it may be another option, such as -delete.
+     *
+     * @param  string  $argument
+     * @return callable(string): bool
+     */
+    private function isLetterBeforeValueIn(string $argument): callable
+    {
+        return static fn (string $name): bool => strlen($name) === 2
+            && str_starts_with($argument, $name)
+            && preg_match('/^[^A-Za-z]/', substr($argument, 2)) === 1;
     }
 
     /**

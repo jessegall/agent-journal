@@ -15,7 +15,8 @@ use Override;
 
 /**
  * Writes a segment's shape: its program, then each argument as itself when it is an option or a plain word, and as
- * its type (path, text, number, dynamic) otherwise. Segments of the same shape take the same actions.
+ * its type (path, text, number, dynamic) otherwise, once for several in a row. Segments of the same shape take the same
+ * actions.
  */
 final readonly class SegmentShape implements Contracts\SegmentShape
 {
@@ -30,6 +31,16 @@ final readonly class SegmentShape implements Contracts\SegmentShape
     private const string PLAIN_WORD = '/^[A-Za-z][A-Za-z0-9._:+-]{0,23}$/';
 
     /**
+     * An option of one letter with its value right after it, such as -c1-80 or -d:.
+     */
+    private const string LETTER_WITH_VALUE = '/^-[A-Za-z][^A-Za-z]/';
+
+    /**
+     * Where a text written below the command starts, such as <<'EOF', which cannot be read without that text.
+     */
+    private const string HERE_DOCUMENT_START = '/(?<!<)<<-?\s*([\'"]?)\w+\1/';
+
+    /**
      * The most digits a plain word holds; one with more is a value such as a key or an id.
      */
     private const int WORD_DIGIT_LIMIT = 4;
@@ -42,7 +53,8 @@ final readonly class SegmentShape implements Contracts\SegmentShape
     #[Override]
     public function ofCommand(string $command): string
     {
-        $segments = $this->reader->read($command, ShellDialect::Bash)->segments;
+        $source = MatchRemover::remove(self::HERE_DOCUMENT_START, $command);
+        $segments = $this->reader->read($source, ShellDialect::Bash)->segments;
 
         if ($segments === []) {
             return $command;
@@ -66,7 +78,12 @@ final readonly class SegmentShape implements Contracts\SegmentShape
         $elements = [$program];
 
         foreach ($segment->arguments as $argument) {
-            $elements[] = $this->typeOf($argument);
+            $element = $this->typeOf($argument);
+            $isRepeated = str_starts_with($element, '<') && $element === array_last($elements);
+
+            if (! $isRepeated) {
+                $elements[] = $element;
+            }
         }
 
         return implode(' ', $elements);
@@ -125,6 +142,10 @@ final readonly class SegmentShape implements Contracts\SegmentShape
     {
         $name = explode('=', $option)[0];
         $letters = ltrim($name, '-');
+
+        if (preg_match(self::LETTER_WITH_VALUE, $name) === 1) {
+            return substr($name, 0, 2);
+        }
 
         if ($this->isPlainWord($letters)) {
             return $name;

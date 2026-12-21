@@ -131,7 +131,7 @@ final class ShellLineState extends ActorState
     }
 
     /**
-     * The classification state for the segments of the line without a rule; none when every segment has one.
+     * The classification state for the segments of the line without a rule, its own functions left out; none when every segment has one.
      *
      * @param  ShellLine  $line
      * @return Generator<mixed, StartWithHook>
@@ -142,7 +142,9 @@ final class ShellLineState extends ActorState
         $unclassified = [];
 
         foreach ($line->segments as $index => $segment) {
-            if (! $this->isUnknownToRules($classification->segments[$index])) {
+            $isOwnFunction = $segment->programName()->filter($line->definesFunction(...))->isDefined();
+
+            if ($isOwnFunction || ! $this->isUnknownToRules($classification->segments[$index])) {
                 continue;
             }
 

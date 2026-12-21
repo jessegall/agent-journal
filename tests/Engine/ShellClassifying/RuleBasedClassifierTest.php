@@ -78,6 +78,14 @@ final class RuleBasedClassifierTest extends EngineTestCase
 
         yield 'ls -la reads' => ['ls -la', [Action::Read]];
 
+        yield 'cut with a range at its option reads' => ['cut -c1-140', [Action::Read]];
+
+        yield 'cut with a sign at its option reads' => ['cut -d: -f2-', [Action::Read]];
+
+        yield 'ls -laT reads' => ['ls -laT src', [Action::Read]];
+
+        yield 'a value cannot stand at an option that takes none' => ['cut -s1', []];
+
         yield 'head -20 reads' => ['head -20 notes.txt', [Action::Read]];
 
         yield 'sed -i edits' => ["sed -i 's/a/b/' file.txt", [Action::Read, Action::Edit]];

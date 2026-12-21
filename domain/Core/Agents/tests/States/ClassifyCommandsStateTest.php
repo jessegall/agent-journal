@@ -14,7 +14,9 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
+use App\Engine\Shell\Contracts\SegmentShape;
 use App\Engine\Shell\Data\LearnShellClassificationData;
+use App\Engine\Shell\Events\ShellClassificationUpdated;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Mcp\Tools\LearnShellClassificationTool;
@@ -94,6 +96,62 @@ final class ClassifyCommandsStateTest extends EngineTestCase
         $this->asActor($actorId, fn () => $this->dispatch(new LearnShellClassificationCommand($data)));
 
         $this->assertSame(HookDecision::Neutral, $this->shellRequestOf($actorId, 'toolu_9', 'ls')->decision);
+    }
+
+    public function test_a_function_the_line_defines_itself_is_not_requested(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
+        $command = 'zork(){ ls "$1"; }; zork src';
+
+        $this->shellRequestOf($actorId, 'toolu_4', $command);
+
+        $this->assertTrue($this->shellFinishOf($actorId, 'toolu_4', $command)->context->isEmpty());
+    }
+
+    public function test_tools_pass_again_also_when_the_shape_was_classified_before(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
+        $limit = $this->app->make(Settings::class)->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
+
+        foreach (range(1, $limit) as $use) {
+            $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out');
+        }
+
+        $shape = $this->app->make(SegmentShape::class)->ofCommand('zork --fast build/out');
+
+        event(new ShellClassificationUpdated($actorId, $shape));
+
+        $this->assertSame(HookDecision::Neutral, $this->shellRequestOf($actorId, 'toolu_9', 'ls')->decision);
+    }
+
+    public function test_the_tools_of_the_journal_pass_while_other_tools_are_refused(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
+        $limit = $this->app->make(Settings::class)->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
+
+        foreach (range(1, $limit) as $use) {
+            $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out');
+        }
+
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Journal,
+            toolName: new Some('mcp__journal__messages_create'),
+            toolSummary: None::create(),
+        );
+
+        $this->assertSame(HookDecision::Deny, $this->shellRequestOf($actorId, 'toolu_8', 'ls')->decision);
+        $this->assertSame(HookDecision::Neutral, $this->dispatch(new ListenHookCommand($actorId, $call))->decision);
     }
 
     /**

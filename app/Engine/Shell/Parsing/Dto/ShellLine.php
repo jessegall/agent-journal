@@ -38,4 +38,14 @@ final class ShellLine extends JournalDto
     {
         return $segment->span->slice($this->source);
     }
+
+    /**
+     * Whether the line itself defines a function of that name, such as wait_for() { ... }.
+     */
+    public function definesFunction(string $name): bool
+    {
+        $quoted = preg_quote($name, '/');
+
+        return preg_match("/(?<![\\w.\\/-]){$quoted}\\s*\\(\\s*\\)/", $this->source) === 1;
+    }
 }
