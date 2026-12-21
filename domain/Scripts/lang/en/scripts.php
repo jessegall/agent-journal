@@ -16,7 +16,7 @@ return [
 
     'agent_store_panel.clear_question' => 'Clear the stored values of :agent?',
     'agent_store_panel.deleted_script' => 'A deleted script',
-    'agent_store_panel.empty_line' => 'No stored values for this agent yet.',
+    'agent_store_panel.empty_line' => 'No agent values yet',
     'agent_store_panel.title' => 'Stored values',
 
     // ----------[ Chain ]----------
@@ -286,7 +286,7 @@ return [
 
     'profile_scripts.label' => 'Scripts',
     'profile_scripts.panel.create_label' => 'New script',
-    'profile_scripts.panel.empty_line' => 'This profile has no scripts yet.',
+    'profile_scripts.panel.empty_line' => 'No scripts yet',
     'profile_scripts.panel.name_label' => 'Name',
     'profile_scripts.panel.source_label' => 'Script',
     'profile_scripts.panel.title' => 'Scripts',
@@ -365,7 +365,7 @@ return [
     // ----------[ User Store Panel ]----------
 
     'user_store_panel.clear_question' => 'Clear your stored values?',
-    'user_store_panel.empty_line' => 'No stored values for you yet.',
+    'user_store_panel.empty_line' => 'No user values yet',
     'user_store_panel.title' => 'Your stored values',
 
     // ----------[ Values ]----------
