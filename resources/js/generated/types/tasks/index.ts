@@ -1,4 +1,4 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, BreadcrumbData, ReaderSectionData, RecordReaderData, PanelItemData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, BadgeData, MenuData, ReaderFieldData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData } from '../core';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, BreadcrumbData, ReaderSectionData, RecordReaderData, PanelItemData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
 import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type ActorTasksPage = {
@@ -172,7 +172,6 @@ readonly group: ListItemGroupData | null,
 readonly note: string | null,
 readonly settings: ReaderSettingData[],
 readonly number: number | null,
-readonly badge: BadgeData | null,
 readonly facts: string | null,
 readonly key: string,
 readonly label: string,

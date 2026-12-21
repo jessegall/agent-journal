@@ -14,9 +14,12 @@ use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
+use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\WeighMemoriesState;
 use Tests\Support\Attributes\StateTest;
@@ -55,6 +58,29 @@ final class WeighMemoriesStateTest extends EngineTestCase
 
         $this->assertSame(HookDecision::Deny, $afterPartial);
         $this->assertNotSame(HookDecision::Deny, $afterRest);
+    }
+
+    public function test_a_permanent_memory_needs_no_weighing(): void
+    {
+        $agent = $this->agent();
+        $weighed = $this->remember($agent, 'First one.', 5);
+        $permanent = $this->remember($agent, 'Second one.', 5);
+
+        $this->asActor(
+            $agent,
+            fn () => $this->dispatch(new UpdateMemoryCommand($permanent->id, UpdateMemoryData::new(status: MemoryStatus::Permanent))),
+        );
+
+        $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
+
+        $this->asActor(
+            $agent,
+            fn () => $this->dispatch(
+                new WeighMemoriesCommand([$weighed->id], WeighMemoriesData::new([$weighed->id => 4])),
+            ),
+        );
+
+        $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
     }
 
     /**

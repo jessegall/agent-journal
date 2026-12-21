@@ -349,7 +349,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * Limits the memories to those still active.
+     * Limits the memories to those still active, which fade and are weighed.
      *
      * @param  Builder<self>  $query
      */
@@ -357,6 +357,28 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     protected function active(Builder $query): void
     {
         $query->where('status', MemoryStatus::Active->value);
+    }
+
+    /**
+     * Limits the memories to those the agent still holds: the active ones and the permanent ones.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function held(Builder $query): void
+    {
+        $query->whereNot('status', MemoryStatus::Faded->value);
+    }
+
+    /**
+     * Limits the memories to those that never fade.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function permanent(Builder $query): void
+    {
+        $query->where('status', MemoryStatus::Permanent->value);
     }
 
     /**
@@ -371,13 +393,13 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * Orders the memories heaviest first, then by number.
+     * Orders the memories with the permanent ones first, then the heaviest first, then by number.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function heaviestFirst(Builder $query): void
     {
-        $query->orderByDesc('weight')->orderBy('number');
+        $query->orderByRaw('status = ? desc', [MemoryStatus::Permanent->value])->orderByDesc('weight')->orderBy('number');
     }
 }

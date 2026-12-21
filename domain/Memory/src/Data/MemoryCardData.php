@@ -77,12 +77,16 @@ final class MemoryCardData extends RecordCardData
     }
 
     /**
-     * What the badge says: the memory's weight, or that it faded.
+     * What the badge says: the memory's weight, or that it faded or is permanent.
      */
     private static function badgeLabelOf(Memory $memory): string
     {
         if ($memory->status->is(MemoryStatus::Faded)) {
             return __('memory.card.from_memory.faded');
+        }
+
+        if ($memory->status->is(MemoryStatus::Permanent)) {
+            return $memory->status->label();
         }
 
         return __('memory.card.from_memory.weight', ['weight' => $memory->weight]);

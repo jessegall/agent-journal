@@ -1,4 +1,4 @@
-import { PanelItemData, BreadcrumbData, RecordReaderData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListItemGroupData, ReaderSettingData, BadgeData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData } from '../core';
+import { PanelItemData, BreadcrumbData, RecordReaderData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
 import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type ChatMemoriesPage = {
@@ -42,6 +42,7 @@ hasTopBar: boolean,
 export type CreateMemoryData = {
 readonly text: string,
 readonly weight: number,
+readonly status: MemoryStatus,
 };
 export type FadedMemoriesMarkData = {
 readonly removed: FadedMemoryData[],
@@ -84,7 +85,7 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type MemoryListFilter = 'active' | 'faded' | 'all';
+export type MemoryListFilter = 'active' | 'permanent' | 'faded' | 'all';
 export type MemoryListItemData = {
 readonly key: string,
 readonly label: string,
@@ -115,7 +116,6 @@ readonly group: ListItemGroupData | null,
 readonly note: string | null,
 readonly settings: ReaderSettingData[],
 readonly number: number | null,
-readonly badge: BadgeData | null,
 readonly facts: string | null,
 readonly key: string,
 readonly label: string,
@@ -180,7 +180,7 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type MemoryStatus = 'active' | 'faded';
+export type MemoryStatus = 'active' | 'faded' | 'permanent';
 export type UpdateMemoryData = {
 readonly text?: string,
 readonly weight?: number,

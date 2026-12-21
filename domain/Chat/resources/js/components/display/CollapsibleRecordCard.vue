@@ -104,16 +104,11 @@ function wash(): void {
                 />
                 <CardLineIcon :card="card" />
                 <span class="max-w-[40%] shrink-0 truncate @max-[480px]:hidden">{{ card.label }}</span>
-                <span
-                    class="flex min-w-0 flex-1 items-center gap-2"
-                    :class="isOpen && '@max-[480px]:flex-col @max-[480px]:items-start @max-[480px]:gap-0'"
-                >
+                <span class="flex min-w-0 flex-1 items-center gap-2">
                     <span
-                        class="min-w-0 flex-1 text-body"
-                        :class="[
-                            isOpen ? 'text-pretty [overflow-wrap:anywhere]' : 'truncate',
-                            isDone ? 'text-text-2' : 'font-medium text-text',
-                        ]"
+                        class="min-w-0 flex-1 truncate text-body"
+                        :class="isDone ? 'text-text-2' : 'font-medium text-text'"
+                        :title="shown(card.title)"
                         data-record-card-line-title
                     >
                         {{ shown(card.title) }}

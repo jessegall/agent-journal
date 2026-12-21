@@ -9,6 +9,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Http\Pages\ChatMemoriesPage;
 use Domain\Memory\Http\Pages\ChatMemoryPage;
 use Domain\Memory\Models\Memory;
@@ -45,6 +46,40 @@ final class ChatMemoriesPageTest extends EngineTestCase
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.panel.backHref', route('chats.memories', ['inbox' => $chatId]))
             ->has('record.title'));
+    }
+
+    public function test_a_permanent_memory_stands_first_in_a_group_of_its_own_and_a_user_lets_it_fade_again(): void
+    {
+        $agent = $this->agentActor();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent])->id;
+
+        $this->asActor($agent, fn () => $this->remember('Heavy', 8));
+        $this->asActor($agent, fn () => $this->remember('For good', 2));
+
+        $memory = Memory::query()->where('text', 'For good')->sole();
+        $makePermanent = $this->actionOf($memory, 'memory.actions.make_permanent');
+
+        $this->post($makePermanent)->assertRedirect();
+
+        $this->get(route('chats.memories', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('items.0.label', 'For good')
+            ->where('items.0.group.label', MemoryStatus::Permanent->label())
+            ->where('items.0.line', null)
+            ->where('items.1.label', 'Heavy'));
+
+        $this->post($this->actionOf($memory->refresh(), 'memory.actions.let_fade'))->assertRedirect();
+
+        $this->assertSame(MemoryStatus::Active, $memory->refresh()->status);
+    }
+
+    /**
+     * The address the action of the memory posts to, by the text key of its label.
+     */
+    private function actionOf(Memory $memory, string $label): string
+    {
+        $actions = collect($memory->recordActions()->actions);
+
+        return $actions->firstWhere('label', __($label))->href->get();
     }
 
     private function remember(string $text, int $weight): void

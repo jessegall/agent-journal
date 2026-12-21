@@ -23,6 +23,19 @@ final class CreateMemoryToolTest extends EngineTestCase
             'weight' => 9,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('memories', ['text' => self::SAMPLE_RUN_ONLY_THE]);
+        $this->assertDatabaseHas('memories', ['text' => self::SAMPLE_RUN_ONLY_THE, 'status' => 'active']);
+    }
+
+    public function test_a_memory_can_be_permanent_from_the_start(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CreateMemoryTool::class, [
+            'text' => self::SAMPLE_RUN_ONLY_THE,
+            'weight' => 9,
+            'permanent' => true,
+        ])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('memories', ['text' => self::SAMPLE_RUN_ONLY_THE, 'status' => 'permanent']);
     }
 }

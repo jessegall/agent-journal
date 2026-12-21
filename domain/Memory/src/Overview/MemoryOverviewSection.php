@@ -7,12 +7,13 @@ namespace Domain\Memory\Overview;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
 use App\Engine\Settings\Contracts\Settings;
+use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\States\MemoryRootState;
 use Override;
 
 /**
- * The agent's memories in its overview, the heaviest first.
+ * The agent's memories in its overview, the permanent ones first and then the heaviest.
  */
 final readonly class MemoryOverviewSection implements OverviewSection
 {
@@ -34,9 +35,9 @@ final readonly class MemoryOverviewSection implements OverviewSection
     public function linesFor(Actor $actor): array
     {
         $limit = $this->settings->numberOf(MemoryRootState::OVERVIEW_MEMORY_LIMIT);
-        $active = Memory::query()->forActor($actor->actorId())->active();
-        $leftOut = $active->count() - $limit;
-        $lines = $active->heaviestFirst()->limit($limit)->get()->map(self::lineOf(...))->values()->all();
+        $held = Memory::query()->forActor($actor->actorId())->held();
+        $leftOut = $held->count() - $limit;
+        $lines = $held->heaviestFirst()->limit($limit)->get()->map(self::lineOf(...))->values()->all();
 
         return $leftOut > 0 ? [...$lines, __('memory.overview.left_out', ['count' => $leftOut])] : $lines;
     }
@@ -46,6 +47,14 @@ final readonly class MemoryOverviewSection implements OverviewSection
      */
     private static function lineOf(Memory $memory): string
     {
+        if ($memory->status->is(MemoryStatus::Permanent)) {
+            return __('memory.overview.permanent', [
+                'id' => $memory->id,
+                'number' => $memory->number,
+                'memory' => $memory->text,
+            ]);
+        }
+
         return __('memory.overview.memory', [
             'id' => $memory->id,
             'number' => $memory->number,

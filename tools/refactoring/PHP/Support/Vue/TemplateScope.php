@@ -41,7 +41,13 @@ final readonly class TemplateScope
             }
 
             if ($attribute->name === 'v-for' && preg_match(self::ITEM, (string) $attribute->value, $match) === 1) {
-                $names = [...$names, ...$this->itemNames(self::namesIn($match[1]), $match[2], $scope)];
+                $itemNames = self::namesIn($match[1]);
+                $isTakenApart = str_contains($match[1], '{');
+
+                // The names an item is taken apart into have no type here: the list gives that of the whole item.
+                $names = [...$names, ...($isTakenApart
+                    ? array_fill_keys($itemNames, null)
+                    : $this->itemNames($itemNames, $match[2], $scope))];
             }
         }
 

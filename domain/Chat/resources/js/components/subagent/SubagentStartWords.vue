@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Chip from "@components/display/Chip.vue";
 import type { ChatEntryData, SubagentStateData } from "@generated/types/chat";
 
 /**
@@ -37,11 +36,6 @@ const message = computed(() => props.entry.subagentMessage!);
             >
                 {{ message.name }}
             </b>
-            <template v-if="message.badge">
-                <Chip class="flex-none" variant="inverse" :title="message.badge.hint" data-item-badge>
-                    {{ message.badge.label }}
-                </Chip>
-            </template>
         </span>
         <span
             v-if="state"

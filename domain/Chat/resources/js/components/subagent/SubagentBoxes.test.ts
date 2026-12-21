@@ -23,7 +23,6 @@ function entryOf(id: string, type: string, agentId = "wren", isBySubagent = fals
             agentId,
             name: agentId,
             parent: author("Juniper"),
-            badge: { label: "Local", hint: "On your computer" },
             type,
             isBySubagent,
             title: `Work of ${agentId}`,
@@ -67,7 +66,6 @@ describe("SubagentBoxes", () => {
 
         expect(start.attributes("href")).toBe("/chats/a/subagents/wren");
         expect(start.attributes("data-status")).toBe("running");
-        expect(start.get("[data-item-badge]").text()).toBe("Local");
         expect(start.get("[data-subagent-facts]").text()).toBe("Claude Code · Opus 5 · High");
         expect(start.get("[data-subagent-job]").text()).toBe("Work of wren");
         expect(start.get("[data-subagent-state]").text()).toBe("Reads the texts");

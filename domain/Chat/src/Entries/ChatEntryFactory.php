@@ -21,7 +21,6 @@ use Domain\Chat\Dto\SubagentTalk;
 use Domain\Chat\Entries\Dto\MessageBox;
 use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\AgentPlaceBadge;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordPanelRegistry;
@@ -217,7 +216,6 @@ final readonly class ChatEntryFactory
                 $content->agentId,
                 $talk->subagent->name,
                 $this->authorOf($mark->actor_id),
-                AgentPlaceBadge::of($talk->subagent),
                 $content->type,
                 $content->isBySubagent,
                 $content->title->orElse($talk->subagent->role),
