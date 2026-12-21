@@ -279,8 +279,10 @@ it("puts the cursor back in the message box once a reaction is given", async () 
     expect(focusComposer).toHaveBeenCalledOnce();
 });
 
-it("keeps a message whose send was interrupted for the writer to review", async () => {
+it("sends a message without an answer again by itself, and says so only when none keeps coming", async () => {
+    vi.useFakeTimers();
     submit.mockClear();
+    transformed.length = 0;
     const page = shallowMount(ChatConversation, {
         props: { conversation, entries: list() },
         global,
@@ -289,8 +291,19 @@ it("keeps a message whose send was interrupted for the writer to review", async 
 
     await composer.vm.$emit("update:modelValue", "Hello");
     await composer.vm.$emit("send");
-    submit.mock.calls[0][1].onFinish();
+    for (const attempt of [0, 1, 2]) {
+        submit.mock.calls[attempt][1].onFinish();
+        await nextTick();
+
+        expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
+        vi.runOnlyPendingTimers();
+    }
+
+    expect(transformed[3]?.()).toEqual(transformed[0]?.());
+
+    submit.mock.calls[3][1].onFinish();
     await nextTick();
+    vi.useRealTimers();
 
     expect(page.findComponent(ChatRefusedMessage).props("text")).toBe("Hello");
 });
