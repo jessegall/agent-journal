@@ -201,6 +201,7 @@ return [
     'mcp.tools.create_account.note' => 'Send this link to a user who can sign in. They open it and connect the account for you within 10 minutes.',
     'mcp.tools.create_account.provider.description' => 'The service. GitHub when left out.',
     'mcp.tools.create_repository_import.account.description' => 'The id of the connected integration account.',
+    'mcp.tools.create_repository_import.branch.description' => 'The name of the branch to clone, such as develop. Leave it out for the default branch of the repository.',
     'mcp.tools.create_repository_import.description' => 'Clones a repository the connected account can read, and makes a project of it once it is cloned.',
     'mcp.tools.create_repository_import.repository.description' => 'The repository, written owner/name.',
     'mcp.tools.delete_account.account.description' => 'The id of the integration account.',

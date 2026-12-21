@@ -51,9 +51,13 @@ interface PageActionResponder
     public function redirectWithNotice(string $address, Option|string $notice): RedirectResponse;
 
     /**
-     * Back to the page, with the dialog open over it.
+     * Back to the page, with the dialog open over it, read with the values.
+     *
+     * @param  DialogReferenceData  $dialog
+     * @param  array<string, string>  $values
+     * @return RedirectResponse
      */
-    public function backWithDialog(DialogReferenceData $dialog): RedirectResponse;
+    public function backWithDialog(DialogReferenceData $dialog, array $values = []): RedirectResponse;
 
     /**
      * Goes to another page with the dialog open over it, for a browser that comes back from another site.
