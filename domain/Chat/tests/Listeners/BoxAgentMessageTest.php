@@ -99,6 +99,11 @@ final class BoxAgentMessageTest extends EngineTestCase
         $this->get($address)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
             ->where('agentMessages.entries.items.0.text', 'Do the tests pass?')
             ->where('agentMessages.reader.title', 'Atlas and Hermes'));
+
+        $this->get(route('chats.subagents', ['inbox' => $chatId]))
+            ->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
+                ->where('items.items.0.label', 'Hermes')
+                ->where('items.items.0.href', $address));
     }
 
     /**
