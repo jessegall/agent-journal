@@ -126,7 +126,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'An integration connects the journal to a service you already use.',
+    'empty_notice.text' => 'Connected services',
     'empty_notice.title' => 'No integrations yet',
 
     // ----------[ Form ]----------
