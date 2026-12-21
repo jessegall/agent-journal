@@ -409,7 +409,7 @@ return [
     'layout_of.input_label' => 'Input',
     'layout_of.no_output_text' => 'No output',
     'layout_of.offline_command' => 'journal chat :chat',
-    'layout_of.offline_notice' => 'This chat\'s terminal is offline. Run this in the project\'s folder to continue it:',
+    'layout_of.offline_notice' => 'Terminal offline · Run in the project folder to continue:',
     'layout_of.output_label' => 'Output',
     'layout_of.tabs_label' => 'Open chats',
 
@@ -492,7 +492,7 @@ return [
     // ----------[ Message Menu ]----------
 
     'message_menu.copy_message' => 'Copy message',
-    'message_menu.delete_line' => 'The agent may have read it already.',
+    'message_menu.delete_line' => 'The agent may already have read this',
     'message_menu.delete_question' => 'Delete this message?',
     'message_menu.edit' => 'Edit',
     'message_menu.quote' => 'Quote',
