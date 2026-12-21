@@ -67,15 +67,15 @@ function wash(): void {
 </script>
 
 <template>
-    <article class="relative overflow-hidden" :data-card-open="isOpen || undefined" data-record-card>
+    <article class="relative overflow-clip" :data-card-open="isOpen || undefined" data-record-card>
         <template v-if="washes">
             <span
                 :key="washes"
-                class="record-card-wash pointer-events-none absolute inset-0"
+                class="record-card-wash pointer-events-none absolute inset-0 z-2"
                 :class="WASH_TONES[card.badge.tone]"
             />
         </template>
-        <div class="flex min-h-[34px] items-start gap-1 pr-2 [&>*]:min-h-[34px]">
+        <div class="sticky top-0 z-1 flex min-h-[34px] items-start gap-1 bg-bg-2 pr-2 [&>*]:min-h-[34px]">
             <BaseButton
                 class="flex min-w-0 flex-1 items-center gap-1.5 py-1 pr-1.5 pl-3 text-left text-small text-text-3 hover:text-text-2"
                 :aria-expanded="isOpen"

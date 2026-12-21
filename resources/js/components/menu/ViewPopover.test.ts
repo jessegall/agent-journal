@@ -36,5 +36,8 @@ it("opens on the chosen size, changes it with an arrow and turns a part off, sta
     await line.trigger("click");
     expect(chooseLine).toHaveBeenCalledWith("off");
     expect(view.get("[data-view-popover]").attributes("aria-expanded")).toBe("true");
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await vi.waitFor(() => expect(document.activeElement).toBe(view.get("[data-view-popover]").element));
     view.unmount();
 });

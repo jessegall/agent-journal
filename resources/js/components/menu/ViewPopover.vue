@@ -53,6 +53,7 @@ function opensGroup(index: number): boolean {
                 :label="translate('core.frontend.menu.view_popover.view')"
                 haspopup="dialog"
                 :expanded="open"
+                :tooltip="false"
                 data-view-popover
                 @click="toggle"
             />
