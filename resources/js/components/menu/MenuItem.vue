@@ -3,13 +3,13 @@ import MenuItemSide from "@components/menu/MenuItemSide.vue";
 import type { UrlMethodPair } from "@inertiajs/core";
 import { Link } from "@inertiajs/vue3";
 import { computed, inject, ref } from "vue";
-import MenuItemTick from "@components/menu/MenuItemTick.vue";
+import ChoiceMark from "@components/form/ChoiceMark.vue";
 import { listBoxActiveKey } from "@components/display/listBoxActive";
 import Spinner from "@components/feedback/Spinner.vue";
 
 /**
- * One line of a menu: a link when it has an address, else a button. The chosen one of a run ends in a tick, a pending one
- * shows a spinner, a dangerous one has the danger colour, and in a ListBox it is an option with the active look.
+ * One line of a menu: a link when it has an address, else a button. A choice ends in a circle or a box that is filled once it
+ * is chosen, a pending one shows a spinner, a dangerous one has the danger colour, and in a ListBox it is an option with the active look.
  */
 
 // ----------[ Setup ]----------
@@ -104,8 +104,11 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
         :aria-checked="checked === undefined || option ? undefined : checked"
         :aria-busy="pending || undefined"
         tabindex="-1"
-        class="flex w-full items-center pointer-coarse:min-h-11 pointer-coarse:text-card gap-[9px] rounded-control px-2 py-1.5 text-left text-field outline-none hover:bg-sel focus-visible:bg-sel focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent aria-disabled:cursor-default aria-disabled:opacity-45"
-        :class="[colors, { 'bg-sel text-text ring-2 ring-inset ring-focus': isActive }]"
+        class="group/choice flex w-full items-center pointer-coarse:min-h-11 pointer-coarse:text-card gap-[9px] rounded-control px-2 py-1.5 text-left text-field outline-none hover:bg-sel focus-visible:bg-sel focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent aria-disabled:cursor-default aria-disabled:opacity-45"
+        :class="[
+            colors,
+            { 'font-medium text-text': checked, 'bg-sel text-text ring-2 ring-inset ring-focus': isActive },
+        ]"
         @keydown="clickLinkOnSpace"
     >
         <template v-if="$slots.leading">
@@ -125,7 +128,7 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
             </MenuItemSide>
         </template>
         <template v-if="checked !== undefined">
-            <MenuItemTick :is-chosen="checked" />
+            <ChoiceMark :is-chosen="checked" :takes-several="!radio" />
         </template>
     </component>
 </template>
