@@ -282,7 +282,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
 
         $this->save();
 
-        $this->raise(new AgentBranchChanged($this->id, $this->actor_id, $branch));
+        $this->raise(new AgentBranchChanged($this->id, $this->actor_id, $this->number, $branch));
     }
 
     /**

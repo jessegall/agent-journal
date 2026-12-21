@@ -157,6 +157,17 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the branch set.
+     *
+     * @param  Option<string>|string  $branch
+     * @return self
+     */
+    public function branch(mixed $branch): self
+    {
+        return $this->with('branch', $branch);
+    }
+
+    /**
      * The ChatAgentBarData of the values set; refused while a required value is missing.
      *
      * @return ChatAgentBarData

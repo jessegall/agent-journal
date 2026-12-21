@@ -104,6 +104,7 @@ readonly stoppingLabel: string,
 readonly isOffline: boolean,
 readonly startLine: string | null,
 readonly location: ProjectLocationData | null,
+readonly branch: string | null,
 };
 export type ChatAgentChoicesData = {
 readonly accounts: AgentAccountChoiceData[],

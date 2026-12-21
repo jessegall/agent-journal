@@ -9,5 +9,10 @@ namespace Domain\Core\Agents\Events;
  */
 final readonly class AgentBranchChanged implements AgentEvent
 {
-    public function __construct(public string $agentId, public string $actorId, public string $branch) {}
+    public function __construct(
+        public string $agentId,
+        public string $actorId,
+        public int $number,
+        public string $branch,
+    ) {}
 }
