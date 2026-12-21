@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Listeners;
+
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Events\InboxArchived;
+use Domain\Core\Inboxes\Events\InboxDeleted;
+use Domain\Core\Inboxes\Events\InboxMemberRemoved;
+use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
+use Domain\Tasks\Models\Task;
+
+/**
+ * Gives the unfinished tasks of a subagent back to its parent once the inbox of its work is closed.
+ */
+final readonly class ReturnTasksOfEndedWork
+{
+    public function __construct(private AgentsApi $agents, private CommandBus $commands) {}
+
+    /**
+     * Looks at each agent that has a task to do, as a deleted inbox no longer says whose it was.
+     */
+    public function handle(InboxArchived|InboxDeleted|InboxMemberRemoved $closed): void
+    {
+        foreach (Task::query()->notEnded()->holderIds()->toBase()->pluck('holder_actor_id') as $holderId) {
+            if (! $this->agents->isWorkOver($holderId)) {
+                continue;
+            }
+
+            foreach ($this->agents->findMany(AgentFilters::parentOf($holderId)) as $parent) {
+                $this->commands->dispatch(new ReturnTasksCommand($holderId, $parent->actorId));
+            }
+        }
+    }
+}

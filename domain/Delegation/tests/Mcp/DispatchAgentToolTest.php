@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Tests\Mcp;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\CurrentRun;
@@ -25,6 +26,9 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Mcp\Server\Testing\TestResponse;
 use Override;
@@ -290,6 +294,68 @@ final class DispatchAgentToolTest extends EngineTestCase
         ])->assertHasErrors();
 
         $this->assertDatabaseCount('agents', 2);
+    }
+
+    public function test_a_subagent_started_for_a_task_has_it_and_the_same_words_for_another_task_start_another(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $first = $this->taskOf($host, 'Fix the socket');
+        $second = $this->taskOf($host, 'Write the docs');
+
+        $arguments = [
+            'profile' => $this->readerProfile(),
+            'name' => 'Ada',
+            'work' => self::WORK,
+        ];
+
+        $this->dispatchAs($host, $runId, [...$arguments, 'task' => $first->id])->assertHasNoErrors();
+
+        $ada = $this->newestSubagentIn('7');
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $first->id,
+            'holder_actor_id' => $ada->actorId,
+        ]);
+
+        $this->assertDatabaseHas('messages', [
+            'body' => self::WORK."\n\nThis work is task {$first->number} \"Fix the socket\" (task:{$first->id})."
+                .' It is yours: start it with tasks_update, log on it and finish it. Do it well.',
+        ]);
+
+        $this->dispatchAs($host, $runId, [...$arguments, 'task' => $first->id])->assertHasNoErrors();
+
+        $this->assertDatabaseCount('agent_assignments', 1);
+
+        $this->dispatchAs($host, $runId, [...$arguments, 'task' => $second->id])->assertHasNoErrors();
+
+        $this->assertDatabaseCount('agent_assignments', 2);
+        $this->assertDatabaseMissing('tasks', ['holder_actor_id' => $host->actorId]);
+    }
+
+    public function test_a_task_of_another_starts_no_subagent(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $task = $this->taskOf($this->actor(), 'Buy a domain');
+
+        $this->dispatchAs($host, $this->mountedRunOf($host, 'claude'), [
+            'profile' => $this->readerProfile(),
+            'name' => 'Ada',
+            'work' => self::WORK,
+            'task' => $task->id,
+        ])->assertHasErrors(["Task {$task->number} is of Tester. You can read it; write to Tester to change it."]);
+
+        $this->assertDatabaseCount('agents', 1);
+    }
+
+    /**
+     * An open task of the actor.
+     */
+    private function taskOf(Actor $actor, string $title): TaskResource
+    {
+        $command = new CreateTaskCommand(CreateTaskData::new(title: $title, brief: 'Do it well.'));
+
+        return $this->asActor($actor, fn (): TaskResource => $this->dispatch($command));
     }
 
     /**

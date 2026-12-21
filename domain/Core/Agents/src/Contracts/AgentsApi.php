@@ -107,6 +107,12 @@ interface AgentsApi extends ResourceApi
     public function startWith(AgentNotice $notice): void;
 
     /**
+     * Takes back the held work of the source, such as that of a task another agent does now; nothing when the agent was
+     * shown it already.
+     */
+    public function withdrawNotice(string $actorId, string $source): void;
+
+    /**
      * Whether the agent runs in a place of its own, such as a terminal, and is offline.
      */
     public function isAway(string $actorId): bool;
@@ -155,6 +161,11 @@ interface AgentsApi extends ResourceApi
      * The newest tools the subagent used and files it changed.
      */
     public function subagentActivityOf(string $agentId): SubagentActivity;
+
+    /**
+     * Whether the work the agent was started for as a subagent is over: its inbox was closed, or one of the two left it.
+     */
+    public function isWorkOver(string $actorId): bool;
 
     /**
      * Links the record to each of these actors that is an agent, which read it or was given it, once.

@@ -12,6 +12,9 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type AssignTaskData = {
+readonly holder: string,
+};
 export type ChatTaskPage = {
 messages: ReaderSectionData,
 timeline?: TimelineData,
@@ -56,11 +59,13 @@ readonly brief: string | null,
 readonly priority: number,
 readonly complexity: string | null,
 readonly messages: string[],
+readonly holder: string | null,
 };
 export type CreateTaskLogData = {
 readonly text: string,
 readonly isImportant: boolean,
 };
+export type HandoverReason = 'given' | 'work_over';
 export type TaskActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -116,6 +121,11 @@ readonly root: TaskResource | null,
 export type TaskLogView = {
 readonly lineCount: number,
 readonly isImportantOnly: boolean,
+};
+export type TaskNotice = {
+readonly agentActorId: string,
+readonly taskId: string,
+readonly line: string,
 };
 export type TaskPanelItemData = {
 readonly group: ListItemGroupData | null,

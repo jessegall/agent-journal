@@ -16,13 +16,15 @@ return [
     'mcp.tools.dispatch.mode' => 'direct to read your folder, worktree for a copy of the project on a branch of its own. Leave it out to choose by the profile: a subagent that changes files gets its own copy.',
     'mcp.tools.dispatch.name' => 'The subagent\'s name, up to 120 characters.',
     'mcp.tools.dispatch.profile' => 'The id of the profile the subagent works by, from profiles_index.',
+    'mcp.tools.dispatch.task' => 'The id of the task the subagent is to do. It becomes the subagent\'s, stands in its first message, and you can still change it. Leave it out for work that is no task.',
     'mcp.tools.dispatch.work' => 'The job, up to 20000 characters. It becomes the first message of your inbox with the subagent.',
 
     // ----------[ Refused ]----------
 
     'refused.account' => 'There is no account for this profile\'s driver. Connect one under Accounts, then dispatch again.',
-    'refused.arguments' => 'agents_dispatch takes only profile, name, work, workspaceMode and requestKey. Leave out the others: the subagent works for you, in your folder.',
+    'refused.arguments' => 'agents_dispatch takes only profile, name, work, workspaceMode, requestKey and task. Leave out the others: the subagent works for you, in your folder.',
     'refused.assignment_gone' => 'The subagent of this request was deleted. To start the work again, call agents_dispatch with a new requestKey.',
     'refused.live_run' => 'Only an agent in a running turn can start a subagent. Dispatch from your turn.',
+    'refused.tasks' => 'Tasks are turned off in this journal. Leave out task and say in work what is to be done.',
     'refused.writer_needs_tree' => 'A subagent that changes files cannot work in your folder. Leave out workspaceMode, or choose worktree.',
 ];

@@ -19,6 +19,7 @@ use App\Engine\States\OnDelivery;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Events\AgentNoticesShown;
+use Domain\Core\Agents\Events\AgentNoticeWithdrawn;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
@@ -167,6 +168,21 @@ final class HeldNoticesState extends ActorState
     public function onMessageDeleted(MessageDeleted $event): array
     {
         $this->forgetMessage($event->messageId);
+
+        return [];
+    }
+
+    /**
+     * Lets go of a notice that was taken back.
+     *
+     * @param  AgentNoticeWithdrawn  $event
+     * @return list<never>
+     */
+    public function onAgentNoticeWithdrawn(AgentNoticeWithdrawn $event): array
+    {
+        if ($event->actorId === $this->actorId) {
+            $this->forget($event->source);
+        }
 
         return [];
     }

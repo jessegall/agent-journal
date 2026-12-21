@@ -18,14 +18,24 @@ use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Inboxes\Events\InboxArchived;
+use Domain\Core\Inboxes\Events\InboxDeleted;
+use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Delegation\DelegationDomain;
 use Domain\Scripts\ScriptsDomain;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
+use Domain\Tasks\Commands\GiveTaskToSubagent\GiveTaskToSubagentCommand;
 use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
+use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Events\TaskDeleted;
+use Domain\Tasks\Events\TaskEnded;
+use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Http\ChatTaskSource;
 use Domain\Tasks\Http\Menus\AgentTasksMenuExtension;
@@ -37,8 +47,11 @@ use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\TaskPanelItemSource;
 use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
+use Domain\Tasks\Listeners\ReturnTasksOfEndedWork;
 use Domain\Tasks\Listeners\TellWorkerOfComments;
+use Domain\Tasks\Listeners\WithdrawTaskNotice;
 use Domain\Tasks\Marks\CreatedTaskMark;
+use Domain\Tasks\Mcp\Tools\AssignTaskTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
@@ -49,6 +62,7 @@ use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Scripting\StatusEnum;
 use Domain\Tasks\Scripting\TaskCreatedTrigger;
 use Domain\Tasks\States\TasksRootState;
+use Domain\Tasks\Support\DispatchedTasks;
 use Override;
 
 /**
@@ -62,12 +76,16 @@ use Override;
         DeleteTaskCommand::class,
         ReleaseTasksCommand::class,
         StartNextTaskCommand::class,
+        AssignTaskCommand::class,
+        GiveTaskToSubagentCommand::class,
+        ReturnTasksCommand::class,
         CreateTaskLogCommand::class,
     ],
     tools: [
         IndexTasksTool::class,
         CreateTaskTool::class,
         UpdateTaskTool::class,
+        AssignTaskTool::class,
         DeleteTaskTool::class,
         CreateTaskLogTool::class,
     ],
@@ -88,6 +106,7 @@ use Override;
         ChatTaskSource::class,
         TaskPanelItemSource::class,
         AgentTasksMenuExtension::class,
+        DispatchedTasks::class,
     ],
 )]
 final readonly class TasksDomain implements Domain
@@ -118,7 +137,7 @@ final readonly class TasksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class, CommentsDomain::class, ScriptsDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class, DelegationDomain::class, ScriptsDomain::class],
         );
     }
 
@@ -130,6 +149,12 @@ final readonly class TasksDomain implements Domain
     {
         return [
             AgentDeleted::class => [ReleaseTasksOfDeletedHolder::class],
+            InboxArchived::class => [ReturnTasksOfEndedWork::class],
+            InboxDeleted::class => [ReturnTasksOfEndedWork::class],
+            InboxMemberRemoved::class => [ReturnTasksOfEndedWork::class],
+            TaskDeleted::class => [WithdrawTaskNotice::class],
+            TaskEnded::class => [WithdrawTaskNotice::class],
+            TaskHolderChanged::class => [WithdrawTaskNotice::class],
             TaskLogCreated::class => [TellWorkerOfComments::class],
             UserDeleted::class => [ReleaseTasksOfDeletedHolder::class],
         ];

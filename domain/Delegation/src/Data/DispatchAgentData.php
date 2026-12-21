@@ -19,15 +19,15 @@ use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Optional;
 
 /**
- * What a parent gives agents_dispatch: the subagent's name, its work, where it works and a key that finds the same
- * dispatch again.
+ * What a parent gives agents_dispatch: the subagent's name, its work, where it works, a key that finds the same
+ * dispatch again and the task it is for.
  */
 final class DispatchAgentData extends CommandData
 {
     /**
      * The arguments the tool takes; any other is refused, so a caller never names a parent, project or folder.
      */
-    private const array ARGUMENTS = ['profile', 'name', 'work', 'workspaceMode', 'requestKey'];
+    private const array ARGUMENTS = ['profile', 'name', 'work', 'workspaceMode', 'requestKey', 'task'];
 
     public function __construct(
         #[Trimmed]
@@ -39,6 +39,9 @@ final class DispatchAgentData extends CommandData
         #[Trimmed]
         #[Filled, Max(120)]
         public readonly string|Optional $requestKey = new Optional(),
+        #[Trimmed]
+        #[Filled, Max(120)]
+        public readonly string|Optional $task = new Optional(),
     ) {}
 
     /**
@@ -49,6 +52,7 @@ final class DispatchAgentData extends CommandData
         string $work,
         DispatchMode|Optional $workspaceMode = new Optional(),
         string|Optional $requestKey = new Optional(),
+        string|Optional $task = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
@@ -109,6 +113,20 @@ final class DispatchAgentData extends CommandData
     {
         if (is_string($this->requestKey)) {
             return Some::create($this->requestKey);
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The task the subagent is started for, as the parent named it; none for work that is no task.
+     *
+     * @return Option<string>
+     */
+    public function taskName(): Option
+    {
+        if (is_string($this->task)) {
+            return Some::create($this->task);
         }
 
         return None::create();

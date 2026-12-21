@@ -8,11 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\UpdateTaskData;
@@ -20,11 +23,25 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Overview\TaskOverviewSection;
+use Domain\Tasks\Support\TaskReceivers;
+use Illuminate\Support\Facades\Queue;
+use Override;
 use Tests\Support\EngineTestCase;
 
 final class TaskAccessTest extends EngineTestCase
 {
     use SeedsAssignments;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([StartWithNotice::class]);
+    }
 
     public function test_only_the_holder_those_above_it_and_a_user_change_a_task(): void
     {
@@ -58,7 +75,7 @@ final class TaskAccessTest extends EngineTestCase
         [$parent, $child] = $this->assignedFamily();
         $taskId = $this->taskOf($parent);
 
-        Task::query()->findOrFail($taskId)->giveTo($child);
+        $this->dispatch(new AssignTaskCommand($taskId, AssignTaskData::new($child->id)));
 
         $this->assertRefused($child, new DeleteTaskCommand($taskId), 'was given to you');
 
@@ -94,7 +111,7 @@ final class TaskAccessTest extends EngineTestCase
         $winner = $this->agentOn($loser->accountId);
         $taskId = $this->taskOf($loser);
 
-        Task::query()->findOrFail($taskId)->giveTo($winner);
+        $this->dispatch(new AssignTaskCommand($taskId, AssignTaskData::new($winner->id)));
 
         foreach ($this->changesOf($taskId) as $change) {
             $this->assertRefused($loser, $change, "is of {$winner->name}");
@@ -199,10 +216,8 @@ final class TaskAccessTest extends EngineTestCase
      */
     private function taskOfNobody(): string
     {
-        $taskId = $this->taskOf($this->current()->actor());
+        $data = CreateTaskData::new(title: 'Fix the socket', holder: TaskReceivers::ANYONE);
 
-        Task::query()->whereKey($taskId)->update(['holder_actor_id' => null]);
-
-        return $taskId;
+        return $this->dispatch(new CreateTaskCommand($data))->id;
     }
 }

@@ -107,9 +107,14 @@ return [
 
     // ----------[ Mcp ]----------
 
+    'mcp.tools.assign.description' => 'Gives a task of yours or of your subagents to another agent or a user, who is told, or leaves it to anyone. One that was started becomes open again.',
+    'mcp.tools.assign.done' => 'Gave a task to somebody',
+    'mcp.tools.assign.holder.description' => 'Who gets it: the id of an agent from agents_index, the id of a user, or anyone to leave it to whoever starts it.',
+    'mcp.tools.assign.task.description' => 'The id of the task.',
     'mcp.tools.create.brief.description' => 'What to do and when it is done.',
     'mcp.tools.create.complexity.description' => 'How hard it is, from 1 for a line or two to 5 for a design with risk; leave it out when you do not know.',
-    'mcp.tools.create.description' => 'Creates an open task of your own with the next task number.',
+    'mcp.tools.create.description' => 'Creates an open task with the next task number, of your own unless you name who is to do it.',
+    'mcp.tools.create.holder.description' => 'Who is to do it: the id of an agent or a user, or anyone to leave it to whoever starts it. Leave it out for a task of your own.',
     'mcp.tools.create.messages.description' => 'The ids of the messages the task comes from, such as the one that asks for it: each then shows a link to the task.',
     'mcp.tools.create.priority.description' => 'How soon it is to be done, from 0 to 50: 10 is low, 20 normal, 30 high and 40 critical; a number between two puts it just above or below the others.',
     'mcp.tools.create.title.description' => 'What the task is, in one line.',
@@ -176,13 +181,18 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.blocked' => 'Task :number is blocked, so somebody has to have it. Clear what blocks it first, or give it to an agent or a user.',
     'refused.ended' => 'Task :number is finished and cannot be changed to :status.',
     'refused.given_to_subagent' => 'Task :number was given to you, so you cannot hand it on or delete it. Ask the agent that started you.',
     'refused.held_by_another' => 'Task :number is of :holder. You can read it; write to :holder to change it.',
+    'refused.native_receiver' => ':name is a subagent of the program of :parent and ends with one answer, so it cannot have a task. Give it to :parent.',
     'refused.needs_holder' => 'Whoever had task :number is gone. Only the user can give it to somebody.',
     'refused.not_open' => 'Task :number is :status. Only an open task can be taken.',
+    'refused.receiver_done' => 'The work of :name is over, so it cannot get a task. Give it to another agent.',
+    'refused.receiver_gone' => 'There is no such agent or user. Find the id of an agent with agents_index.',
     'refused.start_first' => 'Nobody has task :number. Start it first, then it is yours to change.',
     'refused.strange_actor' => 'Only a user or an agent of this journal can change a task.',
+    'refused.strange_subagent' => ':name is a subagent of :parent. Give the task to :parent, or to an agent of your own.',
 
     // ----------[ Resource ]----------
 

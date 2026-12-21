@@ -21,6 +21,7 @@ use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -33,6 +34,7 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -66,6 +68,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         private LinkReader $links,
         private SubagentProgressReader $subagents,
         private UserChatReader $userChats,
+        private AssignmentReader $assignments,
         private AgentAccountAccess $access,
         private PresenceReader $presence,
         private Dispatcher $jobs,
@@ -207,6 +210,26 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         foreach ($this->userChats->inboxAwaiting($this->actors->actorOf($actorId)) as $inboxId) {
             $this->jobs->dispatch(new StartWithNotice($actorId, $inboxId, $notice->source()));
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withdrawNotice(string $actorId, string $source): void
+    {
+        $this->commands->dispatch(new WithdrawAgentNoticeCommand($actorId, $source));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isWorkOver(string $actorId): bool
+    {
+        return AgentAssignment::query()->forChildActor($actorId)->option()
+            ->filterNot(fn (AgentAssignment $work): bool => $this->assignments->isOpen($work->asResource()))
+            ->isDefined();
     }
 
     /**

@@ -42,6 +42,7 @@ use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
@@ -150,14 +151,18 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Constructors ]----------
 
     /**
-     * A new open task with the next task number, which its maker has.
+     * A new open task with the next task number, for its holder or for anyone.
+     *
+     * @param  Actor  $actor  who makes it
+     * @param  Option<Actor>  $holder  who has it; none for anyone
+     * @param  CreateTaskData  $data
      */
-    public static function create(Actor $actor, CreateTaskData $data): self
+    public static function create(Actor $actor, Option $holder, CreateTaskData $data): self
     {
         $task = new self();
 
         $task->setActor($actor);
-        $task->setHolder($actor);
+        $task->setHolder($holder);
         $task->fillFromData($data);
 
         $task->save();
@@ -186,13 +191,30 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * Gives a task nobody has to the actor that begins to work on it.
+     * Gives the task to the actor, or leaves it to anyone. One that was worked on is open again for its new holder; a
+     * blocked one stays blocked, and so needs a holder.
+     *
+     * @param  Option<Actor>  $holder
      */
-    public function giveTo(Actor $actor): void
+    public function handTo(Option $holder): void
     {
+        if ($holder->isEmpty() && $this->status === TaskStatus::Blocked) {
+            throw TaskRefused::blocked($this->number);
+        }
+
+        $previousHolderId = $this->holder_actor_id;
+
+        if ($this->status === TaskStatus::Started || $this->status === TaskStatus::Testing) {
+            $this->status = TaskStatus::Open;
+        }
+
         $this->needs_holder = false;
 
-        $this->assignHolder($actor);
+        $this->setHolder($holder);
+
+        $this->saveChange();
+
+        $this->raise(new TaskHolderChanged($this->id, $previousHolderId));
     }
 
     /**
@@ -215,7 +237,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new TaskDeleted($this->id, $this->number));
+        $this->raise(new TaskDeleted($this->id, $this->number, $this->holder_actor_id));
 
         return $deleted;
     }
@@ -282,6 +304,16 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
+     * Whether the task is with the one it would go to; one that needs somebody is with no one yet.
+     *
+     * @param  Option<Actor>  $holder
+     */
+    public function isWith(Option $holder): bool
+    {
+        return $holder->map($this->isHeldBy(...))->getOrElse($this->holder_actor_id->isEmpty() && ! $this->needs_holder);
+    }
+
+    /**
      * Whether the actor made the task.
      */
     public function isMadeBy(Actor $actor): bool
@@ -340,6 +372,18 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         return Option::fromValue($this->holder)
             ->map(static fn (Models\Actor $holder): string => $holder->name())
             ->getOrElse(__('tasks.holder.anyone'));
+    }
+
+    /**
+     * The task as an agent reads it: its number, its title and its id.
+     */
+    public function nameForAgents(): string
+    {
+        return __('tasks.prompts.task', [
+            'id' => $this->id,
+            'number' => $this->number,
+            'title' => $this->title,
+        ]);
     }
 
     /**
@@ -432,6 +476,14 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a task that has ended, as there is nothing left to do on it.
+     */
+    public function assertNotEnded(): void
+    {
+        $this->assertCanChangeTo(TaskStatus::Started);
+    }
+
+    /**
      * Refuses any move except reopening when the task has ended, and work on a task nobody has.
      */
     private function assertCanChangeTo(TaskStatus $status): void
@@ -522,6 +574,17 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $query->where(static fn (Builder $tasks): Builder => $tasks
             ->whereNotIn('holder_actor_id', $actorIds)
             ->orWhereNull('holder_actor_id'));
+    }
+
+    /**
+     * Gives each holder of the tasks once.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holderIds(Builder $query): void
+    {
+        $query->whereNotNull('holder_actor_id')->select('holder_actor_id')->distinct();
     }
 
     /**

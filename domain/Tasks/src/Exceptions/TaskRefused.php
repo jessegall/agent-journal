@@ -66,6 +66,52 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for leaving a blocked task to anyone.
+     */
+    public static function blocked(int $number): self
+    {
+        return new self('task.blocked', __('tasks.refused.blocked', ['number' => $number]));
+    }
+
+    /**
+     * The refusal for giving a task to an agent or user that is not there.
+     */
+    public static function receiverGone(): self
+    {
+        return new self('task.receiver_gone', __('tasks.refused.receiver_gone'));
+    }
+
+    /**
+     * The refusal for giving a task to a subagent the program of its parent started itself.
+     */
+    public static function nativeReceiver(string $name, string $parent): self
+    {
+        return new self('task.native_receiver', __('tasks.refused.native_receiver', [
+            'name' => $name,
+            'parent' => $parent,
+        ]));
+    }
+
+    /**
+     * The refusal for giving a task to a subagent whose work is over.
+     */
+    public static function receiverDone(string $name): self
+    {
+        return new self('task.receiver_done', __('tasks.refused.receiver_done', ['name' => $name]));
+    }
+
+    /**
+     * The refusal for an agent that gives a task to the subagent of another agent.
+     */
+    public static function strangeSubagent(string $name, string $parent): self
+    {
+        return new self('task.strange_subagent', __('tasks.refused.strange_subagent', [
+            'name' => $name,
+            'parent' => $parent,
+        ]));
+    }
+
+    /**
      * The refusal for an actor that is neither a user nor an agent that is there.
      */
     public static function strangeActor(): self

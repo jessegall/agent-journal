@@ -316,9 +316,11 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     #[Override]
     public function delete(): bool
     {
+        $parentActorId = $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
+
         $deleted = (bool) parent::delete();
 
-        $this->raise(new AgentDeleted($this->id, $this->actor_id, $this->number));
+        $this->raise(new AgentDeleted($this->id, $this->actor_id, $this->number, $parentActorId));
 
         return $deleted;
     }
