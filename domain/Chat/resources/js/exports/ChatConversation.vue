@@ -4,7 +4,6 @@ import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import PageScroll from "@components/list/PageScroll.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useGlidingTurns } from "../composables/useGlidingTurns";
-import { useReplySpace } from "../composables/useReplySpace";
 import { useAgentText } from "../composables/useAgentText";
 import { useChatEntries } from "../composables/useChatEntries";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
@@ -75,9 +74,7 @@ const REPLY_TEXT_LENGTH = 140;
 const replyingTo = ref<ChatReplyData | null>(null);
 const pendingText = ref<string | null>(null);
 const refused = ref<RefusedMessage | null>(null);
-const hasSent = ref(false);
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
-const replySpace = useTemplateRef<HTMLElement>("replySpace");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
 
 const form = useForm({
@@ -158,7 +155,6 @@ watch(newestViewerMessageId, forgetPendingText);
 
 // ----------[ Lifecycle ]----------
 
-useReplySpace(messageLog, replySpace, sentTurnOf, shownTextOf);
 onMounted(openChat);
 
 // ----------[ Methods ]----------
@@ -176,15 +172,6 @@ function shownTextOf(): string {
     ].join();
 }
 
-function sentTurnOf(): HTMLElement | null {
-    if (!hasSent.value || messageLog.value === null) return null;
-
-    const pending = messageLog.value.querySelector<HTMLElement>("[data-turn-pending]");
-    const sent = messageLog.value.querySelector(`[id="message-${newestViewerMessageId.value}"]`);
-
-    return pending ?? sent?.closest<HTMLElement>("[data-turn]") ?? null;
-}
-
 function newestOthersIdOf(): string | undefined {
     return shownEntries.value.findLast(isOthersMessage)?.id;
 }
@@ -192,7 +179,6 @@ function newestOthersIdOf(): string | undefined {
 function writeMessage(): void {
     const sent: SentMessage = { body: form.body, files: form.files, replyTo: replyingTo.value };
 
-    hasSent.value = true;
     sendMessage(sent);
     form.body = "";
     form.files = [];
@@ -366,7 +352,6 @@ async function openAtNewest(): Promise<void> {
 }
 
 async function openChat(): Promise<void> {
-    hasSent.value = false;
     await openAtNewest();
     useForm({}).post(openedChat(props.conversation.key).url, {
         async: true,
@@ -447,7 +432,6 @@ async function openChat(): Promise<void> {
                     </div>
                 </template>
             </PageScroll>
-            <div ref="replySpace" aria-hidden="true" data-reply-space />
         </div>
         <div class="flex flex-col gap-1.5" :class="agentBar || agentMenu ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
             <template v-if="dock">
