@@ -39,7 +39,7 @@ final readonly class ChatMenu implements LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        $filters = InboxFilters::all()->withPinned($request->actor)->withFavorite($request->actor);
+        $filters = InboxFilters::all()->withMembers()->withPinned($request->actor)->withFavorite($request->actor);
 
         return Option::fromValue(
             $this->inboxes->findMany($filters->only($request->subject))->first(),

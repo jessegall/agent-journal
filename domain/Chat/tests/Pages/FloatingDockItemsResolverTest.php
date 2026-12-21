@@ -20,7 +20,7 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
 {
     use SeedsDockItems;
 
-    public function test_any_page_reads_the_open_floating_cards_it_names_on_request(): void
+    public function test_any_page_reads_the_open_floating_cards_it_names_of_the_viewers_own_chats(): void
     {
         $inboxId = $this->dockChat();
         $shown = $this->dockTask($inboxId);
@@ -36,7 +36,7 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page->missing('floatingDockItems'));
 
-        $this->assertSame([$shown->id, $strangerItemId], array_column($items, 'key'));
+        $this->assertSame([$shown->id], array_column($items, 'key'));
     }
 
     /**

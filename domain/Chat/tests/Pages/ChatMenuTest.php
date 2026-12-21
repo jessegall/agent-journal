@@ -25,6 +25,7 @@ final class ChatMenuTest extends EngineTestCase
         $page = $delete['items'][0]['action']['page'];
         $expected = [
             __('chat.chat_actions.add_to_favorites'),
+            __('chat.people.label'),
             __('chat.chat_actions.rename'),
             __('chat.chat_actions.archive'),
         ];
@@ -36,7 +37,7 @@ final class ChatMenuTest extends EngineTestCase
         );
 
         $this->assertSame(route('chats.favorite', $chat->id), $related['items'][0]['action']['page']['href']);
-        $this->assertSame(route('chats.archive', $chat->id), $related['items'][2]['action']['page']['href']);
+        $this->assertSame(route('chats.archive', $chat->id), $related['items'][3]['action']['page']['href']);
 
         $this->assertSame(
             [
@@ -62,7 +63,7 @@ final class ChatMenuTest extends EngineTestCase
 
         [$related] = $this->open($chat->id)->get()->toArray()['groups'];
 
-        $this->assertSame(route('chats.unarchive', $chat->id), $related['items'][2]['action']['page']['href']);
+        $this->assertSame(route('chats.unarchive', $chat->id), $related['items'][3]['action']['page']['href']);
     }
 
     public function test_a_favorite_offers_to_be_taken_off_the_favorites(): void
@@ -113,7 +114,7 @@ final class ChatMenuTest extends EngineTestCase
      */
     private function open(string $chatId): Option
     {
-        $request = new MenuRequest(ChatMenu::KEY, $chatId, $this->actor());
+        $request = new MenuRequest(ChatMenu::KEY, $chatId, $this->current()->actor());
 
         return $this->app->make(ContextMenuRegistry::class)->open($request);
     }
