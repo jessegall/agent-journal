@@ -118,8 +118,8 @@ final readonly class ReplyTriggerResolver
     {
         $inboxIds = $messages->pluck('inboxId')->unique()->values()->all();
         $assignments = AgentAssignment::query()->forInboxes($inboxIds)->get();
-        $filters = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all())->addressedTo($reader);
-        $addressedIds = $this->inboxes->messageHeaders($filters)->keys()->all();
+        $filters = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all());
+        $addressedIds = $this->inboxes->messageHeaders($filters->addressedTo($reader))->keys()->all();
         $answerIds = $this->inboxes->messageHeaders($filters->replying())->keys()->all();
         $agentIds = $this->agentWriterIdsOf($messages);
         $triggers = [];
