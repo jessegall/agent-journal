@@ -126,7 +126,7 @@ final readonly class MemoryDomain implements Domain
                 MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED,
                 __('memory.settings.label.tool_uses_before'),
                 __('memory.settings.description.tool_uses_before'),
-                10,
+                40,
                 __('memory.settings.unit.steps'),
             ),
             SettingDeclaration::list(
