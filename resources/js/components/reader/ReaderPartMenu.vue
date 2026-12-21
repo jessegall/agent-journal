@@ -27,7 +27,7 @@ const isOpen = ref(false);
 const isAsked = ref(false);
 const place = useTemplateRef<HTMLElement>("place");
 
-// ----------[ Composables ]----------
+// ----------[ Lifecycle ]----------
 
 usePartAsked(place, () => {
     isAsked.value = true;

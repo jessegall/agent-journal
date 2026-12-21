@@ -46,7 +46,6 @@ const washes = ref(0);
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
-
 const bodyId = useId();
 
 // ----------[ Computed ]----------

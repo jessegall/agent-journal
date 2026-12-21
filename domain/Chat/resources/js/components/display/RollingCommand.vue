@@ -25,7 +25,6 @@ const parts = computed(() => commandPartsOf(shown(props.subject)));
 
 // ----------[ Methods ]----------
 
-// A leaving part is taken out of the row, so it is held at the place it had.
 function holdInPlace(part: Element): void {
     if (part instanceof HTMLElement) part.style.left = `${part.offsetLeft}px`;
 }

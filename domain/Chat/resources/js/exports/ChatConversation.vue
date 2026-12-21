@@ -50,7 +50,6 @@ type SentMessage = {
     body: string;
     files: File[];
     replyTo: ChatReplyData | null;
-    /** Kept by the browser from before the page was loaded. */
     isKept?: boolean;
 };
 
@@ -70,7 +69,6 @@ type RefusedMessage = {
     reason: string | null;
 };
 
-/** The message whose text stands in the box to change; the key is the one of a message without an answer. */
 type EditedMessage = {
     key: string | null;
     draft: string;
@@ -106,22 +104,18 @@ const props = defineProps<
         >
 >();
 
+defineOptions({
+    inheritAttrs: false,
+});
+
 const emit = defineEmits<{
     arrive: [entries: ChatEntryData[]];
     send: [];
 }>();
 
-defineOptions({
-    inheritAttrs: false,
-});
-
 const SCROLL_BUFFER = 600;
-/** From this status on the fault is the server's, such as while it starts. */
 const SERVER_FAULT = 500;
-
-/** How long each next try to send a message waits, in milliseconds. */
 const RETRY_DELAYS = [1000, 3000, 8000];
-
 const TOO_LARGE = 413;
 const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large");
 const REPLY_TEXT_LENGTH = 140;
@@ -133,13 +127,9 @@ const pending = ref<PendingMessage | null>(null);
 const refused = ref<RefusedMessage | null>(null);
 const waiting = shallowRef<SentMessage[]>([]);
 const editing = shallowRef<EditedMessage | null>(null);
-/** The message sent last, with the words the writer gave it since. */
 let sending: SentMessage | null = null;
-/** The words the server got of it. */
 let givenBody = "";
-/** The entry it became, once the chat shows that. */
 let sentEntryId: string | null = null;
-/** Whether an answer about it is still awaited, also between two tries. */
 let isAwaited = false;
 let retryTimer: number | null = null;
 let toldIds: ReadonlySet<string> = new Set();
@@ -158,6 +148,7 @@ const form = useForm({
 
 const { entries: shownEntries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
+
 const {
     shown: shownStarts,
     keptHeight,
@@ -169,21 +160,11 @@ const {
     entriesBox,
     startsBlock,
 );
+
 const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownTextOf);
-
-useKeptPlace(messageLog, {
-    rows: "[data-turn]",
-    content: () => shownEntries.value,
-    firstKey: () => shownEntries.value[0]?.id,
-    isFollowing,
-});
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
-useDraft(() => props.conversation.key, toRef(form, "body"));
-
 const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(() => props.conversation.key, scrollToMessage);
-
 const { isFileAbove, dropEvents } = useFileDrop(addFiles);
-
 const dialog = useDialog();
 
 // ----------[ Computed ]----------
@@ -250,15 +231,20 @@ watch(
 );
 
 watch(newestViewerMessageId, forgetPending);
-
-// Told once no message is being sent, as a page opened meanwhile would end the sending.
 watch([arrivedIds, () => form.processing], tellOfArrivals);
 
 // ----------[ Lifecycle ]----------
 
+useKeptPlace(messageLog, {
+    rows: "[data-turn]",
+    content: () => shownEntries.value,
+    firstKey: () => shownEntries.value[0]?.id,
+    isFollowing,
+});
+
+useDraft(() => props.conversation.key, toRef(form, "body"));
 onMounted(openChat);
 
-/** A message that waits for its next try is kept in the browser, and goes once the chat opens again. */
 onBeforeUnmount(() => {
     if (retryTimer !== null) window.clearTimeout(retryTimer);
 });
@@ -314,19 +300,16 @@ function startEdit(entry: ChatEntryData): void {
     fillBox(entry.text, null, (body) => saveEdit(entry, body));
 }
 
-/** Changes a message that has no answer yet; until that ends it is not sent. */
 function startChange({ key, body }: SentMessage): void {
     fillBox(body, key, (changed) => changeUnsent(key, changed));
 }
 
-/** Puts the text of a message in the box; what was being written there waits until the change is saved or left. */
 function fillBox(text: string, key: string | null, save: (body: string) => void): void {
     editing.value = { key, save, draft: editing.value?.draft ?? form.body };
     form.body = text;
     void nextTick(() => composer.value?.focus());
 }
 
-/** Takes back the newest message of the viewer, also one that is still on its way or was not sent. */
 function editLast(): void {
     const unsent = waitingHere.value.at(-1) ?? messageOnItsWay() ?? refused.value?.sent;
 
@@ -368,10 +351,6 @@ function saveEdit(entry: ChatEntryData, body: string): void {
     });
 }
 
-/**
- * Gives a message without an answer its new words: in its place while it was not sent, and else sent after it with the same
- * key, by which the journal changes the message it has.
- */
 function changeUnsent(key: string, body: string): void {
     const change = (message: SentMessage): SentMessage => (message.key === key ? { ...message, body } : message);
     const refusedMessage = refused.value?.sent;
@@ -391,7 +370,6 @@ function changeUnsent(key: string, body: string): void {
     }
 }
 
-/** Shows the message with its last words: on its way, or in the chat once that has it. */
 function showOnItsWay({ body }: SentMessage): void {
     if (pending.value !== null) {
         pending.value = { ...pending.value, body };
@@ -404,12 +382,10 @@ function showOnItsWay({ body }: SentMessage): void {
     if (entry !== undefined && entry.text.trim() !== body.trim()) changeEntry(entry.id, { text: body, isEdited: true });
 }
 
-/** Sends new words for a message the journal has; its files are there already. */
 function sendChanged(sent: SentMessage): void {
     sendMessage({ ...sent, files: [] });
 }
 
-/** Keeps the message for after a reload. A file cannot be kept, so a message with one is only sent now. */
 function keep(sent: SentMessage): void {
     if (sent.files.length === 0) keepUnsent(sent);
 }
@@ -423,7 +399,6 @@ function sendAgain(): void {
     queueMessage(message.sent);
 }
 
-/** Sends the message, or has it wait for the one that is being sent, so they arrive in the order they were written. */
 function queueMessage(sent: SentMessage): void {
     emit("send");
 
@@ -433,7 +408,6 @@ function queueMessage(sent: SentMessage): void {
     else sendMessage(sent);
 }
 
-/** Sends what got no answer before the page was loaded; the journal takes each only once. */
 function sendUnsent(): void {
     const known = new Set([sending?.key, ...waiting.value.map(({ key }) => key)]);
 
@@ -442,7 +416,6 @@ function sendUnsent(): void {
     }
 }
 
-/** Sends the next message that waits; one that is being changed goes once that is done. */
 function sendNext(): void {
     const [next, ...others] = waiting.value;
 
@@ -452,10 +425,6 @@ function sendNext(): void {
     sendMessage(next);
 }
 
-/**
- * Sends the message. When no answer comes, such as while the journal updates or the connection drops, it is sent again by
- * itself a few times first: it may have arrived, and the journal takes it only once.
- */
 function sendMessage(sent: SentMessage, attempt = 0): void {
     let isSettled = false;
     let hasArrived = false;
@@ -471,7 +440,6 @@ function sendMessage(sent: SentMessage, attempt = 0): void {
             isSettled = true;
             refuse(lastWordsOf(sent), Object.values(errors)[0] ?? null);
         },
-        // The page of the web server itself would lie over the chat otherwise.
         onHttpException: (response: { status: number }) => {
             if (response.status < SERVER_FAULT) {
                 isSettled = true;
@@ -514,7 +482,6 @@ function takeOnItsWay(sent: SentMessage): void {
     };
 }
 
-/** Sends the message again in a while, with its last words, but not while the writer changes them. */
 function sendLater(sent: SentMessage, attempt: number): void {
     retryTimer = window.setTimeout(() => {
         if (editing.value?.key === sent.key) sendLater(sent, attempt);
@@ -522,12 +489,10 @@ function sendLater(sent: SentMessage, attempt: number): void {
     }, RETRY_DELAYS[attempt]);
 }
 
-/** The message with what the writer made of it since it was sent. */
 function lastWordsOf(sent: SentMessage): SentMessage {
     return sending?.key === sent.key ? sending : sent;
 }
 
-/** The entry of a message this browser kept from before the page was loaded, when it is the last one the viewer wrote. */
 function shownIdOf({ isKept, body }: SentMessage): string | null {
     const last = shownEntries.value.findLast(isViewerMessage);
 
@@ -551,7 +516,6 @@ function refuse(sent: SentMessage, reason: string | null): void {
     refused.value = { sent: before === undefined ? sent : joinedMessage(before, sent), reason };
 }
 
-/** Two messages that both were not sent, as one to send again. */
 function joinedMessage(first: SentMessage, second: SentMessage): SentMessage {
     return {
         ...first,
@@ -571,7 +535,6 @@ function tellOfArrivals(): void {
     if (arrived.length > 0) emit("arrive", arrived);
 }
 
-/** The chat holds the message that was on its way, and shows the words the writer gave it meanwhile. */
 function forgetPending(): void {
     if (pending.value === null) return;
 
@@ -663,7 +626,6 @@ function isOthersMessage(entry: ChatEntryData): boolean {
     return entry.type === "message" && !entry.isByViewer;
 }
 
-/** Whether another than the last one speaks; the first one only counts in a chat of several others. */
 function isNewSpeaker(
     previousSpeaker: ChatEntryData | undefined,
     entry: ChatEntryData,
@@ -729,7 +691,6 @@ function spaceBelow(index: number): string {
     return turns.value[index + 1]?.continuesRun === true ? "mb-0" : "mb-2";
 }
 
-/** Opens at the message the address names, or else at the newest; only a chat whose first unread one is so far back that the newest is not read yet opens there. */
 async function openAtNewest(): Promise<void> {
     await nextTick();
 
@@ -743,7 +704,6 @@ async function openAtNewest(): Promise<void> {
     );
 }
 
-/** A reply line goes to its message, also when that stands further back than what was read. */
 function followReplyLine(event: MouseEvent): void {
     const line = (event.target as HTMLElement).closest<HTMLAnchorElement>("[data-chat-reply-to]");
 
@@ -756,7 +716,6 @@ function followReplyLine(event: MouseEvent): void {
     showMessage(id);
 }
 
-/** To the newest message; when the reader stands around an older one, the end of the chat is read first. */
 function goToNewest(): void {
     forgetNamed(() => {
         if (isAtEnd.value) return void followAgain();
@@ -770,7 +729,6 @@ function goToNewest(): void {
     });
 }
 
-/** Puts the message in the middle and stays there, also as the chat grows. */
 function scrollToMessage(id: string): boolean {
     const message = document.getElementById(`message-${id}`);
 
@@ -804,7 +762,9 @@ function focusMessageBox(): void {
 
 // ----------[ Exports ]----------
 
-defineExpose({ focusMessageBox });
+defineExpose({
+    focusMessageBox,
+});
 </script>
 
 <template>
@@ -837,7 +797,6 @@ defineExpose({ focusMessageBox });
                 :class="{ 'min-h-full': isBlank }"
                 :style="keptHeight > 0 ? { minHeight: `${keptHeight}px` } : undefined"
             >
-                <!-- One box without a size of its own, so Inertia finds no row to hold: useKeptPlace holds the place. -->
                 <div ref="entriesBox" class="contents" data-chat-entries>
                     <template v-if="isBlank">
                         <div class="m-auto flex flex-col items-center gap-1 text-center">

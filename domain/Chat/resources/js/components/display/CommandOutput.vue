@@ -16,13 +16,13 @@ const props = defineProps<{
 
 const BOTTOM_SLACK = 8;
 
-// ----------[ Composables ]----------
-
-const { shown } = useShownPaths();
-
 // ----------[ State ]----------
 
 const box = useTemplateRef<HTMLElement>("box");
+
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 
 // ----------[ Watchers ]----------
 
