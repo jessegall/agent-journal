@@ -15,6 +15,7 @@ use App\Http\Controllers\RunReaderActionController;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
@@ -332,7 +333,12 @@ final class RunReaderActionControllerTest extends EngineTestCase
             'files' => [UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short')],
         ]);
 
-        $second = $this->actor();
+        $second = $this->newActor();
+
+        $this->dispatch(new AddInboxMemberCommand($chat->id, $second->actorId()));
+        $this->actingAs($second);
+        $this->current()->actAs($second);
+
         $entry = $this->get("/chats/{$chat->id}")->assertOk()->inertiaProps('entries.items.0');
 
         $this->assertSame('notes.txt', $entry['attachments'][0]['name']);

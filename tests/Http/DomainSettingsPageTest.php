@@ -91,6 +91,7 @@ final class DomainSettingsPageTest extends EngineTestCase
             __('chat.domain.title'),
             __('delegation.domain.title'),
             __('profiles.domain.title'),
+            __('reminders.domain.title'),
             __('terminals.domain.title'),
         ]);
 
