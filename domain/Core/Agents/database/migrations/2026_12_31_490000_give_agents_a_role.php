@@ -13,6 +13,11 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /**
+     * The names a subagent had that say nothing of its job.
+     */
+    private const array NAMES_WITHOUT_JOB = ['general-purpose', 'default'];
+
     public function up(): void
     {
         Schema::table('agents', static function (Blueprint $table): void {
@@ -24,7 +29,7 @@ return new class extends Migration
 
         foreach (DB::table('agents')->whereNotNull('subagent_type')->orderBy('id')->get(['id', 'name']) as $agent) {
             DB::table('agents')->where('id', $agent->id)->update([
-                'role' => mb_substr($agent->name, 0, 120),
+                'role' => in_array($agent->name, self::NAMES_WITHOUT_JOB, true) ? null : mb_substr($agent->name, 0, 120),
                 'name' => $firstNames[array_rand($firstNames)].' '.$lastNames[array_rand($lastNames)],
             ]);
         }

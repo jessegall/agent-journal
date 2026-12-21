@@ -47,6 +47,11 @@ final readonly class HookPayload
     private const string AGENT_TYPE = 'agent_type';
 
     /**
+     * The types Claude and Codex give a native child that was started for no job in particular.
+     */
+    private const array GENERAL_AGENT_TYPES = ['general-purpose', 'default'];
+
+    /**
      * The field of a tool's response that holds the identity of the native child the tool started.
      */
     private const string DISPATCHED_AGENT_ID = 'agentId';
@@ -213,13 +218,14 @@ final readonly class HookPayload
     }
 
     /**
-     * The kind of native child the hook is about; none when the driver does not say.
+     * The type of native child the hook is about; none when the driver does not say, or names no job with it.
      *
      * @return Option<string>
      */
     public function agentType(): Option
     {
-        return $this->line->text(self::AGENT_TYPE);
+        return $this->line->text(self::AGENT_TYPE)
+            ->filterNot(static fn (string $type): bool => in_array($type, self::GENERAL_AGENT_TYPES, true));
     }
 
     /**
