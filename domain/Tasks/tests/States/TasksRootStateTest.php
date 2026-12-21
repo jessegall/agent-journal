@@ -55,6 +55,26 @@ final class TasksRootStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $response->decision);
     }
 
+    public function test_a_stop_with_an_open_task_of_its_own_is_refused_until_it_stops_twice_without_work(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $task = $this->taskOf($agent, 'Write the guide', TaskPriority::High);
+
+        $refused = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
+        $passed = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(true)));
+
+        $this->callHook($agent, 'PostToolUse', ToolType::Read);
+
+        $refusedAgain = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(true)));
+
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+        $this->assertStringContainsString((string) $task->number, $refused->reason->getOrElse(''));
+        $this->assertNotSame(HookDecision::Deny, $passed->decision);
+        $this->assertSame(HookDecision::Deny, $refusedAgain->decision);
+    }
+
     public function test_an_agent_that_finished_a_task_is_handed_the_open_one_with_the_highest_priority(): void
     {
         $agent = $this->agentWithStartedTask();

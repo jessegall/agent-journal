@@ -7,6 +7,7 @@ namespace Domain\Tasks\States;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
@@ -71,6 +72,12 @@ final class TasksRootState extends ActorState
     public bool $needsNextTask = false;
 
     /**
+     * Whether the agent used a tool since the journal last told it to take an open task, so a stop right after that
+     * passes and ends the loop.
+     */
+    public bool $hasWorkedSinceOpenTaskNudge = true;
+
+    /**
      * The status a task of the agent was changed in since its last tool, when many of them ask for a nudge; empty for none.
      */
     public string $changedStatus = '';
@@ -113,6 +120,8 @@ final class TasksRootState extends ActorState
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): Generator
     {
+        $this->hasWorkedSinceOpenTaskNudge = true;
+
         if ($call->toolType->is(ToolType::Write)) {
             $this->edits++;
 
@@ -139,14 +148,24 @@ final class TasksRootState extends ActorState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        if ($call->isAfterRefusedStop()) {
-            return;
-        }
-
         $started = $this->startedTasks();
 
         if ($started !== []) {
-            yield StateResponse::refuseStop(self::refusalFor($started));
+            if (! $call->isAfterRefusedStop()) {
+                yield StateResponse::refuseStop(self::refusalFor($started));
+            }
+
+            return;
+        }
+
+        if (! $this->hasWorkedSinceOpenTaskNudge) {
+            return;
+        }
+
+        foreach ($this->nextOpenTask() as $next) {
+            $this->hasWorkedSinceOpenTaskNudge = false;
+
+            yield StateResponse::refuseStop(__('tasks.prompts.next_open', ['named' => $next->nameForAgents()]));
         }
     }
 
@@ -337,6 +356,20 @@ final class TasksRootState extends ActorState
     private function startedTasks(): array
     {
         return Task::query()->heldBy($this->actorId)->startedLowestNumberFirst()->get()->values()->all();
+    }
+
+    /**
+     * The open task a main agent should take next instead of stopping; none for a subagent, which stops once it reported.
+     *
+     * @return Option<Task>
+     */
+    private function nextOpenTask(): Option
+    {
+        if ($this->agents->findMany(AgentFilters::parentOf($this->actorId))->isNotEmpty()) {
+            return new None();
+        }
+
+        return Task::query()->heldBy($this->actorId)->withStatuses(TaskStatus::Open)->nextFirst()->option();
     }
 
     /**
