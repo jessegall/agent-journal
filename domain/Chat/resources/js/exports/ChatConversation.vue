@@ -73,6 +73,7 @@ const REPLY_TEXT_LENGTH = 140;
 
 const replyingTo = ref<ChatReplyData | null>(null);
 const pendingText = ref<string | null>(null);
+const isPendingUnderReply = ref(false);
 const refused = ref<RefusedMessage | null>(null);
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
@@ -198,6 +199,7 @@ function sendAgain(): void {
 function sendMessage(sent: SentMessage): void {
     let isSettled = false;
     pendingText.value = sent.body;
+    isPendingUnderReply.value = reply.value.length > 0;
     form.transform(() => valuesOf(sent)).submit(writeChatMessage(props.conversation.key), {
         preserveScroll: true,
         onSuccess: () => {
@@ -407,19 +409,26 @@ async function openChat(): Promise<void> {
                         />
                     </div>
                 </template>
-                <template v-if="pendingText">
-                    <template v-if="pendingTimeLine">
-                        <ChatDivider class="mb-6" :text="pendingTimeLine" data-chat-time-line />
-                    </template>
-                    <div class="mb-9 flex flex-col" data-turn-pending>
-                        <ChatPendingMessage :text="pendingText" :is-first="shownEntries.length === 0" />
-                    </div>
+                <template v-if="pendingText && !isPendingUnderReply">
+                    <ChatPendingMessage
+                        :text="pendingText"
+                        :time-line="pendingTimeLine"
+                        :is-first="shownEntries.length === 0"
+                    />
                 </template>
                 <Transition name="turn-writing" @before-leave="fadeWhereItStands">
-                    <div v-if="thought || reply.length > 0" class="mb-9 flex flex-col" data-turn-writing>
+                    <div
+                        v-if="thought || reply.length > 0"
+                        class="flex flex-col"
+                        :class="pendingText && isPendingUnderReply ? 'mb-2' : 'mb-9'"
+                        data-turn-writing
+                    >
                         <ChatAgentText :label="agentBar?.thinkingLabel ?? ''" :thought="thought" :reply="reply" />
                     </div>
                 </Transition>
+                <template v-if="pendingText && isPendingUnderReply">
+                    <ChatPendingMessage :text="pendingText" :time-line="pendingTimeLine" :is-first="false" />
+                </template>
                 <template v-if="refused">
                     <div class="mb-6 flex flex-col" data-turn-refused>
                         <ChatRefusedMessage

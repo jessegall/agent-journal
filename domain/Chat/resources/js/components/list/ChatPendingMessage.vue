@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChatDivider from "../conversation/ChatDivider.vue";
 import ChatBubble from "../display/ChatBubble.vue";
 
 /**
@@ -10,15 +11,21 @@ import ChatBubble from "../display/ChatBubble.vue";
 
 defineProps<{
     text: string;
+    timeLine: string | null;
     isFirst: boolean;
 }>();
 </script>
 
 <template>
-    <div class="flex max-w-[78%] flex-col items-end self-end">
-        <ChatBubble is-own :class="isFirst ? 'chat-message-rise' : 'chat-message-land'" data-chat-pending-message>
-            <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
-        </ChatBubble>
+    <template v-if="timeLine">
+        <ChatDivider class="mb-6" :text="timeLine" data-chat-time-line />
+    </template>
+    <div class="mb-9 flex flex-col" data-turn-pending>
+        <div class="flex max-w-[78%] flex-col items-end self-end">
+            <ChatBubble is-own :class="isFirst ? 'chat-message-rise' : 'chat-message-land'" data-chat-pending-message>
+                <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
+            </ChatBubble>
+        </div>
     </div>
 </template>
 

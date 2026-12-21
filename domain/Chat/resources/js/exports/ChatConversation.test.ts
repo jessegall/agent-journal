@@ -408,12 +408,34 @@ it("shows a sent message as it rises until the chat holds it, without a gap afte
     expect(page.findComponent(ChatPendingMessage).exists()).toBe(false);
 });
 
+it.each([
+    { written: "a reply", reply: [{ html: "<p>Working on it.</p>", code: null }], places: ["writing", "pending"] },
+    { written: "only a thought", reply: [], places: ["pending", "writing"] },
+])("puts a sent message where it stays while the agent writes $written", async ({ reply, places }) => {
+    submit.mockClear();
+    const agentText = { runId: "r1", position: 1, thought: "Reads the file", from: 0, blocks: reply };
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([entry("m1", "message")]), agentText } as never,
+        global: { ...global, stubs: { ...global.stubs, ChatPendingMessage: false, Transition: false } },
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+
+    const shown = page.findAll("[data-turn-pending], [data-turn-writing]");
+
+    expect(shown.map((turn) => (turn.attributes("data-turn-pending") === undefined ? "writing" : "pending"))).toEqual(
+        places,
+    );
+});
+
 it("draws the line of time a sent message will get above its bubble, so nothing moves when it lands", async () => {
     submit.mockClear();
     const hourAgo = new Date(Date.now() - 2 * 3_600_000).toISOString();
     const page = shallowMount(ChatConversation, {
         props: { conversation, entries: list([entry("m1", "message", { at: hourAgo })]) },
-        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false, ChatPendingMessage: false } },
     });
     const composer = page.findComponent(ChatComposer);
 
