@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, PageComponentData } from '../core';
 export type CommentActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -48,6 +48,7 @@ readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
+readonly textPart?: ReaderTextPartData,
 };
 export type CommentResource = {
 readonly id: string,
@@ -59,6 +60,9 @@ readonly record: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly quote: string | null,
+readonly quoteBefore: string | null,
+readonly quoteAfter: string | null,
+readonly quoteStart: number | null,
 readonly isResolved: boolean,
 readonly parentComment: CommentResource | null,
 readonly replies: CommentResource[],
@@ -101,6 +105,9 @@ export type CreateCommentData = {
 readonly text: string,
 readonly record: string,
 readonly quote: string | null,
+readonly quoteBefore: string | null,
+readonly quoteAfter: string | null,
+readonly quoteStart: number | null,
 };
 export type PanelCommentData = {
 readonly key: string,
@@ -108,8 +115,20 @@ readonly authorName: string,
 readonly time: string,
 readonly text: string,
 readonly quote: string | null,
+readonly quoteBefore: string | null,
+readonly quoteAfter: string | null,
+readonly quoteStart: number | null,
 readonly replyHref: string | null,
 readonly resolveHref: string | null,
+readonly reopenHref: string | null,
+};
+export type TextCommentsData = {
+readonly comments: CommentPanelData,
+readonly title: string,
+readonly count: number,
+readonly textComponent: PageComponentData,
+readonly listComponent: PageComponentData,
+readonly actionKey: string,
 };
 export type UpdateCommentData = {
 readonly text?: string,

@@ -23,4 +23,12 @@ final class CommentPanelData extends JournalData
         public readonly array $comments,
         public readonly string $sendHref,
     ) {}
+
+    /**
+     * How many talks there are, each with its replies counted as one.
+     */
+    public function talkCount(): int
+    {
+        return count(array_filter($this->comments, static fn (PanelCommentData $one): bool => $one->startsTalk()));
+    }
 }

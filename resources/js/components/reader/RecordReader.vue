@@ -5,6 +5,7 @@ import RecordActions from "@components/reader/RecordActions.vue";
 import RecordContent from "@components/reader/RecordContent.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
 import { hasFactsIn } from "@components/reader/readerFacts";
+import { provideReaderPart } from "@components/reader/readerPart";
 import type { RecordReaderData } from "@/generated/types/core";
 import { provideActionScope } from "@shared/usePageActions";
 
@@ -50,6 +51,7 @@ const titleOnPage = computed(() => {
 
 // ----------[ Lifecycle ]----------
 
+provideReaderPart();
 provideActionScope(() => props.reader.menu?.forms ?? []);
 </script>
 

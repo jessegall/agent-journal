@@ -3,6 +3,7 @@ import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/vue-3";
 import { onMounted, useTemplateRef, watch } from "vue";
 import { findWords, MarkedWords, markWords } from "@shared/markedWords";
+import type { QuotedWords } from "@shared/quotedWords";
 import { MarkdownText } from "@shared/markdownText";
 import { TextFiles } from "@shared/textFiles";
 import { TEXT_EXTENSIONS } from "@shared/textExtensions";
@@ -28,12 +29,12 @@ const props = defineProps<{
     placeholders?: Record<string, string>;
     filesHref?: string | null;
     previousBody?: string;
-    markedWords?: string[];
+    markedWords?: QuotedWords[];
     pointedWords?: string | null;
 }>();
 
 const emit = defineEmits<{
-    quote: [words: string];
+    quote: [words: QuotedWords];
     files: [line: string | null];
 }>();
 
@@ -106,7 +107,7 @@ function mark(): void {
     if (editor.value) markWords(editor.value, props.markedWords ?? [], props.pointedWords ?? null);
 }
 
-function showWords(words: string): void {
+function showWords(words: QuotedWords): void {
     const range = editor.value && findWords(editor.value.state.doc, words);
 
     if (!editor.value || !range) return;

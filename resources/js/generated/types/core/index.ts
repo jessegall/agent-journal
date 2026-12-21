@@ -1710,6 +1710,13 @@ export type ReaderStateData = {
 readonly label: string,
 readonly tone: StateTone,
 };
+export type ReaderTextPartData = {
+readonly title: string,
+readonly count: number,
+readonly textComponent: PageComponentData,
+readonly listComponent: PageComponentData,
+readonly actionKey: string,
+};
 export type ReceivedSignal = {
 readonly segment: string,
 readonly token: string,
@@ -1768,6 +1775,7 @@ readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
+readonly textPart?: ReaderTextPartData,
 };
 export type RecordServedRequestData = {
 readonly method: string,

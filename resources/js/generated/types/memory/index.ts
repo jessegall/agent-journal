@@ -1,4 +1,4 @@
-import { PanelItemData, BreadcrumbData, RecordReaderData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { PanelItemData, BreadcrumbData, RecordReaderData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData } from '../core';
 import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ChatMemoriesPage = {
 items: PanelItemData[],
@@ -136,6 +136,7 @@ readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
+readonly textPart?: ReaderTextPartData,
 };
 export type MemoryResource = {
 readonly id: string,

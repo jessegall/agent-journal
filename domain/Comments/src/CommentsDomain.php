@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
+use Domain\Comments\Commands\ReopenComment\ReopenCommentCommand;
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Http\CommentsReaderExtension;
@@ -33,6 +34,7 @@ use Override;
         CreateCommentCommand::class,
         UpdateCommentCommand::class,
         ResolveCommentCommand::class,
+        ReopenCommentCommand::class,
         DeleteCommentCommand::class,
     ],
     tools: [IndexCommentsTool::class, CreateCommentTool::class, UpdateCommentTool::class, DeleteCommentTool::class],

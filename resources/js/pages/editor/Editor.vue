@@ -11,6 +11,7 @@ import EditorPageLayout from "@layouts/EditorPageLayout.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { provideEditorWords } from "@shared/editorWords";
 import { dayTime } from "@shared/format";
+import type { QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
 import { useViewer } from "@/composables/useViewer";
 import type { ChildScreenTabData, EditorTextData, PagePanelData } from "@generated/types/core";
@@ -82,7 +83,7 @@ function lineWithTime(): string {
     return authorTime ? `${line}, ${dayTime(authorTime, new Date())}` : line;
 }
 
-function quote(chosen: string): void {
+function quote(chosen: QuotedWords): void {
     if (!props.quotePanel) return;
 
     WORDS.quote.value = chosen;

@@ -15,6 +15,8 @@ export type SubmitOptions = Record<string, unknown> & {
 /** One form submission a test's stand-in form kept: where it went, what it sent and how. */
 export type SubmittedForm = { url: string; method: string; data: Record<string, unknown>; options: SubmitOptions };
 
+type SubmitForm = (route: { url: string; method: string }, options?: SubmitOptions) => void;
+
 /**
  * Stands in for Inertia's useForm: each submission is kept in `submitted`, with the data its transform gives, and is
  * settled by the test through the callbacks in its options.
@@ -22,7 +24,7 @@ export type SubmittedForm = { url: string; method: string; data: Record<string, 
 export function standInForm(submitted: SubmittedForm[]) {
     return (initial: Record<string, unknown> = {}) => {
         let payload = (): Record<string, unknown> => ({ ...initial });
-        const form = reactive({
+        const form: Record<string, unknown> & { errors: Record<string, string>; submit: SubmitForm } = reactive({
             ...initial,
             errors: {} as Record<string, string>,
             processing: false,
@@ -41,6 +43,7 @@ export function standInForm(submitted: SubmittedForm[]) {
             submit: (route: { url: string; method: string }, options: SubmitOptions = {}) => {
                 submitted.push({ url: route.url, method: route.method, data: payload(), options });
             },
+            post: (url: string, options: SubmitOptions = {}) => form.submit({ url, method: "post" }, options),
         });
 
         return form;

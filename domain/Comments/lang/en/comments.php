@@ -33,7 +33,7 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Creates a comment with the next comment number.',
-    'mcp.tools.create.quote.description' => 'The words of the record the comment is about, exactly as they stand there. Leave it out for a comment on the whole.',
+    'mcp.tools.create.quote.description' => 'The words of the record the comment is about, exactly as they stand there and enough of them that they stand there once. Leave it out for a comment on the whole.',
     'mcp.tools.create.record.description' => 'The record it is written on, as type:id.',
     'mcp.tools.create.text.description' => 'The remark, in plain words.',
     'mcp.tools.delete.comment.description' => 'The id of the comment.',
@@ -59,6 +59,7 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.quoted_more_than_once' => 'These words stand :count times in the text. Quote more words.',
     'refused.reply_moved' => 'Comment :number is a reply, so it moves with the comment it replies to. Move that comment instead.',
     'refused.reply_on_other_record' => 'Comment :number was moved. Reload and reply again.',
 
@@ -99,6 +100,23 @@ return [
     'frontend.panel.resolve' => 'Resolve',
     'frontend.panel.write' => 'Write a comment',
     'frontend.panel.write_reply' => 'Reply to :name',
+    'frontend.text.answer' => 'Answer',
+    'frontend.text.answer_count' => '{1} 1 answer|[2,*] :count answers',
+    'frontend.text.before' => 'Comment before',
+    'frontend.text.close' => 'Close',
+    'frontend.text.count' => '{1} 1 comment|[2,*] :count comments',
+    'frontend.text.gone' => 'These words are no longer in the text.',
+    'frontend.text.list_gone' => 'On words that are gone',
+    'frontend.text.list_text' => 'On the text',
+    'frontend.text.list_whole' => 'On the whole text',
+    'frontend.text.new' => 'Comment on these words',
+    'frontend.text.next' => 'Next comment',
+    'frontend.text.open' => 'Open the comment',
+    'frontend.text.position' => ':position of :count',
+    'frontend.text.resolved' => 'Resolved',
+    'frontend.text.undo' => 'Undo',
+    'frontend.text.write_answer' => 'Write an answer',
+    'frontend.text.write_whole' => 'Comment on the whole text',
 
     // ----------[ List Item ]----------
 

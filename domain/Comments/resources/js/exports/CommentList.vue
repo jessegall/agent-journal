@@ -5,7 +5,9 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Textarea from "@components/form/Textarea.vue";
 import type { CommentPanelData, PanelCommentData } from "@generated/types/comments";
 import { useEditorWords } from "@shared/editorWords";
+import type { QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
+import { quotedWordsOf, quoteValuesOf } from "../commentQuotes";
 import CommentQuote from "../components/comment/CommentQuote.vue";
 import PanelComment from "../components/comment/PanelComment.vue";
 
@@ -49,9 +51,9 @@ const placeholder = computed(() =>
 watch(
     [() => props.comments.comments, quote],
     ([comments, chosen]) => {
-        const quoted = comments.flatMap((comment) => comment.quote ?? []);
+        const quoted = comments.flatMap((comment) => quotedWordsOf(comment) ?? []);
 
-        marked.value = chosen === "" ? quoted : [...quoted, chosen];
+        marked.value = chosen === null ? quoted : [...quoted, chosen];
     },
     { immediate: true },
 );
@@ -65,22 +67,28 @@ onMounted(() => startWriting(quote.value));
 onBeforeUnmount(() => {
     marked.value = [];
     pointed.value = null;
-    quote.value = "";
+    quote.value = null;
 });
 
 // ----------[ Methods ]----------
 
-function startWriting(chosen: string): void {
-    if (chosen === "") return;
+function startWriting(chosen: QuotedWords | null): void {
+    if (chosen === null) return;
 
     replied.value = null;
     field.value?.focus();
 }
 
 function reply(comment: PanelCommentData): void {
-    quote.value = "";
+    quote.value = null;
     replied.value = comment;
     field.value?.focus();
+}
+
+function showWordsOf(comment: PanelCommentData): void {
+    const quoted = quotedWordsOf(comment);
+
+    if (quoted !== null) show(quoted);
 }
 
 function resolve(comment: PanelCommentData): void {
@@ -90,14 +98,14 @@ function resolve(comment: PanelCommentData): void {
 }
 
 function stop(): void {
-    quote.value = "";
+    quote.value = null;
     replied.value = null;
 }
 
 function send(): void {
     if (form.text.trim() === "" || form.processing) return;
 
-    form.transform((values) => (quote.value === "" ? values : { ...values, quote: quote.value })).post(
+    form.transform((values) => ({ ...values, ...quoteValuesOf(quote.value) })).post(
         replied.value?.replyHref ?? props.comments.sendHref,
         {
             preserveState: true,
@@ -122,7 +130,7 @@ function send(): void {
         <template v-for="comment in comments.comments" :key="comment.key">
             <PanelComment
                 :comment="comment"
-                @show="show"
+                @show="showWordsOf(comment)"
                 @point="pointed = $event"
                 @reply="reply(comment)"
                 @resolve="resolve(comment)"
@@ -134,7 +142,7 @@ function send(): void {
             @submit.prevent="send"
         >
             <template v-if="quote">
-                <CommentQuote :words="quote" @show="show(quote)" />
+                <CommentQuote :words="quote.words" @show="show(quote)" />
             </template>
             <Textarea
                 ref="field"

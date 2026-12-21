@@ -34,6 +34,32 @@ final class ChatDocumentPageTest extends EngineTestCase
                 ->has('record.title'));
     }
 
+    public function test_the_words_of_a_document_are_commented_on_and_the_talk_comes_back_after_undo(): void
+    {
+        [$chatId, $recordId] = $this->dockedChat();
+
+        $uri = route('chats.documents.show', ['inbox' => $chatId, 'record' => $recordId]);
+        $sendHref = $this->get($uri)->inertiaProps('record.textPart.comments.sendHref');
+
+        $this->from($uri)->post($sendHref, [
+            'text' => 'Which one?',
+            'quote' => 'Text',
+            'quoteBefore' => 'It is a',
+            'quoteAfter' => '.',
+            'quoteStart' => 8,
+        ])->assertRedirect($uri);
+
+        $comment = $this->get($uri)->inertiaProps('record.textPart.comments.comments.0');
+
+        $this->assertSame(['Text', 'It is a', 8], [$comment['quote'], $comment['quoteBefore'], $comment['quoteStart']]);
+
+        $this->from($uri)->post($comment['resolveHref']);
+        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page->where('record.textPart.count', 0));
+
+        $this->from($uri)->post($comment['reopenHref']);
+        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page->where('record.textPart.count', 1));
+    }
+
     public function test_a_document_that_does_not_exist_opens_the_chat_alone(): void
     {
         [$chatId] = $this->dockedChat();

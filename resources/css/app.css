@@ -520,8 +520,20 @@
         background: color-mix(in srgb, var(--color-tone-warn) 12%, transparent);
     }
 
-    .pointed-words {
-        background: color-mix(in srgb, var(--color-tone-warn) 24%, transparent);
+    .pointed-words,
+    .twice-marked-words,
+    .marked-words[role="button"]:hover {
+        background: color-mix(in srgb, var(--color-tone-warn) 26%, transparent);
+    }
+
+    .marked-words[role="button"] {
+        @apply cursor-pointer box-decoration-clone transition-colors duration-(--duration-hover) focus-visible:rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus;
+    }
+
+    .opened-words,
+    .opened-words[role="button"]:hover {
+        border-bottom-color: var(--color-tone-warn);
+        background: color-mix(in srgb, var(--color-tone-warn) 38%, transparent);
     }
 
     .added-words {

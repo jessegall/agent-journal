@@ -3,6 +3,7 @@ import { Editor } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
 import { MarkdownText } from "./markdownText";
 import { findWords } from "./markedWords";
+import type { QuotedWords } from "./quotedWords";
 import { changesBetween } from "./textChanges";
 import { TEXT_EXTENSIONS } from "./textExtensions";
 
@@ -37,12 +38,16 @@ describe("changesBetween", () => {
     });
 });
 
+function quoted(words: string): QuotedWords {
+    return { words, before: "", after: "", start: null };
+}
+
 describe("findWords", () => {
     it("finds words over two blocks, and none that are gone", () => {
         const document = docOf("First line.\n\nSecond line.").state.doc;
-        const range = findWords(document, "line.\nSecond");
+        const range = findWords(document, quoted("line.\nSecond"));
 
         expect(range && document.textBetween(range.from, range.to, "\n")).toBe("line.\nSecond");
-        expect(findWords(document, "Third")).toBeUndefined();
+        expect(findWords(document, quoted("Third"))).toBeUndefined();
     });
 });

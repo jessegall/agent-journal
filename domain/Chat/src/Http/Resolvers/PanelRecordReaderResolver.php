@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -25,6 +26,16 @@ final readonly class PanelRecordReaderResolver implements PageResolver
         private ReaderDecorator $decorator,
         private PanelItemSourceRegistry $sources,
     ) {}
+
+    /**
+     * The event groups that change what the domains add to the record's reader.
+     *
+     * @return list<class-string<BusMessage>>
+     */
+    public function reloadSignals(): array
+    {
+        return $this->decorator->reloadSignals($this->request->record());
+    }
 
     /**
      * The record as its reader shows it, with its actions and what the domains add to it; not found when it shows none.

@@ -3,7 +3,8 @@ import EmptyState from "@components/feedback/EmptyState.vue";
 import NoticePanel from "@components/feedback/NoticePanel.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import { computed } from "vue";
+import { computed, useTemplateRef } from "vue";
+import PageComponent from "@components/layout/PageComponent.vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
 import FoldedRichText from "@components/text/FoldedRichText.vue";
 import RichText from "@components/text/RichText.vue";
@@ -12,7 +13,8 @@ import ReaderLines from "@components/reader/ReaderLines.vue";
 import type { RecordReaderData } from "@generated/types/core";
 
 /**
- * What the reader shows in its main column: its notices, the section that comes first, its body and its sections.
+ * What the reader shows in its main column: its notices, the section that comes first, its body with
+ * what a domain draws over it, and its sections.
  */
 
 // ----------[ Setup ]----------
@@ -20,6 +22,10 @@ import type { RecordReaderData } from "@generated/types/core";
 const props = defineProps<{
     reader: RecordReaderData;
 }>();
+
+// ----------[ State ]----------
+
+const text = useTemplateRef<HTMLElement>("text");
 
 // ----------[ Computed ]----------
 
@@ -61,7 +67,16 @@ const isEmpty = computed(
             </template>
             <SwitchCase :value="bodyCase">
                 <template #blocks>
-                    <div data-reader-body><TextBlocks :blocks="reader.textBlocks" /></div>
+                    <div class="relative">
+                        <div ref="text" data-reader-body><TextBlocks :blocks="reader.textBlocks" /></div>
+                        <template v-if="reader.textPart">
+                            <PageComponent
+                                :named="reader.textPart.textComponent"
+                                :part="reader.textPart"
+                                :text="text"
+                            />
+                        </template>
+                    </div>
                 </template>
                 <template #folded>
                     <FoldedRichText :html="reader.bodyHtml!" data-reader-body />

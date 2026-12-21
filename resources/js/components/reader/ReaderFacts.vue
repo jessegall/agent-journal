@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import TitledSection from "@components/display/TitledSection.vue";
 import ReaderFieldList from "@components/reader/ReaderFieldList.vue";
+import ReaderPartSection from "@components/reader/ReaderPartSection.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import TextOutline from "@components/reader/TextOutline.vue";
@@ -24,6 +25,9 @@ defineProps<{
         :class="isWide ? 'flex flex-col gap-4.5 pt-1 pb-5' : 'sticky top-0 flex flex-col gap-6.5 pt-5 pb-7'"
         data-reader-facts-content
     >
+        <template v-if="reader.textPart">
+            <ReaderPartSection :part="reader.textPart" />
+        </template>
         <template v-if="reader.outline">
             <TextOutline :outline="reader.outline" />
         </template>

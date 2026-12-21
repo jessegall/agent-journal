@@ -8,7 +8,7 @@
 
 withDefaults(
     defineProps<{
-        strength?: "full" | "light";
+        strength?: "full" | "light" | "none";
     }>(),
     {
         strength: "full",
@@ -24,7 +24,7 @@ defineEmits<{
     <div
         aria-hidden="true"
         class="absolute inset-0 z-(--z-scrim)"
-        :class="strength === 'full' ? 'bg-scrim' : 'bg-black/5'"
+        :class="{ full: 'bg-scrim', light: 'bg-black/5', none: '' }[strength]"
         data-scrim
         @click="$emit('close')"
     />
