@@ -14,6 +14,7 @@ const SUBAGENT: ChatSubagentData = {
     reader: {
         title: "Count the routes",
         facts: [],
+        badge: null,
         contextMenu: null,
         menu: null,
         fields: [],

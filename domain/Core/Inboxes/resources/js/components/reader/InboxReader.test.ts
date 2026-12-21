@@ -22,6 +22,7 @@ describe("InboxReader", () => {
                     factSections: [],
                     notices: [],
                     facts: [],
+                    badge: null,
                     contextMenu: null,
                     menu: null,
                     textBlocks: [],
