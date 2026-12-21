@@ -6,7 +6,10 @@ import type { ChatLayoutData } from "@generated/types/chat";
 
 const visit = vi.fn();
 type Answers = { onSuccess?: () => void; onHttpException?: () => void; onFinish?: () => void };
-const post = vi.fn((_url: string, _data: unknown, options: Answers) => options.onSuccess?.());
+const post = vi.fn((_url: string, _data: unknown, options: Answers) => {
+    options.onSuccess?.();
+    options.onFinish?.();
+});
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
     usePage: () => ({ props: {}, url: "/chats/1" }),
