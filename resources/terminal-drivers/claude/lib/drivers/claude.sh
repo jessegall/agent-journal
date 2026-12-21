@@ -87,7 +87,7 @@ list_newest_transcripts() {
 # A transcript is read only from its last 64 KiB, whose first line may be cut.
 print_session_item() {
     local changed
-    changed=$(date -r "$1" '+%Y-%m-%d %H:%M')
+    changed=$(LC_ALL=C date -r "$1" '+%d %b %H:%M')
     tail -c 65536 "$1" | tail -n +2 | jq -R 'fromjson? // empty' |
         jq -sc --arg key "$(basename "$1" .jsonl)" --arg changed "$changed" -f "$JOURNAL_BUNDLE/claude-session-item.jq"
 }

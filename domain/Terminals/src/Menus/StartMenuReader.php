@@ -91,7 +91,7 @@ final readonly class StartMenuReader
                 ...self::resumeItemsOf($options),
                 ...$tabItems,
             ],
-            keys: self::startKeys(),
+            keys: self::startKeysOf($options),
             notices: self::noticesOf($options),
             values: $options->values(),
             refreshValues: $options->given->values(),
@@ -385,13 +385,18 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The keys of the start screen.
+     * The keys of the start screen, with the one of the sessions only for a driver that resumes them.
      *
+     * @param  StartOptions  $options
      * @return list<MenuAction>
      */
-    private static function startKeys(): array
+    private static function startKeysOf(StartOptions $options): array
     {
-        return [MenuAction::start(), self::continueConversation(), MenuAction::quit()];
+        if (! $options->resumesSessions()) {
+            return [MenuAction::start(), MenuAction::quit()];
+        }
+
+        return [MenuAction::start(), self::resumeSession(), MenuAction::quit()];
     }
 
     /**
@@ -417,10 +422,10 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The action that lists the chosen driver's earlier sessions of this folder, with R as its key.
+     * The action that lists the chosen driver's earlier sessions of this folder, with S as its key.
      */
     private static function resumeSession(): MenuAction
     {
-        return MenuAction::named('resume_session', __('terminals.menus.actions.resume_session'), MenuKey::letter('r'));
+        return MenuAction::named('resume_session', __('terminals.menus.actions.resume_session'), MenuKey::letter('s'));
     }
 }

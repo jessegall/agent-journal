@@ -54,7 +54,7 @@ final class LauncherScriptTest extends EngineTestCase
     private const string SESSION_TITLE = 'Fix the login';
 
     /**
-     * The last prompt of the newer past session the fixture writes, over two lines.
+     * The last prompt of both past sessions the fixture writes, over two lines.
      */
     private const string SESSION_PROMPT = "Run the\ntests";
 
@@ -313,7 +313,7 @@ final class LauncherScriptTest extends EngineTestCase
 
     // ----------[ Past sessions ]----------
 
-    public function test_claude_lists_the_past_sessions_of_the_folder_newest_first_with_their_title_and_last_prompt(): void
+    public function test_claude_lists_the_past_sessions_of_the_folder_newest_first_with_their_title_or_else_their_last_prompt(): void
     {
         $home = $this->resumeSession();
         $values = json_decode((string) file_get_contents("{$home}/sessions.json"), true);
@@ -323,8 +323,7 @@ final class LauncherScriptTest extends EngineTestCase
         $oneLinePrompt = str_replace("\n", ' ', self::SESSION_PROMPT);
 
         $this->assertSame(self::SESSION_TITLE, $values['sessions'][0]['title']);
-        $this->assertSame($oneLinePrompt, $values['sessions'][0]['prompt']);
-        $this->assertSame('older', $values['sessions'][1]['title']);
+        $this->assertSame($oneLinePrompt, $values['sessions'][1]['title']);
     }
 
     public function test_a_chat_that_carries_on_a_session_finds_it_in_its_chat_folder_and_claude_resumes_it(): void

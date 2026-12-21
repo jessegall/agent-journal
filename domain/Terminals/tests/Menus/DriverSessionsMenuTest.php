@@ -23,8 +23,8 @@ final class DriverSessionsMenuTest extends EngineTestCase
         $item = $list->items[0];
 
         $this->assertSame(['sessions', 'sessions'], [$list->key, $list->repeatFor->get()]);
-        $this->assertSame(['{row.key}', '{row.title}', '{row.prompt}'], [$item->key, $item->label, $item->line->get()]);
-        $this->assertStringContainsString('{row.changed}', $item->detail->get());
+        $this->assertSame(['{row.key}', '{row.id}', '{row.title}'], [$item->key, $item->label, $item->line->get()]);
+        $this->assertSame('{row.changed}', $item->detail->get());
 
         $this->assertEquals([
             MenuAction::move()->hint(),

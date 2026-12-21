@@ -112,6 +112,13 @@ final class ShowStartMenuControllerTest extends EngineTestCase
 
         $this->assertSame('resume_session', $claudeActions['resume']['type']);
         $this->assertArrayNotHasKey('resume', $codexActions);
+
+        $claudeKeys = json_encode(collect($claude->json('sections'))->firstWhere('type', 'keys'));
+        $codexKeys = json_encode(collect($codex->json('sections'))->firstWhere('type', 'keys'));
+        $sessionsLabel = __('terminals.menus.actions.resume_session');
+
+        $this->assertStringContainsString($sessionsLabel, (string) $claudeKeys);
+        $this->assertStringNotContainsString($sessionsLabel, (string) $codexKeys);
     }
 
     public function test_permission_questions_are_skipped_by_default_with_the_drivers_flag(): void

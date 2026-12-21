@@ -1,7 +1,6 @@
 #!/bin/sh
-# Writes two past Claude Code sessions of a project, the newer one with the title TITLE and the last prompt PROMPT,
-# lists them as the start screen's list of past sessions does, then starts a mock of Claude in a new chat folder that
-# carries on the newer one.
+# Writes two past Claude Code sessions of a project, both with the last prompt PROMPT and the newer one with the title
+# TITLE, lists them as the sessions screen does, then starts a mock of Claude in a new chat folder on the newer one.
 set -u
 
 # Installs the client from the release as the installer does, into this home, and prints its folder.
@@ -19,7 +18,10 @@ write_sessions() {
     local folder
     folder=$(print_sessions_folder "$HOME/.claude" "$HOME/project")
     mkdir -p "$folder"
-    printf '{"type":"user"}\n' > "$folder/older.jsonl"
+    {
+        printf '{"type":"user"}\n'
+        jq -nc --arg prompt "$PROMPT" '{type: "last-prompt", lastPrompt: $prompt}'
+    } > "$folder/older.jsonl"
     touch -t 202601010000 "$folder/older.jsonl"
     {
         printf '{"type":"user"}\n'

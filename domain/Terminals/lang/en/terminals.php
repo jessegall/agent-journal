@@ -23,7 +23,7 @@ return [
     // ----------[ Menus ]----------
 
     'menus.actions.continue_conversation' => 'continue',
-    'menus.actions.resume_session' => 'resume',
+    'menus.actions.resume_session' => 'sessions',
     'menus.actions.work_without_journal' => 'Without the journal',
     'menus.chats.open_elsewhere' => 'Already open in another terminal',
     'menus.chats.title' => 'Earlier conversations',
@@ -57,9 +57,8 @@ return [
     'menus.disconnected.reconnect' => 'Reconnect',
     'menus.disconnected.title' => 'Disconnected from {state.journal}',
     'menus.disconnected.without_journal' => 'Go on without the journal',
-    'menus.driver_sessions.changed' => 'Last used :time',
     'menus.driver_sessions.hint' => 'Choose the conversation a new chat carries on. Only this folder\'s sessions on this machine show here.',
-    'menus.driver_sessions.title' => 'Earlier sessions',
+    'menus.driver_sessions.title' => 'Sessions',
     'menus.journal_offline.quit' => 'Quit',
     'menus.journal_offline.retry' => 'Try again',
     'menus.journal_offline.title' => '{state.journal} is offline',
@@ -115,7 +114,7 @@ return [
     'menus.start.driver' => 'Driver',
     'menus.start.refused.text' => 'One of your choices is not offered. Check them and start again.',
     'menus.start.refused.title' => 'The chat was not started',
-    'menus.start.resume' => 'Resume a session',
+    'menus.start.resume' => 'Sessions',
     'menus.start.resume_line' => 'Carry one on',
     'menus.start.skip' => 'Permissions',
     'menus.start.skip_off' => 'Ask each time',

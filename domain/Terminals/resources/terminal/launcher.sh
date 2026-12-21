@@ -227,13 +227,13 @@ continue_chat() {
     rm -rf -- "$folder"
 }
 
-# C on the start screen: the earlier conversations of this folder; one chosen there ends the start screen.
+# Earlier chats on the start screen: the earlier conversations of this folder; one chosen there ends the start screen.
 action_continue_conversation() {
     continue_chat "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" > "$START_FOLDER/continued" || :
     [ -s "$START_FOLDER/continued" ] || return 3
 }
 
-# R on the start screen: the chosen driver's earlier sessions of this folder; one chosen there is carried on by the chat
+# S on the start screen: the chosen driver's earlier sessions of this folder; one chosen there is carried on by the chat
 # that starts at once.
 action_resume_session() {
     choose_driver_session "$(jq -r '.values.driver // empty' "$START_FOLDER/screen.json")" > "$START_FOLDER/resumed" || :

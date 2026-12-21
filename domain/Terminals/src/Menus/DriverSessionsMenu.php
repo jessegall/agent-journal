@@ -52,12 +52,10 @@ final class DriverSessionsMenu extends TerminalMenu
     }
 
     /**
-     * The row of one session: its title, its last prompt below it, and when it last changed at its right edge.
+     * The item of one session: its short id, its title beside it, and when it last changed at its right edge.
      */
     private function sessionItem(): TerminalMenuItemData
     {
-        $changed = __('terminals.menus.driver_sessions.changed', ['time' => '{row.changed}']);
-
-        return TerminalMenuItemData::of('{row.key}', '{row.title}')->withLine('{row.prompt}')->withDetail($changed);
+        return TerminalMenuItemData::of('{row.key}', '{row.id}')->withLine('{row.title}')->withDetail('{row.changed}');
     }
 }

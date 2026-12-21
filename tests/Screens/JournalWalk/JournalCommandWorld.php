@@ -55,11 +55,11 @@ enum JournalCommandWorld: string
     {
         $moves = match ($this) {
             self::NotLinked, self::FirstChat, self::SwitchKey, self::ProjectFiles, self::RunningChat, self::AllowAgents => [],
-            self::AllowedChat => ['start' => 'key:text:c'],
+            self::AllowedChat => ['start' => 'item:chats'],
             self::UnknownFolder => ['start' => 'key:escape'],
             self::LeftoverLogins, self::EndedChat => ['start' => 'item:start'],
             self::UnsentFiles => ['project-files' => 'item:send'],
-            self::ResumableSession => ['start' => 'item:resume'],
+            self::ResumableSession => ['start' => 'key:text:s'],
             self::RunningChats => ['settings' => 'key:escape'],
             self::SeveralJournals, self::JournalDown, self::NewerClient => ['start' => 'key:escape'],
         };

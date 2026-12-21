@@ -1,10 +1,10 @@
 {
     "key": "driver-sessions",
-    "title": "Earlier sessions",
+    "title": "Sessions",
     "sections": [
         {
             "type": "header",
-            "title": "Earlier sessions",
+            "title": "Sessions",
             "line": "{state.project}",
             "isDone": false
         },
@@ -14,10 +14,10 @@
             "items": [
                 {
                     "key": "{row.key}",
-                    "label": "{row.title}",
-                    "line": "{row.prompt}",
+                    "label": "{row.id}",
+                    "line": "{row.title}",
                     "mark": null,
-                    "detail": "Last used {row.changed}",
+                    "detail": "{row.changed}",
                     "onSelect": [],
                     "showsWith": null
                 }
