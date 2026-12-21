@@ -165,16 +165,15 @@ final class MarkMemoryTest extends EngineTestCase
             'removed' => 1,
         ];
 
-        $preview = __('memory.mark.faded_and_removed_count', $counts);
-        $expected = [
-            $preview,
-            __('memory.mark.faded_removed', ['memory' => 'Goes']),
-            __('memory.mark.faded_lowered', ['from' => 4, 'to' => 3, 'memory' => 'Stays']),
-        ];
-
         $this->assertCount(1, $marks);
-        $this->assertSame($preview, $marks[0]->preview->get());
-        $this->assertSame($expected, $this->factsOf($marks[0]));
+        $this->assertSame(trans_choice('memory.mark.faded_and_removed_count', 1, $counts), $marks[0]->preview->get());
+
+        $content = $this->dialogOf($marks[0])->toArray()['content'];
+
+        $this->assertSame(['Goes'], array_column($content['removed'], 'text'));
+        $this->assertSame(['Stays'], array_column($content['faded'], 'text'));
+        $this->assertSame(__('memory.mark.faded_from', ['from' => 4, 'to' => 3]), $content['faded'][0]['line']);
+        $this->assertSame(route('memories.show', array_key_first($weights)), $content['faded'][0]['href']);
     }
 
     public function test_a_refused_batch_marks_nothing(): void

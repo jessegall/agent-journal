@@ -25,17 +25,16 @@ final readonly class MarkFadedMemories implements Job
     public function __construct(public array $memories, public Option $origin = new None()) {}
 
     /**
-     * Writes the mark with how many memories lost a weight and how many went, the removed ones first in its dialog.
+     * Writes the mark with how many memories faded and how many were removed, the removed ones first in its dialog.
      */
     public function handle(ChatApi $chat): void
     {
         foreach ($this->origin as $origin) {
             [$removed, $lowered] = collect($this->memories)->partition('isRemoved');
-            $facts = [];
-
-            foreach ([...$removed, ...$lowered] as $memory) {
-                $facts[__('memory.mark.number', ['number' => $memory->number])] = $memory->toLine();
-            }
+            $counts = [
+                'lowered' => $lowered->count(),
+                'removed' => $removed->count(),
+            ];
 
             $textKey = match (true) {
                 $removed->isEmpty() => 'memory.mark.faded_count',
@@ -43,10 +42,7 @@ final readonly class MarkFadedMemories implements Job
                 default => 'memory.mark.faded_and_removed_count',
             };
 
-            $preview = __($textKey, [
-                'lowered' => $lowered->count(),
-                'removed' => $removed->count(),
-            ]);
+            $preview = trans_choice($textKey, $counts['lowered'] ?: $counts['removed'], $counts);
 
             $chat->mark(
                 $origin,
@@ -55,7 +51,7 @@ final readonly class MarkFadedMemories implements Job
                 (string) Str::ulid(),
                 FadedMemoriesMark::KEY,
                 $preview,
-                ['memories' => $facts],
+                ['faded' => [...$removed, ...$lowered]],
             );
         }
     }

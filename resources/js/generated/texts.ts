@@ -325,6 +325,8 @@ export const texts = {
     "core.frontend.users.submit": "Add",
     "core.frontend.users.waiting": "{1} :joined can sign in, 1 has not joined yet|[2,*] :joined can sign in, :count have not joined yet",
     "core.frontend.users.you": "You",
+    "memory.frontend.faded_memories_mark.faded": "Faded",
+    "memory.frontend.faded_memories_mark.removed": "Removed",
     "profiles.frontend.image.adds": "Adds",
     "profiles.frontend.image.base": "Base image",
     "profiles.frontend.image.base_only": "None yet",

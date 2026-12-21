@@ -13,6 +13,7 @@ use Domain\Memory\Models\Memory;
 final readonly class FadedMemory
 {
     public function __construct(
+        public string $id,
         public int $number,
         public string $text,
         public int $weight,
@@ -20,26 +21,20 @@ final readonly class FadedMemory
     ) {}
 
     /**
+     * The memory a mark kept in its content.
+     *
+     * @param  array{id: string, number: int, text: string, weight: int, isRemoved: bool}  $kept
+     */
+    public static function fromMark(array $kept): self
+    {
+        return new self($kept['id'], $kept['number'], $kept['text'], $kept['weight'], $kept['isRemoved']);
+    }
+
+    /**
      * The memory as the compaction left it.
      */
     public static function fromMemory(Memory $memory): self
     {
-        return new self($memory->number, $memory->text, $memory->weight, $memory->status->is(MemoryStatus::Faded));
-    }
-
-    /**
-     * What became of the memory, with its text.
-     */
-    public function toLine(): string
-    {
-        if ($this->isRemoved) {
-            return __('memory.mark.faded_removed', ['memory' => $this->text]);
-        }
-
-        return __('memory.mark.faded_lowered', [
-            'from' => $this->weight + 1,
-            'to' => $this->weight,
-            'memory' => $this->text,
-        ]);
+        return new self($memory->id, $memory->number, $memory->text, $memory->weight, $memory->status->is(MemoryStatus::Faded));
     }
 }

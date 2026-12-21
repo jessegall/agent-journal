@@ -38,6 +38,16 @@ export type CreateMemoryData = {
 readonly text: string,
 readonly weight: number,
 };
+export type FadedMemoriesMarkData = {
+readonly removed: FadedMemoryData[],
+readonly faded: FadedMemoryData[],
+};
+export type FadedMemoryData = {
+readonly number: number,
+readonly text: string,
+readonly line: string,
+readonly href: string,
+};
 export type MemoryActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
