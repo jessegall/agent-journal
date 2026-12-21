@@ -107,8 +107,8 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
-     * The messages that start a reply of the reader. Between an agent and its subagent only the parent's do, while that
-     * work still stands.
+     * The messages that start a reply of the reader. Between an agent and its subagent the parent's do, while that
+     * work still stands, and the subagent's answer to it.
      *
      * @param  Collection<string, covariant MessageHeader>  $messages
      * @param  Actor  $reader
@@ -128,7 +128,7 @@ final readonly class ReplyTriggerResolver
             $isAddressed = ! $isAgents || in_array($message->id, $addressedIds, true);
 
             $isTrigger = Option::fromValue($assignments->first(self::sharedBy($message, $reader)))
-                ->map($this->isOwedTo($message, ?))
+                ->map(fn (AgentAssignment $work): bool => $this->isOwedTo($message, $work) || ($isAddressed && ! $work->isGivenBy($message->actorId)))
                 ->getOrElse($isAddressed);
 
             if ($isTrigger) {

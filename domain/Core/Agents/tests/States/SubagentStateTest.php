@@ -60,7 +60,7 @@ final class SubagentStateTest extends EngineTestCase
         $this->assertStringNotContainsString($brief, $this->sessionStartOf($child)->context->getOrElse(''));
     }
 
-    public function test_a_reply_to_the_newest_message_ends_the_assignment_and_starts_no_turn_of_the_parent(): void
+    public function test_a_reply_to_the_newest_message_ends_the_assignment_and_starts_a_turn_of_the_parent(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $followUpId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
@@ -75,7 +75,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->assertStringNotContainsString($followUp, $this->sessionStartOf($child)->context->getOrElse(''));
 
-        Queue::assertNotPushed(
+        Queue::assertPushed(
             ReplyToMessage::class,
             static fn (ReplyToMessage $reply): bool => $reply->actorId === $parent->actorId(),
         );
