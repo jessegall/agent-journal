@@ -12,11 +12,11 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this rule?',
-    'actions.deleted' => 'Rule deleted.',
+    'actions.deleted' => 'Rule deleted',
     'actions.edit' => 'Edit rule',
     'actions.label' => 'New rule',
     'actions.save' => 'Save',
-    'actions.saved' => 'Rule saved.',
+    'actions.saved' => 'Rule saved',
     'actions.text_label' => 'Rule',
     'actions.text_placeholder' => 'Rule',
 
@@ -86,8 +86,8 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Rule :number updated.',
-    'resource.created_notice' => 'Rule :number created.',
+    'resource.action_notice' => 'Rule :number updated',
+    'resource.created_notice' => 'Rule :number created',
 
     // ----------[ Status ]----------
 
