@@ -34,7 +34,7 @@ final class ChatDocumentPageTest extends EngineTestCase
                 ->has('record.title'));
     }
 
-    public function test_a_document_that_does_not_exist_is_not_found(): void
+    public function test_a_document_that_does_not_exist_opens_the_chat_alone(): void
     {
         [$chatId] = $this->dockedChat();
 
@@ -43,7 +43,7 @@ final class ChatDocumentPageTest extends EngineTestCase
                 'inbox' => $chatId,
                 'record' => $chatId,
             ]))
-            ->assertNotFound();
+            ->assertRedirect(route('chats.show', $chatId));
     }
 
     /**

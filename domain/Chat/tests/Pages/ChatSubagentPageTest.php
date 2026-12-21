@@ -95,7 +95,7 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagent.reader.leadingSection.title', __('chat.pages.subagents.interrupted_title')));
     }
 
-    public function test_a_subagent_of_another_chat_is_not_found(): void
+    public function test_a_subagent_of_another_chat_opens_the_chat_alone(): void
     {
         [$chatId, $runId] = $this->hostInChat();
         $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$this->actor()]);
@@ -103,7 +103,7 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->play($runId, 'claude', 'subagent start');
         $this->withExceptionHandling();
 
-        $this->open($other->id, $this->newestSubagentIn($chatId))->assertNotFound();
+        $this->open($other->id, $this->newestSubagentIn($chatId))->assertRedirect(route('chats.show', $other->id));
     }
 
     /**

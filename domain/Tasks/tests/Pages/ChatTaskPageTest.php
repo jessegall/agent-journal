@@ -46,7 +46,7 @@ final class ChatTaskPageTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->missing('layout.panel.backHref'));
     }
 
-    public function test_a_task_that_does_not_exist_is_not_found(): void
+    public function test_a_task_that_does_not_exist_opens_the_chat_alone(): void
     {
         [$chatId] = $this->dockedChat();
 
@@ -55,7 +55,7 @@ final class ChatTaskPageTest extends EngineTestCase
                 'inbox' => $chatId,
                 'record' => $chatId,
             ]))
-            ->assertNotFound();
+            ->assertRedirect(route('chats.show', $chatId));
     }
 
     /**

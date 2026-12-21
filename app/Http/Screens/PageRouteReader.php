@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Screens;
 
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Http\Middleware\CloseMissingPanel;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\ParentPage;
@@ -57,7 +58,9 @@ final readonly class PageRouteReader
             $path = $address->map(self::pathOf(...))->getOrCall(static fn (): string => ChildScreen::of($page)->key);
             $name = $address->map(self::nameOf(...))->getOrCall(static fn (): string => ChildScreen::of($page)->route);
 
-            return new Route("{$route->path}/{$path}", $name, $route->middleware);
+            $closing = $address->map(static fn (): string => CloseMissingPanel::class.":{$route->name}");
+
+            return new Route("{$route->path}/{$path}", $name, [...$route->middleware, ...$closing]);
         }
 
         throw ScreenRefused::withoutRoute($page);
