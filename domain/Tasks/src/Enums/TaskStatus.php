@@ -41,10 +41,10 @@ enum TaskStatus: string
     {
         return match ($this) {
             self::Open => __('tasks.status.label.open'),
-            self::Started => __('tasks.status.label.working'),
+            self::Started => __('tasks.status.label.started'),
             self::Blocked => __('tasks.status.label.blocked'),
             self::Testing => __('tasks.status.label.testing'),
-            self::Completed => __('tasks.status.label.done'),
+            self::Completed => __('tasks.status.label.completed'),
             self::Cancelled => __('tasks.status.label.cancelled'),
         };
     }

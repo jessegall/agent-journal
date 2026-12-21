@@ -140,11 +140,11 @@ return [
 
     'status.label.blocked' => 'Blocked',
     'status.label.cancelled' => 'Cancelled',
-    'status.label.done' => 'Done',
+    'status.label.completed' => 'Completed',
     'status.label.open' => 'Open',
     'status.label.testing' => 'Testing',
-    'status.label.working' => 'Working',
 
+    'status.label.started' => 'Started',
     // ----------[ Status Action ]----------
 
     'status_action.label.block' => 'Block',
