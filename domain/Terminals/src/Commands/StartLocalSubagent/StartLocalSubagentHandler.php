@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Commands\StartLocalSubagent;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -30,6 +31,7 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
         private ActorResolver $actors,
         private AgentsApi $agents,
         private CommandBus $commands,
+        private CurrentActor $current,
         private LocalSubagentLauncher $launcher,
         private ProjectsApi $projects,
     ) {}
@@ -89,7 +91,9 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
 
         $accountId = (string) Str::ulid();
 
-        $this->commands->dispatch(new CreateLocalAccountCommand($accountId, CreateLocalAccountData::new($provider)));
+        $this->current->actingAs($ownerId, fn (): mixed => $this->commands->dispatch(
+            new CreateLocalAccountCommand($accountId, CreateLocalAccountData::new($provider)),
+        ));
 
         return $accountId;
     }

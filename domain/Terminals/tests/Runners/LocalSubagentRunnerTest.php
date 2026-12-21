@@ -8,6 +8,8 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\TerminalDriver;
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Drivers\Data\TerminalSubagentStartData;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
@@ -25,6 +27,7 @@ use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatComma
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\LocalSubagentRunner;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -90,6 +93,19 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             ->assertNoContent();
 
         $this->assertStringContainsString('Not signed in.', $this->bodiesWrittenBy($receipt->inboxId, Agent::query()->findOrFail($receipt->agentId)->actor_id)[0]);
+    }
+
+    public function test_a_subagent_runs_on_the_login_its_user_has_on_that_computer(): void
+    {
+        $parent = $this->startedParent();
+        $login = (string) Str::ulid();
+        $this->asActor($parent->owner_id, fn (): mixed => $this->dispatch(
+            new CreateLocalAccountCommand($login, CreateLocalAccountData::new(new CodexAccountProvider())),
+        ));
+
+        $receipt = $this->dispatchedBy($parent);
+
+        $this->assertSame($login, Agent::query()->findOrFail($receipt->agentId)->account_id);
     }
 
     /**
