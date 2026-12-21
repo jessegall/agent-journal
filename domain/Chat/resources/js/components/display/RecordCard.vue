@@ -34,7 +34,7 @@ const cardTarget = useMenuTarget(() => ({
 
 <template>
     <article
-        class="flex flex-col gap-2 self-start rounded-field border border-line bg-bg-2 p-3"
+        class="flex max-w-full flex-col gap-2 self-start rounded-field border border-line bg-bg-2 p-3"
         :data-context-menu="card.contextMenu ? cardTarget.mark : undefined"
         data-record-card
     >
