@@ -38,6 +38,14 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The agents no other agent started, the newest first.
+     */
+    public static function main(): self
+    {
+        return self::all()->where(static fn (ModelQuery $query): ModelQuery => $query->main());
+    }
+
+    /**
      * The agents above that of the actor, at any depth; none for an agent no other started.
      */
     public static function above(string $actorId): self

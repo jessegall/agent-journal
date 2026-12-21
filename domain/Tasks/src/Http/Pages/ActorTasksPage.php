@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Attributes\Scoped;
 use App\Http\Scopes\RouteValue;
 use App\Http\Screens\Attributes\Route;
@@ -33,5 +35,14 @@ final class ActorTasksPage extends TasksPageLayout
     protected function stepsAbove(): array
     {
         return $this->path->resolve();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function shownHolder(): Option
+    {
+        return new Some(new RouteValue('actor')->of($this->layoutRequest));
     }
 }

@@ -104,7 +104,7 @@ final class ProjectShowPageTest extends EngineTestCase
                     DialogReferenceData::to(RequestFolderAccessCommand::class)->key,
                 ),
             )
-            ->where('reader.menu.groups.3.items.0.label', 'Delete'));
+            ->where('reader.menu.groups.4.items.0.label', 'Delete'));
     }
 
     public function test_a_project_without_files_says_how_to_give_it_some(): void

@@ -33,7 +33,7 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('frame.title', 'Tasks')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id)
-            ->where('results.items.0.line', 'Open'));
+            ->where('results.items.0.line', 'Open · Tester'));
     }
 
     public function test_without_autofill_the_landing_page_offers_no_agent(): void
@@ -151,7 +151,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->get('/tasks?filter=done')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.key', $written->id)
-            ->where('results.items.0.line', 'Completed')
+            ->where('results.items.0.line', 'Completed · Tester')
             ->has('filters.choices', 3)
             ->where('filters.choices.2.isCurrent', true));
     }

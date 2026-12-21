@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,5 +20,6 @@ final class ReaderFieldData extends JournalData
         public readonly string $value,
         public readonly bool $isCopyable,
         public readonly bool $isTime,
+        public readonly string|Optional $href = new Optional(),
     ) {}
 }

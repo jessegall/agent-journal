@@ -6,6 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -24,6 +25,7 @@ use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
+use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\ProjectLinkChoice;
@@ -59,9 +61,31 @@ final class ProjectActionsData extends RecordActionsData
         $actions = self::withFolderFormsOf($project, $files, self::linkActionOf($project));
 
         $withStorages = self::withStorageActionsOf($project, $actions);
-        $withDocker = $withStorages->withAction(self::dockerSwitchOf($project));
+        $withLetters = $withStorages->withForm(__('projects.actions.letters'), self::lettersFormOf($project));
+        $withDocker = $withLetters->withAction(self::dockerSwitchOf($project));
 
         return self::withPageDialogsOf($project, self::withFilesWorkOf($project, $withDocker));
+    }
+
+    /**
+     * The form that changes the letters before the number of the project's tasks.
+     */
+    private static function lettersFormOf(Project $project): CreationFormData
+    {
+        $field = CreationFieldData::text(
+            'shortName',
+            __('projects.actions.letters_label'),
+            $project->short_name,
+            new Some($project->short_name),
+        );
+
+        return CreationFormData::of(
+            DialogReferenceData::to(UpdateProjectCommand::class)->for('letters'),
+            __('projects.actions.letters'),
+            [$field],
+            __('projects.actions.letters_submit'),
+            ReaderActionAddress::of(UpdateProjectCommand::class, $project->id, []),
+        );
     }
 
     /**

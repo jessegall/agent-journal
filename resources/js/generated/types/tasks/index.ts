@@ -69,6 +69,17 @@ readonly isImportant: boolean,
 export type MoveTaskData = {
 readonly project: string,
 };
+export type ProjectTasksPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type TaskActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],

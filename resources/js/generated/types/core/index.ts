@@ -1103,6 +1103,10 @@ readonly targetType: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
+export type ListFilterGroupData = {
+readonly title: string,
+readonly choices: PageLinkData[],
+};
 export type ListFiltersData = {
 readonly listHref: string,
 readonly choices: PageLinkData[],
@@ -1110,6 +1114,8 @@ readonly search: ListSearchData | null,
 readonly noneHere: PageNoticeData | null,
 readonly filterLabel: string,
 readonly removeLabel: string,
+readonly clearHref: string,
+readonly groups: ListFilterGroupData[],
 };
 export type ListFrameData = {
 readonly title: string,
@@ -1695,6 +1701,7 @@ readonly label: string,
 readonly value: string,
 readonly isCopyable: boolean,
 readonly isTime: boolean,
+readonly href?: string,
 };
 export type ReaderLineData = {
 readonly text: string,

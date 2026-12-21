@@ -142,7 +142,7 @@ function recordNavigation(): RecordNavigation {
 function clearNarrowing(): void {
     if (isSearched.value) return search("");
 
-    router.get(props.filters.choices[0].href, {}, { preserveState: true, replace: true, only: FILTERING_ONLY });
+    router.get(props.filters.clearHref, {}, { preserveState: true, replace: true, only: FILTERING_ONLY });
 }
 
 function search(words: string): void {

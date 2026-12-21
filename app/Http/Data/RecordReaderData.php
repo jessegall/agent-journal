@@ -224,6 +224,14 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
+     * The reader with one more labelled value that opens the page it names.
+     */
+    public function withLinkedField(string $label, string $value, string $href): static
+    {
+        return $this->withFieldOf($label, $value, ['href' => $href]);
+    }
+
+    /**
      * The reader with one more labelled time, shown in the viewer's own time zone.
      */
     public function withTimeField(string $label, CarbonImmutable $time): static
@@ -465,7 +473,7 @@ class RecordReaderData extends JournalData implements Contextual
      *
      * @param  string  $label
      * @param  string  $value
-     * @param  array{isCopyable?: true, isTime?: true}  $traits
+     * @param  array{isCopyable?: true, isTime?: true, href?: string}  $traits
      * @return static
      */
     private function withFieldOf(string $label, string $value, array $traits = []): static

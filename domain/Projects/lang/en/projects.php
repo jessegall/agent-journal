@@ -32,6 +32,9 @@ return [
     'actions.folder_unlinked' => 'The folder is unlinked.',
     'actions.keep_files' => 'Keep files',
     'actions.label' => 'New project',
+    'actions.letters' => 'Change letters',
+    'actions.letters_label' => 'Letters before the number of its tasks',
+    'actions.letters_submit' => 'Save letters',
     'actions.link' => 'Link folder',
     'actions.make_place' => 'Create folder',
     'actions.making_place' => 'Creating folder…',
@@ -717,6 +720,7 @@ return [
 
     'page.about.added' => 'Added',
     'page.about.added_by' => 'Added by',
+    'page.about.letters' => 'Letters',
     'page.about.number' => 'Number',
     'page.about.title' => 'About',
     'page.agents.none' => 'No agent works in this project. Start a chat, and choose who works in it.',

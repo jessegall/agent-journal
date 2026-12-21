@@ -80,6 +80,14 @@ final class ProjectPageData extends JournalData
     }
 
     /**
+     * The page with one more fact about the project.
+     */
+    public function withField(ReaderFieldData $field): self
+    {
+        return clone ($this, ['fields' => [...$this->fields, $field]]);
+    }
+
+    /**
      * The page with the notice before the others.
      */
     public function withNotice(ProjectNoticeData $notice): self

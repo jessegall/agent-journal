@@ -28,7 +28,7 @@ final readonly class TaskPanelItemSource implements PanelItemSource
     #[Override]
     public function itemsOf(array $recordIds): array
     {
-        $tasks = Task::query()->findMany($recordIds)->load('lastLog')->sortBy(self::positionOf(...));
+        $tasks = Task::query()->findMany($recordIds)->load(['holder', 'lastLog'])->sortBy(self::positionOf(...));
 
         return array_values(TaskPanelItemData::collect($tasks->all()));
     }

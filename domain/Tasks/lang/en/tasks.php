@@ -5,9 +5,12 @@ declare(strict_types=1);
 return [
     // ----------[ Actions ]----------
 
+    'actions.copy_reference' => 'Copy reference',
     'actions.delete_question' => 'Delete this task?',
     'actions.deleted' => 'Task deleted.',
+    'actions.give' => 'Give to…',
     'actions.label' => 'New task',
+    'actions.move' => 'Move to…',
 
     // ----------[ Addressed Record ]----------
 
@@ -50,6 +53,8 @@ return [
     // ----------[ Creation Forms ]----------
 
     'creation_forms.label.brief' => 'Brief',
+    'creation_forms.label.holder' => 'Who has it',
+    'creation_forms.label.project' => 'Project',
     'creation_forms.label.title' => 'Title',
     'creation_forms.placeholder.what_done_looks' => 'What done looks like',
     'creation_forms.placeholder.what_needs_doing' => 'What needs doing',
@@ -68,6 +73,7 @@ return [
 
     // ----------[ Filters ]----------
 
+    'filters.groups.all' => 'All',
     'filters.list.label.all' => 'All',
     'filters.list.label.done' => 'Done',
     'filters.list.label.open' => 'Open',
@@ -76,10 +82,17 @@ return [
 
     'from_task.with_meta' => 'Task :number',
 
+    // ----------[ Give Dialog ]----------
+
+    'give_dialog.submit' => 'Give',
+    'give_dialog.title' => 'Give task :task to',
+
     // ----------[ Holder ]----------
 
     'holder.anyone' => 'Anyone',
+    'holder.me' => 'Me',
     'holder.needed' => 'Needs somebody',
+    'holder.waits_for_terminal' => 'Waits until its terminal is opened',
 
     // ----------[ Landing ]----------
 
@@ -88,6 +101,7 @@ return [
     'landing.line.open' => ':count open',
     'landing.line.testing' => ':count testing',
     'landing.line.working' => ':count working',
+    'landing.needs_holder' => 'Needs somebody',
     'landing.next' => 'Next',
     'landing.open' => 'Open',
     'landing.task_line' => 'Task :number · :detail',
@@ -139,6 +153,11 @@ return [
     'mcp.tools.update.task.description' => 'The id of the task.',
     'mcp.tools.update.title.description' => 'The new title.',
 
+    // ----------[ Move Dialog ]----------
+
+    'move_dialog.submit' => 'Move',
+    'move_dialog.title' => 'Move task :task to',
+
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Tasks',
@@ -153,6 +172,12 @@ return [
     // ----------[ Project ]----------
 
     'project.none' => 'No project',
+    'project.unknown' => 'Not chosen yet',
+
+    // ----------[ Project Part ]----------
+
+    'project_part.count' => ':open to do, :total in all',
+    'project_part.label' => 'Tasks',
 
     // ----------[ Project Records ]----------
 

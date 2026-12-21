@@ -43,10 +43,15 @@ use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Http\ChatTaskSource;
+use Domain\Tasks\Http\Extensions\ProjectTasksPart;
+use Domain\Tasks\Http\Extensions\TaskPlaceReaderExtension;
 use Domain\Tasks\Http\Menus\AgentTasksMenuExtension;
+use Domain\Tasks\Http\Menus\ProjectTasksMenuExtension;
+use Domain\Tasks\Http\Menus\TaskReferenceMenuExtension;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
 use Domain\Tasks\Http\Pages\ChatTaskPage;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
+use Domain\Tasks\Http\Pages\ProjectTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
@@ -106,6 +111,7 @@ use Override;
         TasksIndexPage::class,
         TaskShowPage::class,
         ActorTasksPage::class,
+        ProjectTasksPage::class,
         ChatTasksPage::class,
         ChatTaskPage::class,
     ],
@@ -120,6 +126,10 @@ use Override;
         AgentTasksMenuExtension::class,
         DispatchedTasks::class,
         ProjectTasks::class,
+        ProjectTasksMenuExtension::class,
+        ProjectTasksPart::class,
+        TaskPlaceReaderExtension::class,
+        TaskReferenceMenuExtension::class,
     ],
 )]
 final readonly class TasksDomain implements Domain

@@ -30,7 +30,8 @@ final class TaskPanelItemData extends PanelItemData
     ];
 
     /**
-     * The task in the group of its status, with its number, and its last change below its title while it is under way.
+     * The task in the group of its status, with its number, and below its title who has it, with its last change while it
+     * is under way.
      */
     public static function fromTask(Task $task): PanelItemData
     {
@@ -49,7 +50,7 @@ final class TaskPanelItemData extends PanelItemData
         }
 
         if ($task->status->is(TaskStatus::Open) || $task->hasEnded()) {
-            return $item;
+            return $item->withLine($task->holderName());
         }
 
         return $item->withLine(self::lineOf($task));
@@ -66,11 +67,11 @@ final class TaskPanelItemData extends PanelItemData
     }
 
     /**
-     * When the task last changed, with its newest log line when it has one.
+     * Who has the task and when it last changed, with its newest log line when it has one.
      */
     private static function lineOf(Task $task): string
     {
-        $parts = [$task->lastChangeAt()->ago(), $task->lastLog?->text];
+        $parts = [$task->holderName(), $task->lastChangeAt()->ago(), $task->lastLog?->text];
 
         return implode(' · ', array_filter($parts));
     }

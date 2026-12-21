@@ -4,12 +4,15 @@ import { router } from "@inertiajs/vue3";
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
+import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
-import type { ListFiltersData, PageLinkData } from "@/generated/types/core";
+import MenuSeparator from "@components/menu/MenuSeparator.vue";
+import type { ListFiltersData } from "@/generated/types/core";
 
 /**
  * A list's filters behind one button, with how many records each holds. The first choice is no filter; while another is
- * on, the button holds its name and a cross that takes it off.
+ * on, the button holds its name and a cross that takes it off. What else a list is narrowed by stands below, each under
+ * its title.
  */
 
 // ----------[ Setup ]----------
@@ -21,7 +24,13 @@ const props = defineProps<{
 
 // ----------[ Computed ]----------
 
-const chosen = computed(() => props.filters.choices.slice(1).find((filter) => filter.isCurrent));
+const chosen = computed(() =>
+    [props.filters.choices, ...props.filters.groups.map((group) => group.choices)]
+        .flatMap((choices) => choices.slice(1))
+        .filter((filter) => filter.isCurrent)
+        .map((filter) => filter.label)
+        .join(" · "),
+);
 
 const triggerLook = computed(() =>
     chosen.value
@@ -31,30 +40,37 @@ const triggerLook = computed(() =>
 
 // ----------[ Methods ]----------
 
-function choose(filter: PageLinkData): void {
-    router.get(filter.href, {}, { preserveState: true, preserveScroll: true, replace: true, only: props.only });
+function choose(href: string): void {
+    router.get(href, {}, { preserveState: true, preserveScroll: true, replace: true, only: props.only });
 }
 </script>
 
 <template>
     <div class="flex flex-none items-center" data-page-filters>
-        <Menu
-            :label="chosen ? `${filters.filterLabel}: ${chosen.label}` : filters.filterLabel"
-            :trigger-class="triggerLook"
-        >
+        <Menu :label="chosen ? `${filters.filterLabel}: ${chosen}` : filters.filterLabel" :trigger-class="triggerLook">
             <template #trigger>
                 <Icon name="filter" :size="chosen ? 14 : 16" />
                 <template v-if="chosen">
-                    <span data-chosen-filter>{{ chosen.label }}</span>
+                    <span class="max-w-30 truncate sm:max-w-64" data-chosen-filter>{{ chosen }}</span>
                 </template>
             </template>
             <template v-for="filter in filters.choices" :key="filter.label">
-                <MenuItem radio :checked="filter.isCurrent" @click="choose(filter)">
+                <MenuItem radio :checked="filter.isCurrent" @click="choose(filter.href)">
                     {{ filter.label }}
                     <template v-if="filter.count !== undefined" #trailing>
                         <span class="tabular-nums" data-filter-count>{{ filter.count }}</span>
                     </template>
                 </MenuItem>
+            </template>
+            <template v-for="group in filters.groups" :key="group.title">
+                <MenuSeparator />
+                <MenuGroup :label="group.title">
+                    <template v-for="filter in group.choices" :key="filter.href">
+                        <MenuItem radio :checked="filter.isCurrent" @click="choose(filter.href)">
+                            {{ filter.label }}
+                        </MenuItem>
+                    </template>
+                </MenuGroup>
             </template>
         </Menu>
         <template v-if="chosen">
@@ -63,7 +79,7 @@ function choose(filter: PageLinkData): void {
                 :title="filters.removeLabel"
                 class="grid h-7 w-6.5 place-items-center rounded-r-full bg-sel text-text-3 hover:text-text"
                 data-remove-filter
-                @click="choose(filters.choices[0])"
+                @click="choose(filters.clearHref)"
             >
                 <Icon name="close" :size="12" />
             </BaseButton>
