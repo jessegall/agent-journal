@@ -12,6 +12,7 @@ use Domain\Chat\Data\AgentMessageData;
 use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Data\ChatMessageRecordData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Data\RecordCardData;
@@ -47,6 +48,7 @@ final readonly class ChatEntryFactory
      * @param  bool  $isMember  whether the viewer is in the chat
      * @param  RecordPanelRegistry  $panels
      * @param  array<string, MessageBox>  $boxes  what the boxes of messages between agents hold, by the id of their mark
+     * @param  array<string, list<RecordReference>>  $madeRecords  what was made of each message, by its id
      */
     public function __construct(
         private array $authorsByActorId,
@@ -59,6 +61,7 @@ final readonly class ChatEntryFactory
         private bool $isMember,
         private RecordPanelRegistry $panels,
         private array $boxes,
+        private array $madeRecords,
     ) {}
 
     /**
@@ -94,7 +97,30 @@ final readonly class ChatEntryFactory
             $this->deliveryOf($message),
             $this->attachmentsOf($message),
             $this->reactionsOf($message),
+            $this->recordsOf($message),
         );
+    }
+
+    /**
+     * What was made of the message, each a link that opens it beside the chat; a record that is gone or has no place
+     * there is left out.
+     *
+     * @param  MessageContract  $message
+     * @return list<ChatMessageRecordData>
+     */
+    private function recordsOf(MessageContract $message): array
+    {
+        $records = [];
+
+        foreach ($this->madeRecords[$message->id] ?? [] as $record) {
+            foreach ($this->cardOf($record) as $card) {
+                foreach ($this->panels->addressOf($message->inboxId, $record) as $address) {
+                    $records[] = ChatMessageRecordData::ofCard($card, $address);
+                }
+            }
+        }
+
+        return $records;
     }
 
     /**

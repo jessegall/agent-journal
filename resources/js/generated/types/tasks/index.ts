@@ -1,4 +1,4 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, BreadcrumbData, RecordReaderData, PanelItemData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, BreadcrumbData, ReaderSectionData, RecordReaderData, PanelItemData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderNoticeData, ReaderOutlineData } from '../core';
 import { ChatSwitcherData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ActorTasksPage = {
 results?: ListResultsData,
@@ -12,6 +12,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatTaskPage = {
+messages: ReaderSectionData,
 timeline?: TimelineData,
 record?: RecordReaderData,
 chatSwitcher?: ChatSwitcherData,
@@ -49,6 +50,7 @@ readonly title: string,
 readonly brief: string | null,
 readonly priority: number,
 readonly complexity: string | null,
+readonly messages: string[],
 };
 export type CreateTaskLogData = {
 readonly text: string,
@@ -166,6 +168,7 @@ readonly complexity: number | null,
 };
 export type TaskShowPage = {
 reader?: RecordReaderData,
+messages: ReaderSectionData,
 timeline?: TimelineData,
 results?: ListResultsData,
 frame?: ListFrameData,

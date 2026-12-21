@@ -75,12 +75,21 @@ const agentMessage: ChatEntryData = {
     groupLine: null,
     agentMessage: null,
     isEdited: false,
+    records: [],
     href: null,
     textBlocks: [],
     dialogHeight: null,
 };
 
 describe("ChatMessage", () => {
+    it("links to what was made of it", () => {
+        const record = { label: "Task 24", title: "Fix the socket", icon: "todos" as const, href: "/chats/a/tasks/b" };
+        const message = draw({ message: { ...agentMessage, records: [record] }, showsName: false });
+
+        expect(message.get("[data-chat-record]").attributes("href")).toBe("/chats/a/tasks/b");
+        expect(message.get("[data-chat-record]").text()).toContain("Fix the socket");
+    });
+
     it("says quietly that its writer changed it", () => {
         const plain = draw({ message: agentMessage, showsName: false });
         const changed = draw({ message: { ...agentMessage, isByViewer: true, isEdited: true }, showsName: false });

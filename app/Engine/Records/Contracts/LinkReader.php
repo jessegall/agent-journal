@@ -21,6 +21,15 @@ interface LinkReader
     public function subjectsOf(RecordReference $record): array;
 
     /**
+     * What each of the records of the class is about, by its id; a record that is about nothing is left out.
+     *
+     * @param  class-string<RootModel>  $class
+     * @param  list<string>  $ids
+     * @return array<string, list<RecordReference>>
+     */
+    public function subjectsOfAll(string $class, array $ids): array;
+
+    /**
      * The ids of the records of the class that are about the subject, in the order of their links; a record that only
      * mentions it is left out.
      *

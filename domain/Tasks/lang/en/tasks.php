@@ -87,6 +87,7 @@ return [
     'mcp.tools.create.brief.description' => 'What to do and when it is done.',
     'mcp.tools.create.complexity.description' => 'How hard it is, from 1 for a line or two to 5 for a design with risk; leave it out when you do not know.',
     'mcp.tools.create.description' => 'Creates an open task with the next task number.',
+    'mcp.tools.create.messages.description' => 'The ids of the messages the task comes from, such as the one that asks for it: each then shows a link to the task.',
     'mcp.tools.create.priority.description' => 'How soon it is to be done, from 0 to 50: 10 is low, 20 normal, 30 high and 40 critical; a number between two puts it just above or below the others.',
     'mcp.tools.create.title.description' => 'What the task is, in one line.',
     'mcp.tools.create_log.description' => 'Writes a log line on a task.',
@@ -132,6 +133,7 @@ return [
     'reader.important' => 'Important',
     'reader.important_only' => 'Important only',
     'reader.last_log' => 'Last log :time',
+    'reader.messages' => 'From the chat',
     'reader.more_log' => 'Show older lines',
     'reader.priority' => 'Priority',
 

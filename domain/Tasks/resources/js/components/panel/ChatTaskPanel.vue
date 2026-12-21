@@ -8,7 +8,7 @@ import type { ChatTaskPage } from "@generated/types/tasks";
 
 // ----------[ Setup ]----------
 
-defineProps<Partial<Pick<ChatTaskPage, "record" | "timeline">>>();
+defineProps<Partial<Pick<ChatTaskPage, "record" | "messages" | "timeline">>>();
 
 defineOptions({
     inheritAttrs: false,
@@ -16,5 +16,7 @@ defineOptions({
 </script>
 
 <template>
-    <template v-if="record && timeline"><TaskReader :reader="record" :timeline="timeline" /></template>
+    <template v-if="record && messages && timeline">
+        <TaskReader :reader="record" :messages="messages" :timeline="timeline" />
+    </template>
 </template>

@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Contracts\LinkReader;
 use App\Models\User;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryListData;
@@ -28,6 +29,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
 
 /**
@@ -49,6 +51,7 @@ final readonly class ChatEntryReader
         private RecordPanelRegistry $panels,
         private MessageBoxReader $boxes,
         private InsertedTextNames $insertedTexts,
+        private LinkReader $links,
     ) {}
 
     /**
@@ -135,10 +138,11 @@ final readonly class ChatEntryReader
 
         $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
         $records = $marks->flatMap(static fn (ChatMark $mark): array => [...$mark->record(), ...$mark->openedRecord()])->values()->all();
+        $madeRecords = $this->links->subjectsOfAll(Message::class, $messages->keys()->all());
         $authorsByActorId = $this->authorsOf($actorIds);
         $viewerId = $viewer->actorId();
         $isAgentAway = $this->chatAgents->isAgentAway($inbox);
-        $cardsByRecord = $this->cards->cardsOf($records);
+        $cardsByRecord = $this->cards->cardsOf([...$records, ...array_merge(...array_values($madeRecords))]);
         $shownTexts = $this->insertedTexts->textsOf($this->numbers->textsOf($bodies));
         $isMember = in_array($viewer->actorId(), $inbox->memberActorIds(), true);
 
@@ -153,6 +157,7 @@ final readonly class ChatEntryReader
             $isMember,
             $this->panels,
             $boxes,
+            $madeRecords,
         );
     }
 

@@ -194,6 +194,19 @@ final class Link extends RootModel
     }
 
     /**
+     * Limits the links to those that go from one of the records of the type.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $type
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function startingAtAny(Builder $query, string $type, array $ids): void
+    {
+        $query->where('source_type', $type)->whereIn('source_id', $ids);
+    }
+
+    /**
      * Limits the links to those that go from a record of the type to the record.
      *
      * @param  Builder<self>  $query

@@ -6,6 +6,7 @@ namespace Domain\Tasks\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Tasks\Enums\TaskPriority;
@@ -20,6 +21,7 @@ final class CreateTaskData extends CommandData
     /**
      * @param  string  $title
      * @param  Option<string>  $brief  none for a task made without one
+     * @param  list<string>  $messages  the ids of the messages the task comes from
      */
     public function __construct(
         #[Trimmed]
@@ -30,6 +32,9 @@ final class CreateTaskData extends CommandData
         public readonly int $priority = TaskPriority::Normal->value,
         #[Between(1, 5)]
         public readonly Option $complexity = new None(),
+        #[ChildValue]
+        #[Max(20)]
+        public readonly array $messages = [],
     ) {}
 
     /**
@@ -37,6 +42,7 @@ final class CreateTaskData extends CommandData
      *
      * @param  string  $title
      * @param  string|Option<string>|null  $brief
+     * @param  list<string>  $messages
      * @return static
      */
     public static function new(
@@ -44,6 +50,7 @@ final class CreateTaskData extends CommandData
         string|Option|null $brief = null,
         int $priority = TaskPriority::Normal->value,
         int|Option|null $complexity = null,
+        array $messages = [],
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

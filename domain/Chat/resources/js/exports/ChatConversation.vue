@@ -524,9 +524,12 @@ function spaceBelow(index: number): string {
     return turns.value[index + 1]?.continuesRun === true ? "mb-0" : "mb-2";
 }
 
-/** Opens at the newest message; only a chat whose first unread one is so far back that the newest is not read yet opens there. */
+/** Opens at the message the address names, or else at the newest; only a chat whose first unread one is so far back that the newest is not read yet opens there. */
 async function openAtNewest(): Promise<void> {
     await nextTick();
+
+    if (goToMessage(messageIdIn(window.location.hash))) return;
+
     const firstUnreadKey = props.entries.firstUnreadKey;
     const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
 
@@ -541,7 +544,7 @@ function followReplyLine(event: MouseEvent): void {
 
     if (line === null) return;
 
-    const id = line.hash.slice("#message-".length);
+    const id = messageIdIn(line.hash);
 
     event.preventDefault();
 
@@ -566,6 +569,11 @@ function goToNewest(): void {
         preserveUrl: true,
         onSuccess: () => void followAgain(),
     });
+}
+
+/** The message an address or a reply line names behind its #. */
+function messageIdIn(hash: string): string {
+    return hash.slice("#message-".length);
 }
 
 function goToMessage(id: string): boolean {

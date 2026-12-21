@@ -31,6 +31,21 @@ final readonly class LinkReader implements Contracts\LinkReader
      * {@inheritDoc}
      */
     #[Override]
+    public function subjectsOfAll(string $class, array $ids): array
+    {
+        $subjects = [];
+
+        foreach (Link::query()->startingAtAny(new $class()->getMorphClass(), $ids)->oldest('id')->get() as $link) {
+            $subjects[$link->source_id][] = $link->target();
+        }
+
+        return $subjects;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function idsWithSubject(RecordReference $subject, string $class): array
     {
         return Link::query()

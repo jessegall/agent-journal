@@ -6,6 +6,7 @@ namespace Domain\Tasks\Http\Pages;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\ReaderSectionData;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Attributes\SharedTab;
@@ -13,6 +14,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatRecordPanelPageLayout;
 use Domain\Tasks\Data\TimelineData;
 use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Http\Resolvers\TaskMessagesResolver;
 use Domain\Tasks\Http\Resolvers\TaskTimelineResolver;
 use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,6 +29,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ChildAddress('tasks/{record}', 'chats.tasks.show')]
 final class ChatTaskPage extends ChatRecordPanelPageLayout
 {
+    /**
+     * The messages the task comes from.
+     */
+    #[DataResolver(TaskMessagesResolver::class)]
+    public ReaderSectionData $messages;
+
     /**
      * The task's log grouped by day, read again after each event of a task.
      */

@@ -72,6 +72,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  Option<string>  $groupLine  the words for several of these lines after each other, with :count in them
      * @param  Option<AgentMessageData>  $agentMessage  the box of messages between agents; none for any other entry
      * @param  bool  $isEdited  whether the writer of a message changed its text
+     * @param  list<ChatMessageRecordData>  $records  what was made of a message, such as a task
      */
     public function __construct(
         #[Ulid]
@@ -104,6 +105,8 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly Option $groupLine = new None(),
         public readonly Option $agentMessage = new None(),
         public readonly bool $isEdited = false,
+        #[DataCollectionOf(ChatMessageRecordData::class)]
+        public readonly array $records = [],
     ) {}
 
     /**
@@ -128,6 +131,7 @@ final class ChatEntryData extends JournalData implements Contextual
         MessageDelivery $delivery,
         array $attachments,
         array $reactions,
+        array $records,
     ): self {
         $html = SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept);
         $textBlocks = TextBlockData::listOf($shownText, $message->id, LineBreakStyle::Kept);
@@ -154,6 +158,7 @@ final class ChatEntryData extends JournalData implements Contextual
             false,
             $textBlocks,
             isEdited: $message->version > 1,
+            records: $records,
         );
     }
 

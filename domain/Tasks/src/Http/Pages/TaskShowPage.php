@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
+use App\Http\Data\ReaderSectionData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
@@ -15,6 +16,7 @@ use Domain\Tasks\Data\TimelineData;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Layouts\TasksPageLayout;
 use Domain\Tasks\Http\Requests\TaskRequest;
+use Domain\Tasks\Http\Resolvers\TaskMessagesResolver;
 use Domain\Tasks\Http\Resolvers\TaskTimelineResolver;
 use Inertia\LiveProp;
 use Override;
@@ -36,6 +38,12 @@ final class TaskShowPage extends TasksPageLayout
 
     #[RecordReader(TaskRequest::class)]
     public LiveProp|RecordReaderData $reader;
+
+    /**
+     * The messages the task comes from.
+     */
+    #[DataResolver(TaskMessagesResolver::class)]
+    public ReaderSectionData $messages;
 
     /**
      * The task's log grouped by day, read again after each event of a task.

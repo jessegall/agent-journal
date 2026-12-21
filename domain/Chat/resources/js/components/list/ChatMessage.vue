@@ -9,6 +9,7 @@ import { messageTime } from "@shared/format";
 import MessageControls from "../conversation/MessageControls.vue";
 import MessageReplyLine from "../conversation/MessageReplyLine.vue";
 import MessageFiles from "./MessageFiles.vue";
+import MessageRecords from "./MessageRecords.vue";
 import ChatBubble from "../display/ChatBubble.vue";
 import WrittenText from "../display/WrittenText.vue";
 import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
@@ -144,6 +145,9 @@ function run(item: MenuItemData): void {
                 </span>
             </template>
         </ChatBubble>
+        <template v-if="message.records.length > 0">
+            <MessageRecords :records="message.records" :class="{ 'self-end': message.isByViewer }" />
+        </template>
         <MessageControls
             :message="message"
             :controls="controls"

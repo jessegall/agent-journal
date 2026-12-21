@@ -196,6 +196,7 @@ readonly href: string | null,
 readonly groupLine: string | null,
 readonly agentMessage: AgentMessageData | null,
 readonly isEdited: boolean,
+readonly records: ChatMessageRecordData[],
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {
@@ -303,6 +304,12 @@ readonly isInline: boolean,
 readonly openedRecord: string | null,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record' | 'agent-messages';
+export type ChatMessageRecordData = {
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly href: string,
+};
 export type ChatNameReply = {
 readonly name: string,
 };
