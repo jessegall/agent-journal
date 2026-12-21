@@ -160,6 +160,7 @@ export const texts = {
     "comments.frontend.chat.comment_on": "Comment on",
     "comments.frontend.chat.less": "Show less",
     "comments.frontend.chat.more": "Show all",
+    "comments.frontend.chat.no_answer": "No answer yet",
     "comments.frontend.chat.open": "Open",
     "comments.frontend.panel.comment": "Comment",
     "comments.frontend.panel.empty": "No comments yet",

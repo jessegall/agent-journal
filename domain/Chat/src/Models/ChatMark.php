@@ -155,6 +155,7 @@ final class ChatMark extends RootModel
 
     /**
      * Creates the chat mark of the actor in an inbox, showing a tool call when it is given one.
+     * A record already shown in that inbox keeps its original mark.
      *
      * @param  Actor  $actor
      * @param  InboxContract  $inbox
@@ -171,6 +172,14 @@ final class ChatMark extends RootModel
         CreateChatMarkData $data,
     ): self {
         self::assertWrittenBy($writer, $inbox, $data);
+
+        if ($data->type->is(ChatMarkType::Record)) {
+            $record = RecordReference::fromText($data->subject);
+
+            foreach (self::query()->inInbox($inbox->id)->forRecord($record)->option() as $shown) {
+                return $shown;
+            }
+        }
 
         $mark = self::linkedTo($actor, $inbox, $toolCall);
 
