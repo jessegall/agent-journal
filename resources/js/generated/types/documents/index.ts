@@ -1,4 +1,4 @@
-import { RecordReaderData, BreadcrumbData, PanelItemData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, EditorTextData, ChildScreenTabData, PagePanelData, EditorDetailData, ListItemGroupData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
+import { RecordReaderData, BreadcrumbData, PanelItemData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, EditorTextData, ChildScreenTabData, PagePanelData, EditorDetailData, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
 import { ChatSwitcherData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { CommentPanelData } from '../comments';
 export type ChatDocumentPage = {
@@ -121,6 +121,8 @@ readonly section: string | null,
 export type DocumentPanelItemData = {
 readonly group: ListItemGroupData | null,
 readonly note: string | null,
+readonly setting: ReaderSettingData | null,
+readonly complexity: number | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -166,6 +168,7 @@ readonly iconStatus?: IconStatus,
 readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
+readonly hasFoldedBody: boolean,
 };
 export type DocumentReadingData = {
 readonly document: number,

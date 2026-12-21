@@ -6,6 +6,9 @@ import ListItem from "@components/list/ListItem.vue";
 import PanelItemIcon from "@components/list/PanelItemIcon.vue";
 import type { PanelItemData } from "@/generated/types/core";
 import { isLargeItem } from "@shared/panelItems";
+import LevelMark from "@components/display/LevelMark.vue";
+import SettingMenu from "@components/reader/SettingMenu.vue";
+import { translate } from "@shared/translate";
 import { useShownPaths } from "@shared/shownPath";
 
 /**
@@ -30,6 +33,12 @@ const { shown } = useShownPaths();
 const isLarge = computed(() => isLargeItem(props.item));
 const hasEnded = computed(() => props.item.group?.isFolded === true);
 
+const complexityTitle = computed(() =>
+    props.item.complexity === null
+        ? undefined
+        : translate("core.frontend.list.panel_list_item.complexity", { complexity: props.item.complexity }),
+);
+
 const noteWhileMenuShows = computed(() =>
     props.item.contextMenu
         ? "group-focus-within/item:opacity-0 group-hover/item:opacity-0 group-has-aria-expanded/item:opacity-0 pointer-coarse:mr-8 pointer-coarse:opacity-100!"
@@ -38,7 +47,7 @@ const noteWhileMenuShows = computed(() =>
 </script>
 
 <template>
-    <div class="group/item relative scroll-my-8" :data-panel-item="item.key">
+    <div class="group/item @container relative scroll-my-8" :data-panel-item="item.key">
         <component
             :is="item.href ? Link : 'div'"
             :href="item.href ?? undefined"
@@ -59,6 +68,17 @@ const noteWhileMenuShows = computed(() =>
                 </template>
                 <template v-if="item.line" #subline>{{ shown(item.line) }}</template>
                 <template v-if="item.note" #trail>
+                    <template v-if="item.setting">
+                        <span class="flex flex-none items-center gap-2 pr-9">
+                            <span
+                                class="hidden @[430px]:inline-flex"
+                                :title="complexityTitle"
+                                data-panel-item-complexity
+                            >
+                                <LevelMark mark="complexity" :level="item.complexity" />
+                            </span>
+                        </span>
+                    </template>
                     <span
                         class="min-w-7 flex-none text-right text-small text-text-4 tabular-nums"
                         :class="noteWhileMenuShows"
@@ -69,6 +89,14 @@ const noteWhileMenuShows = computed(() =>
                 </template>
             </ListItem>
         </component>
+        <template v-if="item.setting">
+            <SettingMenu
+                class="absolute top-1/2 right-12 z-1 -translate-y-1/2"
+                mark-only
+                :setting="item.setting"
+                :subject="shown(item.label)"
+            />
+        </template>
         <template v-if="item.contextMenu">
             <HoverItemMenu class="right-3" :mark="item.contextMenu.mark" :subject="shown(item.label)" />
         </template>

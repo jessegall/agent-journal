@@ -67,6 +67,7 @@ readonly iconStatus?: IconStatus,
 readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
+readonly hasFoldedBody: boolean,
 };
 export type InboxResource = {
 readonly id: string,

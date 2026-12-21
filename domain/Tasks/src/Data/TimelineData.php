@@ -20,6 +20,7 @@ final class TimelineData extends JournalData
      * @param  string  $title
      * @param  list<TimelineEntryData>  $entries
      * @param  int  $count  how many lines the whole log has
+     * @param  bool  $hasImportant  whether any line of the log is important
      * @param  bool  $isImportantOnly  whether only the important lines show
      * @param  Option<int>  $nextLineCount  how many lines to show with older ones; none once all lines show
      * @param  string  $moreLabel  the button that shows older lines
@@ -32,6 +33,7 @@ final class TimelineData extends JournalData
         #[DataCollectionOf(TimelineEntryData::class)]
         public readonly array $entries,
         public readonly int $count,
+        public readonly bool $hasImportant,
         public readonly bool $isImportantOnly,
         public readonly Option $nextLineCount,
         public readonly string $moreLabel,

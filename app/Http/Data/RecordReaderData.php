@@ -85,6 +85,7 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly ReaderStateData|Optional $state = new Optional(),
         public readonly string|Optional $bodyTitle = new Optional(),
         public readonly ReaderSectionData|Optional $leadingSection = new Optional(),
+        public readonly bool $hasFoldedBody = false,
     ) {}
 
     /**
@@ -128,6 +129,14 @@ class RecordReaderData extends JournalData implements Contextual
     public function withBodyTitle(string $title): static
     {
         return clone ($this, ['bodyTitle' => $title]);
+    }
+
+    /**
+     * The reader showing only the start of a long text until a user opens the rest, for one with more to see below it.
+     */
+    public function withFoldedBody(): static
+    {
+        return clone ($this, ['hasFoldedBody' => true]);
     }
 
     /**

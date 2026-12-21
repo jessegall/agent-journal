@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import Reader from "@components/reader/Reader.vue";
 import RecordActions from "@components/reader/RecordActions.vue";
 import RecordContent from "@components/reader/RecordContent.vue";
@@ -26,6 +26,10 @@ const props = defineProps<{
     hasPagePrimary?: boolean;
 }>();
 
+// ----------[ State ]----------
+
+const isTitleSeen = ref(true);
+
 // ----------[ Computed ]----------
 
 const hasContent = computed(
@@ -37,6 +41,12 @@ const hasContent = computed(
         props.reader.leadingSection !== undefined ||
         props.reader.sections.length > 0,
 );
+
+const titleOnPage = computed(() => {
+    if (props.fills) return "none";
+
+    return isTitleSeen.value ? "seen" : "passed";
+});
 
 // ----------[ Lifecycle ]----------
 
@@ -53,6 +63,7 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
                 :icon-status="reader.iconStatus"
                 :context-menu="reader.contextMenu"
                 :menu="reader.menu"
+                :title-on-page="titleOnPage"
             >
                 <slot name="headerActions">
                     <RecordActions :reader="reader" :has-page-primary="hasPagePrimary">
@@ -66,6 +77,7 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
                 :reader="reader"
                 :has-title="!fills"
                 :class="[fills ? 'min-h-0' : 'min-h-fit', { 'flex-1': !$slots.default }]"
+                @title-seen="isTitleSeen = $event"
             >
                 <slot name="main" />
             </RecordContent>

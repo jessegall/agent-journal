@@ -32,6 +32,8 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         actions: [],
         group,
         note: null,
+        setting: null,
+        complexity: null,
     };
 }
 

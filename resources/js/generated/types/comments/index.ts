@@ -47,6 +47,7 @@ readonly iconStatus?: IconStatus,
 readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
+readonly hasFoldedBody: boolean,
 };
 export type CommentResource = {
 readonly id: string,

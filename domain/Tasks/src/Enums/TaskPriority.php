@@ -25,30 +25,19 @@ enum TaskPriority: int
     public const int HIGHEST = 50;
 
     /**
-     * How far apart the priorities are that a user is offered.
+     * The priority as users read it: the nearest one, and of two as near the lower.
      */
-    private const int STEP = 5;
-
-    /**
-     * The priority as users read it: its name, or its number when it stands between two names.
-     */
-    public static function labelOf(int $priority): string
+    public static function nearestTo(int $priority): self
     {
-        return self::tryFrom($priority)?->label() ?? (string) $priority;
-    }
+        $nearest = self::Low;
 
-    /**
-     * The priorities a user is offered, highest first, the given one among them.
-     *
-     * @return list<int>
-     */
-    public static function offeredWith(int $current): array
-    {
-        $offered = array_unique([$current, ...range(self::LOWEST, self::HIGHEST, self::STEP)]);
+        foreach (self::cases() as $case) {
+            if (abs($case->value - $priority) < abs($nearest->value - $priority)) {
+                $nearest = $case;
+            }
+        }
 
-        rsort($offered);
-
-        return $offered;
+        return $nearest;
     }
 
     /**

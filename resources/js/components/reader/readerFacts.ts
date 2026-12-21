@@ -1,4 +1,4 @@
-import type { RecordReaderData } from "@/generated/types/core";
+import type { ReaderFieldData, RecordReaderData } from "@/generated/types/core";
 
 /**
  * Whether a record has an outline, fields or sections to show in its column of facts.
@@ -10,4 +10,11 @@ export function hasFactsIn(reader: RecordReaderData): boolean {
         reader.fields.length > 0 ||
         reader.factSections.length > 0
     );
+}
+
+/**
+ * The fields a narrow reader lists apart: the times stand in the line under its title.
+ */
+export function shownFieldsOf(reader: RecordReaderData): ReaderFieldData[] {
+    return reader.fields.filter((field) => !field.isTime);
 }

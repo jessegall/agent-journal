@@ -5,6 +5,7 @@ import PageActionButton from "@components/button/PageActionButton.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { computed } from "vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
+import FoldedRichText from "@components/text/FoldedRichText.vue";
 import RichText from "@components/text/RichText.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
@@ -24,7 +25,7 @@ const props = defineProps<{
 
 const bodyCase = computed(() => {
     if (props.reader.textBlocks.length > 0) return "blocks";
-    if (props.reader.bodyHtml) return "html";
+    if (props.reader.bodyHtml) return props.reader.hasFoldedBody ? "folded" : "html";
 
     return props.reader.body ? "text" : "none";
 });
@@ -61,6 +62,9 @@ const isEmpty = computed(
             <SwitchCase :value="bodyCase">
                 <template #blocks>
                     <div data-reader-body><TextBlocks :blocks="reader.textBlocks" /></div>
+                </template>
+                <template #folded>
+                    <FoldedRichText :html="reader.bodyHtml!" data-reader-body />
                 </template>
                 <template #html>
                     <RichText class="text-body" :html="reader.bodyHtml!" data-reader-body />

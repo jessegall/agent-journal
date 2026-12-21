@@ -1550,6 +1550,8 @@ export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, T
 export type PanelItemData = {
 readonly group: ListItemGroupData | null,
 readonly note: string | null,
+readonly setting: ReaderSettingData | null,
+readonly complexity: number | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -1663,6 +1665,8 @@ export type ReaderChoiceData = {
 readonly label: string,
 readonly action: PageActionData,
 readonly isCurrent: boolean,
+readonly level: number | null,
+readonly line: string | null,
 };
 export type ReaderFieldData = {
 readonly label: string,
@@ -1679,6 +1683,7 @@ readonly usage?: UsageData,
 readonly href?: string,
 readonly time?: string,
 };
+export type ReaderMark = 'priority' | 'complexity';
 export type ReaderNoticeData = {
 readonly isDanger: boolean,
 readonly title: string,
@@ -1697,6 +1702,7 @@ readonly count?: number,
 export type ReaderSettingData = {
 readonly title: string,
 readonly choices: ReaderChoiceData[],
+readonly mark: ReaderMark | null,
 };
 export type ReaderStateData = {
 readonly label: string,
@@ -1759,6 +1765,7 @@ readonly iconStatus?: IconStatus,
 readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
+readonly hasFoldedBody: boolean,
 };
 export type RecordServedRequestData = {
 readonly method: string,

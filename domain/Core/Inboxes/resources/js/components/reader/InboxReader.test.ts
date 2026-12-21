@@ -17,6 +17,7 @@ describe("InboxReader", () => {
                     fields: [],
                     sections: [],
                     settings: [],
+                    hasFoldedBody: false,
                     factSections: [],
                     notices: [],
                     facts: [],

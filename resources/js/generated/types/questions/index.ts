@@ -1,4 +1,4 @@
-import { RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PanelItemData } from '../core';
+import { RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PanelItemData } from '../core';
 import { ChatSwitcherData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
@@ -83,6 +83,8 @@ readonly runSubject: string | null,
 export type QuestionPanelItemData = {
 readonly group: ListItemGroupData | null,
 readonly note: string | null,
+readonly setting: ReaderSettingData | null,
+readonly complexity: number | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -119,6 +121,7 @@ readonly iconStatus?: IconStatus,
 readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
+readonly hasFoldedBody: boolean,
 };
 export type QuestionResource = {
 readonly id: string,

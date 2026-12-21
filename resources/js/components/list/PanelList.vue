@@ -126,16 +126,17 @@ function goTo(position: ListPosition): void {
 
 async function keepFocus(): Promise<void> {
     const focused = document.activeElement?.closest<HTMLElement>("[data-panel-item]")?.dataset.panelItem;
+    const isOnSetting = Boolean(document.activeElement?.closest("[data-setting-menu]"));
 
     await nextTick();
 
-    if (focused !== undefined) focusItem(focused);
+    if (focused !== undefined) focusItem(focused, isOnSetting ? "[data-setting-menu] button" : "a");
 }
 
-function focusItem(key: string): void {
+function focusItem(key: string, part = "a"): void {
     if (document.activeElement !== document.body) return;
 
-    list.value?.querySelector<HTMLElement>(`[data-panel-item="${key}"] a`)?.focus({ preventScroll: true });
+    list.value?.querySelector<HTMLElement>(`[data-panel-item="${key}"] ${part}`)?.focus({ preventScroll: true });
 }
 
 function scroller(): HTMLElement | null {

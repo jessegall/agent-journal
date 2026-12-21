@@ -229,6 +229,14 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         return $this->status->isEnded();
     }
 
+    /**
+     * Whether any line of its log is important.
+     */
+    public function hasImportantLogs(): bool
+    {
+        return $this->logs()->where('is_important', true)->exists();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -236,14 +244,13 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function standing(): string
     {
-        if ($this->priority === TaskPriority::Normal->value || $this->hasEnded()) {
+        $priority = TaskPriority::nearestTo($this->priority);
+
+        if ($priority === TaskPriority::Normal || $this->hasEnded()) {
             return $this->status->label();
         }
 
-        $priority = TaskPriority::tryFrom($this->priority)?->label()
-            ?? __('tasks.priority.numbered', ['number' => $this->priority]);
-
-        return implode(' · ', [$this->status->label(), $priority]);
+        return implode(' · ', [$this->status->label(), $priority->label()]);
     }
 
     /**

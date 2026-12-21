@@ -45,7 +45,7 @@ function show(view: { important?: string; lines?: number }): void {
 
 <template>
     <TitledSection :title="timeline.title" :level="3" :count="timeline.count" compact is-inset data-log-timeline>
-        <template #aside>
+        <template v-if="timeline.hasImportant || timeline.isImportantOnly" #aside>
             <label class="inline-flex items-center gap-1.5 text-small text-text-2">
                 <Checkbox v-model="isImportantOnly" data-important-only />
                 {{ timeline.importantOnlyLabel }}
@@ -56,9 +56,14 @@ function show(view: { important?: string; lines?: number }): void {
         </template>
         <template v-for="[day, entries] in days" :key="day">
             <p class="px-6 pt-3 pb-1.25 text-small font-medium text-text-3" data-timeline-day>{{ day }}</p>
-            <template v-for="(entry, index) in entries" :key="index">
-                <LogTimelineEntry :entry="entry" :important-label="timeline.importantLabel" />
-            </template>
+            <ol class="m-0 list-none px-6 pt-1">
+                <LogTimelineEntry
+                    v-for="(entry, index) in entries"
+                    :key="index"
+                    :entry="entry"
+                    :important-label="timeline.importantLabel"
+                />
+            </ol>
         </template>
         <template v-if="timeline.nextLineCount">
             <div class="px-6 pt-2">

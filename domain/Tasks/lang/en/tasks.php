@@ -29,6 +29,15 @@ return [
     'chat_panel.ended_notice.title' => 'All tasks are completed',
     'chat_panel.label' => 'Tasks',
 
+    // ----------[ Complexity ]----------
+
+    'complexity.label' => ':complexity of :hardest',
+    'complexity.line.1' => 'A line or two, nothing to decide',
+    'complexity.line.2' => 'One file, the way is clear',
+    'complexity.line.3' => 'A few files in one part',
+    'complexity.line.4' => 'Several parts, or a choice to make',
+    'complexity.line.5' => 'A design, or work with risk',
+
     // ----------[ Creation Forms ]----------
 
     'creation_forms.label.brief' => 'Brief',
@@ -115,7 +124,6 @@ return [
     'priority.label.high' => 'High',
     'priority.label.low' => 'Low',
     'priority.label.normal' => 'Normal',
-    'priority.numbered' => 'Priority :number',
 
     // ----------[ Overview ]----------
 
@@ -132,7 +140,6 @@ return [
     'reader.empty_log' => 'Nothing logged yet.',
     'reader.important' => 'Important',
     'reader.important_only' => 'Important only',
-    'reader.last_log' => 'Last log :time',
     'reader.messages' => 'From the chat',
     'reader.more_log' => 'Show older lines',
     'reader.priority' => 'Priority',

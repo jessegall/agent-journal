@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useHostedActions } from "@shared/usePageActions";
+import LevelMark from "@components/display/LevelMark.vue";
 import QuietSelect from "@components/form/QuietSelect.vue";
 import SettingLine from "@components/form/SettingLine.vue";
 import type { ReaderSettingData } from "@/generated/types/core";
@@ -23,7 +24,7 @@ const { choose: run } = useHostedActions();
 // ----------[ Computed ]----------
 
 const options = computed(() => props.setting.choices.map((choice) => ({ value: choice.label, label: choice.label })));
-const current = computed(() => props.setting.choices.find((choice) => choice.isCurrent)?.label ?? "");
+const chosen = computed(() => props.setting.choices.find((choice) => choice.isCurrent));
 
 // ----------[ Methods ]----------
 
@@ -38,6 +39,16 @@ function choose(label: string): void {
 
 <template>
     <SettingLine :label="setting.title" :data-agent-setting="setting.title.toLowerCase()">
-        <QuietSelect :label="setting.title" :options="options" :model-value="current" @update:model-value="choose" />
+        <span class="flex items-center">
+            <template v-if="setting.mark">
+                <LevelMark :mark="setting.mark" :level="chosen?.level ?? null" />
+            </template>
+            <QuietSelect
+                :label="setting.title"
+                :options="options"
+                :model-value="chosen?.label ?? ''"
+                @update:model-value="choose"
+            />
+        </span>
     </SettingLine>
 </template>

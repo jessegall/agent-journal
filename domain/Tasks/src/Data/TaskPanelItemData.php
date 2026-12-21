@@ -10,6 +10,7 @@ use App\Http\Data\ListItemGroupData;
 use App\Http\Data\PanelItemData;
 use App\Http\Menus\RecordMenu;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Http\TaskSettings;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -38,6 +39,10 @@ final class TaskPanelItemData extends PanelItemData
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($task)))
             ->inGroup(self::groupOf($task->status))
             ->withNote(self::noteOf($task));
+
+        if (! $task->hasEnded()) {
+            $item = $item->withLevels(TaskSettings::priorityOf($task), $task->complexity);
+        }
 
         if ($task->status->is(TaskStatus::Open) || $task->hasEnded()) {
             return $item;

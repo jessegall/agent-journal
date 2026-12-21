@@ -7,7 +7,8 @@ import type { IconStatus, MenuData, MenuReferenceData } from "@/generated/types/
 
 /**
  * A record's header on one line, as high as the header of the list beside it: its icon showing its state, its kind and
- * number, its title cut short with its menu directly after it, then its actions and Close.
+ * number, which make way for its title cut short once the title on the page is out of sight, its menu directly after
+ * it, then its actions and Close. Without a title on the page both stand here.
  */
 
 // ----------[ Setup ]----------
@@ -19,6 +20,7 @@ defineProps<{
     iconStatus?: IconStatus | null;
     contextMenu?: MenuReferenceData | null;
     menu?: MenuData | null;
+    titleOnPage?: "none" | "seen" | "passed";
 }>();
 </script>
 
@@ -33,10 +35,40 @@ defineProps<{
                 <Icon :name="icon" :size="16" :state="iconStatus" />
             </span>
         </template>
-        <template v-if="meta">
-            <span class="flex-none text-field whitespace-nowrap text-text-3 @max-2xl:hidden">{{ meta }}</span>
+        <template v-if="meta && titleOnPage !== 'none' && titleOnPage !== undefined">
+            <Transition
+                mode="out-in"
+                enter-active-class="transition duration-(--duration-pop) ease-journal motion-reduce:transition-none"
+                enter-from-class="translate-y-1.5 opacity-0"
+            >
+                <span
+                    v-if="titleOnPage === 'seen'"
+                    class="flex-none text-field whitespace-nowrap text-text-3"
+                    data-record-meta
+                >
+                    {{ meta }}
+                </span>
+                <span
+                    v-else
+                    class="min-w-0 truncate text-empty font-semibold text-text"
+                    aria-hidden="true"
+                    data-record-passed-title
+                >
+                    {{ title }}
+                </span>
+            </Transition>
         </template>
-        <h2 class="min-w-0 truncate text-empty font-semibold text-text">{{ title }}</h2>
+        <template v-else>
+            <template v-if="meta">
+                <span class="flex-none text-field whitespace-nowrap text-text-3 @max-2xl:hidden">{{ meta }}</span>
+            </template>
+            <component
+                :is="titleOnPage === 'none' ? 'h2' : 'span'"
+                class="min-w-0 truncate text-empty font-semibold text-text"
+            >
+                {{ title }}
+            </component>
+        </template>
         <template v-if="contextMenu">
             <ItemMenuButton :mark="contextMenu.mark" :subject="title" :menu="menu" />
         </template>

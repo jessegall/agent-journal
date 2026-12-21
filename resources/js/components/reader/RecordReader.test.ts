@@ -132,7 +132,7 @@ describe("RecordReader", () => {
             },
         });
 
-        expect(view.get("[data-reader-meta]").text()).toBe("Note 7");
+        expect(view.get("[data-record-meta]").text()).toBe("Note 7");
         expect(view.find("[data-state-badge]").exists()).toBe(false);
 
         await view.get("[data-reader-primary]").trigger("click");
@@ -219,8 +219,7 @@ describe("RecordReader", () => {
         });
 
         expect(view.get("[data-record-header] a[data-record-close]").attributes("href")).toBe("/notes");
-        expect(view.get("[data-reader-meta]").text()).toBe(
-            "Note 48 · Nora works on it · Last log 4 minutes ago · Third",
-        );
+        expect(view.get("[data-record-meta]").text()).toBe("Note 48");
+        expect(view.get("[data-reader-meta]").text()).toBe("Nora works on it · Last log 4 minutes ago · Third");
     });
 });

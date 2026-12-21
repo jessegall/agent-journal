@@ -23,6 +23,7 @@ function momentOf(daysBack: number): string {
 const timeline: TimelineData = {
     title: "Log",
     count: 3,
+    hasImportant: true,
     isImportantOnly: false,
     nextLineCount: null,
     moreLabel: "Show older lines",
@@ -45,6 +46,12 @@ describe("LogTimeline", () => {
         expect(view.findAll("[data-timeline-day]").map((day) => day.text())).toEqual(["Today", "Yesterday"]);
         expect(view.findAll("[data-timeline-entry]")).toHaveLength(3);
         expect(view.get("[data-section-count]").text()).toBe("3");
+    });
+
+    it("offers the important lines only when there are any", () => {
+        const view = mount(LogTimeline, { props: { timeline: { ...timeline, hasImportant: false } } });
+
+        expect(view.find("[data-important-only]").exists()).toBe(false);
     });
 
     it("asks for the important lines, and for older ones while there are any", async () => {

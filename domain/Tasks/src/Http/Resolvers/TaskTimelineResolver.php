@@ -36,6 +36,7 @@ final readonly class TaskTimelineResolver implements PageResolver
             'title' => __('tasks.reader_log'),
             'entries' => $this->entriesOf($logs),
             'count' => $task->countLogs(),
+            'hasImportant' => $task->hasImportantLogs(),
             'isImportantOnly' => $view->isImportantOnly,
             'nextLineCount' => $view->nextLineCount($logs->count()),
             'moreLabel' => __('tasks.reader.more_log'),

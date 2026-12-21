@@ -21,23 +21,21 @@ defineProps<{
 
 <template>
     <div
-        :class="
-            isWide ? 'flex flex-col gap-4.5 pt-1 pb-5' : 'flex flex-col gap-4.5 py-3.5 @3xl:gap-6.5 @3xl:pt-5 @3xl:pb-7'
-        "
+        :class="isWide ? 'flex flex-col gap-4.5 pt-1 pb-5' : 'sticky top-0 flex flex-col gap-6.5 pt-5 pb-7'"
         data-reader-facts-content
     >
         <template v-if="reader.outline">
             <TextOutline :outline="reader.outline" />
         </template>
         <template v-if="reader.settings.length > 0">
-            <div class="flex flex-col px-2 @3xl:px-4" data-reader-settings>
+            <div class="flex flex-col px-4" data-reader-settings>
                 <template v-for="setting in reader.settings" :key="setting.title">
                     <ReaderSettingSelect :setting="setting" />
                 </template>
             </div>
         </template>
         <template v-if="reader.fields.length > 0">
-            <div :class="isWide ? 'px-6' : 'px-4 @3xl:px-6'">
+            <div class="px-6">
                 <ReaderFieldList :fields="reader.fields" :is-wide="isWide" />
             </div>
         </template>

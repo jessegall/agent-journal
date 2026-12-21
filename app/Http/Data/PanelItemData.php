@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
@@ -29,6 +30,8 @@ class PanelItemData extends ListPageItemData
      * @param  Option<string>  $href
      * @param  Option<ListItemGroupData>  $group  the group it stands in; none in a list without groups
      * @param  Option<string>  $note  a short text at its right end, such as the number of its record
+     * @param  Option<ReaderSettingData>  $setting  a setting to choose on the line itself, such as a priority
+     * @param  Option<int>  $complexity  how hard its record is, from 1 to 5
      */
     public function __construct(
         string $key,
@@ -41,6 +44,8 @@ class PanelItemData extends ListPageItemData
         Option $href,
         public readonly Option $group,
         public readonly Option $note,
+        public readonly Option $setting = new None(),
+        public readonly Option $complexity = new None(),
     ) {
         parent::__construct(
             key: $key,
@@ -68,6 +73,18 @@ class PanelItemData extends ListPageItemData
     public function withNote(string $note): static
     {
         return clone ($this, ['note' => new Some($note)]);
+    }
+
+    /**
+     * The item with a setting to choose on its line, and how hard its record is when somebody said.
+     *
+     * @param  ReaderSettingData  $setting
+     * @param  Option<int>  $complexity
+     * @return static
+     */
+    public function withLevels(ReaderSettingData $setting, Option $complexity): static
+    {
+        return clone ($this, ['setting' => new Some($setting), 'complexity' => $complexity]);
     }
 
     /**

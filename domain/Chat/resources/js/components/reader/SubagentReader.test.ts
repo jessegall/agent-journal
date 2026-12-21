@@ -18,6 +18,7 @@ const SUBAGENT: ChatSubagentData = {
         menu: null,
         fields: [],
         settings: [],
+        hasFoldedBody: false,
         textBlocks: [],
         sections: [],
         factSections: [],

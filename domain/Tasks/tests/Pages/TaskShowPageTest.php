@@ -55,7 +55,14 @@ final class TaskShowPageTest extends EngineTestCase
             ->where('timeline.title', __('tasks.reader_log'))
             ->where('timeline.entries.0.text', 'Started.')
             ->where('timeline.entries.0.isImportant', false)
-            ->has('reader.facts', 1)
+            ->where('timeline.hasImportant', false)
+            ->has('reader.facts', 0)
+            ->where('reader.hasFoldedBody', true)
+            ->has('reader.settings.0.choices', 4)
+            ->where('reader.settings.0.mark', 'priority')
+            ->where('reader.settings.0.choices.0.label', __('tasks.priority.label.critical'))
+            ->where('reader.settings.0.choices.2.isCurrent', true)
+            ->where('reader.settings.1.choices.4.line', __('tasks.complexity.line.5'))
             ->where('reader.fields.0.label', __('tasks.reader.added'))
             ->where('reader.fields.1.label', __('tasks.reader.changed')));
     }
