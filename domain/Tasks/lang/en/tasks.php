@@ -273,7 +273,7 @@ return [
     // ----------[ Settings ]----------
 
     'settings.agents_choose.description' => 'Off: once an agent finished a task and works on no other, the journal starts its next one, the highest priority first. On: the agent picks one itself.',
-    'settings.agents_choose.label' => 'Agents choose their next task themselves',
+    'settings.agents_choose.label' => 'Let agents choose tasks',
     'settings.edits_before_log.description' => 'An agent that edited this often without a log line on its task is asked for one, and held a little later.',
     'settings.edits_before_log.label' => 'Ask for a log line after',
     'settings.edits_before_log.unit' => 'edits',
