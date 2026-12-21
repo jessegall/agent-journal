@@ -34,6 +34,9 @@ final class PanelCommentData extends JournalData
      * @param  Option<string>  $replyHref  none for a reply, which is answered at the comment that starts the talk
      * @param  Option<string>  $resolveHref  none for a reply, which goes with the comment that starts the talk
      * @param  Option<string>  $reopenHref  puts the talk back once it is resolved; none for a reply
+     * @param  bool  $isResolved
+     * @param  Option<CommentDeliveryData>  $delivery  how far it has come at an agent; none for one the viewer did not
+     *                                                 write or that was answered
      */
     public function __construct(
         public readonly string $key,
@@ -47,6 +50,8 @@ final class PanelCommentData extends JournalData
         public readonly Option $replyHref,
         public readonly Option $resolveHref,
         public readonly Option $reopenHref,
+        public readonly bool $isResolved,
+        public readonly Option $delivery,
     ) {}
 
     /**
@@ -63,6 +68,7 @@ final class PanelCommentData extends JournalData
             'quoteBefore' => $comment->quote_before,
             'quoteAfter' => $comment->quote_after,
             'quoteStart' => $comment->quote_start,
+            'isResolved' => $comment->is_resolved,
         ]);
 
         if ($comment->parent_comment_id->isDefined()) {
@@ -73,11 +79,22 @@ final class PanelCommentData extends JournalData
     }
 
     /**
-     * Whether it starts a talk, as only such a comment can be replied to.
+     * Whether it starts a talk that is not dealt with; only the start of a talk can be replied to.
      */
-    public function startsTalk(): bool
+    public function startsOpenTalk(): bool
     {
-        return $this->replyHref->isDefined();
+        return $this->replyHref->isDefined() && ! $this->isResolved;
+    }
+
+    /**
+     * The same comment with how far it has come.
+     *
+     * @param  Option<CommentDeliveryData>  $delivery
+     * @return self
+     */
+    public function withDelivery(Option $delivery): self
+    {
+        return clone ($this, ['delivery' => $delivery]);
     }
 
     /**

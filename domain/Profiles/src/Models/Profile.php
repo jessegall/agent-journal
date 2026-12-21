@@ -29,6 +29,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Comments\Attributes\TakesComments;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Profiles\Data\CreateProfileData;
@@ -108,6 +109,7 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[TakesComments]
 #[Table('profiles')]
 #[SequenceNumber('number')]
 #[Searchable('name', 'brief')]

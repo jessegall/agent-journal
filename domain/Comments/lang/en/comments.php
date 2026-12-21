@@ -33,20 +33,21 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Creates a comment with the next comment number.',
+    'mcp.tools.create.parent_comment.description' => 'The comment this answers, as comment:id. The answer goes on the same record, so leave the record out.',
     'mcp.tools.create.quote.description' => 'The words of the record the comment is about, exactly as they stand there and enough of them that they stand there once. Leave it out for a comment on the whole.',
-    'mcp.tools.create.record.description' => 'The record it is written on, as type:id.',
+    'mcp.tools.create.record.description' => 'The record it is written on, as type:id. Needed unless it answers a comment.',
     'mcp.tools.create.text.description' => 'The remark, in plain words.',
     'mcp.tools.delete.comment.description' => 'The id of the comment.',
     'mcp.tools.delete.description' => 'Deletes a comment.',
     'mcp.tools.update.comment.description' => 'The id of the comment.',
     'mcp.tools.update.description' => 'Changes a comment; what is left out stays.',
+    'mcp.tools.update.is_resolved.description' => 'Whether what the comment asks is dealt with. Only for the comment that starts a talk; its answers go with it.',
     'mcp.tools.update.record.description' => 'The record it is written on, as type:id.',
     'mcp.tools.update.text.description' => 'The remark, in plain words.',
     'mcp.tools.index.description' => 'Lists the comments a page at a time, newest first, with their id, number, the record they are on and their text.',
 
     // ----------[ Reader Extension ]----------
 
-    'reader_extension.older' => '{1} 1 older comment hidden|[2,*] :count older comments hidden',
     'reader_extension.section' => 'Comments',
 
     // ----------[ Reader Record ]----------
@@ -62,6 +63,19 @@ return [
     'refused.quoted_more_than_once' => 'These words stand :count times in the text. Quote more words.',
     'refused.reply_moved' => 'Comment :number is a reply, so it moves with the comment it replies to. Move that comment instead.',
     'refused.reply_on_other_record' => 'Comment :number was moved. Reload and reply again.',
+    'refused.reply_resolved' => 'Comment :number is an answer. Resolve the comment that starts the talk: comment::parent.',
+
+    // ----------[ Section ]----------
+
+    'section.link' => '{1} 1 comment|[2,*] :count comments',
+    'section.read_by' => ':name reads it at its next step.',
+    'section.read_by_none' => 'No agent works on this, so none is told of it.',
+
+    // ----------[ Notice ]----------
+
+    'notice.about' => 'It is about the words “:quote”.',
+    'notice.answer' => 'Answer it with comments_create and this comment as parentComment. Read the rest of the talk with comments_index.',
+    'notice.written' => ':name wrote :comment on :record: “:text”.',
 
     // ----------[ Reply Form ]----------
 
@@ -75,11 +89,6 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Comments',
-
-    // ----------[ To Reader Line ]----------
-
-    'to_reader_line.note' => 'Comment :number',
-    'to_reader_line.reply_note' => 'Comment :number · reply to comment :replied',
 
     // ----------[ Comment Form ]----------
 
@@ -100,6 +109,15 @@ return [
     'frontend.panel.resolve' => 'Resolve',
     'frontend.panel.write' => 'Write a comment',
     'frontend.panel.write_reply' => 'Reply to :name',
+    'frontend.section.cancel' => 'Cancel',
+    'frontend.section.delivered' => 'Delivered to :name',
+    'frontend.section.more_answers' => '{1} Show 1 more answer|[2,*] Show :count more answers',
+    'frontend.section.older' => 'Show :count older',
+    'frontend.section.open_again' => 'Open again',
+    'frontend.section.read' => ':name read it, :time',
+    'frontend.section.resolved_count' => ':count resolved',
+    'frontend.section.title' => 'Comments',
+    'frontend.section.waiting' => ':name reads it when it works again',
     'frontend.text.answer' => 'Answer',
     'frontend.text.answer_count' => '{1} 1 answer|[2,*] :count answers',
     'frontend.text.before' => 'Comment before',

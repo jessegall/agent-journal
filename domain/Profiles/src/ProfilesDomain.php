@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Publishing\Attributes\Publishes;
 use App\Enums\Icon;
 use App\Events\UserCreated;
+use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Instructions\InstructionsDomain;
@@ -123,7 +124,7 @@ final readonly class ProfilesDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, ToolkitsDomain::class, AgentsDomain::class, NotificationsDomain::class],
-            optional: [InstructionsDomain::class],
+            optional: [CommentsDomain::class, InstructionsDomain::class],
         );
     }
 

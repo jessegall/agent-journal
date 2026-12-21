@@ -1,4 +1,4 @@
-import { RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, BreadcrumbData, ListPageItemData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData } from '../core';
+import { RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, BreadcrumbData, ListPageItemData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData } from '../core';
 import { ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
 readonly id: string,
@@ -455,6 +455,7 @@ readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
+readonly sectionPart?: ReaderSectionPartData,
 };
 export type ScriptReadingData = {
 readonly id: string,

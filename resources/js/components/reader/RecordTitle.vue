@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
+import { useAskForPart } from "@components/reader/readerPart";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import { dateTime } from "@shared/format";
 import type { RecordReaderData } from "@/generated/types/core";
@@ -29,6 +31,7 @@ let observer: IntersectionObserver | undefined;
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
+const askForPart = useAskForPart();
 
 // ----------[ Computed ]----------
 
@@ -41,7 +44,11 @@ const timeLine = computed(() =>
         .join(" · "),
 );
 
-const hasLine = computed(() => Boolean(props.reader.state) || factLine.value !== "" || timeLine.value !== "");
+const partLink = computed(() => props.reader.sectionPart?.link);
+
+const hasLine = computed(
+    () => Boolean(props.reader.state ?? partLink.value) || factLine.value !== "" || timeLine.value !== "",
+);
 
 // ----------[ Lifecycle ]----------
 
@@ -68,6 +75,15 @@ onBeforeUnmount(() => observer?.disconnect());
                 </template>
                 <template v-if="timeLine">
                     <span class="@3xl:hidden" data-reader-times>{{ timeLine }}</span>
+                </template>
+                <template v-if="partLink">
+                    <BaseButton
+                        class="rounded-control text-text-2 hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:py-3"
+                        data-reader-part-link
+                        @click="askForPart({ isWriting: false })"
+                    >
+                        {{ partLink }}
+                    </BaseButton>
                 </template>
             </p>
         </template>

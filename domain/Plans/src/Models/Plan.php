@@ -23,6 +23,7 @@ use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Comments\Attributes\TakesComments;
+use Domain\Comments\Contracts\HasWorkers;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Plans\Data\CreatePhaseData;
@@ -43,6 +44,7 @@ use Domain\Plans\Models\Concerns\Api\PlanRelationApi;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Plans\Support\PlanProgressReader;
 use Domain\Tasks\Contracts\TaskContract;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -88,14 +90,14 @@ use Override;
  */
 #[Table('plans')]
 #[SequenceNumber('number')]
-#[TakesComments(isLeading: true)]
+#[TakesComments(readerNote: 'plans.comments.read_by', openNote: 'plans.comments.read_by_none')]
 #[ReloadSignal(PlanEvent::class, TaskEvent::class)]
 #[Searchable('title', 'brief', 'phases.title', 'phases.goal')]
 #[Mentionable(['plan'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-final class Plan extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SearchableRecord
+final class Plan extends RootModel implements ActionableRecord, AddressedRecord, HasWorkers, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -252,6 +254,22 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The plan's owner, then the owners of the tasks that are being worked on.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function workerIds(): array
+    {
+        $ownerIds = $this->phaseTasks()->with('task')->get()
+            ->filter(static fn (PhaseTask $place): bool => $place->task->status->is(TaskStatus::Started))
+            ->map(static fn (PhaseTask $place): string => $place->task->actor_id)
+            ->all();
+
+        return array_values(array_unique([$this->actor_id, ...$ownerIds]));
+    }
 
     /**
      * {@inheritDoc}

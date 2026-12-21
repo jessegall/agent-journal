@@ -25,10 +25,10 @@ final class CommentPanelData extends JournalData
     ) {}
 
     /**
-     * How many talks there are, each with its replies counted as one.
+     * How many talks are not dealt with, each with its replies counted as one.
      */
     public function talkCount(): int
     {
-        return count(array_filter($this->comments, static fn (PanelCommentData $one): bool => $one->startsTalk()));
+        return count(array_filter($this->comments, static fn (PanelCommentData $one): bool => $one->startsOpenTalk()));
     }
 }

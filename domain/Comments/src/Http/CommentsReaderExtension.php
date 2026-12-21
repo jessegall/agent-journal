@@ -4,33 +4,34 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
-use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Comments\Attributes\CommentableRecord;
 use Domain\Comments\Attributes\TakesComments;
+use Domain\Comments\Data\RecordCommentsData;
 use Domain\Comments\Data\TextCommentsData;
 use Domain\Comments\Events\CommentEvent;
-use Domain\Comments\Models\Comment;
+use Domain\Comments\Support\CommentAudienceReader;
 use Domain\Comments\Support\CommentPanelBuilder;
 use Override;
 
 /**
- * The newest comments on a record, oldest of them first, with how many there are in all, added to the record's reader; a
- * comment's own reader gets none. A record whose text can be commented on gets them over that text instead.
+ * Adds the comments on a record to its reader, as a section below its first text. A record whose text can be commented on
+ * gets them over that text instead, and one whose model takes none shows only those an agent wrote on it.
  */
 final readonly class CommentsReaderExtension implements ReaderExtension
 {
-    /**
-     * The shown maximum.
-     */
-    private const int SHOWN_MAXIMUM = 20;
-
-    public function __construct(private RecordTypeRegistry $recordTypes, private CommentPanelBuilder $panels) {}
+    public function __construct(
+        private RecordTypeRegistry $recordTypes,
+        private CommentPanelBuilder $panels,
+        private CommentAudienceReader $audience,
+        private ActorNameReader $names,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -42,11 +43,21 @@ final readonly class CommentsReaderExtension implements ReaderExtension
             return $reader;
         }
 
-        if ($this->takesCommentsOnText($record)) {
+        $taken = $this->commentsOf($record);
+        $comments = $taken->getOrElse(new TakesComments());
+
+        if ($comments->isOnText) {
             return $reader->withTextPart(TextCommentsData::ofPanel($this->panels->panelOf($record)));
         }
 
-        return $this->withComments($reader, $record->toText());
+        $panel = $this->panels->fullPanelOf($record);
+        $isLeftOut = $taken->isEmpty() && $panel->comments === [];
+
+        if ($isLeftOut) {
+            return $reader;
+        }
+
+        return $reader->withSectionPart(RecordCommentsData::ofPanel($panel, $this->readerNoteOf($record, $comments)));
     }
 
     /**
@@ -63,77 +74,27 @@ final readonly class CommentsReaderExtension implements ReaderExtension
     }
 
     /**
-     * Whether the words of the record's text can be commented on, as its model says.
+     * Which agent reads what is written on the record, or who does while none works on it.
      */
-    private function takesCommentsOnText(RecordReference $record): bool
+    private function readerNoteOf(RecordReference $record, TakesComments $comments): string
     {
-        return $this->recordTypes->findClassOf($record->type)
-            ->flatMap(static fn (string $model): Option => Reflector::of($model)->findAttribute(TakesComments::class))
-            ->filter(static fn (TakesComments $comments): bool => $comments->isOnText)
-            ->isDefined();
+        $agentId = Option::fromValue($this->audience->agentsOn($record)[0] ?? null);
+
+        return $agentId
+            ->map(fn (string $id): string => __($comments->readerNote, ['name' => $this->names->nameOf($id)]))
+            ->getOrCall(static fn (): string => __($comments->openNote));
     }
 
     /**
-     * The reader with the newest comments on the record, when it has some, and how many there are in all.
-     */
-    private function withComments(RecordReaderData $reader, string $record): RecordReaderData
-    {
-        $total = Comment::query()->onRecord($record)->count();
-
-        if ($total === 0) {
-            return $reader;
-        }
-
-        $newest = Comment::query()->onRecord($record)->lastNumbers(self::SHOWN_MAXIMUM)->get()->reverse()->values();
-        $lines = self::linesOf($record, $newest->values()->all());
-        $older = $total - $newest->count();
-
-        if ($older > 0) {
-            $text = trans_choice('comments.reader_extension.older', $older, ['count' => $older]);
-            $olderLine = ReaderLineData::from(['text' => $text]);
-
-            array_unshift($lines, $olderLine);
-        }
-
-        return $reader->withTotalFactSection(__('comments.reader_extension.section'), $lines, $total);
-    }
-
-    /**
-     * The reader line of each comment, with the numbers of the comments they answer read together.
+     * What the record's model says about its comments; none for a model that takes none.
      *
-     * @param  string  $record
-     * @param  list<Comment>  $comments
-     * @return list<ReaderLineData>
+     * @param  RecordReference  $record
+     * @return Option<TakesComments>
      */
-    private static function linesOf(string $record, array $comments): array
+    private function commentsOf(RecordReference $record): Option
     {
-        $numbers = self::numbersOf($record, $comments);
-
-        return array_map(static fn (Comment $comment): ReaderLineData => $comment->toReaderLine($numbers), $comments);
-    }
-
-    /**
-     * The numbers, by id, of the comments shown and of those they answer on the same record.
-     *
-     * @param  string  $record
-     * @param  list<Comment>  $comments
-     * @return array<string, int>
-     */
-    private static function numbersOf(string $record, array $comments): array
-    {
-        $shown = [];
-        $repliedIds = [];
-
-        foreach ($comments as $comment) {
-            $shown[$comment->id] = $comment->number;
-
-            foreach ($comment->parent_comment_id as $repliedId) {
-                $repliedIds[] = $repliedId;
-            }
-        }
-
-        $replied = Comment::query()->onRecord($record)->whereKey($repliedIds)->pluck('number', 'id')->all();
-
-        return [...$replied, ...$shown];
+        return $this->recordTypes->findClassOf($record->type)->flatMap(
+            static fn (string $model): Option => Reflector::of($model)->findAttribute(TakesComments::class),
+        );
     }
 }

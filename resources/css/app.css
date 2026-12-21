@@ -400,6 +400,12 @@
         animation: rise-in var(--duration-view) var(--ease-journal) calc(var(--rise-step, 0) * 30ms) both;
     }
 
+    @keyframes wash-in {
+        from {
+            background: color-mix(in srgb, var(--color-tone-work) 22%, transparent);
+        }
+    }
+
     @keyframes rise-in {
         from {
             opacity: 0;
@@ -528,6 +534,17 @@
 
     .marked-words[role="button"] {
         @apply cursor-pointer box-decoration-clone transition-colors duration-(--duration-hover) focus-visible:rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus;
+    }
+
+    /* An answer that just came in lights up for a moment. */
+    .fresh-words {
+        animation: wash-in 960ms var(--ease-journal);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .fresh-words {
+            animation: none;
+        }
     }
 
     .opened-words,

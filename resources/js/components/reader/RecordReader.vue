@@ -25,6 +25,7 @@ const props = defineProps<{
     reader: RecordReaderData;
     fills?: boolean;
     hasPagePrimary?: boolean;
+    isMainFirst?: boolean;
 }>();
 
 // ----------[ State ]----------
@@ -40,6 +41,7 @@ const hasContent = computed(
         props.reader.bodyHtml !== undefined ||
         props.reader.body !== undefined ||
         props.reader.leadingSection !== undefined ||
+        props.reader.sectionPart !== undefined ||
         props.reader.sections.length > 0,
 );
 
@@ -78,6 +80,7 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
             <RecordContent
                 :reader="reader"
                 :has-title="!fills"
+                :is-main-first="isMainFirst"
                 :class="[fills ? 'min-h-0' : 'min-h-fit', { 'flex-1': !$slots.default }]"
                 @title-seen="isTitleSeen = $event"
             >

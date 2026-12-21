@@ -22,6 +22,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Comments\Attributes\TakesComments;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
@@ -81,6 +82,7 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[TakesComments(readerNote: 'questions.comments.read_by')]
 #[Table('questions')]
 #[SequenceNumber('number')]
 #[ReloadSignal(QuestionEvent::class)]

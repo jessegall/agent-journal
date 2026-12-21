@@ -1,4 +1,4 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, SetupStepLayoutData, PageActionData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
+import { PageComponentData, StepProgressData, DialogChoiceData, SetupStepLayoutData, PageActionData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AccountTokenDialog = {
 tokenForm?: IntegrationTokenFormData,
@@ -290,6 +290,7 @@ readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
+readonly sectionPart?: ReaderSectionPartData,
 };
 export type IntegrationAccountRequest = {
 readonly id: string,
@@ -401,6 +402,7 @@ readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
+readonly sectionPart?: ReaderSectionPartData,
 };
 export type IntegrationChangeResource = {
 readonly id: string,

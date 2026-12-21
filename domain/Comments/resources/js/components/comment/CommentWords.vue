@@ -4,24 +4,32 @@ import type { PanelCommentData } from "@generated/types/comments";
 import { dayTime } from "@shared/format";
 
 /**
- * What a comment says: who wrote it and when, and its text; what stands between them goes in the slot.
+ * What a comment says: who wrote it and when, and its text below that name; what stands between them goes in the slot. A
+ * comment that just came in lights up for a moment.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     comment: PanelCommentData;
+    isFresh?: boolean;
 }>();
 </script>
 
 <template>
-    <div class="flex flex-col gap-1.5 text-field" data-comment-words>
-        <header class="flex items-center gap-2">
-            <ActorAvatar :name="comment.authorName" />
-            <span class="min-w-0 truncate font-medium text-text">{{ comment.authorName }}</span>
+    <div class="grid grid-cols-[22px_1fr] gap-x-2 text-body" data-comment-words>
+        <ActorAvatar :name="comment.authorName" class="size-5.5!" />
+        <p class="flex min-w-0 items-center gap-2">
+            <span class="min-w-0 truncate text-field font-medium text-text">{{ comment.authorName }}</span>
             <span class="flex-none text-small text-text-3">{{ dayTime(comment.time, new Date()) }}</span>
-        </header>
-        <slot />
-        <p class="whitespace-pre-line text-text [overflow-wrap:anywhere]" v-text="comment.text" />
+        </p>
+        <div class="col-start-2 min-w-0">
+            <slot />
+            <p
+                class="leading-normal whitespace-pre-line text-text [overflow-wrap:anywhere]"
+                :class="{ 'fresh-words': isFresh }"
+                v-text="comment.text"
+            />
+        </div>
     </div>
 </template>

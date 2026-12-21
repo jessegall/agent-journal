@@ -92,6 +92,16 @@ interface AgentsApi extends ResourceApi
     public function holdNotice(AgentNotice $notice): void;
 
     /**
+     * Holds work for the agent until its next hook, and starts a turn of it when it runs none.
+     */
+    public function startWith(AgentNotice $notice): void;
+
+    /**
+     * Whether the agent runs in a place of its own, such as a terminal, and is offline.
+     */
+    public function isAway(string $actorId): bool;
+
+    /**
      * The work an earlier request of the parent gave, refused when the request names other work now; none for a new
      * request.
      *

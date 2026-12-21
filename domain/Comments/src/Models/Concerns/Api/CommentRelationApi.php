@@ -14,4 +14,6 @@ trait CommentRelationApi
 {
     use CommentParentCommentApi;
     use CommentRepliesApi;
+    use CommentReceiptsApi;
+    use CommentReceiptsOfApi;
 }

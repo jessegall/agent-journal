@@ -27,7 +27,7 @@ function reload(): void {
 </script>
 
 <template>
-    <RecordReader :reader="reader">
+    <RecordReader :reader="reader" is-main-first>
         <template #main>
             <div class="px-6 pt-5 pb-7" data-question-page-answer>
                 <QuestionAnswer :question="question" @changed="reload" />

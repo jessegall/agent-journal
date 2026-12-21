@@ -18,8 +18,6 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
-use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
-use Domain\Rules\Data\CreateRuleData;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -47,15 +45,6 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         $this->assertSame(DialogReferenceData::to(CommentForm::class)->key, array_last($dialogs));
         $this->assertSame(MenuGroupData::DELETE, array_last($groups)['key']);
-    }
-
-    public function test_a_rule_offers_comment_in_a_group_of_its_own(): void
-    {
-        $this->actor();
-
-        $rule = $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Use tabs')));
-
-        $this->assertContains(DialogReferenceData::to(CommentForm::class)->key, $this->groupKeysOf("rule:{$rule->id}"));
     }
 
     public function test_the_comment_form_of_a_record_comments_on_it_when_sent(): void

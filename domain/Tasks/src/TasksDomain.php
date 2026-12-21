@@ -22,6 +22,7 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Http\ChatTaskSource;
 use Domain\Tasks\Http\Menus\AgentTasksMenuExtension;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
@@ -31,6 +32,7 @@ use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\TaskPanelItemSource;
+use Domain\Tasks\Listeners\TellWorkerOfComments;
 use Domain\Tasks\Marks\CreatedTaskMark;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
@@ -119,7 +121,7 @@ final readonly class TasksDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [TaskLogCreated::class => [TellWorkerOfComments::class]];
     }
 
     /**

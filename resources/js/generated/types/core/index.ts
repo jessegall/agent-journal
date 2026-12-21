@@ -1709,6 +1709,11 @@ readonly title: string,
 readonly lines: ReaderLineData[],
 readonly count?: number,
 };
+export type ReaderSectionPartData = {
+readonly component: PageComponentData,
+readonly link: string | null,
+readonly actionKey: string,
+};
 export type ReaderSettingData = {
 readonly title: string,
 readonly choices: ReaderChoiceData[],
@@ -1784,6 +1789,7 @@ readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
+readonly sectionPart?: ReaderSectionPartData,
 };
 export type RecordServedRequestData = {
 readonly method: string,

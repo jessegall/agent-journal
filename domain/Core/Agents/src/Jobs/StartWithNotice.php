@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Jobs;
+
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Sessions\TurnQueue;
+use App\Engine\States\ActorState;
+use App\Engine\States\Contracts\KnownFrameReader;
+use Domain\Core\Agents\States\HeldNoticesState;
+use Domain\Core\Agents\Turns\InboxTurnRunner;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Tries;
+
+/**
+ * Starts a turn of an agent for work that is held for it, once it runs no other turn.
+ */
+#[Connection(TurnQueue::CONNECTION), Tries(1)]
+final readonly class StartWithNotice implements BusMessage, ShouldQueue
+{
+    public function __construct(public string $actorId, public string $inboxId, public string $source) {}
+
+    /**
+     * Runs the turn, unless the agent was given the work in the meantime. The work itself comes with the prompt.
+     */
+    public function handle(
+        InboxTurnRunner $runner,
+        TurnQueue $turns,
+        KnownFrameReader $frames,
+        ActorResolver $actors,
+    ): void {
+        $turns->run($this->actorId, $this, function () use ($runner, $frames, $actors): void {
+            $states = $frames->statesOf($actors->actorOf($this->actorId));
+
+            if (array_any($states, $this->isHeldIn(...))) {
+                $this->start($runner);
+            }
+        });
+    }
+
+    /**
+     * Runs the turn; when the agent cannot start now the work stays held, and comes with its next turn.
+     */
+    private function start(InboxTurnRunner $runner): void
+    {
+        try {
+            $settings = $runner->settingsOf($this->actorId, $this->inboxId);
+        } catch (DomainRefusal) {
+            return;
+        }
+
+        $runner->run($this->actorId, $this->inboxId, $settings, __('agents.prompts.news_waiting'), []);
+    }
+
+    /**
+     * Whether the state still holds the work.
+     */
+    private function isHeldIn(ActorState $state): bool
+    {
+        return $state instanceof HeldNoticesState && $state->holds($this->source);
+    }
+}

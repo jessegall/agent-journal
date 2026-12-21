@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
-import GhostButton from "@components/button/GhostButton.vue";
 import IconButton from "@components/button/IconButton.vue";
-import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
@@ -11,6 +9,7 @@ import { quoteValuesOf } from "../../commentQuotes";
 import type { CommentTalk } from "../../commentTalks";
 import CommentField from "../comment/CommentField.vue";
 import CommentWords from "../comment/CommentWords.vue";
+import ResolvedLine from "../comment/ResolvedLine.vue";
 
 /**
  * What the card at some words of a text holds: the field for a new comment on them; or a talk with the way to the ones
@@ -121,18 +120,9 @@ const header =
             />
         </template>
         <template #resolved>
-            <div
-                class="flex h-10 items-center gap-2 pr-1.5 pl-3 text-field text-text-2"
-                role="status"
-                data-comment-done
-            >
-                <Icon name="tick" :size="14" class="text-tone-good" />
-                <span class="flex-1">{{ translate("comments.frontend.text.resolved") }}</span>
-                <GhostButton size="small" data-comment-undo @click="emit('undo')">
-                    {{ translate("comments.frontend.text.undo") }}
-                </GhostButton>
+            <ResolvedLine class="pr-1.5 pl-3" @undo="emit('undo')">
                 <CloseButton :label="translate('comments.frontend.text.close')" @click="emit('close')" />
-            </div>
+            </ResolvedLine>
         </template>
     </SwitchCase>
 </template>

@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use Domain\Chat\ChatDomain;
+use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -95,7 +96,7 @@ final readonly class MemoryDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class],
         );
     }
 

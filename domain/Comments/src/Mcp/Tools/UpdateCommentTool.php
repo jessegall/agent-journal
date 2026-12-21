@@ -29,6 +29,7 @@ final class UpdateCommentTool extends CommandTool
                 ->required(),
             'text' => $schema->string()->description(__('comments.mcp.tools.update.text.description')),
             'record' => $schema->string()->description(__('comments.mcp.tools.update.record.description')),
+            'isResolved' => $schema->boolean()->description(__('comments.mcp.tools.update.is_resolved.description')),
         ];
     }
 }
