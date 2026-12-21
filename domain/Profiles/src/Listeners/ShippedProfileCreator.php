@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Events\UserCreated;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Models\Profile;
 
 /**
@@ -62,6 +63,7 @@ final readonly class ShippedProfileCreator
                 $provider->strongModel()->key(),
                 __('profiles.listeners.shipped_creator.main_agent_brief'),
                 isMainAgent: true,
+                access: new ProfileAccessData(canDispatchSubagents: true, canDispatchNativeSubagents: true),
             ),
             CreateProfileData::new(
                 'Reviewer',

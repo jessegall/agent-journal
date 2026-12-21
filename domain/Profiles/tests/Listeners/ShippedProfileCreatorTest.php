@@ -43,4 +43,16 @@ final class ShippedProfileCreatorTest extends EngineTestCase
         $this->assertSame($provider->strongModel()->key(), $models['Reviewer']);
         $this->assertSame($provider->everydayModel()->key(), $models['Researcher']);
     }
+
+    public function test_only_the_main_agent_starts_subagents(): void
+    {
+        $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+
+        $starters = Profile::query()->get()
+            ->filter(static fn (Profile $profile): bool => $profile->access->dispatchRefusal(true)->isEmpty())
+            ->pluck('name')
+            ->all();
+
+        $this->assertSame([Profile::DEFAULT_NAME], $starters);
+    }
 }
