@@ -15,6 +15,7 @@ use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\ChatAgentMarkReader;
+use Domain\Chat\Support\ChatPreferences;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
@@ -177,13 +178,18 @@ final readonly class ChatSwitcherResolver implements PageResolver
     private function choicesOf(Collection $inboxes): array
     {
         $marks = $this->agentMarks->marksOf($inboxes);
-        $waitingIds = DockItem::query()->waitingInAny(self::idsOf($inboxes))->pluck('inbox_id')->all();
+        $inboxIds = self::idsOf($inboxes);
+        $waitingIds = DockItem::query()->waitingInAny($inboxIds)->pluck('inbox_id')->all();
+        $preferences = ChatPreferences::ofChats($this->current->actor(), $inboxIds);
         $choices = [];
 
         foreach ($inboxes as $inbox) {
             $agent = Option::fromArraysValue($marks, $inbox->id);
 
-            $choices[] = ChatTabData::ofInbox($inbox, $agent, false, in_array($inbox->id, $waitingIds, true), 0);
+            $isWaiting = in_array($inbox->id, $waitingIds, true);
+            $isPinned = $preferences->get($inbox->id)?->isPinned() ?? false;
+
+            $choices[] = ChatTabData::ofInbox($inbox, $agent, false, $isWaiting, $isPinned, 0);
         }
 
         return $choices;
@@ -194,6 +200,6 @@ final readonly class ChatSwitcherResolver implements PageResolver
      */
     private static function withFacts(InboxFilters $filters, Actor $actor): InboxFilters
     {
-        return $filters->withMembers()->withUnreadCount($actor)->withPinned($actor);
+        return $filters->withMembers()->withUnreadCount($actor);
     }
 }

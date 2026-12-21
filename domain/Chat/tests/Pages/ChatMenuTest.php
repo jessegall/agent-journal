@@ -8,6 +8,8 @@ use App\Engine\Options\Option;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
+use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
+use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Tests\Support\Attributes\Tests;
@@ -50,6 +52,8 @@ final class ChatMenuTest extends EngineTestCase
         );
 
         $this->assertSame(route('chats.pin', $chat->id), $tab['items'][0]['action']['page']['href']);
+        $this->assertSame('chat.set-tab-pin', $tab['items'][0]['action']['type']);
+        $this->assertTrue($tab['items'][0]['action']['isPinned']);
         $this->assertSame(route('chats.delete', $chat->id), $page['href']);
         $this->assertSame(__('chat.chat_actions.delete_question'), $page['confirm']);
         $this->assertSame(__('chat.chat_actions.delete_line'), $page['confirmLine']);
@@ -88,7 +92,7 @@ final class ChatMenuTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $inboxes->create(label: 'Talk', members: [$actor]);
 
-        $inboxes->addFavorite($chat->id);
+        $this->dispatch(new AddFavoriteChatCommand($chat->id));
 
         $request = new MenuRequest(ChatMenu::KEY, $chat->id, $actor);
         [$related] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
@@ -103,13 +107,14 @@ final class ChatMenuTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $inboxes->create(label: 'Talk', members: [$actor]);
 
-        $inboxes->pin($chat->id);
+        $this->dispatch(new PinChatCommand($chat->id));
 
         $request = new MenuRequest(ChatMenu::KEY, $chat->id, $actor);
         [, $tab] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
 
         $this->assertSame(__('chat.chat_actions.unpin_tab'), $tab['items'][0]['label']);
         $this->assertSame(route('chats.unpin', $chat->id), $tab['items'][0]['action']['page']['href']);
+        $this->assertFalse($tab['items'][0]['action']['isPinned']);
     }
 
     public function test_a_chat_that_is_gone_has_no_menu(): void

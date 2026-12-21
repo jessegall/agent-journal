@@ -42,6 +42,7 @@ use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\PageRouteRegistrar;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
+use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
@@ -145,7 +146,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $second = $inboxes->create(label: 'Second', members: [$viewer]);
 
-        $inboxes->pin($second->id);
+        $this->dispatch(new PinChatCommand($second->id));
 
         $this->get("/chats/{$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.key', $second->id)
@@ -517,6 +518,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->assertStringContainsString('.MessageEvent', $listeners);
         $this->assertStringContainsString('.ChatEvent', $listeners);
+        $this->assertStringContainsString('.ChatPreferenceEvent', $listeners);
     }
 
     public function test_the_conversation_reloads_when_any_message_is_written_or_read(): void

@@ -32,7 +32,7 @@ final readonly class ChatTabReader
     {
         $inboxes = $this->inboxes->findMany(self::withTabFacts(InboxFilters::shownTo($actor), $actor))->values();
 
-        return [...$this->tabsFrom($inboxes), ChatTabData::ofNewChat()];
+        return [...$this->tabsFrom($actor, $inboxes), ChatTabData::ofNewChat()];
     }
 
     /**
@@ -53,56 +53,61 @@ final readonly class ChatTabReader
 
         $inboxes = new Collection([...$open, ...$this->inboxes->findMany($shown)->values()]);
 
-        return $this->tabsFrom($inboxes, new Some($openInboxId));
+        return $this->tabsFrom($actor, $inboxes, new Some($openInboxId));
     }
 
     /**
-     * The tabs of the chats, which come with the one opened last first.
+     * The tabs in display order, with the most recently opened chat ranked first.
      *
+     * @param  Actor  $actor
      * @param  Collection<int, InboxContract>  $inboxes
      * @param  Option<string>  $openInboxId  the chat that is open; none on the page of a new chat
      * @return list<ChatTabData>
      */
-    private function tabsFrom(Collection $inboxes, Option $openInboxId = new None()): array
+    private function tabsFrom(Actor $actor, Collection $inboxes, Option $openInboxId = new None()): array
     {
         $inboxIds = $inboxes->map(static fn (InboxContract $inbox): string => $inbox->id)->values()->all();
         $ranks = array_flip($inboxIds);
         $waitingInboxIds = DockItem::query()->waitingInAny($inboxIds)->pluck('inbox_id')->all();
         $agentMarks = $this->agentMarks->marksOf($inboxes);
+        $preferences = ChatPreferences::ofChats($actor, $inboxIds);
         $tabs = [];
 
-        foreach ($inboxes->sort(self::compareTabs(...))->all() as $inbox) {
+        foreach ($inboxes as $inbox) {
             $agent = Option::fromArraysValue($agentMarks, $inbox->id);
             $isWaiting = in_array($inbox->id, $waitingInboxIds, true);
             $isOpen = $openInboxId->isSameAs(new Some($inbox->id));
 
-            $tabs[] = ChatTabData::ofInbox($inbox, $agent, $isOpen, $isWaiting, $ranks[$inbox->id]);
+            $preference = $preferences->get($inbox->id);
+            $isPinned = $preference?->isPinned() ?? false;
+            $openedRank = $ranks[$inbox->id];
+            $position = ChatPreferences::defaultPositionOf($inbox, $actor)
+                ->map(static fn (float $default): float => $preference?->position($default) ?? $default);
+
+            $tabs[] = ChatTabData::ofInbox($inbox, $agent, $isOpen, $isWaiting, $isPinned, $openedRank, $position);
         }
+
+        usort($tabs, self::compareTabs(...));
 
         return $tabs;
     }
 
     /**
-     * The filters with what a tab shows of a chat: its members, how much the actor has not read and where its tab stands.
+     * The filters for the members and unread count shown in a tab.
      */
     private static function withTabFacts(InboxFilters $filters, Actor $actor): InboxFilters
     {
-        return $filters->withMembers()->withUnreadCount($actor)->withTabPosition($actor)->withPinned($actor);
+        return $filters->withMembers()->withUnreadCount($actor);
     }
 
     /**
-     * Orders two tabs: the pinned tabs first, each group by the tab position.
+     * Orders pinned tabs first and keeps each group in its saved order.
      */
-    private static function compareTabs(InboxContract $one, InboxContract $other): int
+    private static function compareTabs(ChatTabData $one, ChatTabData $other): int
     {
-        return [$other->isPinned(), self::tabPositionOf($one)] <=> [$one->isPinned(), self::tabPositionOf($other)];
-    }
+        $onePosition = $one->position->getOrElse(INF);
+        $otherPosition = $other->position->getOrElse(INF);
 
-    /**
-     * Where the viewer's tab of the inbox stands; last for an inbox the viewer is no member of.
-     */
-    private static function tabPositionOf(InboxContract $inbox): float
-    {
-        return $inbox->tabPosition()->getOrElse(INF);
+        return [$other->isPinned, $onePosition] <=> [$one->isPinned, $otherPosition];
     }
 }

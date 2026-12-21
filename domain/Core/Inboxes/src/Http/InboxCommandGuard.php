@@ -7,16 +7,11 @@ namespace Domain\Core\Inboxes\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Http\Contracts\PageCommandGuard;
-use Domain\Core\Inboxes\Commands\AddInboxFavorite\AddInboxFavoriteCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
-use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use Domain\Core\Inboxes\Commands\PinInboxMember\PinInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
-use Domain\Core\Inboxes\Commands\RemoveInboxFavorite\RemoveInboxFavoriteCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
-use Domain\Core\Inboxes\Commands\UnpinInboxMember\UnpinInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Override;
 
@@ -30,15 +25,10 @@ final readonly class InboxCommandGuard implements PageCommandGuard
      * The commands that change nothing for the other members.
      */
     private const array OWN = [
-        AddInboxFavoriteCommand::class,
         HideInboxCommand::class,
-        MoveInboxMemberCommand::class,
         OpenInboxCommand::class,
-        PinInboxMemberCommand::class,
         ReadMessageCommand::class,
         ReadMessagesCommand::class,
-        RemoveInboxFavoriteCommand::class,
-        UnpinInboxMemberCommand::class,
     ];
 
     public function __construct(private InboxesApi $inboxes) {}

@@ -22,6 +22,7 @@ use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Mcp\Events\ToolRefused;
+use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
@@ -31,12 +32,16 @@ use Domain\Chat\Commands\CreateSubagentMark\CreateSubagentMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Commands\MoveChatTab\MoveChatTabCommand;
+use Domain\Chat\Commands\PinChat\PinChatCommand;
+use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
+use Domain\Chat\Commands\UnpinChat\UnpinChatCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
@@ -94,6 +99,7 @@ use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatPinTool;
 use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
+use Domain\Chat\Models\ChatPreference;
 use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\AgentsDomain;
@@ -109,9 +115,17 @@ use Override;
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
 #[Registers(
-    models: ['command' => Process::class],
+    models: [
+        'command' => Process::class,
+        'chat_preference' => ChatPreference::class,
+    ],
     commands: [
         CreateChatCommand::class,
+        PinChatCommand::class,
+        UnpinChatCommand::class,
+        MoveChatTabCommand::class,
+        AddFavoriteChatCommand::class,
+        RemoveFavoriteChatCommand::class,
         StartChatCommand::class,
         CreateMessageBoxCommand::class,
         CreateSubagentMarkCommand::class,

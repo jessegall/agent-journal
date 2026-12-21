@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -65,7 +66,7 @@ final class ChatsIndexPageTest extends EngineTestCase
         $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
         $newest = $inboxes->create(label: 'Release notes', members: [$viewer]);
 
-        $inboxes->addFavorite($favorite->id);
+        $this->dispatch(new AddFavoriteChatCommand($favorite->id));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.key', $favorite->id)
@@ -95,7 +96,7 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->has('results.sections', 1)
             ->where('results.sections.0.key', 'others'));
 
-        $this->domain(InboxesApi::class)->addFavorite($chat->id);
+        $this->dispatch(new AddFavoriteChatCommand($chat->id));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.sections', 1)
@@ -112,7 +113,7 @@ final class ChatsIndexPageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(label: 'Talk', members: [$other, $viewer]);
 
-        $this->asActor($other, fn () => $inboxes->addFavorite($chat->id));
+        $this->asActor($other, fn () => $this->dispatch(new AddFavoriteChatCommand($chat->id)));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.section', 'others')
@@ -130,7 +131,7 @@ final class ChatsIndexPageTest extends EngineTestCase
             $inboxes->create(label: "Talk {$number}", members: [$viewer]);
         }
 
-        $inboxes->addFavorite($favorite->id);
+        $this->dispatch(new AddFavoriteChatCommand($favorite->id));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 50)

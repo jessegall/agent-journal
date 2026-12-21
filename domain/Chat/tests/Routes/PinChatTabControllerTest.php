@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\Http\Controllers\PinChatTabController;
+use Domain\Chat\Models\ChatPreference;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -21,8 +21,8 @@ final class PinChatTabControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/pin")->assertRedirect("/chats/{$chat->id}");
 
-        $this->assertTrue(
-            $inboxes->findMany(InboxFilters::all()->withPinned($viewer)->only($chat->id))->sole()->isPinned(),
-        );
+        $preference = ChatPreference::query()->forActor($viewer)->inChat($chat->id)->sole();
+
+        $this->assertTrue($preference->isPinned());
     }
 }

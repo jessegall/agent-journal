@@ -83,31 +83,6 @@ final class InboxFiltersTest extends EngineTestCase
         $this->assertCount(0, $inboxes->findMany(InboxFilters::shownTo($actor)->except($open->id)));
     }
 
-    public function test_the_favorites_of_an_actor_come_first_and_each_of_the_two_newest_first(): void
-    {
-        $other = $this->newActor();
-        $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-
-        $first = $inboxes->create(label: 'First', members: [$actor, $other]);
-        $second = $inboxes->create(label: 'Second', members: [$actor, $other]);
-        $third = $inboxes->create(label: 'Third', members: [$actor, $other]);
-        $fourth = $inboxes->create(label: 'Fourth', members: [$actor, $other]);
-
-        $inboxes->addFavorite($first->id);
-        $inboxes->addFavorite($third->id);
-        $this->asActor($other, fn () => $inboxes->addFavorite($second->id));
-
-        $this->assertSame(
-            [$third->id, $first->id, $fourth->id, $second->id],
-            $inboxes->findMany(InboxFilters::favoritesFirst($actor))->keys()->all(),
-        );
-
-        $favorites = InboxFilters::forActor($actor)->favoriteOf($actor);
-
-        $this->assertEqualsCanonicalizing([$first->id, $third->id], $inboxes->findMany($favorites)->keys()->all());
-    }
-
     public function test_the_time_a_member_joins_keeps_its_fraction_of_a_second(): void
     {
         $actor = $this->actor();

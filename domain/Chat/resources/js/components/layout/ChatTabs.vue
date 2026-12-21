@@ -44,7 +44,7 @@ const isAlone = computed(() => props.layout.tabs.length === 1);
 
 // ----------[ Watchers ]----------
 
-watch(() => props.layout.tabs.map((tab) => `${tab.key}:${tab.openedRank}`).join(), fit);
+watch(() => props.layout.tabs.map((tab) => `${tab.key}:${tab.openedRank}:${tab.isPinned}`).join(), fit);
 watch(() => props.layout.currentKey, fit);
 watch(bandWidth, fit);
 

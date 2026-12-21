@@ -233,6 +233,10 @@ return [
     'chat_actions.pin_tab' => 'Pin tab',
     'chat_actions.unpin_tab' => 'Unpin tab',
 
+    // ----------[ Chat Preference Refused ]----------
+
+    'chat_preference_refused.not_member' => 'You need to join this chat first.',
+
     // ----------[ Chat Section ]----------
 
     'chat_section.favorites' => 'Favorites',
