@@ -70,9 +70,11 @@ use Override;
  * @property-read int|null $uploads_count
  * @property-read int $replies_by_others_count
  * @property-read int $awaited_readers_count
+ * @property-read bool $requests_answer
  *
  * @method static \App\Engine\Domains\ModelQuery<static> addressedTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> followingUp()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
@@ -99,6 +101,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> writtenFrom(\Carbon\CarbonInterface $start)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSinceJoinedBy(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenWith(string $actorId, string $text)
  *
  * @mixin \Eloquent
  */
@@ -113,9 +116,12 @@ final class Message extends ChildModel implements ApiRecordProvider
     use MessageRelationApi;
 
     /**
-     * @var array<string, int>
+     * @var array<string, bool|int>
      */
-    protected $attributes = ['version' => 1];
+    protected $attributes = [
+        'version' => 1,
+        'requests_answer' => false,
+    ];
 
     /**
      * @return array<string, string>
@@ -128,6 +134,7 @@ final class Message extends ChildModel implements ApiRecordProvider
             'replies_by_others_count' => 'integer',
             'awaited_readers_count' => 'integer',
             'version' => 'integer',
+            'requests_answer' => 'boolean',
         ];
     }
 
@@ -557,15 +564,17 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * The messages of the actor that answer nothing.
+     * The messages of the actor whose answer starts a turn.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
      * @return Builder<self>
      */
-    private static function openingMessagesOf(Builder $query, Actor $actor): Builder
+    private static function replyTargetsOf(Builder $query, Actor $actor): Builder
     {
-        return $query->forActor($actor)->notReplying();
+        return $query->forActor($actor)->where(
+            static fn (Builder $message): Builder => $message->notReplying()->orWhere('requests_answer', true),
+        );
     }
 
     // ----------[ Scopes ]----------
@@ -606,7 +615,7 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Limits the messages to those that answer nothing and the answers to a message of the actor that answers nothing.
+     * Limits the messages to those that answer nothing or answer a message that the actor wants to hear back about.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
@@ -614,14 +623,27 @@ final class Message extends ChildModel implements ApiRecordProvider
     #[Scope]
     protected function addressedTo(Builder $query, Actor $actor): void
     {
-        $openingMessages = self::openingMessagesOf(?, $actor);
+        $targets = self::replyTargetsOf(?, $actor);
 
         $query->where(
             static fn (Builder $message): Builder => $message->notReplying()->orWhereHas(
                 'repliesToMessage',
-                $openingMessages,
+                $targets,
             ),
         );
+    }
+
+    /**
+     * Limits the messages to answers to a requested message or a reply.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function followingUp(Builder $query): void
+    {
+        $query->whereHas('repliesToMessage', static fn (Builder $quoted): Builder => $quoted
+            ->replying()
+            ->orWhere('requests_answer', true));
     }
 
     /**

@@ -6,7 +6,6 @@ namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChronologicalPosition;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
 use Domain\Core\Agents\Models\Agent;
@@ -18,8 +17,7 @@ use Generator;
 use Illuminate\Support\Collection;
 
 /**
- * Which messages start an agent's reply: those of a user, and the questions and first answers of another agent. An answer
- * to an answer starts none, so two agents never answer each other forever.
+ * Which messages start an agent's reply, including responses to an answer the agent requested.
  */
 final readonly class ReplyTriggerResolver
 {
@@ -122,11 +120,22 @@ final readonly class ReplyTriggerResolver
         $addressedIds = $this->inboxes->messageHeaders($filters->addressedTo($reader))->keys()->all();
         $answerIds = $this->inboxes->messageHeaders($filters->replying())->keys()->all();
         $agentIds = $this->agentWriterIdsOf($messages);
+        $followUpIds = $agentIds !== [] && $answerIds !== []
+            ? $this->inboxes->messageHeaders($filters->followingUp())->keys()->all()
+            : [];
         $triggers = [];
 
         foreach ($messages as $message) {
             $isAgents = in_array($message->actorId, $agentIds, true);
             $isAddressed = ! $isAgents || in_array($message->id, $addressedIds, true);
+
+            if ($isAgents && in_array($message->id, $followUpIds, true)) {
+                if ($isAddressed) {
+                    $triggers[] = $message;
+                }
+
+                continue;
+            }
 
             $isTrigger = Option::fromValue($assignments->first(self::sharedBy($message, $reader)))
                 ->map(fn (AgentAssignment $work): bool => $work->isGivenBy($message->actorId)

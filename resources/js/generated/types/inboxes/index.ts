@@ -6,6 +6,7 @@ readonly label: string,
 export type CreateMessageData = {
 readonly body: string,
 readonly files: undefined[],
+readonly requestsAnswer: boolean,
 };
 export type CreateUploadData = {
 readonly file: undefined,
@@ -167,6 +168,7 @@ readonly body: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly version: number,
+readonly requestsAnswer: boolean,
 readonly repliesByOthersCount: number | null,
 readonly awaitedReadersCount: number | null,
 readonly inboxMembers: InboxMemberResource[] | null,

@@ -13,6 +13,7 @@ use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Actions\ReaderActionAddress;
+use App\Mcp\JournalServer;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
@@ -26,6 +27,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Illuminate\Support\Facades\Queue;
@@ -112,6 +114,23 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($this->dispatch($open)->id));
 
         $this->assertSame(SubagentStatus::Stopped->value, $status());
+    }
+
+    public function test_a_request_for_an_answer_is_shown_on_the_report_and_its_history(): void
+    {
+        $this->asActor($this->child, function (): void {
+            JournalServer::tool(CreateMessageTool::class, [
+                'to' => $this->workId,
+                'body' => 'The texts are ready. Which should ship first?',
+                'requestsAnswer' => true,
+            ])->assertHasNoErrors();
+        });
+
+        $detail = route('chats.subagents.chat', [$this->chatId, $this->child->id]);
+        $this->get($detail)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('entries.items.0.requestsAnswer', false)
+            ->where('entries.items.1.requestsAnswer', true)
+            ->where('subagentMessages.1.requestsAnswer', true));
     }
 
     public function test_an_end_without_a_report_shows_only_at_the_start_of_the_subagent(): void

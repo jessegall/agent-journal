@@ -35,6 +35,7 @@ final class CreateMessageToolTest extends EngineTestCase
             'inbox_id' => $inbox->id,
             'body' => 'Hello',
             'number' => 1,
+            'requests_answer' => false,
         ]);
     }
 
@@ -47,11 +48,13 @@ final class CreateMessageToolTest extends EngineTestCase
             'to' => $inbox->id,
             'body' => 'Yes',
             'repliesToMessage' => $question->id,
+            'requestsAnswer' => true,
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('messages', [
             'body' => 'Yes',
             'replies_to_message_id' => $question->id,
+            'requests_answer' => true,
         ]);
     }
 

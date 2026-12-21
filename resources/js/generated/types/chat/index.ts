@@ -215,7 +215,7 @@ readonly records: ChatMessageRecordData[],
 readonly panelHref: string | null,
 readonly subagentMessage: SubagentMessageData | null,
 readonly moment: RecordMomentData | null,
-readonly search?: ChatSearchData | null,
+readonly requestsAnswer?: boolean,
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {
@@ -320,7 +320,6 @@ readonly occurrence: string | null,
 readonly preview: string | null,
 readonly isInline: boolean,
 readonly openedRecord: string | null,
-readonly search: ChatSearchData | null,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record' | 'agent-messages' | 'subagent-message';
 export type ChatMessageRecordData = {
@@ -455,16 +454,6 @@ export type ChatReplyData = {
 readonly id: string,
 readonly authorName: string,
 readonly text: string,
-};
-export type ChatSearchData = {
-readonly words: string,
-readonly place: string,
-readonly count: number,
-readonly hits: ChatSearchHitData[],
-};
-export type ChatSearchHitData = {
-readonly title: string,
-readonly href: string | null,
 };
 export type ChatSection = 'favorites' | 'others';
 export type ChatShowPage = {
@@ -1246,7 +1235,6 @@ readonly versions: Record<string, number>,
 export type UpdateChatMarkData = {
 readonly label: string,
 readonly value: string,
-readonly search?: ChatSearchData,
 };
 export type UpdateDockItemData = {
 readonly version: number,

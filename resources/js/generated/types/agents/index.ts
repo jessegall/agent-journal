@@ -442,6 +442,7 @@ readonly title: string | null,
 readonly text: string | null,
 readonly changedFiles: number,
 readonly writtenAt: string,
+readonly requestsAnswer: boolean,
 };
 export type SubagentMessageResource = {
 readonly id: string,

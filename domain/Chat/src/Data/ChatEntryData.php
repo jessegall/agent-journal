@@ -79,6 +79,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  Option<SubagentMessageData>  $subagentMessage  what the agent and a subagent wrote each other; none for any other entry
      * @param  Option<RecordMomentData>  $moment  a record as its own domain draws it; none for any other entry
      * @param  Option<ChatSearchData>|Optional  $search  the results shown by a search mark
+     * @param  bool|Optional  $requestsAnswer  whether the author asks for an answer, when the entry is a message
      */
     public function __construct(
         #[Ulid]
@@ -117,6 +118,7 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly Option $subagentMessage = new None(),
         public readonly Option $moment = new None(),
         public readonly Option|Optional $search = new Optional(),
+        public readonly bool|Optional $requestsAnswer = new Optional(),
     ) {}
 
     /**
@@ -131,6 +133,7 @@ final class ChatEntryData extends JournalData implements Contextual
         string $at,
         string $href,
         SubagentMessageData $message,
+        bool $requestsAnswer,
     ): self {
         return new self(
             $id,
@@ -151,6 +154,7 @@ final class ChatEntryData extends JournalData implements Contextual
             textBlocks: TextBlockData::listOf($text, $id, LineBreakStyle::Kept),
             href: new Some($href),
             subagentMessage: new Some($message),
+            requestsAnswer: $requestsAnswer,
         );
     }
 
@@ -205,6 +209,7 @@ final class ChatEntryData extends JournalData implements Contextual
             $textBlocks,
             isEdited: $message->version > 1,
             records: $records,
+            requestsAnswer: $message->requestsAnswer,
         );
     }
 

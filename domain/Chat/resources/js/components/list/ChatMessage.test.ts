@@ -78,6 +78,7 @@ const agentMessage: ChatEntryData = {
     subagentMessage: null,
     moment: null,
     isEdited: false,
+    requestsAnswer: false,
     records: [],
     href: null,
     textBlocks: [],
@@ -99,6 +100,14 @@ describe("ChatMessage", () => {
 
         expect(plain.find("[data-chat-edited]").exists()).toBe(false);
         expect(changed.get("[data-chat-edited]").text()).toBe("Edited");
+    });
+
+    it("marks the messages that request an answer", () => {
+        const plain = draw({ message: agentMessage, showsName: false });
+        const request = draw({ message: { ...agentMessage, requestsAnswer: true }, showsName: false });
+
+        expect(plain.find("[data-answer-requested]").exists()).toBe(false);
+        expect(request.get("[data-answer-requested]").text()).toBe("Answer requested");
     });
 
     it("draws another's message from its Markdown on the page, and your own as typed in its bubble", () => {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Models\SubagentMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -49,15 +50,17 @@ final readonly class SubagentMessageReader
      */
     private function contentsAmong(Collection $kept): array
     {
-        $bodies = $this->bodiesOf($kept);
+        $inboxMessages = $this->messagesOf($kept);
         $contents = [];
 
         foreach ($kept as $message) {
-            $isDeleted = $message->message_id->filterNot($bodies->has(...))->isDefined();
-            $text = $message->message_id->map($bodies->get(...))->orElse($message->body);
+            $linked = $message->message_id->flatMap(static fn (string $id): Option => Option::fromValue($inboxMessages->get($id)));
+            $isDeleted = $message->message_id->isDefined() && $linked->isEmpty();
 
             if (! $isDeleted) {
-                $contents[$message->id] = SubagentMessageContent::of($message, $text);
+                $text = $linked->map(static fn (MessageContract $original): string => $original->body)->orElse($message->body);
+                $requestsAnswer = $linked->map(static fn (MessageContract $original): bool => $original->requestsAnswer)->getOrElse(false);
+                $contents[$message->id] = SubagentMessageContent::of($message, $text, $requestsAnswer);
             }
         }
 
@@ -65,12 +68,12 @@ final readonly class SubagentMessageReader
     }
 
     /**
-     * The text of each message of an inbox among them, by its id. Read as nobody, as seeing it here is not reading it.
+     * Each linked message by its id, without marking it read.
      *
      * @param  Collection<int, SubagentMessage>  $kept
-     * @return Collection<string, string>
+     * @return Collection<string, covariant MessageContract>
      */
-    private function bodiesOf(Collection $kept): Collection
+    private function messagesOf(Collection $kept): Collection
     {
         $messageIds = $kept->flatMap(static fn (SubagentMessage $message): array => [...$message->message_id])->values()->all();
 
@@ -80,8 +83,6 @@ final readonly class SubagentMessageReader
 
         $filters = MessageFilters::acrossInboxes()->only($messageIds);
 
-        return $this->current
-            ->withoutActor(fn (): Collection => $this->inboxes->findMessages($filters))
-            ->mapWithKeys(static fn (MessageContract $message): array => [$message->id => $message->body]);
+        return $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($filters));
     }
 }

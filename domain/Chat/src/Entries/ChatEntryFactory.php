@@ -232,6 +232,7 @@ final readonly class ChatEntryFactory
                 Option::when($changedFiles > 0, static fn (): string => trans_choice('chat.subagent_message.files', $changedFiles)),
                 $talk->state,
             ),
+            $content->requestsAnswer,
         );
     }
 

@@ -95,6 +95,7 @@ export const texts = {
     "chat.frontend.list.mark_facts.input": "Input",
     "chat.frontend.list.mark_facts.output": "Output",
     "chat.frontend.list.mark_group.steps": ":count steps",
+    "chat.frontend.list.message.answer_requested": "Answer requested",
     "chat.frontend.list.message.edited": "Edited",
     "chat.frontend.list.subagent.before": "{1} 1 earlier message|[2,*] :count earlier messages",
     "chat.frontend.list.subagent.delivered": "Delivered",

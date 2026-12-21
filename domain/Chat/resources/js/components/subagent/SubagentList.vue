@@ -3,6 +3,7 @@ import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import { translate } from "@shared/translate";
 import type { ChatEntryData } from "@generated/types/chat";
+import AnswerRequested from "../display/AnswerRequested.vue";
 import SubagentHead from "./SubagentHead.vue";
 import SubagentMark from "./SubagentMark.vue";
 
@@ -43,6 +44,7 @@ const several = computed(() => translate("chat.frontend.list.subagent.reports", 
                         {{ entry.subagentMessage!.name }}
                     </span>
                     <span class="min-w-0 flex-1 truncate">{{ entry.text }}</span>
+                    <AnswerRequested v-if="entry.requestsAnswer" class="flex-none" />
                 </Link>
             </li>
         </ul>
