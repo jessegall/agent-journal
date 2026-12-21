@@ -63,6 +63,11 @@ final readonly class AppServerMessage
     private const array THREAD_ID = ['result', 'thread', 'id'];
 
     /**
+     * The thread an event is about.
+     */
+    private const array EVENT_THREAD_ID = ['params', 'threadId'];
+
+    /**
      * The item type.
      */
     private const array ITEM_TYPE = ['params', 'item', 'type'];
@@ -331,5 +336,13 @@ final readonly class AppServerMessage
         $resetsAt = $this->line->number(...$path, ...['resetsAt']);
 
         return Option::when($minutes > 0, static fn (): UsageLimitData => UsageLimitData::ofReport($minutes, $usedPercent, $resetsAt));
+    }
+
+    /**
+     * Whether the message is about another thread, such as that of a subagent the agent started.
+     */
+    public function isOfOtherThread(string $threadId): bool
+    {
+        return $this->line->text(...self::EVENT_THREAD_ID)->reject($threadId)->isDefined();
     }
 }

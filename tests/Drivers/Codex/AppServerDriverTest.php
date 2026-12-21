@@ -14,7 +14,9 @@ use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use Closure;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\File;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
 use Tests\Support\Attributes\Tests;
@@ -137,6 +139,43 @@ final class AppServerDriverTest extends EngineTestCase
         ], $events->turnEnds);
 
         $this->assertSame([14021, 14039], $events->tokens);
+    }
+
+    public function test_what_a_subagent_writes_and_its_end_are_not_those_of_the_agent(): void
+    {
+        $lines = File::lines(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'))->filter()->values()->collect();
+        $isOf = static fn (string $method): Closure => static fn (string $line): bool => str_contains($line, $method);
+        $answer = $lines->first(static fn (string $line): bool => str_contains($line, 'item/completed')
+            && str_contains($line, 'agentMessage'));
+
+        $ofSubagent = $lines->filter($isOf('turn/completed'))->take(1)->prepend($answer)
+            ->map(static fn (string $line): string => str_replace([self::THREAD, 'apple'], ['subagent', 'one'], $line));
+
+        $lines->splice($lines->search($answer), 0, $ofSubagent->all());
+
+        $path = storage_path('framework/testing/codex-subagent-'.uniqid());
+
+        File::put($path, $lines->implode("\n"));
+        $this->beforeApplicationDestroyed(static fn () => File::delete($path));
+
+        $events = new EventRecorder();
+        $run = new AppServerDriver(RecordedDriver::fromFile($path))->start(
+            new DriverStartOptions(
+                '01JACTORAAAAAAAAAAAAAAAAAA',
+                Model::Luna,
+                'fake-cwd',
+                'unused',
+                accountId: None::create(),
+                effort: None::create(),
+                resumedSessionId: None::create(),
+            ),
+            $events,
+        );
+
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
+
+        $this->assertSame(['apple', 'apple'], $events->texts);
+        $this->assertSame([DriverOutputType::TurnCompleted], $events->turnEnds);
     }
 
     public function test_a_resumed_thread_returns_from_its_history(): void

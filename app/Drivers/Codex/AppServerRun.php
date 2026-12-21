@@ -115,6 +115,11 @@ final class AppServerRun extends JsonLinesRun
 
             $message = AppServerMessage::of($read->get());
 
+            // What a subagent writes and where it ends is not the turn of the agent itself.
+            if ($message->isOfOtherThread($this->sessionId())) {
+                continue;
+            }
+
             if ($message->isTokenUsage()) {
                 $this->notifyThreadTokens($message);
 
