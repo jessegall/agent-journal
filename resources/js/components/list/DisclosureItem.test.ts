@@ -36,4 +36,15 @@ describe("DisclosureItem", () => {
 
         expect(item.find("[data-disclosure-detail]").exists()).toBe(false);
     });
+
+    it("shows a static row without a disclosure button when there is no detail", () => {
+        const item = mount(DisclosureItem, {
+            props: { variant: "custom", canOpen: false },
+            slots: { row: () => "No details" },
+        });
+
+        expect(item.text()).toContain("No details");
+        expect(item.find("button").exists()).toBe(false);
+        expect(item.find("[aria-expanded]").exists()).toBe(false);
+    });
 });
