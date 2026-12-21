@@ -76,7 +76,7 @@ return [
     'form.requirements_hint' => 'After changing files, the agent runs each check and stops once all pass.',
     'form.start_fields.label.brief' => 'Brief',
     'form.start_fields.label.name' => 'Name',
-    'form.start_fields.placeholder.how_an_agent' => 'Describe how agents with this profile work',
+    'form.start_fields.placeholder.how_an_agent' => 'Agent instructions',
     'form.start_fields.placeholder.reviewer' => 'Reviewer',
     'form.switches.label' => 'Excluded instructions',
     'form.switches.placeholder' => 'None',
@@ -181,8 +181,8 @@ return [
     // ----------[ Notices ]----------
 
     'notices.failed_requirements.agent_name' => 'An agent',
-    'notices.failed_requirements.text' => 'Profile: :profile. Checks not passed: :requirements.',
-    'notices.failed_requirements.title' => ':agent_name stopped before its checks passed',
+    'notices.failed_requirements.text' => 'Profile: :profile · Failed checks: :requirements',
+    'notices.failed_requirements.title' => ':agent_name stopped before checks passed',
 
     // ----------[ Panel Of ]----------
 
