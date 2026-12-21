@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import Icon from "@components/icon/Icon.vue";
 import ListItem from "@components/list/ListItem.vue";
-import { ref, useId, watch } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
+import { computed, ref, useId, watch } from "vue";
 
 /**
  * A list row that opens and shuts its detail under it: a chevron before the row's own lead, title and subline, and
@@ -12,18 +13,30 @@ import { ref, useId, watch } from "vue";
 
 const props = withDefaults(
     defineProps<{
-        variant?: "single" | "two";
+        variant?: "single" | "two" | "custom";
         isOpenByDefault?: boolean;
+        canOpen?: boolean;
+        rowClass?: string;
+        rowAttributes?: Record<string, string | undefined>;
     }>(),
     {
         variant: "two",
         isOpenByDefault: false,
+        canOpen: true,
     },
 );
 
 // ----------[ State ]----------
 
-const isOpen = ref(props.isOpenByDefault);
+const open = defineModel<boolean | undefined>("open", { default: undefined });
+const ownOpen = ref(props.isOpenByDefault);
+const isOpen = computed({
+    get: () => open.value ?? ownOpen.value,
+    set: (value: boolean) => {
+        if (open.value === undefined) ownOpen.value = value;
+        else open.value = value;
+    },
+});
 
 // ----------[ Composables ]----------
 
@@ -33,7 +46,7 @@ const detailId = useId();
 
 watch(
     () => props.isOpenByDefault,
-    (isOpenNow) => (isOpen.value = isOpenNow),
+    (isOpenNow) => (ownOpen.value = isOpenNow),
 );
 
 // ----------[ Methods ]----------
@@ -41,11 +54,37 @@ watch(
 function toggle(): void {
     isOpen.value = !isOpen.value;
 }
+
+function close(): void {
+    isOpen.value = false;
+}
 </script>
 
 <template>
     <li data-disclosure-item>
+        <div v-if="variant === 'custom'" class="flex min-w-0 items-center" v-bind="rowAttributes">
+            <component
+                :is="canOpen ? BaseButton : 'div'"
+                :class="rowClass"
+                :aria-expanded="canOpen ? isOpen : undefined"
+                :aria-controls="canOpen ? detailId : undefined"
+                @click="canOpen && toggle()"
+            >
+                <span class="grid w-3 flex-none text-text-3">
+                    <Icon
+                        v-if="canOpen"
+                        name="chevron"
+                        :size="12"
+                        class="transition-transform duration-(--duration-hover) motion-reduce:transition-none"
+                        :class="{ 'rotate-90': isOpen }"
+                    />
+                </span>
+                <slot name="row" />
+            </component>
+            <slot name="after-row" />
+        </div>
         <ListItem
+            v-else
             :variant="variant"
             :selected="isOpen"
             :aria-expanded="isOpen"
@@ -67,8 +106,12 @@ function toggle(): void {
             <template v-if="$slots.subline" #subline><slot name="subline" /></template>
         </ListItem>
         <template v-if="isOpen">
-            <div :id="detailId" class="border-b border-line" data-disclosure-detail>
-                <slot name="detail" />
+            <div
+                :id="detailId"
+                :class="variant === 'custom' ? undefined : 'border-b border-line'"
+                data-disclosure-detail
+            >
+                <slot name="detail" :close="close" />
             </div>
         </template>
     </li>

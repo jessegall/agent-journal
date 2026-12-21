@@ -6,6 +6,7 @@ import PageActionButton from "@components/button/PageActionButton.vue";
 import SearchField from "@components/form/SearchField.vue";
 import CreateButton from "@components/layout/CreateButton.vue";
 import PagesButton from "@components/layout/PagesButton.vue";
+import PageBar from "@components/layout/PageBar.vue";
 import FilterMenu from "@components/list/FilterMenu.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import type {
@@ -64,7 +65,7 @@ function closeSearch(): void {
 </script>
 
 <template>
-    <header class="flex h-11 flex-none items-center gap-1 border-b border-line pr-2 pl-4" data-list-header>
+    <PageBar class="gap-1 pr-2 pl-4" data-list-header>
         <PagesButton />
         <template v-if="isSearching && listSearch">
             <SearchField
@@ -101,5 +102,5 @@ function closeSearch(): void {
         <template v-if="frame.actions.primary">
             <CreateButton :action="frame.actions.primary" />
         </template>
-    </header>
+    </PageBar>
 </template>

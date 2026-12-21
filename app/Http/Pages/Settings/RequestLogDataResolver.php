@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Option;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\RequestLog\Resources\RequestLogEntryResource;
 use App\Http\Data\RequestLogData;
@@ -24,7 +26,7 @@ final readonly class RequestLogDataResolver implements PageResolver
      */
     private const int SHOWN_ENTRIES = 200;
 
-    public function __construct(private RequestLogEntryRequest $request) {}
+    public function __construct(private RequestLogEntryRequest $request, private ActorNameReader $names) {}
 
     /**
      * The newest requests, newest first, the one whose details are open marked.
@@ -33,7 +35,17 @@ final readonly class RequestLogDataResolver implements PageResolver
     public function resolve(): RequestLogData
     {
         $entries = RequestLogEntry::query()->onlyListedColumns()->newestFirst()->limit(self::SHOWN_ENTRIES)->get();
-        $items = $entries->map(fn (RequestLogEntry $entry): RequestLogItemData => $this->itemOf($entry->asResource()));
+        $actorIds = [];
+
+        foreach ($entries as $entry) {
+            foreach ($entry->actor_id as $actorId) {
+                $actorIds[] = $actorId;
+            }
+        }
+
+        $actorIds = array_values(array_unique($actorIds));
+        $names = $this->names->namesOf($actorIds);
+        $items = $entries->map(fn (RequestLogEntry $entry): RequestLogItemData => $this->itemOf($entry->asResource(), $names));
 
         return RequestLogData::from([
             'items' => $items->values()->all(),
@@ -47,11 +59,16 @@ final readonly class RequestLogDataResolver implements PageResolver
 
     /**
      * The request as a line of the log, with the address of its details.
+     *
+     * @param  array<string, string>  $names
      */
-    private function itemOf(RequestLogEntryResource $entry): RequestLogItemData
+    private function itemOf(RequestLogEntryResource $entry, array $names): RequestLogItemData
     {
+        $actorName = $entry->actorId->flatMap(static fn (string $id): Option => Option::fromArraysValue($names, $id));
+
         return RequestLogItemData::from([
             'entry' => $entry,
+            'actorName' => $actorName->getOrElse(__('core.pages.settings.request_log.no_actor')),
             'href' => route('settings.request-log.show', $entry->id),
             'isOpen' => $entry->id === $this->request->recordId(),
         ]);

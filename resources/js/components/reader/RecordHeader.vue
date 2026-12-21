@@ -2,6 +2,7 @@
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import RecordBack from "@components/reader/RecordBack.vue";
 import RecordClose from "@components/reader/RecordClose.vue";
+import { useRecordNavigation } from "@components/reader/recordNavigation";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import type { IconStatus, MenuData, MenuReferenceData } from "@/generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
@@ -27,11 +28,13 @@ defineProps<{
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
+const navigation = useRecordNavigation();
 </script>
 
 <template>
     <header
-        class="flex h-11 flex-none items-center gap-2 border-b border-line bg-bg pr-2 pl-6 @max-2xl:pl-2"
+        class="flex h-11 flex-none items-center gap-2 border-b border-line bg-bg pr-2"
+        :class="navigation.isInPanel ? 'pl-4' : 'pl-6 @max-2xl:pl-2'"
         data-record-header
     >
         <RecordBack />

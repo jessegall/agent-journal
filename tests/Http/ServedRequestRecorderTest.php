@@ -14,7 +14,7 @@ final class ServedRequestRecorderTest extends EngineTestCase
 {
     public function test_a_request_to_a_page_is_recorded_with_its_method_path_status_and_duration(): void
     {
-        $this->actor();
+        $actor = $this->actor();
 
         $this->get(route('setup.accounts'))->assertOk();
 
@@ -24,6 +24,7 @@ final class ServedRequestRecorderTest extends EngineTestCase
             'method' => 'GET',
             'path' => '/setup/accounts',
             'status' => 200,
+            'actor_id' => $actor->actorId(),
         ]);
 
         $this->assertGreaterThanOrEqual(0, RequestLogEntry::query()->firstOrFail()->duration_ms);
@@ -44,6 +45,15 @@ final class ServedRequestRecorderTest extends EngineTestCase
         $this->assertStringContainsString('accept-language', $entry->request_headers->get());
         $this->assertTrue($entry->response_headers->isDefined());
         $this->assertStringNotContainsString('fake-token', $entry->toJson());
+    }
+
+    public function test_a_request_without_an_actor_is_recorded_without_one(): void
+    {
+        $this->get('/login');
+
+        $entry = RequestLogEntry::query()->newestFirst()->firstOrFail();
+
+        $this->assertTrue($entry->actor_id->isEmpty());
     }
 
     public function test_the_health_route_is_not_recorded(): void

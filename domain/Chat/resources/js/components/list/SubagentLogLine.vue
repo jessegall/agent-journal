@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import Icon from "@components/icon/Icon.vue";
+import LogLineBody from "@components/list/LogLineBody.vue";
 import { messageTime } from "@shared/format";
 import { useNow } from "@shared/useNow";
 import { translate } from "@shared/translate";
@@ -23,7 +23,11 @@ const now = useNow();
 
 <template>
     <li class="text-body" data-subagent-log-line>
-        <p class="flex flex-wrap items-center gap-x-1.5 text-small text-text-3">
+        <LogLineBody
+            :text="line.text"
+            :important="line.isImportant"
+            :important-label="translate('chat.frontend.list.subagent_log_line.important')"
+        >
             <span class="tabular-nums">{{ messageTime(line.writtenAt, now) }}</span>
             <component
                 :is="line.href ? Link : 'span'"
@@ -35,13 +39,6 @@ const now = useNow();
             >
                 {{ line.recordLabel }}
             </component>
-            <template v-if="line.isImportant">
-                <span class="flex items-center gap-1 text-tone-warn">
-                    <Icon name="flag" :size="12" />
-                    {{ translate("chat.frontend.list.subagent_log_line.important") }}
-                </span>
-            </template>
-        </p>
-        <p class="whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="line.text" />
+        </LogLineBody>
     </li>
 </template>
