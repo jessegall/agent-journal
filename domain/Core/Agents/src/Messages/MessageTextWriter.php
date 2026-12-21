@@ -101,6 +101,7 @@ final readonly class MessageTextWriter
 
         $texts = array_filter([
             $origin,
+            ...Option::when($message->requestsAnswer, static fn (): string => __('agents.messages.text.answer_requested')),
             ...$message->quotedMessage()->map(self::quoteOf(...)),
             $message->body,
             ...array_values(array_intersect_key($files, $uploadIds)),

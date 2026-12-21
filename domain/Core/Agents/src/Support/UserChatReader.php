@@ -47,10 +47,14 @@ final readonly class UserChatReader
     }
 
     /**
-     * Whether the message is another agent's answer to the reader, so what the reader says next is not for that agent.
+     * Whether the message is another agent's answer that needs no response in this inbox.
      */
     public function isAnswerOfAgent(MessageContract $message, Actor $reader): bool
     {
+        if ($message->requestsAnswer) {
+            return false;
+        }
+
         $answersReader = $message->quotedMessage()
             ->filter(static fn (MessageContract $quoted): bool => $quoted->actorId === $reader->actorId())
             ->isDefined();

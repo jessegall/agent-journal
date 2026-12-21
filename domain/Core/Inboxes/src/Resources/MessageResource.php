@@ -42,6 +42,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  int  $version
+     * @param  bool  $requestsAnswer
      * @param  Option<int>  $repliesByOthersCount
      * @param  Option<int>  $awaitedReadersCount
      * @param  Option<Collection<int, InboxMemberResource>>  $inboxMembers
@@ -63,6 +64,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly int $version,
+        public readonly bool $requestsAnswer,
         public readonly Option $repliesByOthersCount,
         public readonly Option $awaitedReadersCount,
         #[RelatedResourceOf(InboxMember::class)]

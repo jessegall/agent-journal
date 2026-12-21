@@ -26,6 +26,7 @@ final class CreateMessageData extends CommandData
     /**
      * @param  string  $body
      * @param  list<UploadedFile>  $files  the files sent with it, stored as uploads of the inbox first
+     * @param  bool  $requestsAnswer  whether the author needs a reply to this message
      */
     public function __construct(
         #[RequiredWithout('files'), Max(self::BODY_LENGTH_LIMIT), WithoutKey]
@@ -33,6 +34,7 @@ final class CreateMessageData extends CommandData
         #[ChildValue]
         #[UploadedFiles]
         public readonly array $files = [],
+        public readonly bool $requestsAnswer = false,
     ) {}
 
     /**

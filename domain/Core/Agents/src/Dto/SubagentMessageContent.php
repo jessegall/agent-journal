@@ -23,6 +23,7 @@ final class SubagentMessageContent extends JournalDto
      * @param  Option<string>  $text  none for an end without a report, and for a job its driver does not say
      * @param  int  $changedFiles  how many files the subagent had changed when it wrote its report
      * @param  CarbonImmutable  $writtenAt
+     * @param  bool  $requestsAnswer
      */
     public function __construct(
         public readonly string $agentId,
@@ -32,6 +33,7 @@ final class SubagentMessageContent extends JournalDto
         public readonly Option $text,
         public readonly int $changedFiles,
         public readonly CarbonImmutable $writtenAt,
+        public readonly bool $requestsAnswer,
     ) {}
 
     /**
@@ -39,9 +41,10 @@ final class SubagentMessageContent extends JournalDto
      *
      * @param  SubagentMessage  $message
      * @param  Option<string>  $text
+     * @param  bool  $requestsAnswer
      * @return self
      */
-    public static function of(SubagentMessage $message, Option $text): self
+    public static function of(SubagentMessage $message, Option $text, bool $requestsAnswer): self
     {
         return new self(
             $message->agent_id,
@@ -51,6 +54,7 @@ final class SubagentMessageContent extends JournalDto
             $text,
             $message->changed_files,
             CarbonImmutable::parse($message->created_at),
+            $requestsAnswer,
         );
     }
 }

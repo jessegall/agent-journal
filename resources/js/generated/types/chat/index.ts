@@ -215,6 +215,7 @@ readonly records: ChatMessageRecordData[],
 readonly panelHref: string | null,
 readonly subagentMessage: SubagentMessageData | null,
 readonly moment: RecordMomentData | null,
+readonly requestsAnswer?: boolean,
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {

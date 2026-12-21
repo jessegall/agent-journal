@@ -10,7 +10,8 @@
   tool uses.
 - What you write between two tools shows in the chat by itself, but of a longer text in a terminal only a summary does.
   Put an answer or a question to the user in `messages_create`.
-- Write to another agent with `messages_create` and its id. Its answer starts you again; pass it on to whoever asked. Ask
-  more with a new message that answers none, as an answer to an answer starts nobody.
+- Write to another agent with `messages_create` and its id. Set `requestsAnswer` when you need their answer to go on,
+  even on a message that is itself a reply. Answer messages that request an answer in the same inbox. Pass the answer
+  on to whoever asked for the work.
 - Answer thanks and acknowledgements with a reaction, `message_reactions_add`.
 - As a subagent, read your brief with `messages_index` and `messages_read`, answer it once in that inbox and stop.

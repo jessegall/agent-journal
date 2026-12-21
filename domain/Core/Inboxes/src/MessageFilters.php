@@ -63,7 +63,7 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
-     * Keeps the messages addressed to the actor: those that answer nothing, and the answers to a question of its own.
+     * Keeps new messages and replies addressed to the actor on a message open to an answer.
      */
     public function addressedTo(Actor $actor): self
     {
@@ -76,6 +76,14 @@ final readonly class MessageFilters extends ResourceFilters
     public function replying(): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->replying());
+    }
+
+    /**
+     * Keeps the answers to a message that requested an answer or was itself a reply.
+     */
+    public function followingUp(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->followingUp());
     }
 
     /**

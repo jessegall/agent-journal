@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Options\None;
 use App\Engine\States\Models\ActorFrame;
+use App\Mcp\JournalServer;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -17,6 +18,7 @@ use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\Tests\Support\PlaysRecordedReplies;
@@ -30,6 +32,7 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Queue\QueueManager;
@@ -136,6 +139,42 @@ final class MessagesStateTest extends EngineTestCase
         $this->asActor($fellow, fn () => $this->inboxes()->send($this->inboxId, self::SECOND_TEXT, $questionId));
 
         Queue::assertPushed(ReplyToMessage::class, 2);
+    }
+
+    public function test_an_answer_to_a_requested_reply_wakes_only_the_agent_that_asked(): void
+    {
+        $fellow = $this->agentActor();
+        $bystander = $this->agentActor();
+        $inboxId = $this->inboxes()->create(label: 'Agents', members: [$this->agent, $fellow, $bystander])->id;
+        $questionId = $this->asActor($this->agent, fn (): string => $this->write($inboxId));
+
+        $this->asActor($fellow, static function () use ($inboxId, $questionId): void {
+            JournalServer::tool(CreateMessageTool::class, [
+                'to' => $inboxId,
+                'body' => 'Blue is fine. Which shade?',
+                'repliesToMessage' => $questionId,
+                'requestsAnswer' => true,
+            ])->assertHasNoErrors();
+        });
+
+        $messages = $this->inboxes()->findMessages(MessageFilters::inInbox($inboxId));
+        $request = $messages->last();
+        $this->assertTrue($request->requestsAnswer);
+        $this->assertReplyQueued($this->agent, $request->id);
+
+        $prompt = $this->app->make(MessageTextWriter::class)->textsOf($inboxId, [$request->id], $this->agent)->text;
+        $this->assertStringContainsString(__('agents.messages.text.answer_requested'), $prompt);
+        $this->assertStringNotContainsString(__('agents.messages.text.for_your_user'), $prompt);
+
+        Queue::fake([ReplyToMessage::class, ReplyToNotice::class]);
+
+        $answerId = $this->asActor(
+            $this->agent,
+            fn (): string => $this->inboxes()->send($inboxId, 'Navy.', $request->id)->id,
+        );
+
+        $this->assertReplyQueued($fellow, $answerId);
+        Queue::assertPushed(ReplyToMessage::class, 1);
     }
 
     /**

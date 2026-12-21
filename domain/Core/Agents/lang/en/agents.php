@@ -173,6 +173,7 @@ return [
     // ----------[ Messages ]----------
 
     'messages.takeover_text.opening' => 'You worked with another driver until now, so this session does not hold what was said last in this conversation. You wrote the lines under your own name yourself. Go on from here:',
+    'messages.text.answer_requested' => 'An answer is requested. Reply to this message in its inbox.',
     'messages.text.attachment_of.get_or_else' => ':heading (:mime_type): open it from there.',
     'messages.text.attachment_of.heading' => 'Attached file :upload, at :path',
     'messages.text.attachment_of.tool_heading' => 'Attached file :upload; read it with the tool uploads_read, inbox :inbox, upload :id',

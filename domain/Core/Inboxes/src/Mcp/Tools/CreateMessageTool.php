@@ -51,6 +51,9 @@ final class CreateMessageTool extends CommandTool
             'repliesToMessage' => $schema->string()->description(
                 __('inboxes.mcp.tools.create_message.replies_to_message.description'),
             ),
+            'requestsAnswer' => $schema->boolean()->description(
+                __('inboxes.mcp.tools.create_message.requests_answer.description'),
+            ),
         ];
     }
 

@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import ChipButton from "@components/button/ChipButton.vue";
 import { useCopy } from "@shared/useCopy";
+import AnswerRequested from "../display/AnswerRequested.vue";
 import ChatAvatar from "../display/ChatAvatar.vue";
 import { messageTime } from "@shared/format";
 import MessageControls from "../conversation/MessageControls.vue";
@@ -109,6 +110,7 @@ function run(item: MenuItemData): void {
                 :is-written="message.isByViewer"
                 removes-file-margin
             />
+            <AnswerRequested v-if="message.requestsAnswer" :class="{ 'self-end': message.isByViewer }" />
             <template v-if="message.isEdited">
                 <span class="text-meta text-text-3" :class="{ 'self-end': message.isByViewer }" data-chat-edited>
                     {{ EDITED }}

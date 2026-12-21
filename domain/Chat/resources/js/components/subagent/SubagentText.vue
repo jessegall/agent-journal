@@ -3,6 +3,7 @@ import FoldableText from "@components/text/FoldableText.vue";
 import RichText from "@components/text/RichText.vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
 import { translate } from "@shared/translate";
+import AnswerRequested from "../display/AnswerRequested.vue";
 import type { ChatEntryData } from "@generated/types/chat";
 
 /**
@@ -37,6 +38,7 @@ const FOLDED = "subagent-text-folded";
             }}
         </template>
     </FoldableText>
+    <AnswerRequested v-if="entry.requestsAnswer" />
 </template>
 
 <style>

@@ -162,6 +162,7 @@ return [
     'frontend.list.activity_item.refused' => 'Refused',
     'frontend.list.file_edit.in_copy' => 'in the copy :copy',
     'frontend.list.file_edit.recorded_lines' => 'Only recorded lines are available.',
+    'frontend.list.message.answer_requested' => 'Answer requested',
     'frontend.list.message.edited' => 'Edited',
     'frontend.display.inserted_text.gone' => 'Secret not found',
     'frontend.list.mark_group.steps' => ':count steps',
