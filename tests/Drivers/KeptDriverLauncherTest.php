@@ -1,0 +1,212 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Drivers;
+
+use App\Drivers\AgentContainer;
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Contracts\LockedFileSource;
+use App\Drivers\DockerDriverLauncher;
+use App\Drivers\KeptDriverLauncher;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Docker\Dto\ExecStart;
+use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Contracts\DriverConnection;
+use App\Engine\Drivers\DriverProcessOptions;
+use App\Engine\Options\None;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Override;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+/**
+ * A driver that stays open between turns, held by the real scripts of the agent image with a stand-in for its program.
+ */
+#[Tests(KeptDriverLauncher::class)]
+#[ScriptTest('app/Drivers/resources/journal-provider-keep.sh')]
+#[ScriptTest('app/Drivers/resources/journal-provider-attach.sh')]
+final class KeptDriverLauncherTest extends EngineTestCase
+{
+    use RunsAgentScripts;
+
+    /**
+     * A program that answers each line with its own process and what it was told.
+     */
+    private const string PROGRAM = "#!/bin/sh\nwhile read -r line; do echo \"\$\$ \$line\"; done\n";
+
+    /**
+     * What stands in for socat: it runs the command for each connection, with the connection as its input and output.
+     */
+    private const string SOCAT = <<<'PHP'
+        #!/usr/bin/env php
+        <?php
+        [, , , $listen, $run] = $argv;
+        $server = stream_socket_server('unix://'.explode(',', substr($listen, 12))[0]);
+        while ($client = stream_socket_accept($server, -1)) {
+            proc_close(proc_open(explode(' ', substr($run, 5)), [$client, $client, STDERR], $pipes));
+            fclose($client);
+        }
+        PHP;
+
+    private string $actorId;
+
+    private SeenDocker $docker;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actorId = $this->newActor()->actorId();
+        $this->docker = new SeenDocker();
+
+        $this->app->instance(DockerService::class, $this->docker);
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
+
+        $root = $this->scriptFolder();
+
+        config(['journal.accounts.driver_stdio_root' => $root]);
+
+        foreach (['claude' => self::PROGRAM, 'socat' => self::SOCAT, 'journal-trust-folder' => "#!/bin/sh\n"] as $name => $program) {
+            File::put("{$root}/bin/{$name}", $program);
+            File::chmod("{$root}/bin/{$name}", 0755);
+        }
+
+        foreach (['journal-provider', 'journal-provider-keep', 'journal-provider-attach'] as $name) {
+            File::copy(base_path(self::SCRIPTS."/{$name}.sh"), "{$root}/bin/{$name}");
+            File::chmod("{$root}/bin/{$name}", 0755);
+        }
+
+        $this->docker->detachedRunner = function (ExecStart $start) use ($root): void {
+            $inside = Mount::DRIVER_STDIO_FOLDER.'/';
+            $outside = new AgentContainer($this->actorId)->sharedFolderIn($root).'/';
+            $command = array_map(static fn (string $word): string => str_replace($inside, $outside, $word), $start->command);
+            $line = implode(' ', array_map(escapeshellarg(...), ["{$root}/bin/".basename($command[0]), ...array_slice($command, 1)]));
+
+            Process::env($this->environmentIn($root))->run(['sh', '-c', "{$line} > /dev/null 2>&1 &"]);
+        };
+    }
+
+    public function test_the_next_turn_goes_on_in_the_driver_of_the_last_one_and_answers_to_its_token(): void
+    {
+        $first = $this->turn('token-1');
+        $program = $this->programOf($first, 'one');
+        $first->letGo();
+        $this->endRun('token-1');
+
+        $second = $this->turn('token-2');
+
+        $this->assertSame($program, $this->programOf($second, 'two'));
+        $this->assertCount(1, $this->docker->execs);
+
+        $runs = $this->app->make(DriverRunStore::class);
+
+        $this->assertSame(
+            $runs->openRunWithToken('token-2')->get()->id,
+            $runs->openRunWithToken('token-1')->get()->id,
+        );
+
+        $second->close();
+    }
+
+    public function test_a_turn_that_does_not_end_well_ends_the_driver(): void
+    {
+        $first = $this->turn('token-1');
+        $program = $this->programOf($first, 'one');
+        $first->close();
+        $this->endRun('token-1');
+
+        $second = $this->turn('token-2');
+
+        $this->assertNotSame($program, $this->programOf($second, 'two'));
+        $this->assertCount(2, $this->docker->execs);
+
+        $second->close();
+    }
+
+    public function test_a_turn_with_other_arguments_ends_the_open_driver_and_starts_its_own(): void
+    {
+        $first = $this->turn('token-1');
+        $program = $this->programOf($first, 'one');
+        $first->letGo();
+        $this->endRun('token-1');
+
+        $second = $this->turn('token-2', model: 'opus');
+
+        $this->assertNotSame($program, $this->programOf($second, 'two'));
+
+        while (posix_kill((int) $program, 0)) {
+            usleep(20_000);
+        }
+
+        $second->close();
+    }
+
+    public function test_nothing_stays_open_when_the_setting_says_no_minutes(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(KeptDriverLauncher::OPEN_MINUTES, 0));
+
+        $this->turn('token-1');
+
+        $this->assertStringContainsString('socat', $this->docker->execs[0]['start']->command[0]);
+    }
+
+    /**
+     * The connection of a turn whose run has this token.
+     */
+    private function turn(string $token, string $model = 'haiku'): DriverConnection
+    {
+        $this->dispatch(new CreateDriverRunCommand(
+            $this->actorId,
+            'inbox:1',
+            DriverRun::hashOf($token),
+            StreamJsonDriver::class,
+        ));
+
+        $environment = new EnvironmentVariableBag()->with('JOURNAL_TOKEN', $token);
+
+        $start = new DriverProcessOptions(
+            $this->actorId,
+            'claude',
+            ['--model', $model, '--session-id', $token],
+            sys_get_temp_dir(),
+            $environment,
+            accountId: None::create(),
+        );
+
+        return $this->app->make(DockerDriverLauncher::class)->start($start->stayingOpen(['--model', $model]));
+    }
+
+    /**
+     * The process of the program at the other end, which it answers each line with.
+     */
+    private function programOf(DriverConnection $connection, string $words): string
+    {
+        $connection->write($words);
+
+        [$program, $told] = explode(' ', $connection->readLine()->get());
+
+        $this->assertSame($words, $told);
+
+        return $program;
+    }
+
+    private function endRun(string $token): void
+    {
+        $run = $this->app->make(DriverRunStore::class)->openRunWithToken($token)->get();
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+    }
+}

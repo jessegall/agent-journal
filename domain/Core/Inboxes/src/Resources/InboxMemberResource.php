@@ -12,6 +12,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 
 /**
  * A member of an inbox as it is sent out.
@@ -25,6 +26,7 @@ final class InboxMemberResource extends JournalResource
      * @param  string  $inboxId
      * @param  string  $actorId
      * @param  Carbon  $createdAt
+     * @param  InboxAccess  $access
      * @param  bool  $isHidden
      * @param  Carbon  $openedAt
      * @param  float  $tabPosition
@@ -37,6 +39,7 @@ final class InboxMemberResource extends JournalResource
         public readonly string $inboxId,
         public readonly string $actorId,
         public readonly Carbon $createdAt,
+        public readonly InboxAccess $access,
         public readonly bool $isHidden,
         public readonly Carbon $openedAt,
         public readonly float $tabPosition,

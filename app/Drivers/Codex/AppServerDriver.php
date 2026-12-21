@@ -39,9 +39,9 @@ final readonly class AppServerDriver implements Driver
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
-        $process = $start->processStart(CodexAccountProvider::KEY, self::argumentsOf($start));
-
-        $connection = $this->launcher->start($process);
+        $arguments = self::argumentsOf($start);
+        $process = $start->processStart(CodexAccountProvider::KEY, $arguments);
+        $connection = $this->launcher->start($process->stayingOpen($arguments));
         $run = new AppServerRun($connection, $events);
 
         $run->initialize($start);

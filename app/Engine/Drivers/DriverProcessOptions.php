@@ -32,6 +32,14 @@ final readonly class DriverProcessOptions
     public Option $driverImage;
 
     /**
+     * The arguments as far as the agent's next turn has the same, of a driver that takes one turn after the other and so
+     * may stay open between them; none for one that ends with its turn.
+     *
+     * @var Option<list<string>>
+     */
+    public Option $lastingArguments;
+
+    /**
      * @param  string  $actorId
      * @param  string  $driver
      * @param  list<string>  $arguments
@@ -51,6 +59,7 @@ final readonly class DriverProcessOptions
     ) {
         $this->instructionsFolder = None::create();
         $this->driverImage = None::create();
+        $this->lastingArguments = None::create();
     }
 
     /**
@@ -59,6 +68,17 @@ final readonly class DriverProcessOptions
     public function withDriverImage(DriverImageData $receipt): self
     {
         return clone ($this, ['driverImage' => new Some($receipt)]);
+    }
+
+    /**
+     * The same start of a driver that may stay open for the agent's next turn, which has these arguments the same.
+     *
+     * @param  list<string>  $arguments
+     * @return self
+     */
+    public function stayingOpen(array $arguments): self
+    {
+        return clone ($this, ['lastingArguments' => new Some($arguments)]);
     }
 
     /**

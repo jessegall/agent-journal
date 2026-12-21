@@ -64,6 +64,7 @@ use Override;
  * @property string $actor_id
  * @property string $subject
  * @property string $token_hash
+ * @property ClearableOption<string> $reused_token_hash
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_ended
@@ -182,6 +183,7 @@ final class DriverRun extends RootModel
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',
             'is_stop_requested' => 'boolean',
+            'reused_token_hash' => ClearableOption::class,
             'current_turn_id' => ClearableOption::class,
             'working_folder' => ClearableOption::class,
             'folder_key' => ClearableOption::class,
@@ -274,6 +276,18 @@ final class DriverRun extends RootModel
         $this->save();
 
         $this->raise(new DriverRunEnded($this->id, $this->actor_id, $this->subject));
+    }
+
+    /**
+     * Has the run answer to the token of the earlier run whose driver it goes on in, as well as to its own.
+     */
+    public function reuseToken(string $tokenHash): void
+    {
+        $this->assertOpen();
+
+        $this->reused_token_hash = new Some($tokenHash);
+
+        $this->save();
     }
 
     /**
@@ -1369,8 +1383,8 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The run, open or ended, whose token this is: a command the run started in the background reports with it after
-     * the run ended.
+     * The run, open or ended, whose token this is, the newest first of those that shared it in a driver that stayed open:
+     * a command a run started in the background reports with it after the run ended.
      *
      * @param  Builder<self>  $query
      * @param  string  $token
@@ -1378,7 +1392,12 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function issuedToken(Builder $query, string $token): void
     {
-        $query->where('token_hash', self::hashOf($token));
+        $hash = self::hashOf($token);
+
+        $query->where(static fn (Builder $issued): Builder => $issued
+            ->where('token_hash', $hash)
+            ->orWhere('reused_token_hash', $hash))
+            ->newestFirst();
     }
 
     /**

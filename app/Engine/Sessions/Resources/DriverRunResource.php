@@ -32,6 +32,7 @@ final class DriverRunResource extends JournalResource
      * @param  Option<string>  $currentTurnId
      * @param  string  $subject
      * @param  string  $tokenHash
+     * @param  Option<string>  $reusedTokenHash
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  bool  $isEnded
@@ -55,6 +56,7 @@ final class DriverRunResource extends JournalResource
         public readonly Option $currentTurnId,
         public readonly string $subject,
         public readonly string $tokenHash,
+        public readonly Option $reusedTokenHash,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly bool $isEnded,

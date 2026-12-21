@@ -141,6 +141,13 @@ final class SeenDocker implements DockerService
     public array $execs = [];
 
     /**
+     * Runs a command that goes on in a container by itself, for a test that needs it to run.
+     *
+     * @var Closure(ExecStart): void|null
+     */
+    public Closure|null $detachedRunner = null;
+
+    /**
      * The containers still there, by name, as Docker would report them.
      *
      * @var array<string, ContainerInspection>
@@ -500,7 +507,12 @@ final class SeenDocker implements DockerService
      * {@inheritDoc}
      */
     #[Override]
-    public function runDetachedExec(string $execId): void {}
+    public function runDetachedExec(string $execId): void
+    {
+        if ($this->detachedRunner !== null) {
+            ($this->detachedRunner)(array_last($this->execs)['start']);
+        }
+    }
 
     /**
      * {@inheritDoc}

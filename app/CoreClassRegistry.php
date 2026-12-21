@@ -47,6 +47,7 @@ use App\Engine\Sessions\Commands\RecordDriverImage\RecordDriverImageCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
+use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
@@ -172,6 +173,7 @@ final class CoreClassRegistry
         DeleteLinkCommand::class,
         RecordAgentSessionCommand::class,
         RecordDriverImageCommand::class,
+        ReuseRunTokenCommand::class,
         StartFreshSessionCommand::class,
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,

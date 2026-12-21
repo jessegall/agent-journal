@@ -23,6 +23,11 @@ abstract class JsonLinesRun implements RunningDriver
 
     private bool $hasEnded = false;
 
+    /**
+     * Whether the last turn completed, so the driver may stay open for the next one.
+     */
+    private bool $hasCompletedTurn = false;
+
     public function __construct(
         private readonly DriverConnection $connection,
         protected readonly DriverListener $events,
@@ -40,7 +45,11 @@ abstract class JsonLinesRun implements RunningDriver
             return;
         }
 
-        $this->connection->close();
+        if ($this->hasCompletedTurn) {
+            $this->connection->letGo();
+        } else {
+            $this->connection->close();
+        }
 
         $this->hasEnded = true;
     }
@@ -92,6 +101,8 @@ abstract class JsonLinesRun implements RunningDriver
      */
     final protected function deliver(DriverOutputType $type, Option $text = new None()): void
     {
+        $this->hasCompletedTurn = $type->is(DriverOutputType::TurnCompleted);
+
         $this->events->output(new DriverOutput($type, $text));
     }
 }
