@@ -81,7 +81,7 @@ final class CommandCardData extends RecordCardData
         );
 
         return $card
-            ->withValue($outcome->valueOf($observation->elapsedMs($now)))
+            ->withValue($outcome->valueOf($observation, $now))
             ->withIconStatus($outcome->iconStatus())
             ->withAction(self::stopOf($process));
     }
@@ -91,7 +91,7 @@ final class CommandCardData extends RecordCardData
      */
     private static function cardStatusOf(ProcessStatus $status): RecordCardStatus
     {
-        if ($status->is(ProcessStatus::Running)) {
+        if ($status->isPending()) {
             return RecordCardStatus::Open;
         }
 
@@ -120,7 +120,7 @@ final class CommandCardData extends RecordCardData
      */
     private static function stopOf(ProcessResource $process): Option
     {
-        $isStoppable = $process->status->is(ProcessStatus::Running) && $process->name->isDefined();
+        $isStoppable = $process->status->isPending() && $process->name->isDefined();
 
         if (! $isStoppable) {
             return None::create();

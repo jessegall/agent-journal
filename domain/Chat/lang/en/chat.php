@@ -275,6 +275,7 @@ return [
     'command_card.label' => 'Command',
     'command_card.nothing_printed' => 'No output',
     'command_card.output_when_ended' => 'Output available when finished',
+    'command_card.running' => 'Running · :time',
     'command_card.stop' => 'Stop',
     'command_card.stopped_after' => 'Stopped after :time',
     'command_card.took' => 'Took :time',
@@ -554,6 +555,7 @@ return [
 
     'process_outcome.failed' => 'Failed',
     'process_outcome.finished' => 'Finished',
+    'process_outcome.queued' => 'Queued',
     'process_outcome.running' => 'Running',
     'process_outcome.stopped' => 'Stopped',
     'process_outcome.success' => 'Success',

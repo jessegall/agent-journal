@@ -14,6 +14,11 @@ use App\Drivers\Data\TerminalProcessWorkData;
 interface TerminalProcessQueue
 {
     /**
+     * Whether a start or stop is waiting for the agent's terminal.
+     */
+    public function hasWork(string $actorId): bool;
+
+    /**
      * Takes the work waiting for the agent's waiter, so the next take gives only what was added since.
      */
     public function take(string $actorId): TerminalProcessWorkData;

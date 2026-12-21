@@ -74,7 +74,7 @@ client.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Terminals\Http\Controllers\WakeTerminalDriverController::__invoke
-* @route '/hooks/journal/terminal-wake'
+* @route '/hooks/journal/wake'
 */
 export const wake = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: wake.url(options),
@@ -83,12 +83,12 @@ export const wake = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 wake.definition = {
     methods: ["post"],
-    url: '/hooks/journal/terminal-wake',
+    url: '/hooks/journal/wake',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \Domain\Terminals\Http\Controllers\WakeTerminalDriverController::__invoke
-* @route '/hooks/journal/terminal-wake'
+* @route '/hooks/journal/wake'
 */
 wake.url = (options?: RouteQueryOptions) => {
     return wake.definition.url + queryParams(options)
@@ -96,7 +96,7 @@ wake.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\WakeTerminalDriverController::__invoke
-* @route '/hooks/journal/terminal-wake'
+* @route '/hooks/journal/wake'
 */
 wake.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: wake.url(options),
@@ -105,7 +105,7 @@ wake.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController::__invoke
-* @route '/hooks/journal/terminal-processes'
+* @route '/hooks/journal/processes'
 */
 export const processes = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: processes.url(options),
@@ -114,12 +114,12 @@ export const processes = (options?: RouteQueryOptions): RouteDefinition<'post'> 
 
 processes.definition = {
     methods: ["post"],
-    url: '/hooks/journal/terminal-processes',
+    url: '/hooks/journal/processes',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController::__invoke
-* @route '/hooks/journal/terminal-processes'
+* @route '/hooks/journal/processes'
 */
 processes.url = (options?: RouteQueryOptions) => {
     return processes.definition.url + queryParams(options)
@@ -127,7 +127,7 @@ processes.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController::__invoke
-* @route '/hooks/journal/terminal-processes'
+* @route '/hooks/journal/processes'
 */
 processes.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: processes.url(options),

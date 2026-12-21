@@ -7,6 +7,7 @@ namespace App\Engine\Shell;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
@@ -33,11 +34,11 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      * {@inheritDoc}
      */
     #[Override]
-    public function read(string $processId, int $linesLimit): ProcessResource
+    public function read(string $processId, int $linesLimit): ProcessObservation
     {
         $process = Process::query()->withOutputEnd()->findOrFail($processId);
 
-        return $this->withOutputEnd($process->asResource())->withLastLines($linesLimit);
+        return $this->observationOf($process, $linesLimit);
     }
 
     /**
@@ -72,12 +73,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         foreach ($processes as $process) {
             $resource = $this->withOutputEnd($process->asResource());
 
-            $ends[] = new ProcessObservation(
-                $resource,
-                $process->created_at,
-                $process->updated_at,
-                $process->tool_call_id,
-            );
+            $ends[] = new ProcessObservation($resource, $process->tool_call_id, $process->queuePosition());
         }
 
         return $ends;
@@ -95,7 +91,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     }
 
     /**
-     * Whether a process still runs in one of the folders.
+     * Whether a process is running or queued in one of the folders.
      *
      * @param  list<string>  $folders
      * @return bool
@@ -111,7 +107,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     #[Override]
     public function runningInBackgroundOf(string $actorId): array
     {
-        return Process::query()->forActor($actorId)->runningInBackground()->get()->map->asResource()->values()->all();
+        return Process::query()->forActor($actorId)->pendingInBackground()->get()->map->asResource()->values()->all();
     }
 
     /**
@@ -135,11 +131,11 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     /**
      * The process as it stands now, with the last lines it printed.
      */
-    private function observationOf(Process $process): ProcessObservation
+    private function observationOf(Process $process, int $linesLimit = self::LINES_LIMIT): ProcessObservation
     {
-        $resource = $this->withOutputEnd($process->asResource())->withLastLines(self::LINES_LIMIT);
+        $resource = $this->withOutputEnd($process->asResource())->withLastLines($linesLimit);
 
-        return new ProcessObservation($resource, $process->created_at, $process->updated_at, $process->tool_call_id);
+        return new ProcessObservation($resource, $process->tool_call_id, $process->queuePosition());
     }
 
     /**
@@ -147,7 +143,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      */
     private function withOutput(ProcessResource $process): ProcessResource
     {
-        if ($process->output->isDefined()) {
+        if ($process->output->isDefined() || $process->status->is(ProcessStatus::Queued)) {
             return $process;
         }
 
@@ -162,7 +158,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      */
     private function withOutputEnd(ProcessResource $process): ProcessResource
     {
-        if ($process->output->isDefined()) {
+        if ($process->output->isDefined() || $process->status->is(ProcessStatus::Queued)) {
             return $process;
         }
 

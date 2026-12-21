@@ -50,6 +50,7 @@ use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Sessions;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\Console\TurnDispatcherRunner;
+use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
@@ -65,6 +66,7 @@ use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
+use App\Engine\Shell\Listeners\StopProcessesOfEndedRun;
 use App\Engine\Shell\UnreportedProcessFinisher;
 use App\Engine\States;
 use App\Engine\States\StateEventListener;
@@ -135,6 +137,7 @@ final class EngineServiceProvider extends ServiceProvider
     private const array ENGINE_LISTENERS = [
         HookCalled::class => [RecordShellCall::class],
         DriverRunStarted::class => [RecordRunStartSign::class],
+        DriverRunEnded::class => [StopProcessesOfEndedRun::class],
         FileChangesRecorded::class => [PublishChange::class, CompareChange::class],
         SettingUpdated::class => [WriteUpdateSwitch::class],
         UserDeleted::class => [GiveAccountsOfDeletedUser::class],

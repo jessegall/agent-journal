@@ -9,14 +9,15 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartOptions;
 use App\Engine\Shell\Segments\ShellSegmentCache;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 
 /**
- * Starts a background process in its agent's container once it is saved, and ends it as failed when no container
- * started it.
+ * Gives a reserved background process to its driver and records a failed launch.
  */
 final readonly class StartProcess implements Job
 {
@@ -35,20 +36,41 @@ final readonly class StartProcess implements Job
     /**
      * Starts the process, or writes that it did not start.
      */
-    public function handle(ShellSegmentCache $segments, DriverRegistry $drivers, CommandBus $commands): void
-    {
-        $process = Process::query()->findOrFail($this->processId);
-        $token = Str::random(self::TOKEN_LENGTH);
-        $start = new ProcessStartOptions($this->processId, $process->actor_id, $process->command, $token);
-
-        $segments->registerProcess($process->actor_id, $this->processId, $process->command, $token);
-
-        if ($drivers->processLauncherFor($process->driver)->start($start)) {
+    public function handle(
+        ShellSegmentCache $segments,
+        DriverRegistry $drivers,
+        CommandBus $commands,
+        ConnectionInterface $database,
+    ): void {
+        if ($database->transaction(fn (): bool => $this->start($segments, $drivers))) {
             return;
         }
 
         $data = FinishProcessData::new(self::NOT_STARTED, __('core.engine.shell.jobs.start_process.not_started'));
 
         $commands->dispatch(new FinishProcessCommand($this->processId, $data));
+    }
+
+    /**
+     * Starts the reserved process while a stop cannot take its row.
+     */
+    private function start(ShellSegmentCache $segments, DriverRegistry $drivers): bool
+    {
+        $process = Process::query()->lockForUpdate()->findOrFail($this->processId);
+
+        if ($process->status->isNot(ProcessStatus::Running)) {
+            return true;
+        }
+
+        if (! $process->driver::worksInAgentContainer() && $process->getRun()->is_ended) {
+            return false;
+        }
+
+        $token = Str::random(self::TOKEN_LENGTH);
+        $start = new ProcessStartOptions($this->processId, $process->actor_id, $process->command, $token);
+
+        $segments->registerProcess($process->actor_id, $this->processId, $process->command, $token);
+
+        return $drivers->processLauncherFor($process->driver)->start($start);
     }
 }

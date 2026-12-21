@@ -35,7 +35,7 @@ final readonly class UnreportedProcessFinisher
     {
         $running = Process::query()
             ->runningInBackground()
-            ->where('created_at', '<', now()->subSeconds(self::REPORT_SECONDS))
+            ->where('updated_at', '<', now()->subSeconds(self::REPORT_SECONDS))
             ->oldest('id')
             ->limit(self::ROUND_LIMIT)
             ->get();

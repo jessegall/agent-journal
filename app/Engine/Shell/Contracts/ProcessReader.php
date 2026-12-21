@@ -17,7 +17,7 @@ interface ProcessReader
     /**
      * The process with what it printed so far, cut to its last lines.
      */
-    public function read(string $processId, int $linesLimit): ProcessResource;
+    public function read(string $processId, int $linesLimit): ProcessObservation;
 
     /**
      * The process of the run and its actor with the last lines it printed, as it stands now; none for a process of
@@ -56,7 +56,7 @@ interface ProcessReader
     public function backgroundProcessOf(string $subject, string $processId): Option;
 
     /**
-     * The processes the actor started in the background that still run.
+     * The actor's background processes that are running or queued.
      *
      * @param  string  $actorId
      * @return list<ProcessResource>

@@ -5,7 +5,7 @@
 set -u
 
 main() {
-    local driver folder driver_pid origin response status delay request_count
+    local driver folder driver_pid origin response status delay endpoint last_sign
     driver=$1
     folder=$2
     driver_pid=$PPID
@@ -16,18 +16,25 @@ main() {
     trap "release_lock '$folder'" EXIT
     response="$folder/wake.response"
     delay=2
-    request_count=0
+    endpoint=wake
+    last_sign=0
     while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
-        request_count=$(sign_now_and_then "$origin" "$request_count")
-        record_processes "$origin" "$folder"
-        status=$(request_wake "$origin" "$response")
+        last_sign=$(sign_when_due "$origin" "$last_sign")
+        status=$(post_with_token "$origin/hooks/journal/$endpoint" "$response" "$response.headers") || status=000
         case "$status" in
-            200) wake_driver "$(read_wake_way "$response.headers" "$folder")" "$folder" "$response"; delay=2 ;;
-            204) delay=2 ;;
+            200|204)
+                [ "$status" != 200 ] || take_reply "$endpoint" "$origin" "$folder" "$response"
+                delay=2
+                if grep -qi '^Journal-Poll-Processes: yes' "$response.headers"; then
+                    [ "$endpoint" != processes ] || sleep "$delay"
+                    endpoint=processes
+                else
+                    endpoint=wake
+                fi
+                ;;
             401|403|404) mark_disconnected "$folder"; exit 0 ;;
-            *) delay=$(longer_delay "$delay") ;;
+            *) sleep "$delay"; delay=$(longer_delay "$delay") ;;
         esac
-        sleep "$delay"
     done
 }
 
@@ -63,7 +70,7 @@ acquire_wake_lock() {
 }
 
 release_lock() {
-    rm -rf "$1/wake.lock" "$1/wake.response" "$1/wake.response.headers" "$1/processes.json"
+    rm -rf "$1/wake.lock" "$1/wake.response" "$1/wake.response.headers"
 }
 
 # The journal refused the chat's token while the driver runs, so it ended the chat's run: the journal command shows
@@ -77,14 +84,15 @@ is_driver_running() {
     kill -0 "$1" 2> /dev/null
 }
 
-# The journal answers with the processes its agent started and stopped; each runs in the chat's folder beside this waiter.
-record_processes() {
-    local work
-    work="$2/processes.json"
-    [ "$(post_with_token "$1/hooks/journal/terminal-processes" "$work" || printf '000')" = 200 ] || return 0
-    start_processes "$1" "$2" "$work"
-    stop_processes "$2" "$work"
-    rm -f -- "$work"
+# Process work runs beside the waiter and wake lines go to the driver.
+take_reply() {
+    case "$1" in
+        processes)
+            stop_processes "$3" "$4"
+            start_processes "$2" "$3" "$4"
+            ;;
+        wake) wake_driver "$(read_wake_way "$4.headers" "$3")" "$3" "$4" ;;
+    esac
 }
 
 start_processes() {
@@ -112,10 +120,6 @@ stop_processes() {
     return 0
 }
 
-request_wake() {
-    post_with_token "$1/hooks/journal/terminal-wake" "$2" "$2.headers" || printf '000'
-}
-
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
 post_with_token() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
@@ -123,10 +127,16 @@ post_with_token() {
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
 }
 
-# Every fifteenth question the waiter also signs, so the chat stays connected while its driver runs.
-sign_now_and_then() {
-    [ $(( $2 % 15 )) -eq 0 ] && post_with_token "$1/terminal/sessions/sign" /dev/null > /dev/null
-    printf '%s\n' $(( $2 + 1 ))
+# Signs by elapsed time so a long wake request does not slow down connection renewal.
+sign_when_due() {
+    local now last
+    now=$(date +%s)
+    last=$2
+    if [ $(( now - last )) -ge 30 ]; then
+        post_with_token "$1/terminal/sessions/sign" /dev/null > /dev/null
+        last=$now
+    fi
+    printf '%s\n' "$last"
 }
 
 # The way the journal's answer names; the driver's own way when it names none or one the driver cannot take yet.

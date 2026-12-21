@@ -36,6 +36,7 @@ final class ProcessResource extends JournalResource
      * @param  Option<int>  $exitCode
      * @param  Option<string>  $workingFolder
      * @param  class-string<Driver>  $driver
+     * @param  Option<string>  $startedAt
      */
     public function __construct(
         public readonly string $id,
@@ -52,6 +53,7 @@ final class ProcessResource extends JournalResource
         public readonly Option $workingFolder,
         #[WithTransformer(DriverKeyTransformer::class)]
         public readonly string $driver,
+        public readonly Option $startedAt,
     ) {}
 
     /**

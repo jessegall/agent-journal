@@ -32,4 +32,20 @@ describe("RecordCardValue", () => {
 
         expect(shown.text()).toBe("12 of 30");
     });
+
+    it("shows whole minutes once a counting time reaches a minute", async () => {
+        vi.useFakeTimers();
+
+        const running = mount(RecordCardValue, {
+            props: {
+                value: { text: null, elapsedMs: 59_000, isCounting: true, phrase: "Running · :time", tone: "quiet" },
+            },
+        });
+
+        expect(running.text()).toBe("Running · 59 s");
+
+        await vi.advanceTimersByTimeAsync(2000);
+
+        expect(running.text()).toBe("Running · 1 min");
+    });
 });

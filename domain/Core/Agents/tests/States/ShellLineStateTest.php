@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -100,6 +101,17 @@ final class ShellLineStateTest extends EngineTestCase
 
         $reply = $this->shellRequestOf($actorId, 'toolu_1', 'npm start', ['agent_id' => 'a63b']);
 
+        $this->assertTrue($reply->shellCommand->isEmpty());
+    }
+
+    #[TestWith([StreamJsonDriver::class, 'npm test'])]
+    #[TestWith([TerminalDriver::class, 'npm run build'])]
+    #[TestWith([TerminalDriver::class, 'npm run check'])]
+    public function test_a_subagent_runs_tests_builds_and_checks_as_processes(string $driver, string $command): void
+    {
+        $reply = $this->shellRequestOf($this->claudeAgentId($driver), 'toolu_1', $command, ['agent_id' => 'a63b']);
+
+        $this->assertSame(HookDecision::Deny, $reply->decision);
         $this->assertTrue($reply->shellCommand->isEmpty());
     }
 
@@ -200,14 +212,14 @@ final class ShellLineStateTest extends EngineTestCase
     /**
      * A new Claude agent, whose driver runs a rewritten shell line.
      */
-    private function claudeAgentId(): string
+    private function claudeAgentId(string $driver = StreamJsonDriver::class): string
     {
         $this->actor();
 
         $agent = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),
-                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'),
+                CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low'),
             ),
         );
 

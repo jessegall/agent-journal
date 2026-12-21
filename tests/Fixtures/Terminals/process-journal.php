@@ -18,8 +18,9 @@ file_put_contents((string) getenv('REPORT_FILE'), json_encode($line)."\n", FILE_
 
 $given = getenv('REPORT_FILE').'.given';
 
-if ($path === '/hooks/journal/terminal-processes' && ! file_exists($given)) {
+if ($path === '/hooks/journal/processes' && ! file_exists($given)) {
     touch($given);
+    header('Journal-Poll-Processes: yes');
     header('Content-Type: application/json');
 
     echo json_encode([
@@ -36,10 +37,16 @@ if ($path === '/hooks/journal/terminal-subagents') {
     return;
 }
 
-if ($path === '/hooks/journal/terminal-wake' && getenv('WAKE_STATUS') !== false) {
-    http_response_code((int) getenv('WAKE_STATUS'));
+if ($path === '/hooks/journal/wake') {
+    if (getenv('PROCESS_COMMAND') !== false && ! file_exists($given)) {
+        header('Journal-Poll-Processes: yes');
+    } elseif (getenv('WAKE_STATUS') !== false) {
+        http_response_code((int) getenv('WAKE_STATUS'));
 
-    return;
+        return;
+    } else {
+        usleep(250_000);
+    }
 }
 
 if (str_starts_with((string) $path, '/secret-values/')) {

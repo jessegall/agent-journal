@@ -10,6 +10,7 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Generator;
 
@@ -29,6 +30,10 @@ final readonly class RecordShellSegmentSignalHandler extends CommandHandler
     {
         if ($data->signal->is(ShellSegmentSignal::Started)) {
             $this->segments->start($command->segmentId, $data->at);
+
+            $process = Process::query()->runningInBackground()->whereKey($command->segmentId)
+                ->whereNull('started_at')->lockForUpdate()->option();
+            $process->ifDefined(static fn (Process $running) => $running->recordStart());
 
             yield new ShellSegmentStarted($command->segmentId);
 

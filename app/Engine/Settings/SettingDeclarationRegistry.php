@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\OldActivityCleaner;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Shell\ProcessQueue;
 use App\Engine\Updates\UpdateFolder;
 use Illuminate\Container\Attributes\Config;
 
@@ -81,6 +82,14 @@ final readonly class SettingDeclarationRegistry
                 SettingType::Number,
                 default: OldActivityCleaner::KEPT_DAYS_DEFAULT,
                 unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.days')),
+            ),
+            new SettingDeclaration(
+                ProcessQueue::LIMIT,
+                __('core.engine.settings.declaration_registry.engine_settings.processes_at_once'),
+                __('core.engine.settings.declaration_registry.engine_settings.processes_at_once_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: ProcessQueue::DEFAULT_LIMIT,
             ),
             new SettingDeclaration(
                 UpdateFolder::HOT_RELOAD,

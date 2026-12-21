@@ -1047,7 +1047,7 @@ readonly elapsedMs: number,
 readonly exitCode: number | null,
 readonly isRunning: boolean,
 };
-export type ProcessOutcome = 'running' | 'stopped' | 'finished' | 'success' | 'failed';
+export type ProcessOutcome = 'queued' | 'running' | 'stopped' | 'finished' | 'success' | 'failed';
 export type ProjectChoiceData = {
 readonly option: CreationOptionData,
 readonly startCommand: string | null,

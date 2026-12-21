@@ -94,10 +94,14 @@ Route::withoutMiddleware([
     'auth',
     PreventRequestForgery::class,
 ])->middleware(ActAsDriverRun::class)->group(function (): void {
-    Route::post('/hooks/journal/terminal-wake', WakeTerminalDriverController::class)->name('terminals.wake');
+    Route::post('/hooks/journal/wake', WakeTerminalDriverController::class)->name('terminals.wake');
 
-    Route::post('/hooks/journal/terminal-processes', TakeTerminalProcessWorkController::class)
+    Route::post('/hooks/journal/processes', TakeTerminalProcessWorkController::class)
         ->name('terminals.processes');
+
+    /** @deprecated Older terminal bundles keep using these addresses until their chats close. */
+    Route::post('/hooks/journal/terminal-wake', [WakeTerminalDriverController::class, 'once']);
+    Route::post('/hooks/journal/terminal-processes', [TakeTerminalProcessWorkController::class, 'legacy']);
 
     Route::post('/hooks/journal/terminal-subagents', TakeWaitingSubagentsController::class)
         ->name('terminals.subagents');
