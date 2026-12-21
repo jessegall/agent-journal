@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -79,6 +80,12 @@ final class ClosingWordsState extends ActorState
 
             $body = $this->bodyOf($words);
 
+            if ($body === '') {
+                $this->run->origin()->forAll($this->texts->clear(...));
+
+                return;
+            }
+
             yield new OnDelivery(
                 fn (): array => [$this->batchOf($chat->inbox_id, $body, isTurnReply: true)],
                 otherwise: new Some(fn (): array => [$this->batchOf($chat->inbox_id, $body, isTurnReply: false)]),
@@ -90,21 +97,26 @@ final class ClosingWordsState extends ActorState
 
     /**
      * Every text of the turn in its order, the closing words last; the closing words alone when a message cannot hold
-     * them all.
+     * them all. What stands in a message already, as someone else wrote in the chat meanwhile, is left out.
      */
     private function bodyOf(string $closingWords): string
     {
         $texts = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
-        $isLastTextCut = $texts !== [] && str_starts_with($closingWords, array_last($texts));
+
+        $closing = $this->run->origin()
+            ->map(fn (RunOrigin $origin): string => $this->texts->unwrittenPartOf($origin, $closingWords))
+            ->getOrElse($closingWords);
+
+        $isLastTextCut = $texts !== [] && str_starts_with($closing, array_last($texts));
 
         if ($isLastTextCut) {
             array_pop($texts);
         }
 
-        $body = implode("\n\n", [...$texts, $closingWords]);
+        $body = implode("\n\n", array_filter([...$texts, $closing]));
 
         if (mb_strlen($body) > CreateMessageData::BODY_LENGTH_LIMIT) {
-            return $closingWords;
+            return $closing;
         }
 
         return $body;

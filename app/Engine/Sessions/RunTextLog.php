@@ -63,10 +63,49 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function textsOf(RunOrigin $origin): array
     {
-        $showable = array_filter($this->writtenIn($origin), MessageKeyFilter::allows(...));
-        $texts = array_map(trim(...), $showable);
+        $lengths = $this->lengthsInMessagesOf($origin);
+        $texts = [];
+
+        foreach (array_filter($this->writtenIn($origin), MessageKeyFilter::allows(...)) as $textId => $text) {
+            $texts[] = trim(substr($text, $lengths[$textId] ?? 0));
+        }
 
         return array_values(array_filter($texts));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function markWritten(RunOrigin $origin): void
+    {
+        $lengths = array_map(strlen(...), $this->writtenIn($origin));
+
+        $this->cache->put(self::lengthsKeyOf($origin), $lengths, self::KEPT_SECONDS_LIMIT);
+
+        $this->forgetShown($origin);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function unwrittenPartOf(RunOrigin $origin, string $closingWords): string
+    {
+        $texts = $this->writtenIn($origin);
+
+        if ($texts === []) {
+            return $closingWords;
+        }
+
+        $length = $this->lengthsInMessagesOf($origin)[array_key_last($texts)] ?? 0;
+        $written = trim(substr(array_last($texts), 0, $length));
+
+        if (! str_starts_with($closingWords, $written)) {
+            return $closingWords;
+        }
+
+        return trim(substr($closingWords, strlen($written)));
     }
 
     /**
@@ -76,7 +115,16 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     public function clear(RunOrigin $origin): void
     {
         $this->cache->forget(self::keyOf($origin));
+        $this->cache->forget(self::lengthsKeyOf($origin));
 
+        $this->forgetShown($origin);
+    }
+
+    /**
+     * Has those who show what the run writes let go of it, as a message holds it.
+     */
+    private function forgetShown(RunOrigin $origin): void
+    {
         foreach ($this->receivers() as $receiver) {
             $receiver->forget($origin);
         }
@@ -101,6 +149,25 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private function writtenIn(RunOrigin $origin): array
     {
         return $this->cache->get(self::keyOf($origin), []);
+    }
+
+    /**
+     * How much of each text stands in a message already, in bytes, by the driver's own id of the text.
+     *
+     * @param  RunOrigin  $origin
+     * @return array<string, int>
+     */
+    private function lengthsInMessagesOf(RunOrigin $origin): array
+    {
+        return $this->cache->get(self::lengthsKeyOf($origin), []);
+    }
+
+    /**
+     * The cache key of how much of the texts of a run stands in messages.
+     */
+    private static function lengthsKeyOf(RunOrigin $origin): string
+    {
+        return "run-texts-written:{$origin->runId}";
     }
 
     /**

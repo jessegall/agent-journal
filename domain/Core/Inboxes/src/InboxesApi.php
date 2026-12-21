@@ -10,6 +10,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ArgumentReader;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
@@ -34,6 +35,7 @@ use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\Contracts\MessagePreparation;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -65,6 +67,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
         private CommandBus $commands,
         private CurrentActor $current,
         private SharedInboxResolver $shared,
+        private Journal $journal,
     ) {}
 
     // ----------[ Inboxes ]----------
@@ -259,6 +262,10 @@ final readonly class InboxesApi implements Contracts\InboxesApi
         $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files));
         $inboxId = $this->shared->inboxIdOf($recipient);
         $repliesTo = Option::ensure($repliesToMessageId);
+
+        foreach ($this->journal->extensions()->implementing(MessagePreparation::class)->make() as $preparation) {
+            $preparation->prepare($inboxId);
+        }
 
         $command = Option::ensure($origin)
             ->map(static fn (RunOrigin $run): WriteTurnReplyCommand => new WriteTurnReplyCommand(

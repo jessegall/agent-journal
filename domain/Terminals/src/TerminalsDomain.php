@@ -43,6 +43,7 @@ use Domain\Terminals\Menus\WaitingForOwnerMenu;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\States\TerminalChatState;
+use Domain\Terminals\Support\UnsentTextWriter;
 use Override;
 
 /**
@@ -78,6 +79,7 @@ use Override;
         LoginFilesFile::class,
         SkipFlagsFile::class,
         EndQuietTerminalRun::class,
+        UnsentTextWriter::class,
     ],
 )]
 final readonly class TerminalsDomain implements Domain

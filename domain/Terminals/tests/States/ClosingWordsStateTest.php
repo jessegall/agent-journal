@@ -136,6 +136,62 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame('Nothing left.', array_last($bodies));
     }
 
+    public function test_what_the_agent_wrote_before_someone_elses_message_stands_before_it(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $texts = $this->app->make(RunTextLog::class);
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+
+        $texts->add($origin, RunTextPieceData::new('first', 0, 'I look at the folder.'));
+        $texts->add($origin, RunTextPieceData::new('last', 0, "It is there.\n"));
+
+        $sent = $this->asActor($chat->owner_id, fn () => $inboxes->send($chat->inbox_id, 'Call it notes.'));
+
+        $this->asActor($chat->agent_actor_id, fn () => $inboxes->findMessageById($sent->id));
+
+        $texts->add($origin, RunTextPieceData::new('last', 1, 'Now it is called notes.'));
+
+        $closing = ['last_assistant_message' => "It is there.\nNow it is called notes."];
+
+        $this->receivedHook($run->id, $chat, 'Stop', $closing);
+
+        $this->assertSame([
+            'Rename the folder.',
+            "I look at the folder.\n\nIt is there.",
+            'Call it notes.',
+            'Now it is called notes.',
+        ], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    public function test_a_turn_whose_last_words_stand_in_a_message_already_writes_nothing_more(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+
+        $piece = RunTextPieceData::new('last', 0, self::SAMPLE_CLOSING_WORDS);
+
+        $this->app->make(RunTextLog::class)->add($origin, $piece);
+
+        $this->asActor(
+            $chat->owner_id,
+            fn () => $this->domain(InboxesApi::class)->send($chat->inbox_id, 'Thanks.'),
+        );
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        $this->assertSame(
+            ['Rename the folder.', self::SAMPLE_CLOSING_WORDS, 'Thanks.'],
+            array_column($this->messagesOf($chat), 'body'),
+        );
+    }
+
     public function test_a_stack_saved_before_the_split_keeps_the_words_it_wrote(): void
     {
         $chat = $this->chat();
