@@ -90,12 +90,9 @@ const noteWhileMenuShows = computed(() =>
             </ListItem>
         </component>
         <template v-if="item.setting">
-            <SettingMenu
-                class="absolute top-1/2 right-12 z-1 -translate-y-1/2"
-                mark-only
-                :setting="item.setting"
-                :subject="shown(item.label)"
-            />
+            <div class="absolute top-1/2 right-12 z-1 -translate-y-1/2">
+                <SettingMenu mark-only :setting="item.setting" :subject="shown(item.label)" />
+            </div>
         </template>
         <template v-if="item.contextMenu">
             <HoverItemMenu class="right-3" :mark="item.contextMenu.mark" :subject="shown(item.label)" />
