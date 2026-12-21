@@ -16,11 +16,12 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\SafeMarkdown;
-use Domain\Chat\Data\ChatEditedFileData;
+use Domain\Chat\Data\ChatFileEditDetailsData;
 use Domain\Chat\Data\ChatSubagentData;
 use Domain\Chat\Data\SubagentNowData;
 use Domain\Chat\Data\SubagentReaderData;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
+use Domain\Chat\Support\ChatFileChanges;
 use Domain\Chat\Support\SubagentActivityReader;
 use Domain\Chat\Support\SubagentFacts;
 use Domain\Chat\Support\SubagentWorkReader;
@@ -69,6 +70,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         $agent = $this->request->record();
         $progress = $this->agents->subagentProgressOf([$agent->id])[$agent->id] ?? throw new NotFoundHttpException();
         $activity = $this->agents->subagentActivityOf($agent->id);
+        $changes = new ChatFileChanges($activity->fileChanges);
         $messages = $this->agents->conversationWithSubagent($agent->id);
         $inboxId = (string) $this->request->route('inbox');
         $parent = $this->parentNameOf($agent);
@@ -86,8 +88,28 @@ final readonly class ChatSubagentDataResolver implements PageResolver
             records: $this->work->recordsOf($inboxId, $agent->actorId),
             log: $this->work->logOf($inboxId, $agent->actorId),
             activity: $this->activities->linesOf($activity->toolCalls),
-            files: ChatEditedFileData::grouped($activity->fileChanges),
+            files: $changes->rows(),
         );
+    }
+
+    /**
+     * The file edits explicitly requested by the subagent's Files tab.
+     *
+     * @return list<ChatFileEditDetailsData>
+     */
+    public function fileEditDetails(): array
+    {
+        $agent = $this->request->record();
+        $keys = $this->request->fileEditKeys();
+
+        if ($keys === []) {
+            return [];
+        }
+
+        $activity = $this->agents->subagentActivityOf($agent->id);
+        $changes = new ChatFileChanges($activity->fileChanges);
+
+        return $changes->details($keys);
     }
 
     /**

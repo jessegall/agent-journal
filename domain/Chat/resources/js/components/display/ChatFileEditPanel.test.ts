@@ -2,11 +2,19 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
+import type { ReloadOptions } from "@inertiajs/core";
 
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
-    usePage: () => ({ props: { shell } }),
-    router: { reload: () => undefined, on: () => () => undefined },
+    usePage: () => ({ props: { shell }, url: "/chats/1/file-edits" }),
+    router: {
+        reload: (options: ReloadOptions) => {
+            const page = { props: { fileEditDetails: [details] } };
+            options.onSuccess?.(page as unknown as Parameters<NonNullable<ReloadOptions["onSuccess"]>>[0]);
+            options.onFinish?.({} as Parameters<NonNullable<ReloadOptions["onFinish"]>>[0]);
+        },
+        on: () => () => undefined,
+    },
 }));
 
 const { default: ChatFileEditPanel } = await import("./ChatFileEditPanel.vue");
@@ -21,23 +29,24 @@ const panel: ChatPanelData = {
 };
 const file: ChatEditedFileData = {
     path: "/app/notes.md",
+    displayPath: "/app/notes.md",
+    copy: null,
     added: 1,
     removed: 1,
+    editKey: "c1",
+    contextMenu: { mark: "chat.changed-file/i1:c1" },
+};
+const details = {
+    path: file.path,
+    editKey: file.editKey,
     edits: [{
         key: "c1",
-        change: {
-            path: "/app/notes.md",
-            copy: null,
-            added: 1,
-            removed: 1,
-            entries: [
-                { type: "context", text: "kept" },
-                { type: "add", text: "added" },
-                { type: "del", text: "removed" },
-            ],
-        },
+        entries: [
+            { type: "context", text: "kept" },
+            { type: "add", text: "added" },
+            { type: "del", text: "removed" },
+        ],
     }],
-    contextMenu: { mark: "chat.changed-file/i1:c1" },
 };
 
 describe("ChatFileEditPanel", () => {

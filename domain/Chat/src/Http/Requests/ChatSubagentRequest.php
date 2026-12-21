@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
+use Domain\Chat\Http\Requests\Concerns\ReadsFileEditKeys;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -17,6 +18,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class ChatSubagentRequest extends RecordRequest
 {
+    use ReadsFileEditKeys;
+
     /**
      * The subagent the address names; not found when it was not started in the chat.
      */

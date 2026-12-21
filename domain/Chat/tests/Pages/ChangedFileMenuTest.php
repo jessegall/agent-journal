@@ -67,7 +67,7 @@ final class ChangedFileMenuTest extends EngineTestCase
 
         $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new($changes)));
 
-        $changeId = $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->inertiaProps('items.0.edits.0.key');
+        $changeId = $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->inertiaProps('items.0.editKey');
 
         return [$chat->id, $changeId];
     }

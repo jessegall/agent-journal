@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,11 +18,12 @@ final class ChatFileEditData extends JournalData
 {
     /**
      * @param  string  $key
-     * @param  ChatFileChangeData  $change
+     * @param  list<FileChangeEntryData>  $entries
      */
     public function __construct(
         public readonly string $key,
-        public readonly ChatFileChangeData $change,
+        #[DataCollectionOf(FileChangeEntryData::class)]
+        public readonly array $entries,
     ) {}
 
     /**
@@ -31,6 +34,6 @@ final class ChatFileEditData extends JournalData
      */
     public static function fromDriverRunFileChangeResource(DriverRunFileChangeResource $change): self
     {
-        return new self($change->id, ChatFileChangeData::from($change));
+        return new self($change->id, $change->entries);
     }
 }

@@ -7,8 +7,10 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatEditedFileData;
+use Domain\Chat\Data\ChatFileEditDetailsData;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Support\ChatFileChanges;
 use Override;
 
 /**
@@ -28,17 +30,36 @@ final readonly class ChatFileEditsDataResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $subject = $this->request->runSubject();
-
-        $changes = $this->runs->fileChangesOf($subject);
-        $files = array_reverse(ChatEditedFileData::grouped($changes));
+        $files = array_reverse($this->changes()->rows());
         $inboxId = $this->request->recordId();
 
         return array_map(
             static fn (ChatEditedFileData $file): ChatEditedFileData => $file->withContextMenu(
-                ChangedFileMenu::referenceTo($inboxId, $file->edits[0]->key),
+                ChangedFileMenu::referenceTo($inboxId, $file->editKey),
             ),
             $files,
         );
+    }
+
+    /**
+     * The file edit details explicitly requested by the panel.
+     *
+     * @return list<ChatFileEditDetailsData>
+     */
+    public function details(): array
+    {
+        $keys = $this->request->fileEditKeys();
+
+        return $keys === [] ? [] : $this->changes()->details($keys);
+    }
+
+    /**
+     * The file edits belonging to the chat at this address.
+     */
+    private function changes(): ChatFileChanges
+    {
+        $subject = $this->request->runSubject();
+
+        return new ChatFileChanges($this->runs->fileChangesOf($subject));
     }
 }

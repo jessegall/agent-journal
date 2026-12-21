@@ -10,11 +10,17 @@ use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Data\ChatEditedFileData;
+use Domain\Chat\Data\ChatFileEditDetailsData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatFileEditsDataResolver;
+use Inertia\Inertia;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,6 +32,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[EmptyNotice('chat.pages.file_edits.empty_notice.title', 'chat.pages.file_edits.empty_notice.text')]
 final class ChatFileEditsPage extends ChatPanelPageLayout
 {
+    #[Hidden, FromContainer(ChatFileEditsDataResolver::class)]
+    public ChatFileEditsDataResolver $fileEdits;
+
     /**
      * The files of the project the chat's agents changed, the newest last.
      *
@@ -34,4 +43,14 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     #[DataCollectionOf(ChatEditedFileData::class)]
     #[DataResolver(ChatFileEditsDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
+
+    /**
+     * Changed lines for the files opened by the viewer.
+     *
+     * @var OptionalProp|list<ChatFileEditDetailsData>
+     */
+    #[Computed, DataCollectionOf(ChatFileEditDetailsData::class)]
+    public OptionalProp|array $fileEditDetails {
+        get => Inertia::optional($this->fileEdits->details(...));
+    }
 }

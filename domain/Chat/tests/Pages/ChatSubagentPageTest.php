@@ -73,7 +73,7 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagent.work', self::RECORDED_WORK)
             ->has('subagent.files', 1)
             ->where('subagent.files.0.path', 'routes.php')
-            ->has('subagent.files.0.edits', 1)
+            ->missing('subagent.files.0.edits')
             ->has('subagent.activity', 2)
             ->where('subagent.activity.1.words', trans_choice('chat.pages.subagents.did.read', 1, ['name' => 'notes.txt']))
             ->where('subagent.activity.1.command', null)
