@@ -31,6 +31,12 @@ final class TurnCollector implements DriverListener
     public array $refusedStopTexts = [];
 
     /**
+     * Whether the agent answered in the journal with its tool and did no other work since: what it closed with then only
+     * tells that it answered, and is no part of its reply.
+     */
+    public bool $hasJustAnswered = false;
+
+    /**
      * How much of each text of the turn stands in a message already, in bytes, by the id of the text.
      *
      * @var array<string, int>
@@ -265,6 +271,10 @@ final class TurnCollector implements DriverListener
         $others = array_diff(array_map(trim(...), [...$this->refusedStopTexts, ...$this->finalText]), $known);
         $texts = [...array_map($this->unwrittenPartOf(...), array_keys($streamed), $streamed), ...$others];
         $filled = array_filter($texts, static fn (string $text): bool => Option::fromValue($text)->isDefined());
+
+        if ($this->hasJustAnswered) {
+            $filled = array_diff($filled, $this->finalText->map(trim(...))->map(static fn (string $text): array => [$text])->getOrElse([]));
+        }
 
         return array_values(array_unique($filled));
     }

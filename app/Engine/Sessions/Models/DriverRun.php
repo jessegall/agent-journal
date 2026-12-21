@@ -146,6 +146,16 @@ final class DriverRun extends RootModel
     ];
 
     /**
+     * The journal's tool an agent sends a message with.
+     */
+    private const string MESSAGE_TOOL = 'messages_create';
+
+    /**
+     * The tools that do work, so what an agent closes with after one is worth reading.
+     */
+    private const array WORK_TYPES = [ToolType::Write, ToolType::Shell, ToolType::Subagent, ToolType::Other];
+
+    /**
      * How long an open turn may report nothing before it counts as interrupted: a driver stopped with Escape reports no
      * stop.
      */
@@ -654,6 +664,19 @@ final class DriverRun extends RootModel
         $finishes = $this->getFinishesOfDriverCall($toolName, $callId)->all();
 
         return new ToolCallMatcher([...$requests, ...$finishes])->requestOf($toolName, $callId)->map(self::idOf(...));
+    }
+
+    /**
+     * Whether the agent answered in what the run works for with its tool, and did no other work since.
+     */
+    public function hasJustAnswered(): bool
+    {
+        $answer = $this->hookCalls()->forJournalTool(self::MESSAGE_TOOL)->unrefused()->latest('number')->option()
+            ->filter(fn (DriverRunHookCall $call): bool => $call->isMessageTo($this->subject));
+
+        return $answer
+            ->filterNot(fn (DriverRunHookCall $call): bool => $this->hookCallsAfter($call->number)->forToolTypes(self::WORK_TYPES)->exists())
+            ->isDefined();
     }
 
     /**

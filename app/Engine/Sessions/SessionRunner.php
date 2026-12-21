@@ -240,24 +240,14 @@ final readonly class SessionRunner implements Contracts\SessionRunner
                 $this->recordSession($agent, $settings, $usedId, $runId);
             }
 
-            $collector->refusedStopTexts = $this->textsOfRefusedStops($runId);
+            $endedRun = DriverRun::query()->findOrFail($runId);
+
+            $collector->refusedStopTexts = $endedRun->textsOfRefusedStops();
+            $collector->hasJustAnswered = $endedRun->hasJustAnswered();
             $collector->lengthsInMessages = $this->texts->lengthsInMessagesOf($origin);
         } finally {
             $this->commands->dispatch(new EndDriverRunCommand($runId, $collector->contextPercent));
         }
-    }
-
-    /**
-     * What the agent wrote at each stop of the run the journal refused, in order.
-     *
-     * @param  string  $runId
-     * @return list<string>
-     */
-    private function textsOfRefusedStops(string $runId): array
-    {
-        $run = DriverRun::query()->findOrFail($runId);
-
-        return $run->textsOfRefusedStops();
     }
 
     /**
