@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use App\Enums\Icon;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Attributes\ContextMenu;
@@ -17,7 +16,6 @@ use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
@@ -30,8 +28,8 @@ use Illuminate\Support\Collection;
 use Override;
 
 /**
- * The repositories of every GitHub account the actor connected, read when the menu opens. Choosing one clones it into a
- * project of its own.
+ * The repositories of every GitHub account the actor connected, read when the menu opens. Choosing one goes on to
+ * the choice of its branch, as in the add project dialog.
  */
 #[ContextMenu(self::KEY)]
 final readonly class GithubRepositoriesMenu implements LazyMenu
@@ -112,28 +110,21 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
             return new None();
         }
 
-        $actions = array_map(self::cloneOf($account, ?), $repositories);
+        $actions = array_map(self::choiceOf($account, ?), $repositories);
 
         return new Some(MenuGroupData::ofActions($account->id, $actions));
     }
 
     /**
-     * The action that clones the repository with the account.
+     * The action that chooses the repository of the account.
      */
-    private static function cloneOf(IntegrationAccount $account, GithubRepositoryData $repository): PageActionData
+    private static function choiceOf(IntegrationAccount $account, GithubRepositoryData $repository): PageActionData
     {
-        $values = [
+        $href = route('setup.connect.github.account.repository.choose', [
+            'integration' => $account->id,
             'repository' => $repository->fullName,
-            ...ReaderActionAddress::QUIET,
-        ];
+        ]);
 
-        $clone = PageActionData::ofCommand(
-            $repository->fullName,
-            CreateRepositoryImportCommand::class,
-            $account->id,
-            $values,
-        );
-
-        return $clone->withIcon($repository->icon);
+        return PageActionData::post($repository->fullName, $href, ['errors'])->withIcon($repository->icon);
     }
 }

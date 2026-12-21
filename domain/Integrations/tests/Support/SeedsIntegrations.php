@@ -94,6 +94,26 @@ trait SeedsIntegrations
     protected const string READABLE_COMMIT = '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d';
 
     /**
+     * A second branch of the readable repository, past the first hundred.
+     */
+    protected const string SECOND_BRANCH = 'version-6';
+
+    /**
+     * The commit of the second branch.
+     */
+    protected const string SECOND_COMMIT = '0c5f4b8a9d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a';
+
+    /**
+     * A branch of the readable repository at the same commit as its default one.
+     */
+    protected const string SAME_COMMIT_BRANCH = 'feature/same';
+
+    /**
+     * How many branches the readable repository has beside those named.
+     */
+    protected const int UNNAMED_BRANCH_COUNT = 150;
+
+    /**
      * Answers GitHub's API host with a public address, as the DNS would.
      */
     protected function setUpSeedsIntegrations(): void
@@ -107,10 +127,21 @@ trait SeedsIntegrations
     }
 
     /**
-     * Plays GitHub's API: the token belongs to the fake login and reads one repository, and nothing else.
+     * Plays GitHub's API: the token belongs to the fake login and reads one repository with its branches, and nothing
+     * else.
      */
     protected function fakeGithub(): void
     {
+        $git = 'api.github.com/repos/'.self::READABLE_REPOSITORY.'/git';
+        $main = self::branchReference(self::READABLE_BRANCH, self::READABLE_COMMIT);
+        $other = self::branchReference(self::SECOND_BRANCH, self::SECOND_COMMIT);
+        $same = self::branchReference(self::SAME_COMMIT_BRANCH, self::READABLE_COMMIT);
+
+        $unnamed = array_map(
+            static fn (int $number): array => self::branchReference("fix/{$number}", self::READABLE_COMMIT),
+            range(1, self::UNNAMED_BRANCH_COUNT),
+        );
+
         Http::fake([
             'api.github.com/user' => Http::response([
                 'id' => 4242,
@@ -126,15 +157,34 @@ trait SeedsIntegrations
                     'updated_at' => '2026-11-20T08:30:00Z',
                 ],
             ]),
-            'api.github.com/repos/'.self::READABLE_REPOSITORY.'/commits/'.self::READABLE_BRANCH => Http::response(
-                ['sha' => self::READABLE_COMMIT],
-            ),
+            "{$git}/matching-refs/heads/" => Http::response([$same, ...$unnamed, $main, $other]),
+            "{$git}/ref/heads/".self::READABLE_BRANCH => Http::response($main),
+            "{$git}/ref/heads/".self::SECOND_BRANCH => Http::response($other),
+            "{$git}/ref/heads/".rawurlencode(self::SAME_COMMIT_BRANCH) => Http::response($same),
             'api.github.com/repos/'.self::READABLE_REPOSITORY => Http::response([
                 'full_name' => self::READABLE_REPOSITORY,
                 'default_branch' => self::READABLE_BRANCH,
             ]),
             'api.github.com/*' => Http::response(['message' => 'Not Found'], 404),
         ]);
+    }
+
+    /**
+     * A branch as GitHub answers it.
+     *
+     * @param  string  $name
+     * @param  string  $commit
+     * @return array<string, mixed>
+     */
+    private static function branchReference(string $name, string $commit): array
+    {
+        return [
+            'ref' => "refs/heads/{$name}",
+            'object' => [
+                'sha' => $commit,
+                'type' => 'commit',
+            ],
+        ];
     }
 
     /**
@@ -208,11 +258,13 @@ trait SeedsIntegrations
     }
 
     /**
-     * What an import of the readable repository's previewed commit is made with.
+     * What an import of the readable repository's previewed commit is made with, on the branch given.
      */
-    protected function importData(): CreateRepositoryImportData
+    protected function importData(string $branch = self::READABLE_BRANCH): CreateRepositoryImportData
     {
-        return CreateRepositoryImportData::new(self::READABLE_REPOSITORY, self::READABLE_COMMIT);
+        $commit = $branch === self::SECOND_BRANCH ? self::SECOND_COMMIT : self::READABLE_COMMIT;
+
+        return CreateRepositoryImportData::new(self::READABLE_REPOSITORY, $commit, $branch);
     }
 
     /**
@@ -264,7 +316,7 @@ trait SeedsIntegrations
     /**
      * An import of the readable repository whose clone failed, made with GitHub and the jobs faked.
      */
-    protected function failedImport(): RepositoryImportResource
+    protected function failedImport(string $branch = self::READABLE_BRANCH): RepositoryImportResource
     {
         Bus::fake();
         $this->fakeSecrets();
@@ -273,7 +325,7 @@ trait SeedsIntegrations
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->actor());
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData($branch)));
         $data = UpdateRepositoryImportData::failed(__('integrations.clone.commit_gone'));
 
         return $this->dispatch(new UpdateRepositoryImportCommand($import->id, $data));

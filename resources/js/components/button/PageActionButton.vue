@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import type { FramedButtonProps } from "@components/button/buttonProps";
 import DangerButton from "@components/button/DangerButton.vue";
+import DangerOutlineButton from "@components/button/DangerOutlineButton.vue";
+import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -9,16 +12,25 @@ import type { PageActionData } from "@/generated/types/core";
 
 /**
  * An action of a page as a button, red when it cannot be undone, with a spinner while what it started still works; a
- * plain link when all it does is go to its address. One that cannot be chosen now says why when it is pointed at.
+ * plain link when all it does is go to its address. One that cannot be chosen now says why when it is pointed at. Among the content of a
+ * page it is outlined, and a quiet one has no frame.
  */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
-    action: PageActionData;
-    isPrimary?: boolean;
-    pending?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        action: PageActionData;
+        isPrimary?: boolean;
+        isOutlined?: boolean;
+        isQuiet?: boolean;
+        pending?: boolean;
+        size?: FramedButtonProps["size"];
+    }>(),
+    {
+        size: "small",
+    },
+);
 
 // ----------[ Composables ]----------
 
@@ -33,7 +45,8 @@ const isDisabled = computed(() => Boolean(props.action.disabledReason));
 // ----------[ Methods ]----------
 
 function lookOf(): typeof PrimaryButton {
-    if (props.action.isDangerous) return DangerButton;
+    if (props.action.isDangerous) return props.isOutlined ? DangerOutlineButton : DangerButton;
+    if (props.isQuiet) return GhostButton;
 
     return props.isPrimary ? PrimaryButton : SecondaryButton;
 }
@@ -51,7 +64,7 @@ function press(event: Event): void {
 <template>
     <component
         :is="look"
-        size="small"
+        :size="size"
         :href="href"
         :download="action.isDownload"
         :pending="pending"

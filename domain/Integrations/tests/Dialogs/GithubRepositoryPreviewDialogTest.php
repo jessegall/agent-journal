@@ -35,6 +35,8 @@ final class GithubRepositoryPreviewDialogTest extends EngineTestCase
         ), fn (AssertableInertia $page) => $page
             ->where('dialog.dialogTitle', __('projects.add_project_dialog.title'))
             ->where('dialog.preview.repository', self::READABLE_REPOSITORY)
+            ->where('dialog.preview.branch', self::READABLE_BRANCH)
+            ->has('dialog.branchPicker.branches', self::UNNAMED_BRANCH_COUNT + 3)
             ->where('dialog.layout.back.dialog.key', DialogReferenceData::to(GithubRepositoriesDialog::class)->key)
             ->where(
                 'dialog.connectingStep.dialog.key',

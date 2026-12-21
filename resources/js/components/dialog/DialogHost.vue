@@ -11,6 +11,10 @@ import { useDialog, type DialogValues } from "@shared/useDialog";
  * closes when another page opens. A dialog the server names after a form, as its next step, opens by itself.
  */
 
+// ----------[ Types ]----------
+
+type FlashedDialog = DialogReferenceData & { values: Record<string, string> };
+
 // ----------[ Composables ]----------
 
 const page = usePage<{ dialog?: DialogValues | null }>();
@@ -19,7 +23,7 @@ const { opened, content, open, close, take } = useDialog();
 // ----------[ Computed ]----------
 
 const brought = computed(() => page.props.dialog);
-const flashed = computed(() => page.flash?.dialog as DialogReferenceData | undefined);
+const flashed = computed(() => page.flash?.dialog as FlashedDialog | undefined);
 const path = computed(() => new URL(page.url, window.location.origin).pathname);
 const named = computed(() => opened.value?.reference.component ?? null);
 const component = computed(() => (named.value ? pageComponent(named.value) : OpenedDialog));
@@ -36,8 +40,12 @@ onUnmounted(close);
 
 // ----------[ Methods ]----------
 
-function openFlashed(reference?: DialogReferenceData): void {
-    if (reference) open(reference);
+function openFlashed(dialog?: FlashedDialog): void {
+    if (!dialog) return;
+
+    const { values, ...reference } = dialog;
+
+    open(reference, { values });
 }
 </script>
 

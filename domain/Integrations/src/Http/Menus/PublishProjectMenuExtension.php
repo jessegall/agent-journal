@@ -17,12 +17,9 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\RepositoryVisibility;
-use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Models\RepositoryPublication;
-use Domain\Integrations\Support\RepositoryProjectReader;
+use Domain\Integrations\Support\PublishableProjectReader;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Str;
@@ -35,8 +32,7 @@ use Override;
 final readonly class PublishProjectMenuExtension implements MenuExtension
 {
     public function __construct(
-        private RepositoryProjectReader $projects,
-        private IntegrationRegistry $services,
+        private PublishableProjectReader $projects,
     ) {}
 
     /**
@@ -46,8 +42,8 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
         $reference = RecordReference::findInText($request->subject)->filter(self::isProject(...));
-        $project = $reference->flatMap($this->projectOf(...))->filter(self::isPublishable(...));
-        $accounts = $this->githubAccounts();
+        $project = $reference->flatMap($this->projectOf(...));
+        $accounts = $this->projects->githubAccounts();
 
         foreach ($project as $publishable) {
             if ($accounts !== []) {
@@ -102,28 +98,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     }
 
     /**
-     * The connected GitHub accounts that give Git access, newest first.
-     *
-     * @return list<IntegrationAccount>
-     */
-    private function githubAccounts(): array
-    {
-        return $this->services->find(IntegrationManifestData::GITHUB)->map(self::accountsOf(...))->getOrElse([]);
-    }
-
-    /**
-     * The connected accounts the service's file grants, newest first.
-     *
-     * @param  IntegrationManifestData  $service
-     * @return list<IntegrationAccount>
-     */
-    private static function accountsOf(IntegrationManifestData $service): array
-    {
-        return IntegrationAccount::query()->approvedFor($service)->latest()->get()->values()->all();
-    }
-
-    /**
-     * The project the reference names; none when it is gone.
+     * The project the reference names; none when it cannot be published now.
      *
      * @param  RecordReference  $record
      * @return Option<ProjectContract>
@@ -161,13 +136,5 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     private static function isProject(RecordReference $record): bool
     {
         return $record->isOf(Project::class);
-    }
-
-    /**
-     * Whether the project can be published and is not being published now.
-     */
-    private static function isPublishable(ProjectContract $project): bool
-    {
-        return $project->isPublishable() && RepositoryPublication::query()->runningFor($project->id)->doesntExist();
     }
 }

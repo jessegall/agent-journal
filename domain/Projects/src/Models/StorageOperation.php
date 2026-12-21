@@ -370,4 +370,16 @@ final class StorageOperation extends ChildModel
     {
         $query->where('type', StorageOperationType::Fill);
     }
+
+    /**
+     * Limits the records to work that copied or restored the files and finished.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function finishedMove(Builder $query): void
+    {
+        $query->where('status', StorageOperationStatus::Done)
+            ->whereIn('type', [StorageOperationType::Copy, StorageOperationType::Restore]);
+    }
 }

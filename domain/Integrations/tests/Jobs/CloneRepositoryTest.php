@@ -61,6 +61,22 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->assertStringNotContainsString('credential', File::get("{$folder}/.git/config"));
     }
 
+    public function test_the_clone_script_clones_a_branch_that_is_not_the_default_one(): void
+    {
+        $folder = $this->temporaryFolder();
+        [$host] = $this->repositoryHostWith('jessegall/journal', '');
+        $commit = $this->pushBranchTo($host, 'jessegall/journal', 'version-6');
+
+        $this->runCloneScript($host, 'jessegall/journal', $commit, $folder, 'version-6')->throw();
+
+        $head = Process::path($folder)->run(['git', 'rev-parse', 'HEAD'])->output();
+        $branch = Process::path($folder)->run(['git', 'branch', '--show-current'])->output();
+
+        $this->assertFileExists("{$folder}/ONLY-HERE.md");
+        $this->assertSame($commit, trim($head));
+        $this->assertSame('version-6', trim($branch));
+    }
+
     public function test_the_clone_script_refuses_a_folder_that_is_not_empty(): void
     {
         $folder = $this->temporaryFolder();
@@ -249,7 +265,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
     public function test_the_container_is_named_after_its_attempt_mounts_the_volume_and_holds_no_login(): void
     {
-        $import = $this->waitingImport(exitCode: 0);
+        $import = $this->waitingImport(exitCode: 0, branch: self::SECOND_BRANCH);
 
         $this->runJob($import);
 
@@ -260,7 +276,8 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->assertSame("journal-clone-{$import->id}-1", $start->name);
         $this->assertSame($volume, $start->mounts[0]->source->get());
         $this->assertSame('/clone', $start->mounts[0]->target);
-        $this->assertSame(self::READABLE_COMMIT, $start->environment->valueOf('COMMIT')->get());
+        $this->assertSame(self::SECOND_BRANCH, $start->environment->valueOf('BRANCH')->get());
+        $this->assertSame(self::SECOND_COMMIT, $start->environment->valueOf('COMMIT')->get());
         $this->assertStringNotContainsString($this->githubToken(), serialize($start));
         $this->assertSame(["journal-clone-{$import->id}-1"], $this->removedNames());
     }
@@ -330,9 +347,12 @@ final class CloneRepositoryTest extends EngineTestCase
      * A waiting import of a connected account whose volume is ready, with a Docker whose clone ends with the exit code; with
      * a left attempt, the import's first attempt started before a crash and its container is still there.
      */
-    private function waitingImport(int $exitCode, bool $hasLeftAttempt = false): RepositoryImportResource
-    {
-        $import = $this->importBeforeItsVolume($exitCode);
+    private function waitingImport(
+        int $exitCode,
+        bool $hasLeftAttempt = false,
+        string $branch = self::READABLE_BRANCH,
+    ): RepositoryImportResource {
+        $import = $this->importBeforeItsVolume($exitCode, $branch);
         $projectId = $import->projectId->get();
         $operations = Project::query()->findOrFail($projectId)->allOperations();
         $operation = $operations->firstWhere('type', StorageOperationType::PrepareVolume);
@@ -360,8 +380,10 @@ final class CloneRepositoryTest extends EngineTestCase
      * A waiting import of a connected account whose volume is not made yet, with a Docker whose clone ends with the exit
      * code.
      */
-    private function importBeforeItsVolume(int $exitCode): RepositoryImportResource
-    {
+    private function importBeforeItsVolume(
+        int $exitCode,
+        string $branch = self::READABLE_BRANCH,
+    ): RepositoryImportResource {
         $this->secrets = $this->fakeSecrets();
 
         $this->fakeGithub();
@@ -372,7 +394,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->agentsDisk();
 
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData($branch)));
 
         $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode, ''));
 
@@ -456,7 +478,41 @@ final class CloneRepositoryTest extends EngineTestCase
         Process::path($work)->run(['git', 'init', '--quiet', '-b', 'main'])->throw();
         Process::path($work)->run(['git', 'add', '.'])->throw();
 
-        Process::path($work)
+        $commit = $this->commitIn($work);
+
+        Process::run(['git', 'clone', '--quiet', '--bare', $work, "{$host}/{$repository}.git"])->throw();
+
+        return ["file://{$host}", $commit];
+    }
+
+    /**
+     * Adds a branch with a file and a commit of its own to the repository of the local host, and gives that commit.
+     */
+    private function pushBranchTo(string $host, string $repository, string $branch): string
+    {
+        $work = $this->temporaryFolder();
+        $address = "{$host}/{$repository}.git";
+
+        Process::run(['git', 'clone', '--quiet', $address, $work])->throw();
+        Process::path($work)->run(['git', 'checkout', '--quiet', '-b', $branch])->throw();
+
+        File::put("{$work}/ONLY-HERE.md", 'A file of this branch alone.');
+
+        Process::path($work)->run(['git', 'add', '.'])->throw();
+
+        $commit = $this->commitIn($work);
+
+        Process::path($work)->run(['git', 'push', '--quiet', 'origin', $branch])->throw();
+
+        return $commit;
+    }
+
+    /**
+     * Commits what is staged in the folder, and gives the commit.
+     */
+    private function commitIn(string $folder): string
+    {
+        Process::path($folder)
             ->run([
                 'git',
                 '-c',
@@ -470,24 +526,25 @@ final class CloneRepositoryTest extends EngineTestCase
             ])
             ->throw();
 
-        $commit = trim(Process::path($work)->run(['git', 'rev-parse', 'HEAD'])->throw()->output());
-
-        Process::run(['git', 'clone', '--quiet', '--bare', $work, "{$host}/{$repository}.git"])->throw();
-
-        return ["file://{$host}", $commit];
+        return trim(Process::path($folder)->run(['git', 'rev-parse', 'HEAD'])->throw()->output());
     }
 
     /**
      * Runs the clone image's script with the environment the image and the job give it.
      */
-    private function runCloneScript(string $host, string $repository, string $commit, string $folder): ProcessResult
-    {
+    private function runCloneScript(
+        string $host,
+        string $repository,
+        string $commit,
+        string $folder,
+        string $branch = 'main',
+    ): ProcessResult {
         $owner = getmyuid().':'.getmygid();
 
         $environment = [
             'GIT_HOST' => $host,
             'REPOSITORY' => $repository,
-            'BRANCH' => 'main',
+            'BRANCH' => $branch,
             'COMMIT' => $commit,
             'CLONE_FOLDER' => $folder,
             'LOGIN_TOKEN' => self::TOKEN,

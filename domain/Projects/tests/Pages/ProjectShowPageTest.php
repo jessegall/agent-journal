@@ -83,7 +83,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $project->id)
-            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('frame.slotComponent.path', 'components/reader/ProjectReader')
             ->where('reader.meta', "Project {$project->number}")
             ->where('reader.title', 'Agent journal')
             ->where('reader.sections.0.lines.0.text', '/Users/someone/projects/agent-journal')
@@ -122,8 +122,14 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.body', $line)
             ->where('reader.sections', [])
             ->where(
-                'reader.menu.groups.0.items.1.action.page.dialog.key',
-                DialogReferenceData::to(RequestFolderAccessCommand::class)->key,
+                'reader.menu.groups.0.items',
+                fn (Collection $leading): bool => $leading->doesntContain('label', __('projects.actions.connect')),
+            )
+            ->where(
+                'reader.menu.groups',
+                fn (Collection $groups): bool => $groups->flatten()->containsStrict(
+                    DialogReferenceData::to(RequestFolderAccessCommand::class)->key,
+                ),
             )
             ->where(
                 'reader.menu.groups.1.items',

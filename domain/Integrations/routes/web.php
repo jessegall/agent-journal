@@ -3,6 +3,7 @@
 declare(strict_types=1);
 use App\Http\Middleware\SensitiveRoute;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
+use Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
 use Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController;
@@ -101,6 +102,10 @@ Route::post(
     '/setup/github/account/{integration}',
     ChooseGithubAccountSetupController::class,
 )->name('setup.connect.github.account.choose');
+Route::post(
+    '/setup/github/account/{integration}/repository',
+    ChooseGithubRepositorySetupController::class,
+)->name('setup.connect.github.account.repository.choose');
 Route::post('/actions/RenewConnectCodeCommand/{target}', RenewConnectCodeController::class)
     ->missing(static fn () => throw new NotFoundHttpException());
 Route::post('/actions/DeleteIntegrationAccountCommand/{target}', DeleteIntegrationAccountController::class)
