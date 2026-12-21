@@ -56,11 +56,18 @@ start_driver() {
 
     case "$(uname -s)" in
         # The Mac's script refuses a named pipe as its input but takes a plain one, so cat hands the keys over.
-        Darwin) cat <&3 | script -q /dev/null "$wrapper" "$folder" "$@" >&4 2>&1 & ;;
+        Darwin) pass_keys "$folder" | script -q /dev/null "$wrapper" "$folder" "$@" >&4 2>&1 & ;;
         *) script -q -e -f -E never -c "$(quote_command "$wrapper" "$folder" "$@")" /dev/null <&3 >&4 2>&1 & ;;
     esac
 
     printf '%s' "$!" > "$folder/driver"
+}
+
+# Hands the keys over until the display is done; a cat that something else stopped is started again.
+pass_keys() {
+    while [ -d "$1" ]; do
+        cat <&3
+    done
 }
 
 # One line of words, each quoted for the shell, for script -c.
@@ -83,6 +90,13 @@ show_driver() {
     cat <&4 > /dev/tty &
     printf '%s' "$!" > "$1/reader"
     redraw_driver "$1"
+}
+
+# Shows the driver again once something else stopped the process that writes its output to the terminal.
+keep_driver_shown() {
+    [ -s "$1/reader" ] && kill -0 "$(cat "$1/reader")" 2>/dev/null && return 0
+    rm -f "$1/reader"
+    show_driver "$1"
 }
 
 # The driver keeps writing while the second screen is shown; what it writes is kept in its log.
@@ -139,6 +153,7 @@ use_raw_keys() {
 read_keys() {
     local folder=$1 driver_pid=$2 is_pasting=no text typed
     while kill -0 "$driver_pid" 2>/dev/null; do
+        keep_driver_shown "$folder"
         dd bs=65536 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
         if [ -s "$folder/chunk" ]; then
             text=$(cat "$folder/chunk")
@@ -270,10 +285,12 @@ exit_status_of() {
     fi
 }
 
+# The empty byte wakes the process that hands the keys over, which then finds the driver and the folder gone.
 restore_terminal() {
     stop_output_reader "$2"
     stty "$1" < /dev/tty
     rm -rf "$2"
+    printf '\000' >&3
 }
 
 main "$@"
