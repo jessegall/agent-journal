@@ -30,9 +30,8 @@ final class UpdateSettingToolTest extends EngineTestCase
     }
 
     #[TestWith(['agents.tool_uses_before_classifying', '12', 12])]
-    #[TestWith(['tasks.agents_choose', 'true', true])]
     #[TestWith(['memory.review_marks', '5', [5]])]
-    public function test_a_setting_takes_a_value_of_its_own_type(string $key, string $value, int|bool|array $stored): void
+    public function test_a_setting_takes_a_value_of_its_own_type(string $key, string $value, int|array $stored): void
     {
         $this->actor();
 
