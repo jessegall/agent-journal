@@ -19,6 +19,7 @@ export function useChatEntries(props: ChatEntryProps): {
     entries: ShallowRef<ChatEntryData[]>;
     generation: Ref<number>;
     arrivedIds: ShallowRef<ReadonlySet<string>>;
+    isAtEnd: Ref<boolean>;
     changeEntry: (id: string, changed: Partial<ChatEntryData>) => void;
 } {
     const entries = shallowRef<ChatEntryData[]>([]);
@@ -112,5 +113,5 @@ export function useChatEntries(props: ChatEntryProps): {
 
     isOpen = true;
 
-    return { entries, generation, arrivedIds, changeEntry };
+    return { entries, generation, arrivedIds, isAtEnd, changeEntry };
 }

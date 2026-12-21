@@ -115,7 +115,7 @@ const form = useForm({
 
 // ----------[ Composables ]----------
 
-const { entries: shownEntries, generation, arrivedIds, changeEntry } = useChatEntries(props);
+const { entries: shownEntries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownTextOf);
 
@@ -515,6 +515,18 @@ function followReplyLine(event: MouseEvent): void {
     });
 }
 
+/** To the newest message; when the reader stands around an older one, the end of the chat is read first. */
+function goToNewest(): void {
+    if (isAtEnd.value) return void followAgain();
+
+    router.reload({
+        only: ["entries"],
+        reset: ["entries"],
+        preserveUrl: true,
+        onSuccess: () => void followAgain(),
+    });
+}
+
 function goToMessage(id: string): boolean {
     const message = document.getElementById(`message-${id}`);
 
@@ -652,7 +664,7 @@ async function openChat(): Promise<void> {
                         size="small"
                         class="pointer-events-auto shadow-pop"
                         data-to-newest
-                        @click="followAgain"
+                        @click="goToNewest"
                     >
                         <IconText
                             icon="chevron-down"
