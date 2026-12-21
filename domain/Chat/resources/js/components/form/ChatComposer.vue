@@ -1,18 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
-import IconButton from "@components/button/IconButton.vue";
-import PageComponent from "@components/layout/PageComponent.vue";
-import Textarea from "@components/form/Textarea.vue";
-import ComposerAttach from "./ComposerAttach.vue";
-import ComposerFiles from "./ComposerFiles.vue";
-import ComposerInsertedLine from "./ComposerInsertedLine.vue";
-import ComposerKeyLine from "./ComposerKeyLine.vue";
+import ComposerInput from "./ComposerInput.vue";
 import WrittenText from "../display/WrittenText.vue";
 import ComposerLine from "./ComposerLine.vue";
 import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
-import { useMessageKeys } from "../../composables/useMessageKeys";
-import { takePastedFiles } from "@shared/transferredFiles";
 import { translate } from "@shared/translate";
 
 /**
@@ -59,39 +51,26 @@ const STOP_HINT_MS = 3000;
 
 // ----------[ State ]----------
 
-const field = useTemplateRef<InstanceType<typeof Textarea>>("field");
+const input = useTemplateRef<InstanceType<typeof ComposerInput>>("input");
 const isStopReady = ref(false);
 const isHintShown = ref(false);
 const isExpanded = ref(false);
 let readyTimer: number | undefined;
 let hintTimer: number | undefined;
 
-// ----------[ Composables ]----------
-
-const { insertion, foundKey, isInsertionOpen, insert, removeFoundKey } = useMessageKeys(body, field);
-
 // ----------[ Computed ]----------
 
-const hasText = computed(() => body.value.trim() !== "");
-const hasContent = computed(() => hasText.value || files.value.length > 0);
-
-const action = computed(() => {
-    if (props.isSending) return "sending";
-    if (hasContent.value) return "send";
+const idleAction = computed(() => {
     if (props.stop === null) return "rest";
 
     return props.stop.isRequested ? "stopping" : "stop";
 });
 
-const isActionShown = computed(() => action.value !== "rest");
-const isStop = computed(() => action.value === "stop" || action.value === "stopping");
-const isBusy = computed(() => action.value === "sending" || action.value === "stopping");
-const buttonLabel = computed(() => (isStop.value ? (props.stop?.label ?? "") : props.sendLabel));
+const action = computed(() => input.value?.action);
 
 // ----------[ Watchers ]----------
 
 watch(action, holdStop);
-watch(body, fitLayout, { flush: "post" });
 
 watch(
     () => props.stop,
@@ -100,7 +79,6 @@ watch(
 
 // ----------[ Lifecycle ]----------
 
-onMounted(focusField);
 onMounted(holdStop);
 
 onBeforeUnmount(() => {
@@ -110,21 +88,8 @@ onBeforeUnmount(() => {
 
 // ----------[ Methods ]----------
 
-function addPicked(picked: File[]): void {
-    files.value = [...files.value, ...picked];
-    focusField();
-}
-
-function removeFile(index: number): void {
-    files.value = files.value.filter((_, location) => location !== index);
-}
-
 function focusField(): void {
-    field.value?.focus();
-}
-
-function send(): void {
-    if (action.value === "send" && foundKey.value === null) emit("send");
+    input.value?.focus();
 }
 
 function holdStop(): void {
@@ -133,33 +98,12 @@ function holdStop(): void {
     if (action.value === "stop") readyTimer = window.setTimeout(() => (isStopReady.value = true), STOP_READY_AFTER_MS);
 }
 
-function fitLayout(text: string): void {
-    if (text === "") {
-        isExpanded.value = false;
-
-        return;
-    }
-
-    isExpanded.value = isExpanded.value || text.includes("\n") || isFieldWrapped();
-}
-
-function isFieldWrapped(): boolean {
-    const element = field.value?.element;
-
-    if (!element) return false;
-
-    const lineHeight = Number.parseFloat(getComputedStyle(element).lineHeight);
-
-    return element.scrollHeight > lineHeight * 1.5;
-}
-
 function hideHint(): void {
     window.clearTimeout(hintTimer);
     isHintShown.value = false;
 }
 
-function act(): void {
-    if (action.value === "send") return send();
+function pressStop(): void {
     if (action.value === "stop" && isStopReady.value) return emit("stop");
 
     focusField();
@@ -201,7 +145,7 @@ defineExpose({
         data-chat-composer
         :data-expanded="isExpanded || undefined"
         @click="focusField"
-        @submit.prevent="send"
+        @submit.prevent="input?.send()"
     >
         <template v-if="isEditing">
             <ComposerLine class="mx-1 mt-1 mb-2" data-chat-editing>
@@ -225,60 +169,28 @@ defineExpose({
         <template v-if="isHintShown">
             <ComposerLine class="mx-1 mt-1 mb-2" role="status" data-chat-stop-hint>{{ STOP_HINT }}</ComposerLine>
         </template>
-        <template v-if="foundKey !== null">
-            <ComposerKeyLine
-                class="mx-1 mt-1 mb-2"
-                :is-savable="insertion !== null"
-                @remove="removeFoundKey"
-                @save="isInsertionOpen = true"
-            />
-        </template>
-        <ComposerInsertedLine :text="body" />
-        <template v-if="files.length > 0">
-            <ComposerFiles :files="files" @remove-file="removeFile" />
-        </template>
-        <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5" :class="{ 'gap-y-2': isExpanded }">
-            <span class="col-start-1 flex items-center" :class="{ 'row-start-2': isExpanded }" @click.stop>
-                <ComposerAttach @add="addPicked" />
-                <template v-if="insertion">
-                    <PageComponent
-                        :named="insertion"
-                        v-model:open="isInsertionOpen"
-                        :found-key="foundKey"
-                        @insert="insert"
-                    />
-                </template>
-            </span>
-            <Textarea
-                @keydown.up.exact="pressUp"
-                ref="field"
-                v-model="body"
-                bare
-                grows
-                size="body"
-                name="body"
-                :rows="1"
-                :placeholder="placeholder"
-                :aria-label="placeholder"
-                class="block w-full border-0 p-0.5"
-                :class="isExpanded ? 'col-span-3 col-start-1 row-start-1' : 'col-start-2'"
-                @keydown.enter.exact.prevent="send"
-                @keydown.escape="pressEscape"
-                @paste="takePastedFiles($event, addPicked)"
-            />
-            <template v-if="isActionShown">
-                <span class="col-start-3 flex" :class="{ 'row-start-2': isExpanded }" data-chat-action-place>
-                    <IconButton
-                        :icon="isStop ? 'stop-filled' : 'enter'"
-                        size="lg"
-                        :label="buttonLabel"
-                        :strong="action === 'send'"
-                        :busy="isBusy"
-                        :data-chat-action="action"
-                        @click.stop="act"
-                    />
-                </span>
-            </template>
-        </div>
+        <ComposerInput
+            ref="input"
+            v-model:body="body"
+            v-model:files="files"
+            v-model:expanded="isExpanded"
+            :placeholder="placeholder"
+            :send-label="sendLabel"
+            :stop-label="stop?.label"
+            :is-sending="isSending"
+            :idle-action="idleAction"
+            :rows="1"
+            key-line-class="mx-1 mt-1 mb-2"
+            :grid-class="isExpanded ? 'grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1.5 gap-y-2' : 'grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1.5'"
+            :controls="[
+                { part: 'attachments', class: isExpanded ? 'col-start-1 row-start-2' : 'col-start-1' },
+                { part: 'field', class: isExpanded ? 'col-span-3 col-start-1 row-start-1 p-0.5' : 'col-start-2 p-0.5' },
+                { part: 'action', class: isExpanded ? 'col-start-3 row-start-2' : 'col-start-3' },
+            ]"
+            @send="emit('send')"
+            @stop="pressStop"
+            @escape="pressEscape"
+            @up="pressUp"
+        />
     </form>
 </template>
