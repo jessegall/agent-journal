@@ -20,7 +20,8 @@ main() {
     last_sign=0
     while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
         last_sign=$(sign_when_due "$origin" "$last_sign")
-        status=$(post_with_token "$origin/hooks/journal/$endpoint" "$response" "$response.headers") || status=000
+        status=$(post_with_token "$origin/hooks/journal/$endpoint" "$response" "$response.headers" \
+            "$(live_processes "$folder")") || status=000
         case "$status" in
             200|204)
                 [ "$status" != 200 ] || take_reply "$endpoint" "$origin" "$folder" "$response"
@@ -84,6 +85,19 @@ is_driver_running() {
     kill -0 "$1" 2> /dev/null
 }
 
+# The processes whose runner or command still lives, as ids=<id>,<id>, so the journal ends those whose end never reached it.
+live_processes() {
+    local file pid ids
+    ids=''
+    for file in "$1"/processes/*.log.runner "$1"/processes/*.log.pid; do
+        [ -f "$file" ] || continue
+        pid=$(cat "$file" 2> /dev/null)
+        [ -n "$pid" ] && kill -0 "$pid" 2> /dev/null || continue
+        ids="$ids,$(basename "${file%.*}" .log)"
+    done
+    printf 'ids=%s\n' "${ids#,}"
+}
+
 # Process work runs beside the waiter and wake lines go to the driver.
 take_reply() {
     case "$1" in
@@ -122,7 +136,10 @@ stop_processes() {
 
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
 post_with_token() {
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
+    {
+        printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}"
+        [ -z "${4:-}" ] || printf 'header = "Journal-Live-Processes: %s"\n' "$4"
+    } | curl -q --config - --silent \
         --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
 }

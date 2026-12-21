@@ -6,6 +6,7 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Http\Middleware\ActAsDriverRun;
+use Domain\Terminals\Support\LostProcesses;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -20,7 +21,7 @@ final readonly class TakeTerminalProcessWorkController
      */
     public const string POLL_HEADER = 'Journal-Poll-Processes';
 
-    public function __construct(private TerminalProcessQueue $queue) {}
+    public function __construct(private TerminalProcessQueue $queue, private LostProcesses $lost) {}
 
     /**
      * The process starts and stops waiting for the run's agent, each given once, or no content.
@@ -28,6 +29,7 @@ final readonly class TakeTerminalProcessWorkController
     public function __invoke(Request $request): Response|JsonResponse
     {
         $run = ActAsDriverRun::runOf($request);
+        $this->lost->endFor($run, $request);
         $work = $this->queue->take($run->actor_id);
         $headers = $run->isWorkingOnTurn() ? [self::POLL_HEADER => 'yes'] : [];
 

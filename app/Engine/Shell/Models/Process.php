@@ -377,6 +377,22 @@ final class Process extends RootModel
     }
 
     /**
+     * Limits the processes to the actor's running background processes that began before the moment and are not among
+     * the ones still alive on its computer.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $liveIds
+     */
+    #[Scope]
+    protected function runningUnseenBy(Builder $query, string $actorId, array $liveIds, Carbon $before): void
+    {
+        $query->runningInBackground()
+            ->where('actor_id', $actorId)
+            ->whereNotIn('id', $liveIds)
+            ->whereRaw('coalesce(started_at, created_at) <= ?', [$before]);
+    }
+
+    /**
      * Limits the processes to those waiting for a running slot.
      *
      * @param  Builder<self>  $query

@@ -13,6 +13,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Menus\SettingsMenuReader;
+use Domain\Terminals\Support\LostProcesses;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Sleep;
@@ -42,6 +43,7 @@ final readonly class WakeTerminalDriverController
         private CommandBus $commands,
         private SettingsMenuReader $settings,
         private TerminalProcessQueue $processes,
+        private LostProcesses $lost,
     ) {}
 
     /**
@@ -50,6 +52,8 @@ final readonly class WakeTerminalDriverController
     public function __invoke(Request $request): Response
     {
         $run = ActAsDriverRun::runOf($request);
+
+        $this->lost->endFor($run, $request);
 
         for ($second = 0; $second <= self::WAIT_SECONDS; $second++) {
             if ($run->is_ended) {

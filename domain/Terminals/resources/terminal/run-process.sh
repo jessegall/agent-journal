@@ -14,6 +14,8 @@ main() {
     process=$3
     read -r key
     log=$(log_file "$folder" "$process")
+    # The waiter tells the journal this process lives for as long as this runner does, until its end is reported.
+    printf '%s\n' "$$" > "$log.runner"
     post_signal "$origin" "$process" "$key" "{\"signal\":\"started\",\"at\":$(now)}"
     start_command "$folder" "$4" "$log" "$origin" "$process" "$key"
     pid=$!
@@ -23,7 +25,7 @@ main() {
     code=$?
     post_output "$origin" "$process" "$key" "$log"
     post_end "$origin" "$process" "$key" "{\"signal\":\"stopped\",\"exitCode\":$code,\"at\":$(now)}"
-    rm -f -- "$log.pid" "$log.end" "$log.origin"
+    rm -f -- "$log.pid" "$log.end" "$log.origin" "$log.runner"
 }
 
 log_file() {

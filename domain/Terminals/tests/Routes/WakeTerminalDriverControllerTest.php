@@ -14,14 +14,20 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartOptions;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
 use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
+use Domain\Terminals\Support\LostProcesses;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Sleep;
 use Override;
@@ -149,6 +155,30 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
             );
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
+    }
+
+    public function test_a_running_process_the_waiter_no_longer_has_is_ended_and_live_or_new_ones_stay(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
+        [$lost, $live] = $this->asActor($run->actorId, fn (): array => [
+            $this->dispatch(new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('lost', 'sleep 60'))),
+            $this->dispatch(new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('live', 'sleep 60'))),
+        ]);
+
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+            ->post(route('terminals.processes'));
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
+
+        $this->travel(1)->minutes();
+        $this->flushHeaders()->withToken(self::TOKEN)->post(route('terminals.processes'));
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
+
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, "ids={$live->id}")
+            ->post(route('terminals.processes'));
+
+        $this->assertNotSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($live->id)->status);
     }
 
     public function test_a_waiter_without_a_live_run_is_refused(): void
