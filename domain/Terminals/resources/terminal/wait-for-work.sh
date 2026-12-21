@@ -20,7 +20,7 @@ main() {
     last_sign=0
     while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
         last_sign=$(sign_when_due "$origin" "$last_sign")
-        status=$(post_with_token "$origin/hooks/journal/$endpoint" "$response" "$response.headers" \
+        status=$(post_with_token "$(address_of "$origin" "$endpoint")" "$response" "$response.headers" \
             "$(live_processes "$folder")") || status=000
         case "$status" in
             200|204)
@@ -83,6 +83,14 @@ mark_disconnected() {
 
 is_driver_running() {
     kill -0 "$1" 2> /dev/null
+}
+
+# The address the waiter asks: whether work waits, or which processes to start and stop.
+address_of() {
+    case "$2" in
+        processes) printf '%s/hooks/journal/processes\n' "$1" ;;
+        *) printf '%s/hooks/journal/wake\n' "$1" ;;
+    esac
 }
 
 # The processes whose runner or command still lives, as ids=<id>,<id>, so the journal ends those whose end never reached it.
