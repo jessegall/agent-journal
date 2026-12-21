@@ -7,9 +7,9 @@ return [
 
     'actions.choose_toolkits' => 'Choose toolkits',
     'actions.delete_question' => 'Delete this profile?',
-    'actions.deleted' => 'Profile deleted.',
+    'actions.deleted' => 'Profile deleted',
     'actions.duplicate' => 'Duplicate',
-    'actions.duplicated' => 'Profile duplicated.',
+    'actions.duplicated' => 'Profile duplicated',
     'actions.label' => 'New profile',
     'actions.show_agents' => 'Show agents',
 
@@ -21,8 +21,8 @@ return [
 
     // ----------[ Controllers ]----------
 
-    'controllers.create.invoke.back_with_notice' => 'Profile created.',
-    'controllers.update.done' => 'Profile saved.',
+    'controllers.create.invoke.back_with_notice' => 'Profile created',
+    'controllers.update.done' => 'Profile saved',
 
     // ----------[ Domain ]----------
 
@@ -54,8 +54,8 @@ return [
     'form.access_fields.label.tools' => 'Tools',
     'form.edit_label' => 'Edit',
     'form.every_folder' => "All folders. Or enter one per line, such as\ndocs",
-    'form.every_journal_tool' => 'None selected. All tools are allowed.',
-    'form.every_tool' => 'None selected. All tools are allowed.',
+    'form.every_journal_tool' => 'None selected · All tools allowed',
+    'form.every_tool' => 'None selected · All tools allowed',
     'form.folders_hint' => 'Shell commands can still write anywhere. Remove the shell tool to enforce folder limits.',
     'form.for_edit.submit' => 'Save',
     'form.for_edit.title' => 'Edit profile :number',
@@ -66,7 +66,7 @@ return [
     'form.journal_tools_hint' => 'Reading and answering messages is always allowed.',
     'form.native_dispatch' => 'Native subagents',
     'form.native_dispatch_hint' => 'Agents may start a subagent of their own driver. It shares their files and needs Journal subagents on.',
-    'form.no_requirements' => 'None. The agent stops when it is done.',
+    'form.no_requirements' => 'None · Agent stops when done',
     'form.requirements_field.add_label' => 'Add a check',
     'form.requirements_field.label.checks_before_it' => 'Checks before stopping',
     'form.requirements_field.label.command' => 'Command',
@@ -120,7 +120,7 @@ return [
     'image.base' => 'Always there',
     'image.keeping' => '{0} |{1} 1 running agent keeps what it started with.|[2,*] :count running agents keep what they started with.',
     'image.save' => 'Build :number · :toolkits',
-    'image.saved' => 'Saved. Building the image.',
+    'image.saved' => 'Saved · Building image',
     'image.step' => 'Step :step of :count',
 
     // ----------[ Instructions ]----------
@@ -129,7 +129,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Choose what an agent may use and do.',
+    'landing.way_line' => 'Choose agent permissions',
 
     // ----------[ Listeners ]----------
 
@@ -239,7 +239,7 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Profile :number saved.',
+    'resource.action_notice' => 'Profile :number saved',
 
     // ----------[ Start Field ]----------
 
