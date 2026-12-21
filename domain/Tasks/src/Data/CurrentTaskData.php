@@ -18,6 +18,7 @@ final class CurrentTaskData extends JournalData
 {
     /**
      * @param  string  $key
+     * @param  string  $agentName  the agent of the chat, who has the task
      * @param  int  $number
      * @param  string  $title
      * @param  string  $href
@@ -28,6 +29,7 @@ final class CurrentTaskData extends JournalData
      */
     public function __construct(
         public readonly string $key,
+        public readonly string $agentName,
         public readonly int $number,
         public readonly string $title,
         public readonly string $href,

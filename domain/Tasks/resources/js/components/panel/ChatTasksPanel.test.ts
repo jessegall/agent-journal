@@ -15,6 +15,7 @@ const { default: ChatTasksPanel } = await import("./ChatTasksPanel.vue");
 
 const currentTask: CurrentTaskData = {
     key: "one",
+    agentName: "Robin",
     number: 188,
     title: "Build the card",
     href: "/chats/1/tasks/one",

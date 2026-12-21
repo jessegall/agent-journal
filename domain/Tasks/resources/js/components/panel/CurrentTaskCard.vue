@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from "@inertiajs/vue3";
 import { computed, onUnmounted, ref, watch } from "vue";
-import Icon from "@components/icon/Icon.vue";
-import ListItemIcon from "@components/list/ListItemIcon.vue";
 import { messageTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
@@ -80,15 +78,7 @@ onUnmounted(() => window.clearTimeout(timer));
             class="block py-2.25 pr-2.25 pl-1.75 outline-none hover:bg-text/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
         >
             <span class="flex items-center gap-2.5 text-small text-text-3">
-                <span class="grid w-8 flex-none place-items-center" aria-hidden="true">
-                    <span class="relative size-1.75 rounded-full" :class="isAlive ? 'bg-tone-work' : 'bg-text-4'">
-                        <template v-if="isAlive">
-                            <span
-                                class="absolute inset-0 rounded-full bg-tone-work motion-safe:animate-ping motion-reduce:hidden"
-                            />
-                        </template>
-                    </span>
-                </span>
+                <span class="w-8 flex-none" aria-hidden="true" />
                 <span class="min-w-0 flex-1 truncate" aria-live="polite">{{ heading }}</span>
                 <template v-if="started">
                     <span class="flex-none tabular-nums" data-current-task-started>{{ started }}</span>
@@ -100,19 +90,28 @@ onUnmounted(() => window.clearTimeout(timer));
                 enter-from-class="opacity-0"
             >
                 <span :key="task.key" class="mt-1 flex items-start gap-2.5">
-                    <span class="mt-px grid w-8 flex-none place-items-center">
-                        <ListItemIcon :state="isAlive ? 'working' : null">
-                            <Icon name="todos" :size="16" :state="isAlive ? 'working' : null" />
-                        </ListItemIcon>
+                    <span class="grid h-[1.4em] w-8 flex-none place-items-center text-[13.5px]" aria-hidden="true">
+                        <span class="relative size-1.75 rounded-full" :class="isAlive ? 'bg-tone-work' : 'bg-text-4'">
+                            <template v-if="isAlive">
+                                <span
+                                    class="absolute inset-0 rounded-full bg-tone-work motion-safe:animate-ping motion-reduce:hidden"
+                                />
+                            </template>
+                        </span>
                     </span>
                     <span class="min-w-0 flex-1">
                         <span
-                            class="block truncate text-[13.5px] leading-[1.4] font-semibold text-text"
+                            class="flex min-w-0 items-baseline gap-2.5 text-[13.5px] leading-[1.4] font-semibold text-text"
                             :title="task.title"
                             data-current-task-title
                         >
-                            <span class="mr-1.5 font-normal text-text-4 tabular-nums">#{{ task.number }}</span>
-                            {{ task.title }}
+                            <span class="max-w-1/2 flex-none truncate" data-current-task-agent>
+                                {{ task.agentName }}
+                            </span>
+                            <span class="min-w-0 flex-1 truncate">
+                                <span class="mr-1 font-normal text-text-4 tabular-nums">#{{ task.number }}</span>
+                                {{ task.title }}
+                            </span>
                         </span>
                         <template v-if="task.logText">
                             <span

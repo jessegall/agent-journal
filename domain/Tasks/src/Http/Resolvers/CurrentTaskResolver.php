@@ -125,6 +125,7 @@ final readonly class CurrentTaskResolver implements PageResolver
 
         return new CurrentTaskData(
             key: $task->id,
+            agentName: $names->get(self::holderIdOf($task), ''),
             number: $task->number,
             title: $task->title,
             href: $this->addressOf($task),
