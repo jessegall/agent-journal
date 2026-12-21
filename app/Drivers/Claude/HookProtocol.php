@@ -24,9 +24,10 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string NOTICE_MARK = '<system-reminder>';
 
     /**
-     * The start of a prompt Claude made itself: the report of a background task, or a line of the journal's channel.
+     * The start of a prompt Claude made itself: the report of a background task, a message of another agent or session,
+     * or a line of the journal's channel.
      */
-    private const string DRIVER_PROMPT_PATTERN = '/\A<(task-notification>|channel\s+source="journal-channel")/';
+    private const string DRIVER_PROMPT_PATTERN = '/\A<(task-notification>|(agent|teammate|cross-session)-message\s|channel\s+source="journal-channel")/';
 
     /**
      * Claude's tools by what they do; Bash may read or write.
@@ -77,8 +78,8 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
-     * Claude puts notices into a prompt, and reports a finished background task or a line of the journal's channel
-     * as a prompt of its own.
+     * Claude puts notices into a prompt, and gives a finished background task, a message of another agent or a line of
+     * the journal's channel as a prompt of its own.
      */
     #[Override]
     public static function isDriverFeedback(string $prompt): bool
