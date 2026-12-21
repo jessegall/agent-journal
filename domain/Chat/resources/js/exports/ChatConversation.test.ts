@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 import type { ChatAgentMenuData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
@@ -54,6 +54,7 @@ const { default: ChatDivider } = await import("../components/conversation/ChatDi
 const { default: RecordCard } = await import("../components/display/RecordCard.vue");
 
 enableAutoUnmount(afterEach);
+beforeEach(() => window.localStorage.clear());
 
 const conversation = {
     markDialog: {
@@ -597,4 +598,28 @@ it("sends messages written quickly after each other one by one, in their order, 
 
     expect(transformed.map((values) => (values() as { body: string }).body)).toEqual(["One", "Two", "Three"]);
     submit.mockReset();
+});
+
+it("sends again, with the same key, what was still on its way when the page was loaded anew", async () => {
+    submit.mockClear();
+    transformed.length = 0;
+    window.localStorage.setItem(
+        `chat-outbox:${conversation.key}`,
+        JSON.stringify([{ key: "k1", chat: conversation.key, body: "On its way", replyTo: null }]),
+    );
+
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    await vi.waitFor(() => expect(page.findComponent(ChatPendingMessage).exists()).toBe(true));
+
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(transformed[0]()).toMatchObject({ key: "k1", body: "On its way" });
+    expect(page.findComponent(ChatPendingMessage).props("text")).toBe("On its way");
+
+    submit.mock.calls[0][1].onSuccess();
+
+    expect(window.localStorage.getItem(`chat-outbox:${conversation.key}`)).toBeNull();
 });

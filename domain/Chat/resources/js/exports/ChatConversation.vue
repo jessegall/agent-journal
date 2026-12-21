@@ -13,6 +13,7 @@ import { useAgentText } from "../composables/useAgentText";
 import { isReactionGiven, pressReaction } from "../chatReactions";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
+import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
@@ -36,6 +37,7 @@ import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/type
 // ----------[ Types ]----------
 
 type SentMessage = {
+    key: string;
     chat: string;
     body: string;
     files: File[];
@@ -47,6 +49,7 @@ type PendingMessage = Pick<SentMessage, "chat" | "body" | "replyTo"> & {
 };
 
 type MessageValues = {
+    key: string;
     body: string;
     files: File[];
     repliesToMessageId: string | null;
@@ -100,6 +103,7 @@ const replyingTo = ref<ChatReplyData | null>(null);
 const pending = ref<PendingMessage | null>(null);
 const refused = ref<RefusedMessage | null>(null);
 const waiting = shallowRef<SentMessage[]>([]);
+let sendingKey: string | null = null;
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
 
@@ -223,6 +227,7 @@ function addFiles(files: File[]): void {
 
 function writeMessage(): void {
     const sent: SentMessage = {
+        key: newMessageKey(),
         chat: props.conversation.key,
         body: form.body,
         files: form.files,
@@ -247,8 +252,20 @@ function sendAgain(): void {
 
 /** Sends the message, or has it wait for the one that is being sent, so they arrive in the order they were written. */
 function queueMessage(sent: SentMessage): void {
+    // A file cannot be kept, so a message with one is only sent now.
+    if (sent.files.length === 0) keepUnsent(sent);
+
     if (form.processing) waiting.value = [...waiting.value, sent];
     else sendMessage(sent);
+}
+
+/** Sends what this browser did not hear back about before the page was loaded; the journal takes each only once. */
+function sendUnsent(): void {
+    const known = new Set([sendingKey, ...waiting.value.map(({ key }) => key)]);
+
+    for (const message of unsentMessages(props.conversation.key)) {
+        if (!known.has(message.key)) queueMessage({ ...message, files: [] });
+    }
 }
 
 function sendNext(): void {
@@ -262,6 +279,7 @@ function sendNext(): void {
 
 function sendMessage(sent: SentMessage): void {
     let isSettled = false;
+    sendingKey = sent.key;
     pending.value = {
         chat: sent.chat,
         body: sent.body,
@@ -272,6 +290,7 @@ function sendMessage(sent: SentMessage): void {
         preserveScroll: true,
         onSuccess: () => {
             isSettled = true;
+            forgetUnsent(sent);
         },
         onError: (errors: Record<string, string>) => {
             isSettled = true;
@@ -292,11 +311,13 @@ function sendMessage(sent: SentMessage): void {
 }
 
 function valuesOf(sent: SentMessage): MessageValues {
-    return { body: sent.body, files: sent.files, repliesToMessageId: sent.replyTo?.id ?? null };
+    return { key: sent.key, body: sent.body, files: sent.files, repliesToMessageId: sent.replyTo?.id ?? null };
 }
 
 function refuse(sent: SentMessage, reason: string | null): void {
     const before = refused.value?.sent;
+
+    forgetUnsent(sent);
 
     pending.value = null;
     refused.value = { sent: before === undefined ? sent : joinedMessage(before, sent), reason };
@@ -505,6 +526,7 @@ function goToMessage(id: string): boolean {
 
 async function openChat(): Promise<void> {
     await openAtNewest();
+    sendUnsent();
     useForm({}).post(openedChat(props.conversation.key).url, {
         async: true,
         preserveScroll: true,

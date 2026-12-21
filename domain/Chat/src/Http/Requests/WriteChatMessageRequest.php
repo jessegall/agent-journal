@@ -28,6 +28,7 @@ final class WriteChatMessageRequest extends FormRequest
         return [
             'body' => ['required_without:files', 'nullable', 'string'],
             'repliesToMessageId' => ['nullable', 'string', 'size:26'],
+            'key' => ['nullable', 'string', 'max:64'],
             'files' => ['array', 'max:10'],
             'files.*' => ['file', 'max:20480'],
         ];
@@ -46,6 +47,16 @@ final class WriteChatMessageRequest extends FormRequest
             'files.*.uploaded' => __('chat.message_request.file_too_large'),
             'files.max' => __('chat.message_request.too_many_files'),
         ];
+    }
+
+    /**
+     * The name the browser gave the message, the same each time it sends it; none for a message without one.
+     *
+     * @return Option<string>
+     */
+    public function sendKey(): Option
+    {
+        return $this->optionalString('key');
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -70,6 +71,20 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $show) => $show
             ->where('entries.items.0.attachments.0.name', 'screen.png')
             ->where('entries.items.0.attachments.0.isImage', true));
+    }
+
+    public function test_a_message_the_browser_sends_again_is_taken_once(): void
+    {
+        $chat = $this->chat();
+        $message = ['body' => 'Hello', 'key' => 'one'];
+
+        $this->post("/chats/{$chat->id}/messages", $message)->assertRedirect();
+        $this->post("/chats/{$chat->id}/messages", $message)->assertRedirect();
+        $this->post("/chats/{$chat->id}/messages", ['body' => 'Hello', 'key' => 'two'])->assertRedirect();
+
+        $sent = $this->domain(InboxesApi::class)->messageHeaders(MessageFilters::inInbox($chat->id)->first(5));
+
+        $this->assertCount(2, $sent);
     }
 
     public function test_a_file_that_is_too_large_is_refused_with_the_limit(): void
