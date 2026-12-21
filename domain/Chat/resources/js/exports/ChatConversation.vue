@@ -18,6 +18,7 @@ import { useDraft } from "../composables/useDraft";
 import { useShownMessage } from "../composables/useShownMessage";
 import { useShownStarts } from "../composables/useShownStarts";
 import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
+import { keepPictures } from "../sentImages";
 import AgentStarts from "@domain/agents/exports/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
@@ -55,7 +56,7 @@ type SentMessage = {
     isKept?: boolean;
 };
 
-type PendingMessage = Pick<SentMessage, "chat" | "body" | "replyTo"> & {
+type PendingMessage = Pick<SentMessage, "chat" | "body" | "files" | "replyTo"> & {
     isUnderReply: boolean;
 };
 
@@ -491,6 +492,7 @@ function takeOnItsWay(sent: SentMessage): void {
     pending.value = {
         chat: sent.chat,
         body: sent.body,
+        files: sent.files,
         replyTo: sent.replyTo,
         isUnderReply: reply.value.length > 0,
     };
@@ -552,8 +554,11 @@ function tellOfArrivals(): void {
 function forgetPending(): void {
     if (pending.value === null) return;
 
+    const { files } = pending.value;
+
     pending.value = null;
     sentEntryId = newestViewerMessageId.value ?? null;
+    keepPictures(files, shownEntries.value.find(({ id }) => id === sentEntryId)?.attachments ?? []);
 
     if (sending !== null && sending.body !== givenBody) showOnItsWay(sending);
 }
@@ -838,6 +843,7 @@ defineExpose({
                     <template v-if="pending && !pending.isUnderReply">
                         <ChatPendingMessage
                             :text="pending.body"
+                            :files="pending.files"
                             :reply-to="pending.replyTo"
                             :time-line="pendingTimeLine"
                             :is-first="shownEntries.length === 0"
@@ -856,6 +862,7 @@ defineExpose({
                     <template v-if="pending?.isUnderReply">
                         <ChatPendingMessage
                             :text="pending.body"
+                            :files="pending.files"
                             :reply-to="pending.replyTo"
                             :time-line="pendingTimeLine"
                             :is-first="false"
@@ -864,6 +871,7 @@ defineExpose({
                     <template v-for="(message, index) in waitingHere" :key="`waiting-${index}`">
                         <ChatPendingMessage
                             :text="message.body"
+                            :files="message.files"
                             :reply-to="message.replyTo"
                             :time-line="null"
                             :is-first="false"
