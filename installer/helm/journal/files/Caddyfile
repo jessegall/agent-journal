@@ -33,7 +33,7 @@
 }
 
 :54700 {
-	@callback path /hooks/* /shell-lines /shell-segments/* /run-texts /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /up
+	@callback path /hooks/* /shell-lines /shell-segments/* /run-texts /secret-values/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /up
 	handle @callback {
 		reverse_proxy app:54706 {
 			import canonical

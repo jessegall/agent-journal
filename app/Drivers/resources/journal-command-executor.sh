@@ -22,12 +22,18 @@ main() {
     if [ -n "$(printf '%s' "$secrets" | tr -d ' ')" ]; then
         trap 'rm -rf "$SECRETS_FOLDER"' EXIT
         trap 'exit 130' INT HUP TERM
-        read_secrets "$secrets" || exit 1
-        for filled in "$@"; do
-            filled=$(fill_in "$filled"; printf x)
-            set -- "$@" "${filled%x}"
-            shift
-        done
+        if read_secrets "$secrets"; then
+            for filled in "$@"; do
+                filled=$(fill_in "$filled"; printf x)
+                set -- "$@" "${filled%x}"
+                shift
+            done
+        else
+            # The command does not run, but its end is reported as any other.
+            set -- false
+            rm -rf "$SECRETS_FOLDER"
+            SECRETS_FOLDER=
+        fi
     fi
     exec 4>&1
     code=$({ run_command "$@" | start_sender "$segment"; } 3>&1)

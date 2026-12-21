@@ -218,11 +218,15 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $folder = $this->scriptFolder();
 
         File::put("{$folder}/bin/curl", "#!/bin/sh\nexit 22\n");
+        $this->nameSignalsRedis($folder, "cat > \"{$folder}/sent\"");
 
-        $result = $this->execute($folder, 'touch', "{$folder}/".'ran', self::TOKEN);
+        posix_mkfifo("{$folder}/sent", 0600);
+
+        $result = $this->execute($folder, 'touch', "{$folder}/ran", self::TOKEN);
 
         $this->assertSame(1, $result->exitCode());
         $this->assertFileDoesNotExist("{$folder}/ran");
+        $this->assertStringContainsString('signal stopped exitCode 1', (string) file_get_contents("{$folder}/sent"));
     }
 
     /**
