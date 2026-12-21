@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
@@ -14,8 +15,12 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Inboxes\Events\MessageDeleted;
@@ -62,7 +67,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
      */
     public bool $isDone = false;
 
-    public function __construct(private readonly DriverRunStore $runs) {}
+    public function __construct(private readonly DriverRunStore $runs, private readonly AgentsApi $agents) {}
 
     /**
      * {@inheritDoc}
@@ -106,6 +111,30 @@ final class SubagentState extends ActorState implements ReplyOwingState
         }
     }
 
+    /**
+     * Keeps the subagent working until it reported to its parent: its stop passes when its closing words become the
+     * report, or as a pause while one of its own subagents still works. A command it waits for lets it stop before this.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, StateResponse>
+     */
+    #[Hook(HookType::StopRequested)]
+    public function onStopRequested(HookCall $call): Generator
+    {
+        $run = $this->runs->openRunOfActor($this->actorId)->filter($this->isInInbox(...));
+        $words = trim((string) $call->closingWords());
+        $hasWords = $words !== '' || $run->flatMap($this->wordsOfRefusedStop(...))->isDefined();
+
+        if ($this->isDone || ! $this->isTaken || $run->isEmpty() || $hasWords || $this->hasWorkingSubagent()) {
+            return;
+        }
+
+        yield StateResponse::deny(__('agents.prompts.report_before_stop', [
+            'inbox' => $this->inboxId,
+            'message' => $this->owedMessageId,
+        ]));
+    }
+
     // ----------[ Events ]----------
 
     /**
@@ -141,6 +170,25 @@ final class SubagentState extends ActorState implements ReplyOwingState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * What the subagent wrote at a stop the journal refused before, in the run.
+     *
+     * @return Option<string>
+     */
+    private function wordsOfRefusedStop(DriverRun $run): Option
+    {
+        return $this->runs->wordsOfRefusedStop($run->origin())->filter(static fn (string $words): bool => trim($words) !== '');
+    }
+
+    /**
+     * Whether a subagent the subagent started still runs.
+     */
+    private function hasWorkingSubagent(): bool
+    {
+        return $this->agents->findMany(AgentFilters::below($this->actorId))
+            ->contains(fn (AgentResource $agent): bool => $this->runs->openRunOfActor($agent->actorId)->isDefined());
+    }
 
     /**
      * Whether the run is a turn in the assignment's inbox.
