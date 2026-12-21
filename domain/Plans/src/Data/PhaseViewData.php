@@ -31,9 +31,8 @@ final class PhaseViewData extends JournalData
      * @param  string  $label
      * @param  string  $title
      * @param  string  $goal
-     * @param  string  $progress
-     * @param  int  $done
-     * @param  int  $total
+     * @param  PlanProgressData  $progress
+     * @param  string  $progressLine
      * @param  bool  $isCurrent
      * @param  bool  $isFinished
      * @param  list<ReaderLineData>  $tasks
@@ -43,9 +42,8 @@ final class PhaseViewData extends JournalData
         public readonly string $label,
         public readonly string $title,
         public readonly string $goal,
-        public readonly string $progress,
-        public readonly int $done,
-        public readonly int $total,
+        public readonly PlanProgressData $progress,
+        public readonly string $progressLine,
         public readonly bool $isCurrent,
         public readonly bool $isFinished,
         #[DataCollectionOf(ReaderLineData::class)]
@@ -72,19 +70,17 @@ final class PhaseViewData extends JournalData
     public static function fromPhase(Phase $phase, bool $isCurrent, array $summaries): self
     {
         $tasks = self::tasksOf($phase, $summaries);
-        $done = count(array_filter($tasks, self::hasEnded(...)));
-        $total = count($tasks);
+        $progress = PlanProgressData::ofTasks($tasks);
 
         return self::builder()
             ->label(self::labelOf($phase, $isCurrent))
             ->title($phase->title)
             ->goal($phase->goal)
-            ->progress(__('plans.phase.progress', [
-                'done' => $done,
-                'total' => $total,
+            ->progress($progress)
+            ->progressLine(__('plans.phase.progress', [
+                'done' => $progress->done,
+                'total' => $progress->total,
             ]))
-            ->done($done)
-            ->total($total)
             ->isCurrent($isCurrent)
             ->isFinished(self::isFinished($phase, $summaries))
             ->tasks(array_map(self::taskLineOf(...), $tasks))

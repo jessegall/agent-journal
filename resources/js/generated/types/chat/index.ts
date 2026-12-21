@@ -180,9 +180,11 @@ readonly closeFinished: PageActionData | null,
 };
 export type ChatEditedFileData = {
 readonly path: string,
+readonly displayPath: string,
+readonly copy: string | null,
 readonly added: number,
 readonly removed: number,
-readonly edits: ChatFileEditData[],
+readonly editKey: string,
 readonly contextMenu: MenuReferenceData | null,
 };
 export type ChatEntryData = {
@@ -232,19 +234,18 @@ readonly previous: undefined | null,
 readonly hasNewer: boolean,
 };
 export type ChatEntryType = 'message' | 'mark' | 'card' | 'moment' | 'agent-message' | 'subagent-message';
-export type ChatFileChangeData = {
-readonly path: string,
-readonly copy: string | null,
-readonly added: number,
-readonly removed: number,
-readonly entries: FileChangeEntryData[],
-};
 export type ChatFileEditData = {
 readonly key: string,
-readonly change: ChatFileChangeData,
+readonly entries: FileChangeEntryData[],
+};
+export type ChatFileEditDetailsData = {
+readonly path: string,
+readonly editKey: string,
+readonly edits: ChatFileEditData[],
 };
 export type ChatFileEditsPage = {
 items: ChatEditedFileData[],
+fileEditDetails?: ChatFileEditDetailsData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout?: ChatLayoutData,
@@ -558,6 +559,7 @@ readonly activity: SubagentActivityData[],
 readonly files: ChatEditedFileData[],
 };
 export type ChatSubagentFilesPage = {
+fileEditDetails?: ChatFileEditDetailsData[],
 subagent?: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,

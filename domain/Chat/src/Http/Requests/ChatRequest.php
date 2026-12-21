@@ -9,6 +9,7 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryCursor;
+use Domain\Chat\Http\Requests\Concerns\ReadsFileEditKeys;
 use Domain\Chat\Support\ChatAccess;
 use Domain\Chat\Support\ChatInboxReader;
 use Domain\Core\Agents\InboxSubject;
@@ -22,6 +23,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class ChatRequest extends RecordRequest
 {
     use ParsesOptionalInput;
+    use ReadsFileEditKeys;
 
     /**
      * The find field.

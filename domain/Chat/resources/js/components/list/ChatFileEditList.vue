@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { onMounted, shallowRef, useTemplateRef } from "vue";
+import { router, usePage } from "@inertiajs/vue3";
+import { computed, onMounted, reactive, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import ChatEditedFile from "./ChatEditedFile.vue";
-import type { ChatEditedFileData } from "@generated/types/chat";
+import type { ChatEditedFileData, ChatFileEditDetailsData } from "@generated/types/chat";
 
 /**
  * The expandable files changed by a chat's agent, with optional scrolling to the newest change.
@@ -21,19 +23,100 @@ const props = defineProps<{
 
 const list = useTemplateRef<HTMLElement>("list");
 const pane = shallowRef<HTMLElement | null>(null);
+const page = usePage<{ fileEditDetails?: ChatFileEditDetailsData[] }>();
+const storageKey = computed(() => `journal.file-edits:${page.url.split(/[?#]/, 1)[0]}`);
+const choices = shallowRef(new Map<string, boolean>());
+const details = reactive(new Map<string, ChatFileEditDetailsData>());
+const failed = reactive(new Set<string>());
+const ready = ref(false);
+const loading = ref(false);
+
+const needed = computed(() => props.files.filter((file) => (
+    isOpen(file) && details.get(file.path)?.editKey !== file.editKey && !failed.has(file.editKey)
+)));
 
 // ----------[ Lifecycle ]----------
 
-useFollowBottom(pane, () => props.files.at(-1)?.edits[0].key);
+useFollowBottom(pane, () => props.files.at(-1)?.editKey);
 onMounted(() => {
     if (props.followsNewest) pane.value = list.value?.closest<HTMLElement>("[scroll-region]") ?? null;
+    readChoices();
+    ready.value = true;
 });
+
+watch(storageKey, () => {
+    readChoices();
+    details.clear();
+    failed.clear();
+    loading.value = false;
+});
+
+watch([needed, ready, loading], () => {
+    if (ready.value && !loading.value && needed.value.length > 0) loadDetails(needed.value);
+}, { flush: "post" });
+
+// ----------[ Methods ]----------
+
+function isOpen(file: ChatEditedFileData): boolean {
+    return choices.value.get(file.path) ?? props.openByDefault;
+}
+
+function readChoices(): void {
+    choices.value = readStoredJson("session", storageKey.value, (value) => {
+        if (!value || typeof value !== "object") return null;
+
+        return new Map(Object.entries(value).filter((entry): entry is [string, boolean] => typeof entry[1] === "boolean"));
+    }) ?? new Map();
+}
+
+function setOpen(file: ChatEditedFileData, open: boolean): void {
+    const next = new Map(choices.value);
+    next.set(file.path, open);
+    choices.value = next;
+    failed.delete(file.editKey);
+    keepStoredJson("session", storageKey.value, Object.fromEntries(next));
+}
+
+function loadDetails(files: ChatEditedFileData[]): void {
+    const scope = storageKey.value;
+    const keys = files.map((file) => file.editKey);
+    loading.value = true;
+
+    router.reload({
+        only: ["fileEditDetails"],
+        data: { fileEdits: keys.join(",") },
+        preserveErrors: true,
+        preserveUrl: true,
+        onSuccess: ({ props }) => {
+            if (scope !== storageKey.value) return;
+
+            const rows = props.fileEditDetails as ChatFileEditDetailsData[] | undefined;
+            for (const row of rows ?? []) details.set(row.path, row);
+        },
+        onFinish: () => {
+            if (scope !== storageKey.value) return;
+
+            for (const file of files) {
+                if (details.get(file.path)?.editKey !== file.editKey) failed.add(file.editKey);
+            }
+            loading.value = false;
+        },
+    });
+}
 </script>
 
 <template>
     <ol ref="list" class="min-w-0 border-t border-line" data-chat-file-edits>
         <template v-for="file in files" :key="file.path">
-            <ChatEditedFile :file="file" :open-by-default="openByDefault" :shows-whole-file="showsWholeFile" />
+            <ChatEditedFile
+                :file="file"
+                :open="isOpen(file)"
+                :details="details.get(file.path)"
+                :failed="failed.has(file.editKey)"
+                :shows-whole-file="showsWholeFile"
+                @update:open="setOpen(file, $event)"
+                @retry="failed.delete(file.editKey)"
+            />
         </template>
     </ol>
 </template>

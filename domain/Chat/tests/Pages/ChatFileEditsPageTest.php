@@ -16,6 +16,7 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Inertia\Testing\AssertableInertia;
+use Inertia\Testing\ReloadRequest;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -26,7 +27,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
     use RecordsNativeChildren;
     use SeedsToolCalls;
 
-    public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines(): void
+    public function test_the_panel_sends_only_the_requested_files_lines_on_a_partial_reload(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
@@ -47,21 +48,35 @@ final class ChatFileEditsPageTest extends EngineTestCase
             ]),
         ];
 
-        $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $entries)];
+        $changes = [
+            new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $entries),
+            new FileChangeData('other.md', FileChangeType::Update, 1, 1, $entries),
+        ];
 
         $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new($changes)));
 
-        $this->get(
-            route('chats.file-edits', ['inbox' => $chat->id]),
-        )->assertInertia(fn (AssertableInertia $page) => $page
+        $address = ['inbox' => $chat->id];
+        $response = $this->get(route('chats.file-edits', $address));
+        $response->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.panel.openKey', ChildScreen::of(ChatFileEditsPage::class)->key)
             ->where('layout.panel.menu.key', 'panel')
             ->where('layout.panel.menu.groups.0.items.0.action.page.href', route('chats.show', ['inbox' => $chat->id]))
-            ->has('items', 1)
-            ->where('items.0.path', 'notes.md')
+            ->has('items', 2)
             ->where('items.0.added', 1)
             ->where('items.0.removed', 1)
-            ->where('items.0.edits.0.change.entries.1.type', FileChangeEntryData::REMOVED));
+            ->missing('items.0.edits')
+            ->missing('fileEditDetails'));
+
+        $file = $response->inertiaProps('items.0');
+        $address['fileEdits'] = $file['editKey'].',missing';
+        $page = $response->viewData('page');
+        $reload = new ReloadRequest(route('chats.file-edits', $address), $page['component'], $page['version'], only: 'fileEditDetails');
+        $reload()->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('items')
+            ->has('fileEditDetails', 1)
+            ->where('fileEditDetails.0.path', $file['path'])
+            ->where('fileEditDetails.0.editKey', $file['editKey'])
+            ->where('fileEditDetails.0.edits.0.entries.1.type', FileChangeEntryData::REMOVED));
     }
 
     public function test_the_panel_groups_repeated_edits_and_orders_files_by_their_latest_change(): void
@@ -87,16 +102,24 @@ final class ChatFileEditsPageTest extends EngineTestCase
             $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$change])));
         }
 
-        $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
-            ->assertInertia(fn (AssertableInertia $page) => $page
-                ->has('items', 3)
-                ->where('items.0.path', 'second.md')
-                ->where('items.0.edits.0.change.copy', null)
-                ->where('items.1.edits.0.change.path', 'src/third.md')
-                ->where('items.1.edits.0.change.copy', 'menus')
-                ->where('items.2.path', 'first.md')
-                ->where('items.2.added', 2)
-                ->has('items.2.edits', 2));
+        $address = ['inbox' => $chat->id];
+        $response = $this->get(route('chats.file-edits', $address));
+        $response->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('items', 3)
+            ->where('items.0.path', 'second.md')
+            ->where('items.0.copy', null)
+            ->where('items.1.displayPath', 'src/third.md')
+            ->where('items.1.copy', 'menus')
+            ->where('items.2.path', 'first.md')
+            ->where('items.2.added', 2)
+            ->missing('items.2.edits'));
+
+        $address['fileEdits'] = $response->inertiaProps('items.2.editKey');
+        $page = $response->viewData('page');
+        $reload = new ReloadRequest(route('chats.file-edits', $address), $page['component'], $page['version'], only: 'fileEditDetails');
+        $reload()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('fileEditDetails.0.path', 'first.md')
+            ->has('fileEditDetails.0.edits', 2));
     }
 
     public function test_a_file_a_subagent_changed_while_a_command_of_the_agent_ran_is_not_the_agents(): void
@@ -152,20 +175,34 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->writeFile($runId, self::RUN_FOLDER.'/shared.md');
         $this->writeFile($runId, self::RUN_FOLDER.'/subagent.md');
 
-        $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
-            ->assertInertia(fn (AssertableInertia $page) => $page
-                ->has('items', 1)
-                ->where('items.0.path', 'shared.md')
-                ->where('items.0.added', 3));
+        $hostPage = $this->get(route('chats.file-edits', ['inbox' => $chat->id]));
+        $hostPage->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('items', 1)
+            ->where('items.0.path', 'shared.md')
+            ->where('items.0.added', 3));
 
-        $uri = route('chats.subagents.show', [
+        $address = [
             'inbox' => $chat->id,
             'record' => $this->newestSubagentIn($chat->id)->id,
-        ]);
+        ];
 
-        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page
+        $response = $this->get(route('chats.subagents.files', $address));
+        $response->assertInertia(fn (AssertableInertia $page) => $page
             ->has('subagent.files', 2)
             ->where('subagent.files.1.path', 'shared.md')
-            ->where('subagent.files.1.added', 1));
+            ->where('subagent.files.1.added', 1)
+            ->missing('subagent.files.1.edits')
+            ->missing('fileEditDetails'));
+
+        $key = $response->inertiaProps('subagent.files.1.editKey');
+        $hostKey = $hostPage->inertiaProps('items.0.editKey');
+        $address['fileEdits'] = $key.','.$hostKey;
+        $page = $response->viewData('page');
+        $reload = new ReloadRequest(route('chats.subagents.files', $address), $page['component'], $page['version'], only: 'fileEditDetails');
+        $reload()->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('fileEditDetails', 1)
+            ->where('fileEditDetails.0.editKey', $key)
+            ->where('fileEditDetails.0.path', 'shared.md')
+            ->has('fileEditDetails.0.edits.0.entries', 1));
     }
 }

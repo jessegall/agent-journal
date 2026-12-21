@@ -211,13 +211,15 @@ final readonly class ChatEntryFactory
         $content = $talk->content;
         $writerId = $content->isBySubagent ? $talk->subagent->actorId : $mark->actor_id;
         $changedFiles = $content->changedFiles;
+        $text = $content->text->getOrElse('');
 
         return ChatEntryData::ofSubagentMessage(
             $mark->id,
             ChronologicalPosition::of($mark)->toText(),
             $writerId,
             $this->authorOf($writerId),
-            $content->text->getOrElse(''),
+            $text,
+            $this->shownTexts[$mark->id],
             $mark->created_at->toIso8601String(),
             route('chats.subagents.show', ['inbox' => $mark->inbox_id, 'record' => $content->agentId]),
             new SubagentMessageData(

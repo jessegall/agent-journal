@@ -1,13 +1,15 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
+import type { ReloadOptions } from "@inertiajs/core";
 
+const reload = vi.hoisted(() => vi.fn());
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
-    usePage: () => ({ props: { shell: { ...shell, menuOwners: ["Chat"] } } }),
-    router: { reload: () => undefined, on: () => () => undefined },
+    usePage: () => ({ props: { shell: { ...shell, menuOwners: ["Chat"] } }, url: "/chats/1/file-edits" }),
+    router: { reload, on: () => () => undefined },
 }));
 
 const { default: ChatFileEditList } = await import("./ChatFileEditList.vue");
@@ -23,22 +25,30 @@ const rows = Array.from({ length: 8 }, (_, index) => ({
 }));
 const file: ChatEditedFileData = {
     path: "/app/notes.md",
+    displayPath: "/app/notes.md",
+    copy: "menus",
     added: 4,
     removed: 4,
-    edits: [{
-        key: "c1",
-        change: {
-            path: "/app/notes.md",
-            copy: "menus",
-            added: 4,
-            removed: 4,
-            entries: rows,
-        },
-    }],
+    editKey: "c1",
     contextMenu: { mark: "chat.changed-file/i1:c1" },
 };
 
+function deliver(options: ReloadOptions, files = [file]): void {
+    const fileEditDetails = files.map(({ path, editKey }) => ({
+        path,
+        editKey,
+        edits: [{ key: editKey, entries: rows }],
+    }));
+    options.onSuccess?.({ props: { fileEditDetails } } as unknown as Parameters<NonNullable<ReloadOptions["onSuccess"]>>[0]);
+    options.onFinish?.({} as Parameters<NonNullable<ReloadOptions["onFinish"]>>[0]);
+}
+
 describe("ChatFileEditList", () => {
+    beforeEach(() => {
+        window.sessionStorage.clear();
+        reload.mockReset().mockImplementation((options: ReloadOptions) => deliver(options));
+    });
+
     it("shows the file and counts in a closed row and preserves a manual choice when the default changes", async () => {
         const view = mount(menuHosted(ChatFileEditList), {
             props: { files: [file], openByDefault: false, showsWholeFile: false },
@@ -49,9 +59,14 @@ describe("ChatFileEditList", () => {
         expect(view.get("[data-chat-file-edit-path]").text()).toBe("/app/notes.md");
         expect(view.get("[data-chat-file-edit-copy]").text()).toContain("menus");
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(0);
+        expect(reload).not.toHaveBeenCalled();
 
         const toggle = view.get("[data-chat-edited-file] [aria-expanded]");
         await toggle.trigger("click");
+        expect(reload).toHaveBeenCalledWith(expect.objectContaining({
+            only: ["fileEditDetails"],
+            data: { fileEdits: "c1" },
+        }));
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
 
         await view.setProps({ openByDefault: true });
@@ -60,6 +75,47 @@ describe("ChatFileEditList", () => {
 
         await toggle.trigger("click");
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(0);
+        view.unmount();
+    });
+
+    it("loads the default open rows together and refreshes an open row when its edit changes", async () => {
+        const second = { ...file, path: "other.md", displayPath: "other.md", editKey: "c2", contextMenu: null };
+        reload.mockImplementation(() => undefined);
+        const view = mount(menuHosted(ChatFileEditList), {
+            props: { files: [file, second], openByDefault: true, showsWholeFile: false },
+        });
+        await flushPromises();
+        expect(reload).toHaveBeenCalledTimes(1);
+        expect(reload.mock.lastCall?.[0].data).toEqual({ fileEdits: "c1,c2" });
+        expect(view.findAll('[role="status"]')).toHaveLength(2);
+        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(0);
+        deliver(reload.mock.lastCall?.[0], [file, second]);
+        await flushPromises();
+        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(16);
+
+        const updated = { ...file, editKey: "c3" };
+        await view.setProps({ files: [updated, second] });
+        expect(reload.mock.lastCall?.[0].data).toEqual({ fileEdits: "c3" });
+        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(16);
+        deliver(reload.mock.lastCall?.[0], [updated]);
+        await flushPromises();
+        expect(view.get("[data-chat-edited-file] [aria-expanded]").attributes("aria-expanded")).toBe("true");
+        expect(view.find('[role="status"]').exists()).toBe(false);
+        view.unmount();
+    });
+
+    it("restores a manually opened row after remount and requests its lines again", async () => {
+        const props = { files: [file], openByDefault: false, showsWholeFile: false };
+        const view = mount(menuHosted(ChatFileEditList), { props });
+        await view.get("[aria-expanded]").trigger("click");
+        view.unmount();
+
+        const reopened = mount(menuHosted(ChatFileEditList), { props });
+        await flushPromises();
+        expect(reload).toHaveBeenCalledTimes(2);
+        expect(reopened.get("[aria-expanded]").attributes("aria-expanded")).toBe("true");
+        expect(reopened.findAll("[data-chat-diff-row]")).toHaveLength(8);
+        reopened.unmount();
     });
 
     it("keeps the pane it scrolls in at the newest change", async () => {
@@ -78,11 +134,29 @@ describe("ChatFileEditList", () => {
         pane.scrollTo = vi.fn();
         Object.defineProperty(pane, "scrollHeight", { value: 900, configurable: true });
 
-        await view.setProps({ files: [{ ...file, edits: [{ ...file.edits[0], key: "c2" }] }] });
+        await view.setProps({ files: [{ ...file, editKey: "c2" }] });
         await flushPromises();
 
         expect(pane.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 900 }));
 
+        view.unmount();
+    });
+
+    it("anchors the shared disclosure header while its detail is open", async () => {
+        const view = mount(menuHosted(ChatFileEditList), {
+            props: { files: [file], openByDefault: false, showsWholeFile: false },
+        });
+        const header = view.get("[data-chat-edited-file-header]");
+        const toggle = header.get("[aria-expanded]");
+
+        expect(header.classes()).not.toContain("sticky");
+        await toggle.trigger("click");
+        expect(header.classes()).toContain("sticky");
+        const detail = view.get("[data-disclosure-detail]");
+        expect(toggle.attributes("aria-controls")).toBe(detail.attributes("id"));
+        await toggle.trigger("click");
+        expect(header.classes()).not.toContain("sticky");
+        expect(view.find("[data-disclosure-detail]").exists()).toBe(false);
         view.unmount();
     });
 

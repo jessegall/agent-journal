@@ -115,22 +115,27 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('landing.sections.0.lines.0.action.href', route('plans.show', $plan->id)));
     }
 
-    public function test_a_plan_item_shows_how_many_of_its_tasks_are_done(): void
+    public function test_a_plan_item_shows_done_and_testing_tasks_separately(): void
     {
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
         $done = $this->task();
+        $testing = $this->task();
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $done->id));
-        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $testing->id));
 
         $this->dispatch(
             new UpdateTaskCommand($done->id, UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'Fixed.')),
         );
+        $this->dispatch(new UpdateTaskCommand($testing->id, UpdateTaskData::new(status: TaskStatus::Testing)));
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', "Plan {$plan->number} · Ship it")
-            ->where('results.items.0.line', '1 of 2 tasks done'));
+            ->where('results.items.0.line', '1 of 2 tasks done')
+            ->where('results.items.0.progress.done', 1)
+            ->where('results.items.0.progress.testing', 1)
+            ->where('results.items.0.progress.total', 2));
     }
 
     public function test_a_plan_counts_its_tasks_as_they_are_now(): void

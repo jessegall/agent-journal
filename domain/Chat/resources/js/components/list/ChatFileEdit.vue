@@ -16,7 +16,7 @@ const props = defineProps<{
 // ----------[ Computed ]----------
 
 const shownEntries = computed(() => {
-    const entries = props.edit.change.entries;
+    const entries = props.edit.entries;
 
     return props.showsWholeFile ? entries : entries.filter((entry) => entry.type !== "context");
 });

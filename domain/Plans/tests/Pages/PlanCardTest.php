@@ -34,7 +34,7 @@ final class PlanCardTest extends EngineTestCase
 {
     use StartsPlans;
 
-    public function test_a_plan_shows_how_many_tasks_are_done_and_the_number_moves_when_one_closes(): void
+    public function test_a_task_moves_from_testing_to_done_in_the_plan_card(): void
     {
         $this->actor();
 
@@ -58,9 +58,15 @@ final class PlanCardTest extends EngineTestCase
 
         $before = $this->cardOf($planId)->value?->text->get();
 
-        $this->dispatch(new UpdateTaskCommand($taskIds[0], UpdateTaskData::new(status: TaskStatus::Cancelled)));
+        $this->dispatch(new UpdateTaskCommand($taskIds[0], UpdateTaskData::new(status: TaskStatus::Testing)));
+        $testing = $this->cardOf($planId)->progress;
+        $this->assertSame([0, 1, 2], [$testing->done, $testing->testing, $testing->total]);
 
-        $after = $this->cardOf($planId)->value?->text->get();
+        $this->dispatch(new UpdateTaskCommand($taskIds[0], UpdateTaskData::new(status: TaskStatus::Completed)));
+
+        $finished = $this->cardOf($planId);
+        $after = $finished->value?->text->get();
+        $this->assertSame([1, 0, 2], [$finished->progress->done, $finished->progress->testing, $finished->progress->total]);
 
         $this->assertSame(__('plans.card.from_plan.progress', [
             'finished' => 0,
@@ -125,7 +131,7 @@ final class PlanCardTest extends EngineTestCase
 
         $card = $this->cardOf($planId);
 
-        $this->assertSame([1, 3], [$card->finishedTaskCount, $card->taskCount]);
+        $this->assertSame([1, 3], [$card->progress->done, $card->progress->total]);
         $this->assertSame('Draw', $card->currentTask->get());
         $this->assertSame('Try', $card->nextTask->get());
 

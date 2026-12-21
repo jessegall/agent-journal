@@ -76,9 +76,8 @@ export type PhaseViewData = {
 readonly label: string,
 readonly title: string,
 readonly goal: string,
-readonly progress: string,
-readonly done: number,
-readonly total: number,
+readonly progress: PlanProgressData,
+readonly progressLine: string,
 readonly isCurrent: boolean,
 readonly isFinished: boolean,
 readonly tasks: ReaderLineData[],
@@ -91,9 +90,7 @@ readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
 export type PlanCardData = {
-readonly finishedTaskCount: number,
-readonly taskCount: number,
-readonly doneLine: string,
+readonly progress: PlanProgressData,
 readonly currentTask: string | null,
 readonly nextTask: string | null,
 readonly label: string,
@@ -114,6 +111,7 @@ readonly title: string,
 };
 export type PlanListFilter = 'all' | 'started' | 'awaiting' | 'approved' | 'draft' | 'ended';
 export type PlanListItemData = {
+readonly progress: PlanProgressData,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -151,6 +149,13 @@ readonly title: string,
 readonly showTasksLabel: string,
 readonly phases: PhaseViewData[],
 readonly forms: CreationFormData[],
+};
+export type PlanProgressData = {
+doneLine: string,
+testingLine: string,
+readonly done: number,
+readonly testing: number,
+readonly total: number,
 };
 export type PlanReaderData = {
 readonly title: string,

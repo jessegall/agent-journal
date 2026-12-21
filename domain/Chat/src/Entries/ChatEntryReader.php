@@ -143,13 +143,15 @@ final readonly class ChatEntryReader
             ->all();
 
         $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
+        $talkBodies = array_map(static fn (SubagentTalk $talk): string => $talk->content->text->getOrElse(''), $talks);
         $records = $marks->flatMap(static fn (ChatMark $mark): array => [...$mark->record(), ...$mark->openedRecord()])->values()->all();
         $madeRecords = $this->links->subjectsOfAll(Message::class, $messages->keys()->all());
         $authorsByActorId = $this->authorsOf($actorIds);
         $viewerId = $viewer->actorId();
         $isAgentAway = $this->chatAgents->isAgentAway($inbox);
         $cardsByRecord = $this->cards->cardsOf([...$records, ...array_merge(...array_values($madeRecords))]);
-        $shownTexts = $this->insertedTexts->textsOf($this->numbers->textsOf($bodies));
+        $numberedTexts = $this->numbers->textsOf([...$bodies, ...$talkBodies]);
+        $shownTexts = $this->insertedTexts->textsOf($numberedTexts);
         $isMember = in_array($viewer->actorId(), $inbox->memberActorIds(), true);
 
         return new ChatEntryFactory(

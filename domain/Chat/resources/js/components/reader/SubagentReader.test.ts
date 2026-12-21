@@ -2,12 +2,21 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
 import { translate } from "@shared/translate";
+import type { ReloadOptions } from "@inertiajs/core";
 import type { ChatFileEditData, ChatSubagentData, SubagentActivityData } from "@generated/types/chat";
 import type { ChildScreenTabData, PanelItemData } from "@/generated/types/core";
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: {}, url: "/chats/1/subagents/2" }),
-    router: { on: () => () => undefined },
+    router: {
+        reload: (options: ReloadOptions) => {
+            const fileEditDetails = [{ path: "domain/Chat/x.vue", editKey: EDIT.key, edits: [EDIT] }];
+            const page = { props: { fileEditDetails } };
+            options.onSuccess?.(page as unknown as Parameters<NonNullable<ReloadOptions["onSuccess"]>>[0]);
+            options.onFinish?.({} as Parameters<NonNullable<ReloadOptions["onFinish"]>>[0]);
+        },
+        on: () => () => undefined,
+    },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 
@@ -44,16 +53,10 @@ const FILES: SubagentActivityData = {
 
 const EDIT: ChatFileEditData = {
     key: "9",
-    change: {
-        path: "domain/Chat/x.vue",
-        copy: null,
-        added: 1,
-        removed: 0,
-        entries: [
-            { type: "context", text: "const defaults = {};" },
-            { type: "add", text: "const isOpen = true;" },
-        ],
-    },
+    entries: [
+        { type: "context", text: "const defaults = {};" },
+        { type: "add", text: "const isOpen = true;" },
+    ],
 };
 
 const SUBAGENT: ChatSubagentData = {
@@ -81,7 +84,15 @@ const SUBAGENT: ChatSubagentData = {
     records: [],
     log: [],
     activity: [COMMAND, FILES],
-    files: [{ path: "domain/Chat/x.vue", added: 3, removed: 1, edits: [EDIT], contextMenu: null }],
+    files: [{
+        path: "domain/Chat/x.vue",
+        displayPath: "domain/Chat/x.vue",
+        copy: null,
+        added: 3,
+        removed: 1,
+        editKey: EDIT.key,
+        contextMenu: null,
+    }],
 };
 
 const TABS: ChildScreenTabData[] = (["overview", "chat", "activity", "files", "terminal"] as const).map((key) => ({
@@ -113,7 +124,10 @@ function task(key: string, isFinished: boolean): PanelItemData {
     } as unknown as PanelItemData;
 }
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+});
 
 it("shows the newest it did and its brief while it wrote nothing in a log", () => {
     const overview = draw().get("[data-subagent-overview]");

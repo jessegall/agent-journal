@@ -12,28 +12,35 @@ use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Illuminate\Support\Collection;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A changed file with its total lines added and removed and the edits that were recorded for it.
+ * The file edit row with its path, counts and most recent edit key.
  */
 #[TypeScript]
 final class ChatEditedFileData extends JournalData implements Contextual
 {
     /**
+     * A file in a Git worktree inside a hidden folder.
+     */
+    private const string COPY_PATTERN = '#\A(?:.*/)?\.[^/]+/worktrees/(?<copy>[^/]+)/(?<path>.+)\z#';
+
+    /**
      * @param  string  $path
+     * @param  string  $displayPath
+     * @param  Option<string>  $copy
      * @param  int  $added
      * @param  int  $removed
-     * @param  non-empty-list<ChatFileEditData>  $edits  the newest first
+     * @param  string  $editKey
      * @param  Option<MenuReferenceData>  $contextMenu
      */
     public function __construct(
         public readonly string $path,
+        public readonly string $displayPath,
+        public readonly Option $copy,
         public readonly int $added,
         public readonly int $removed,
-        #[DataCollectionOf(ChatFileEditData::class)]
-        public readonly array $edits,
+        public readonly string $editKey,
         public readonly Option $contextMenu = new None(),
     ) {}
 
@@ -45,25 +52,19 @@ final class ChatEditedFileData extends JournalData implements Contextual
      */
     public static function fromChanges(Collection $changes): self
     {
+        $newest = $changes->firstOrFail();
+        $isInCopy = preg_match(self::COPY_PATTERN, $newest->path, $found) === 1;
+        $displayPath = $isInCopy ? $found['path'] : $newest->path;
+        $copy = Option::fromArraysValue($found, 'copy');
+
         return new self(
-            $changes->firstOrFail()->path,
+            $newest->path,
+            $displayPath,
+            $copy,
             (int) $changes->sum('added'),
             (int) $changes->sum('removed'),
-            array_values(ChatFileEditData::collect($changes->all())),
+            $newest->id,
         );
-    }
-
-    /**
-     * Groups the edits by file in order of their most recent change.
-     *
-     * @param  list<DriverRunFileChangeResource>  $changes
-     * @return list<self>
-     */
-    public static function grouped(array $changes): array
-    {
-        $files = new Collection($changes)->groupBy('path')->values()->all();
-
-        return array_values(self::collect($files));
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Http\Data\PageActionData;
 use Domain\Plans\Data\PhaseViewData;
+use Domain\Plans\Data\PlanProgressData;
 
 /**
  * Builds a PhaseViewData one value at a time; written by data-builder, do not edit by hand.
@@ -19,7 +20,7 @@ final class PhaseViewDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['label', 'title', 'goal', 'progress', 'done', 'total', 'addTask'];
+    private const array REQUIRED = ['label', 'title', 'goal', 'progress', 'progressLine', 'addTask'];
 
     /**
      * The builder with the label set.
@@ -57,34 +58,23 @@ final class PhaseViewDataBuilding extends ValueBuilding
     /**
      * The builder with the progress set.
      *
-     * @param  string  $progress
+     * @param  PlanProgressData  $progress
      * @return self
      */
-    public function progress(string $progress): self
+    public function progress(PlanProgressData $progress): self
     {
         return $this->with('progress', $progress);
     }
 
     /**
-     * The builder with the done set.
+     * The builder with the progress line set.
      *
-     * @param  int  $done
+     * @param  string  $progressLine
      * @return self
      */
-    public function done(int $done): self
+    public function progressLine(string $progressLine): self
     {
-        return $this->with('done', $done);
-    }
-
-    /**
-     * The builder with the total set.
-     *
-     * @param  int  $total
-     * @return self
-     */
-    public function total(int $total): self
-    {
-        return $this->with('total', $total);
+        return $this->with('progressLine', $progressLine);
     }
 
     /**

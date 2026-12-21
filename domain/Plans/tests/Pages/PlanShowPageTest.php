@@ -50,7 +50,7 @@ final class PlanShowPageTest extends EngineTestCase
             ->where('phases.phases.0.title', 'Build')
             ->where('phases.phases.0.goal', 'It runs.')
             ->where('phases.phases.0.isCurrent', true)
-            ->where('phases.phases.0.total', 1)
+            ->where('phases.phases.0.progress.total', 1)
             ->where('phases.phases.0.tasks.0.text', "Task {$task->number} · Fix the socket")
             ->where('reader.menu', static fn (mixed $menu): bool => ! str_contains((string) json_encode($menu), 'Approve')));
     }
@@ -77,7 +77,7 @@ final class PlanShowPageTest extends EngineTestCase
         $this->post($address, ['task' => $task->id]);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('phases.phases.0.total', 1));
+            ->where('phases.phases.0.progress.total', 1));
     }
 
     public function test_a_phase_does_not_offer_a_task_the_plan_already_holds(): void
@@ -111,11 +111,31 @@ final class PlanShowPageTest extends EngineTestCase
         $this->dispatch(new DeleteTaskCommand($deleted->id));
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('phases.phases.0.done', 1)
-            ->where('phases.phases.0.total', 1)
+            ->where('phases.phases.0.progress.done', 1)
+            ->where('phases.phases.0.progress.total', 1)
             ->where('phases.phases.0.isFinished', true)
             ->where('phases.phases.0.isCurrent', false)
             ->has('phases.phases.0.tasks', 1));
+    }
+
+    public function test_reloading_the_phases_shows_a_task_that_just_entered_testing(): void
+    {
+        $plan = $this->plan();
+        $phase = $this->phaseOf($plan);
+        $task = $this->task();
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+
+        $this->get(route('plans.show', $plan->id))->assertInertia(function (AssertableInertia $page) use ($task): void {
+            $page->where('phases.phases.0.progress.testing', 0);
+
+            $data = UpdateTaskData::new(status: TaskStatus::Testing);
+            $this->dispatch(new UpdateTaskCommand($task->id, $data));
+
+            $page->reloadOnly('phases', fn (AssertableInertia $reload) => $reload
+                ->where('phases.phases.0.progress.done', 0)
+                ->where('phases.phases.0.progress.testing', 1)
+                ->where('phases.phases.0.isFinished', false));
+        });
     }
 
     public function test_the_plan_offers_its_tasks_in_the_tasks_list(): void
