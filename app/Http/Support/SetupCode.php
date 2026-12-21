@@ -54,7 +54,7 @@ final readonly class SetupCode
      */
     public function isRight(string $given): bool
     {
-        return $this->code->filter(static fn (string $code): bool => hash_equals($code, $given))->isDefined();
+        return $this->code->filter(hash_equals(?, $given))->isDefined();
     }
 
     /**

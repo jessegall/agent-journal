@@ -39,6 +39,6 @@ final readonly class AgentOverview
      */
     public function missedBy(Actor $actor, Option $inboxId = new None()): Option
     {
-        return $inboxId->flatMap(fn (string $id): Option => $this->takeover->textFor($actor, $id));
+        return $inboxId->flatMap($this->takeover->textFor($actor, ?));
     }
 }

@@ -92,7 +92,7 @@ final class KeptDriverLauncherTest extends EngineTestCase
         $this->docker->detachedRunner = function (ExecStart $start) use ($root): void {
             $inside = Mount::DRIVER_STDIO_FOLDER.'/';
             $outside = new AgentContainer($this->actorId)->sharedFolderIn($root).'/';
-            $command = array_map(static fn (string $word): string => str_replace($inside, $outside, $word), $start->command);
+            $command = array_map(str_replace($inside, $outside, ?), $start->command);
             $line = implode(' ', array_map(escapeshellarg(...), ["{$root}/bin/".basename($command[0]), ...array_slice($command, 1)]));
 
             Process::env($this->environmentIn($root))->run(['sh', '-c', "{$line} > /dev/null 2>&1 &"]);

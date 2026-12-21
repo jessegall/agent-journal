@@ -1170,7 +1170,7 @@ final class DriverRun extends RootModel
 
         return $job
             ->flatMap(static fn (DriverRunHookCall $request): Option => $request->detail)
-            ->map(static fn (string $detail): string => Str::limit($detail, self::SUBAGENT_NAME_LIMIT, ''))
+            ->map(Str::limit(?, self::SUBAGENT_NAME_LIMIT, ''))
             ->orElse($seen->name);
     }
 

@@ -378,7 +378,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
             ->sortBy('position')
             ->flatMap(static fn (Phase $phase): Collection => $phase->phaseTasksInOrder)
             ->map(static fn (PhaseTask $place): Option => Option::fromValue($place->task))
-            ->flatMap(static fn (Option $task): array => iterator_to_array($task, false));
+            ->flatMap(iterator_to_array(?, false));
 
         return Option::fromValue($tasks->first(static fn (Task $task): bool => $task->status->isOneOf(...$statuses)));
     }

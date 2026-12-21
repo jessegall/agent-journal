@@ -54,7 +54,7 @@ final class UsersPageTest extends EngineTestCase
 
         $this->get($link)->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Password')
-            ->where('createHref', fn (string $address): bool => $this->joins($address)));
+            ->where('createHref', $this->joins(?)));
 
         $this->assertAuthenticatedAs($grace->refresh());
         $this->assertTrue($grace->hasJoined());

@@ -38,6 +38,6 @@ final readonly class InsertedTextNames
     {
         $names = $this->all();
 
-        return array_map(static fn (string $text): string => strtr($text, $names), $texts);
+        return array_map(strtr(?, $names), $texts);
     }
 }

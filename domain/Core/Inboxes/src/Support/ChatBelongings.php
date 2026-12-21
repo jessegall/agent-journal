@@ -30,7 +30,7 @@ final readonly class ChatBelongings implements UserBelongingsSource
             ->toBase()
             ->pluck('user_id')
             ->countBy()
-            ->map(static fn (int $count): string => trans_choice('inboxes.belongings', $count))
+            ->map(trans_choice('inboxes.belongings', ?))
             ->all();
     }
 }

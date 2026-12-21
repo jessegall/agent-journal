@@ -44,7 +44,7 @@ final readonly class ShownTextWriter
     public function batchesOf(array $told, Option $writtenAt = new None()): array
     {
         return [...$this->run->origin()->flatMap(
-            fn (RunOrigin $origin): Option => $this->batchOf($origin, $told, $writtenAt),
+            $this->batchOf(?, $told, $writtenAt),
         )];
     }
 
@@ -79,7 +79,7 @@ final readonly class ShownTextWriter
         }
 
         return InboxSubject::inboxIdOf($origin->subject)
-            ->filter(fn (string $inboxId): bool => $this->isWithoutOtherAgents($inboxId, $origin->actorId))
+            ->filter($this->isWithoutOtherAgents(?, $origin->actorId))
             ->map(fn (string $inboxId): AtomicCommandBatch => new AtomicCommandBatch(
                 $this->write($inboxId, $text->get(), $origin, $told, $writtenAt),
             ));

@@ -23,7 +23,7 @@ final readonly class AccountBelongings implements UserBelongingsSource
             ->whereIn('owner_actor_id', $userIds)
             ->pluck('owner_actor_id')
             ->countBy()
-            ->map(static fn (int $count): string => trans_choice('core.engine.drivers.accounts.belongings', $count))
+            ->map(trans_choice('core.engine.drivers.accounts.belongings', ?))
             ->all();
     }
 }

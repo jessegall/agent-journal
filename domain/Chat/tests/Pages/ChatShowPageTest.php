@@ -857,8 +857,8 @@ final class ChatShowPageTest extends EngineTestCase
         $dialog = DialogReferenceData::forRecord(MarkDialog::class, $mark->id);
 
         $this->assertDialog("/chats/{$chat->id}", $dialog, fn (AssertableInertia $read) => $read
-            ->where('dialog.input', static fn (string $input): bool => str_contains($input, 'cut -c1-140'))
-            ->where('dialog.output', static fn (string $output): bool => str_contains($output, 'shape')));
+            ->where('dialog.input', str_contains(?, 'cut -c1-140'))
+            ->where('dialog.output', str_contains(?, 'shape')));
     }
 
     public function test_a_tab_counts_the_messages_the_viewer_has_not_read(): void

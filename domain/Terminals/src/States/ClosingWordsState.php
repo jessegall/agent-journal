@@ -214,7 +214,7 @@ final class ClosingWordsState extends ActorState
         $texts = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
 
         $closing = $this->run->origin()
-            ->map(fn (RunOrigin $origin): string => $this->texts->unwrittenPartOf($origin, $closingWords))
+            ->map($this->texts->unwrittenPartOf(?, $closingWords))
             ->getOrElse($closingWords);
 
         $isLastTextCut = $texts !== [] && str_starts_with($closing, array_last($texts));
