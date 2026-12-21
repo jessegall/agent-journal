@@ -5671,6 +5671,121 @@ RenderPageControllerad0526064a106252f744c24040219d8b.head = (args: { memory: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories'
+*/
+const RenderPageController9ff644084544c11357d9ae0105a26800 = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController9ff644084544c11357d9ae0105a26800.url(args, options),
+    method: 'get',
+})
+
+RenderPageController9ff644084544c11357d9ae0105a26800.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/memories',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories'
+*/
+RenderPageController9ff644084544c11357d9ae0105a26800.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return RenderPageController9ff644084544c11357d9ae0105a26800.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories'
+*/
+RenderPageController9ff644084544c11357d9ae0105a26800.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController9ff644084544c11357d9ae0105a26800.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories'
+*/
+RenderPageController9ff644084544c11357d9ae0105a26800.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController9ff644084544c11357d9ae0105a26800.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories/{record}'
+*/
+const RenderPageController4bdcfed194ee44e71df8d76e94bb172d = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController4bdcfed194ee44e71df8d76e94bb172d.url(args, options),
+    method: 'get',
+})
+
+RenderPageController4bdcfed194ee44e71df8d76e94bb172d.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/memories/{record}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories/{record}'
+*/
+RenderPageController4bdcfed194ee44e71df8d76e94bb172d.url = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+            record: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+        record: args.record,
+    }
+
+    return RenderPageController4bdcfed194ee44e71df8d76e94bb172d.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace('{record}', parsedArgs.record.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories/{record}'
+*/
+RenderPageController4bdcfed194ee44e71df8d76e94bb172d.get = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController4bdcfed194ee44e71df8d76e94bb172d.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories/{record}'
+*/
+RenderPageController4bdcfed194ee44e71df8d76e94bb172d.head = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController4bdcfed194ee44e71df8d76e94bb172d.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/scripts'
 */
 const RenderPageControllere01f7fa0166704d728762cc90ac64200 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -6410,6 +6525,8 @@ const RenderPageController = {
     '/chats/{inbox}/questions/{record}': RenderPageController4c2e29f4afde6910385d74f3857ee678,
     '/memories': RenderPageController9209cc78390ad987cdf09ddefca567f3,
     '/memories/{memory}': RenderPageControllerad0526064a106252f744c24040219d8b,
+    '/chats/{inbox}/memories': RenderPageController9ff644084544c11357d9ae0105a26800,
+    '/chats/{inbox}/memories/{record}': RenderPageController4bdcfed194ee44e71df8d76e94bb172d,
     '/scripts': RenderPageControllere01f7fa0166704d728762cc90ac64200,
     '/scripts/{script}': RenderPageController0ad67968511ca3af21ee49a65d71d031,
     '/scripts/{script}/flow': RenderPageController890da67d8425b1d323bdc349d5d69e33,

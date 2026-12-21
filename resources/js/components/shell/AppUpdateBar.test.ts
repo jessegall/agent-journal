@@ -17,7 +17,7 @@ vi.mock("@inertiajs/vue3", () => ({
 function bar(status: UpdateBarData["status"]): UpdateBarData {
     return {
         status,
-        headline: "Updating",
+        headline: status === "done" ? "Updated to 2222222" : "Updating to 2222222",
         detail: null,
         steps: ["build", "install", "restart"],
         stepNumber: 1,
@@ -71,6 +71,16 @@ describe("the update bar above every page", () => {
         await shown.get("[data-update-reload]").trigger("click");
 
         expect(reload).toHaveBeenCalledOnce();
+    });
+
+    it("offers it also after an update too quick to be seen working, and not on a page loaded after it", async () => {
+        const before = mount(AppUpdateBar);
+
+        props.updateBar = bar("done");
+        await before.vm.$nextTick();
+
+        expect(before.find("[data-update-reload]").exists()).toBe(true);
+        expect(mount(AppUpdateBar).find("[data-update-reload]").exists()).toBe(false);
     });
 
     it("reads the update again while it works, and stops once it finished", async () => {

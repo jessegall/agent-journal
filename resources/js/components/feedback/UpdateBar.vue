@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -19,6 +19,7 @@ import type { UpdateBarData } from "@/generated/types/core";
 
 const props = defineProps<{
     bar: UpdateBarData;
+    isPageOlder: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -36,7 +37,6 @@ const TICK_MILLISECONDS = 1000;
 // ----------[ State ]----------
 
 const isHidden = ref(false);
-const hasSeenWork = ref(false);
 const now = ref(Date.now());
 const timer = ref<number | null>(null);
 
@@ -61,11 +61,7 @@ const elapsed = computed(() => {
 });
 
 // A page that was loaded after the update shows the new version already.
-const isReloadOffered = computed(() => props.bar.status === "done" && hasSeenWork.value);
-
-// ----------[ Watchers ]----------
-
-watchEffect(noteWork);
+const isReloadOffered = computed(() => props.bar.status === "done" && props.isPageOlder);
 
 // ----------[ Lifecycle ]----------
 
@@ -81,10 +77,6 @@ onBeforeUnmount(() => {
 
 function tick(): void {
     now.value = Date.now();
-}
-
-function noteWork(): void {
-    if (isWorking.value) hasSeenWork.value = true;
 }
 
 function hide(): void {

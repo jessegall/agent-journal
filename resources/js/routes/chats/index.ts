@@ -8,6 +8,7 @@ import tasks4ff2c7 from './tasks'
 import plansDaef78 from './plans'
 import documentsC2fd24 from './documents'
 import questions21d3d2 from './questions'
+import memoriesA341ad from './memories'
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
 * @route '/chats'
@@ -1229,6 +1230,64 @@ questions.head = (args: { inbox: string | number } | [inbox: string | number ] |
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories'
+*/
+export const memories = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: memories.url(args, options),
+    method: 'get',
+})
+
+memories.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/memories',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories'
+*/
+memories.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return memories.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories'
+*/
+memories.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: memories.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/memories'
+*/
+memories.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: memories.url(args, options),
+    method: 'head',
+})
+
 const chats = {
     store: Object.assign(store, store),
     messages: Object.assign(messages, messages),
@@ -1258,6 +1317,7 @@ const chats = {
     plans: Object.assign(plans, plansDaef78),
     documents: Object.assign(documents, documentsC2fd24),
     questions: Object.assign(questions, questions21d3d2),
+    memories: Object.assign(memories, memoriesA341ad),
 }
 
 export default chats

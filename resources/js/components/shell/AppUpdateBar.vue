@@ -26,6 +26,9 @@ const barPoll = usePoll(POLL_INTERVAL, { only: ["updateBar"] }, { autoStart: fal
 // ----------[ Computed ]----------
 
 const bar = computed(() => page.props.updateBar ?? null);
+// The headline names the version, and this bar stays for as long as its page is not loaded anew.
+const headlineAtLoad = bar.value?.headline;
+const isPageOlder = computed(() => bar.value?.headline !== headlineAtLoad);
 const isReloadWaiting = computed(() => versionReloader.isWaiting.value);
 
 // ----------[ Watchers ]----------
@@ -52,6 +55,6 @@ function followUpdate(): void {
         </NoticeBar>
     </template>
     <template v-else-if="bar">
-        <UpdateBar :bar="bar" data-app-update-bar @reload="versionReloader.reload()" />
+        <UpdateBar :bar="bar" :is-page-older="isPageOlder" data-app-update-bar @reload="versionReloader.reload()" />
     </template>
 </template>
