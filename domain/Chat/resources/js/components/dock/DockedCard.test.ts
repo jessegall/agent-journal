@@ -50,7 +50,7 @@ function item(key: string, isPinned = false): DockItemData {
             iconStatus: null,
             action: null,
         },
-        pin: action(isPinned ? "Stop keeping it here" : "Keep it here"),
+        pin: action(isPinned ? "Unpin" : "Pin"),
         close: action("Close"),
         fromLabel: "From: Talk",
     };

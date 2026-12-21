@@ -136,7 +136,7 @@ return [
     'frontend.dock.output' => 'Output',
     'frontend.dock.docked' => ':count docked',
     'frontend.dock.finished' => ':count finished',
-    'frontend.dock.waiting' => ':count need you',
+    'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
     'frontend.dock.resize' => 'Resize',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
     'frontend.exports.conversation.to_newest' => 'Newest message',
