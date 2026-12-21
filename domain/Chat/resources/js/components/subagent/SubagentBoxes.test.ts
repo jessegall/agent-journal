@@ -125,6 +125,14 @@ describe("SubagentBoxes", () => {
         expect(footer({ newest: "1", states: waiting })).not.toBe(footer({ newest: "2", states: waiting }));
     });
 
+    it("does not show the location badge on messages or reports", () => {
+        const messages = [entryOf("1", "message"), entryOf("2", "message", "wren", true)];
+        const report = entryOf("3", "report", "wren", true);
+
+        expect(boxesOf(messages).find("[data-item-badge]").exists()).toBe(false);
+        expect(boxesOf([report]).find("[data-item-badge]").exists()).toBe(false);
+    });
+
     it("shows the newest of several messages, with the ones before it behind a press", async () => {
         const entries = [entryOf("1", "message"), entryOf("2", "message", "wren", true), entryOf("3", "message")];
         const boxes = boxesOf(entries, { newest: "3" });
