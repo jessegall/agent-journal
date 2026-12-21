@@ -7,6 +7,7 @@ const page = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
 vi.mock("@inertiajs/vue3", async (load) => ({ ...(await load<object>()), usePage: () => page }));
 
 const { default: ChatComposer } = await import("./ChatComposer.vue");
+const { default: ComposerAttach } = await import("./ComposerAttach.vue");
 
 const props = { modelValue: "", placeholder: "Write a message", sendLabel: "Send", isSending: false };
 
@@ -184,4 +185,16 @@ it("adds pasted files beside the ones it holds, and leaves pasted words to the f
 
     expect(words.defaultPrevented).toBe(false);
     expect(view.emitted("update:files")).toHaveLength(1);
+});
+
+it("has the keyboard again after files were chosen", async () => {
+    const view = mount(ChatComposer, { attachTo: document.body, props });
+    await flushPromises();
+    const paperclip = view.get<HTMLButtonElement>("[data-chat-attach]").element;
+    paperclip.focus();
+    expect(document.activeElement).toBe(paperclip);
+
+    view.getComponent(ComposerAttach).vm.$emit("add", [new File(["a"], "a.txt")]);
+
+    expect(document.activeElement).toBe(view.get("textarea").element);
 });

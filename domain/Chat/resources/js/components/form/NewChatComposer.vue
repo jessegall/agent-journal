@@ -56,6 +56,7 @@ function focus(): void {
 
 function add(picked: File[]): void {
     files.value = [...files.value, ...picked];
+    focus();
 }
 
 function send(): void {

@@ -104,6 +104,7 @@ onBeforeUnmount(() => {
 
 function addPicked(picked: File[]): void {
     files.value = [...files.value, ...picked];
+    focusField();
 }
 
 function removeFile(index: number): void {
