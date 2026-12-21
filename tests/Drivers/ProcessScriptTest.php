@@ -90,6 +90,30 @@ final class ProcessScriptTest extends EngineTestCase
         $this->assertFalse($running->running());
     }
 
+    public function test_git_has_the_name_of_the_user_unless_the_repository_has_its_own(): void
+    {
+        $folder = $this->scriptFolder();
+        $script = 'git init -q own; cd own; git config user.name; git config user.name Project; git config user.name';
+
+        File::ensureDirectoryExists("{$folder}/turn-1");
+
+        File::put("{$folder}/turn-1/argv.json", json_encode(['sh', '-c', $script], JSON_THROW_ON_ERROR));
+        File::put("{$folder}/bin/journal-trust-folder", "#!/bin/sh\n");
+
+        File::chmod("{$folder}/bin/journal-trust-folder", 0755);
+
+        $ran = Process::path($folder)
+            ->env([
+                ...$this->environmentIn($folder),
+                'HOME' => $folder,
+                'JOURNAL_GIT_NAME' => 'Ada Lovelace',
+                'JOURNAL_GIT_EMAIL' => 'ada@example.com',
+            ])
+            ->run(['bash', base_path(self::SCRIPTS.'/journal-provider.sh'), "{$folder}/turn-1"]);
+
+        $this->assertSame("Ada Lovelace\nProject\n", $ran->output());
+    }
+
     /**
      * @param  string  $folder
      * @param  string  $command

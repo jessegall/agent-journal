@@ -28,10 +28,12 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\ContextWindowStore;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\GitIdentityReader;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
 use App\Engine\States\Enums\HookType;
+use App\Models\User;
 use Closure;
 use Override;
 use RuntimeException;
@@ -131,6 +133,24 @@ final class SessionRunnerTest extends EngineTestCase
 
         $this->assertSame('200000', $size->get());
         $this->assertSame(1_000_000, $windows->windowFor($settings)->get());
+    }
+
+    public function test_an_agent_commits_under_the_name_of_the_user_of_its_account(): void
+    {
+        $recording = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+
+        $this->app->instance(DriverLauncher::class, $recording);
+
+        $accountId = $this->accountId();
+        $settings = new SessionSettings(StreamJsonDriver::class, $accountId, Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'chat');
+
+        $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', PromptDelivery::unfollowed());
+
+        $user = User::query()->findOrFail(Account::query()->findOrFail($accountId)->owner_actor_id);
+        $environment = $recording->starts[0]->environment;
+
+        $this->assertSame($user->name, $environment->valueOf(GitIdentityReader::NAME_VARIABLE)->get());
+        $this->assertSame($user->email, $environment->valueOf(GitIdentityReader::EMAIL_VARIABLE)->get());
     }
 
     public function test_a_turn_stopped_while_its_driver_starts_never_gets_the_prompt(): void

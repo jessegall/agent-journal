@@ -70,6 +70,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private Journal $journal,
         private RunTextLog $texts,
         private ContextWindowStore $windows,
+        private GitIdentityReader $gitIdentity,
     ) {}
 
     /**
@@ -240,7 +241,10 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $token = Str::random(self::TOKEN_LENGTH);
         $driverRun = $this->openDriverRun($agent, $settings, $token, $start->driverImage);
         $tokenEnvironment = new EnvironmentVariableBag()->with(DriverStartOptions::TOKEN_VARIABLE, $token);
-        $tokenedStart = $this->sizedStartOf($start, $settings)->withEnvironment($tokenEnvironment);
+
+        $tokenedStart = $this->sizedStartOf($start, $settings)
+            ->withEnvironment($this->gitIdentity->variablesFor($settings->accountId))
+            ->withEnvironment($tokenEnvironment);
 
         $runId = $driverRun->id;
 

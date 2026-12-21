@@ -9,6 +9,7 @@ main() {
     [ "$#" -eq 0 ] || write_group "$(dirname "$1")/processes"
     mapfile -d '' -t argv < <(read_argv "$argv_file")
     journal-trust-folder "$PWD"
+    write_git_identity
     exec "${argv[@]}"
 }
 
@@ -16,6 +17,13 @@ main() {
 write_group() {
     mkdir -p "$1"
     echo "$$" > "$1/turn.group"
+}
+
+# Lets the agent commit under the name of its user; a repository that has a name of its own keeps it.
+write_git_identity() {
+    [ -n "${JOURNAL_GIT_NAME:-}" ] && [ -n "${JOURNAL_GIT_EMAIL:-}" ] || return 0
+    git config --global user.name "$JOURNAL_GIT_NAME"
+    git config --global user.email "$JOURNAL_GIT_EMAIL"
 }
 
 # Prints each word of the command followed by a NUL, so a word may hold any character.
