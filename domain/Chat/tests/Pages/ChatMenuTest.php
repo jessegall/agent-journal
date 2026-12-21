@@ -27,6 +27,7 @@ final class ChatMenuTest extends EngineTestCase
             __('chat.chat_actions.add_to_favorites'),
             __('chat.people.label'),
             __('chat.chat_actions.rename'),
+            __('chat.pin_form.label'),
             __('chat.chat_actions.archive'),
         ];
         $actual = array_column($related['items'], 'label');
@@ -37,7 +38,7 @@ final class ChatMenuTest extends EngineTestCase
         );
 
         $this->assertSame(route('chats.favorite', $chat->id), $related['items'][0]['action']['page']['href']);
-        $this->assertSame(route('chats.archive', $chat->id), $related['items'][3]['action']['page']['href']);
+        $this->assertSame(route('chats.archive', $chat->id), $related['items'][4]['action']['page']['href']);
 
         $this->assertSame(
             [
@@ -54,6 +55,21 @@ final class ChatMenuTest extends EngineTestCase
         $this->assertSame(__('chat.chat_actions.delete_line'), $page['confirmLine']);
     }
 
+    public function test_pin_a_link_pins_the_address_at_the_top_and_names_the_field_that_is_wrong(): void
+    {
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $forms = $this->open($chatId)->get()->forms;
+        $form = array_find($forms, static fn ($one): bool => $one->title === __('chat.pin_form.label'));
+
+        $this->withExceptionHandling()
+            ->post($form->url, ['destination' => 'example', 'text' => 'The new page'])
+            ->assertSessionHasErrors(['destination']);
+
+        $this->post($form->url, ['destination' => 'https://example.com', 'text' => 'The new page'])->assertRedirect();
+
+        $this->assertDatabaseHas('chat_pins', ['inbox_id' => $chatId, 'text' => 'The new page']);
+    }
+
     public function test_an_archived_chat_offers_to_come_back(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
@@ -63,7 +79,7 @@ final class ChatMenuTest extends EngineTestCase
 
         [$related] = $this->open($chat->id)->get()->toArray()['groups'];
 
-        $this->assertSame(route('chats.unarchive', $chat->id), $related['items'][3]['action']['page']['href']);
+        $this->assertSame(route('chats.unarchive', $chat->id), $related['items'][4]['action']['page']['href']);
     }
 
     public function test_a_favorite_offers_to_be_taken_off_the_favorites(): void

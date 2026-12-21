@@ -46,18 +46,9 @@ final class MenuReplyData extends JournalData
      */
     public function withPageMenu(MenuData $page): self
     {
-        if ($this->menu->isEmpty()) {
-            return $this;
-        }
+        $menu = $this->menu->map(static fn (MenuData $own): MenuData => $own->withPageMenu($page));
 
-        $pageGroup = $page->asSubmenu(__('core.app_context.shell_menu.open_page'));
-        $withPage = $this->menu->get()->withGroup($pageGroup);
-
-        $forms = [...$this->menu->get()->forms, ...$page->forms];
-
-        $menu = MenuData::forSubject($this->menu->get()->key, $this->menu->get()->subject, $withPage->groups, $forms);
-
-        return clone ($this, ['menu' => Option::fromValue($menu)]);
+        return clone ($this, ['menu' => $menu]);
     }
 
     /**

@@ -16,16 +16,20 @@ use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Pages\PageObject;
+use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
+use Domain\Chat\Data\ChatPinData;
 use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Events\ChatEvent;
+use Domain\Chat\Events\ChatPinEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Menus\ChatMenu;
+use Domain\Chat\Http\Resolvers\ChatPinsDataResolver;
 use Domain\Chat\Http\Resolvers\ChatSwitcherResolver;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatTabReader;
@@ -38,8 +42,10 @@ use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
  * The page object every chat page extends: the tabs of the viewer's chats, the conversation of one and the panels that
@@ -76,6 +82,9 @@ abstract class ChatPageLayout extends PageObject implements Screen
     #[Hidden, FromContainer(ChatTabReader::class)]
     public ChatTabReader $tabs;
 
+    #[Hidden, FromContainer(ChatPinsDataResolver::class)]
+    public ChatPinsDataResolver $pinsResolver;
+
     #[Hidden, FromContainer(DriverRunStore::class)]
     public DriverRunStore $runs;
 
@@ -84,6 +93,23 @@ abstract class ChatPageLayout extends PageObject implements Screen
      */
     #[DataResolver(ChatSwitcherResolver::class)]
     public OptionalProp|ChatSwitcherData $chatSwitcher;
+
+    /**
+     * What is pinned at the top of the chat, read again when something is pinned or closed, or what a pin opens changes.
+     *
+     * @var LiveProp|list<ChatPinData>
+     */
+    #[Computed]
+    #[KeptValue('inbox')]
+    #[DataCollectionOf(ChatPinData::class)]
+    #[TypeScriptType('list<'.ChatPinData::class.'>')]
+    public LiveProp|array $pins {
+        get => DataResolver::liveReadOf($this->pinsResolver->resolve(...), [
+            ChatPinEvent::class,
+            MessageEvent::class,
+            ...$this->recordCards->eventGroups(),
+        ]);
+    }
 
     /**
      * What the page shows around the conversation: its tabs, the composer's texts and the panels, reloaded when a

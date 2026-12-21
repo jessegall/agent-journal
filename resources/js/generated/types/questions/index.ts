@@ -1,5 +1,5 @@
-import { RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PanelItemData } from '../core';
-import { ChatSwitcherData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PanelItemData } from '../core';
+import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
 };
@@ -7,6 +7,7 @@ export type ChatQuestionPage = {
 question?: QuestionAnswerData,
 record?: RecordReaderData,
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -122,6 +123,7 @@ readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
+readonly textPart?: ReaderTextPartData,
 };
 export type QuestionResource = {
 readonly id: string,
@@ -153,6 +155,7 @@ export type QuestionStatus = 'open' | 'answered' | 'withdrawn';
 export type QuestionsChatPage = {
 items: PanelItemData[],
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,

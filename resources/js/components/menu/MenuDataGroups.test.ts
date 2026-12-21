@@ -88,6 +88,14 @@ describe("MenuDataGroups", () => {
         expect(draw().find("[data-menu-time]").exists()).toBe(false);
     });
 
+    it("shows all the words of its subject above where they come from", () => {
+        const given = { ...menu, heading: "The new page is ready", source: "example.com" };
+        const view = mount(hosted(MenuDataGroups), { attachTo: document.body, props: { menu: given } });
+
+        expect(view.get("[data-menu-heading]").text()).toBe("The new page is ready");
+        expect(view.get("[data-menu-time]").text()).toBe("example.com");
+    });
+
     it("gives every item a leading side once one item has an icon, so the labels line up", () => {
         const items = draw().findAll('[role="menuitem"]');
 

@@ -24,9 +24,11 @@ use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
+use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\CreateMessageBox\CreateMessageBoxCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
+use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
@@ -44,12 +46,14 @@ use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\ChatMenu;
+use Domain\Chat\Http\Menus\ChatPinMenu;
 use Domain\Chat\Http\Menus\DockCardMenu;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Menus\FloatingCardMenu;
 use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
+use Domain\Chat\Http\Menus\PinMenuExtension;
 use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Http\Pages\AgentMessagesPage;
 use Domain\Chat\Http\Pages\ChatActivityPage;
@@ -81,8 +85,10 @@ use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Marks\SearchMark;
 use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
+use Domain\Chat\Mcp\Tools\CreateChatPinTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
+use Domain\Chat\Mcp\Tools\DeleteChatPinTool;
 use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
 use Domain\Chat\States\ChatRootState;
@@ -115,6 +121,8 @@ use Override;
         UndockItemsCommand::class,
         ReplyToChatMarkCommand::class,
         WriteChatMarkCommand::class,
+        CreateChatPinCommand::class,
+        DeleteChatPinCommand::class,
     ],
     tools: [
         StartChatTool::class,
@@ -122,6 +130,8 @@ use Override;
         UndockItemTool::class,
         CreateChatMarkTool::class,
         DeleteChatMarkTool::class,
+        CreateChatPinTool::class,
+        DeleteChatPinTool::class,
     ],
     states: [ChatRootState::class],
     pages: [
@@ -144,6 +154,7 @@ use Override;
         ChatMenu::class,
         MessageMenu::class,
         MarkMenu::class,
+        ChatPinMenu::class,
         FileMenu::class,
         ChangedFileMenu::class,
         TerminalCommandMenu::class,
@@ -151,6 +162,7 @@ use Override;
         FloatingCardMenu::class,
         AgentChatMenuExtension::class,
         DockMenuExtension::class,
+        PinMenuExtension::class,
         NewChatLandingWay::class,
         AgentTextFeed::class,
         SearchMark::class,

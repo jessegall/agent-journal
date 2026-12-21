@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support;
+
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\CurrentActor;
+use App\Engine\Options\Option;
+use Domain\Chat\Data\ChatPinData;
+use Domain\Chat\Dto\PinDestination;
+use Domain\Chat\Models\ChatPin;
+use Illuminate\Support\Collection;
+
+/**
+ * Reads what is pinned at the top of a chat, as the viewer sees it.
+ */
+final readonly class ChatPinReader
+{
+    public function __construct(
+        private PinDestinationReader $destinations,
+        private ActorNameReader $names,
+        private CurrentActor $current,
+        private ChatAccess $access,
+    ) {}
+
+    /**
+     * The pins of the chat, the one pinned last first.
+     *
+     * @param  string  $inboxId
+     * @return list<ChatPinData>
+     */
+    public function pinsIn(string $inboxId): array
+    {
+        return $this->itemsOf($inboxId, ChatPin::query()->inInbox($inboxId)->lastPinnedFirst()->get());
+    }
+
+    /**
+     * One pin; none when what it opens is gone.
+     *
+     * @param  ChatPin  $pin
+     * @return Option<ChatPinData>
+     */
+    public function itemOf(ChatPin $pin): Option
+    {
+        return Option::fromValue(array_first($this->itemsOf($pin->inbox_id, Collection::make([$pin]))));
+    }
+
+    /**
+     * The pins of the chat in their order, without those whose record or message is gone.
+     *
+     * @param  string  $inboxId
+     * @param  Collection<int, ChatPin>  $pins
+     * @return list<ChatPinData>
+     */
+    private function itemsOf(string $inboxId, Collection $pins): array
+    {
+        $destinations = $pins->map(static fn (ChatPin $pin): PinDestination => $pin->opened())->values()->all();
+        $shown = $this->destinations->shownIn($inboxId, $destinations);
+        $mayClose = $this->access->mayWrite($inboxId);
+        $names = $this->authorNamesOf($pins);
+        $items = [];
+
+        foreach ($pins as $pin) {
+            foreach (Option::fromArraysValue($shown, $pin->destination) as $found) {
+                $items[] = ChatPinData::ofPin($pin, $found, $names[$pin->actor_id], $mayClose);
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * The names of who pinned them by their actor, the viewer as you.
+     *
+     * @param  Collection<int, ChatPin>  $pins
+     * @return array<string, string>
+     */
+    private function authorNamesOf(Collection $pins): array
+    {
+        return [
+            ...$this->names->namesOfOwners($pins),
+            $this->current->actor()->actorId() => __('chat.pin.you'),
+        ];
+    }
+}

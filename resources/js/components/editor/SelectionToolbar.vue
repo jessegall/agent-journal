@@ -3,6 +3,8 @@ import type { Editor } from "@tiptap/core";
 import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import QuietSelect from "@components/form/QuietSelect.vue";
+import { wordsBetween } from "@shared/markedWords";
+import type { QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
 import { blockOf, PLAIN_TEXT, TEXT_BLOCKS } from "./textBlocks";
 import { TEXT_MARKS, type TextMark } from "./textMarks";
@@ -20,7 +22,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    quote: [words: string];
+    quote: [words: QuotedWords];
 }>();
 
 const BLOCK_CHOICES = [PLAIN_TEXT, ...TEXT_BLOCKS.filter((block) => block.isActive)].map((block) => ({
@@ -28,7 +30,6 @@ const BLOCK_CHOICES = [PLAIN_TEXT, ...TEXT_BLOCKS.filter((block) => block.isActi
     label: block.label,
 }));
 
-const LONGEST_QUOTE = 1000;
 const STILL = 100;
 const ABOVE = 44;
 const HALF_WIDTH = 130;
@@ -112,7 +113,10 @@ function setBlock(key: string): void {
 function quote(): void {
     const { from, to } = props.editor.state.selection;
 
-    emit("quote", props.editor.state.doc.textBetween(from, to, "\n").slice(0, LONGEST_QUOTE));
+    const chosen = wordsBetween(props.editor.state.doc, from, to);
+
+    if (chosen !== null) emit("quote", chosen);
+
     hide();
 }
 

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, ref } from "vue";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { useKeptPlace } from "./useKeptPlace";
 
 const ROW_HEIGHT = 100;
@@ -79,5 +79,33 @@ describe("useKeptPlace", () => {
         await nextTick();
 
         expect(following.element.scrollTop).toBe(0);
+    });
+
+    it("holds what is read when something above the list pushes it down", () => {
+        let resize = (): void => undefined;
+
+        vi.stubGlobal(
+            "ResizeObserver",
+            class {
+                constructor(callback: () => void) {
+                    resize = callback;
+                }
+
+                observe(): void {}
+
+                disconnect(): void {}
+            },
+        );
+
+        const { element } = mountRows(["a", "b", "c", "d"]);
+
+        element.scrollTop = ROW_HEIGHT;
+        resize();
+        element.getBoundingClientRect = () => new DOMRect(0, 28, 100, VIEW_HEIGHT - 28);
+        resize();
+
+        expect(element.scrollTop).toBe(ROW_HEIGHT + 28);
+
+        vi.unstubAllGlobals();
     });
 });

@@ -53,6 +53,8 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  ReaderStateData|Optional  $state
      * @param  string|Optional  $bodyTitle  the title the body stands under; a body without one stands alone
      * @param  ReaderSectionData|Optional  $leadingSection  the section that stands before the body, such as a result
+     * @param  bool  $hasFoldedBody
+     * @param  ReaderTextPartData|Optional  $textPart  what a domain draws over the body and lists beside the facts
      */
     public function __construct(
         public readonly string $title,
@@ -86,6 +88,7 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly string|Optional $bodyTitle = new Optional(),
         public readonly ReaderSectionData|Optional $leadingSection = new Optional(),
         public readonly bool $hasFoldedBody = false,
+        public readonly ReaderTextPartData|Optional $textPart = new Optional(),
     ) {}
 
     /**
@@ -230,6 +233,14 @@ class RecordReaderData extends JournalData implements Contextual
         }
 
         return $reader;
+    }
+
+    /**
+     * The reader with what a domain draws over its body and lists beside its facts.
+     */
+    public function withTextPart(ReaderTextPartData $part): static
+    {
+        return clone ($this, ['textPart' => $part]);
     }
 
     /**

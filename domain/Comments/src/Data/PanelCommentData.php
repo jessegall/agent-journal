@@ -9,7 +9,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use Carbon\CarbonInterface;
+use Domain\Comments\Commands\CommentCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Commands\ReopenComment\ReopenCommentCommand;
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Models\Comment;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,8 +28,12 @@ final class PanelCommentData extends JournalData
      * @param  CarbonInterface  $time
      * @param  string  $text
      * @param  Option<string>  $quote
+     * @param  Option<string>  $quoteBefore  what stood right before those words
+     * @param  Option<string>  $quoteAfter  what stood right after them
+     * @param  Option<int>  $quoteStart  where they started in the plain text
      * @param  Option<string>  $replyHref  none for a reply, which is answered at the comment that starts the talk
      * @param  Option<string>  $resolveHref  none for a reply, which goes with the comment that starts the talk
+     * @param  Option<string>  $reopenHref  puts the talk back once it is resolved; none for a reply
      */
     public function __construct(
         public readonly string $key,
@@ -35,8 +41,12 @@ final class PanelCommentData extends JournalData
         public readonly CarbonInterface $time,
         public readonly string $text,
         public readonly Option $quote,
+        public readonly Option $quoteBefore,
+        public readonly Option $quoteAfter,
+        public readonly Option $quoteStart,
         public readonly Option $replyHref,
         public readonly Option $resolveHref,
+        public readonly Option $reopenHref,
     ) {}
 
     /**
@@ -50,6 +60,9 @@ final class PanelCommentData extends JournalData
             'time' => $comment->created_at,
             'text' => $comment->text,
             'quote' => $comment->quote,
+            'quoteBefore' => $comment->quote_before,
+            'quoteAfter' => $comment->quote_after,
+            'quoteStart' => $comment->quote_start,
         ]);
 
         if ($comment->parent_comment_id->isDefined()) {
@@ -60,16 +73,26 @@ final class PanelCommentData extends JournalData
     }
 
     /**
+     * Whether it starts a talk, as only such a comment can be replied to.
+     */
+    public function startsTalk(): bool
+    {
+        return $this->replyHref->isDefined();
+    }
+
+    /**
      * The same comment with where a reply is sent and where its talk is ended.
      */
     private function asStartOfTalk(Comment $comment): self
     {
         $replyHref = self::replyAddressOf($comment);
-        $resolveHref = self::resolveAddressOf($comment);
+        $resolveHref = self::quietAddressOf(ResolveCommentCommand::class, $comment);
+        $reopenHref = self::quietAddressOf(ReopenCommentCommand::class, $comment);
 
         return clone ($this, [
             'replyHref' => new Some($replyHref),
             'resolveHref' => new Some($resolveHref),
+            'reopenHref' => new Some($reopenHref),
         ]);
     }
 
@@ -86,10 +109,14 @@ final class PanelCommentData extends JournalData
     }
 
     /**
-     * The address that ends the talk the comment starts.
+     * The address that runs the command on the comment without a notice.
+     *
+     * @param  class-string<CommentCommand>  $command
+     * @param  Comment  $comment
+     * @return string
      */
-    private static function resolveAddressOf(Comment $comment): string
+    private static function quietAddressOf(string $command, Comment $comment): string
     {
-        return ReaderActionAddress::of(ResolveCommentCommand::class, $comment->id, ReaderActionAddress::QUIET);
+        return ReaderActionAddress::of($command, $comment->id, ReaderActionAddress::QUIET);
     }
 }

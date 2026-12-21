@@ -6,6 +6,7 @@ import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import Popover from "@components/menu/Popover.vue";
 import ReaderFieldList from "@components/reader/ReaderFieldList.vue";
+import ReaderPartMenu from "@components/reader/ReaderPartMenu.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import SettingMenu from "@components/reader/SettingMenu.vue";
 import { shownFieldsOf } from "@components/reader/readerFacts";
@@ -45,6 +46,7 @@ const hasButtons = computed(
         props.reader.settings.length > 0 ||
         props.reader.outline !== undefined ||
         props.reader.factSections.length > 0 ||
+        props.reader.textPart !== undefined ||
         hasManyFields.value,
 );
 
@@ -132,6 +134,9 @@ function iconOf(index: number): IconName | undefined {
                     <template v-else><ReaderLines class="px-4" :lines="panel.lines" /></template>
                 </div>
             </Popover>
+            <template v-if="reader.textPart">
+                <ReaderPartMenu :part="reader.textPart" :button-class="BUTTON" />
+            </template>
         </div>
     </template>
     <template v-if="fields.length > 0 && !hasManyFields">

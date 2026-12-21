@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Dto;
+
+use App\Engine\Data\JournalDto;
+use Domain\Chat\Exceptions\ChatPinRefused;
+use Domain\Chat\Models\ChatPin;
+
+/**
+ * Whether something can be pinned at the top of a chat: it opens from there, and the agents have room for it.
+ */
+final class PinSpace extends JournalDto
+{
+    /**
+     * @param  bool  $isDestinationShown
+     * @param  bool  $isPinnedByAgent
+     * @param  list<string>  $agentDestinations  what the other pins of agents in the chat open
+     */
+    public function __construct(
+        public readonly bool $isDestinationShown,
+        public readonly bool $isPinnedByAgent,
+        public readonly array $agentDestinations,
+    ) {}
+
+    /**
+     * Fails for what cannot be opened from the chat, and for an agent when the agents have no room left.
+     */
+    public function assertAvailable(): void
+    {
+        if (! $this->isDestinationShown) {
+            throw ChatPinRefused::gone();
+        }
+
+        if ($this->isPinnedByAgent && $this->isFilledByAgents()) {
+            throw ChatPinRefused::agentsFull($this->agentDestinations);
+        }
+    }
+
+    /**
+     * Whether the agents have as many pins in the chat as they may.
+     */
+    private function isFilledByAgents(): bool
+    {
+        return count($this->agentDestinations) >= ChatPin::AGENT_PIN_LIMIT;
+    }
+}

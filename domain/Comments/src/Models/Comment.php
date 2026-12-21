@@ -32,6 +32,7 @@ use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Events\CommentDeleted;
 use Domain\Comments\Events\CommentEvent;
+use Domain\Comments\Events\CommentReopened;
 use Domain\Comments\Events\CommentRepliesMoved;
 use Domain\Comments\Events\CommentResolved;
 use Domain\Comments\Events\CommentUpdated;
@@ -61,6 +62,9 @@ use Override;
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $parent_comment_id
  * @property ClearableOption<string> $quote
+ * @property ClearableOption<string> $quote_before
+ * @property ClearableOption<string> $quote_after
+ * @property ClearableOption<int> $quote_start
  * @property bool $is_resolved
  * @property-read Comment|null $parentComment
  * @property-read Collection<int, Comment> $replies
@@ -115,6 +119,9 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         return [
             'parent_comment_id' => ClearableOption::class,
             'quote' => ClearableOption::class,
+            'quote_before' => ClearableOption::class,
+            'quote_after' => ClearableOption::class,
+            'quote_start' => ClearableOption::class,
             'is_resolved' => 'boolean',
         ];
     }
@@ -173,6 +180,18 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         $this->save();
 
         $this->raise(new CommentResolved($this->id, $this->number));
+    }
+
+    /**
+     * Marks the comment as not dealt with, so it and its replies stand beside the text again.
+     */
+    public function reopen(): void
+    {
+        $this->is_resolved = false;
+
+        $this->save();
+
+        $this->raise(new CommentReopened($this->id, $this->number));
     }
 
     /**

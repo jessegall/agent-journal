@@ -43,6 +43,22 @@ final class MessageMenuTest extends EngineTestCase
         $this->assertSame('chat.copy', $groups[1]['items'][0]['action']['type']);
     }
 
+    public function test_a_message_is_pinned_at_the_top_with_its_first_sentence(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $message = $this->domain(InboxesApi::class)->send($chat->id, "Start with **version 1.5** first. The rest waits.\n\nBye");
+
+        $groups = array_column($this->open($message->id, $actor)->get()->toArray()['groups'], 'items', 'key');
+
+        $this->post($groups['pin'][0]['action']['page']['href'])->assertRedirect();
+
+        $this->assertDatabaseHas('chat_pins', [
+            'destination' => "message:{$message->id}",
+            'text' => 'Start with version 1.5 first.',
+        ]);
+    }
+
     public function test_a_message_in_a_hidden_or_foreign_chat_gives_its_menu_and_one_that_is_gone_none(): void
     {
         $member = $this->actor();

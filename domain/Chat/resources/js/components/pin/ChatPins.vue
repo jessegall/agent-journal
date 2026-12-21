@@ -1,0 +1,193 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
+import Icon from "@components/icon/Icon.vue";
+import Popover from "@components/menu/Popover.vue";
+import { useHostedActions } from "@shared/usePageActions";
+import { translate } from "@shared/translate";
+import ChatPin from "./ChatPin.vue";
+import ChatPinList from "./ChatPinList.vue";
+import type { ChatPinData } from "@generated/types/chat";
+
+/**
+ * What is pinned at the top of a chat, on one line, the one pinned last at the left. Each has room for a few words; what
+ * does not fit goes behind a number that opens the list of all of them. A new one is said aloud. For a moment after one
+ * was closed the line takes no press, as the next one moves under the pointer.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    pins: ChatPinData[];
+    chatKey: string;
+}>();
+
+const emit = defineEmits<{
+    emptied: [];
+}>();
+
+const PIN_WIDTH = 300;
+const NUMBER_WIDTH = 60;
+const LIST_WIDTH = 380;
+const REST_MILLISECONDS = 300;
+
+// ----------[ State ]----------
+
+const band = useTemplateRef<HTMLElement>("band");
+const list = useTemplateRef<HTMLElement>("list");
+const bandWidth = ref(0);
+const isListOpen = ref(false);
+const isResting = ref(false);
+const arrivedKeys = ref<string[]>([]);
+const announcement = ref("");
+const observer = new ResizeObserver(measureBand);
+let closedPosition: number | null = null;
+let restTimer: number | undefined;
+
+// ----------[ Composables ]----------
+
+const { choose } = useHostedActions();
+
+// ----------[ Computed ]----------
+
+const shownPins = computed(() => props.pins.slice(0, capacityFor(props.pins.length)));
+const hiddenCount = computed(() => props.pins.length - shownPins.value.length);
+const hasNumber = computed(() => hiddenCount.value > 0 || isListOpen.value);
+
+const numberLabel = computed(() =>
+    hiddenCount.value > 0
+        ? translate("chat.frontend.pins.more", { count: hiddenCount.value })
+        : translate("chat.frontend.pins.label"),
+);
+
+// ----------[ Watchers ]----------
+
+watch(() => [props.chatKey, props.pins] as const, takeChange, { flush: "post" });
+
+// ----------[ Lifecycle ]----------
+
+onMounted(() => {
+    if (band.value) observer.observe(band.value);
+
+    measureBand();
+});
+
+onBeforeUnmount(() => {
+    observer.disconnect();
+    window.clearTimeout(restTimer);
+});
+
+// ----------[ Methods ]----------
+
+function measureBand(): void {
+    bandWidth.value = band.value?.clientWidth ?? 0;
+}
+
+function capacityFor(count: number): number {
+    if (count * PIN_WIDTH <= bandWidth.value) return count;
+
+    return Math.max(1, Math.floor((bandWidth.value - NUMBER_WIDTH) / PIN_WIDTH));
+}
+
+function takeChange(
+    [chatKey, pins]: readonly [string, ChatPinData[]],
+    [chatKeyBefore, pinsBefore]: readonly [string, ChatPinData[]],
+): void {
+    if (pins.length === 0 || chatKey !== chatKeyBefore) isListOpen.value = false;
+
+    if (chatKey !== chatKeyBefore) {
+        arrivedKeys.value = [];
+        closedPosition = null;
+
+        return;
+    }
+
+    if (closedPosition !== null && pins.length < pinsBefore.length) return settleAfterClose(closedPosition);
+
+    showArrivals(pins, pinsBefore);
+}
+
+function showArrivals(pins: ChatPinData[], pinsBefore: ChatPinData[]): void {
+    const pinnedBefore = new Set(pinsBefore.map(momentOf));
+    const arrived = pins.filter((pin) => !pinnedBefore.has(momentOf(pin)));
+
+    if (arrived.length === 0) return;
+
+    arrivedKeys.value = arrived.map((pin) => pin.key);
+    announcement.value = translate("chat.frontend.pins.pinned", { text: arrived[0].text });
+}
+
+function momentOf(pin: ChatPinData): string {
+    return `${pin.key}/${pin.pinnedAt}`;
+}
+
+function close(pin: ChatPinData, position: number): void {
+    if (pin.close === null) return;
+
+    closedPosition = position;
+    choose(pin.close);
+}
+
+/** Gives the focus to the cross that took the place of the closed one, or gives it away when none is left. */
+function settleAfterClose(position: number): void {
+    closedPosition = null;
+    isResting.value = true;
+    window.clearTimeout(restTimer);
+    restTimer = window.setTimeout(() => (isResting.value = false), REST_MILLISECONDS);
+
+    void nextTick(() => {
+        const place = isListOpen.value ? list.value : band.value;
+        const crosses = place?.querySelectorAll<HTMLElement>("[data-pin-close]") ?? [];
+        const next = crosses[Math.min(position, crosses.length - 1)];
+
+        if (next) next.focus({ preventScroll: true });
+        else emit("emptied");
+    });
+}
+</script>
+
+<template>
+    <div ref="band" class="flex-none">
+        <template v-if="pins.length > 0">
+            <section
+                class="flex h-7 border-b border-line bg-bg-2 text-small text-text pointer-coarse:h-9"
+                :class="{ 'pointer-events-none': isResting }"
+                :aria-label="translate('chat.frontend.pins.label')"
+                data-chat-pins
+            >
+                <template v-for="(pin, position) in shownPins" :key="pin.key">
+                    <ChatPin :pin="pin" :has-arrived="arrivedKeys.includes(pin.key)" @close="close(pin, position)" />
+                </template>
+                <template v-if="hasNumber">
+                    <Popover
+                        v-model:open="isListOpen"
+                        :label="translate('chat.frontend.pins.label')"
+                        :width="LIST_WIDTH"
+                        align="right"
+                        sheet-on-phone
+                    >
+                        <template #trigger="{ open, toggle }">
+                            <BaseButton
+                                class="flex flex-none items-center gap-1 border-l border-line px-3 text-text-2 tabular-nums hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-expanded:bg-sel aria-expanded:text-text"
+                                :aria-label="numberLabel"
+                                aria-haspopup="dialog"
+                                :aria-expanded="open"
+                                data-pins-number
+                                @click="toggle"
+                            >
+                                <template v-if="hiddenCount > 0">
+                                    <span>+{{ hiddenCount }}</span>
+                                </template>
+                                <Icon name="chevron-down" :size="12" />
+                            </BaseButton>
+                        </template>
+                        <div ref="list">
+                            <ChatPinList :pins="pins" @open="isListOpen = false" @close="close" />
+                        </div>
+                    </Popover>
+                </template>
+            </section>
+        </template>
+        <p class="sr-only" role="status">{{ announcement }}</p>
+    </div>
+</template>

@@ -620,6 +620,14 @@ async function openChat(): Promise<void> {
         only: ["layout"],
     });
 }
+
+function focusMessageBox(): void {
+    composer.value?.focus();
+}
+
+// ----------[ Exports ]----------
+
+defineExpose({ focusMessageBox });
 </script>
 
 <template>
