@@ -121,6 +121,7 @@ final readonly class ReplyTriggerResolver
         $assignments = AgentAssignment::query()->forInboxes($inboxIds)->get();
         $filters = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all())->addressedTo($reader);
         $addressedIds = $this->inboxes->messageHeaders($filters)->keys()->all();
+        $answerIds = $this->inboxes->messageHeaders($filters->replying())->keys()->all();
         $agentIds = $this->agentWriterIdsOf($messages);
         $triggers = [];
 
@@ -129,7 +130,9 @@ final readonly class ReplyTriggerResolver
             $isAddressed = ! $isAgents || in_array($message->id, $addressedIds, true);
 
             $isTrigger = Option::fromValue($assignments->first(self::sharedBy($message, $reader)))
-                ->map(fn (AgentAssignment $work): bool => $isAddressed && (! $work->isGivenBy($message->actorId) || $this->isActive($work)))
+                ->map(fn (AgentAssignment $work): bool => $work->isGivenBy($message->actorId)
+                    ? $isAddressed && $this->isActive($work)
+                    : in_array($message->id, $answerIds, true))
                 ->getOrElse($isAddressed);
 
             if ($isTrigger) {

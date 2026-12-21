@@ -71,6 +71,14 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the messages that answer another one.
+     */
+    public function replying(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->replying());
+    }
+
+    /**
      * Keeps the messages the actor wrote or has read.
      */
     public function seenBy(Actor $actor): self
