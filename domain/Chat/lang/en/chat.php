@@ -196,7 +196,7 @@ return [
     'frontend.agent_menu.profile' => 'Profile',
     'frontend.list.mark_facts.input' => 'Input',
     'frontend.list.mark_facts.output' => 'Output',
-    'frontend.new_chat.placeholder' => 'What do you want to work on?',
+    'frontend.new_chat.placeholder' => 'Start a chat',
     'frontend.new_chat.send' => 'Send',
     'frontend.new_chat.no_account' => 'Add an account to start a chat.',
     'frontend.new_chat.start_command' => 'Run this in the folder of the project. The chat opens in your terminal.',
@@ -335,7 +335,7 @@ return [
     'pin_form.link_label' => 'Link',
     'pin_form.submit' => 'Pin',
     'pin_form.text_label' => 'Text',
-    'pin_form.text_placeholder' => 'A few words that say what is there',
+    'pin_form.text_placeholder' => 'Label',
 
     // ----------[ Pin Refused ]----------
 
