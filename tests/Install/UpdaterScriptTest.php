@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use Illuminate\Filesystem\Filesystem;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
@@ -462,13 +463,9 @@ final class UpdaterScriptTest extends EngineTestCase
         copy(dirname(__DIR__, 2).'/scripts/updater.sh', "{$folder}/scripts/updater.sh");
         copy(dirname(__DIR__, 2).'/scripts/factory-reset.sh', "{$folder}/scripts/factory-reset.sh");
 
-        mkdir("{$folder}/scripts/lib");
-
-        copy(dirname(__DIR__, 2).'/scripts/lib/installation.sh', "{$folder}/scripts/lib/installation.sh");
         copy(dirname(__DIR__, 2).'/scripts/uninstall.sh', "{$folder}/scripts/uninstall.sh");
-        copy(dirname(__DIR__, 2).'/scripts/lib/settings.sh', "{$folder}/scripts/lib/settings.sh");
-        copy(dirname(__DIR__, 2).'/scripts/lib/docker-removal.sh', "{$folder}/scripts/lib/docker-removal.sh");
-        copy(dirname(__DIR__, 2).'/scripts/lib/updater-removal.sh', "{$folder}/scripts/lib/updater-removal.sh");
+
+        new Filesystem()->copyDirectory(dirname(__DIR__, 2).'/scripts/lib', "{$folder}/scripts/lib");
 
         file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-fake\nJOURNAL_REPOSITORY=http://127.0.0.1:1\n");
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");
