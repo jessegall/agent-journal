@@ -7,6 +7,7 @@ namespace Domain\Delegation\Commands\DispatchAgent;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Projects\WorkingFolderReader;
@@ -22,6 +23,7 @@ use Domain\Core\Agents\Contracts\SubagentRunner;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\SubagentStartOptions;
 use Domain\Core\Agents\Support\SubagentRunnerResolver;
+use Domain\Delegation\Contracts\DispatchedTaskSource;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\DispatchRequest;
@@ -44,6 +46,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private ProjectsApi $projects,
         private DriverRunStore $runs,
         private SubagentRunnerResolver $runners,
+        private Journal $journal,
     ) {}
 
     /**
@@ -85,6 +88,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         RunOrigin $origin,
         DispatchRequest $request,
     ): DispatchedAgentData {
+        $taskId = $data->taskName()->map(fn (string $name): string => $this->tasks()->idGivenBy($name, $parent));
         $mode = $data->modeFor($profile->writesFiles() && $this->worksInProject($origin));
         $runner = $this->runners->runnerForSubagentsOf($parent->actorId);
 
@@ -105,7 +109,13 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $child = $this->agents->findMany(AgentFilters::forActors($conversation->agentActorId))->sole();
 
-        $this->assign($child, $conversation->inbox->id, $data, $parent, $request);
+        $work = implode("\n\n", [$data->work, ...$taskId->map(fn (string $id): string => $this->tasks()->textOf($id))]);
+
+        $this->assign($child, $conversation->inbox->id, $work, $parent, $request);
+
+        foreach ($taskId as $id) {
+            $this->tasks()->giveTo($id, $child->actorId);
+        }
 
         $checkout = $runner->isDefined() ? new None() : $this->projects->startSubagentCheckout(
             $origin->runId,
@@ -143,7 +153,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     private function assign(
         AgentContract $child,
         string $inboxId,
-        DispatchAgentData $data,
+        string $work,
         AgentContract $parent,
         DispatchRequest $request,
     ): void {
@@ -151,7 +161,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $parent->id,
             $child->id,
             $inboxId,
-            $data->work,
+            $work,
             $request->subject,
             $request->requestDigest,
             $request->inputDigest,
@@ -170,6 +180,16 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $child = Option::fromValue($found)->getOrThrow($gone);
 
         return DispatchedAgentData::ofAssignment($child, $parent, $checkout, $assignment->inboxId);
+    }
+
+    /**
+     * What keeps the tasks; refused while nothing does.
+     */
+    private function tasks(): DispatchedTaskSource
+    {
+        $sources = $this->journal->extensions()->implementing(DispatchedTaskSource::class)->make();
+
+        return Option::fromArraysValue($sources, 0)->getOrThrow(DelegationRefused::noTasks());
     }
 
     /**

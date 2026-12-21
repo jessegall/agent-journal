@@ -1,0 +1,210 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Tests\Commands;
+
+use App\Engine\Actors\Contracts\Actor;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\AssignTaskData;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\Models\Task;
+use Illuminate\Support\Facades\Queue;
+use Override;
+use Tests\Support\EngineTestCase;
+
+final class AssignTaskTest extends EngineTestCase
+{
+    use RecordsNativeChildren;
+    use SeedsAssignments;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([StartWithNotice::class]);
+    }
+
+    public function test_an_agent_that_gets_a_task_is_told_once_and_the_task_is_open_again(): void
+    {
+        $user = $this->actor();
+        $giver = $this->agentActor();
+        $receiver = $this->agentOn($giver->accountId);
+        $task = $this->taskOf($giver, TaskStatus::Started);
+
+        $this->give($giver, $task, $receiver->id);
+
+        $this->assertTrue($task->fresh()?->isHeldBy($receiver));
+        $this->assertSame(TaskStatus::Open, $task->fresh()->status);
+        $this->assertStringContainsString("{$giver->name} gave you task {$task->number}", $this->heardBy($receiver));
+
+        $this->moveTo($receiver, $task, TaskStatus::Started);
+        $this->give($user, $task, $receiver->id);
+
+        $this->assertSame(TaskStatus::Started, $task->fresh()->status);
+        $this->assertStringNotContainsString("task {$task->number}", $this->heardBy($receiver));
+    }
+
+    public function test_an_agent_is_not_told_of_a_task_that_moved_on_meanwhile(): void
+    {
+        $user = $this->actor();
+        $first = $this->agentActor();
+        $second = $this->agentOn($first->accountId);
+        $task = $this->taskOf($user);
+
+        $this->give($user, $task, $first->id);
+        $this->give($user, $task, $second->id);
+
+        $this->assertStringNotContainsString("task {$task->number}", $this->heardBy($first));
+        $this->assertStringContainsString("task {$task->number}", $this->heardBy($second));
+    }
+
+    public function test_a_finished_task_stays_finished_and_a_blocked_one_blocked_with_a_holder(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $finished = $this->taskOf($user, TaskStatus::Completed);
+        $blocked = $this->taskOf($user, TaskStatus::Started);
+
+        $this->moveTo($user, $blocked, TaskStatus::Blocked);
+        $this->give($user, $finished, $agent->id);
+
+        $this->assertRefused($user, $blocked, 'anyone', 'is blocked');
+
+        $this->give($user, $blocked, $agent->id);
+
+        $this->assertSame(TaskStatus::Completed, $finished->fresh()?->status);
+        $this->assertSame(TaskStatus::Blocked, $blocked->fresh()?->status);
+        $this->assertTrue($blocked->fresh()->isHeldBy($agent));
+        $this->assertStringNotContainsString("task {$finished->number}", $this->heardBy($agent));
+    }
+
+    public function test_a_task_goes_to_nobody_who_cannot_do_it(): void
+    {
+        $user = $this->actor();
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $stranger = $this->agentOn($parent->accountId);
+        $native = $this->startedChildOf($stranger, $this->runOf($stranger->actorId, 'claude'));
+        $task = $this->taskOf($stranger);
+
+        $this->assertRefused($stranger, $task, $native->id, 'ends with one answer');
+        $this->assertRefused($stranger, $task, $child->id, "is a subagent of {$parent->name}");
+        $this->assertRefused($stranger, $task, 'nobody-there', 'There is no such agent or user');
+
+        $this->give($user, $task, $child->id);
+
+        $this->assertTrue($task->fresh()?->isHeldBy($child));
+        $this->assertRefused($child, $task, $parent->id, 'was given to you');
+
+        $this->dispatch(new ArchiveInboxCommand($inboxId));
+
+        $this->assertRefused($user, $task, $child->id, 'is over');
+    }
+
+    public function test_unfinished_tasks_go_back_to_the_parent_once_the_work_of_the_subagent_is_closed(): void
+    {
+        $this->actor();
+
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $started = $this->taskOf($child, TaskStatus::Started);
+        $finished = $this->taskOf($child, TaskStatus::Completed);
+
+        $this->asActor($child, fn () => $this->write($inboxId, 'Half of it is done.'));
+
+        $this->assertTrue($started->fresh()?->isHeldBy($child));
+
+        $this->dispatch(new ArchiveInboxCommand($inboxId));
+
+        $this->assertTrue($started->fresh()->isHeldBy($parent));
+        $this->assertSame(TaskStatus::Open, $started->fresh()->status);
+        $this->assertTrue($finished->fresh()?->isHeldBy($child));
+        $this->assertStringContainsString("task {$started->number}", $this->heardBy($parent));
+    }
+
+    public function test_the_tasks_of_a_deleted_subagent_go_to_its_parent(): void
+    {
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+        $task = $this->taskOf($child, TaskStatus::Started);
+
+        $this->dispatch(new DeleteAgentCommand($child->id, DeleteAgentData::new()));
+
+        $this->assertTrue($task->fresh()?->isHeldBy($parent));
+        $this->assertFalse($task->fresh()->needs_holder);
+    }
+
+    public function test_a_new_task_is_made_for_another_or_for_anyone(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $given = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix it', holder: $agent->id)));
+        $free = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Read it', holder: 'anyone')));
+
+        $this->assertSame($agent->actorId, $given->holderActorId->get());
+        $this->assertStringContainsString("Tester gave you task {$given->number}", $this->heardBy($agent));
+        $this->assertTrue($free->holderActorId->isEmpty());
+        $this->assertFalse($free->needsHolder);
+    }
+
+    /**
+     * Gives the task to the holder of the name, as the actor.
+     */
+    private function give(Actor $giver, Task $task, string $holder): void
+    {
+        $command = new AssignTaskCommand($task->id, AssignTaskData::new($holder));
+
+        $this->asActor($giver, fn () => $this->dispatch($command));
+    }
+
+    private function moveTo(Actor $actor, Task $task, TaskStatus $status): void
+    {
+        $command = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus($status));
+
+        $this->asActor($actor, fn () => $this->dispatch($command));
+    }
+
+    /**
+     * A task of the actor, moved to the status.
+     */
+    private function taskOf(Actor $actor, TaskStatus $status = TaskStatus::Open): Task
+    {
+        $command = new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket'));
+        $task = Task::query()->findOrFail($this->asActor($actor, fn (): string => $this->dispatch($command)->id));
+
+        if ($status !== TaskStatus::Open) {
+            $this->moveTo($actor, $task, $status);
+        }
+
+        return $task;
+    }
+
+    /**
+     * What the agent reads before its next tool.
+     */
+    private function heardBy(Actor $agent): string
+    {
+        return $this->toolRequestOf($agent)->context->getOrElse('');
+    }
+
+    private function assertRefused(Actor $giver, Task $task, string $holder, string $text): void
+    {
+        $this->assertThrows(fn () => $this->give($giver, $task, $holder), TaskRefused::class, $text);
+    }
+}

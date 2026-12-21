@@ -443,14 +443,6 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * Whether the mark is the box of messages between agents.
-     */
-    public function isMessageBox(): bool
-    {
-        return $this->type->is(ChatMarkType::AgentMessages);
-    }
-
-    /**
      * Whether the mark is something the agent and its subagent wrote each other.
      */
     public function isSubagentMessage(): bool

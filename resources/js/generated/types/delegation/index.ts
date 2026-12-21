@@ -4,6 +4,7 @@ readonly name: string,
 readonly work: string,
 readonly workspaceMode?: DispatchMode,
 readonly requestKey?: string,
+readonly task?: string,
 };
 export type DispatchRequest = {
 readonly subject: string,

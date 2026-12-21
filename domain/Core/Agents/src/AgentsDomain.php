@@ -38,6 +38,7 @@ use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Agents\Events\SubagentAssigned;
@@ -111,6 +112,7 @@ use Override;
         MoveAgentsToAccountCommand::class,
         SwitchAgentAccountCommand::class,
         HoldAgentNoticeCommand::class,
+        WithdrawAgentNoticeCommand::class,
         RecordAgentStartCommand::class,
         RecordSubagentMessageCommand::class,
         RecordTurnDeliveryCommand::class,

@@ -52,6 +52,14 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start for a task while the journal keeps no tasks.
+     */
+    public static function noTasks(): self
+    {
+        return new self('delegation.tasks', __('delegation.refused.tasks'));
+    }
+
+    /**
      * Refuses a subagent that changes files in the parent's own folder.
      */
     public static function writerNeedsTree(): self

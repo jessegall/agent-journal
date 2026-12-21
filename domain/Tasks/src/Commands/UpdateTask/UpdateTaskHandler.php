@@ -7,6 +7,7 @@ namespace Domain\Tasks\Commands\UpdateTask;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Jobs\TaskMentionLinker;
 use Domain\Tasks\Models\Task;
@@ -32,7 +33,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
         if ($task->isTakenWith($data)) {
             $this->access->assertMayTake($actor, $task);
 
-            $task->giveTo($actor);
+            $task->handTo(new Some($actor));
         }
 
         $this->access->assertMayWork($actor, $task);

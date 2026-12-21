@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 
@@ -52,6 +53,18 @@ final readonly class AssignmentReader
         $memberIds = $this->inboxes->memberActorIds($assignment->inboxId);
 
         return array_diff($agentIds, $memberIds) === [];
+    }
+
+    /**
+     * Whether the work stands and its inbox was not archived, so the child still goes on with it.
+     */
+    public function isOpen(AgentAssignmentResource $assignment): bool
+    {
+        $isArchived = $this->inboxes->findById($assignment->inboxId)
+            ->filter(static fn (InboxContract $inbox): bool => $inbox->isArchived)
+            ->isDefined();
+
+        return ! $isArchived && $this->isActive($assignment);
     }
 
     /**

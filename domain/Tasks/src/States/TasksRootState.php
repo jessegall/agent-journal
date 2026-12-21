@@ -74,7 +74,7 @@ final class TasksRootState extends ActorState
         }
 
         foreach ($this->startedTasks() as $task) {
-            yield StateResponse::deny(__('tasks.prompts.log_before_edit', ['task' => self::nameOf($task)]));
+            yield StateResponse::deny(__('tasks.prompts.log_before_edit', ['task' => $task->nameForAgents()]));
 
             return;
         }
@@ -188,7 +188,7 @@ final class TasksRootState extends ActorState
         foreach ($this->startedTasks() as $task) {
             yield new ContextLine(__('tasks.prompts.log_now', [
                 'count' => $this->edits,
-                'task' => self::nameOf($task),
+                'task' => $task->nameForAgents(),
             ]));
 
             return;
@@ -206,10 +206,14 @@ final class TasksRootState extends ActorState
     {
         $started = yield new StartNextTaskCommand($this->actorId);
 
-        return $started->map(static fn (TaskResource $task): ContextLine => new ContextLine(__('tasks.prompts.next_task', [
-            'task' => self::nameOf($task),
-            'brief' => $task->brief->getOrElse(''),
-        ])))->getOrElse(null);
+        foreach ($started->flatMap(self::taskOf(...)) as $task) {
+            return new ContextLine(__('tasks.prompts.next_task', [
+                'task' => $task->nameForAgents(),
+                'brief' => $task->brief->getOrElse(''),
+            ]));
+        }
+
+        return null;
     }
 
     /**
@@ -249,20 +253,18 @@ final class TasksRootState extends ActorState
      */
     private static function refusalFor(array $started): string
     {
-        $named = implode(', ', array_map(self::nameOf(...), $started));
+        $named = implode(', ', array_map(static fn (Task $task): string => $task->nameForAgents(), $started));
 
         return __('tasks.prompts.still_started', ['named' => $named]);
     }
 
     /**
-     * The task as the agent reads it: its id, its number and its title.
+     * The task that was started, as it is now.
+     *
+     * @return Option<Task>
      */
-    private static function nameOf(Task|TaskResource $task): string
+    private static function taskOf(TaskResource $started): Option
     {
-        return __('tasks.prompts.task', [
-            'id' => $task->id,
-            'number' => $task->number,
-            'title' => $task->title,
-        ]);
+        return Task::query()->whereKey($started->id)->option();
     }
 }

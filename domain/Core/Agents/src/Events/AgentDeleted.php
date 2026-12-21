@@ -4,14 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Events;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+
 /**
  * An agent was deleted; its actor stays.
  */
 final readonly class AgentDeleted implements AgentEvent
 {
+    /**
+     * @param  string  $agentId
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  Option<string>  $parentActorId  the actor of the agent that started it; none for one no other started
+     */
     public function __construct(
         public string $agentId,
         public string $actorId,
         public int $number,
+        public Option $parentActorId = new None(),
     ) {}
 }
