@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { computed, nextTick, onMounted, ref, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -104,6 +104,12 @@ defineOptions({
 });
 
 const SCROLL_BUFFER = 600;
+/** From this status on the fault is the server's, such as while it starts. */
+const SERVER_FAULT = 500;
+
+/** How long each next try to send a message waits, in milliseconds. */
+const RETRY_DELAYS = [1000, 3000, 8000];
+
 const TOO_LARGE = 413;
 const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large");
 const REPLY_TEXT_LENGTH = 140;
@@ -116,6 +122,7 @@ const refused = ref<RefusedMessage | null>(null);
 const waiting = shallowRef<SentMessage[]>([]);
 const editing = ref<{ entry: ChatEntryData; draft: string } | null>(null);
 let sendingKey: string | null = null;
+let retryTimer: number | null = null;
 let toldIds: ReadonlySet<string> = new Set();
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
@@ -219,6 +226,11 @@ watch([arrivedIds, () => form.processing], tellOfArrivals);
 
 onMounted(openChat);
 
+/** A message that waits for its next try is kept in the browser, and goes once the chat opens again. */
+onBeforeUnmount(() => {
+    if (retryTimer !== null) window.clearTimeout(retryTimer);
+});
+
 // ----------[ Methods ]----------
 
 function newestEntryIdOf(): string | undefined {
@@ -312,7 +324,7 @@ function queueMessage(sent: SentMessage): void {
     // A file cannot be kept, so a message with one is only sent now.
     if (sent.files.length === 0) keepUnsent(sent);
 
-    if (form.processing) waiting.value = [...waiting.value, sent];
+    if (form.processing || retryTimer !== null) waiting.value = [...waiting.value, sent];
     else sendMessage(sent);
 }
 
@@ -334,8 +346,13 @@ function sendNext(): void {
     sendMessage(next);
 }
 
-function sendMessage(sent: SentMessage): void {
+/**
+ * Sends the message. When no answer comes, such as while the journal updates or the connection drops, it is sent again by
+ * itself a few times first: it may have arrived, and the journal takes it only once.
+ */
+function sendMessage(sent: SentMessage, attempt = 0): void {
     let isSettled = false;
+    retryTimer = null;
     sendingKey = sent.key;
     pending.value = {
         chat: sent.chat,
@@ -355,12 +372,20 @@ function sendMessage(sent: SentMessage): void {
         },
         // The page of the web server itself would lie over the chat otherwise.
         onHttpException: (response: { status: number }) => {
-            isSettled = true;
-            refuse(sent, response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
+            if (response.status < SERVER_FAULT) {
+                isSettled = true;
+                refuse(sent, response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
+            }
 
             return false;
         },
         onFinish: () => {
+            if (!isSettled && attempt < RETRY_DELAYS.length) {
+                retryTimer = window.setTimeout(() => sendMessage(sent, attempt + 1), RETRY_DELAYS[attempt]);
+
+                return;
+            }
+
             if (!isSettled) refuse(sent, null);
             sendNext();
         },
