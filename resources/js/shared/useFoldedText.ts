@@ -8,6 +8,7 @@ export function useFoldedText(
     element: Ref<HTMLElement | null>,
     text: () => string,
     foldedClass: string,
+    minimumHidden = 1,
 ): { lines: Ref<number>; isLong: Ref<boolean> } {
     const lines = ref(0);
     const isLong = ref(false);
@@ -29,7 +30,7 @@ export function useFoldedText(
 
         box.classList.toggle(foldedClass, isFolded);
         lines.value = Math.round(whole / (Number.parseFloat(getComputedStyle(box).lineHeight) || whole || 1));
-        isLong.value = whole > folded + 1;
+        isLong.value = whole > folded + minimumHidden;
     }
 
     function measureWidth(): void {

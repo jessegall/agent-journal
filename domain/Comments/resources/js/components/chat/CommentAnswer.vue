@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from "vue";
 import { Link } from "@inertiajs/vue3";
 import ActorAvatar from "@components/icon/ActorAvatar.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
+import FoldableText from "@components/text/FoldableText.vue";
 import { clockTime } from "@shared/format";
 import { translate } from "@shared/translate";
-import { useFoldedText } from "@shared/useFoldedText";
 import type { ChatEntryData } from "@generated/types/chat";
 import type { CommentMomentData } from "@generated/types/comments";
 
@@ -17,7 +16,7 @@ import type { CommentMomentData } from "@generated/types/comments";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     entry: ChatEntryData;
     moment: CommentMomentData;
 }>();
@@ -27,15 +26,6 @@ defineEmits<{
 }>();
 
 const FOLDED = "line-clamp-3";
-
-// ----------[ State ]----------
-
-const isOpen = ref(false);
-const answer = useTemplateRef<HTMLElement>("answer");
-
-// ----------[ Composables ]----------
-
-const { isLong } = useFoldedText(answer, () => props.moment.answer, FOLDED);
 </script>
 
 <template>
@@ -74,26 +64,21 @@ const { isLong } = useFoldedText(answer, () => props.moment.answer, FOLDED);
                     <Icon name="chevron" :size="12" />
                 </Link>
             </p>
-            <p
-                ref="answer"
-                class="mt-0.5 leading-[1.55] whitespace-pre-line [overflow-wrap:anywhere]"
-                :class="{ [FOLDED]: !isOpen }"
-                data-comment-text
+            <FoldableText
+                :text="moment.answer"
+                :folded-class="FOLDED"
+                content-tag="p"
+                content-class="mt-0.5 leading-[1.55] whitespace-pre-line [overflow-wrap:anywhere]"
+                button-class="mt-1.75 -mb-0.75 -ml-0.75 flex h-6 items-center gap-1.25 justify-self-start rounded-control pr-1.5 pl-0.75 text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
+                :content-attributes="{ 'data-comment-text': '' }"
+                :button-attributes="{ 'data-comment-more': '' }"
             >
                 {{ moment.answer }}
-            </p>
+                <template #label="{ open }">
+                    {{ translate(open ? "comments.frontend.chat.less" : "comments.frontend.chat.more") }}
+                </template>
+            </FoldableText>
         </div>
-        <button
-            v-if="isLong"
-            type="button"
-            class="-mb-0.75 -ml-0.75 flex h-6 items-center gap-1.25 justify-self-start rounded-control pr-1.5 pl-0.75 text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
-            :aria-expanded="isOpen"
-            data-comment-more
-            @click="isOpen = !isOpen"
-        >
-            <Icon name="chevron-down" :size="12" :class="{ 'rotate-180': isOpen }" />
-            {{ translate(isOpen ? "comments.frontend.chat.less" : "comments.frontend.chat.more") }}
-        </button>
     </div>
 </template>
 
