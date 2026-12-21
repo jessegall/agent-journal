@@ -7,7 +7,9 @@ namespace Domain\Memory\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
+use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Events\MemoriesFaded;
 use Domain\Memory\Resources\MemoryResource;
@@ -40,6 +42,25 @@ final class FadeMemoriesTest extends EngineTestCase
         ]);
 
         $this->assertRaised(MemoriesFaded::class, fn (MemoriesFaded $event) => $event->fadedIds === [$last->id]);
+    }
+
+    public function test_a_permanent_memory_keeps_its_weight_and_never_fades(): void
+    {
+        $actor = $this->actor();
+        $memory = $this->memory($actor, 0);
+
+        $this->asActor(
+            $actor,
+            fn () => $this->dispatch(new UpdateMemoryCommand($memory->id, UpdateMemoryData::new(status: MemoryStatus::Permanent))),
+        );
+
+        $this->dispatch(new FadeMemoriesCommand($actor->actorId()));
+
+        $this->assertDatabaseHas('memories', [
+            'id' => $memory->id,
+            'weight' => 0,
+            'status' => MemoryStatus::Permanent->value,
+        ]);
     }
 
     public function test_a_memory_of_another_actor_is_left_alone(): void

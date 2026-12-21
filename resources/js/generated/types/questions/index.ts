@@ -1,4 +1,4 @@
-import { RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, BadgeData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PanelItemData } from '../core';
+import { RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PanelItemData } from '../core';
 import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type AnswerQuestionData = {
@@ -90,7 +90,6 @@ readonly group: ListItemGroupData | null,
 readonly note: string | null,
 readonly settings: ReaderSettingData[],
 readonly number: number | null,
-readonly badge: BadgeData | null,
 readonly facts: string | null,
 readonly key: string,
 readonly label: string,

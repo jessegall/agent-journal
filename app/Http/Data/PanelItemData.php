@@ -32,7 +32,6 @@ class PanelItemData extends ListPageItemData
      * @param  Option<string>  $note  a short text at its right end, such as how long an agent works
      * @param  list<ReaderSettingData>  $settings  the settings to choose on the line itself, such as a priority
      * @param  Option<int>  $number  the number of its record, in front of the title
-     * @param  Option<BadgeData>  $badge
      * @param  Option<string>  $facts  a last line that always shows, such as what an agent runs on
      */
     public function __construct(
@@ -48,7 +47,6 @@ class PanelItemData extends ListPageItemData
         public readonly Option $note,
         public readonly array $settings = [],
         public readonly Option $number = new None(),
-        public readonly Option $badge = new None(),
         public readonly Option $facts = new None(),
     ) {
         parent::__construct(
@@ -77,17 +75,6 @@ class PanelItemData extends ListPageItemData
     public function withNumber(int $number): static
     {
         return clone ($this, ['number' => new Some($number)]);
-    }
-
-    /**
-     * The item with a word that marks its record behind its title; none leaves it out.
-     *
-     * @param  Option<BadgeData>  $badge
-     * @return static
-     */
-    public function withBadge(Option $badge): static
-    {
-        return clone ($this, ['badge' => $badge]);
     }
 
     /**

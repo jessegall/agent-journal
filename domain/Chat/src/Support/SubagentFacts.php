@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Http\Data\BadgeData;
 use Domain\Core\Agents\Contracts\AgentContract;
 
 /**
@@ -12,10 +13,19 @@ use Domain\Core\Agents\Contracts\AgentContract;
 final class SubagentFacts
 {
     /**
-     * The driver, the model and how hard that thinks, with what it is there for.
+     * The driver, that it runs on the user's own computer when it does, the model and how hard that thinks, with what it is
+     * there for.
      */
     public static function of(AgentContract $agent, string $driver): string
     {
-        return implode(' · ', [$driver, $agent->model->label(), $agent->effort->label(), ...$agent->role]);
+        $place = AgentPlaceBadge::of($agent)->map(static fn (BadgeData $badge): string => $badge->label);
+
+        return implode(' · ', [
+            $driver,
+            ...$place,
+            $agent->model->label(),
+            $agent->effort->label(),
+            ...$agent->role,
+        ]);
     }
 }

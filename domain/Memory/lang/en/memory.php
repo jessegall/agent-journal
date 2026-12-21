@@ -7,6 +7,8 @@ return [
 
     'actions.delete_question' => 'Delete this memory?',
     'actions.deleted' => 'Memory deleted.',
+    'actions.let_fade' => 'Let it fade again',
+    'actions.make_permanent' => 'Make permanent',
 
     // ----------[ Card ]----------
 
@@ -35,6 +37,7 @@ return [
     'filters.list.label.active' => 'Active',
     'filters.list.label.all' => 'All',
     'filters.list.label.faded' => 'Faded',
+    'filters.list.label.permanent' => 'Permanent',
 
     // ----------[ From Memory ]----------
 
@@ -62,6 +65,7 @@ return [
     'mark.faded_count' => '{1} 1 memory|[2,*] :lowered memories',
     'mark.faded_from' => 'Weight :to, was :from',
     'mark.number' => 'Memory :number',
+    'mark.permanent_number' => 'Memory :number · Permanent',
     'mark.removed_count' => ':removed removed',
     'mark.removed_from' => 'Its weight was 0',
     'mark.saved' => 'Memory saved',
@@ -73,14 +77,15 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Creates a memory with the next memory number.',
+    'mcp.tools.create.permanent.description' => 'Whether it never fades and is never weighed. Only in very rare cases: for what stays true for you as long as you live.',
     'mcp.tools.create.text.description' => 'What to keep, in one or two plain sentences.',
     'mcp.tools.create.weight.description' => 'How long it lasts, from 0 to 9.',
     'mcp.tools.delete.description' => 'Deletes a memory.',
     'mcp.tools.delete.memory.description' => 'The id of the memory.',
-    'mcp.tools.index.description' => 'Lists your memories a page at a time, heaviest first, with their id, number, text, weight and status; only the active ones unless the filter asks for others.',
+    'mcp.tools.index.description' => 'Lists your memories a page at a time, heaviest first, with their id, number, text, weight and status; those that faded only when the filter asks for them.',
     'mcp.tools.update.description' => 'Changes a memory; what is left out stays.',
     'mcp.tools.update.memory.description' => 'The id of the memory.',
-    'mcp.tools.update.status.description' => 'The new status.',
+    'mcp.tools.update.status.description' => 'The new status: permanent for one that must never fade, only in very rare cases, or active to let it fade again.',
     'mcp.tools.update.text.description' => 'What to keep, in one or two plain sentences.',
     'mcp.tools.update.weight.description' => 'How long it lasts, from 0 to 9.',
     'mcp.tools.weigh_memories.description' => 'Gives several of your memories a new weight each, from 0 to 9. A memory at 0 fades at the next compaction.',
@@ -94,6 +99,7 @@ return [
     'overview.heading' => 'Your memories',
     'overview.left_out' => '- Lighter ones left out: :count. Read them with memories_index.',
     'overview.memory' => '- Memory :number (memory::id, weight :weight): :memory',
+    'overview.permanent' => '- Memory :number (memory::id, permanent): :memory',
 
     // ----------[ Reader Status ]----------
 
@@ -127,6 +133,7 @@ return [
 
     'status.label.active' => 'Active',
     'status.label.faded' => 'Faded',
+    'status.label.permanent' => 'Permanent',
 
     // ----------[ Title ]----------
 

@@ -10,13 +10,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Override;
 
 /**
- * Which memories a list shows: the active ones, those that faded, or every one.
+ * Which memories a list shows: those still held, the permanent ones, those that faded, or every one.
  */
 enum MemoryListFilter: string implements ListFilter
 {
     use ComparesSelf;
 
     case Active = 'active';
+    case Permanent = 'permanent';
     case Faded = 'faded';
     case All = 'all';
 
@@ -25,6 +26,7 @@ enum MemoryListFilter: string implements ListFilter
     {
         return match ($this) {
             self::Active => __('memory.filters.list.label.active'),
+            self::Permanent => __('memory.filters.list.label.permanent'),
             self::Faded => __('memory.filters.list.label.faded'),
             self::All => __('memory.filters.list.label.all'),
         };
@@ -34,7 +36,8 @@ enum MemoryListFilter: string implements ListFilter
     public function filter(Builder $query): void
     {
         match ($this) {
-            self::Active => $query->scopes(['active']),
+            self::Active => $query->scopes(['held']),
+            self::Permanent => $query->scopes(['permanent']),
             self::Faded => $query->scopes(['faded']),
             self::All => null,
         };
