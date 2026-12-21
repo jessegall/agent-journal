@@ -1,6 +1,39 @@
 # Runs the driver of a subagent on the user's machine without a window: one turn for each line the waiter beside it hands
 # over, as it hands a line to a terminal's display, all on one session.
 
+# Starts every subagent that waits for this terminal's agent, each apart from this command, so it stays when this ends.
+start_waiting_subagents() {
+    local driver values
+    driver=$(print_parent_of "$(print_parent_of "$PPID")")
+    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" |
+        curl -q --config - --silent --fail --max-time 30 --request POST "$1/hooks/journal/terminal-subagents" |
+        jq -c '.subagents[]' | while read -r values; do start_apart "$driver" "$values"; done
+}
+
+print_parent_of() {
+    ps -o ppid= -p "$1" | tr -d ' '
+}
+
+# The subagent gets nothing of the session it is started from: neither its key nor what its driver says of itself.
+start_apart() (
+    JOURNAL_PARENT_PID=$1
+    export JOURNAL_PARENT_PID
+    unset JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_DISPLAY_FOLDER JOURNAL_SESSION_FILE JOURNAL_CONTEXT_USAGE_READER \
+        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER CLAUDECODE CLAUDE_CONFIG_DIR CLAUDE_PID CLAUDE_EFFORT \
+        CLAUDE_CODE_SESSION_ID CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_CHILD_NOTES_DIR CLAUDE_CODE_ENTRYPOINT \
+        CLAUDE_CODE_EXECPATH CLAUDE_CODE_MESSAGING_SOCKET CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_CODE_SESSION_ATTENDED \
+        CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS
+    # A driver that runs in a chat folder has its home there, which is not the user's own.
+    case "${CODEX_HOME:-}" in "$JOURNAL_SERVER_FOLDER"/*) unset CODEX_HOME ;; esac
+    # A Mac has no setsid; its shell makes the process group itself.
+    if command -v setsid > /dev/null 2>&1; then
+        printf '%s' "$2" | setsid sh "$JOURNAL_BUNDLE/launcher.sh" subagent >> "$JOURNAL_SERVER_FOLDER/subagents.log" 2>&1 &
+    else
+        set -m
+        printf '%s' "$2" | sh "$JOURNAL_BUNDLE/launcher.sh" subagent >> "$JOURNAL_SERVER_FOLDER/subagents.log" 2>&1 &
+    fi
+)
+
 # Reads the values its parent's terminal passes on, as JSON on the standard input, and starts the subagent with them.
 start_subagent() {
     local values driver

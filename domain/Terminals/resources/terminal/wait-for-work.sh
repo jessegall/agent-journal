@@ -83,7 +83,6 @@ record_processes() {
     work="$2/processes.json"
     [ "$(post_with_token "$1/hooks/journal/terminal-processes" "$work" || printf '000')" = 200 ] || return 0
     start_processes "$1" "$2" "$work"
-    start_subagents "$2" "$work"
     stop_processes "$2" "$work"
     rm -f -- "$work"
 }
@@ -101,38 +100,6 @@ start_processes() {
         index=$(( index + 1 ))
     done
 }
-
-# Each subagent of the driver's agent starts without a window, apart from this waiter, and ends with the driver.
-start_subagents() {
-    local count index
-    count=$(jq '.subagents // [] | length' "$2")
-    index=0
-    while [ "$index" -lt "$count" ]; do
-        jq -c ".subagents[$index]" "$2" > "$1/subagent-$index.json"
-        start_subagent "$1/subagent-$index.json" "$1/subagents.log"
-        index=$(( index + 1 ))
-    done
-}
-
-# The subagent gets nothing of the session it is started from: neither its key nor what its driver says of itself.
-start_subagent() (
-    JOURNAL_PARENT_PID=$driver_pid
-    export JOURNAL_PARENT_PID
-    unset JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_DISPLAY_FOLDER JOURNAL_SESSION_FILE JOURNAL_CONTEXT_USAGE_READER \
-        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER CLAUDECODE CLAUDE_CONFIG_DIR CLAUDE_PID CLAUDE_EFFORT \
-        CLAUDE_CODE_SESSION_ID CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_CHILD_NOTES_DIR CLAUDE_CODE_ENTRYPOINT \
-        CLAUDE_CODE_EXECPATH CLAUDE_CODE_MESSAGING_SOCKET CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_CODE_SESSION_ATTENDED \
-        CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS
-    # A driver that runs in a chat folder has its home there, which is not the user's own.
-    case "${CODEX_HOME:-}" in "$JOURNAL_SERVER_FOLDER"/*) unset CODEX_HOME ;; esac
-    # A process group of its own, so what ends this waiter leaves the subagent alone; a Mac has no setsid.
-    if command -v setsid > /dev/null 2>&1; then
-        setsid sh "$(dirname "$0")/launcher.sh" subagent < "$1" >> "$2" 2>&1 &
-    else
-        set -m
-        sh "$(dirname "$0")/launcher.sh" subagent < "$1" >> "$2" 2>&1 &
-    fi
-)
 
 # A stopped process ends with everything it started; its runner then reports its end.
 stop_processes() {

@@ -43,6 +43,10 @@ main() {
     if [ "${1:-}" = subagent ]; then
         start_subagent "$origin"
     fi
+    if [ "${1:-}" = subagents ]; then
+        start_waiting_subagents "$origin"
+        exit $?
+    fi
     if [ "${1:-}" = settings ]; then
         open_settings
         exit $?
