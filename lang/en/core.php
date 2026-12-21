@@ -457,7 +457,7 @@ return [
     'frontend.shared.format.today' => 'Today :time',
     'frontend.shared.format.yesterday' => 'Yesterday :time',
     'frontend.shared.shortcuts.menus_and_lists' => 'Menus and lists',
-    'frontend.shared.text_edits.paste_refused' => 'Your browser keeps the clipboard closed here. Paste with Ctrl+V, or ⌘V on a Mac.',
+    'frontend.shared.text_edits.paste_refused' => 'Clipboard unavailable · Paste with Ctrl+V or ⌘V',
     'frontend.shared.use_copy.could_not_copy_try' => 'Copy failed · Try again',
     'frontend.shared.use_panel_list_view.compact' => 'Compact',
     'frontend.shared.use_panel_list_view.complexity' => 'Complexity',
@@ -469,7 +469,7 @@ return [
     'frontend.shared.use_panel_list_view.size' => 'Size, in every list',
     'frontend.shell.app_sidebar.sidebar' => 'Sidebar',
     'frontend.shell.app_update_bar.reload' => 'Reload',
-    'frontend.shell.app_update_bar.reload_notice' => 'The journal was updated. Send or copy what you typed, then reload.',
+    'frontend.shell.app_update_bar.reload_notice' => 'Journal updated · Send or copy your text before reloading',
     'frontend.shell.keyboard_help.keyboard_shortcuts' => 'Keyboard shortcuts',
     'frontend.shell.navigation_list.more_pages' => 'More pages',
     'frontend.shell.navigation_list.pages' => 'Pages',
@@ -521,7 +521,7 @@ return [
     'frontend.users.step_join' => 'Invitee sets password and signs in',
     'frontend.users.step_send' => 'Send invite link',
     'frontend.users.submit' => 'Add',
-    'frontend.users.waiting' => '{1} :joined can sign in, 1 has not joined yet|[2,*] :joined can sign in, :count have not joined yet',
+    'frontend.users.waiting' => '{1} :joined can sign in · 1 pending|[2,*] :joined can sign in · :count pending',
     'frontend.users.you' => 'You',
 
     // ----------[ Pages ]----------
