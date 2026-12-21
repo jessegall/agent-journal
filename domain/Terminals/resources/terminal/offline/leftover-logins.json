@@ -31,7 +31,7 @@
             "type": "confirm",
             "key": "confirm",
             "prompt": "Remove these folders?",
-            "consequence": "Earlier chats left logins in them. Removing them deletes those logins.",
+            "consequence": "Earlier chats left logins · Removal deletes those logins",
             "items": [
                 {
                     "key": "keep",
