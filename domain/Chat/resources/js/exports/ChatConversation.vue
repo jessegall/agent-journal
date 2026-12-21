@@ -66,6 +66,13 @@ type RefusedMessage = {
     reason: string | null;
 };
 
+/** The message whose text stands in the box to change; the key is the one of a message that was not heard back about. */
+type EditedMessage = {
+    key: string | null;
+    draft: string;
+    save: (body: string) => void;
+};
+
 type Turn = {
     entry: ChatEntryData;
     marks: ChatEntryData[];
@@ -120,8 +127,15 @@ const replyingTo = ref<ChatReplyData | null>(null);
 const pending = ref<PendingMessage | null>(null);
 const refused = ref<RefusedMessage | null>(null);
 const waiting = shallowRef<SentMessage[]>([]);
-const editing = ref<{ entry: ChatEntryData; draft: string } | null>(null);
-let sendingKey: string | null = null;
+const editing = shallowRef<EditedMessage | null>(null);
+/** The message sent last, with the words the writer gave it since. */
+let sending: SentMessage | null = null;
+/** The words the server got of it. */
+let givenBody = "";
+/** The entry it became, once the chat shows that. */
+let sentEntryId: string | null = null;
+/** Whether an answer about it is still awaited, also between two tries. */
+let isAwaited = false;
 let retryTimer: number | null = null;
 let toldIds: ReadonlySet<string> = new Set();
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
@@ -258,7 +272,7 @@ function addFiles(files: File[]): void {
 }
 
 function writeMessage(): void {
-    if (editing.value !== null) return saveEdit(editing.value.entry);
+    if (editing.value !== null) return saveChange(editing.value);
 
     const sent: SentMessage = {
         key: newMessageKey(),
@@ -275,29 +289,56 @@ function writeMessage(): void {
     void followAgain();
 }
 
-/** Puts the text of the message in the box; what was being written there waits until the change is saved or left. */
 function startEdit(entry: ChatEntryData): void {
-    editing.value = { entry, draft: editing.value?.draft ?? form.body };
-    form.body = entry.text;
+    if (isAwaited && sending !== null && entry.id === sentEntryId) return startChange(sending);
+
+    fillBox(entry.text, null, (body) => saveEdit(entry, body));
+}
+
+/** Changes a message the browser did not hear back about yet; until that ends it is not sent. */
+function startChange({ key, body }: SentMessage): void {
+    fillBox(body, key, (changed) => changeUnsent(key, changed));
+}
+
+/** Puts the text of a message in the box; what was being written there waits until the change is saved or left. */
+function fillBox(text: string, key: string | null, save: (body: string) => void): void {
+    editing.value = { key, save, draft: editing.value?.draft ?? form.body };
+    form.body = text;
     void nextTick(() => composer.value?.focus());
 }
 
+/** Takes back the newest message of the viewer, also one that is still on its way or was not sent. */
 function editLast(): void {
+    const unsent = waitingHere.value.at(-1) ?? messageOnItsWay() ?? refused.value?.sent;
+
+    if (unsent !== undefined) return startChange(unsent);
+
     const last = shownEntries.value.findLast((entry) => entry.isByViewer && entry.type === "message");
 
     if (last !== undefined) startEdit(last);
 }
 
+function messageOnItsWay(): SentMessage | undefined {
+    const isHere = sending?.chat === props.conversation.key;
+
+    return sending !== null && isHere && (isAwaited || pending.value !== null) ? sending : undefined;
+}
+
+function saveChange({ save }: EditedMessage): void {
+    save(form.body);
+    endEdit();
+}
+
 function endEdit(): void {
     form.body = editing.value?.draft ?? "";
     editing.value = null;
+
+    if (!isAwaited) sendNext();
 }
 
-function saveEdit(entry: ChatEntryData): void {
-    const body = form.body;
+function saveEdit(entry: ChatEntryData, body: string): void {
     const restore = (): void => changeEntry(entry.id, { text: entry.text, isEdited: entry.isEdited });
 
-    endEdit();
     changeEntry(entry.id, { text: body, isEdited: true });
     useForm({ body }).submit(updateMessage({ inbox: props.conversation.key, message: entry.id }), {
         preserveScroll: true,
@@ -306,6 +347,45 @@ function saveEdit(entry: ChatEntryData): void {
         onHttpException: restore,
         onNetworkError: restore,
     });
+}
+
+/**
+ * Gives a message without an answer its new words: in its place while it was not sent, and else sent after it with the same
+ * key, by which the journal changes the message it has.
+ */
+function changeUnsent(key: string, body: string): void {
+    const change = (message: SentMessage): SentMessage => (message.key === key ? { ...message, body } : message);
+    const refusedMessage = refused.value?.sent;
+
+    if (waiting.value.some((message) => message.key === key)) {
+        waiting.value = waiting.value.map(change);
+        waiting.value.filter((message) => message.key === key).forEach(keep);
+    } else if (refusedMessage?.key === key) {
+        refused.value = null;
+        queueMessage(change(refusedMessage));
+    } else if (sending !== null) {
+        sending = change(sending);
+        keep(sending);
+        showOnItsWay(sending);
+
+        if (!isAwaited) sendChanged(sending);
+    }
+}
+
+/** Shows the message with its last words: on its way, or in the chat once that has it. */
+function showOnItsWay({ body }: SentMessage): void {
+    if (pending.value !== null) pending.value = { ...pending.value, body };
+    else if (sentEntryId !== null) changeEntry(sentEntryId, { text: body, isEdited: true });
+}
+
+/** Sends new words for a message the journal has; its files are there already. */
+function sendChanged(sent: SentMessage): void {
+    sendMessage({ ...sent, files: [] });
+}
+
+/** Keeps the message for after a reload. A file cannot be kept, so a message with one is only sent now. */
+function keep(sent: SentMessage): void {
+    if (sent.files.length === 0) keepUnsent(sent);
 }
 
 function sendAgain(): void {
@@ -321,26 +401,26 @@ function sendAgain(): void {
 function queueMessage(sent: SentMessage): void {
     emit("send");
 
-    // A file cannot be kept, so a message with one is only sent now.
-    if (sent.files.length === 0) keepUnsent(sent);
+    keep(sent);
 
-    if (form.processing || retryTimer !== null) waiting.value = [...waiting.value, sent];
+    if (isAwaited) waiting.value = [...waiting.value, sent];
     else sendMessage(sent);
 }
 
 /** Sends what this browser did not hear back about before the page was loaded; the journal takes each only once. */
 function sendUnsent(): void {
-    const known = new Set([sendingKey, ...waiting.value.map(({ key }) => key)]);
+    const known = new Set([sending?.key, ...waiting.value.map(({ key }) => key)]);
 
     for (const message of unsentMessages(props.conversation.key)) {
         if (!known.has(message.key)) queueMessage({ ...message, files: [] });
     }
 }
 
+/** Sends the next message that waits; one that is being changed goes once that is done. */
 function sendNext(): void {
     const [next, ...others] = waiting.value;
 
-    if (next === undefined) return;
+    if (next === undefined || next.key === editing.value?.key) return;
 
     waiting.value = others;
     sendMessage(next);
@@ -352,44 +432,73 @@ function sendNext(): void {
  */
 function sendMessage(sent: SentMessage, attempt = 0): void {
     let isSettled = false;
+    let hasArrived = false;
+
+    takeOnItsWay(sent);
+    form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
+        preserveScroll: true,
+        onSuccess: () => {
+            isSettled = true;
+            hasArrived = true;
+        },
+        onError: (errors: Record<string, string>) => {
+            isSettled = true;
+            refuse(lastWordsOf(sent), Object.values(errors)[0] ?? null);
+        },
+        // The page of the web server itself would lie over the chat otherwise.
+        onHttpException: (response: { status: number }) => {
+            if (response.status < SERVER_FAULT) {
+                isSettled = true;
+                refuse(lastWordsOf(sent), response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
+            }
+
+            return false;
+        },
+        onFinish: () => {
+            if (!isSettled && attempt < RETRY_DELAYS.length) return sendLater(sent, attempt);
+
+            const last = lastWordsOf(sent);
+
+            isAwaited = false;
+
+            if (hasArrived && last.body !== sent.body) return sendChanged(last);
+            if (hasArrived) forgetUnsent(sent);
+            if (!isSettled) refuse(last, null);
+
+            sendNext();
+        },
+    });
+}
+
+function takeOnItsWay(sent: SentMessage): void {
+    if (sending?.key !== sent.key) sentEntryId = null;
+
+    sending = sent;
+    givenBody = sent.body;
+    isAwaited = true;
     retryTimer = null;
-    sendingKey = sent.key;
+
+    if (sentEntryId !== null) return showOnItsWay(sent);
+
     pending.value = {
         chat: sent.chat,
         body: sent.body,
         replyTo: sent.replyTo,
         isUnderReply: reply.value.length > 0,
     };
-    form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
-        preserveScroll: true,
-        onSuccess: () => {
-            isSettled = true;
-            forgetUnsent(sent);
-        },
-        onError: (errors: Record<string, string>) => {
-            isSettled = true;
-            refuse(sent, Object.values(errors)[0] ?? null);
-        },
-        // The page of the web server itself would lie over the chat otherwise.
-        onHttpException: (response: { status: number }) => {
-            if (response.status < SERVER_FAULT) {
-                isSettled = true;
-                refuse(sent, response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
-            }
+}
 
-            return false;
-        },
-        onFinish: () => {
-            if (!isSettled && attempt < RETRY_DELAYS.length) {
-                retryTimer = window.setTimeout(() => sendMessage(sent, attempt + 1), RETRY_DELAYS[attempt]);
+/** Sends the message again in a while, with its last words, but not while the writer changes them. */
+function sendLater(sent: SentMessage, attempt: number): void {
+    retryTimer = window.setTimeout(() => {
+        if (editing.value?.key === sent.key) sendLater(sent, attempt);
+        else sendMessage(lastWordsOf(sent), attempt + 1);
+    }, RETRY_DELAYS[attempt]);
+}
 
-                return;
-            }
-
-            if (!isSettled) refuse(sent, null);
-            sendNext();
-        },
-    });
+/** The message with what the writer made of it since it was sent. */
+function lastWordsOf(sent: SentMessage): SentMessage {
+    return sending?.key === sent.key ? sending : sent;
 }
 
 function valuesOf(sent: SentMessage): MessageValues {
@@ -425,8 +534,14 @@ function tellOfArrivals(): void {
     if (arrived.length > 0) emit("arrive", arrived);
 }
 
+/** The chat holds the message that was on its way, and shows the words the writer gave it meanwhile. */
 function forgetPending(): void {
+    if (pending.value === null) return;
+
     pending.value = null;
+    sentEntryId = newestViewerMessageId.value ?? null;
+
+    if (sending !== null && sending.body !== givenBody) showOnItsWay(sending);
 }
 
 function putBackRefused(): void {
