@@ -77,10 +77,14 @@ trait SeedsAssignments
 
     /**
      * The answer to the actor's driver asking to use the shell.
+     *
+     * @param  Actor  $actor
+     * @param  array<string, mixed>  $payload  what else the hook carries
+     * @return HookResponse
      */
-    private function toolRequestOf(Actor $actor): HookResponse
+    private function toolRequestOf(Actor $actor, array $payload = []): HookResponse
     {
-        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'));
+        $call = new HookCall('PreToolUse', $payload, ToolType::Shell, toolName: new Some('Bash'));
 
         return $this->asActor(
             $actor,

@@ -10,6 +10,7 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -29,6 +30,7 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
      * @param  string  $inboxId
      * @param  CreateMessageData  $data
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a message that answers none
+     * @param  Option<CarbonInterface>  $writtenAt  when it was written, for a text that reaches the journal later; none for now
      */
     public function __construct(
         #[Target(Inbox::class)]
@@ -36,5 +38,6 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
         public CreateMessageData $data,
         #[Child(Message::class)]
         public Option $repliesToMessageId = new None(),
+        public Option $writtenAt = new None(),
     ) {}
 }

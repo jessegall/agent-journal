@@ -24,6 +24,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -359,17 +360,22 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
      * @param  CreateMessageData  $data
+     * @param  Option<CarbonInterface>  $writtenAt  when it was written, for one that arrives later
      * @return Message
      */
-    public function addMessage(Actor $actor, Option $repliesTo, CreateMessageData $data): Message
-    {
+    public function addMessage(
+        Actor $actor,
+        Option $repliesTo,
+        CreateMessageData $data,
+        Option $writtenAt = new None(),
+    ): Message {
         $uploads = [];
 
         foreach ($data->files as $file) {
             $uploads[] = $this->createUpload($actor, CreateUploadData::new($file));
         }
 
-        $message = $this->createMessage($actor, $repliesTo, $data);
+        $message = $this->createMessage($actor, $repliesTo, $data, $writtenAt);
 
         foreach ($uploads as $upload) {
             $upload->assignMessage($message);

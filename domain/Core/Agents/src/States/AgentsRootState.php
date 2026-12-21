@@ -108,7 +108,8 @@ final class AgentsRootState extends ActorState
     public function onToolRequested(HookCall $call): array
     {
         $told = $call->writtenTexts();
-        $write = fn (): array => $this->shownTexts->batchesOf($told);
+        $writtenAt = $call->writtenAt();
+        $write = fn (): array => $this->shownTexts->batchesOf($told, $writtenAt);
 
         return [...$this->modelChangeOf($call), new OnDelivery($write, otherwise: new Some($write))];
     }

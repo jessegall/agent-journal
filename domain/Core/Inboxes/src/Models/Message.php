@@ -141,6 +141,7 @@ final class Message extends ChildModel implements ApiRecordProvider
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
      * @param  CreateMessageData  $data
+     * @param  Option<CarbonInterface>  $writtenAt  when it was written, for one that arrives later
      * @return self
      */
     public static function create(
@@ -148,6 +149,7 @@ final class Message extends ChildModel implements ApiRecordProvider
         Actor $actor,
         Option $repliesTo,
         CreateMessageData $data,
+        Option $writtenAt = new None(),
     ): self {
         $message = new self();
 
@@ -157,6 +159,10 @@ final class Message extends ChildModel implements ApiRecordProvider
         $message->setRepliesToMessage($repliesTo);
 
         $message->fillFromData($data);
+
+        foreach ($writtenAt as $moment) {
+            $message->created_at = $moment;
+        }
 
         $message->save();
 

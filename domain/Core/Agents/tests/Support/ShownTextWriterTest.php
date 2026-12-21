@@ -52,6 +52,20 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame(['text-1' => 21], $this->app->make(RunTextLog::class)->lengthsInMessagesOf($origin));
     }
 
+    public function test_a_line_the_driver_tells_of_later_stands_where_it_was_written(): void
+    {
+        $agent = $this->agentActor();
+        $this->runIn($agent, $this->actor());
+
+        $this->freezeSecond();
+        $this->toolRequestOf($agent, ['journal_texts' => [['id' => 'a', 'text' => self::SAMPLE_LINE, 'secondsAgo' => 6]]]);
+
+        $message = DB::table('messages')->sole();
+
+        $this->assertSame(self::SAMPLE_LINE, $message->body);
+        $this->assertTrue(now()->subSeconds(6)->equalTo($message->created_at));
+    }
+
     public function test_what_a_turn_wrote_until_it_was_stopped_stays_as_its_message(): void
     {
         $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();

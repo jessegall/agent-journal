@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\Attributes\ToolUse;
+use Carbon\CarbonInterface;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -207,6 +208,19 @@ final readonly class HookCall
         );
 
         return array_column($texts, 'text', 'id');
+    }
+
+    /**
+     * When the last of those texts was written, by the clock of the journal; none when the driver did not tell.
+     *
+     * @return Option<CarbonInterface>
+     */
+    public function writtenAt(): Option
+    {
+        $reported = $this->payload[self::TEXTS] ?? [];
+        $ages = array_filter(array_column(is_array($reported) ? $reported : [], 'secondsAgo'), is_int(...));
+
+        return $ages === [] ? new None() : new Some(now()->subSeconds(max(0, min($ages))));
     }
 
     /**

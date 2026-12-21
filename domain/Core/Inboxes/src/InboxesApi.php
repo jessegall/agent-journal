@@ -314,6 +314,17 @@ final readonly class InboxesApi implements Contracts\InboxesApi
      * {@inheritDoc}
      */
     #[Override]
+    public function sendWritten(string $inboxId, string $body, Option $writtenAt): MessageHeader
+    {
+        $command = new CreateMessageCommand($inboxId, CreateMessageData::new($body), writtenAt: $writtenAt);
+
+        return MessageHeaderData::from($this->commands->dispatch($command));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function addReaction(string $inboxId, string $messageId, Reaction $reaction): MessageHeader
     {
         $data = MessageReactionData::new($reaction);
