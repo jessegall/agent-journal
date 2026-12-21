@@ -72,6 +72,14 @@ final class WriteChatMessageControllerTest extends EngineTestCase
             ->where('entries.items.0.attachments.0.isImage', true));
     }
 
+    public function test_a_file_that_is_too_large_is_refused_with_the_limit(): void
+    {
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
+
+        $this->post("/chats/{$inbox->id}/messages", ['files' => [UploadedFile::fake()->create('film.mp4', 21000)]])
+            ->assertSessionHasErrors(['files.0' => __('chat.message_request.file_too_large')]);
+    }
+
     public function test_a_message_without_text_or_files_is_refused(): void
     {
         $chat = $this->chat();

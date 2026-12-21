@@ -11,6 +11,7 @@ use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Illuminate\Foundation\Http\FormRequest;
+use Override;
 
 /**
  * A new chat: its name, the project it works in, and the account, model and effort its agent runs on.
@@ -37,6 +38,21 @@ final class CreateChatRequest extends FormRequest
             'folder' => ['nullable', 'string', 'max:32'],
             'project' => ['nullable', 'string', $this->offeredProject(...)],
             'profile' => ['nullable', 'string'],
+        ];
+    }
+
+    /**
+     * What a file that is too large is refused with, also when it did not come in at all.
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    public function messages(): array
+    {
+        return [
+            'files.*.max' => __('chat.message_request.file_too_large'),
+            'files.*.uploaded' => __('chat.message_request.file_too_large'),
+            'files.max' => __('chat.message_request.too_many_files'),
         ];
     }
 

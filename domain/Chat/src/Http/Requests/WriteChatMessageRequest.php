@@ -9,6 +9,7 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Override;
 
 /**
  * A message written in a chat.
@@ -29,6 +30,21 @@ final class WriteChatMessageRequest extends FormRequest
             'repliesToMessageId' => ['nullable', 'string', 'size:26'],
             'files' => ['array', 'max:10'],
             'files.*' => ['file', 'max:20480'],
+        ];
+    }
+
+    /**
+     * What a file that is too large is refused with, also when it did not come in at all.
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    public function messages(): array
+    {
+        return [
+            'files.*.max' => __('chat.message_request.file_too_large'),
+            'files.*.uploaded' => __('chat.message_request.file_too_large'),
+            'files.max' => __('chat.message_request.too_many_files'),
         ];
     }
 

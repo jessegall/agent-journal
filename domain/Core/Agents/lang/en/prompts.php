@@ -18,7 +18,7 @@ return [
     'reacted' => ':name reacted :reaction to your message :message.',
     'read_overview' => 'Read your overview with :tool before anything else: it holds what you need to go on.',
     'read_overview_first' => 'Read your overview with :tool first.',
-    'reply_before_stop' => 'Message :number has no answer yet. Answer it with messages_create, repliesToMessage :message; when what you just wrote answers it, a reaction is enough.',
+    'reply_before_stop' => 'Message :number has no answer yet. Answer it with messages_create, repliesToMessage :message; when what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
     'reply_dropped' => 'You had already answered message :message, so this second answer was not sent.',
     'reply_first' => 'First answer message :number: messages_create, repliesToMessage :message, or a reaction.',
     'reply_uses_left' => 'Message :number still waits: :left tool uses left to answer it.',

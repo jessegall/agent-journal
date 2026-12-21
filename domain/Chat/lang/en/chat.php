@@ -417,6 +417,11 @@ return [
     'pages.terminal.empty_notice.title' => 'No commands yet',
     'pages.terminal.label' => 'Terminal',
 
+    // ----------[ Message Request ]----------
+
+    'message_request.file_too_large' => 'A file can be 20 MB at most.',
+    'message_request.too_many_files' => 'A message takes 10 files at most.',
+
     // ----------[ Panel Of ]----------
 
     'panel_of.label' => 'Panels',
