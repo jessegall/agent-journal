@@ -44,7 +44,7 @@ final readonly class AccountCardsResolver implements PageResolver
         foreach ($accounts->reverse() as $account) {
             $agents = AccountAgentsData::ofAgents((int) $agentCounts->get($account->id, 0), $working->get($account->id, new Collection()));
 
-            $cards[] = $this->cardOf($account, $agents, AccountAudienceLine::of($account, $viewer, $userNames));
+            $cards[] = $this->cardOf($account, $agents, AccountAudienceLine::of($account, $viewer, $userNames), $account->isOwnedBy($viewer));
         }
 
         return $cards;
@@ -53,10 +53,10 @@ final readonly class AccountCardsResolver implements PageResolver
     /**
      * The card of the account with the agents on it, and the mark of its provider's driver.
      */
-    private function cardOf(Account $account, AccountAgentsData $agents, string $audience): AccountCardData
+    private function cardOf(Account $account, AccountAgentsData $agents, string $audience, bool $isOwn): AccountCardData
     {
         $mark = $this->drivers->markOf($account->provider->agentDriver());
 
-        return AccountCardData::fromAccount($account, $mark, $agents, $audience);
+        return AccountCardData::fromAccount($account, $mark, $agents, $audience, $isOwn);
     }
 }

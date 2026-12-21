@@ -10,6 +10,7 @@ use App\Engine\Data\ValueBuilding;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use App\Http\Data\AccountLimitsData;
+use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Core\Agents\Data\AccountAgentsData;
 use Domain\Core\Agents\Data\AccountCardData;
@@ -155,6 +156,17 @@ final class AccountCardDataBuilding extends ValueBuilding
     public function contextMenu(mixed $contextMenu): self
     {
         return $this->with('contextMenu', $contextMenu);
+    }
+
+    /**
+     * The builder with the settings set.
+     *
+     * @param  Option<PageActionData>|PageActionData  $settings
+     * @return self
+     */
+    public function settings(mixed $settings): self
+    {
+        return $this->with('settings', $settings);
     }
 
     /**

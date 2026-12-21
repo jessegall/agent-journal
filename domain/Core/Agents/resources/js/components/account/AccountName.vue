@@ -73,7 +73,7 @@ defineExpose({
                     ref="field"
                     v-model="form.label"
                     size="sm"
-                    class="w-full"
+                    class="relative w-full"
                     :aria-label="translate('agents.frontend.account_name.label')"
                     :invalid="form.errors.label !== undefined"
                     :readonly="form.processing"

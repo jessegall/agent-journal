@@ -31,7 +31,7 @@ const others = computed(() => props.agents.working.slice(SHOWN));
 <template>
     <AccountFact :label="translate('agents.frontend.account_card.agents')">{{ agents.line }}</AccountFact>
     <template v-if="shown.length > 0">
-        <div class="flex flex-wrap gap-1 py-1" data-account-agents>
+        <div class="relative flex w-fit flex-wrap gap-1 py-1" data-account-agents>
             <template v-for="agent in shown" :key="agent.href">
                 <Link
                     :href="agent.href"

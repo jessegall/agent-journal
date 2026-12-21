@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, DriverRunToolCall, DriverRunFileChangeResource, DriverRunHookCallResource } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, ReaderSettingData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, DriverRunToolCall, DriverRunFileChangeResource, DriverRunHookCallResource } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -19,21 +19,24 @@ readonly models: string,
 readonly weeklyTokens: string,
 readonly audience: string,
 readonly contextMenu: MenuReferenceData | null,
+readonly settings: PageActionData | null,
 readonly renameUrl: string,
-};
-export type AccountPeopleData = {
-title: string,
-line: string,
-closeLabel: string,
-readonly everyone: ReaderSettingData,
-readonly isForEveryone: boolean,
-readonly people: ReaderSettingData[],
 };
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,
 readonly company: string,
 readonly opensSignInPage: boolean,
+};
+export type AccountSettingsData = {
+line: string,
+closeLabel: string,
+readonly title: string,
+readonly renameUrl: string,
+readonly everyone: ReaderSettingData | null,
+readonly isForEveryone: boolean,
+readonly people: ReaderSettingData[],
+readonly actions: PageActionData[],
 };
 export type AccountShowPage = {
 shownAccountId: string,

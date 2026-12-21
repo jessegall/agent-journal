@@ -5,6 +5,7 @@ export const texts = {
     "agents.frontend.account_card.available_to": "Available to",
     "agents.frontend.account_card.models": "Models",
     "agents.frontend.account_card.no_limits": "No limits reported yet.",
+    "agents.frontend.account_card.settings": "Settings of :name",
     "agents.frontend.account_card.this_week": "This week",
     "agents.frontend.account_connected.line": "Agents can use this account now.",
     "agents.frontend.account_connected.name_hint": "So you can tell your accounts apart.",

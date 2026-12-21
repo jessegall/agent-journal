@@ -16,7 +16,7 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Requests\DialogRequest;
 use App\Models\User;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Http\Dialogs\AccountPeopleDialog;
+use Domain\Core\Agents\Http\Dialogs\AccountSettingsDialog;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -26,7 +26,7 @@ use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ShareAccountController::class)]
-#[Tests(AccountPeopleDialog::class)]
+#[Tests(AccountSettingsDialog::class)]
 final class ShareAccountControllerTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -115,7 +115,12 @@ final class ShareAccountControllerTest extends EngineTestCase
 
         $this->share(isAllowed: true, user: $this->grace);
 
-        $this->assertCount(1, $this->cardsOf($this->grace));
+        $shared = $this->cardsOf($this->grace);
+
+        $this->assertCount(1, $shared);
+        $this->assertNull($shared[0]['settings']);
+        $this->assertNull($shared[0]['contextMenu']);
+        $this->assertNotNull($this->cardsOf($this->ada)[0]['settings']);
     }
 
     public function test_a_user_starts_no_chat_on_an_account_that_is_not_for_them(): void
@@ -176,7 +181,7 @@ final class ShareAccountControllerTest extends EngineTestCase
 
     private function dialogReference(): DialogReferenceData
     {
-        return DialogReferenceData::forRecord(AccountPeopleDialog::class, $this->accountId);
+        return DialogReferenceData::forRecord(AccountSettingsDialog::class, $this->accountId);
     }
 
     /**

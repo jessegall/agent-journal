@@ -12,6 +12,7 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\AccountLimitsData;
+use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Core\Agents\Data\Builders\AccountCardDataBuilder;
@@ -41,7 +42,8 @@ final class AccountCardData extends JournalData implements Contextual
      * @param  string  $models
      * @param  string  $weeklyTokens
      * @param  string  $audience  who may use the account
-     * @param  Option<MenuReferenceData>  $contextMenu
+     * @param  Option<MenuReferenceData>  $contextMenu  none for a viewer it was shared with
+     * @param  Option<PageActionData>  $settings  what the card opens; none for a viewer it was shared with
      * @param  string  $renameUrl
      */
     public function __construct(
@@ -57,6 +59,7 @@ final class AccountCardData extends JournalData implements Contextual
         public readonly string $weeklyTokens,
         public readonly string $audience,
         public readonly Option $contextMenu,
+        public readonly Option $settings,
         public readonly string $renameUrl,
     ) {}
 
@@ -68,6 +71,7 @@ final class AccountCardData extends JournalData implements Contextual
         DriverMarkData $mark,
         AccountAgentsData $agents,
         string $audience,
+        bool $isOwn,
     ): self {
         return self::builder()
             ->id($account->id)
@@ -80,7 +84,8 @@ final class AccountCardData extends JournalData implements Contextual
             ->models($account->provider->modelLine())
             ->weeklyTokens(self::weeklyTokensOf($account))
             ->audience($audience)
-            ->contextMenu(MenuReferenceData::to(AccountMenu::class, $account->id))
+            ->contextMenu(Option::when($isOwn, static fn (): MenuReferenceData => MenuReferenceData::to(AccountMenu::class, $account->id)))
+            ->settings(Option::when($isOwn, static fn (): PageActionData => AccountMenu::settingsOf($account)))
             ->renameUrl(ReaderActionAddress::of(UpdateAccountCommand::class, $account->id))
             ->build();
     }

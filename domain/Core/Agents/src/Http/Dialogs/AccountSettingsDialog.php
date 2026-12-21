@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Dialogs;
 
+use Domain\Core\Agents\Http\Menus\AccountMenu;
+use Domain\Core\Agents\Data\AddAccountDialogData;
+use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Http\Actions\ReaderActionAddress;
+use App\Engine\Options\Option;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -14,15 +19,15 @@ use App\Http\Data\ReaderSettingData;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
 use App\Models\User;
-use Domain\Core\Agents\Data\AccountPeopleData;
+use Domain\Core\Agents\Data\AccountSettingsData;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Who may use an account: everyone, or the users its owner chooses. Only the owner opens it.
+ * The settings of an account: its name, who may use it, signing in again and removing it. Only its owner opens it.
  */
-#[DialogComponent('components/dialog/AccountPeopleDialog')]
-final readonly class AccountPeopleDialog implements PageDialog
+#[DialogComponent('components/dialog/AccountSettingsDialog')]
+final readonly class AccountSettingsDialog implements PageDialog
 {
     public function __construct(private DialogRequest $request, private CurrentActor $current) {}
 
@@ -30,15 +35,33 @@ final readonly class AccountPeopleDialog implements PageDialog
      * {@inheritDoc}
      */
     #[Override]
-    public function content(): AccountPeopleData
+    public function content(): AccountSettingsData
     {
         $account = Account::query()->findOrFail($this->request->recordId());
 
-        if (! $account->isOwnedBy($this->current->actor()) || $account->isLocal()) {
+        if (! $account->isOwnedBy($this->current->actor())) {
             throw new NotFoundHttpException();
         }
 
-        $everyone = self::settingOf(
+        $signIn = AddAccountDialogData::signInAgainAction($account->id);
+        $removal = AccountMenu::removalOf($account);
+
+        return new AccountSettingsData(
+            $account->label,
+            ReaderActionAddress::of(UpdateAccountCommand::class, $account->id),
+            Option::when(! $account->isLocal(), static fn (): ReaderSettingData => self::everyoneOf($account)),
+            $account->is_for_everyone,
+            $account->isLocal() ? [] : self::peopleOf($account),
+            $account->isLocal() ? [$removal] : [$signIn, $removal],
+        );
+    }
+
+    /**
+     * The choice between everyone and the people its owner chooses.
+     */
+    private static function everyoneOf(Account $account): ReaderSettingData
+    {
+        return self::settingOf(
             $account,
             __('agents.account.people.available_to'),
             __('agents.account.people.everyone'),
@@ -46,9 +69,19 @@ final readonly class AccountPeopleDialog implements PageDialog
             $account->is_for_everyone,
         );
 
+    }
+
+    /**
+     * Each other user with the choice of whether they may use the account.
+     *
+     * @param  Account  $account
+     * @return list<ReaderSettingData>
+     */
+    private static function peopleOf(Account $account): array
+    {
         $others = User::query()->whereKeyNot($account->owner_actor_id)->orderBy('name')->get();
 
-        return new AccountPeopleData($everyone, $account->is_for_everyone, array_values($others->map(
+        return array_values($others->map(
             static fn (User $user): ReaderSettingData => self::settingOf(
                 $account,
                 $user->name,
@@ -57,7 +90,7 @@ final readonly class AccountPeopleDialog implements PageDialog
                 $account->isAllowedFor($user->id),
                 ['user' => $user->id],
             ),
-        )->all()));
+        )->all());
     }
 
     /**
