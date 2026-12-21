@@ -37,7 +37,8 @@ final class ChatReplyData extends JournalData
      */
     public static function ofMessage(string $id, string $authorName, string $body): self
     {
-        $html = Str::markdown(Str::substr($body, 0, self::READ_CHARACTERS));
+        // Escaped, as a tag the writer typed is part of the text and no mark-up.
+        $html = Str::markdown(Str::substr($body, 0, self::READ_CHARACTERS), ['html_input' => 'escape']);
         $text = html_entity_decode(strip_tags($html));
         $start = Str::limit(Str::squish($text), self::SHOWN_CHARACTERS);
 
