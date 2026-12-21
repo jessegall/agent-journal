@@ -11,14 +11,14 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this reminder?',
-    'actions.deleted' => 'Reminder deleted.',
+    'actions.deleted' => 'Reminder deleted',
     'actions.label' => 'New reminder',
     'actions.mark_done' => 'Mark done',
-    'actions.marked_done' => 'Reminder done.',
+    'actions.marked_done' => 'Reminder done',
     'actions.edit_due' => 'Change due time',
     'actions.save_due' => 'Save',
     'actions.snooze' => 'Snooze an hour',
-    'actions.snoozed' => 'Reminder snoozed.',
+    'actions.snoozed' => 'Reminder snoozed',
 
     // ----------[ Creation Forms ]----------
 
@@ -83,7 +83,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Be reminded of something at a set time.',
+    'landing.way_line' => 'Schedule a reminder',
 
     // ----------[ Filters ]----------
 
