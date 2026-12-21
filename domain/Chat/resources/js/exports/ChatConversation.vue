@@ -473,6 +473,36 @@ async function openAtNewest(): Promise<void> {
     );
 }
 
+/** A reply line goes to its message, also when that stands further back than what was read. */
+function followReplyLine(event: MouseEvent): void {
+    const line = (event.target as HTMLElement).closest<HTMLAnchorElement>("[data-chat-reply-to]");
+
+    if (line === null) return;
+
+    const id = line.hash.slice("#message-".length);
+
+    event.preventDefault();
+
+    if (goToMessage(id)) return;
+
+    router.reload({
+        only: ["entries"],
+        reset: ["entries"],
+        data: { message: id },
+        preserveUrl: true,
+        onSuccess: () => void nextTick(() => goToMessage(id)),
+    });
+}
+
+function goToMessage(id: string): boolean {
+    const message = document.getElementById(`message-${id}`);
+
+    message?.scrollIntoView({ block: "center" });
+    message?.focus({ preventScroll: true });
+
+    return message !== null;
+}
+
 async function openChat(): Promise<void> {
     await openAtNewest();
     useForm({}).post(openedChat(props.conversation.key).url, {
@@ -504,6 +534,7 @@ async function openChat(): Promise<void> {
             role="log"
             aria-live="off"
             :aria-label="conversation.title"
+            @click="followReplyLine"
         >
             <PageScroll
                 :key="`${conversation.key}:${generation}`"

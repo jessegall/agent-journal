@@ -13,6 +13,7 @@ use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Override;
 
@@ -44,7 +45,25 @@ final readonly class ChatEntriesDataResolver implements PageResolver
             return $this->reader->listOf($inbox, $this->pager->at($inbox, $cursor));
         }
 
+        foreach ($this->request->messageId() as $messageId) {
+            $filters = MessageFilters::inInbox($inbox->id)->only([$messageId]);
+
+            foreach ($this->inboxes->messageHeaders($filters) as $message) {
+                return $this->pageAround($inbox, $message);
+            }
+        }
+
         return $this->firstPageOf($inbox);
+    }
+
+    /**
+     * The page that stands around the message, with that message as the place it opens at.
+     */
+    private function pageAround(InboxContract $inbox, MessageHeader $message): ChatEntryListData
+    {
+        $position = ChronologicalPosition::at($message->createdAt, $message->id);
+
+        return $this->reader->listOf($inbox, $this->pager->around($inbox, $position))->openedAt($message->id);
     }
 
     /**
@@ -56,10 +75,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         $filters = MessageFilters::inInbox($inbox->id)->unreadBy($this->current->actor());
 
         foreach ($this->inboxes->messageHeaders($filters->first(1)) as $firstUnread) {
-            $position = ChronologicalPosition::at($firstUnread->createdAt, $firstUnread->id);
-            $page = $this->pager->around($inbox, $position);
-
-            return $this->reader->listOf($inbox, $page)->openedAt($firstUnread->id);
+            return $this->pageAround($inbox, $firstUnread);
         }
 
         return $this->reader->listOf($inbox, $this->pager->newest($inbox));

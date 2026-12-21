@@ -134,6 +134,26 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->assertSame(end($lastUnread), end($newer['items'])['text']);
     }
 
+    public function test_a_chat_opens_around_a_message_named_in_its_address_and_not_around_one_of_another_chat(): void
+    {
+        $actor = $this->actor();
+        $chatId = $this->chatWith($actor);
+        $otherId = $this->chatWith($actor);
+
+        $this->writeMessages($chatId, 5, 'Old');
+
+        $old = $this->entriesOf($chatId)['items'][2];
+
+        $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE * 2);
+
+        $around = $this->entriesOf($chatId, message: $old['id']);
+
+        $this->assertContains($old['text'], array_column($around['items'], 'text'));
+        $this->assertSame($old['id'], $around['firstUnreadKey']);
+        $this->assertFalse($around['isAtEnd']);
+        $this->assertSame([], $this->entriesOf($otherId, message: $old['id'])['items']);
+    }
+
     public function test_a_position_of_another_chat_shows_nothing_of_that_chat(): void
     {
         $actor = $this->actor();
@@ -261,17 +281,19 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     }
 
     /**
-     * The entries the chat's page sends for the cursor.
+     * The entries the chat's page sends for the cursor or around the message.
      *
      * @param  string  $chatId
      * @param  string|null  $cursor
+     * @param  string|null  $message
      * @return array<string, mixed>
      */
-    private function entriesOf(string $chatId, string|null $cursor = null): array
+    private function entriesOf(string $chatId, string|null $cursor = null, string|null $message = null): array
     {
         $address = route('chats.show', [
             'inbox' => $chatId,
             ChatEntryListData::PAGE_NAME => $cursor,
+            'message' => $message,
         ]);
 
         return $this->get($address)->inertiaProps('entries');

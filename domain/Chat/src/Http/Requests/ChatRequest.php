@@ -152,4 +152,14 @@ final class ChatRequest extends RecordRequest
     {
         return InboxSubject::of($this->recordId());
     }
+
+    /**
+     * The message the chat is opened at; none when the address names none.
+     *
+     * @return Option<string>
+     */
+    public function messageId(): Option
+    {
+        return $this->optionalString('message');
+    }
 }
