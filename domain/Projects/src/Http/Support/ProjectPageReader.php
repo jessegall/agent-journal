@@ -24,8 +24,6 @@ use Domain\Projects\Data\ProjectSwitchData;
 use Domain\Projects\Dto\WorkingAgent;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
-use Domain\Projects\Events\ProjectEvent;
-use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -74,7 +72,9 @@ final readonly class ProjectPageReader
     {
         $project->load(self::SHOWN_RELATIONS);
 
-        $page = $this->ownPageOf($project)->withMoments(...$this->moments->momentsOf($project));
+        $agents = $this->agents->agentsOf($project);
+        $moments = [...$this->moments->momentsOf($project), ...ProjectMomentReader::startsOf($agents)];
+        $page = $this->ownPageOf($project, $agents)->withMoments(...$moments);
 
         foreach ($this->parts() as $part) {
             $page = $part->addTo($page, $project->id);
@@ -90,7 +90,7 @@ final readonly class ProjectPageReader
      */
     public function reloadSignals(): array
     {
-        $groups = [ProjectEvent::class, StorageLockEvent::class];
+        $groups = $this->agents->reloadSignals();
 
         foreach ($this->parts() as $part) {
             array_push($groups, ...$part->reloadSignals());
@@ -100,23 +100,28 @@ final readonly class ProjectPageReader
     }
 
     /**
-     * The page with what the project itself knows.
+     * The page with what the project itself knows, and the agents that work in it.
+     *
+     * @param  Project  $project
+     * @param  list<WorkingAgent>  $agents
+     * @return ProjectPageData
      */
-    private function ownPageOf(Project $project): ProjectPageData
+    private function ownPageOf(Project $project, array $agents): ProjectPageData
     {
         $files = $this->places->filesOf($project);
         $hasFiles = $project->readySources->isNotEmpty() || $project->isLinked();
-        $agents = $this->agents->agentsOf($project);
+        $isWorkedIn = $hasFiles || $agents !== [];
+        $hasAgentSection = $files->isDefined() || $agents !== [];
         $isEmpty = $project->storages->isEmpty() && ! $project->isLinked();
 
         return ProjectPageData::from([
             'state' => $this->stateOf($project),
-            'facts' => $hasFiles ? self::factsOf($project, $agents) : [],
+            'facts' => $isWorkedIn ? self::factsOf($project, $agents) : [],
             'notices' => $this->notices->noticesOf($project),
             'waysTitle' => __('projects.page.ways.title'),
             'ways' => $isEmpty ? self::waysOf($project) : [],
             'files' => $files->getOrCall(Optional::create(...)),
-            'agents' => $files->isDefined() ? self::agentSectionOf($agents) : Optional::create(),
+            'agents' => $hasAgentSection ? self::agentSectionOf($agents) : Optional::create(),
             'chats' => Optional::create(),
             'docker' => $hasFiles ? $this->dockerSectionOf($project) : Optional::create(),
             'backups' => self::backupSectionOf($project)->getOrCall(Optional::create(...)),
@@ -258,6 +263,7 @@ final readonly class ProjectPageReader
             'key' => "{$agent->actorId}-{$index}",
             'text' => $agent->name,
             'line' => $agent->place,
+            'badge' => $agent->badge->getOrCall(Optional::create(...)),
             'state' => $agent->state->getOrCall(Optional::create(...)),
             'actions' => [...$agent->review],
         ]);

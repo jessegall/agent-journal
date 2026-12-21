@@ -71,7 +71,7 @@ function watchPresence(isWatched: boolean): void {
             <div class="pt-4 pb-7" data-project-sections>
                 <template v-if="sections.notices.length > 0">
                     <div class="flex flex-col gap-3 px-6 pb-4">
-                        <template v-for="notice in sections.notices" :key="notice.title">
+                        <template v-for="notice in sections.notices" :key="`${notice.title} ${notice.text}`">
                             <ProjectNotice :notice="notice" />
                         </template>
                     </div>

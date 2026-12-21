@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Support;
 
-use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -19,7 +18,6 @@ use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\StorageEntryData;
 use Domain\Projects\Enums\StorageEntryType;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\StorageContentsReader;
 use Illuminate\Support\Number;
@@ -30,7 +28,7 @@ use Illuminate\Support\Number;
  */
 final readonly class ProjectDeletionReader
 {
-    public function __construct(private StorageContentsReader $storageContents, private ActorNameReader $actorNames) {}
+    public function __construct(private StorageContentsReader $storageContents, private WorkingAgentReader $agents) {}
 
     /**
      * What would be lost with the copy, and the Delete that agrees to exactly that.
@@ -63,9 +61,7 @@ final readonly class ProjectDeletionReader
      */
     private function agentSectionOf(Project $project): ReaderSectionData
     {
-        $checkoutActorIds = $project->allWorkingCheckouts()->map(self::actorOf(...))->unique()->values()->all();
-        $actorIds = [...$checkoutActorIds, ...$project->folderAgentActorIds()];
-        $names = array_values($this->actorNames->namesOf($actorIds));
+        $names = array_values(array_column($this->agents->agentsOf($project), 'name', 'actorId'));
         $texts = Option::fromValue($names)->getOrElse([__('projects.project_delete_dialog.no_agent')]);
 
         return ReaderSectionData::ofTexts(__('projects.project_delete_dialog.agents'), $texts);
@@ -266,13 +262,5 @@ final readonly class ProjectDeletionReader
             StorageEntryType::Stash => __('projects.storage_delete_dialog.stash'),
             StorageEntryType::ReflogCommit => __('projects.storage_delete_dialog.reflog'),
         };
-    }
-
-    /**
-     * The actor whose checkout it is.
-     */
-    private static function actorOf(ProjectCheckout $checkout): string
-    {
-        return $checkout->actor_id;
     }
 }

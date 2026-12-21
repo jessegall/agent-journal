@@ -6,6 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
+use App\Http\Data\BadgeData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderStateData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -25,6 +26,7 @@ final class ProjectRowData extends JournalData
      * @param  string|Optional  $line
      * @param  string|Optional  $note
      * @param  ReaderStateData|Optional  $state
+     * @param  BadgeData|Optional  $badge
      * @param  string|Optional  $href
      * @param  Icon|Optional  $icon
      * @param  list<PageActionData>  $actions
@@ -35,6 +37,7 @@ final class ProjectRowData extends JournalData
         public readonly string|Optional $line = new Optional(),
         public readonly string|Optional $note = new Optional(),
         public readonly ReaderStateData|Optional $state = new Optional(),
+        public readonly BadgeData|Optional $badge = new Optional(),
         public readonly string|Optional $href = new Optional(),
         public readonly Icon|Optional $icon = new Optional(),
         #[DataCollectionOf(PageActionData::class)]

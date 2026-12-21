@@ -771,4 +771,5 @@ return [
     'page.ways.folder_line' => 'Choose the folder agents work in',
     'page.ways.empty' => 'Nowhere yet',
     'page.ways.empty_line' => 'Start with an empty folder on this server',
+    'page.moments.started' => ':name started working here',
 ];

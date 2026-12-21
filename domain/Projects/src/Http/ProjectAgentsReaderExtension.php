@@ -10,8 +10,6 @@ use App\Http\Data\ReaderStateData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Projects\Dto\WorkingAgent;
-use Domain\Projects\Events\ProjectEvent;
-use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Http\Support\WorkingAgentReader;
 use Domain\Projects\Models\Project;
 use Override;
@@ -44,7 +42,7 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
     public function reloadSignals(RecordReference $record): array
     {
         if ($record->isOf(Project::class)) {
-            return [ProjectEvent::class, StorageLockEvent::class];
+            return $this->agents->reloadSignals();
         }
 
         return [];

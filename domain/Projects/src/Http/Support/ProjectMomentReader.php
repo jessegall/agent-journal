@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\ProjectMomentData;
+use Domain\Projects\Dto\WorkingAgent;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Models\Project;
@@ -43,6 +44,27 @@ final readonly class ProjectMomentReader
                 ProjectMomentData::at(?, __('projects.page.moments.added')),
             ),
         ];
+    }
+
+    /**
+     * When each agent started that says so.
+     *
+     * @param  list<WorkingAgent>  $agents
+     * @return list<ProjectMomentData>
+     */
+    public static function startsOf(array $agents): array
+    {
+        $moments = [];
+
+        foreach ($agents as $agent) {
+            foreach ($agent->startedAt as $startedAt) {
+                $text = __('projects.page.moments.started', ['name' => $agent->name]);
+
+                $moments[] = ProjectMomentData::at($startedAt, $text);
+            }
+        }
+
+        return $moments;
     }
 
     /**

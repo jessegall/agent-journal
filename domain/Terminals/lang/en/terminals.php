@@ -12,6 +12,7 @@ return [
     'continuation.line' => ':chat in the terminal on :machine',
     'continuation.not_allowed' => 'This terminal may not continue this conversation.',
     'continuation.not_requested' => 'No terminal is waiting to continue this conversation. Try again from the terminal.',
+    'continuation.notice_title' => 'A terminal is waiting to continue',
     'continuation.section' => 'Terminals waiting to continue',
     'continuation.still_open' => 'Already open in another terminal.',
 
@@ -160,9 +161,12 @@ return [
     'run_without.question' => 'Run this agent without the terminal? It then runs in the journal and cannot go back to the terminal.',
     'run_without.still_open' => 'Close the terminal first.',
 
-    // ----------[ Terminal Texts ]----------
+    // ----------[ Subagent ]----------
 
     'subagent.stopped' => 'I had to stop: :reason',
+
+    // ----------[ Terminal Texts ]----------
+
     'terminal_texts.connection.in_git' => 'journal: Git keeps the journal connection of this folder:',
     'terminal_texts.connection.leftover_logins' => 'journal: earlier chats left logins inside this project:',
     'terminal_texts.connection.logins_out_of_git' => 'Take those out of Git with git rm --cached, and sign in to the driver again to replace the login.',
@@ -200,4 +204,8 @@ return [
     'terminal_texts.switch.current' => 'Current',
     'terminal_texts.switch.off' => 'Switching is off: no key is taken from the driver. Open the settings with journal settings.',
     'terminal_texts.switch.set' => ':key now opens the settings over a running driver.',
+
+    // ----------[ Project Agents ]----------
+
+    'project_agents.place' => 'In a terminal',
 ];

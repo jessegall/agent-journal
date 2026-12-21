@@ -27,8 +27,10 @@ use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Files\ClientFilesFile;
 use Domain\Terminals\Files\LoginFilesFile;
 use Domain\Terminals\Files\SkipFlagsFile;
+use Domain\Terminals\Http\Extensions\ContinuationPagePart;
 use Domain\Terminals\Http\Extensions\ContinuationReaderExtension;
 use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
+use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
 use Domain\Terminals\Menus\ConnectionMenu;
@@ -73,6 +75,8 @@ use Override;
         LocalSubagentRunner::class,
         TerminalAgentMenuExtension::class,
         ContinuationReaderExtension::class,
+        ContinuationPagePart::class,
+        TerminalProjectAgents::class,
         DisconnectedMenu::class,
         JournalOfflineMenu::class,
         LeftoverLoginsMenu::class,

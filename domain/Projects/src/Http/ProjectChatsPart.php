@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http;
 
-use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
@@ -17,6 +16,7 @@ use Domain\Projects\Contracts\ProjectPagePart;
 use Domain\Projects\Data\ProjectPageData;
 use Domain\Projects\Data\ProjectRowData;
 use Domain\Projects\Data\ProjectSectionData;
+use Domain\Projects\Http\Support\WorkingAgentReader;
 use Domain\Projects\Models\Project;
 use Override;
 
@@ -34,7 +34,7 @@ final readonly class ProjectChatsPart implements ProjectPagePart
     public function __construct(
         private InboxesApi $inboxes,
         private CurrentActor $current,
-        private ActorNameReader $names,
+        private WorkingAgentReader $agents,
     ) {}
 
     /**
@@ -43,17 +43,16 @@ final readonly class ProjectChatsPart implements ProjectPagePart
     #[Override]
     public function addTo(ProjectPageData $page, string $projectId): ProjectPageData
     {
-        $project = Project::query()->findOrFail($projectId);
-        $checkoutActorIds = $project->allWorkingCheckouts()->pluck('actor_id')->all();
-        $actorIds = array_values(array_unique([...$checkoutActorIds, ...$project->folderAgentActorIds()]));
+        $agents = $this->agents->agentsOf(Project::query()->findOrFail($projectId));
+        $names = array_column($agents, 'name', 'actorId');
 
-        if ($actorIds === []) {
+        if ($names === []) {
             return $page;
         }
 
         $chats = $this->inboxes->findMany(
             InboxFilters::shownTo($this->current->actor())
-                ->withAnyOf($actorIds)
+                ->withAnyOf(array_keys($names))
                 ->withMembers()
                 ->limit(self::SHOWN_MAXIMUM),
         );
@@ -62,7 +61,6 @@ final readonly class ProjectChatsPart implements ProjectPagePart
             return $page;
         }
 
-        $names = $this->names->namesOf($actorIds);
         $rowOf = static fn (InboxContract $chat): ProjectRowData => self::rowOf($chat, $names);
 
         return $page->withChats(ProjectSectionData::from([

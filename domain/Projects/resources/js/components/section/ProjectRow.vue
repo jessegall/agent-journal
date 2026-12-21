@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import PageActionButton from "@components/button/PageActionButton.vue";
+import Chip from "@components/display/Chip.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { ProjectRowData } from "@generated/types/projects";
@@ -36,6 +37,9 @@ defineProps<{
                 </template>
                 <template v-else>
                     <span class="font-medium wrap-anywhere text-text" v-text="row.text" />
+                </template>
+                <template v-if="row.badge">
+                    <Chip variant="faint" :title="row.badge.hint" data-item-badge>{{ row.badge.label }}</Chip>
                 </template>
                 <template v-if="row.state">
                     <StateBadge :label="row.state.label" :tone="row.state.tone" is-still />
