@@ -31,7 +31,7 @@ function choose(label: string, isChosen: boolean, takesSeveral: boolean): void {
     <div
         :role="takesSeveral ? 'group' : 'radiogroup'"
         :aria-label="label"
-        class="flex max-h-80 flex-col overflow-y-auto rounded-control border border-line-2 bg-surface"
+        class="flex flex-col overflow-hidden rounded-control border border-line-2 bg-surface"
     >
         <template v-for="choice in choices" :key="choice.label">
             <label
