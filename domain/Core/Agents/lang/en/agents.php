@@ -97,7 +97,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Agents work for you in the journal. Each keeps its own name, memories and work.',
+    'empty_notice.text' => 'Agents and their work',
     'empty_notice.title' => 'No agents yet',
 
     // ----------[ Filters ]----------
