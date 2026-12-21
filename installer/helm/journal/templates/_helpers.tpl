@@ -34,7 +34,11 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 {{/* Every connection between the journal's own pods: from, to and port, each allowed at both ends. */}}
 {{- define "journal.connections" -}}
 {{- $connections := list
-  (dict "name" "web-app" "from" "web" "to" "journal" "port" 54706)
+  (dict "name" "web-journal" "from" "web" "to" "journal" "port" 54706)
+  (dict "name" "web-app" "from" "web" "to" "app" "port" 54706)
+  (dict "name" "app-reverb" "from" "app" "to" "reverb" "port" 54705)
+  (dict "name" "app-postgres" "from" "app" "to" "postgres" "port" 5432)
+  (dict "name" "app-redis" "from" "app" "to" "redis" "port" 6379)
   (dict "name" "web-reverb" "from" "web" "to" "reverb" "port" 54705)
   (dict "name" "journal-web" "from" "journal" "to" "web" "port" 54700)
   (dict "name" "journal-signals" "from" "journal" "to" "web" "port" 6379)
@@ -91,8 +95,8 @@ imagePullSecrets: [{name: {{ . | quote }}}]
   volumeMounts:
     - {name: start, mountPath: /opt/journal, readOnly: true}
     - {name: {{ .name }}-heartbeat, mountPath: /tmp/journal-worker}
-    - {name: agent-docker-socket, mountPath: /run/agent-docker}
-    - {name: credentials-socket, mountPath: /run/journal-credentials}
+    - {name: installation-data, subPath: sockets/agent-docker, mountPath: /run/agent-docker}
+    - {name: installation-data, subPath: sockets/credentials, mountPath: /run/journal-credentials}
     - {name: journal-network, mountPath: /run/journal-network, readOnly: true}
     - {name: installation-data, mountPath: /app/storage/installation, readOnly: true}
     {{- if eq .name "signal-listener" }}
@@ -101,4 +105,53 @@ imagePullSecrets: [{name: {{ . | quote }}}]
     - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}
     - {name: work-data, subPath: exports, mountPath: /app/project-exports}
     {{- include "journal.sharedFolders" . | nindent 4 }}
+{{- end }}
+
+{{/* The app that answers the pages, in the runtime pod and in the copy beside it that takes over while either restarts. */}}
+{{- define "journal.app" -}}
+- name: app
+  image: {{ .Values.images.app | quote }}
+  imagePullPolicy: {{ .Values.pullPolicy }}
+  command: ["sh", "/opt/journal/client.sh"]
+  args: ["sh", ".docker/app/serve.sh"]
+  resources: {{ .Values.resources.app | toJson }}
+  {{- include "journal.php" . | nindent 2 }}
+  ports: [{containerPort: 54706}]
+  # It takes visitors once it has shown a page, so the first of them does not wait for its code to be read in.
+  startupProbe:
+    httpGet:
+      path: /login
+      port: 54706
+      httpHeaders: [{name: Host, value: {{ include "journal.authority" . | quote }}}]
+    periodSeconds: 5
+    timeoutSeconds: 30
+    failureThreshold: 60
+  # A machine that starts everything at once answers slowly, which is no reason to take away the copy that answers.
+  readinessProbe: {httpGet: {path: /up, port: 54706}, periodSeconds: 5, timeoutSeconds: 15, failureThreshold: 4}
+  # A pod that goes is taken off its Service first, so no request reaches it any more.
+  lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
+  volumeMounts:
+    - {name: start, mountPath: /opt/journal, readOnly: true}
+    - {name: release, mountPath: /app/.installed-commit, subPath: commit, readOnly: true}
+    - {name: journal-network, mountPath: /run/journal-network, readOnly: true}
+    - {name: installation-data, subPath: sockets/agent-docker, mountPath: /run/agent-docker}
+    - {name: installation-data, subPath: sockets/credentials, mountPath: /run/journal-credentials}
+    - {name: installation-data, mountPath: /app/storage/installation, readOnly: true}
+    {{- range $path := list "reset" "resources" "github-cli" "updates" }}
+    - {name: installation-data, subPath: {{ $path }}, mountPath: /app/storage/installation/{{ $path }}}
+    {{- end }}
+    - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}
+    - {name: work-data, subPath: exports, mountPath: /app/project-exports}
+    - {name: work-data, subPath: driver-stdio, mountPath: /srv/journal/driver-stdio, readOnly: true}
+    {{- range $path := list "accounts" "session-skills" "uploads" }}
+    - {name: work-data, subPath: {{ $path }}, mountPath: /srv/journal/{{ $path }}}
+    {{- end }}
+{{- end }}
+
+{{/* The label of the pods that answer the pages. A runtime pod from before there was a copy of the app beside it does not
+have it, and answers alone until that copy does. */}}
+{{- define "journal.answering" -}}
+{{- $runtime := lookup "apps/v1" "StatefulSet" .Release.Namespace "journal" -}}
+{{- $isAlone := and $runtime (not (dig "spec" "template" "metadata" "labels" "journal-answers" "" $runtime)) -}}
+{{- if and (eq .Values.stage "beside") $isAlone }}journal-role: journal{{ else }}journal-answers: pages{{ end -}}
 {{- end }}

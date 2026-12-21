@@ -1,0 +1,118 @@
+<script setup lang="ts">
+import { usePoll } from "@inertiajs/vue3";
+import { computed, watch } from "vue";
+import WayCards from "@components/list/WayCards.vue";
+import RecordReader from "@components/reader/RecordReader.vue";
+import ProjectFacts from "../section/ProjectFacts.vue";
+import ProjectFiles from "../section/ProjectFiles.vue";
+import ProjectMoments from "../section/ProjectMoments.vue";
+import ProjectNotice from "../section/ProjectNotice.vue";
+import ProjectSection from "../section/ProjectSection.vue";
+import type { RecordReaderData } from "@generated/types/core";
+import type { ProjectShowPage } from "@generated/types/projects";
+
+/**
+ * A project beside its list: the record reader with the state of the project under its title, then what is wrong, its
+ * sections in two columns where there is room, and how to remove it at the end.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<Pick<Required<ProjectShowPage>, "reader" | "sections">>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+const PRESENCE_INTERVAL = 15_000;
+
+// ----------[ Composables ]----------
+
+const presence = usePoll(PRESENCE_INTERVAL, { only: ["sections"] }, { autoStart: false, background: "pause" });
+
+// ----------[ Computed ]----------
+
+const titled = computed<RecordReaderData>(() => ({
+    ...props.reader,
+    state: props.sections.state,
+    facts: props.sections.facts,
+    body: undefined,
+    fields: [],
+    notices: [],
+    sections: [],
+    factSections: [],
+}));
+
+const mainSections = computed(() =>
+    [props.sections.agents, props.sections.chats].filter((section) => section !== undefined),
+);
+
+const sideSections = computed(() =>
+    [props.sections.docker, props.sections.backups].filter((section) => section !== undefined),
+);
+
+const hasMain = computed(() => props.sections.files !== undefined || mainSections.value.length > 0);
+
+// ----------[ Watchers ]----------
+
+watch(() => props.sections.hasWatchedComputer, watchPresence, { immediate: true });
+
+// ----------[ Methods ]----------
+
+function watchPresence(isWatched: boolean): void {
+    if (isWatched) presence.start();
+    else presence.stop();
+}
+</script>
+
+<template>
+    <RecordReader :reader="titled" is-main-first>
+        <template #main>
+            <div class="pt-4 pb-7" data-project-sections>
+                <template v-if="sections.notices.length > 0">
+                    <div class="flex flex-col gap-3 px-6 pb-4">
+                        <template v-for="notice in sections.notices" :key="`${notice.title} ${notice.text}`">
+                            <ProjectNotice :notice="notice" />
+                        </template>
+                    </div>
+                </template>
+                <template v-if="sections.ways.length > 0">
+                    <div class="flex flex-col gap-3 px-6 pb-5">
+                        <p class="text-body text-text" v-text="sections.waysTitle" />
+                        <WayCards :ways="sections.ways" />
+                    </div>
+                </template>
+                <div
+                    class="border-t border-line"
+                    :class="{
+                        '@min-[700px]:grid @min-[700px]:grid-cols-[minmax(0,1fr)_300px] @min-[1100px]:grid-cols-[minmax(0,1fr)_400px]':
+                            hasMain,
+                    }"
+                >
+                    <template v-if="hasMain">
+                        <div class="min-w-0 divide-y divide-line" data-project-main>
+                            <template v-if="sections.files"><ProjectFiles :files="sections.files" /></template>
+                            <template v-for="section in mainSections" :key="section.title">
+                                <ProjectSection :section="section" />
+                            </template>
+                        </div>
+                    </template>
+                    <div
+                        class="min-w-0 divide-y divide-line"
+                        :class="{
+                            'border-t border-line @min-[700px]:border-t-0 @min-[700px]:border-l': hasMain,
+                        }"
+                        data-project-side
+                    >
+                        <template v-for="section in sideSections" :key="section.title">
+                            <ProjectSection :section="section" />
+                        </template>
+                        <ProjectMoments :title="sections.momentsTitle" :moments="sections.moments" />
+                        <ProjectFacts :title="sections.factsTitle" :fields="sections.fields" />
+                    </div>
+                </div>
+                <div class="border-y border-line"><ProjectSection :section="sections.removal" is-outlined /></div>
+            </div>
+        </template>
+    </RecordReader>
+</template>

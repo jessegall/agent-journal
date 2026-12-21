@@ -36,7 +36,22 @@ final class RepositoryImportRefused extends DomainRefusal
     }
 
     /**
-     * The refusal when GitHub does not list the account's repositories.
+     * The refusal of a branch the repository does not have, or no longer.
+     */
+    public static function branchGone(string $repository, string $branch): self
+    {
+        return new self(
+            'import.branch_gone',
+            __('integrations.repository_import_refused.branch_gone', [
+                'branch' => $branch,
+                'repository' => $repository,
+            ]),
+            'branch',
+        );
+    }
+
+    /**
+     * The refusal when GitHub does not list the account's repositories or the branches of one.
      */
     public static function listingFailed(): self
     {

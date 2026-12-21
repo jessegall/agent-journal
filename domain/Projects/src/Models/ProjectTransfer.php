@@ -278,6 +278,14 @@ final class ProjectTransfer extends ChildModel
     }
 
     /**
+     * How many files the transfer moves.
+     */
+    public function countChosen(): int
+    {
+        return count($this->chosenPaths());
+    }
+
+    /**
      * The files the transfer moves: those the owner chose, or else every change of the preview in its direction that only
      * one side made to a tracked file.
      *
@@ -494,5 +502,16 @@ final class ProjectTransfer extends ChildModel
     protected function forOperation(Builder $query, string $operationId): void
     {
         $query->where('operation_id', $operationId);
+    }
+
+    /**
+     * Limits the records to those that moved their files.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function completed(Builder $query): void
+    {
+        $query->where('status', ProjectTransferStatus::Completed);
     }
 }

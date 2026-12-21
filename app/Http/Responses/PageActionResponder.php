@@ -92,9 +92,9 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
      * {@inheritDoc}
      */
     #[Override]
-    public function backWithDialog(DialogReferenceData $dialog): RedirectResponse
+    public function backWithDialog(DialogReferenceData $dialog, array $values = []): RedirectResponse
     {
-        $this->flashDialog($dialog);
+        $this->flashDialog($dialog, $values);
 
         return $this->redirect->back();
     }
@@ -111,11 +111,18 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
     }
 
     /**
-     * Opens the dialog over the next page.
+     * Opens the dialog over the next page, read with the values.
+     *
+     * @param  DialogReferenceData  $dialog
+     * @param  array<string, string>  $values
+     * @return void
      */
-    private function flashDialog(DialogReferenceData $dialog): void
+    private function flashDialog(DialogReferenceData $dialog, array $values = []): void
     {
-        $this->inertia->flash(OpenDialogReader::VALUE_NAME, $dialog->toArray());
+        $this->inertia->flash(OpenDialogReader::VALUE_NAME, [
+            ...$dialog->toArray(),
+            'values' => $values,
+        ]);
     }
 
     /**

@@ -53,17 +53,7 @@ final class CheckoutScriptTest extends EngineTestCase
 
         $this->git(['init', '-q', '-b', 'main']);
 
-        $this->git([
-            '-c',
-            'user.email=a@example.com',
-            '-c',
-            'user.name=A',
-            'commit',
-            '-q',
-            '--allow-empty',
-            '-m',
-            'one',
-        ]);
+        $this->commit('one');
 
         $this->base = trim($this->git(['rev-parse', 'HEAD'])->output());
     }
@@ -87,6 +77,32 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertStringContainsString('branch '.self::BRANCH, $result->output());
         $this->assertStringContainsString(self::BRANCH, $branches);
+    }
+
+    public function test_a_separate_copy_starts_from_the_branch_the_project_stands_on(): void
+    {
+        $this->git(['checkout', '-q', '-b', 'version-6']);
+        $this->commit('two');
+
+        $commit = trim($this->git(['rev-parse', 'HEAD'])->output());
+        $copy = "{$this->root}/copy";
+
+        File::ensureDirectoryExists($copy);
+
+        $result = Process::env([
+            'MODE' => 'copy',
+            'SOURCE' => "{$this->root}/project",
+            'COPY' => $copy,
+            'BRANCH' => self::BRANCH,
+            'AGENT_OWNER' => '0:0',
+        ])->run(['sh', base_path(self::SCRIPT)])->throw();
+
+        $branches = Process::path($copy)->run(['git', 'branch', '--format=%(refname:short)'])->throw()->output();
+
+        $this->assertNotSame($this->base, $commit);
+        $this->assertStringContainsString("commit {$commit}\n", $result->output());
+        $this->assertStringContainsString('branch '.self::BRANCH, $result->output());
+        $this->assertSame([self::BRANCH, 'version-6'], explode("\n", trim($branches)));
     }
 
     public function test_a_worktree_locked_for_something_else_fails_closed(): void
@@ -200,6 +216,24 @@ final class CheckoutScriptTest extends EngineTestCase
         );
 
         $this->assertFileDoesNotExist("{$folder}/watcher-ran");
+    }
+
+    /**
+     * Makes an empty commit in the temporary project.
+     */
+    private function commit(string $message): void
+    {
+        $this->git([
+            '-c',
+            'user.email=a@example.com',
+            '-c',
+            'user.name=A',
+            'commit',
+            '-q',
+            '--allow-empty',
+            '-m',
+            $message,
+        ]);
     }
 
     /**

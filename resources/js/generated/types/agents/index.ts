@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, ReaderSettingData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, DriverRunToolCall, DriverRunFileChangeResource, DriverRunHookCallResource } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, ReaderSettingData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, DriverRunToolCall, DriverRunFileChangeResource, DriverRunHookCallResource } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -200,6 +200,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type AgentResource = {
 readonly id: string,
@@ -373,6 +374,13 @@ readonly newestTool: DriverRunHookCallResource | null,
 readonly result: string | null,
 readonly startedAt: string,
 readonly changedAt: string,
+};
+export type SubagentStartOptions = {
+readonly provider: string,
+readonly model: string,
+readonly effort: string,
+readonly name: string,
+readonly isWriter: boolean,
 };
 export type SubagentStatus = 'running' | 'waiting' | 'interrupted' | 'finished';
 export type SubagentType = 'journal' | 'native';

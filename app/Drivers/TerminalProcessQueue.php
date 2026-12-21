@@ -29,8 +29,9 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     public function __construct(private CacheManager $cache) {}
 
     /**
-     * Adds a start for the agent's waiter.
+     * {@inheritDoc}
      */
+    #[Override]
     public function addStart(string $actorId, TerminalProcessStartData $start): void
     {
         $this->add($actorId, TerminalProcessWorkData::ofStart($start));

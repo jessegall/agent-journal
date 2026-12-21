@@ -1,4 +1,4 @@
-import { RecordReaderData, BreadcrumbData, PanelItemData, ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
+import { RecordReaderData, BreadcrumbData, PanelItemData, ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, BadgeData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
 import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ChatPlanPage = {
 phases?: PlanPhasesData,
@@ -127,6 +127,7 @@ readonly group: ListItemGroupData | null,
 readonly note: string | null,
 readonly settings: ReaderSettingData[],
 readonly number: number | null,
+readonly badge: BadgeData | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -172,6 +173,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type PlanResource = {
 readonly id: string,

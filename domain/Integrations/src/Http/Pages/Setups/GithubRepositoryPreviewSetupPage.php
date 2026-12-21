@@ -9,6 +9,7 @@ use App\Engine\Options\Some;
 use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\Route;
+use Domain\Integrations\Data\BranchPickerData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Http\Resolvers\RepositoryPreviewResolver;
 use Override;
@@ -20,7 +21,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The setup's preview of the chosen repository: its branch and commit, cloned when you confirm.
+ * The setup's preview of the chosen repository: choose its branch and confirm to clone it.
  */
 #[TypeScript]
 #[Route('/setup/github/repositories/preview', 'setup.connect.github.repositories.preview')]
@@ -30,11 +31,19 @@ final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
     public RepositoryPreviewResolver $previews;
 
     /**
-     * The repository, its branch and the commit at its tip.
+     * The repository, its default branch and the commit at its tip.
      */
     #[Computed]
     public ClosureLazy|RepositoryPreviewData $preview {
         get => Lazy::closure($this->previews->preview(...));
+    }
+
+    /**
+     * The branches to choose from, with the texts of the field.
+     */
+    #[Computed]
+    public ClosureLazy|BranchPickerData $branchPicker {
+        get => Lazy::closure($this->previews->branchPicker(...));
     }
 
     /**
@@ -77,7 +86,7 @@ final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return $this->previews->preview()->line();
+        return BranchPickerData::line();
     }
 
     /**

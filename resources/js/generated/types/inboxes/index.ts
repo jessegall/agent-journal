@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData } from '../core';
 export type ArchiveFilter = 'active' | 'archived';
 export type CreateInboxData = {
 readonly label: string,
@@ -37,6 +37,7 @@ readonly id: string,
 readonly inboxId: string,
 readonly actorId: string,
 readonly createdAt: string,
+readonly access: InboxAccess,
 readonly isHidden: boolean,
 readonly openedAt: string,
 readonly tabPosition: number,
@@ -70,6 +71,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type InboxResource = {
 readonly id: string,

@@ -1,0 +1,132 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Scripts;
+
+use Domain\Terminals\Tests\Support\BundlesWaiter;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\MockServer;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * A subagent without a window, run for real with a mock driver: its turns, a stop, a failure, and its start by the waiter
+ * beside its parent.
+ */
+#[ScriptTest('domain/Terminals/resources/terminal/lib/headless.sh')]
+final class HeadlessScriptTest extends EngineTestCase
+{
+    use BundlesWaiter;
+
+    /**
+     * What the mock driver is started with each time, after the session it goes on in.
+     */
+    private const string FLAGS = '--json --skip-git-repo-check --dangerously-bypass-hook-trust --model gpt-6-luna --config model_reasoning_effort="low" --skip -';
+
+    /**
+     * A journal command that can start subagents: it writes what a subagent was given to the file RESULT names.
+     */
+    private const string LAUNCHER = <<<'SH'
+        . "$JOURNAL_BUNDLE/lib/headless.sh"
+        case $1 in
+            subagents) start_waiting_subagents "$(head -n 1 "$JOURNAL_ORIGIN_FILE")" ;;
+            subagent) printf '%s token=%s parent=%s\n' "$(cat)" "${JOURNAL_TOKEN:-}" "${JOURNAL_PARENT_PID:+known}" > "$RESULT" ;;
+        esac
+        SH;
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_every_line_is_a_turn_on_one_session_and_a_stopped_turn_is_no_failure(): void
+    {
+        $this->assertSame([
+            'exec '.self::FLAGS.' < first line',
+            'exec resume thread-1 '.self::FLAGS.' < second line',
+            'exec resume thread-1 '.self::FLAGS.' < a long turn',
+            'failure=',
+        ], $this->turnsOfSubagent([]));
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_a_turn_the_driver_fails_ends_the_subagent_with_what_the_driver_said(): void
+    {
+        $turns = $this->turnsOfSubagent(['AFTER' => 'failure']);
+
+        $this->assertSame('failure=Not signed in.', array_last($turns));
+    }
+
+    public function test_a_terminal_starts_a_subagent_with_the_newest_command_that_can_and_without_its_parents_session(): void
+    {
+        $folder = sys_get_temp_dir().'/subagent-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/chat");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => "{$folder}/report.jsonl",
+            'PROCESS_COMMAND' => File::get(base_path('domain/Terminals/resources/terminal/run-subagents.sh')),
+            'SUBAGENT_SESSION' => 'run9',
+        ]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        $waiter = $this->waiterIn($folder, 'codex');
+
+        $newest = "{$folder}/.local/share/journal/newest";
+
+        File::ensureDirectoryExists("{$newest}/lib");
+        File::copy(base_path('domain/Terminals/resources/terminal/lib/headless.sh'), "{$newest}/lib/headless.sh");
+        File::put("{$newest}/launcher.sh", self::LAUNCHER);
+
+        $result = Process::env([
+            'HOME' => $folder,
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_SERVER_FOLDER' => $folder,
+            'JOURNAL_TOKEN' => 'token-of-the-parent',
+            'RESULT' => "{$folder}/result",
+        ])
+            ->timeout(20)
+            ->run(['sh', '-c', 'sh "$0" codex "$1" & sleep 4', $waiter, "{$folder}/chat"]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame("{\"session\":\"run9\"} token= parent=known\n", File::get("{$folder}/result"));
+    }
+
+    #[TestWith(['nothing', ['on journal/ada-1', 'again on journal/ada-1']])]
+    #[TestWith(['a file', ['on journal/ada-1', 'copy kept', 'branch kept', 'again on journal/ada-1']])]
+    #[TestWith(['a commit', ['on journal/ada-1', 'copy kept', 'branch kept', 'again on journal/ada-1']])]
+    /**
+     * @param  list<string>  $expected
+     */
+    public function test_a_copy_goes_away_with_the_subagent_only_when_nothing_in_it_is_lost(string $left, array $expected): void
+    {
+        $folder = sys_get_temp_dir().'/subagent-copy-'.Str::random(8);
+        $result = Process::run(['sh', base_path('tests/Fixtures/Terminals/subagent-copy.sh'), $folder, base_path(), $left]);
+
+        $this->assertSame($expected, explode("\n", trim($result->output())), $result->errorOutput());
+    }
+
+    /**
+     * The turns the mock driver took, with why the subagent ended after them.
+     *
+     * @param  array<string, string>  $environment
+     * @return list<string>
+     */
+    private function turnsOfSubagent(array $environment): array
+    {
+        $result = Process::env($environment)->timeout(40)->run([
+            'sh',
+            base_path('tests/Fixtures/Terminals/headless-subagent.sh'),
+            sys_get_temp_dir().'/headless-'.Str::random(8),
+            base_path(),
+        ]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        return explode("\n", trim($result->output()));
+    }
+}

@@ -180,6 +180,10 @@ layout?: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type BadgeData = {
+readonly label: string,
+readonly hint: string,
+};
 export type BehindAgent = {
 readonly actorId: string,
 readonly failure: string | null,
@@ -710,6 +714,7 @@ readonly actorId: string,
 readonly currentTurnId: string | null,
 readonly subject: string,
 readonly tokenHash: string,
+readonly reusedTokenHash: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly isEnded: boolean,
@@ -1019,6 +1024,11 @@ hasTopBar: boolean,
 export type JournalData = object;
 export type JournalDto = object;
 export type JournalResource = object;
+export type KeptDriverData = {
+readonly folder: string,
+readonly digest: string,
+readonly tokenHash: string,
+};
 export type KeptPropsData = {
 readonly from: string,
 readonly names: string[],
@@ -1562,6 +1572,7 @@ readonly group: ListItemGroupData | null,
 readonly note: string | null,
 readonly settings: ReaderSettingData[],
 readonly number: number | null,
+readonly badge: BadgeData | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -1790,6 +1801,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type RecordServedRequestData = {
 readonly method: string,
@@ -2495,6 +2507,18 @@ readonly key: string,
 export type TerminalProcessWorkData = {
 readonly starts: TerminalProcessStartData[],
 readonly stops: string[],
+readonly subagents: TerminalSubagentStartData[],
+};
+export type TerminalSubagentStartData = {
+readonly session: string,
+readonly token: string,
+readonly driver: string,
+readonly driverLabel: string,
+readonly model: string,
+readonly effort: string,
+readonly skipFlag: string,
+readonly branch: string,
+readonly previousRun: string,
 };
 export type TextBlockData = {
 readonly html: string | null,

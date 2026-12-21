@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Commands\StartLocalSubagent;
+
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
+use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Terminals\Data\CreateTerminalChatData;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\LocalSubagentLauncher;
+use Generator;
+use Illuminate\Support\Str;
+
+#[Handles(StartLocalSubagentCommand::class)]
+final readonly class StartLocalSubagentHandler extends CommandHandler
+{
+    public function __construct(
+        private ActorResolver $actors,
+        private AgentsApi $agents,
+        private CommandBus $commands,
+        private CurrentActor $current,
+        private LocalSubagentLauncher $launcher,
+        private ProjectsApi $projects,
+    ) {}
+
+    /**
+     * Starts the conversation on the user's own login of the driver, and the terminal chat of the subagent with the same
+     * answer to permission questions as its parent's.
+     *
+     * @return Generator<int, PublishAgentFilesCommand, mixed, StartedConversationData>
+     */
+    public function handle(StartLocalSubagentCommand $command): Generator
+    {
+        $options = $command->options;
+        $parentChat = TerminalChat::query()->forAgent($command->parentActorId)->firstOrFail();
+        $project = $this->projects->findOrFailById($parentChat->project_id);
+
+        $conversation = $this->agents->startConversation(
+            $this->localAccountIdOf($parentChat->owner_id, $options->provider),
+            label: $options->name,
+            driver: $options->provider->terminalDriver(),
+            model: $options->model,
+            effort: $options->effort,
+            name: $options->name,
+        );
+
+        $agentActorId = $conversation->agentActorId;
+        $start = $this->launcher->openRun($agentActorId, $conversation->inbox->id, $project, $options->provider);
+
+        $chat = TerminalChat::create(
+            $this->actors->actorOf($parentChat->owner_id),
+            $project,
+            $this->actors->actorOf($agentActorId),
+            $conversation->inbox,
+            $start->run,
+            CreateTerminalChatData::new(
+                strtolower((string) Str::ulid()),
+                skipsPermissions: $parentChat->skips_permissions,
+                parentActorId: $command->parentActorId,
+                copyBranch: $options->isWriter ? LocalSubagentLauncher::branchFor($options->name, $agentActorId) : null,
+            ),
+        );
+
+        $this->launcher->launch($chat, $start, $options->provider, new None());
+
+        yield new PublishAgentFilesCommand([$agentActorId]);
+
+        return $conversation;
+    }
+
+    /**
+     * The user's account of the driver's login on this machine, made when they have none yet.
+     */
+    private function localAccountIdOf(string $ownerId, AccountProvider $provider): string
+    {
+        foreach (Account::query()->localOf($ownerId, $provider)->option() as $account) {
+            return $account->id;
+        }
+
+        $accountId = (string) Str::ulid();
+
+        $this->current->actingAs($ownerId, fn (): mixed => $this->commands->dispatch(
+            new CreateLocalAccountCommand($accountId, CreateLocalAccountData::new($provider)),
+        ));
+
+        return $accountId;
+    }
+}

@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Runners;
+
+use App\Drivers\Codex\CodexAccountProvider;
+use App\Drivers\Codex\TerminalDriver;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
+use Domain\Delegation\Data\DispatchAgentData;
+use Domain\Delegation\Data\DispatchedAgentData;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
+use Domain\Terminals\Data\TerminalSubagentStartData;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Runners\LocalSubagentRunner;
+use Domain\Terminals\Support\LocalSubagentQueue;
+use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Support\Str;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(LocalSubagentRunner::class)]
+final class LocalSubagentRunnerTest extends EngineTestCase
+{
+    use ResolvesMessages;
+    use StartsTerminalChats;
+
+    public function test_a_subagent_of_an_agent_in_a_terminal_is_started_by_that_terminal_and_not_in_a_container(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $child = Agent::query()->findOrFail($receipt->agentId);
+        $chat = TerminalChat::query()->forAgent($child->actor_id)->sole();
+        $start = $this->startsOf($parent)[0];
+
+        $this->assertSame(
+            ['codex', 'gpt-6-luna', 'low', '', ''],
+            [$start->driver, $start->model, $start->effort, $start->branch, $start->previousRun],
+        );
+
+        $run = DriverRun::query()->withToken($start->token)->sole();
+
+        $this->assertSame([$chat->driver_run_id, $child->actor_id, DriverRunType::Terminal], [$run->id, $run->actor_id, $run->type]);
+        $this->assertSame(TerminalDriver::class, $child->driver);
+        $this->assertSame($parent->agent_actor_id, $chat->parent_actor_id->get());
+        $this->assertTrue($receipt->checkout->isEmpty());
+        $this->assertSame([], $this->startsOf($parent));
+    }
+
+    public function test_a_subagent_that_may_change_files_gets_a_branch_of_its_own_and_keeps_it(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent, ['write']);
+        $chat = TerminalChat::query()->forAgent(Agent::query()->findOrFail($receipt->agentId)->actor_id)->sole();
+        $first = $this->startsOf($parent)[0]->branch;
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->dispatch(new StartLocalSubagentAgainCommand($chat->id));
+
+        $this->assertStringStartsWith('journal/ada-', $first);
+        $this->assertSame($first, $this->startsOf($parent)[0]->branch);
+    }
+
+    public function test_a_message_to_a_subagent_whose_program_ended_starts_it_again_on_its_session(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $child = Agent::query()->findOrFail($receipt->agentId);
+        $chat = TerminalChat::query()->forAgent($child->actor_id)->sole();
+        $firstRunId = $chat->driver_run_id;
+
+        $this->startsOf($parent);
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+
+        $message = $this->domain(InboxesApi::class)->send($chat->inbox_id, 'One more thing.');
+
+        $this->app->call([new ReplyToMessage($child->actor_id, $chat->inbox_id, $message->id), 'handle']);
+        $this->app->call([new ReplyToMessage($child->actor_id, $chat->inbox_id, $message->id), 'handle']);
+
+        $starts = $this->startsOf($parent);
+
+        $this->assertCount(1, $starts);
+        $this->assertSame(strtolower($firstRunId), $starts[0]->previousRun);
+        $this->assertTrue($chat->refresh()->isOpen());
+    }
+
+    public function test_a_subagent_that_had_to_stop_tells_its_parent_why(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $start = $this->startsOf($parent)[0];
+
+        $this->withToken($start->token)
+            ->post('/terminal/sessions/end', ['failure' => 'Not signed in.'])
+            ->assertNoContent();
+
+        $this->assertStringContainsString('Not signed in.', $this->bodiesWrittenBy($receipt->inboxId, Agent::query()->findOrFail($receipt->agentId)->actor_id)[0]);
+    }
+
+    public function test_a_subagent_runs_on_the_login_its_user_has_on_that_computer(): void
+    {
+        $parent = $this->startedParent();
+        $login = (string) Str::ulid();
+        $this->asActor($parent->owner_id, fn (): mixed => $this->dispatch(
+            new CreateLocalAccountCommand($login, CreateLocalAccountData::new(new CodexAccountProvider())),
+        ));
+
+        $receipt = $this->dispatchedBy($parent);
+
+        $this->assertSame($login, Agent::query()->findOrFail($receipt->agentId)->account_id);
+    }
+
+    public function test_the_terminal_is_told_as_of_any_command_and_takes_the_subagent_once(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+
+        $starts = $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertOk()->json('starts');
+
+        $this->assertStringContainsString('launcher.sh" subagents', $starts[0]['command']);
+
+        $child = Agent::query()->findOrFail($receipt->agentId);
+        $session = strtolower(TerminalChat::query()->forAgent($child->actor_id)->sole()->driver_run_id);
+
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonPath('subagents.0.session', $session);
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertExactJson(['subagents' => []]);
+    }
+
+    public function test_a_terminal_that_cannot_start_a_subagent_says_so_to_the_parent(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'), ['unable' => 1])->assertOk();
+
+        $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+
+        $this->assertStringContainsString('choose Update', $this->bodiesWrittenBy($receipt->inboxId, $child)[0]);
+    }
+
+    /**
+     * The chat of an agent that works in a terminal.
+     */
+    private function startedParent(): TerminalChat
+    {
+        $run = $this->startedClaudeChat();
+
+        return TerminalChat::query()->forAgent($run->actorId)->sole();
+    }
+
+    /**
+     * @param  TerminalChat  $parent
+     * @param  list<string>  $tools
+     * @return DispatchedAgentData
+     */
+    private function dispatchedBy(TerminalChat $parent, array $tools = ['read']): DispatchedAgentData
+    {
+        $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
+            name: 'Critic',
+            driver: new CodexAccountProvider(),
+            model: 'gpt-6-luna',
+            brief: 'Judge it.',
+            effort: 'low',
+            access: ProfileAccessData::from(['tools' => $tools]),
+        )));
+
+        return $this->asActor($parent->agent_actor_id, function () use ($parent, $profile): DispatchedAgentData {
+            $this->app->make(CurrentRun::class)->enter($parent->driverRun->asResource());
+
+            return $this->dispatch(new DispatchAgentCommand($profile->id, DispatchAgentData::new('Ada', 'Judge the plan.')));
+        });
+    }
+
+    /**
+     * The subagents that wait for the parent's terminal to start them.
+     *
+     * @param  TerminalChat  $parent
+     * @return list<TerminalSubagentStartData>
+     */
+    private function startsOf(TerminalChat $parent): array
+    {
+        return $this->app->make(LocalSubagentQueue::class)->take($parent->agent_actor_id);
+    }
+}

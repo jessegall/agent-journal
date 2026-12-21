@@ -56,6 +56,7 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  bool  $hasFoldedBody
      * @param  ReaderTextPartData|Optional  $textPart  what a domain draws over the body and lists beside the facts
      * @param  ReaderSectionPartData|Optional  $sectionPart  the section a domain adds right below the body
+     * @param  Option<BadgeData>  $badge
      */
     public function __construct(
         public readonly string $title,
@@ -91,6 +92,7 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly bool $hasFoldedBody = false,
         public readonly ReaderTextPartData|Optional $textPart = new Optional(),
         public readonly ReaderSectionPartData|Optional $sectionPart = new Optional(),
+        public readonly Option $badge = new None(),
     ) {}
 
     /**
@@ -150,6 +152,16 @@ class RecordReaderData extends JournalData implements Contextual
     public function withMeta(string $meta): static
     {
         return clone ($this, ['meta' => $meta]);
+    }
+
+    /**
+     * The reader with a word that marks its record before its state; none leaves it out.
+     *
+     * @param  Option<BadgeData>  $badge
+     */
+    public function withBadge(Option $badge): static
+    {
+        return clone ($this, ['badge' => $badge]);
     }
 
     /**

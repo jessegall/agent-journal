@@ -29,7 +29,12 @@ interface DriverConnection
     public function endInput(): void;
 
     /**
-     * Closes the connection to the driver.
+     * Closes the connection after a turn that ended well, and leaves the driver open for the next one when it may stay.
+     */
+    public function letGo(): void;
+
+    /**
+     * Closes the connection to the driver, which ends it.
      */
     public function close(): void;
 }

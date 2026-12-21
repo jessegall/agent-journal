@@ -4,16 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages;
 
+use App\Engine\Options\Option;
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Attributes\RecordReader;
+use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
+use Domain\Projects\Data\ProjectPageData;
 use Domain\Projects\Http\Dialogs\CheckoutChangesDialog;
 use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
 use Domain\Projects\Http\Layouts\ProjectsPageLayout;
 use Domain\Projects\Http\Requests\ProjectRequest;
+use Domain\Projects\Http\Support\ProjectPageReader;
 use Inertia\LiveProp;
+use Override;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -33,4 +40,34 @@ final class ProjectShowPage extends ProjectsPageLayout
 
     #[RecordReader(ProjectRequest::class)]
     public LiveProp|RecordReaderData $reader;
+
+    #[Hidden, FromContainer(ProjectPageReader::class)]
+    public ProjectPageReader $pages;
+
+    /**
+     * The sections of the project, read again after each event of a domain that shows something in them.
+     */
+    #[Computed]
+    public LiveProp|ProjectPageData $sections {
+        get => DataResolver::liveReadOf($this->readSections(...), $this->pages->reloadSignals());
+    }
+
+    /**
+     * The project's own reader, with its sections in place of the lines of the record.
+     *
+     * @return Option<PageComponentData>
+     */
+    #[Override]
+    protected function slotComponent(): Option
+    {
+        return self::relativeComponent('components/reader/ProjectReader');
+    }
+
+    /**
+     * What the page shows of the project.
+     */
+    private function readSections(): ProjectPageData
+    {
+        return $this->pages->read($this->request->record());
+    }
 }

@@ -1,4 +1,4 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, SetupStepLayoutData, PageActionData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
+import { PageComponentData, StepProgressData, DialogChoiceData, SetupStepLayoutData, PageActionData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AccountTokenDialog = {
 tokenForm?: IntegrationTokenFormData,
@@ -42,6 +42,11 @@ shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
 };
 export type BodyFormat = 'none' | 'json' | 'form';
+export type BranchPickerData = {
+label: string,
+searchLabel: string,
+readonly branches: RepositoryBranchData[],
+};
 export type CloneAttempt = {
 readonly containerName: string,
 readonly repository: string,
@@ -69,6 +74,7 @@ readonly inboxId: string | null,
 export type CreateRepositoryImportData = {
 readonly repository: string,
 readonly commit: string | null,
+readonly branch: string | null,
 };
 export type CreateRepositoryPublicationData = {
 readonly name: string,
@@ -188,6 +194,7 @@ readonly icon: Icon,
 };
 export type GithubRepositoryPreviewDialog = {
 preview?: RepositoryPreviewData,
+branchPicker?: BranchPickerData,
 confirmHref: string,
 connectingStep: NextStepData,
 layout?: SetupStepLayoutData,
@@ -198,6 +205,7 @@ closeValues: Record<string, string>,
 };
 export type GithubRepositoryPreviewSetupPage = {
 preview?: RepositoryPreviewData,
+branchPicker?: BranchPickerData,
 confirmHref: string,
 connectingStep?: NextStepData,
 header?: SetupHeaderData,
@@ -291,6 +299,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type IntegrationAccountRequest = {
 readonly id: string,
@@ -405,6 +414,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type IntegrationChangeResource = {
 readonly id: string,
@@ -611,6 +621,11 @@ readonly previous: string,
 export type RenewSignInData = {
 readonly previousReference: string,
 readonly reference: string,
+};
+export type RepositoryBranchData = {
+line: string,
+readonly name: string,
+readonly commit: string,
 };
 export type RepositoryImportResource = {
 readonly id: string,

@@ -24,6 +24,7 @@ const edit: ChatFileEditData = {
     key: "c1",
     change: {
         path: "/app/notes.md",
+        copy: null,
         added: 8,
         removed: 0,
         entries,

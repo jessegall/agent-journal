@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Contracts\AnsweredMessageSource;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\SharedInboxResolver;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -23,7 +29,11 @@ final class CreateMessageTool extends CommandTool
 {
     protected string $command = CreateMessageCommand::class;
 
-    public function __construct(private readonly SharedInboxResolver $inboxes) {}
+    public function __construct(
+        private readonly SharedInboxResolver $inboxes,
+        private readonly Journal $journal,
+        private readonly CurrentActor $current,
+    ) {}
 
     #[Override]
     public function schema(JsonSchema $schema): array
@@ -53,6 +63,32 @@ final class CreateMessageTool extends CommandTool
             'inbox' => $inboxId,
         ];
 
+        if ($request->filled('repliesToMessage')) {
+            return parent::commandFor(new Request($arguments));
+        }
+
+        foreach ($this->answeredIn($inboxId) as $messageId) {
+            $arguments['repliesToMessage'] = $messageId;
+        }
+
         return parent::commandFor(new Request($arguments));
+    }
+
+    /**
+     * The message the writer answers in the inbox without naming it, such as a subagent its brief.
+     *
+     * @return Option<string>
+     */
+    private function answeredIn(string $inboxId): Option
+    {
+        $writerId = $this->current->actor()->actorId();
+
+        foreach ($this->journal->extensions()->implementing(AnsweredMessageSource::class)->make() as $source) {
+            foreach ($source->answeredBy($inboxId, $writerId) as $messageId) {
+                return new Some($messageId);
+            }
+        }
+
+        return new None();
     }
 }

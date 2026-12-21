@@ -48,6 +48,8 @@ type SentMessage = {
     body: string;
     files: File[];
     replyTo: ChatReplyData | null;
+    /** Kept by the browser from before the page was loaded. */
+    isKept?: boolean;
 };
 
 type PendingMessage = Pick<SentMessage, "chat" | "body" | "replyTo"> & {
@@ -313,7 +315,7 @@ function editLast(): void {
 
     if (unsent !== undefined) return startChange(unsent);
 
-    const last = shownEntries.value.findLast((entry) => entry.isByViewer && entry.type === "message");
+    const last = shownEntries.value.findLast(isOwnMessage);
 
     if (last !== undefined) startEdit(last);
 }
@@ -374,8 +376,15 @@ function changeUnsent(key: string, body: string): void {
 
 /** Shows the message with its last words: on its way, or in the chat once that has it. */
 function showOnItsWay({ body }: SentMessage): void {
-    if (pending.value !== null) pending.value = { ...pending.value, body };
-    else if (sentEntryId !== null) changeEntry(sentEntryId, { text: body, isEdited: true });
+    if (pending.value !== null) {
+        pending.value = { ...pending.value, body };
+
+        return;
+    }
+
+    const entry = shownEntries.value.find(({ id }) => id === sentEntryId);
+
+    if (entry !== undefined && entry.text.trim() !== body.trim()) changeEntry(entry.id, { text: body, isEdited: true });
 }
 
 /** Sends new words for a message the journal has; its files are there already. */
@@ -412,7 +421,7 @@ function sendUnsent(): void {
     const known = new Set([sending?.key, ...waiting.value.map(({ key }) => key)]);
 
     for (const message of unsentMessages(props.conversation.key)) {
-        if (!known.has(message.key)) queueMessage({ ...message, files: [] });
+        if (!known.has(message.key)) queueMessage({ ...message, files: [], isKept: true });
     }
 }
 
@@ -471,7 +480,7 @@ function sendMessage(sent: SentMessage, attempt = 0): void {
 }
 
 function takeOnItsWay(sent: SentMessage): void {
-    if (sending?.key !== sent.key) sentEntryId = null;
+    if (sending?.key !== sent.key) sentEntryId = shownIdOf(sent);
 
     sending = sent;
     givenBody = sent.body;
@@ -499,6 +508,17 @@ function sendLater(sent: SentMessage, attempt: number): void {
 /** The message with what the writer made of it since it was sent. */
 function lastWordsOf(sent: SentMessage): SentMessage {
     return sending?.key === sent.key ? sending : sent;
+}
+
+/** The entry of a message this browser kept from before the page was loaded, when it is the last one the viewer wrote. */
+function shownIdOf({ isKept, body }: SentMessage): string | null {
+    const last = shownEntries.value.findLast(isOwnMessage);
+
+    return isKept === true && last?.text.trim() === body.trim() ? last.id : null;
+}
+
+function isOwnMessage(entry: ChatEntryData): boolean {
+    return entry.isByViewer && entry.type === "message";
 }
 
 function valuesOf(sent: SentMessage): MessageValues {

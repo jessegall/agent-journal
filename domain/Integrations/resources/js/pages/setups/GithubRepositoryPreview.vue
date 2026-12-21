@@ -18,6 +18,7 @@ defineProps<Required<GithubRepositoryPreviewSetupPage>>();
             <GithubRepositoryPreviewStep
                 :layout="layout"
                 :preview="preview"
+                :branch-picker="branchPicker"
                 :confirm-href="confirmHref"
                 :connecting-step="connectingStep"
             />

@@ -9,6 +9,7 @@ use App\Engine\Options\Some;
 use App\Http\Attributes\StepComponent;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\NextStepData;
+use Domain\Integrations\Data\BranchPickerData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Http\Resolvers\RepositoryPreviewResolver;
 use Override;
@@ -20,8 +21,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The add project dialog's preview of the chosen repository, as the setup's: its branch and commit, cloned when you
- * confirm.
+ * The add project dialog's preview of the chosen repository, as the setup's: choose its
+ * branch and confirm to clone it.
  */
 #[TypeScript]
 #[StepComponent('components/setups/GithubRepositoryPreviewStep')]
@@ -31,11 +32,19 @@ final class GithubRepositoryPreviewDialog extends GithubStepDialog
     public RepositoryPreviewResolver $previews;
 
     /**
-     * The repository, its branch and the commit at its tip.
+     * The repository, its default branch and the commit at its tip.
      */
     #[Computed]
     public ClosureLazy|RepositoryPreviewData $preview {
         get => Lazy::closure($this->previews->preview(...));
+    }
+
+    /**
+     * The branches to choose from, with the texts of the field.
+     */
+    #[Computed]
+    public ClosureLazy|BranchPickerData $branchPicker {
+        get => Lazy::closure($this->previews->branchPicker(...));
     }
 
     /**
@@ -69,7 +78,7 @@ final class GithubRepositoryPreviewDialog extends GithubStepDialog
     #[Override]
     protected function stepLine(): string
     {
-        return $this->previews->preview()->line();
+        return BranchPickerData::line();
     }
 
     /**

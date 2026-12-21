@@ -33,7 +33,8 @@ reset_cluster_journal() {
     provide_cluster_helm
     values=$(prepare_cluster_values)
     kubectl -n "$namespace" scale statefulset journal postgres redis --replicas=0
-    kubectl -n "$namespace" wait pod -l 'journal-role in (journal,postgres,redis)' --for=delete --timeout=10m
+    ! kubectl -n "$namespace" get deployment app > /dev/null 2>&1 || kubectl -n "$namespace" scale deployment app --replicas=0
+    kubectl -n "$namespace" wait pod -l 'journal-role in (journal,app,postgres,redis)' --for=delete --timeout=10m
     kubectl -n "$namespace" delete pvc --all --timeout=5m
     for stage in data schema serve; do
         install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$stage" || return 1

@@ -1,4 +1,4 @@
-{{- if has .Values.stage (list "serve" "update") }}
+{{- if has .Values.stage (list "serve" "beside" "update") }}
 {{- range $name := list "web" "reverb" }}
 ---
 apiVersion: apps/v1
@@ -6,7 +6,7 @@ kind: Deployment
 metadata: {name: {{ $name }}}
 spec:
   replicas: 1
-  strategy: {type: Recreate}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 1, maxUnavailable: 0}}
   selector: {matchLabels: {journal-role: {{ $name }}}}
   template:
     metadata:
@@ -35,11 +35,9 @@ spec:
             - {name: JOURNAL_REDIRECTED_SCHEME, value: {{ ternary "http" "none" (ne $.Values.ingress.host "") | quote }}}
           ports: [{containerPort: 54700}, {containerPort: 54708}]
           resources: {{ $.Values.resources.web | toJson }}
-          readinessProbe:
-            httpGet:
-              path: /up
-              port: 54708
-              httpHeaders: [{name: Host, value: {{ include "journal.host" $ | quote }}}]
+          lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
+          # Whether the app behind it answers is for the app to say; the door itself is open.
+          readinessProbe: {tcpSocket: {port: 54708}}
           volumeMounts:
             - {name: front, mountPath: /etc/caddy, readOnly: true}
         # Holds only the signals of agents' commands, in memory: agents may add one, the listener reads and removes them.
@@ -51,6 +49,7 @@ spec:
                  "--user", "default", "off", "--user", "agent", "on", "nopass", "~signals", "-@all", "+xadd"]
           ports: [{containerPort: 6379}]
           resources: {{ $.Values.resources.signals | toJson }}
+          lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
           readinessProbe: {tcpSocket: {port: 6379}}
           volumeMounts:
             - {name: signals-config, mountPath: /run/journal-signals, readOnly: true}
@@ -59,6 +58,7 @@ spec:
           imagePullPolicy: {{ $.Values.pullPolicy }}
           args: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=54705"]
           resources: {{ $.Values.resources.reverb | toJson }}
+          lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
           {{- include "journal.php" $ | nindent 10 }}
           ports: [{containerPort: 54705}]
           readinessProbe: {tcpSocket: {port: 54705}}

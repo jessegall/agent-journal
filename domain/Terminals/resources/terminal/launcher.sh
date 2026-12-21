@@ -10,6 +10,7 @@ set -u
 . "$JOURNAL_BUNDLE/lib/screen-requests.sh"
 . "$JOURNAL_BUNDLE/lib/switch-key.sh"
 . "$JOURNAL_BUNDLE/lib/transfer-files.sh"
+. "$JOURNAL_BUNDLE/lib/headless.sh"
 
 # The addresses of the start screen, the folder's conversations and its files, shown on their own.
 START_SCREEN=/terminal/menus/v1/start
@@ -39,6 +40,13 @@ main() {
         exit $?
     fi
     keep_work_folder
+    if [ "${1:-}" = subagent ]; then
+        start_subagent "$origin"
+    fi
+    if [ "${1:-}" = subagents ]; then
+        start_waiting_subagents "$origin"
+        exit $?
+    fi
     if [ "${1:-}" = settings ]; then
         open_settings
         exit $?
@@ -676,7 +684,9 @@ stop_unregistered() {
 start_driver() {
     local origin=$1 values=$2 token=$3 driver config JOURNAL_PROJECT_ROOT=$JOURNAL_PROJECT_ROOT
     shift 3
-    JOURNAL_PROJECT_ROOT=$(prepare_chat_folder "$values") || stop_copy_failed
+    if [ "${JOURNAL_HEADLESS:-}" != yes ]; then
+        JOURNAL_PROJECT_ROOT=$(prepare_chat_folder "$values") || stop_copy_failed
+    fi
     export JOURNAL_PROJECT_ROOT
     cd "$JOURNAL_PROJECT_ROOT" || stop_copy_failed
     driver=$(start_value "$values" driver)
@@ -688,7 +698,11 @@ start_driver() {
     remember_run "$config" "$token" "$(start_value "$values" driverLabel)"
     start_value "$values" deliveryMethod > "$config/delivery-method"
     copy_resumed_session "$config" "$(start_value "$values" resume)"
-    copy_previous_session "$config" "$(start_value "$values" previousRun)"
+    if [ "${JOURNAL_HEADLESS:-}" = yes ]; then
+        copy_subagent_session "$config" "$(start_value "$values" previousRun)"
+    else
+        copy_previous_session "$config" "$(start_value "$values" previousRun)"
+    fi
     run_driver "$driver" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
         "$(start_value "$values" skipFlag)" "$@"
 }
@@ -833,6 +847,13 @@ run_driver() {
     # Ctrl-C belongs to the driver; a closed terminal or a stop still ends the chat's run.
     trap ':' INT
     trap 'forget_run "$config"; end_chat_run; exit 129' HUP TERM
+    if [ "${JOURNAL_HEADLESS:-}" = yes ]; then
+        run_headless "$driver" "$config" "$model" "$effort" "$@"
+        remove_finished_copy
+        forget_run "$config"
+        end_chat_run "$HEADLESS_FAILURE"
+        exit 0
+    fi
     run_provider "$config" "$model" "$effort" "$@"
     status=$?
     forget_run "$config"
@@ -925,12 +946,13 @@ run_shown() {
     "$@"
 }
 
-# The run the token was made for ends, so the chat shows offline at once; closing twice does no harm.
+# The run the token was made for ends, so the chat shows offline at once; closing twice does no harm. Of a subagent that
+# could not go on its parent is told why: end_chat_run [why]
 end_chat_run() {
     local origin
     origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || return 0
     printf 'header = "Authorization: Bearer %s"\n' "$JOURNAL_TOKEN" | curl -q --config - --silent --max-time 10 \
-        --request POST --output /dev/null "$origin/terminal/sessions/end" || return 0
+        --data-urlencode "failure=${1:-}" --output /dev/null "$origin/terminal/sessions/end" || return 0
 }
 
 main "$@"

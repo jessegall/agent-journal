@@ -55,3 +55,18 @@ run_provider() {
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" JOURNAL_SESSION_FILE="$config/session" \
         sh "$JOURNAL_BUNDLE/run-with-waiter.sh" codex "$config" "$@"
 }
+
+# One turn without a window, of the prompt on the standard input, which prints what happens as JSON lines. A driver that
+# may not skip its permission questions has nobody to ask, so it only reads:
+# run_turn <chat folder> <model> <effort> <session or nothing> [the driver's flags...]
+run_turn() {
+    local config=$1 model=$2 effort=$3 session=$4
+    shift 4
+    [ "$#" -gt 0 ] || set -- --config 'sandbox_mode="read-only"'
+    set -- --json --skip-git-repo-check --dangerously-bypass-hook-trust --model "$model" \
+        --config "model_reasoning_effort=\"$effort\"" "$@" -
+    [ -z "$session" ] || set -- resume "$session" "$@"
+    cd "$JOURNAL_PROJECT_ROOT" || return 1
+    run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" \
+        JOURNAL_SESSION_FILE="$config/session" codex exec "$@"
+}

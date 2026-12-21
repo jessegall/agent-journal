@@ -52,7 +52,7 @@ use Override;
  * @property-read Project|null $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> cloningWithToken(string $tokenDigest)
- * @method static \App\Engine\Domains\ModelQuery<static> confirmedAs(string $accountId, string $repository, string $commit)
+ * @method static \App\Engine\Domains\ModelQuery<static> confirmedAs(string $accountId, \Domain\Integrations\Data\RepositoryPreviewData $preview)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
@@ -72,6 +72,11 @@ final class RepositoryImport extends RootModel
     use BelongsToOneActor;
     use MatchesNumber;
     use RepositoryImportRelationApi;
+
+    /**
+     * How many characters of a commit are shown.
+     */
+    private const int SHORT_COMMIT_LENGTH = 7;
 
     /**
      * {@inheritDoc}
@@ -237,6 +242,14 @@ final class RepositoryImport extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The first characters of the commit, as Git shows it.
+     */
+    public function shortCommit(): string
+    {
+        return substr($this->commit, 0, self::SHORT_COMMIT_LENGTH);
+    }
+
+    /**
      * The name of the container of the import's current attempt, so a retry finds it.
      */
     public function containerName(): string
@@ -321,20 +334,20 @@ final class RepositoryImport extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the import of the account that was confirmed for that commit of the repository and did not fail.
+     * Keeps the import of the account that was confirmed for that branch and commit of the repository and did not fail.
      *
      * @param  Builder<self>  $query
      * @param  string  $accountId
-     * @param  string  $repository
-     * @param  string  $commit
+     * @param  RepositoryPreviewData  $preview
      * @return void
      */
     #[Scope]
-    protected function confirmedAs(Builder $query, string $accountId, string $repository, string $commit): void
+    protected function confirmedAs(Builder $query, string $accountId, RepositoryPreviewData $preview): void
     {
         $query->where('account_id', $accountId)
-            ->where('repository', $repository)
-            ->where('commit', $commit)
+            ->where('repository', $preview->repository)
+            ->where('branch', $preview->branch)
+            ->where('commit', $preview->commit)
             ->where('status', '<>', RepositoryImportStatus::Failed);
     }
 

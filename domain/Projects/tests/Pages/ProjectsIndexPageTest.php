@@ -15,6 +15,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectSourceType;
 use Domain\Projects\Http\Dialogs\AddProjectDialog;
 use Domain\Projects\Http\Dialogs\FolderProjectDialog;
+use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectResource;
@@ -104,6 +105,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
                     DialogReferenceData::to(FolderProjectDialog::class)->key,
                 ),
             )
+            ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(NewProjectDialog::class)->key)
             ->where('landing.sections', [])
             ->where('frame.actions.menu.actions.0.href', route('projects.unused-files')));
     }

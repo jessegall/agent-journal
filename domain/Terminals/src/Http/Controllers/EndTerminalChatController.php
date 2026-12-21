@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
-use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use Domain\Terminals\Support\TerminalRunEnder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -16,33 +14,21 @@ use Illuminate\Http\Response;
  */
 final readonly class EndTerminalChatController
 {
-    public function __construct(private CommandBus $commands) {}
+    /**
+     * How much of the reason a subagent stopped is passed on.
+     */
+    private const int FAILURE_LENGTH = 1000;
+
+    public function __construct(private TerminalRunEnder $runs) {}
 
     /**
      * No content once the run has ended; an unknown token is refused.
      */
     public function __invoke(Request $request): Response
     {
-        $token = (string) $request->bearerToken();
+        $failure = $request->string('failure')->limit(self::FAILURE_LENGTH)->toString();
+        $isEnded = $this->runs->end((string) $request->bearerToken(), $failure);
 
-        foreach (DriverRun::query()->issuedToken($token)->option() as $run) {
-            $this->endIfOpen($run);
-
-            return new Response(status: Response::HTTP_NO_CONTENT);
-        }
-
-        return new Response(status: Response::HTTP_UNAUTHORIZED);
-    }
-
-    /**
-     * Ends the run unless it ended already.
-     */
-    private function endIfOpen(DriverRun $run): void
-    {
-        if ($run->is_ended) {
-            return;
-        }
-
-        $this->commands->dispatch(new EndDriverRunCommand($run->id));
+        return new Response(status: $isEnded ? Response::HTTP_NO_CONTENT : Response::HTTP_UNAUTHORIZED);
     }
 }

@@ -31,8 +31,8 @@ final class ConnectProjectSetupPageTest extends EngineTestCase
                 'change' => 'skip',
             ]))
             ->missing('layout.back')
-            ->where('layout.options.0.href', route('setup.connect.folder'))
-            ->where('layout.options.1.href', route('setup.connect.new'))
+            ->where('layout.options.0.href', route('setup.connect.new'))
+            ->where('layout.options.1.href', route('setup.connect.folder'))
             ->where('layout.options.2.href', route('setup.connect.github')));
     }
 
@@ -56,7 +56,7 @@ final class ConnectProjectSetupPageTest extends EngineTestCase
         $this->get('/setup/connect')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Connect')
             ->has('layout.options', 2)
-            ->where('layout.options.0.href', route('setup.connect.folder'))
-            ->where('layout.options.1.href', route('setup.connect.new')));
+            ->where('layout.options.0.href', route('setup.connect.new'))
+            ->where('layout.options.1.href', route('setup.connect.folder')));
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -78,6 +79,14 @@ final readonly class ChatAgentReader
         }
 
         return $values;
+    }
+
+    /**
+     * The provider of the driver the conversation's agent runs on.
+     */
+    public function providerOf(TerminalChatResource $chat): AccountProvider
+    {
+        return $this->providers->ofDriver($this->agentOf($chat)->driver);
     }
 
     /**

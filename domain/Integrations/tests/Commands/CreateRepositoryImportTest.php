@@ -84,6 +84,66 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $this->assertCount(1, Project::query()->newestNumberFirst()->listable()->get());
     }
 
+    public function test_a_chosen_branch_is_the_one_the_import_clones(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $this->agentsDisk();
+
+        $account = $this->connectedAccount($this->actor());
+        $data = CreateRepositoryImportData::new(self::READABLE_REPOSITORY, branch: self::SECOND_BRANCH);
+
+        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $import->id,
+            'branch' => self::SECOND_BRANCH,
+            'commit' => self::SECOND_COMMIT,
+        ]);
+    }
+
+    public function test_two_branches_at_the_same_commit_are_two_imports(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $this->agentsDisk();
+
+        $account = $this->connectedAccount($this->actor());
+        $sameCommitData = $this->importData(self::SAME_COMMIT_BRANCH);
+
+        $first = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $second = $this->dispatch(new CreateRepositoryImportCommand($account->id, $sameCommitData));
+
+        $this->assertSame($first->commit, $second->commit);
+        $this->assertNotSame($first->projectId->get(), $second->projectId->get());
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $second->id,
+            'branch' => self::SAME_COMMIT_BRANCH,
+        ]);
+    }
+
+    public function test_a_branch_that_is_gone_is_refused(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $account = $this->connectedAccount($this->actor());
+        $command = new CreateRepositoryImportCommand($account->id, $this->importData('gone'));
+
+        $this->assertThrows(
+            fn () => $this->dispatch($command),
+            static fn (RepositoryImportRefused $refused): bool => $refused->refusal === 'import.branch_gone',
+        );
+
+        $this->assertDatabaseCount('repository_imports', 0);
+    }
+
     public function test_a_repository_the_account_cannot_read_is_refused(): void
     {
         Bus::fake();

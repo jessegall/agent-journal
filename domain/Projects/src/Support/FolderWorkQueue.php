@@ -10,6 +10,7 @@ use Closure;
 use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Dto\FolderWorkCollection;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Models\ProjectLink;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Support\Str;
@@ -153,6 +154,14 @@ final readonly class FolderWorkQueue
     public function isOnline(string $keyDigest): bool
     {
         return $this->lastSeenAt($keyDigest)->filter(self::isRecent(...))->isDefined();
+    }
+
+    /**
+     * Whether the machine of the link, where agents may work, is online.
+     */
+    public function isMachineOnline(ProjectLink $link): bool
+    {
+        return $link->agents_key_digest->filter($this->isOnline(...))->isDefined();
     }
 
     /**

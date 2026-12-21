@@ -78,6 +78,7 @@ export const texts = {
     "chat.frontend.list.agent_message.and_more": ":name and :count more",
     "chat.frontend.list.agent_message.count": ":count messages",
     "chat.frontend.list.agent_message.to": "to",
+    "chat.frontend.list.file_edit.in_copy": "in the copy :copy",
     "chat.frontend.list.mark_facts.input": "Input",
     "chat.frontend.list.mark_facts.output": "Output",
     "chat.frontend.list.mark_group.steps": ":count steps",

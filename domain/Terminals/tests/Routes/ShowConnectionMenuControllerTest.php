@@ -31,10 +31,10 @@ final class ShowConnectionMenuControllerTest extends EngineTestCase
 
         $actual = array_column($screen->json('sections.4.items'), 'key');
 
-        $this->assertSame(['connect-folder', 'connect-new', 'connect-github'], $actual);
+        $this->assertSame(['connect-new', 'connect-folder', 'connect-github'], $actual);
 
-        $this->assertSame(route('setup.connect.new'), $screen->json('sections.4.items.1.onSelect.values.address'));
-        $this->assertSame(route('setup.connect.folder'), $screen->json('sections.4.items.0.onSelect.values.address'));
+        $this->assertSame(route('setup.connect.new'), $screen->json('sections.4.items.0.onSelect.values.address'));
+        $this->assertSame(route('setup.connect.folder'), $screen->json('sections.4.items.1.onSelect.values.address'));
     }
 
     public function test_only_the_folder_and_a_new_project_are_offered_while_integrations_is_off(): void
@@ -47,7 +47,7 @@ final class ShowConnectionMenuControllerTest extends EngineTestCase
 
         $screen = $this->withToken($key)->getJson(self::CONNECTION)->assertOk();
 
-        $this->assertSame(['connect-folder', 'connect-new'], array_column($screen->json('sections.4.items'), 'key'));
+        $this->assertSame(['connect-new', 'connect-folder'], array_column($screen->json('sections.4.items'), 'key'));
     }
 
     public function test_a_key_no_folder_holds_is_refused(): void

@@ -133,6 +133,8 @@ sign_now_and_then() {
 read_wake_way() {
     local way
     way=$(tr -d '\r' < "$1" 2> /dev/null | sed -n 's/^[Jj]ournal-[Ww]ake-[Ww]ay: *//p' | head -n 1)
+    # Without a window every line is taken as a turn of its own by the script that runs the driver.
+    [ "${JOURNAL_HEADLESS:-}" != yes ] || [ "$way" = interrupt ] || way=typing
     case "$way" in
         typing) is_behind_display && printf 'typing\n' || printf 'own\n' ;;
         channel) is_channel_open "$2" && printf 'channel\n' || printf 'own\n' ;;

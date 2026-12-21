@@ -32,6 +32,8 @@ final class CreateRepositoryImportTool extends CommandTool
             'repository' => $schema->string()
                 ->description(__('integrations.mcp.tools.create_repository_import.repository.description'))
                 ->required(),
+            'branch' => $schema->string()
+                ->description(__('integrations.mcp.tools.create_repository_import.branch.description')),
         ];
     }
 }

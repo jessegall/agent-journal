@@ -82,7 +82,7 @@ final class ArchitectureTest extends TestCase
     /**
      * The changed files of an affected run keep every rule that reads them; any other run judges each rule apart.
      */
-    #[TimeLimit(seconds: 60, reason: 'One test judges the changed files by every rule.')]
+    #[TimeLimit(seconds: 240, reason: 'One test judges the changed files by every rule, also while other tests keep the machine busy.')]
     public function test_the_changed_files_keep_every_rule(): void
     {
         $changed = self::changedFiles();

@@ -10,7 +10,7 @@ use App\Http\Requests\DialogRequest;
 use Domain\Projects\Data\DockerFolderData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectDockerData;
-use Domain\Projects\Enums\ProjectDockerStatus;
+use Domain\Projects\Http\Support\DockerStateReader;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectDockerRunner;
@@ -31,6 +31,7 @@ final readonly class ProjectDockerDialog implements PageDialog
     public function __construct(
         private DialogRequest $request,
         private ProjectDockerRunner $docker,
+        private DockerStateReader $states,
     ) {}
 
     /**
@@ -71,22 +72,6 @@ final readonly class ProjectDockerDialog implements PageDialog
     }
 
     /**
-     * Whether the store's daemon runs now, in words.
-     */
-    private function stateOf(FolderDocker $store): string
-    {
-        if ($store->status->is(ProjectDockerStatus::Refused)) {
-            return __('projects.docker.refused');
-        }
-
-        if ($this->docker->isRunning($store->asResource())) {
-            return __('projects.docker.running');
-        }
-
-        return __('projects.docker.stopped');
-    }
-
-    /**
      * The store's folder by its label, whether its Docker runs now, and when an agent last used it.
      */
     private function folderOf(FolderDocker $store): DockerFolderData
@@ -94,7 +79,7 @@ final readonly class ProjectDockerDialog implements PageDialog
         return DockerFolderData::from([
             'heading' => $store->folderLabel(),
             'stateLabel' => __('projects.docker.state'),
-            'state' => $this->stateOf($store),
+            'state' => $this->states->stateOf($store)->label(),
             'lastUsedLabel' => __('projects.docker.last_used'),
             'lastUsed' => $store->used_at->since(),
         ]);

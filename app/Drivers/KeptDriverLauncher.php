@@ -1,0 +1,192 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers;
+
+use App\Drivers\Data\KeptDriverData;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ExecStart;
+use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Contracts\DriverConnection;
+use App\Engine\Drivers\DriverProcessOptions;
+use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Contracts\Settings;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
+
+/**
+ * Connects an agent's turn to the driver that stayed open since its last one, or starts one that stays open. One that was
+ * started in another way, such as on another model or before its instructions changed, is ended first.
+ */
+final readonly class KeptDriverLauncher
+{
+    /**
+     * The setting for how many minutes a driver stays open after a turn; 0 for not at all.
+     */
+    public const string OPEN_MINUTES = 'drivers.open_minutes';
+
+    /**
+     * The image's own script that holds a driver open.
+     */
+    private const string KEEP_COMMAND = '/usr/local/bin/journal-provider-keep';
+
+    /**
+     * How often to look whether a closed driver is gone, and how long to wait between.
+     */
+    private const int GONE_TRIES = 60;
+
+    private const int GONE_MILLISECONDS = 100;
+
+    public function __construct(
+        private DockerService $docker,
+        private DriverCommandWriter $writer,
+        private KeptDriverStore $kept,
+        private KeptDriverDigest $digests,
+        private DriverRunStore $runs,
+        private CommandBus $commands,
+        private Settings $settings,
+        #[Config('journal.accounts.driver_stdio_root')]
+        private string $stdioRoot,
+    ) {}
+
+    /**
+     * Whether drivers stay open after a turn.
+     */
+    public function isOn(): bool
+    {
+        return $this->settings->numberOf(self::OPEN_MINUTES) > 0;
+    }
+
+    /**
+     * The connection of a turn to the agent's open driver.
+     *
+     * @param  DriverProcessOptions  $start
+     * @param  string  $containerId
+     * @param  list<string>  $lastingArguments  its arguments as far as the agent's next turn has the same
+     * @return DriverConnection
+     */
+    public function start(DriverProcessOptions $start, string $containerId, array $lastingArguments): DriverConnection
+    {
+        $digest = $this->digests->of($start, $containerId, $lastingArguments);
+
+        foreach ($this->kept->take($start->actorId) as $driver) {
+            foreach ($this->openConnectionTo($start->actorId, $driver) as $connection) {
+                if ($driver->digest === $digest) {
+                    $this->reuseToken($start, $driver);
+
+                    return new KeptConnection($connection, $this->kept, $start->actorId, $driver, hasSaidOpen: true);
+                }
+
+                $connection->close();
+
+                $this->waitUntilGone($start->actorId, $driver);
+            }
+
+            // The container's user empties the folder and cannot remove it.
+            File::deleteDirectory($this->folderOf($start->actorId, $driver));
+        }
+
+        return $this->startNew($start, $containerId, $digest);
+    }
+
+    /**
+     * Starts the driver in its agent's container, where it stays open for the time set; the connection is made once the turn
+     * reads or writes.
+     */
+    private function startNew(DriverProcessOptions $start, string $containerId, string $digest): KeptConnection
+    {
+        $name = strtolower((string) Str::ulid());
+        $token = $start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE)->getOrElse('');
+        $driver = new KeptDriverData($name, $digest, DriverRun::hashOf($token));
+        $openSeconds = $this->settings->numberOf(self::OPEN_MINUTES) * 60;
+
+        $this->writer->write($this->folderOf($start->actorId, $driver), $start);
+
+        $command = [self::KEEP_COMMAND, Mount::DRIVER_STDIO_FOLDER."/{$name}", (string) $openSeconds];
+        $exec = ExecStart::inFolder($command, $start->workingFolder, $start->environment);
+
+        $this->docker->runDetachedExec($this->docker->createExec($containerId, $exec));
+
+        $connection = new SocketConnection($this->socketOf($start->actorId, $driver));
+
+        return new KeptConnection($connection, $this->kept, $start->actorId, $driver, hasSaidOpen: false);
+    }
+
+    /**
+     * Waits until a driver that was closed has ended, which empties its folder: two of them at once would hold the same
+     * session, and the second one is refused.
+     */
+    private function waitUntilGone(string $actorId, KeptDriverData $driver): void
+    {
+        $group = $this->folderOf($actorId, $driver).'/provider.group';
+        $tries = 0;
+
+        while (File::exists($group) && $tries < self::GONE_TRIES) {
+            clearstatcache();
+            Sleep::for(self::GONE_MILLISECONDS)->milliseconds();
+
+            $tries++;
+        }
+    }
+
+    /**
+     * The connection to the driver while it is still open.
+     *
+     * @param  string  $actorId
+     * @param  KeptDriverData  $driver
+     * @return Option<SocketConnection>
+     */
+    private function openConnectionTo(string $actorId, KeptDriverData $driver): Option
+    {
+        $socket = $this->socketOf($actorId, $driver);
+
+        if (! $socket->isAnswering()) {
+            return new None();
+        }
+
+        $connection = new SocketConnection($socket);
+
+        return self::isOpen($connection) ? new Some($connection) : new None();
+    }
+
+    /**
+     * Whether the driver at the other end is open, which it says itself.
+     */
+    private static function isOpen(SocketConnection $connection): bool
+    {
+        return $connection->readLine()->filter(static fn (string $line): bool => $line === KeptConnection::OPEN_LINE)->isDefined();
+    }
+
+    /**
+     * Has the turn's run answer to the token the driver was started with, as its hooks and tools go on calling with it.
+     */
+    private function reuseToken(DriverProcessOptions $start, KeptDriverData $driver): void
+    {
+        $run = $start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE)
+            ->flatMap($this->runs->openRunWithToken(...));
+
+        foreach ($run as $open) {
+            $this->commands->dispatch(new ReuseRunTokenCommand($open->id, $driver->tokenHash));
+        }
+    }
+
+    private function socketOf(string $actorId, KeptDriverData $driver): UnixSocket
+    {
+        return new UnixSocket($this->folderOf($actorId, $driver).'/stdio.sock');
+    }
+
+    private function folderOf(string $actorId, KeptDriverData $driver): string
+    {
+        return new AgentContainer($actorId)->sharedFolderIn($this->stdioRoot)."/{$driver->folder}";
+    }
+}

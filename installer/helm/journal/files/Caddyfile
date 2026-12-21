@@ -20,6 +20,9 @@
 	header_up X-Forwarded-Host {$JOURNAL_AUTHORITY}
 	header_up X-Forwarded-Proto {$JOURNAL_SCHEME}
 	header_up X-Forwarded-For {client_ip}
+	# While one of two copies restarts, a request that found no answer yet goes to the other.
+	lb_try_duration 10s
+	lb_try_interval 250ms
 }
 
 :54708 {

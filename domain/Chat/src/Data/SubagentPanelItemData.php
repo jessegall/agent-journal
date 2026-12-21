@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Enums\Icon;
 use App\Http\Data\PanelItemData;
+use Domain\Chat\Support\AgentPlaceBadge;
 use Domain\Chat\Support\SubagentToolLabel;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Dto\SubagentProgress;
@@ -27,7 +28,8 @@ final class SubagentPanelItemData extends PanelItemData
         $item = self::of($agent->id, $label, Icon::Agents, $href)
             ->withIconStatus($status->iconStatus(), $status->label())
             ->inGroup($status->group())
-            ->withNote(self::noteOf($progress));
+            ->withNote(self::noteOf($progress))
+            ->withBadge(AgentPlaceBadge::of($agent));
 
         if ($progress->isFinished()) {
             return $item;

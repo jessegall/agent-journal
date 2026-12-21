@@ -55,10 +55,27 @@ final readonly class ContinuationReaderExtension implements ReaderExtension
      */
     private function withContinuationsOf(RecordReaderData $reader, string $projectId): RecordReaderData
     {
+        $lines = $this->linesIn($projectId);
+
+        if ($lines === []) {
+            return $reader;
+        }
+
+        return $reader->withSection(__('terminals.continuation.section'), $lines);
+    }
+
+    /**
+     * A line for each terminal that waits to go on with a chat of the project, with its code and Allow.
+     *
+     * @param  string  $projectId
+     * @return list<ReaderLineData>
+     */
+    public function linesIn(string $projectId): array
+    {
         $chats = TerminalChat::query()->forProject($projectId)->waitingToContinue()->get()->values()->all();
 
         if ($chats === []) {
-            return $reader;
+            return [];
         }
 
         $agents = $this->chatAgents->agentsOf($chats);
@@ -70,7 +87,7 @@ final readonly class ContinuationReaderExtension implements ReaderExtension
             $lines = [...$lines, ...$this->linesOf($chat, $name)];
         }
 
-        return $reader->withSection(__('terminals.continuation.section'), $lines);
+        return $lines;
     }
 
     /**
