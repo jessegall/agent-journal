@@ -363,12 +363,12 @@ return [
 
     // ----------[ File Preview ]----------
 
-    'file_preview.notice.missing_text' => 'Ask for the file to be uploaded again.',
-    'file_preview.notice.missing_title' => 'This file is no longer stored',
-    'file_preview.notice.none_text' => ':type, :size. Download it to open it on your machine.',
-    'file_preview.notice.none_title' => 'This kind of file has no preview',
-    'file_preview.notice.too_large_text' => ':name, :size. Download it to read it.',
-    'file_preview.notice.too_large_title' => 'This file is too large to preview',
+    'file_preview.notice.missing_text' => 'Request another upload',
+    'file_preview.notice.missing_title' => 'File unavailable',
+    'file_preview.notice.none_text' => ':type · :size · Download to open',
+    'file_preview.notice.none_title' => 'Preview unavailable',
+    'file_preview.notice.too_large_text' => ':name · :size · Download to open',
+    'file_preview.notice.too_large_title' => 'File too large to preview',
     'file_preview.type.image' => ':extension image',
     'file_preview.type.markdown' => 'Markdown',
     'file_preview.type.other' => ':extension file',
