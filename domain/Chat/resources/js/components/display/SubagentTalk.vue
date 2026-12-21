@@ -15,9 +15,9 @@ defineProps<{
 
 <template>
     <ol class="@container flex flex-col gap-4 px-4 pt-4 pb-5" data-subagent-talk>
-        <template v-for="message in messages" :key="message.id">
+        <template v-for="(message, index) in messages" :key="message.id">
             <li class="min-w-0">
-                <SubagentBox :entries="[message]" :state="null" :title="null" />
+                <SubagentBox :entries="[message]" :state="null" :title="null" :is-last="index === messages.length - 1" />
             </li>
         </template>
     </ol>
