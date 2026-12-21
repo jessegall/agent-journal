@@ -1,4 +1,4 @@
-import { DriverMarkData, RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, StateTone, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, DriverTextType } from '../core';
+import { DriverMarkData, RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, StateTone, BadgeData, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartsData, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 export type AgentAccountChoiceData = {
 readonly id: string,
@@ -951,6 +951,7 @@ export type SubagentMessageData = {
 readonly agentId: string,
 readonly name: string,
 readonly parent: ChatAuthorData,
+readonly badge: BadgeData | null,
 readonly type: SubagentMessageType,
 readonly isBySubagent: boolean,
 readonly title: string | null,
@@ -963,6 +964,7 @@ readonly group: ListItemGroupData | null,
 readonly note: string | null,
 readonly settings: ReaderSettingData[],
 readonly number: number | null,
+readonly badge: BadgeData | null,
 readonly facts: string | null,
 readonly key: string,
 readonly label: string,

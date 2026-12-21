@@ -221,6 +221,20 @@ final readonly class TasksDomain implements Domain
                 20,
                 __('tasks.settings.edits_before_log.unit'),
             ),
+            SettingDeclaration::number(
+                TasksRootState::MANY_STARTED,
+                __('tasks.settings.many_started.label'),
+                __('tasks.settings.many_started.description'),
+                5,
+                __('tasks.settings.many_started.unit'),
+            ),
+            SettingDeclaration::number(
+                TasksRootState::MANY_IN_TESTING,
+                __('tasks.settings.many_in_testing.label'),
+                __('tasks.settings.many_in_testing.description'),
+                10,
+                __('tasks.settings.many_in_testing.unit'),
+            ),
             SettingDeclaration::switch(
                 TasksRootState::AGENTS_CHOOSE,
                 __('tasks.settings.agents_choose.label'),

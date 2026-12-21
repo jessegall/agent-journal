@@ -277,6 +277,12 @@ return [
     'settings.edits_before_log.description' => 'An agent that edited this often without a log line on its task is asked for one, and held a little later.',
     'settings.edits_before_log.label' => 'Ask for a log line after',
     'settings.edits_before_log.unit' => 'edits',
+    'settings.many_in_testing.description' => 'An agent with this many tasks in testing is reminded to test or complete them.',
+    'settings.many_in_testing.label' => 'Remind of tasks in testing from',
+    'settings.many_in_testing.unit' => 'tasks',
+    'settings.many_started.description' => 'An agent with this many started tasks is reminded to complete them or move them to testing.',
+    'settings.many_started.label' => 'Remind of started tasks from',
+    'settings.many_started.unit' => 'tasks',
 
     // ----------[ Status ]----------
 

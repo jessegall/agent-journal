@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
+import Chip from "@components/display/Chip.vue";
 import { clockTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import type { ChatEntryData } from "@generated/types/chat";
@@ -8,7 +9,7 @@ import ChatAvatar from "../display/ChatAvatar.vue";
 import SubagentMark from "./SubagentMark.vue";
 
 /**
- * The line above a box: who wrote to whom, for what, and when. Several
+ * The line above a box: who wrote to whom, where the subagent runs when that is not in the journal, and when. Several
  * subagents are named by how many they are.
  */
 
@@ -24,6 +25,7 @@ const props = defineProps<{
 
 const message = computed(() => props.entry.subagentMessage!);
 const time = computed(() => clockTime(props.entry.at));
+const badge = computed(() => (props.several ? null : message.value.badge));
 </script>
 
 <template>
@@ -45,6 +47,9 @@ const time = computed(() => clockTime(props.entry.at));
                 </span>
             </span>
         </span>
+        <template v-if="badge">
+            <Chip class="flex-none" variant="inverse" :title="badge.hint" data-item-badge>{{ badge.label }}</Chip>
+        </template>
         <template v-if="title">
             <span class="min-w-0 flex-1 truncate">{{ title }}</span>
         </template>

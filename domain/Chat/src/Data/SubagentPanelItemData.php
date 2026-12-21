@@ -32,7 +32,7 @@ final class SubagentPanelItemData extends PanelItemData
             ->withIconStatus($status->iconStatus(), $status->label())
             ->inGroup($status->group())
             ->withNote(self::noteOf($progress))
-            ->withFacts(SubagentFacts::of($agent, $driver));
+            ->withFacts(SubagentFacts::withPlace($agent, $driver));
     }
 
     /**

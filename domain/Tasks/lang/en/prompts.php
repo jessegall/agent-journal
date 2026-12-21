@@ -8,6 +8,8 @@ return [
     'given_back' => ':task is yours again, as the work of :from is over. Finish it, give it to somebody else or cancel it.',
     'log_before_edit' => 'First write where :task stands with task_logs_create; then this edit goes through.',
     'log_now' => 'You made :count edits without a log line: write where :task stands with task_logs_create.',
+    'many_in_testing' => 'You have :count tasks in testing. Test them, and complete those you already saw working.',
+    'many_started' => 'You have :count started tasks. Do you forget to close some? Complete those that are done, and move those you built to testing.',
     'moved' => ':from moved :task to :project, so it is open again. Go on with it when you work there.',
     'next_task' => 'Your next task, started for you: :task. :brief',
     'other_projects' => '{1} You have one open task in another project: read it with tasks_index. It was not started, as you do not work there now.|[2,*] You have :count open tasks in other projects: read them with tasks_index. None was started, as you do not work there now.',

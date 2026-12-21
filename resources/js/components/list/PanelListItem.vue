@@ -21,7 +21,6 @@ const props = defineProps<{
     size: PanelListSize;
     parts: PanelListPart[];
     selected?: boolean;
-    oneLine?: boolean;
 }>();
 
 const NOTE_UNDER_MENU =
@@ -72,8 +71,7 @@ const settingsPlace = computed(() =>
                 static
                 :selected="selected"
                 :dim="hasEnded"
-                :one-line="oneLine"
-                :title="oneLine ? shown(item.label) : undefined"
+                :title="shown(item.label)"
             >
                 <template v-if="item.icon" #lead>
                     <PanelItemIcon :item="item" :size="size" :has-line="hasLine || item.facts !== null" />
