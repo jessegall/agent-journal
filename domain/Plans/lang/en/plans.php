@@ -10,7 +10,9 @@ return [
 
     // ----------[ Card ]----------
 
+    'card.from_plan.done' => '{0} No tasks done yet|{1} :count task done|[2,*] :count tasks done',
     'card.from_plan.label' => 'Plan :number',
+    'card.from_plan.progress' => ':finished of :total tasks',
 
     // ----------[ Actions ]----------
 

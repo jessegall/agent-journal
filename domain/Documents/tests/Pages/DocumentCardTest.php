@@ -43,5 +43,6 @@ final class DocumentCardTest extends EngineTestCase
         $this->assertInstanceOf(DocumentCardData::class, $card);
         $this->assertSame('Blueprint', $card->title);
         $this->assertSame(__('documents.card.from_document.revision', ['number' => 2]), $card->badge->label);
+        $this->assertSame('How every domain is built.', $card->start);
     }
 }

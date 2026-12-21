@@ -17,7 +17,7 @@ use Domain\Tasks\Events\TaskEvent;
 use Override;
 
 /**
- * The card of a plan, with how many of its tasks are done as they are now.
+ * The card of a plan, with how many of its tasks are done, what goes on and what is next as they are now.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ReloadSignal(PlanEvent::class, TaskEvent::class)]
@@ -27,7 +27,7 @@ final readonly class PlanCard extends RecordCard
     public function __construct(private PlanProgressReader $progress) {}
 
     /**
-     * The plans with these ids, with the progress of their tasks counted at once.
+     * The plans with these ids, with their phases and tasks read and the progress of their tasks counted at once.
      *
      * @param  list<string>  $recordIds
      * @return iterable<Plan>
@@ -35,7 +35,7 @@ final readonly class PlanCard extends RecordCard
     #[Override]
     protected function recordsOf(array $recordIds): iterable
     {
-        $plans = Plan::query()->findMany($recordIds);
+        $plans = Plan::query()->with('phases.phaseTasksInOrder.task')->findMany($recordIds);
 
         $this->progress->count($plans->values()->all());
 

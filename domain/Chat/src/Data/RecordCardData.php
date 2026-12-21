@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Enums\IconStatus;
@@ -20,7 +21,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What the card of any record shows: what it is called, its title, its icon, its status with the badge that shows it,
- * the one value and the state its icon shows where it has them, and the address of its page. A
+ * the one value, the state its icon shows and the action on its line where it has them, and the address of its page. A
  * card with a part of its own under the title extends it and names the component that draws that part.
  */
 #[TypeScript]
@@ -37,6 +38,7 @@ class RecordCardData extends JournalData implements Contextual
      * @param  Option<MenuReferenceData>  $contextMenu
      * @param  RecordCardValueData|Optional  $value
      * @param  Option<IconStatus>  $iconStatus
+     * @param  Option<PageActionData>  $action  what the viewer can do on the card's line, such as Stop
      */
     public function __construct(
         public readonly string $label,
@@ -49,6 +51,7 @@ class RecordCardData extends JournalData implements Contextual
         public readonly Option $contextMenu = new None(),
         public readonly RecordCardValueData|Optional $value = new Optional(),
         public readonly Option $iconStatus = new None(),
+        public readonly Option $action = new None(),
     ) {}
 
     /**
@@ -81,6 +84,17 @@ class RecordCardData extends JournalData implements Contextual
     public function withIconStatus(IconStatus $iconStatus): static
     {
         return clone ($this, ['iconStatus' => new Some($iconStatus)]);
+    }
+
+    /**
+     * The same card with the action on its line; without one for none.
+     *
+     * @param  Option<PageActionData>  $action
+     * @return static
+     */
+    public function withAction(Option $action): static
+    {
+        return clone ($this, ['action' => $action]);
     }
 
     /**

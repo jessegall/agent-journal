@@ -6,6 +6,7 @@ namespace App\Http\Support;
 
 use App\Engine\Options\Some;
 use App\Http\Data\OutlineEntryData;
+use Illuminate\Support\Str;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
@@ -49,6 +50,14 @@ final readonly class SafeMarkdown
             new ExternalLinkExtension(),
             new OutsideImageExtension(self::journalHost()),
         ]);
+    }
+
+    /**
+     * The text as a reader sees it, on one line and without its marks.
+     */
+    public static function plainTextOf(string $markdown): string
+    {
+        return Str::squish(html_entity_decode(strip_tags(self::htmlOf($markdown)), ENT_QUOTES | ENT_HTML5));
     }
 
     /**

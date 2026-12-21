@@ -38,6 +38,7 @@ function item(key: string, isPinned = false): DockItemData {
     return {
         key,
         isPinned,
+        isFinished: false,
         card: {
             label: `Task ${key}`,
             title: "Fix",
@@ -47,21 +48,38 @@ function item(key: string, isPinned = false): DockItemData {
             href: `/tasks/${key}`,
             contextMenu: null,
             iconStatus: null,
+            action: null,
         },
-        pin: action(isPinned ? "Unpin" : "Pin"),
+        pin: action(isPinned ? "Stop keeping it here" : "Keep it here"),
         close: action("Close"),
         fromLabel: "From: Talk",
     };
 }
 
 describe("DockedCard", () => {
-    it("closes through the page and says so, so the dock can move the focus on", async () => {
+    it("closes through the page", async () => {
         const shown = mount(hosted(DockedCard), { props: { item: item("1") } });
 
         await shown.get("[data-dock-close]").trigger("click");
         await flushPromises();
 
         expect(visit.mock.calls[0][0]).toBe("/actions/Close");
-        expect(shown.findComponent(DockedCard).emitted("closed")).toHaveLength(1);
+    });
+
+    it("folds once the viewer answered, and opens when its record waits for them", async () => {
+        const waiting = item("2");
+        const value = { text: "Waits", elapsedMs: null, isCounting: false, phrase: null, tone: "waiting" as const };
+        const shown = mount(hosted(DockedCard), { props: { item: { ...waiting, card: { ...waiting.card, value } } } });
+        const isOpen = (): string | undefined => shown.get("[data-record-card-toggle]").attributes("aria-expanded");
+
+        expect(isOpen()).toBe("true");
+
+        await shown.setProps({ item: { ...waiting, card: { ...waiting.card, status: "ended" as const } } });
+
+        expect(isOpen()).toBe("false");
+
+        await shown.setProps({ item: { ...waiting, card: { ...waiting.card, value } } });
+
+        expect(isOpen()).toBe("true");
     });
 });

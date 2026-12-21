@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import Textarea from "@components/form/Textarea.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
@@ -11,7 +11,7 @@ import QuestionChoices from "./QuestionChoices.vue";
 
 /**
  * A question to answer: why it is asked, then the answers it offers and a field for one in own words, or the answer once
- * given.
+ * given. Writing takes the choice away and choosing empties the field, so one of the two is sent.
  */
 
 // ----------[ Setup ]----------
@@ -46,7 +46,20 @@ const form = useForm({
 
 const given = computed(() => answerOf(chosen.value, words.value));
 
+// ----------[ Watchers ]----------
+
+watch(words, dropChoices);
+watch(chosen, dropWords);
+
 // ----------[ Methods ]----------
+
+function dropChoices(written: string): void {
+    if (written !== "") chosen.value = [];
+}
+
+function dropWords(choices: string[]): void {
+    if (choices.length > 0) words.value = "";
+}
 
 function answer(): void {
     form.answer = given.value;
@@ -78,14 +91,20 @@ function answer(): void {
                     <FieldNote tone="hint">{{ SEVERAL_NOTE }}</FieldNote>
                 </template>
             </template>
-            <Textarea v-model="words" :rows="2" :placeholder="ANSWER_PLACEHOLDER" :aria-label="ANSWER_PLACEHOLDER" />
+            <Textarea
+                v-model="words"
+                class="field-sizing-content resize-none! min-h-8.5! py-1.5! @max-[480px]:min-h-11! @max-[480px]:py-2.5! @max-[480px]:text-title!"
+                :rows="1"
+                :placeholder="ANSWER_PLACEHOLDER"
+                :aria-label="ANSWER_PLACEHOLDER"
+            />
             <template v-if="form.errors.answer">
                 <FieldNote tone="error">{{ form.errors.answer }}</FieldNote>
             </template>
             <PrimaryButton
                 type="submit"
                 size="small"
-                class="self-end"
+                class="self-end @max-[480px]:h-10"
                 :pending="form.processing"
                 :disabled="given === ''"
             >

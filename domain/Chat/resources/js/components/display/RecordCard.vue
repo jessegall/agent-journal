@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import RecordCardIcon from "./RecordCardIcon.vue";
 import RecordCardValue from "./RecordCardValue.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
@@ -9,8 +10,8 @@ import { pageComponent } from "@layouts/pageComponents";
 import type { RecordCardData } from "@generated/types/chat";
 
 /**
- * The card of a record: its icon with its state as a mark, what it is called, its one value and its title, with the
- * part its domain draws under it, which brings its own padding. `changed` says that the part changed the record, so what shows the card reads it
+ * The card of a record: its icon with its state as a mark, what it is called, its one value, what can be done at once and
+ * its title, with the part its domain draws under it, which brings its own padding. `changed` says that the part changed the record, so what shows the card reads it
  * again. Its body and dots open its record's menu, which closes when the record changes.
  */
 
@@ -44,6 +45,9 @@ const cardTarget = useMenuTarget(() => ({
             <span class="ml-auto pl-4" />
             <template v-if="card.value">
                 <RecordCardValue :value="card.value" />
+            </template>
+            <template v-if="card.action">
+                <PageActionButton :action="card.action" data-record-card-action />
             </template>
             <template v-if="card.contextMenu">
                 <ItemMenuButton :mark="cardTarget.mark" :subject="card.label" />

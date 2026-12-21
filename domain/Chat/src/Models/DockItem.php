@@ -127,10 +127,10 @@ final class DockItem extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Closes the card because of what happened to its record; a close that comes later leaves a card that was pinned or
-     * changed since the close was requested.
+     * Closes the card together with others, such as every card of a record that ended; a close that names versions leaves a
+     * card that is pinned or changed since.
      */
-    public function closeForRecord(UndockItemsData $data): void
+    public function closeWithOthers(UndockItemsData $data): void
     {
         if ($this->isKeptFrom($data)) {
             return;

@@ -760,7 +760,7 @@ defineExpose({ focusMessageBox });
                 </div>
             </template>
             <template v-if="dock">
-                <ChatDock :dock="dock" @emptied="composer?.focus()" />
+                <ChatDock :key="dock.chatKey" :dock="dock" @emptied="composer?.focus()" />
             </template>
             <template v-if="conversation.mayWrite">
                 <ChatComposer

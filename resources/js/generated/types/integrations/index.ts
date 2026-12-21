@@ -356,6 +356,7 @@ readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
 };
 export type IntegrationChangeDecisionData = {
 readonly request: CodeBlockData,
@@ -363,6 +364,7 @@ readonly output: CodeBlockData | null,
 readonly outputLabel: string,
 readonly allow: PageActionData | null,
 readonly refuse: PageActionData | null,
+readonly askedLine: string,
 };
 export type IntegrationChangePage = {
 reader?: RecordReaderData,

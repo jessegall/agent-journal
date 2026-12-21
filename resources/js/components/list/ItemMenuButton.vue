@@ -7,7 +7,7 @@ import { useMenuHost } from "@shared/useContextMenu";
 
 /**
  * The visible way into a record's menu: an ellipsis named after the record that opens, below itself, the menu
- * of its mark; a menu the page holds already opens at once.
+ * of its mark; a menu the page holds already opens at once. Between square controls it is square like them.
  */
 
 // ----------[ Setup ]----------
@@ -17,9 +17,11 @@ const props = withDefaults(
         mark: string;
         subject: string;
         menu?: MenuData | null;
+        square?: boolean;
     }>(),
     {
         menu: null,
+        square: false,
     },
 );
 
@@ -50,8 +52,8 @@ function openMenu(event: MouseEvent): void {
 <template>
     <IconButton
         icon="dots"
-        size="lg"
-        round
+        :size="square ? 'md' : 'lg'"
+        :round="!square"
         bold
         :icon-size="14"
         :label="label"

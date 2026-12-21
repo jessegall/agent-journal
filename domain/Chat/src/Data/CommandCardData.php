@@ -41,7 +41,6 @@ final class CommandCardData extends RecordCardData
      * @param  string  $emptyText
      * @param  bool  $isRunning
      * @param  Option<string>  $output  none while it printed nothing
-     * @param  Option<PageActionData>  $stop  Stop, for a background command that runs; none for any other
      */
     public function __construct(
         string $label,
@@ -53,7 +52,6 @@ final class CommandCardData extends RecordCardData
         public readonly string $emptyText,
         public readonly bool $isRunning,
         public readonly Option $output,
-        public readonly Option $stop,
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
 
@@ -68,8 +66,6 @@ final class CommandCardData extends RecordCardData
     {
         $process = $observation->process;
         $outcome = ProcessOutcome::of($process);
-        $value = RecordCardValueData::elapsed($observation->elapsedMs($now), $observation->isRunning());
-
         $state = ReaderStateData::of($outcome->label(), $outcome->tone());
 
         $card = new self(
@@ -82,10 +78,12 @@ final class CommandCardData extends RecordCardData
             self::emptyTextOf($process),
             $process->status->is(ProcessStatus::Running),
             $process->output,
-            self::stopOf($process),
         );
 
-        return $card->withValue($value)->withIconStatus($outcome->iconStatus());
+        return $card
+            ->withValue($outcome->valueOf($observation->elapsedMs($now)))
+            ->withIconStatus($outcome->iconStatus())
+            ->withAction(self::stopOf($process));
     }
 
     /**

@@ -12,10 +12,10 @@ describe("RecordCardValue", () => {
         vi.useFakeTimers();
 
         const running = mount(RecordCardValue, {
-            props: { value: { text: null, elapsedMs: 41_500, isCounting: true } },
+            props: { value: { text: null, elapsedMs: 41_500, isCounting: true, phrase: null, tone: "quiet" } },
         });
         const ended = mount(RecordCardValue, {
-            props: { value: { text: null, elapsedMs: 41_500, isCounting: false } },
+            props: { value: { text: null, elapsedMs: 41_500, isCounting: false, phrase: null, tone: "quiet" } },
         });
 
         expect(running.text()).toBe("41 s");
@@ -27,7 +27,7 @@ describe("RecordCardValue", () => {
 
     it("shows a value written out as it is", () => {
         const shown = mount(RecordCardValue, {
-            props: { value: { text: "12 of 30", elapsedMs: null, isCounting: false } },
+            props: { value: { text: "12 of 30", elapsedMs: null, isCounting: false, phrase: null, tone: "quiet" } },
         });
 
         expect(shown.text()).toBe("12 of 30");

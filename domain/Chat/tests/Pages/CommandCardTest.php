@@ -17,6 +17,7 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Enums\IconStatus;
+use App\Http\Enums\StateTone;
 use App\Http\Screens\Attributes\ChildScreen;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\CommandCardData;
@@ -77,6 +78,8 @@ final class CommandCardTest extends EngineTestCase
             $failedCard->badge->label,
         ]);
 
+        $this->assertSame(StateTone::Danger, $failedCard->value?->tone);
+        $this->assertSame(__('chat.command_card.failed_after'), $failedCard->value->phrase->get());
         $this->assertSame(IconStatus::Working, $runningCard->iconStatus->get());
         $this->assertTrue($runningCard->value?->isCounting);
     }
@@ -104,10 +107,10 @@ final class CommandCardTest extends EngineTestCase
         );
 
         $this->assertSame('server', $background->title);
-        $this->assertTrue($background->stop->isDefined());
-        $this->assertTrue($waited->stop->isEmpty());
+        $this->assertTrue($background->action->isDefined());
+        $this->assertTrue($waited->action->isEmpty());
         $this->assertSame(__('chat.command_card.output_when_ended'), $waited->emptyText);
-        $this->assertTrue($stopped->stop->isEmpty());
+        $this->assertTrue($stopped->action->isEmpty());
         $this->assertSame(RecordCardStatus::Ended, $stopped->status);
         $this->assertSame(IconStatus::Cancelled, $stopped->iconStatus->get());
     }

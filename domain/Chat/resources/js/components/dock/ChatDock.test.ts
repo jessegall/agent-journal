@@ -38,6 +38,7 @@ function item(key: string, isPinned = false): DockItemData {
     return {
         key,
         isPinned,
+        isFinished: false,
         card: {
             label: `Task ${key}`,
             title: "Fix",
@@ -47,8 +48,9 @@ function item(key: string, isPinned = false): DockItemData {
             href: `/tasks/${key}`,
             contextMenu: null,
             iconStatus: null,
+            action: null,
         },
-        pin: action(isPinned ? "Unpin" : "Pin"),
+        pin: action(isPinned ? "Stop keeping it here" : "Keep it here"),
         close: action("Close"),
         fromLabel: "From: Talk",
     };
@@ -59,8 +61,7 @@ function dock(items: DockItemData[], chatKey = "chat-1"): ChatDockData {
         items,
         chatKey,
         label: "Dock",
-        foldLabel: "Fold the dock",
-        unfoldLabel: "Unfold the dock",
+        closeFinished: action("Close all"),
     };
 }
 
@@ -76,41 +77,90 @@ describe("ChatDock", () => {
         expect(shown.find("[data-chat-dock]").exists()).toBe(false);
     });
 
-    it("shows each card with pin, open and close, and pins through the page", async () => {
+    it("shows each card with its dots and a cross, a pin only on one that is kept, and lets go through the page", async () => {
         const shown = mount(hosted(ChatDock), { props: { dock: dock([item("1"), item("2", true)]) } });
 
         expect(shown.findAll("[data-docked-card]")).toHaveLength(2);
-        expect(shown.findAll("[data-dock-pin]")[1].attributes("aria-pressed")).toBe("true");
-        expect(shown.get("[data-dock-open]").attributes("href")).toBe("/tasks/1");
+        expect(shown.findAll("[data-dock-card-menu]")).toHaveLength(2);
+        expect(shown.findAll("[data-dock-close]")).toHaveLength(2);
+        expect(shown.findAll("[data-dock-pin]")).toHaveLength(1);
 
         await shown.get("[data-dock-pin]").trigger("click");
         await flushPromises();
 
-        expect(visit.mock.calls[0][0]).toBe("/actions/Pin");
+        expect(visit.mock.calls[0][0]).toBe("/actions/Stop keeping it here");
+    });
+
+    it("has a line on top of several cards that counts them and those that wait, and none on one card", () => {
+        const waiting = {
+            ...item("2"),
+            card: {
+                ...item("2").card,
+                value: { text: "Waits", elapsedMs: null, isCounting: false, phrase: null, tone: "waiting" as const },
+            },
+        };
+        const several = mount(hosted(ChatDock), { props: { dock: dock([item("1"), waiting]) } });
+
+        expect(several.get("[data-dock-fold]").text()).toContain("2");
+        expect(several.get("[data-dock-waiting]").text()).toContain("1");
+
+        const one = mount(hosted(ChatDock), { props: { dock: dock([item("1")]) } });
+
+        expect(one.find("[data-dock-fold]").exists()).toBe(false);
     });
 
     it("folds with its cards kept out of reach, and stays folded in this browser", async () => {
-        const shown = mount(hosted(ChatDock), { props: { dock: dock([item("1")]) } });
+        const shown = mount(hosted(ChatDock), { props: { dock: dock([item("1"), item("2")]) } });
 
         await shown.get("[data-dock-fold]").trigger("click");
 
         expect(shown.get("[data-dock-fold]").attributes("aria-expanded")).toBe("false");
         expect(shown.get("[data-fold-region] > div").attributes("inert")).toBeDefined();
 
-        const again = mount(hosted(ChatDock), { props: { dock: dock([item("1")]) } });
+        const again = mount(hosted(ChatDock), { props: { dock: dock([item("1"), item("2")]) } });
 
         expect(again.get("[data-dock-fold]").attributes("aria-expanded")).toBe("false");
     });
 
+    it("hands the focus on to the card that takes the place of a closed one, and says so when there is none", async () => {
+        const shown = mount(hosted(ChatDock), {
+            props: { dock: dock([item("1"), item("2"), item("3")], "chat-9") },
+            attachTo: document.body,
+            global: { stubs: { transition: false, "transition-group": false } },
+        });
+        const focusOn = (key: string): void =>
+            (shown.get(`[data-dock-key="${key}"] [data-dock-close]`).element as HTMLElement).focus();
+        const focusedKey = (): string | undefined =>
+            document.activeElement?.closest<HTMLElement>("[data-dock-key]")?.dataset.dockKey;
+
+        focusOn("2");
+        await shown.setProps({ dock: dock([item("1"), item("3")], "chat-9") });
+        await flushPromises();
+
+        expect(focusedKey()).toBe("3");
+
+        focusOn("3");
+        await shown.setProps({ dock: dock([item("1")], "chat-9") });
+        await flushPromises();
+
+        expect(focusedKey()).toBe("1");
+
+        focusOn("1");
+        await shown.setProps({ dock: dock([], "chat-9") });
+        await flushPromises();
+
+        expect(shown.findComponent(ChatDock).emitted("emptied")).toHaveLength(1);
+        shown.unmount();
+    });
+
     it("opens again when a card arrives that it was folded without, and that card arrives open", async () => {
-        const shown = mount(hosted(ChatDock), { props: { dock: dock([item("5")], "chat-2") } });
+        const shown = mount(hosted(ChatDock), { props: { dock: dock([item("4"), item("5")], "chat-2") } });
 
         await shown.get("[data-dock-fold]").trigger("click");
-        await shown.setProps({ dock: dock([item("5"), item("6")], "chat-2") });
+        await shown.setProps({ dock: dock([item("4"), item("5"), item("6")], "chat-2") });
 
         expect(shown.get("[data-dock-fold]").attributes("aria-expanded")).toBe("true");
-        expect(shown.findAll("[data-dock-card-frame]")[1].classes()).toContain("dock-card-arrive");
-        expect(shown.findAll("[data-record-card-toggle]")[1].attributes("aria-expanded")).toBe("true");
+        expect(shown.findAll("[data-record-card-toggle]")[2].attributes("aria-expanded")).toBe("true");
     });
 
     it("folds one card alone, and remembers it", async () => {
@@ -130,27 +180,29 @@ describe("ChatDock", () => {
         expect(again.findAll("[data-record-card-toggle]")[0].attributes("aria-expanded")).toBe("false");
     });
 
-    it("puts the cards that are done on one line and keeps the others, pinned ones and failed ones on their own", async () => {
-        const done = (key: string, extra: Partial<DockItemData> = {}): DockItemData => ({
-            ...item(key),
-            card: { ...item(key).card, status: "ended" },
-            ...extra,
-        });
-        const failed = { ...done("failed"), card: { ...done("failed").card, iconStatus: "failed" as const } };
+    it("puts the cards that are done on one line, folded, with a way to close them all", async () => {
+        const done = (key: string): DockItemData => ({ ...item(key), isFinished: true });
         const view = mount(hosted(ChatDock), {
-            props: { dock: dock([done("a"), done("b"), done("pinned", { isPinned: true }), failed, item("running")]) },
+            props: { dock: dock([done("a"), done("b"), item("running")]) },
         });
 
         expect(view.get("[data-dock-finished-toggle]").text()).toContain("2");
-        expect(view.findAll("[data-dock-card-frame]")).toHaveLength(3);
+        expect(view.findAll("[data-dock-card-frame]")).toHaveLength(1);
+        expect(view.find("[data-dock-close-finished]").exists()).toBe(false);
 
         await view.get("[data-dock-finished-toggle]").trigger("click");
 
-        expect(view.findAll("[data-dock-card-frame]")).toHaveLength(5);
+        expect(view.findAll("[data-dock-card-frame]")).toHaveLength(3);
+        expect(view.get("[data-dock-finished] [data-record-card-toggle]").attributes("aria-expanded")).toBe("false");
+
+        await view.get("[data-dock-close-finished]").trigger("click");
+        await flushPromises();
+
+        expect(visit.mock.calls[0][0]).toBe("/actions/Close all");
     });
 
     it("keeps a single finished card on its own line", () => {
-        const done = { ...item("a"), card: { ...item("a").card, status: "ended" as const } };
+        const done = { ...item("a"), isFinished: true };
         const view = mount(hosted(ChatDock), { props: { dock: dock([done, item("b")]) } });
 
         expect(view.find("[data-dock-finished]").exists()).toBe(false);

@@ -10,14 +10,14 @@ const card = {
     command: "npm run test",
     output: "ok",
     emptyText: "Nothing printed yet",
-    stop: null,
+    action: null,
 } as CommandCardData;
 
 describe("CommandCardBody", () => {
     it("shows the command and what it printed as a terminal, and says so while nothing was printed", () => {
         const shown = mount(CommandCardBody, { props: { card } });
 
-        expect(shown.find("[data-terminal-screen] [data-command-line]").text()).toBe("npm run test");
+        expect(shown.find("[data-terminal-screen] [data-command-line]").text()).toBe("$ npm run test");
         expect(shown.find("[data-terminal-screen] [data-command-output]").text()).toBe("ok");
 
         const quiet = mount(CommandCardBody, { props: { card: { ...card, output: null } } });

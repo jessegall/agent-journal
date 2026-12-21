@@ -11,6 +11,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -46,6 +47,7 @@ use Domain\Plans\Support\PlanProgressReader;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Models\Task;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -359,6 +361,28 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     public function taskIds(): array
     {
         return $this->phaseTasks->map(self::taskIdOf(...))->values()->all();
+    }
+
+    /**
+     * The first task of the plan in one of the statuses, in the order of its phases; a task that is
+     * gone is passed over.
+     *
+     * @param  TaskStatus  ...$statuses
+     * @return Option<Task>
+     */
+    public function firstTaskIn(TaskStatus ...$statuses): Option
+    {
+        $this->loadMissing('phases.phaseTasksInOrder.task');
+
+        $tasks = $this->phases
+            ->sortBy('position')
+            ->flatMap(static fn (Phase $phase): Collection => $phase->phaseTasksInOrder)
+            ->map(static fn (PhaseTask $place): Option => Option::fromValue($place->task))
+            ->flatMap(static fn (Option $task): array => iterator_to_array($task, false));
+
+        return Option::fromValue(
+            $tasks->first(static fn (Task $task): bool => $task->status->isOneOf(...$statuses)),
+        );
     }
 
     /**

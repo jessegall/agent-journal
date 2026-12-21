@@ -15,6 +15,7 @@ describe("MemoryCardBody", () => {
             body: { owner: "Memory", path: "exports/MemoryCardBody" },
             contextMenu: null,
             iconStatus: null,
+            action: null,
             text: "Run only the domain tests.\nThen the engine.",
         };
 
