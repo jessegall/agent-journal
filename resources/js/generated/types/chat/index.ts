@@ -1,4 +1,4 @@
-import { DriverMarkData, RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, StateTone, BadgeData, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, StateTone, BadgeData, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartsData, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 export type AgentAccountChoiceData = {
 readonly id: string,
@@ -207,6 +207,7 @@ readonly isEdited: boolean,
 readonly records: ChatMessageRecordData[],
 readonly panelHref: string | null,
 readonly subagentMessage: SubagentMessageData | null,
+readonly moment: RecordMomentData | null,
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {
@@ -221,7 +222,7 @@ readonly records: (undefined | undefined)[],
 readonly previous: undefined | null,
 readonly hasNewer: boolean,
 };
-export type ChatEntryType = 'message' | 'mark' | 'card' | 'agent-message' | 'subagent-message';
+export type ChatEntryType = 'message' | 'mark' | 'card' | 'moment' | 'agent-message' | 'subagent-message';
 export type ChatFileChangeData = {
 readonly path: string,
 readonly copy: string | null,

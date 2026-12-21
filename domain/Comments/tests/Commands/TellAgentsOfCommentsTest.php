@@ -19,6 +19,7 @@ use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Tests\Support\StartsPlans;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
@@ -34,6 +35,7 @@ use Tests\Support\EngineTestCase;
 final class TellAgentsOfCommentsTest extends EngineTestCase
 {
     use CommentsOnTask;
+    use StartsPlans;
 
     /**
      * {@inheritDoc}
@@ -168,6 +170,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $phase = $this->dispatch(new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')));
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+        $this->approvePlan($plan->id);
         $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
 
         $this->assertSame([$agent->actorId()], $this->toldOf($this->commentOf($user, "plan:{$plan->id}")));

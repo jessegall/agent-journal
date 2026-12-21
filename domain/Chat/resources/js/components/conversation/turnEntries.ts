@@ -48,6 +48,7 @@ function findBack<Turn extends EntryGroup>(
 
 function isGroupedWith(previous: ChatEntryData, entry: ChatEntryData): boolean {
     if (previous.type === "agent-message") return entry.type === "agent-message";
+    if (previous.moment) return previous.moment.about === entry.moment?.about;
 
     return previous.groupLine !== null && previous.groupLine === entry.groupLine;
 }

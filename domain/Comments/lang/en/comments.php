@@ -101,6 +101,11 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.chat.about' => 'Comment on :record',
+    'frontend.chat.comment_on' => 'Comment on',
+    'frontend.chat.less' => 'Show less',
+    'frontend.chat.more' => 'Show all',
+    'frontend.chat.open' => 'Open',
     'frontend.panel.comment' => 'Comment',
     'frontend.panel.empty' => 'No comments yet',
     'frontend.panel.reply' => 'Reply',

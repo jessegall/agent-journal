@@ -5,7 +5,7 @@ import RichText from "@components/text/RichText.vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
 import { translate } from "@shared/translate";
 import type { ChatEntryData } from "@generated/types/chat";
-import { useFoldedText } from "../../composables/useFoldedText";
+import { useFoldedText } from "@shared/useFoldedText";
 
 /**
  * What the two wrote, folded to its first lines, with a button that opens all of it in the box itself.

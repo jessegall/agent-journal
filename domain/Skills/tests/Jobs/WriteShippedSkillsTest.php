@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Jobs;
 
+use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
+use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
+use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Models\User;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
@@ -14,6 +18,7 @@ use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Jobs\WriteShippedSkills;
 use Domain\Skills\Models\Skill;
+use Domain\Skills\Publishing\PinnedSkillReader;
 use Domain\Skills\Shipping\ShippedSkillWriter;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -21,6 +26,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(WriteShippedSkills::class)]
 final class WriteShippedSkillsTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_every_agent_must_read_the_memory_skill_the_journal_ships(): void
     {
         $this->owner();
@@ -31,6 +38,22 @@ final class WriteShippedSkillsTest extends EngineTestCase
 
         $this->assertSame(['Memory', 'memory', true], [$skill->name, $skill->folder_name, $skill->is_required]);
         $this->assertStringStartsWith('# Memory', $skill->body);
+    }
+
+    public function test_an_agent_whose_version_has_no_memory_skill_yet_must_read_it_too(): void
+    {
+        $this->owner();
+
+        $agentId = $this->agentActor()->actorId();
+
+        $this->dispatch(new CreatePublicationVersionCommand($agentId, 0, CreatePublicationVersionData::new([])));
+        $this->dispatch(new PublishAgentFilesCommand([$agentId]));
+        $this->write();
+
+        $this->assertSame(
+            [Skill::query()->sole()->id],
+            $this->app->make(PinnedSkillReader::class)->requiredSkillIdsOf($agentId),
+        );
     }
 
     public function test_nothing_is_written_before_the_journal_has_an_owner(): void

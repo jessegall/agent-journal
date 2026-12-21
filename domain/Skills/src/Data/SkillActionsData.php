@@ -23,7 +23,7 @@ final class SkillActionsData extends RecordActionsData
 
         $actions = self::of([])->withAction($toggle);
 
-        if ($skill->shipped_key !== null) {
+        if ($skill->isShipped()) {
             return $actions;
         }
 

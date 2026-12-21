@@ -154,7 +154,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
         $comment->save();
 
-        $comment->raise(new CommentCreated($comment->id, $comment->number));
+        $comment->raise(new CommentCreated($comment->id, $comment->number, $repliesTo->isDefined()));
 
         return $comment;
     }

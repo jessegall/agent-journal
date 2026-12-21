@@ -21,6 +21,7 @@ use Domain\Chat\Support\InsertedTextNames;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Chat\Support\RecordMomentRegistry;
 use Domain\Chat\Support\RecordNumberWriter;
 use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Core\Agents\AgentFilters;
@@ -54,6 +55,7 @@ final readonly class ChatEntryReader
         private InsertedTextNames $insertedTexts,
         private LinkReader $links,
         private SubagentTalkReader $talks,
+        private RecordMomentRegistry $moments,
     ) {}
 
     /**
@@ -162,6 +164,7 @@ final readonly class ChatEntryReader
             $this->panels,
             $boxes,
             $madeRecords,
+            $this->moments->momentsOf($records),
             $talks,
         );
     }

@@ -8,6 +8,7 @@ use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Http\Moments\RecordMomentData;
 use Domain\Chat\Data\AgentMessageData;
 use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;
@@ -52,6 +53,7 @@ final readonly class ChatEntryFactory
      * @param  RecordPanelRegistry  $panels
      * @param  array<string, MessageBox>  $boxes  what the boxes of messages between agents hold, by the id of their mark
      * @param  array<string, list<RecordReference>>  $madeRecords  what was made of each message, by its id
+     * @param  array<string, RecordMomentData>  $moments  the records their own domain draws, by their reference
      * @param  array<string, SubagentTalk>  $talks  what the agent and its subagents wrote each other, by the id of its mark
      */
     public function __construct(
@@ -66,6 +68,7 @@ final readonly class ChatEntryFactory
         private RecordPanelRegistry $panels,
         private array $boxes,
         private array $madeRecords,
+        private array $moments,
         private array $talks,
     ) {}
 
@@ -156,6 +159,10 @@ final readonly class ChatEntryFactory
 
         if ($mark->isSubagentMessage()) {
             return Option::fromArraysValue($this->talks, $mark->id)->map($this->entryOfTalk($mark, ?));
+        }
+
+        foreach ($mark->record()->flatMap($this->momentOf(...)) as $moment) {
+            return new Some($this->entryOfMoment($mark, $moment));
         }
 
         $card = $mark->record()->flatMap($this->cardOf(...))->map($this->entryOfCard($mark, ?));
@@ -283,6 +290,32 @@ final readonly class ChatEntryFactory
             $card,
             $mark->record()->flatMap($this->panels->addressOf($mark->inbox_id, ?)),
         );
+    }
+
+    /**
+     * The chat entry of a record its own domain draws.
+     */
+    private function entryOfMoment(ChatMark $mark, RecordMomentData $moment): ChatEntryData
+    {
+        return ChatEntryData::ofMoment(
+            $mark->id,
+            ChronologicalPosition::of($mark)->toText(),
+            $this->authorOf($mark->actor_id),
+            $mark->actor_id,
+            $mark->created_at->toIso8601String(),
+            $moment,
+        );
+    }
+
+    /**
+     * What the record's own domain draws; none when it draws nothing.
+     *
+     * @param  RecordReference  $record
+     * @return Option<RecordMomentData>
+     */
+    private function momentOf(RecordReference $record): Option
+    {
+        return Option::fromArraysValue($this->moments, $record->toText());
     }
 
     /**

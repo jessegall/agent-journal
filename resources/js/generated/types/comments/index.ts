@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, PageComponentData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData } from '../core';
 export type CommentActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -25,6 +25,19 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+};
+export type CommentMomentData = {
+readonly title: string,
+readonly icon: Icon,
+readonly href: string,
+readonly commentId: string,
+readonly writerName: string,
+readonly question: string,
+readonly quote: string | null,
+readonly answer: string,
+readonly component: PageComponentData,
+readonly about: string,
+readonly label: string,
 };
 export type CommentNotice = {
 readonly agentActorId: string,

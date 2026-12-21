@@ -402,6 +402,14 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
+     * Whether the skill comes with the journal.
+     */
+    public function isShipped(): bool
+    {
+        return $this->shipped_key !== null;
+    }
+
+    /**
      * Whether the journal has a newer text for the skill and no user changed the one it has.
      */
     public function awaitsShipped(ShippedSkillData $data): bool
@@ -427,7 +435,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      */
     private function assertNotShipped(): void
     {
-        if ($this->shipped_key !== null) {
+        if ($this->isShipped()) {
             throw SkillRefused::shipped($this->name);
         }
     }

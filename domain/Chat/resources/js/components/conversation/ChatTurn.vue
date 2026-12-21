@@ -3,6 +3,7 @@ import IconText from "@components/text/IconText.vue";
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
+import { pageComponent } from "@layouts/pageComponents";
 import RecordCard from "../display/RecordCard.vue";
 import ChatBoundary from "./ChatBoundary.vue";
 import ChatMarkGroup from "../list/ChatMarkGroup.vue";
@@ -13,7 +14,7 @@ import AgentMessageBoxes from "../list/AgentMessageBoxes.vue";
 import SubagentBoxes from "../subagent/SubagentBoxes.vue";
 
 /**
- * What one turn of a conversation shows: a card, boxes of messages between agents or with subagents, marks, a compaction as a line across the chat, or a message of the viewer, with
+ * What one turn of a conversation shows: a card, records drawn by their own domain, boxes of messages between agents or with subagents, marks, a compaction as a line across the chat, or a message of the viewer, with
  * what it waits for under it while it waits, or of somebody else. A pressed mark is named by its id.
  */
 
@@ -51,6 +52,7 @@ const entry = computed(() => props.turn.entry);
 
 const shape = computed(() => {
     if (entry.value.card !== null) return "card";
+    if (entry.value.moment) return "moments";
     if (entry.value.type === "agent-message") return "agentMessages";
     if (entry.value.type === "subagent-message") return "subagentMessages";
     if (entry.value.isBoundary) return "boundary";
@@ -66,6 +68,9 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
     <SwitchCase :value="shape">
         <template #card>
             <RecordCard :card="entry.card!" @changed="emit('readAgain', entry)" />
+        </template>
+        <template #moments>
+            <component :is="pageComponent(entry.moment!.component)" :entries="turn.marks" />
         </template>
         <template #agentMessages>
             <AgentMessageBoxes :entries="turn.marks" :states="agentMessageStates" />

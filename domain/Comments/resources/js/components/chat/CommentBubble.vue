@@ -1,0 +1,86 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import { Link } from "@inertiajs/vue3";
+import Icon from "@components/icon/Icon.vue";
+import { translate } from "@shared/translate";
+import type { ChatEntryData } from "@generated/types/chat";
+import type { CommentMomentData } from "@generated/types/comments";
+import { openedKey } from "../../openComment";
+import CommentAnswer from "./CommentAnswer.vue";
+
+/**
+ * The answers an agent gave to comments on one record, as a speech bubble in the chat in the colour comments have in a
+ * text. Open goes to the comment on the record.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    entries: ChatEntryData[];
+}>();
+
+// ----------[ Computed ]----------
+
+const answers = computed(() => props.entries.map((entry) => ({ entry, moment: entry.moment as CommentMomentData })));
+const record = computed(() => answers.value[0].moment);
+</script>
+
+<template>
+    <article
+        class="comment-bubble relative mb-1.75 w-full max-w-140 rounded-[14px] border px-3.5 py-2.5 text-field"
+        :aria-label="translate('comments.frontend.chat.about', { record: record.title })"
+        data-comment-bubble
+    >
+        <header class="mb-2 flex min-w-0 items-center gap-1.5 text-small text-text-3">
+            <Icon name="speech" :size="14" class="flex-none text-tone-warn" />
+            <span class="flex-none">{{ translate("comments.frontend.chat.comment_on") }}</span>
+            <Link
+                :href="record.href"
+                class="flex min-w-0 items-center gap-1.25 rounded-control font-medium text-text decoration-text-4 underline-offset-3 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+                :title="record.title"
+                data-comment-record
+            >
+                <Icon :name="record.icon" :size="13" class="flex-none text-text-3" />
+                <span class="truncate">{{ record.title }}</span>
+            </Link>
+        </header>
+        <CommentAnswer
+            v-for="{ entry, moment } in answers"
+            :key="entry.id"
+            class="comment-part"
+            :entry="entry"
+            :moment="moment"
+            @open="openedKey = moment.commentId"
+        />
+    </article>
+</template>
+
+<style>
+.comment-bubble {
+    --wash: color-mix(in srgb, var(--tone-warn) 8%, var(--bg));
+    --edge: color-mix(in srgb, var(--tone-warn) 34%, var(--bg));
+
+    border-color: var(--edge);
+    background: var(--wash);
+}
+
+.comment-bubble::after {
+    position: absolute;
+    bottom: -7px;
+    left: 22px;
+    width: 12px;
+    height: 12px;
+    border: solid var(--edge);
+    border-width: 0 1px 1px 0;
+    border-bottom-right-radius: 3px;
+    background: var(--wash);
+    content: "";
+    transform: rotate(45deg);
+}
+
+.comment-part + .comment-part {
+    margin: 10px -14px 0;
+    padding: 10px 14px 0;
+    border-top: 1px solid var(--edge);
+}
+</style>

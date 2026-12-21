@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Records\Contracts\MomentEvent;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
@@ -84,6 +85,7 @@ use Domain\Chat\Listeners\MarkToolRefusal;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
+use Domain\Chat\Listeners\ShowMoment;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Marks\SearchMark;
 use Domain\Chat\Marks\StartedChatMark;
@@ -223,6 +225,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             TurnReplyWritten::class => [MarkTurnDone::class],
             SubagentMessageCreated::class => [ShowSubagentMessage::class],
             MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class],
+            MomentEvent::class => [ShowMoment::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [DockBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],

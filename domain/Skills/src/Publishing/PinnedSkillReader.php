@@ -19,7 +19,7 @@ final readonly class PinnedSkillReader
     public function __construct(private PublishedFileReader $files) {}
 
     /**
-     * The ids of the required skills in the agent's version in use; every required skill when it has none in use.
+     * The ids of the required skills in the agent's version in use, and of those the journal ships; every required skill when it has none in use.
      *
      * @param  string  $actorId
      * @return list<string>
@@ -49,7 +49,7 @@ final readonly class PinnedSkillReader
     }
 
     /**
-     * The ids of the skills the version's files hold.
+     * The ids of the skills the version's files hold, and of those the journal ships, which every agent reads at once.
      *
      * @param  list<PublishedFileData>  $files
      * @param  list<Skill>  $skills
@@ -64,7 +64,9 @@ final readonly class PinnedSkillReader
         $publishedIds = [];
 
         foreach ($skills as $skill) {
-            if (isset($destinations[SkillFileSource::pathOf($skill->asResource())->key()])) {
+            $isPublished = isset($destinations[SkillFileSource::pathOf($skill->asResource())->key()]);
+
+            if ($isPublished || $skill->isShipped()) {
                 $publishedIds[] = $skill->id;
             }
         }

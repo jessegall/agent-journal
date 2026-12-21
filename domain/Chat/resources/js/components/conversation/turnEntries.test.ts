@@ -7,7 +7,14 @@ let count = 0;
 function entryOf(given: Partial<ChatEntryData>): ChatEntryData {
     count++;
 
-    return { id: `e${count}`, isBoundary: false, isInline: false, groupLine: null, ...given } as ChatEntryData;
+    return {
+        id: `e${count}`,
+        isBoundary: false,
+        isInline: false,
+        groupLine: null,
+        moment: null,
+        ...given,
+    } as ChatEntryData;
 }
 
 const text = () => entryOf({ type: "message" });
@@ -65,4 +72,14 @@ it("keeps reports in a row together", () => {
     const turns = turnsOf(subagent("report"), subagent("report", "finch"), step());
 
     expect(turns).toEqual(["report wren x2", "mark x1"]);
+});
+
+it("puts the answers to comments on one record together, and those on another apart", () => {
+    const answer = (about: string) => entryOf({ type: "moment", moment: { about } as ChatEntryData["moment"] });
+
+    expect(turnsOf(answer("task:1"), answer("task:1"), answer("task:2"), text())).toEqual([
+        "moment x2",
+        "moment x1",
+        "message x1",
+    ]);
 });

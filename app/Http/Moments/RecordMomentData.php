@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Moments;
+
+use App\Engine\Data\JournalData;
+use App\Http\Data\PageComponentData;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * What a conversation shows of a record where it came up: the component of its domain that draws it, and what it is about.
+ * Those about one thing that follow each other are drawn together. A domain extends it with the values its component draws.
+ */
+#[TypeScript]
+class RecordMomentData extends JournalData
+{
+    public function __construct(
+        public readonly PageComponentData $component,
+        public readonly string $about,
+        public readonly string $label,
+    ) {}
+}

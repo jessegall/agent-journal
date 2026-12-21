@@ -76,6 +76,7 @@ const agentMessage: ChatEntryData = {
     panelHref: null,
     agentMessage: null,
     subagentMessage: null,
+    moment: null,
     isEdited: false,
     records: [],
     href: null,

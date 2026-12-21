@@ -14,6 +14,7 @@ use App\Http\Data\TextBlockData;
 use App\Http\Dialogs\Enums\DialogHeight;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
+use App\Http\Moments\RecordMomentData;
 use App\Http\Support\LineBreakStyle;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
@@ -43,7 +44,7 @@ final class ChatEntryData extends JournalData implements Contextual
         get => match ($this->type) {
             ChatEntryType::Message => new Some(MenuReferenceData::to(MessageMenu::class, $this->id)),
             ChatEntryType::Mark => new Some(MenuReferenceData::to(MarkMenu::class, $this->id)),
-            ChatEntryType::Card, ChatEntryType::AgentMessage, ChatEntryType::SubagentMessage => new None(),
+            ChatEntryType::Card, ChatEntryType::Moment, ChatEntryType::AgentMessage, ChatEntryType::SubagentMessage => new None(),
         };
     }
 
@@ -75,6 +76,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  list<ChatMessageRecordData>  $records  what was made of a message, such as a task
      * @param  Option<string>  $panelHref  where a closed panel opens when the entry comes in; none for one that opens nothing
      * @param  Option<SubagentMessageData>  $subagentMessage  what the agent and a subagent wrote each other; none for any other entry
+     * @param  Option<RecordMomentData>  $moment  a record as its own domain draws it; none for any other entry
      */
     public function __construct(
         #[Ulid]
@@ -111,6 +113,7 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly array $records = [],
         public readonly Option $panelHref = new None(),
         public readonly Option $subagentMessage = new None(),
+        public readonly Option $moment = new None(),
     ) {}
 
     /**
@@ -313,6 +316,37 @@ final class ChatEntryData extends JournalData implements Contextual
             [],
             new Some($card),
             panelHref: $panelHref,
+        );
+    }
+
+    /**
+     * The chat entry of a record that its own domain draws where it came up.
+     */
+    public static function ofMoment(
+        string $id,
+        string $position,
+        ChatAuthorData $author,
+        string $actorId,
+        string $at,
+        RecordMomentData $moment,
+    ): self {
+        return new self(
+            $id,
+            $position,
+            ChatEntryType::Moment,
+            $actorId,
+            $author,
+            false,
+            $moment->label,
+            e($moment->label),
+            $at,
+            None::create(),
+            [],
+            None::create(),
+            MessageDeliveryData::of(MessageDelivery::Read),
+            [],
+            None::create(),
+            moment: new Some($moment),
         );
     }
 
