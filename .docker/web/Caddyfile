@@ -23,10 +23,14 @@
 	@secret path /login /login/code /setup/open/* /settings/uninstall /settings/factory-reset /github/* /link/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /integrations/github/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/*
 	log_skip @secret
 
-	# Only a push of Git is larger than this, and has a limit of its own.
-	@small not path /git/github/*
+	# Only a push of Git and the files of a message, ten of 20 MB at most, are larger than this.
+	@small not path /git/github/* /chats /chats/*/messages
 	request_body @small {
 		max_size 8MiB
+	}
+	@files path /chats /chats/*/messages
+	request_body @files {
+		max_size 220MiB
 	}
 	@git path /git/github/*
 	request_body @git {

@@ -6,6 +6,7 @@ import PageScroll from "@components/list/PageScroll.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import IconText from "@components/text/IconText.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
+import { useFileDrop } from "@shared/useFileDrop";
 import { useKeptPlace } from "@shared/useKeptPlace";
 import { useGlidingTurns } from "../composables/useGlidingTurns";
 import { useAgentText } from "../composables/useAgentText";
@@ -89,6 +90,8 @@ defineOptions({
 });
 
 const SCROLL_BUFFER = 600;
+const TOO_LARGE = 413;
+const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large");
 const REPLY_TEXT_LENGTH = 140;
 
 // ----------[ State ]----------
@@ -120,6 +123,8 @@ useKeptPlace(messageLog, {
 });
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
 useDraft(() => props.conversation.key, toRef(form, "body"));
+
+const { isFileAbove, dropEvents } = useFileDrop(addFiles);
 
 const dialog = useDialog();
 
@@ -211,6 +216,11 @@ function newestOthersIdOf(): string | undefined {
     return shownEntries.value.findLast(isOthersMessage)?.id;
 }
 
+function addFiles(files: File[]): void {
+    form.files = [...form.files, ...files];
+    composer.value?.focus();
+}
+
 function writeMessage(): void {
     const sent: SentMessage = {
         chat: props.conversation.key,
@@ -266,6 +276,13 @@ function sendMessage(sent: SentMessage): void {
         onError: (errors: Record<string, string>) => {
             isSettled = true;
             refuse(sent, Object.values(errors)[0] ?? null);
+        },
+        // The page of the web server itself would lie over the chat otherwise.
+        onHttpException: (response: { status: number }) => {
+            isSettled = true;
+            refuse(sent, response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
+
+            return false;
         },
         onFinish: () => {
             if (!isSettled) refuse(sent, null);
@@ -471,7 +488,16 @@ async function openChat(): Promise<void> {
     <div
         class="@container relative flex h-full min-h-0 flex-1 flex-col gap-2 px-[clamp(12px,4%,24px)]"
         data-chat-conversation
+        v-on="dropEvents"
     >
+        <template v-if="isFileAbove">
+            <div
+                class="pointer-events-none absolute inset-2 z-(--z-strip) flex items-center justify-center rounded-field border-2 border-dashed border-border-2 bg-bg/85"
+                data-file-drop
+            >
+                <IconText icon="file" :text="translate('chat.frontend.exports.conversation.drop_files')" />
+            </div>
+        </template>
         <div
             ref="messageLog"
             class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"
