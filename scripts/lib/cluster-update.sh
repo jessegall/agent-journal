@@ -1,0 +1,108 @@
+#!/bin/sh
+# Updates a journal that runs in a Kubernetes cluster. Sourced by update.sh, whose lock, download, waiting and texts it uses,
+# with installer/lib/cluster.sh and cluster-steps.sh of the release that does the update.
+
+# Builds the downloaded release, gives the cluster its images and puts it in place of the one that runs, once no work runs
+# and the database is backed up; the old release goes on when any step fails.
+run_cluster_update() {
+    local folder=$1 work=$2 lock=$3 installed=$4 release commit context namespace registry address values
+    local private=$2 INSTALL_WORK=$2
+    release=$work/candidate
+    commit=$(cat "$work/target")
+    read_cluster_settings
+    connect_to_cluster "$folder" "$work" || fail "$(print_text update.cluster_silent context "$context")"
+    PATH=$(add_tools "$(provide_jq "$work")")
+    provide_cluster_helm
+    make_build_space "$work"
+    mark_phase "$lock" "build $commit"
+    print_text update.building
+    build_cluster_images "$release" "$registry" "$commit" || fail "$(print_text update.image_not_built)"
+    deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
+    values=$(prepare_cluster_values)
+    ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || fail "$(print_text update.work_started)"
+    hold_new_work
+    ensure_idle "${JOURNAL_UPDATE_HELD_WAIT:-120}" || abort_cluster_update "$(print_text update.work_started)"
+    mark_phase "$lock" "backup $commit"
+    back_up_cluster_database "$folder/backups" "$installed"
+    mark_phase "$lock" "start $commit"
+    print_text update.restarting
+    start_cluster_release
+    release_new_work
+    build_agent_images
+    swap_in_candidate "$work"
+    write_installed_commit "$commit"
+    remove_cluster_images "$installed"
+    clear_work "$work"
+    print_text update.updated tip "$commit"
+}
+
+# The settings the install wrote for the updates after it, from the .env of this folder.
+read_cluster_settings() {
+    local name
+    for name in $(list_cluster_settings); do
+        export "$name=$(read_setting "$name")"
+    done
+    context=$(read_setting JOURNAL_CLUSTER)
+    namespace=$(read_setting JOURNAL_NAMESPACE)
+    address=$(read_setting JOURNAL_ADDRESS)
+    registry=${JOURNAL_IMAGE_REGISTRY:-docker.io/journal}
+}
+
+# The PATH with the folder of a downloaded tool before it, when there is one.
+add_tools() {
+    printf '%s\n' "${1:+$1:}$PATH"
+}
+
+# A dump of the database as the old release left it, kept in the backups folder.
+back_up_cluster_database() {
+    local file
+    file=$1/$(date +%Y%m%d-%H%M%S)-$2.sql
+    mkdir -p "$1"
+    print_text update.backing_up file "$file"
+    kubectl -n "$namespace" exec postgres-0 -- pg_dump -U postgres -d journal > "$file" || {
+        rm -f -- "$file"
+        abort_cluster_update "$(print_text update.backup_failed)"
+    }
+}
+
+# Migrates the database and starts the new release as one release of the chart; one that does not start makes way for the
+# one before it.
+start_cluster_release() {
+    local before
+    clear_stopped_stage "$namespace"
+    before=$(read_chart_revision)
+    ! install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" update || return 0
+    print_cluster_state
+    clear_stopped_stage "$namespace"
+    helm rollback journal "$before" --namespace "$namespace" --wait --timeout 20m ||
+        print_text update.services_not_restarted >&2
+    abort_cluster_update "$(print_text update.cluster_not_started)"
+}
+
+read_chart_revision() {
+    helm status journal --namespace "$namespace" -o json | jq -r '.version'
+}
+
+# What the pods say of themselves, for the update's log, before they go.
+print_cluster_state() {
+    kubectl --request-timeout=15s -n "$namespace" get pods >&2 || :
+    kubectl --request-timeout=15s -n "$namespace" logs -l journal-role=migrate --tail=50 >&2 || :
+}
+
+abort_cluster_update() {
+    print_text update.failed reason "$1" >&2
+    print_text update.old_release_back commit "$(read_installed_commit)" >&2
+    release_new_work
+    exit 1
+}
+
+# Takes the images of the release that was replaced off this machine, and out of its k3s.
+remove_cluster_images() {
+    local image root=
+    [ "$(id -u)" -eq 0 ] || root=sudo
+    for image in app credentials web; do
+        docker image rm "$registry/$image:$1" > /dev/null 2>&1 || :
+        ! needs_k3s_rights "$context" || $root k3s ctr images rm "$registry/$image:$1" > /dev/null 2>&1 || :
+    done
+    docker builder prune -af --filter until=168h > /dev/null 2>&1 || :
+}

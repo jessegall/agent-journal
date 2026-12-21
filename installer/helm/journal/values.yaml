@@ -1,5 +1,6 @@
 # The stage the release is in: data starts the database and Redis, schema runs the migrations once, serve starts the
-# journal and its front door.
+# journal and its front door. An update of a journal that runs is one stage, update: it runs the migrations and then
+# replaces what serves.
 stage: data
 # The release's commit, and the attempt of its migration; a new attempt only after the last one is known to have ended.
 commit: ""
@@ -33,7 +34,7 @@ network:
   dnsAddress: ""
   blockedRanges: []
   # Where the cluster's DNS pods are, which every pod of the journal may ask, and the Ingress controller's pods, which
-  # alone may reach the front door from outside.
+  # alone may reach the front door from outside; without one named, the front door takes requests from any address.
   dnsNamespace: kube-system
   dnsPods: {k8s-app: kube-dns}
   controllerNamespace: ""
@@ -47,6 +48,10 @@ ingress:
   className: ""
   host: ""
   tlsSecret: ""
+  # What the cluster's Ingress controller or cert-manager reads, such as who fetches the domain's certificate.
+  annotations: {}
+  # The annotations of a second Ingress for plain HTTP, for a controller that serves the first over HTTPS alone.
+  plainAnnotations: {}
 # What each container asks the cluster to set aside: only what it needs to start and idle, so the journal takes free
 # room while it works and gives it back after. No limits by default; a cluster that needs a ceiling sets one here, such
 # as resources.agents.limits.

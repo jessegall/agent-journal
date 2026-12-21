@@ -3,11 +3,11 @@
 # Loads the release's libraries, the texts and, while the installer shows its screens, the menu library.
 load_installer_libraries() {
     local library
-    for library in settings random ports networks lock installation release templates jq docker-removal updater-removal; do
+    for library in settings random ports networks lock installation release templates jq docker-removal updater-removal cluster-journal; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
-    for library in install-menu install-existing install-docker agents-docker client updater-service cluster; do
+    for library in install-menu install-existing install-docker agents-docker client updater-service cluster cluster-steps; do
         # shellcheck disable=SC1090
         . "$1/installer/lib/$library.sh"
     done

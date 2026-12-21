@@ -10,7 +10,7 @@
     credentials: "\($registry)/credentials:\($commit)",
     web: "\($registry)/web:\($commit)"
   },
-  ingress: (if $domain == "" then {} else {host: $domain} end),
+  ingress: (if $domain == "" then {} else {host: $domain} + $certificate end),
   webNodePort: (if $domain == "" then ($port | tonumber) else "" end),
   network: {
     dnsAddress: $dns,

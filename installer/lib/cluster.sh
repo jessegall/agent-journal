@@ -54,7 +54,7 @@ cluster_namespace() {
 # On k3s with no other config, helm is pointed at a private copy of the config only k3s's own kubectl finds.
 use_k3s_config() {
     local root=
-    [ -z "${KUBECONFIG:-}" ] && [ ! -f "$HOME/.kube/config" ] || return 0
+    [ -z "${KUBECONFIG:-}" ] && [ ! -f "${HOME:-/root}/.kube/config" ] || return 0
     command -v k3s > /dev/null 2>&1 || return 0
     [ "$(id -u)" -eq 0 ] || root=sudo
     (umask 077 && $root k3s kubectl config view --raw > "$1/kubeconfig") || return 0
@@ -137,6 +137,62 @@ write_cluster_key() {
     rm -f -- "$file"
 }
 
+# The AppArmor profile the journal's pods get: the one named, Unconfined where the node's own profile refuses signals
+# between the processes of one container, which hangs Postgres and every Go program, and none otherwise.
+find_pod_profile() {
+    local namespace=$1 image=$2 seen
+    if [ -n "${JOURNAL_APPARMOR:-}" ]; then
+        echo "$JOURNAL_APPARMOR"
+        return 0
+    fi
+    seen=$(read_signal_check "$namespace" "$image")
+    [ "$seen" != refused ] || echo Unconfined
+}
+
+# Runs a pod in which one process ends another, and prints whether that passed or was refused; nothing when it never ran.
+read_signal_check() {
+    local namespace=$1 image=$2 pod=journal-signal-check
+    kubectl --request-timeout=15s -n "$namespace" delete pod "$pod" --ignore-not-found > /dev/null 2>&1 || :
+    kubectl --request-timeout=15s -n "$namespace" run "$pod" --image="$image" --restart=Never --command -- \
+        sh -c 'sleep 60 & kill $! 2> /dev/null && echo passed || echo refused' > /dev/null 2>&1 || return 0
+    kubectl -n "$namespace" wait "pod/$pod" --for=jsonpath='{.status.phase}'=Succeeded --timeout=180s > /dev/null 2>&1 || :
+    kubectl --request-timeout=15s -n "$namespace" logs "$pod" 2> /dev/null || :
+    kubectl --request-timeout=15s -n "$namespace" delete pod "$pod" --wait=false > /dev/null 2>&1 || :
+}
+
+# How the domain gets its certificate, as the chart's Ingress values: the Secret named, the cluster's cert-manager, or
+# the Traefik k3s brings, which then fetches it itself; nothing when the cluster has none of these.
+find_certificate_values() {
+    local issuer
+    if [ -n "${JOURNAL_TLS_SECRET:-}" ]; then
+        jq -n --arg secret "$JOURNAL_TLS_SECRET" '{tlsSecret: $secret}'
+        return 0
+    fi
+    issuer=$(kubectl --request-timeout=15s get clusterissuers -o jsonpath='{.items[0].metadata.name}' 2> /dev/null) || issuer=
+    if [ -n "$issuer" ]; then
+        jq -n --arg issuer "$issuer" '{tlsSecret: "journal-tls", annotations: {"cert-manager.io/cluster-issuer": $issuer}}'
+    elif serve_certificates_with_traefik "$1"; then
+        jq -n '{annotations: {"traefik.ingress.kubernetes.io/router.tls": "true",
+            "traefik.ingress.kubernetes.io/router.tls.certresolver": "journal"},
+            plainAnnotations: {"traefik.ingress.kubernetes.io/router.entrypoints": "web"}}'
+    else
+        echo '{}'
+    fi
+}
+
+# Has the Traefik k3s brings fetch and renew certificates; its settings are left alone when someone made their own.
+serve_certificates_with_traefik() {
+    local settings
+    kubectl --request-timeout=15s -n kube-system get helmchart traefik > /dev/null 2>&1 || return 1
+    settings=$(kubectl --request-timeout=15s -n kube-system get helmchartconfig traefik -o jsonpath='{.spec.valuesContent}' 2> /dev/null) ||
+        settings=
+    case "$settings" in
+        *certificatesResolvers:*journal:*) return 0 ;;
+        ?*) return 1 ;;
+    esac
+    kubectl --request-timeout=15s apply -f "$1/installer/traefik-certificates.yaml" > /dev/null
+}
+
 # Takes away each data pod of an earlier try that never got ready, as Kubernetes does not replace one, with the set that
 # would make it the same again; the next stage makes both anew on the same data. A journal that has run is left alone.
 clear_stuck_data_pods() {
@@ -155,9 +211,17 @@ find_unready_data_pods() {
         sed -n '/=true$/!s/=.*//p'
 }
 
+# Helm lets nothing follow a stage that was stopped halfway, so its unfinished record goes; the pods it made stay and the
+# next stage puts them right.
+clear_stopped_stage() {
+    kubectl --request-timeout=15s -n "$1" delete secret --ignore-not-found \
+        -l 'owner=helm,name=journal,status in (pending-install,pending-upgrade,pending-rollback)' > /dev/null 2>&1 || :
+}
+
 # Installs one stage of the chart and waits until its pods run and its jobs finished.
 install_chart_stage() {
     local chart=$1 namespace=$2 values=$3 stage=$4
+    clear_stopped_stage "$namespace"
     helm upgrade --install journal "$chart" --namespace "$namespace" --values "$values" --set-string "stage=$stage" \
         --wait --wait-for-jobs --timeout 20m
 }

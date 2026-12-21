@@ -167,6 +167,9 @@ return [
 
     // ----------[ Written Text ]----------
 
+    'terminal_texts.install.cluster_folder_taken' => 'The folder :folder holds something else, so this journal cannot update itself: run this again with JOURNAL_FOLDER naming a free folder.',
+    'terminal_texts.update.cluster_not_started' => 'The new version did not start in the cluster.',
+    'terminal_texts.update.cluster_silent' => 'The cluster :context does not answer, or kubectl uses another one now.',
     'written_text.refused.changed' => 'Someone else changed :title. Look at the newest version first.',
     'written_text.refused.without_title' => 'Give it a title before you publish it.',
 
@@ -1028,7 +1031,7 @@ return [
     'terminal_texts.install.cluster_rights' => 'The cluster on this machine only takes the journal from an administrator.',
     'terminal_texts.install.cluster_rights_refused' => 'The journal cannot be put in the cluster without your password.',
     'terminal_texts.install.cluster_silent' => 'No Kubernetes cluster answers: choose one with kubectl config use-context, then run this again.',
-    'terminal_texts.install.cluster_stage_failed' => 'The journal did not start in the cluster: read why with kubectl -n :namespace get pods. On a node with AppArmor, run this again with JOURNAL_APPARMOR=Unconfined.',
+    'terminal_texts.install.cluster_stage_failed' => 'The journal did not start in the cluster: read why with kubectl -n :namespace get pods.',
     'terminal_texts.install.cluster_step_data' => 'Starting the database',
     'terminal_texts.install.cluster_step_images' => 'Building the journal',
     'terminal_texts.install.cluster_step_schema' => 'Preparing the database',

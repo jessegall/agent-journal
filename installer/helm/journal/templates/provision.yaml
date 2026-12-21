@@ -1,4 +1,4 @@
-{{- if eq .Values.stage "schema" }}
+{{- if has .Values.stage (list "schema" "update") }}
 # Gives the journal its two database roles before the migrations, as the bootstrap superuser; safe to run again.
 apiVersion: batch/v1
 kind: Job

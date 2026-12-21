@@ -11,9 +11,14 @@ main() {
     load_libraries
     is_installation "$folder" || exit 1
     project=$(read_setting COMPOSE_PROJECT_NAME)
-    hand_over_folder "$folder"
-    remove_services
-    [ "$removes_docker" != yes ] || remove_docker "$project"
+    if runs_in_cluster "$folder"; then
+        load_cluster_libraries
+        remove_cluster_journal "$folder"
+    else
+        hand_over_folder "$folder"
+        remove_services
+        [ "$removes_docker" != yes ] || remove_docker "$project"
+    fi
     remove_folder "$folder"
     # Last, as stopping the service ends this script.
     remove_updater_service "journal-updater-$project"
@@ -26,6 +31,10 @@ load_libraries() {
     . scripts/lib/docker-removal.sh
     # shellcheck disable=SC1091
     . scripts/lib/updater-removal.sh
+    # shellcheck disable=SC1091
+    . scripts/lib/cluster-journal.sh
+    # shellcheck disable=SC1091
+    . scripts/lib/cluster-removal.sh
 }
 
 # Only a folder the installer made is removed: it holds the commit it installed and the services it runs.

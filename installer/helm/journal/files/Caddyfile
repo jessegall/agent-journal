@@ -12,8 +12,10 @@
 }
 
 (canonical) {
+	# Named one by one: Caddy removes after it sets, so a pattern would take away the ones set below too.
 	header_up -Forwarded
-	header_up -X-Forwarded-*
+	header_up -X-Forwarded-Port
+	header_up -X-Forwarded-Prefix
 	header_up Host {$JOURNAL_AUTHORITY}
 	header_up X-Forwarded-Host {$JOURNAL_AUTHORITY}
 	header_up X-Forwarded-Proto {$JOURNAL_SCHEME}
@@ -21,6 +23,9 @@
 }
 
 :54708 {
+	# At a domain the cluster serves, a visitor who came over plain HTTP goes on over HTTPS, where signing in works.
+	@plain header X-Forwarded-Proto {$JOURNAL_REDIRECTED_SCHEME}
+	redir @plain https://{$JOURNAL_AUTHORITY}{uri} 308
 	@wrong not host {$JOURNAL_HOST}
 	respond @wrong 421
 	respond /apps/* 404

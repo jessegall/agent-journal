@@ -20,6 +20,10 @@ main() {
         hand_over_to_candidate "$work" "$folder"
     fi
     drop_lock_at_exit "$lock"
+    if runs_in_cluster "$folder"; then
+        run_cluster_update "$folder" "$work" "$lock" "$installed"
+        exit 0
+    fi
     tip=$(cat "$work/target")
     make_build_space "$work"
     mark_phase "$lock" "swap to $tip"
@@ -112,7 +116,7 @@ ensure_idle() {
 wait_for_idle_journal() {
     local seconds=$1 waited=0 running
     while :; do
-        running=$(docker compose exec -T app php artisan journal:running-work 2>&1) || { printf '%s' "$running" | tr '\n' ' '; return 2; }
+        running=$(run_in_app php artisan journal:running-work 2>&1) || { printf '%s' "$running" | tr '\n' ' '; return 2; }
         [ -n "$running" ] || return 0
         [ "$waited" -lt "$seconds" ] || { printf '%s' "$running" | tr '\n' ';'; return 1; }
         printf 'Waiting for the work that still runs:\n%s\n' "$running" >&2
@@ -123,12 +127,12 @@ wait_for_idle_journal() {
 
 # Starts no new work while the database is backed up and migrated: the journal takes no request and runs no queued job.
 hold_new_work() {
-    docker compose exec -T app php artisan down >/dev/null || fail "$(print_text update.not_stopped)"
+    run_in_app php artisan down >/dev/null || fail "$(print_text update.not_stopped)"
 }
 
 # Lets the journal take work again; a journal that does not run has nothing to let go.
 release_new_work() {
-    docker compose exec -T app php artisan up >/dev/null 2>&1 || true
+    run_in_app php artisan up >/dev/null 2>&1 || true
 }
 
 # The folder this script lies in: the installation's, or the new release's once it took the update over.
@@ -139,9 +143,13 @@ find_script_folder() {
 # The shell code the update shares with the installer, from the release this script belongs to.
 load_libraries() {
     local library
-    for library in settings random installation release lock docker-removal image-cleanup; do
+    for library in settings random installation release lock docker-removal image-cleanup cluster-journal cluster-update jq; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
+    done
+    for library in cluster cluster-steps; do
+        # shellcheck disable=SC1090
+        . "$1/installer/lib/$library.sh"
     done
     # shellcheck disable=SC1091
     . "$1/resources/terminal/lib/texts.sh"
@@ -158,7 +166,9 @@ require_tools() {
 
 # The branch's tip commit: the tarball is kept in the work folder and the commit is read from it.
 fetch_tip() {
-    local repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal} branch=${JOURNAL_BRANCH:-version-6}
+    local repository=${JOURNAL_REPOSITORY:-$(read_setting JOURNAL_REPOSITORY)} branch=${JOURNAL_BRANCH:-$(read_setting JOURNAL_BRANCH)}
+    repository=${repository:-https://github.com/jessegall/agent-journal}
+    branch=${branch:-version-6}
     mkdir -p "$(dirname "$1")"
     download_release "$repository" "$branch" "$1" || return 1
     commit_of_release "$1"
@@ -325,11 +335,6 @@ verify_release() {
     local problems
     problems=$(docker compose run --rm app php artisan journal:check-release 2>&1) ||
         abort_update "$1" "$(print_text update.release_refused problems "$(printf '%s' "$problems" | tr '\n' ' ')")"
-}
-
-# Has the new release's agent images built in the background; a failed start only means they build when first needed.
-build_agent_images() {
-    docker compose exec -T app php artisan agent-images:build || :
 }
 
 start_services() {

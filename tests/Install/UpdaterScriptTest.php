@@ -466,6 +466,7 @@ final class UpdaterScriptTest extends EngineTestCase
         copy(dirname(__DIR__, 2).'/scripts/uninstall.sh', "{$folder}/scripts/uninstall.sh");
 
         new Filesystem()->copyDirectory(dirname(__DIR__, 2).'/scripts/lib', "{$folder}/scripts/lib");
+        new Filesystem()->copyDirectory(dirname(__DIR__, 2).'/installer/lib', "{$folder}/installer/lib");
 
         file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-fake\nJOURNAL_REPOSITORY=http://127.0.0.1:1\n");
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");

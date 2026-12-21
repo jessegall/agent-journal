@@ -53,12 +53,12 @@ spec:
           podSelector: {matchLabels: {{ $.Values.network.controllerPods | toJson }}}
       ports: [{protocol: TCP, port: 54708}]
 {{- end }}
-{{- if .Values.webNodePort }}
+{{- if or .Values.webNodePort (and .Values.ingress.host (not .Values.network.controllerNamespace)) }}
 ---
-# Without an Ingress, people reach the front door through the node port, from any address.
+# People reach the front door through the node port, or through a controller whose place is not named, from any address.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
-metadata: {name: journal-node-port-in}
+metadata: {name: journal-people-in}
 spec:
   podSelector: {matchLabels: {journal-role: web}}
   policyTypes: [Ingress]

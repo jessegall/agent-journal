@@ -1,0 +1,18 @@
+# The settings of the Traefik k3s brings with which it fetches the journal's certificate and renews it in time, and keeps it
+# over a restart.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata: {name: traefik, namespace: kube-system}
+spec:
+  valuesContent: |-
+    certificatesResolvers:
+      journal:
+        acme:
+          storage: /data/acme.json
+          httpChallenge:
+            entryPoint: web
+    persistence:
+      enabled: true
+    updateStrategy:
+      type: Recreate
+      rollingUpdate: null

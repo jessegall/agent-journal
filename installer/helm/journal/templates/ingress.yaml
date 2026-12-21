@@ -1,7 +1,11 @@
-{{- if and (eq .Values.stage "serve") .Values.ingress.host }}
+{{- if and (has .Values.stage (list "serve" "update")) .Values.ingress.host }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
-metadata: {name: journal}
+metadata:
+  name: journal
+  {{- with .Values.ingress.annotations }}
+  annotations: {{ . | toJson }}
+  {{- end }}
 spec:
   {{- with .Values.ingress.className }}
   ingressClassName: {{ . | quote }}
@@ -21,4 +25,28 @@ spec:
               service:
                 name: web
                 port: {number: 54708}
+{{- with .Values.ingress.plainAnnotations }}
+---
+# Where one Ingress answers over HTTPS alone, this one takes the visitors who come over plain HTTP, whom the front door
+# sends on.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: journal-plain
+  annotations: {{ . | toJson }}
+spec:
+  {{- with $.Values.ingress.className }}
+  ingressClassName: {{ . | quote }}
+  {{- end }}
+  rules:
+    - host: {{ $.Values.ingress.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port: {number: 54708}
+{{- end }}
 {{- end }}

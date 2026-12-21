@@ -5,6 +5,9 @@
 set -eu
 
 . "$(dirname "$0")/lib/update-status.sh"
+. "$(dirname "$0")/lib/cluster-journal.sh"
+. "$(dirname "$0")/lib/cluster-updates.sh"
+. "$(dirname "$0")/../installer/lib/cluster.sh"
 
 main() {
     local folder updates digest
@@ -32,15 +35,17 @@ restart_when_replaced() {
 # reset when asked, else updates when asked, or when updating automatically is on and a newer commit exists.
 run_round() {
     local folder=$1 updates=$2 installed known newest requested=no
+    ! runs_in_cluster "$folder" || take_cluster_requests "$folder" "$updates" || return 0
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf 'unknown')
     [ ! -f "$updates/request" ] || requested=yes
     known=$(read_status_value "$updates" newest)
     newest=$(newest_commit "$folder" "$updates" "$requested")
-    write_status "$updates" "$installed" "$newest" no "$(read_status_value "$updates" result)" "$(read_status_value "$updates" step)" \
+    report_status "$folder" "$updates" "$installed" "$newest" no "$(read_status_value "$updates" result)" "$(read_status_value "$updates" step)" \
         "$(read_status_value "$updates" started)" "$(read_status_value "$updates" target)" "$(read_status_value "$updates" finished)"
     [ "$newest" = "$known" ] || notify_update "$folder"
     write_services "$folder" "$updates"
     write_docker_alone "$folder" "$updates"
+    ! runs_in_cluster "$folder" || share_updates_folder "$folder" "$updates"
     if [ -f "$updates/uninstall" ]; then
         run_uninstall "$folder" "$updates"
     fi
@@ -112,6 +117,14 @@ is_hour_past() {
     [ $(($(date +%s) - ${finished:-0})) -ge 3600 ]
 }
 
+# Writes the status, and gives a journal in a cluster its copy at once.
+report_status() {
+    local folder=$1
+    shift
+    write_status "$@"
+    ! runs_in_cluster "$folder" || share_updates_folder "$folder" "$1" status
+}
+
 # Runs update.sh in the background, with what it prints kept for the Updates page, its step written to the status each
 # second while it runs, and its outcome and finish written when it ends.
 run_update() {
@@ -119,7 +132,7 @@ run_update() {
     # Right after a push the newest commit known is still the installed one: the version shows once update.sh names it.
     [ "$newest" = "$installed" ] || target=$newest
     started=$(date +%s)
-    write_status "$updates" "$installed" "$newest" yes running "" "$started" "$target"
+    report_status "$folder" "$updates" "$installed" "$newest" yes running "" "$started" "$target"
     notify_update "$folder"
     (cd "$folder" && exec sh ./update.sh) > "$updates/last.log" 2>&1 &
     pid=$!
@@ -128,7 +141,7 @@ run_update() {
         reported=$step
         step=$(print_step_of_phase "$phase")
         target=$(tip_of_phase "$phase" "$target")
-        write_status "$updates" "$installed" "$newest" yes running "$step" "$started" "$target"
+        report_status "$folder" "$updates" "$installed" "$newest" yes running "$step" "$started" "$target"
         [ "$step" = "$reported" ] || notify_update "$folder"
         sleep 1
     done
@@ -138,7 +151,7 @@ run_update() {
     [ "$result" = failed ] || step=
     [ "$result" = failed ] || clear_build_cache "$updates"
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
-    write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
+    report_status "$folder" "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
     notify_update "$folder"
 }
 
@@ -157,7 +170,8 @@ run_uninstall() {
 write_docker_alone() {
     local project alone=no
     project=$(read_installation_setting "$1" COMPOSE_PROJECT_NAME "")
-    if (cd "$1" && . ./scripts/lib/docker-removal.sh && can_remove_docker && hold_only_journal "$project" 2> /dev/null); then
+    # Docker here only builds the images of a journal in a cluster, so it says nothing of what the journal uses.
+    if ! runs_in_cluster "$1" && (cd "$1" && . ./scripts/lib/docker-removal.sh && can_remove_docker && hold_only_journal "$project" 2> /dev/null); then
         alone=yes
     fi
     printf '%s\n' "$alone" > "$2/docker-alone"
@@ -171,7 +185,7 @@ run_factory_reset() {
 # Notifies the journal that its update started, moved on a step or ended, so every open page shows it; a journal that
 # does not answer reads the status when its pages are next loaded.
 notify_update() {
-    (cd "$1" && docker compose exec -T app php artisan journal:update-reported) > /dev/null 2>&1 || :
+    (cd "$1" && run_in_app php artisan journal:update-reported) > /dev/null 2>&1 || :
 }
 
 # After an update, clears Docker's build cache when the journal's setting says so; the next update then builds anew.
@@ -206,6 +220,10 @@ tip_of_phase() {
 # for the Services page; leaves what it wrote before when Docker does not answer.
 write_services() {
     local folder=$1 updates=$2 containers
+    if runs_in_cluster "$folder"; then
+        write_cluster_services "$folder" "$updates"
+        return 0
+    fi
     containers=$(cd "$folder" && docker compose ps --all --quiet 2> /dev/null) || return 0
     [ -n "$containers" ] || return 0
     # The container ids are words of their digest.

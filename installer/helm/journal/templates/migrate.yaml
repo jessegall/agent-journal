@@ -1,4 +1,4 @@
-{{- if eq .Values.stage "schema" }}
+{{- if has .Values.stage (list "schema" "update") }}
 apiVersion: batch/v1
 kind: Job
 metadata:

@@ -1,0 +1,113 @@
+# The steps that put a release of the journal in a cluster, shared by install.sh and update.sh. They work with their
+# caller's values: the release, its commit, the registry, the namespace, the context, the address and a private folder.
+
+# The steps of a cluster install: its images, then its namespace and keys with the chart's first stage, and the other
+# two, each waited for.
+run_cluster_steps() {
+    local values
+    show_step images "$(print_text install.cluster_step_images)"
+    provide_cluster_helm
+    build_cluster_images "$release" "$registry" "$commit" || fail "$(print_text install.cluster_images_unbuilt)"
+    deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
+    show_step data "$(print_text install.cluster_step_data)"
+    make_cluster_namespace "$namespace" || fail "$(print_text install.cluster_refused namespace "$namespace")"
+    write_cluster_keys "$namespace" "$INSTALL_WORK" || fail "$(print_text install.cluster_refused namespace "$namespace")"
+    values=$(prepare_cluster_values)
+    clear_stuck_data_pods "$namespace" || fail "$(print_text install.cluster_refused namespace "$namespace")"
+    start_cluster_stage data
+    show_step schema "$(print_text install.cluster_step_schema)"
+    start_cluster_stage schema
+    show_step serve "$(print_text install.cluster_step_serve)"
+    start_cluster_stage serve
+    show_step finished ""
+}
+
+# One stage of the chart, waited for.
+start_cluster_stage() {
+    install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$1" ||
+        fail "$(print_text install.cluster_stage_failed namespace "$namespace")"
+}
+
+# A helm 3 on the PATH, downloaded for the install when the machine has none.
+provide_cluster_helm() {
+    local tools
+    tools=$(provide_helm "$private")
+    [ -z "$tools" ] || export PATH="$tools:$PATH"
+    helm_is_three || fail "$(print_text install.helm_needed)"
+}
+
+make_cluster_namespace() {
+    kubectl --request-timeout=15s get namespace "$1" > /dev/null 2>&1 ||
+        kubectl --request-timeout=15s create namespace "$1" > /dev/null
+}
+
+# Looks at what this cluster needs, and writes the chart's values for it: its DNS, the profile its pods get and how the
+# domain gets its certificate.
+prepare_cluster_values() {
+    local dns profile certificate={}
+    dns=$(cluster_dns_address) || fail "$(print_text install.cluster_no_dns)"
+    profile=$(find_pod_profile "$namespace" "$registry/app:$commit")
+    [ -z "${JOURNAL_DOMAIN:-}" ] || certificate=$(find_certificate_values "$release")
+    write_cluster_values "$INSTALL_WORK" "$commit" "$address" "$dns" "$profile" "$certificate"
+}
+
+# The chart's values of this install as a file, which Helm reads as YAML.
+write_cluster_values() {
+    local folder=$1 commit=$2 address=$3 dns=$4 profile=$5 certificate=$6
+    jq -n --arg dns "$dns" --arg commit "$commit" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
+        --arg address "$address" --arg port "${JOURNAL_NODE_PORT:-30700}" --arg registry "$registry" \
+        --arg cpu "${JOURNAL_AGENTS_MAX_CPU:-}" --arg memory "${JOURNAL_AGENTS_MAX_MEMORY:-}" \
+        --arg apparmor "$profile" --argjson certificate "$certificate" -f "$release/installer/cluster-values.jq" > "$folder/values.json"
+    echo "$folder/values.json"
+}
+
+# Keeps the release and the settings of a cluster install in a folder of this machine, from which update.sh and the updater
+# go on; what could not be kept is said in the last lines.
+keep_cluster_installation() {
+    local folder
+    folder=$(print_cluster_folder)
+    if [ ! -e "$folder" ]; then
+        move_release "$release" "$folder"
+    elif [ "$(sed -n 's/^JOURNAL_PLACE=//p' "$folder/.env" 2> /dev/null)" = cluster ]; then
+        replace_release_files "$release" "$folder"
+    else
+        keep_warning "$(print_text install.cluster_folder_taken folder "$folder")"
+        return 0
+    fi
+    (cd "$folder" && write_cluster_settings "$folder" && write_installed_commit "$commit" && install_cluster_updater "$folder") ||
+        keep_warning "$(print_text install.no_updater folder "$folder")"
+    (cd "$folder" && build_agent_images > /dev/null 2>&1) || :
+}
+
+print_cluster_folder() {
+    absolute_folder "${JOURNAL_FOLDER:-$HOME/agent-journal-cluster}"
+}
+
+# The settings an update needs to put its release in the same cluster, in the same way.
+write_cluster_settings() {
+    local name
+    [ -f .env ] || : > .env
+    chmod 600 .env
+    set_setting JOURNAL_PLACE cluster
+    set_setting COMPOSE_PROJECT_NAME "$(name_installation "$1")"
+    set_setting JOURNAL_REPOSITORY "$repository"
+    set_setting JOURNAL_BRANCH "$branch"
+    set_setting JOURNAL_CLUSTER "$context"
+    set_setting JOURNAL_NAMESPACE "$namespace"
+    set_setting JOURNAL_ADDRESS "$address"
+    for name in $(list_cluster_settings); do
+        eval "set_setting $name \"\${$name:-}\""
+    done
+}
+
+# The settings a cluster install takes as they were given, each empty when it was not.
+list_cluster_settings() {
+    printf '%s\n' JOURNAL_NAME JOURNAL_DOMAIN JOURNAL_NODE_PORT JOURNAL_IMAGE_REGISTRY JOURNAL_APPARMOR JOURNAL_TLS_SECRET \
+        JOURNAL_AGENTS_MAX_CPU JOURNAL_AGENTS_MAX_MEMORY
+}
+
+# The updater runs without anyone to type a password, which the k3s of this machine asks of who is no administrator.
+install_cluster_updater() {
+    ! needs_k3s_rights "$context" || is_admin_without_password || return 1
+    install_updater "$1"
+}

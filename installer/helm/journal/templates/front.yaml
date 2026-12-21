@@ -1,4 +1,4 @@
-{{- if eq .Values.stage "serve" }}
+{{- if has .Values.stage (list "serve" "update") }}
 {{- range $name := list "web" "reverb" }}
 ---
 apiVersion: apps/v1
@@ -32,6 +32,7 @@ spec:
             - {name: JOURNAL_HOST, value: {{ include "journal.host" $ | quote }}}
             - {name: JOURNAL_AUTHORITY, value: {{ include "journal.authority" $ | quote }}}
             - {name: JOURNAL_SCHEME, value: {{ include "journal.scheme" $ | quote }}}
+            - {name: JOURNAL_REDIRECTED_SCHEME, value: {{ ternary "http" "none" (ne $.Values.ingress.host "") | quote }}}
           ports: [{containerPort: 54700}, {containerPort: 54708}]
           resources: {{ $.Values.resources.web | toJson }}
           readinessProbe:
@@ -47,7 +48,7 @@ spec:
           args: ["redis-server", "/run/journal-signals/signals.conf", "--port", "6379", "--protected-mode", "no",
                  "--save", "", "--appendonly", "no", "--maxmemory", "16mb", "--maxmemory-policy", "allkeys-lru",
                  "--proto-max-bulk-len", "1mb", "--client-query-buffer-limit", "1mb",
-                 "--user", "default off", "--user", "agent on nopass ~signals -@all +xadd"]
+                 "--user", "default", "off", "--user", "agent", "on", "nopass", "~signals", "-@all", "+xadd"]
           ports: [{containerPort: 6379}]
           resources: {{ $.Values.resources.signals | toJson }}
           readinessProbe: {tcpSocket: {port: 6379}}

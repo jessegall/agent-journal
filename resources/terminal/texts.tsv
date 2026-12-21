@@ -93,6 +93,7 @@ existing.removing_unfinished	Removing the unfinished install in :folder.
 existing.returning	The install did not finish. Starting the journal in :folder again.
 existing.undeleted	The old journal could not be deleted. Run docker compose down --volumes in :folder, then delete that folder.
 hook.settings_opening	The settings are opening.
+install.cluster_folder_taken	The folder :folder holds something else, so this journal cannot update itself: run this again with JOURNAL_FOLDER naming a free folder.
 install.cluster_images_unbuilt	The journal's images could not be built.
 install.cluster_images_unloaded	The cluster cannot get the journal's images: name a registry it pulls from with JOURNAL_IMAGE_REGISTRY, or install on the machine of a single-node cluster.
 install.cluster_named	Installing in the cluster :context
@@ -102,7 +103,7 @@ install.cluster_refused	The cluster refused the journal its namespace :namespace
 install.cluster_rights	The cluster on this machine only takes the journal from an administrator.
 install.cluster_rights_refused	The journal cannot be put in the cluster without your password.
 install.cluster_silent	No Kubernetes cluster answers: choose one with kubectl config use-context, then run this again.
-install.cluster_stage_failed	The journal did not start in the cluster: read why with kubectl -n :namespace get pods. On a node with AppArmor, run this again with JOURNAL_APPARMOR=Unconfined.
+install.cluster_stage_failed	The journal did not start in the cluster: read why with kubectl -n :namespace get pods.
 install.cluster_step_data	Starting the database
 install.cluster_step_images	Building the journal
 install.cluster_step_schema	Preparing the database
@@ -260,6 +261,8 @@ update.backup_failed	The database could not be backed up, so it was not migrated
 update.building	Building the new version
 update.busy	Another update is running (process :process): wait for it, then run this again.
 update.clearing_space	The disk is nearly full, so what earlier versions left is cleared first
+update.cluster_not_started	The new version did not start in the cluster.
+update.cluster_silent	The cluster :context does not answer, or kubectl uses another one now.
 update.compose_rejected	Compose does not accept the new release's compose.yaml.
 update.docker_needed	Docker is needed: install Docker Desktop or Docker Engine first.
 update.docker_silent	Docker does not answer: start Docker, then run this again.

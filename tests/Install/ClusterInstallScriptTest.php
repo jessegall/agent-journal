@@ -108,6 +108,73 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertSame('Unconfined', $values['appArmor'] ?? null);
     }
 
+    public function test_a_node_that_refuses_signals_in_a_container_gets_pods_without_its_profile(): void
+    {
+        $values = $this->valuesWith([
+            '-n agent-journal logs journal-signal-check' => 'refused',
+        ]);
+
+        $this->assertSame('Unconfined', $values['appArmor'] ?? null);
+    }
+
+    public function test_a_node_that_passes_signals_keeps_its_own_profile(): void
+    {
+        $values = $this->valuesWith([
+            '-n agent-journal logs journal-signal-check' => 'passed',
+        ]);
+
+        $this->assertArrayNotHasKey('appArmor', $values);
+    }
+
+    public function test_a_domain_the_cluster_serves_gets_its_certificate_through_the_traefik_of_k3s(): void
+    {
+        $values = $this->valuesWith(['-n kube-system get helmchart traefik' => 'traefik'], [
+            'JOURNAL_DOMAIN' => 'journal.example.com',
+        ]);
+
+        $this->assertSame('journal', $values['ingress']['annotations']['traefik.ingress.kubernetes.io/router.tls.certresolver']);
+        $this->assertArrayHasKey('plainAnnotations', $values['ingress']);
+    }
+
+    public function test_a_domain_the_cluster_serves_gets_its_certificate_from_the_clusters_cert_manager(): void
+    {
+        $issuers = 'get clusterissuers -o jsonpath={.items[0].metadata.name}';
+
+        $values = $this->valuesWith([$issuers => 'letsencrypt'], ['JOURNAL_DOMAIN' => 'journal.example.com']);
+
+        $this->assertSame('letsencrypt', $values['ingress']['annotations']['cert-manager.io/cluster-issuer']);
+        $this->assertSame('journal-tls', $values['ingress']['tlsSecret']);
+    }
+
+    public function test_the_install_keeps_a_folder_from_which_the_journal_updates_itself(): void
+    {
+        $docker = $this->localCluster();
+        $commit = $this->publishRelease($docker);
+
+        $this->install($docker, ['JOURNAL_DOMAIN' => 'journal.example.com']);
+
+        $settings = (string) file_get_contents("{$docker->home}/agent-journal-cluster/.env");
+
+        $this->assertStringContainsString("JOURNAL_PLACE=cluster\n", $settings);
+        $this->assertStringContainsString("JOURNAL_ADDRESS=https://journal.example.com\n", $settings);
+        $this->assertSame("{$commit}\n", file_get_contents("{$docker->home}/agent-journal-cluster/.installed-commit"));
+    }
+
+    public function test_a_folder_that_holds_something_else_is_left_alone(): void
+    {
+        $docker = $this->localCluster();
+
+        $this->publishRelease($docker);
+
+        mkdir("{$docker->home}/agent-journal-cluster");
+
+        $run = $this->install($docker);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString('JOURNAL_FOLDER', $run->output);
+        $this->assertSame(['.', '..'], scandir("{$docker->home}/agent-journal-cluster"));
+    }
+
     public function test_a_database_pod_that_never_got_ready_is_taken_away_before_the_database_starts_again(): void
     {
         $docker = RecordedDocker::fromFile($this->recording('docker'));
@@ -127,7 +194,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertLessThan($this->stageAt($calls, 'data'), array_search($removal, $calls, true));
     }
 
-    public function test_a_stage_that_fails_ends_the_install_and_says_what_a_node_with_apparmor_needs(): void
+    public function test_a_stage_that_fails_ends_the_install_and_says_where_to_read_why(): void
     {
         $docker = $this->localCluster();
 
@@ -139,7 +206,6 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $failure = str_replace(':namespace', 'agent-journal', $this->terminalText('install.cluster_stage_failed'));
 
         $this->assertFalse($run->hasSucceeded());
-        $this->assertStringContainsString('JOURNAL_APPARMOR=Unconfined', $failure);
         $this->assertStringContainsString($failure, $run->output.$run->errorOutput);
     }
 
@@ -183,6 +249,35 @@ final class ClusterInstallScriptTest extends EngineTestCase
         );
 
         $this->assertNotContains('kubectl --request-timeout=15s create namespace agent-journal', $docker->calls());
+    }
+
+    /**
+     * The chart's values of an install in a cluster whose kubectl gives these answers before the recorded ones.
+     *
+     * @param  array<string, string>  $answers
+     * @param  array<string, string>  $settings
+     * @return array<string, mixed>
+     */
+    private function valuesWith(array $answers, array $settings = []): array
+    {
+        $docker = $this->localCluster();
+        $cases = '';
+
+        foreach ($answers as $call => $answer) {
+            $cases .= "    *'{$call}') echo {$answer}; exit 0 ;;\n";
+        }
+
+        // The recorded one answers under its own name, so it keeps that in a folder beside the others.
+        mkdir("{$docker->home}/recorded");
+        rename("{$docker->home}/bin/kubectl", "{$docker->home}/recorded/kubectl");
+
+        $docker->addExecutable('kubectl', "#!/bin/sh\ncase \"$*\" in\n{$cases}    *' apply '* | *' run '*) exit 0 ;;\nesac\nexec \"\$HOME/recorded/kubectl\" \"$@\"\n");
+        $docker->addExecutable('helm', self::VALUES_KEEPING_HELM);
+
+        $this->publishRelease($docker);
+        $this->install($docker, $settings);
+
+        return json_decode((string) file_get_contents("{$docker->home}/chart-values.json"), true);
     }
 
     /**

@@ -4,7 +4,7 @@ kind: StatefulSet
 metadata: {name: journal}
 spec:
   serviceName: journal-headless
-  replicas: {{ if eq .Values.stage "serve" }}1{{ else }}0{{ end }}
+  replicas: {{ if has .Values.stage (list "serve" "update") }}1{{ else }}0{{ end }}
   selector: {matchLabels: {journal-role: journal}}
   persistentVolumeClaimRetentionPolicy: {whenDeleted: Retain, whenScaled: Retain}
   volumeClaimTemplates:

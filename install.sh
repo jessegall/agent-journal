@@ -118,38 +118,12 @@ install_into_cluster() {
     else
         echo "$(print_text install.cluster_named context "$context")"
         run_cluster_steps
+        keep_cluster_installation
         echo
     fi
+    print_warnings
     print_text install.running address "$address"
     print_text install.open_setup address "$(print_setup_address "$address" "$(read_cluster_setup_code "$namespace")")"
-}
-
-# The steps of a cluster install: its images, then its namespace and keys with the chart's first stage, and the other
-# two, each waited for.
-run_cluster_steps() {
-    local values dns
-    show_step images "$(print_text install.cluster_step_images)"
-    provide_cluster_helm
-    build_cluster_images "$release" "$registry" "$commit" || fail "$(print_text install.cluster_images_unbuilt)"
-    deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
-    show_step data "$(print_text install.cluster_step_data)"
-    make_cluster_namespace "$namespace" || fail "$(print_text install.cluster_refused namespace "$namespace")"
-    write_cluster_keys "$namespace" "$INSTALL_WORK" || fail "$(print_text install.cluster_refused namespace "$namespace")"
-    dns=$(cluster_dns_address) || fail "$(print_text install.cluster_no_dns)"
-    values=$(write_cluster_values "$INSTALL_WORK" "$commit" "$address" "$dns")
-    clear_stuck_data_pods "$namespace" || fail "$(print_text install.cluster_refused namespace "$namespace")"
-    start_cluster_stage data
-    show_step schema "$(print_text install.cluster_step_schema)"
-    start_cluster_stage schema
-    show_step serve "$(print_text install.cluster_step_serve)"
-    start_cluster_stage serve
-    show_step finished ""
-}
-
-# One stage of the chart, waited for.
-start_cluster_stage() {
-    install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$1" ||
-        fail "$(print_text install.cluster_stage_failed namespace "$namespace")"
 }
 
 # The steps beside the progress screen, then the screen that says where the journal answers.
@@ -157,10 +131,12 @@ install_cluster_with_screens() {
     local reach=
     install_until_done "$release" "$INSTALL_WORK" install-cluster-progress run_cluster_steps ||
         fail "$(print_text install.nothing_more)"
+    keep_cluster_installation
     clear_install_location
     [ "$JOURNAL_REACH" != proxy ] || reach=$(print_text menu.proxy_to_port port "${JOURNAL_NODE_PORT:-30700}")
     show_ready "$release" "$(print_setup_address "$address" "$(read_cluster_setup_code "$namespace")")" "$reach" \
         "$(print_text menu.installed_in_cluster context "$context" namespace "$namespace")"
+    (cd "$(print_cluster_folder)" && store_build_cache_choice) || :
     # A fault a later try got past is no longer one to show.
     rm -f -- "$INSTALL_FAILURE"
     release_menu
@@ -187,19 +163,6 @@ print_served_domain() {
     [ "$JOURNAL_REACH" != served ] || echo "$JOURNAL_DOMAIN"
 }
 
-# A helm 3 on the PATH, downloaded for the install when the machine has none.
-provide_cluster_helm() {
-    local tools
-    tools=$(provide_helm "$private")
-    [ -z "$tools" ] || export PATH="$tools:$PATH"
-    helm_is_three || fail "$(print_text install.helm_needed)"
-}
-
-make_cluster_namespace() {
-    kubectl --request-timeout=15s get namespace "$1" > /dev/null 2>&1 ||
-        kubectl --request-timeout=15s create namespace "$1" > /dev/null
-}
-
 # Where people open the journal: the address given, its domain, or the first node's address on the journal's node port.
 cluster_address() {
     local node
@@ -213,16 +176,6 @@ cluster_address() {
     fi
     node=$(find_node_address) || return 1
     echo "http://$node:${JOURNAL_NODE_PORT:-30700}"
-}
-
-# The chart's values of this install as a file, which Helm reads as YAML.
-write_cluster_values() {
-    local folder=$1 commit=$2 address=$3 dns=$4
-    jq -n --arg dns "$dns" --arg commit "$commit" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
-        --arg address "$address" --arg port "${JOURNAL_NODE_PORT:-30700}" --arg registry "$registry" \
-        --arg cpu "${JOURNAL_AGENTS_MAX_CPU:-}" --arg memory "${JOURNAL_AGENTS_MAX_MEMORY:-}" \
-        --arg apparmor "${JOURNAL_APPARMOR:-}" -f "$JOURNAL_COMMANDS/installer/cluster-values.jq" > "$folder/values.json"
-    echo "$folder/values.json"
 }
 
 # The journal runs in Docker with Compose; nothing is installed without both, nor without the tools that fetch it.

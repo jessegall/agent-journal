@@ -8,15 +8,24 @@ main() {
     folder=$(cd "$(dirname "$0")/.." && pwd -P)
     cd "$folder"
     load_libraries
-    remove_services
-    start_services
-    prepare_database
+    if runs_in_cluster "$folder"; then
+        load_cluster_libraries
+        reset_cluster_journal "$folder"
+    else
+        remove_services
+        start_services
+        prepare_database
+    fi
     build_agent_images
 }
 
 load_libraries() {
     # shellcheck disable=SC1091
     . scripts/lib/installation.sh
+    # shellcheck disable=SC1091
+    . scripts/lib/cluster-journal.sh
+    # shellcheck disable=SC1091
+    . scripts/lib/cluster-removal.sh
 }
 
 # Removes the services with their volumes: the database, the logins, the uploads and the agents' daemon with its work.

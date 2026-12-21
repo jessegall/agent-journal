@@ -494,7 +494,7 @@ show_ready() {
 
 # Stores the choice about Docker's build cache as the journal's setting for its updates.
 store_build_cache_choice() {
-    docker compose exec -T app php artisan journal:build-cache "$(cat "$INSTALL_WORK/build-cache")" > /dev/null 2>&1 || :
+    run_in_app php artisan journal:build-cache "$(cat "$INSTALL_WORK/build-cache")" > /dev/null 2>&1 || :
 }
 
 # What the person still does to reach the journal: point a served domain at this server, send their proxy to the

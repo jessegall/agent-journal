@@ -293,5 +293,5 @@ prepare_database() {
 # Builds the agent images in the background, so a first sign-in finds them ready; a failed start only means it builds
 # then.
 build_agent_images() {
-    docker compose exec -T app php artisan agent-images:build || :
+    run_in_app php artisan agent-images:build || :
 }
