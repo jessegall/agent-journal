@@ -23,7 +23,7 @@ abstract class ChatPanelPageLayout extends ChatPageLayout
      * @return Option<class-string<self>>
      */
     #[Override]
-    final protected function openPanelPage(): Option
+    protected function openPanelPage(): Option
     {
         return Some::create(static::class);
     }

@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -57,6 +58,9 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
             ->where('layout.panel.backHref', route('chats.subagents', ['inbox' => $chatId]))
+            ->where('subagentTab', 'overview')
+            ->has('subagentTabs', 5)
+            ->where('subagentTabs.0.href', route('chats.subagents.overview', ['inbox' => $chatId, 'record' => $child->id]))
             ->where('subagent.reader.title', $child->name)
             ->where('subagent.reader.facts.1', static fn (string $facts): bool => str_contains($facts, self::RECORDED_TITLE))
             ->where('subagent.reader.state.label', SubagentStatus::Running->label())
@@ -88,6 +92,35 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->open($chatId, $this->newestSubagentIn($chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagent.files.0.path', 'domain/Chat/x.vue')
             ->where('subagent.activity.0.words', trans_choice('chat.pages.subagents.did.write', 1, ['name' => 'x.vue'])));
+    }
+
+    /**
+     * The tab address and the child it opens below the subagent.
+     *
+     * @return array<string, array{string, string}>
+     */
+    public static function tabs(): array
+    {
+        return [
+            'overview' => ['chats.subagents.overview', 'overview'],
+            'chat' => ['chats.subagents.chat', 'chat'],
+            'activity' => ['chats.subagents.activity', 'activity'],
+            'files' => ['chats.subagents.files', 'files'],
+            'terminal' => ['chats.subagents.terminal', 'terminal'],
+        ];
+    }
+
+    #[DataProvider('tabs')]
+    public function test_a_subagent_tab_opens_directly_in_its_parent_panel(string $routeName, string $tab): void
+    {
+        [$chatId, $runId] = $this->hostInChat();
+        $this->play($runId, 'claude', 'subagent start');
+        $child = $this->newestSubagentIn($chatId);
+
+        $this->open($chatId, $child, $routeName)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagentTab', $tab)
+            ->where('subagent.key', $child->id)
+            ->where('layout.panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key));
     }
 
     #[TimeLimit(seconds: 5, reason: 'Records a Codex hook and renders the subagent page before and after the command.')]
@@ -141,7 +174,8 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagent.now.line', __('chat.pages.subagents.interrupted_reason')));
     }
 
-    public function test_a_journal_subagent_shows_what_it_wrote_and_did_in_words(): void
+    #[TimeLimit(seconds: 5, reason: 'Records subagent messages and tool calls and renders their child page together.')]
+    public function test_a_journal_subagents_chat_page_shows_its_cards_and_keeps_the_reader(): void
     {
         Queue::fake();
 
@@ -154,11 +188,14 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->runCommand($runId, 'grep x', 'Search the routes', ['tool_response' => ['stdout' => 'ten']]);
         $this->runCommand($runId, 'php artisan test', '', ['hook_event_name' => 'PostToolUseFailure']);
 
-        $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
+        $this->open($chatId, $child, 'chats.subagents.chat')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagentTab', 'chat')
+            ->where('layout.panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
             ->where('subagent.parentName', $parent->name)
-            ->has('subagent.messages', 2)
-            ->where('subagent.messages.0.isBySubagent', false)
-            ->where('subagent.messages.1.writer', $child->name)
+            ->has('subagentMessages', 2)
+            ->where('subagentMessages.0.subagentMessage.isBySubagent', false)
+            ->where('subagentMessages.1.author.name', $child->name)
+            ->where('subagentMessages.1.text', 'Which routes?')
             ->where('subagent.activity.0.words', 'php artisan test')
             ->where('subagent.activity.0.isRawCommand', true)
             ->where('subagent.activity.0.failure', __('chat.pages.subagents.did.failed'))
@@ -275,11 +312,12 @@ final class ChatSubagentPageTest extends EngineTestCase
      *
      * @param  string  $chatId
      * @param  AgentResource  $child
+     * @param  string  $routeName
      * @return TestResponse<Response>
      */
-    private function open(string $chatId, AgentResource $child): TestResponse
+    private function open(string $chatId, AgentResource $child, string $routeName = 'chats.subagents.show'): TestResponse
     {
-        return $this->get(route('chats.subagents.show', [
+        return $this->get(route($routeName, [
             'inbox' => $chatId,
             'record' => $child->id,
         ]));

@@ -18,7 +18,6 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Data\ChatEditedFileData;
 use Domain\Chat\Data\ChatSubagentData;
-use Domain\Chat\Data\SubagentLineData;
 use Domain\Chat\Data\SubagentNowData;
 use Domain\Chat\Data\SubagentReaderData;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
@@ -83,11 +82,9 @@ final readonly class ChatSubagentDataResolver implements PageResolver
             stop: $this->stopOf($run),
             now: $this->nowOf($agent, $progress, $activity, $messages, $run, $inboxId),
             reportHtml: $progress->result->map(SafeMarkdown::htmlOf(...)),
-            changedAt: $progress->changedAt,
             work: $progress->work,
             records: $this->work->recordsOf($inboxId, $agent->actorId),
             log: $this->work->logOf($inboxId, $agent->actorId),
-            messages: self::linesOf($messages, $agent, $parent),
             activity: $this->activities->linesOf($activity->toolCalls),
             files: ChatEditedFileData::grouped($activity->fileChanges),
         );
@@ -232,37 +229,5 @@ final readonly class ChatSubagentDataResolver implements PageResolver
     private static function originOf(Option $parent): Option
     {
         return $parent->map(static fn (string $name): string => __('chat.pages.subagents.started_by', ['parent' => $name]));
-    }
-
-    /**
-     * What it and its agent wrote each other, without what holds no words.
-     *
-     * @param  array<string, SubagentMessageContent>  $messages
-     * @param  AgentContract  $agent
-     * @param  Option<string>  $parent
-     * @return list<SubagentLineData>
-     */
-    private static function linesOf(array $messages, AgentContract $agent, Option $parent): array
-    {
-        $lines = [];
-
-        foreach ($messages as $id => $message) {
-            foreach ($message->text as $text) {
-                $writer = $message->isBySubagent ? $agent->name : $parent->getOrElse(self::deletedAgent());
-                $html = SafeMarkdown::htmlOf($text);
-
-                $lines[] = new SubagentLineData($id, $writer, $message->isBySubagent, $html, $message->writtenAt);
-            }
-        }
-
-        return $lines;
-    }
-
-    /**
-     * The name of an agent that was deleted.
-     */
-    private static function deletedAgent(): string
-    {
-        return __('chat.pages.subagents.deleted_agent');
     }
 }

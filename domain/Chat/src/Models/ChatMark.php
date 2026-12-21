@@ -94,6 +94,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readableBy(\App\Engine\Actors\Contracts\Actor $viewer, \Domain\Core\Inboxes\Contracts\InboxContract $inbox)
  * @method static \App\Engine\Domains\ModelQuery<static> summaries()
+ * @method static \App\Engine\Domains\ModelQuery<static> subagentMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withOccurrence(string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBefore(\App\Engine\Domains\ChronologicalPosition $before)
@@ -761,6 +762,19 @@ final class ChatMark extends RootModel
     protected function messageBoxes(Builder $query): void
     {
         $query->where('type', ChatMarkType::AgentMessages);
+    }
+
+    /**
+     * The given subagent message marks in the order they were written.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $messageIds
+     * @return void
+     */
+    #[Scope]
+    protected function subagentMessages(Builder $query, array $messageIds): void
+    {
+        $query->where('type', ChatMarkType::SubagentMessage)->whereIn('subject', $messageIds)->oldest()->oldest('id');
     }
 
     /**

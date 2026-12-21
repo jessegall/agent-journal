@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
 import { translate } from "@shared/translate";
 import type { ChatFileEditData, ChatSubagentData, SubagentActivityData } from "@generated/types/chat";
-import type { PanelItemData } from "@/generated/types/core";
+import type { ChildScreenTabData, PanelItemData } from "@/generated/types/core";
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: {}, url: "/chats/1/subagents/2" }),
@@ -77,19 +77,22 @@ const SUBAGENT: ChatSubagentData = {
     stop: null,
     now: null,
     reportHtml: null,
-    changedAt: "2026-12-21T10:01:00Z",
     work: "Count the routes of every domain.",
     records: [],
     log: [],
-    messages: [],
     activity: [COMMAND, FILES],
     files: [{ path: "domain/Chat/x.vue", added: 3, removed: 1, edits: [EDIT], contextMenu: null }],
 };
 
-const TAB_KEY = "chat-subagent-tab";
+const TABS: ChildScreenTabData[] = (["overview", "chat", "activity", "files", "terminal"] as const).map((key) => ({
+    key,
+    href: `/chats/1/subagents/2/${key}`,
+    label: translate(`chat.frontend.reader.subagent_reader.${key}`),
+    icon: "page",
+}));
 
-function draw(subagent: Partial<ChatSubagentData> = {}) {
-    return mount(menuHosted(SubagentReader), { props: { subagent: { ...SUBAGENT, ...subagent } } });
+function draw(subagent: Partial<ChatSubagentData> = {}, activeTab = "overview") {
+    return mount(menuHosted(SubagentReader), { props: { subagent: { ...SUBAGENT, ...subagent }, tabs: TABS, activeTab } });
 }
 
 function task(key: string, isFinished: boolean): PanelItemData {
@@ -108,12 +111,6 @@ function task(key: string, isFinished: boolean): PanelItemData {
         settings: [],
         group: { key: "status", label: "", isFolded: isFinished },
     } as unknown as PanelItemData;
-}
-
-async function chosenTab(view: ReturnType<typeof draw>): Promise<string> {
-    await view.vm.$nextTick();
-
-    return view.get('[role="tab"][aria-selected="true"]').text();
 }
 
 beforeEach(() => localStorage.clear());
@@ -189,7 +186,7 @@ it("folds the finished tasks behind their number", async () => {
 });
 
 it("opens a command to what it printed and several files to their names", async () => {
-    const lines = draw().findAll('[role="tabpanel"]')[2].findAll("[data-subagent-activity-line]");
+    const lines = draw({}, "activity").findAll("[data-subagent-activity-line]");
 
     expect(lines[0].text()).not.toContain("grep");
 
@@ -202,7 +199,7 @@ it("opens a command to what it printed and several files to their names", async 
 });
 
 it("names the files it changed with their lines, each opening to its changes", async () => {
-    const files = draw().get("[data-subagent-files]");
+    const files = draw({}, "files").get("[data-subagent-files]");
 
     expect(files.text()).toContain("x.vue");
     expect(files.text()).toContain("+3");
@@ -217,9 +214,8 @@ it("names the files it changed with their lines, each opening to its changes", a
 it("applies the subagent's saved file view options", async () => {
     localStorage.setItem("chat-file-edits:subagent:opening", "open");
     localStorage.setItem("chat-file-edits:subagent:lines", "whole");
-    localStorage.setItem(TAB_KEY, "files");
 
-    const view = draw();
+    const view = draw({}, "files");
     await view.vm.$nextTick();
 
     const files = view.get("[data-subagent-files]");
@@ -228,20 +224,15 @@ it("applies the subagent's saved file view options", async () => {
     expect(files.text()).toContain("const defaults = {};");
 });
 
-it("opens on the tab used last", async () => {
-    const view = draw();
+it("uses the supplied links and keeps the selected child page when the report changes", async () => {
+    const view = draw({}, "terminal");
+    const selected = () => view.get('[role="tab"][aria-selected="true"]').attributes("href");
 
-    await view.findAll('[role="tab"]')[4].trigger("click");
-
-    expect(await chosenTab(draw({ key: "3" }))).toBe(translate("chat.frontend.reader.subagent_reader.terminal"));
-});
-
-it("opens on the overview when a report came in since the viewer last saw it, and only that once", async () => {
-    localStorage.setItem(TAB_KEY, "terminal");
-
-    const overview = translate("chat.frontend.reader.subagent_reader.overview");
-    const terminal = translate("chat.frontend.reader.subagent_reader.terminal");
-
-    expect(await chosenTab(draw({ reportHtml: "<p>There are 42.</p>" }))).toBe(overview);
-    expect(await chosenTab(draw({ reportHtml: "<p>There are 42.</p>" }))).toBe(terminal);
+    expect(view.findAll('[role="tab"]').map((tab) => tab.attributes("href"))).toEqual(TABS.map((tab) => tab.href));
+    expect(selected()).toBe("/chats/1/subagents/2/terminal");
+    await view.setProps({ subagent: { ...SUBAGENT, reportHtml: "<p>There are 42.</p>" } });
+    expect(selected()).toBe("/chats/1/subagents/2/terminal");
+    await view.setProps({ activeTab: "overview" });
+    expect(selected()).toBe("/chats/1/subagents/2/overview");
+    expect(view.get("[data-subagent-overview]").text()).toContain("There are 42.");
 });
