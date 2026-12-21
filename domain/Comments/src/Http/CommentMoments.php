@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Comments\Http;
+
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Option;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\RecordReference;
+use App\Http\Data\ListPageItemData;
+use App\Http\Moments\Contracts\RecordMoments;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Models\User;
+use Domain\Comments\Data\CommentExcerptData;
+use Domain\Comments\Data\CommentMomentData;
+use Domain\Comments\Models\Comment;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Override;
+
+/**
+ * The comments users sent to agents, and the answers agents gave in a conversation.
+ */
+final readonly class CommentMoments implements RecordMoments
+{
+    public function __construct(
+        private RecordTypeRegistry $types,
+        private ActorNameReader $names,
+        private AgentsApi $agents,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function model(): string
+    {
+        return Comment::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function momentsOf(array $recordIds): array
+    {
+        $comments = Comment::query()->with('parentComment')->findMany($recordIds);
+        $writerIds = $comments->pluck('actor_id')->unique()->all();
+        $users = User::query()->findMany($writerIds)->modelKeys();
+        $userComments = $comments->whereIn('actor_id', $users);
+
+        $this->loadAgentReplies($userComments);
+
+        $parents = $comments->pluck('parentComment')->filter();
+        $replies = $userComments->pluck('replies')->collapse();
+        $names = $this->names->namesOfOwners($comments->concat($parents)->concat($replies));
+        $records = $this->recordsOf($comments);
+        $moments = [];
+
+        foreach ($comments->whereIn('record', array_keys($records)) as $shown) {
+            $isUser = in_array($shown->actor_id, $users, true);
+            $comment = $isUser ? $shown : $shown->parentComment;
+
+            if ($comment === null) {
+                continue;
+            }
+
+            $question = CommentExcerptData::of($comment, $names[$comment->actor_id]);
+            $reply = $isUser ? $shown->replies->first() : $shown;
+            $answer = Option::fromValue($reply)->map(
+                static fn (Comment $one): CommentExcerptData => CommentExcerptData::of($one, $names[$one->actor_id]),
+            );
+
+            $moments[$shown->id] = CommentMomentData::of($shown, $records[$shown->record], $question, $answer);
+        }
+
+        return $moments;
+    }
+
+    /**
+     * Loads the newest direct reply by an agent for each comment that has one.
+     *
+     * @param  Collection<int, Comment>  $comments
+     * @return void
+     */
+    private function loadAgentReplies(Collection $comments): void
+    {
+        if ($comments->isEmpty()) {
+            return;
+        }
+
+        $writerIds = Comment::query()->whereBelongsTo($comments, 'parentComment')->distinct()->pluck('actor_id')->all();
+        $filters = AgentFilters::forActors($writerIds);
+        $agentIds = $this->agents->findMany($filters)->pluck('actorId')->all();
+
+        $comments->load([
+            'replies' => static fn (HasMany $replies) => $replies->whereIn('actor_id', $agentIds)->latest('number')->limit(1),
+        ]);
+    }
+
+    /**
+     * The records the comments are on, as their lists show them, by their reference.
+     *
+     * @param  Collection<int, Comment>  $comments
+     * @return array<string, ListPageItemData>
+     */
+    private function recordsOf(Collection $comments): array
+    {
+        $references = $comments->pluck('record')->unique()->map(RecordReference::fromText(...))->values()->all();
+        $items = [];
+
+        foreach ($this->types->findRecords($references) as $record) {
+            if ($record instanceof ListedRecord) {
+                $items[RecordReference::of($record)->toText()] = $record->toListItem();
+            }
+        }
+
+        return $items;
+    }
+}

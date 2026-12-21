@@ -1903,6 +1903,11 @@ readonly startedAt: string,
 readonly restarts: number,
 readonly health: string | null,
 };
+export type RequestActorData = {
+readonly name: string,
+readonly kind: string,
+readonly href: string,
+};
 export type RequestLogData = {
 readonly items: RequestLogItemData[],
 readonly timeLabel: string,
@@ -1938,10 +1943,14 @@ readonly pathLabel: string,
 readonly statusLabel: string,
 readonly durationLabel: string,
 readonly timeLabel: string,
+readonly actorLabel: string,
+readonly noActor: string,
+readonly actor: RequestActorData | null,
 readonly contents: LabelledTextData[],
 };
 export type RequestLogEntryResource = {
 readonly id: string,
+readonly actorId: string | null,
 readonly method: string,
 readonly path: string,
 readonly status: number,
@@ -1954,6 +1963,7 @@ readonly responseBody: string | null,
 };
 export type RequestLogItemData = {
 readonly entry: RequestLogEntryResource,
+readonly actorName: string,
 readonly href: string,
 readonly isOpen: boolean,
 };

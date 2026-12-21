@@ -21,9 +21,9 @@ final readonly class RecordServedRequestHandler extends CommandHandler
     /**
      * Creates the entry and keeps only the newest ones.
      */
-    public function handle(RecordServedRequestData $data): RequestLogEntry
+    public function handle(RecordServedRequestCommand $command, RecordServedRequestData $data): RequestLogEntry
     {
-        $entry = RequestLogEntry::create($data);
+        $entry = RequestLogEntry::create($data, $command->actor);
 
         RequestLogEntry::deleteBeyondNewest($this->entriesLimit);
 

@@ -46,7 +46,7 @@ function isOpen(item: RequestLogItemData): boolean {
 </script>
 
 <template>
-    <section class="pt-2" data-request-log>
+    <section class="@container pt-2" data-request-log>
         <template v-if="requestLog.items.length > 0">
             <DataTable
                 :columns="columns"
@@ -56,7 +56,7 @@ function isOpen(item: RequestLogItemData): boolean {
                 :is-open="isOpen"
             >
                 <template #cell="{ column, item }">
-                    <RequestLogCell :column="column.key" :entry="item.entry" />
+                    <RequestLogCell :column="column.key" :entry="item.entry" :actor-name="item.actorName" />
                 </template>
             </DataTable>
         </template>

@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import RecordReader from "@components/reader/RecordReader.vue";
-import RichText from "@components/text/RichText.vue";
-import TextBlocks from "@components/reader/TextBlocks.vue";
 import { clockTime } from "@shared/format";
 import type { AgentMessagesData, ChatEntryData } from "@generated/types/chat";
 import ChatAvatar from "../display/ChatAvatar.vue";
-import MessageFiles from "../list/MessageFiles.vue";
+import ChatMessageBody from "../list/ChatMessageBody.vue";
 import { timeLineOf } from "../conversation/chatTimes";
 import ChatDivider from "../conversation/ChatDivider.vue";
 
@@ -53,11 +51,12 @@ const messages = computed(() => {
                                     {{ clockTime(entry.at) }}
                                 </span>
                             </span>
-                            <template v-if="entry.attachments.length > 0"><MessageFiles :message="entry" /></template>
-                            <template v-if="entry.textBlocks.length > 0">
-                                <TextBlocks :blocks="entry.textBlocks" />
-                            </template>
-                            <template v-else><RichText class="text-body" :html="entry.html" /></template>
+                            <ChatMessageBody
+                                :text="entry.text"
+                                :html="entry.html"
+                                :blocks="entry.textBlocks"
+                                :attachments="entry.attachments"
+                            />
                         </article>
                     </template>
                 </div>

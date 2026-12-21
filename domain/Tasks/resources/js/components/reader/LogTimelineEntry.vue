@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Icon from "@components/icon/Icon.vue";
+import LogLineBody from "@components/list/LogLineBody.vue";
 import { clockTime } from "@shared/format";
 import type { TimelineEntryData } from "@generated/types/tasks";
 
@@ -24,16 +24,9 @@ defineProps<{
             :class="entry.isImportant ? 'bg-tone-warn' : 'bg-border-3'"
             aria-hidden="true"
         />
-        <p class="flex flex-wrap items-center gap-x-1.5 text-small text-text-3">
+        <LogLineBody :text="entry.text" :important="entry.isImportant" :important-label="importantLabel">
             <span class="font-medium text-text-2">{{ entry.writer }}</span>
             <span class="tabular-nums">{{ clockTime(entry.writtenAt) }}</span>
-            <template v-if="entry.isImportant">
-                <span class="flex items-center gap-1 text-tone-warn">
-                    <Icon name="flag" :size="12" />
-                    {{ importantLabel }}
-                </span>
-            </template>
-        </p>
-        <p class="whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="entry.text" />
+        </LogLineBody>
     </li>
 </template>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type { StartStepStatus } from "@generated/types/agents";
+import Spinner from "@components/feedback/Spinner.vue";
+import Icon from "@components/icon/Icon.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
 
 /**
  * How far a step of a start is, 16 px: a dot before it, a turning ring while it runs, a tick once it is done and a cross
@@ -9,12 +11,22 @@ import type { StartStepStatus } from "@generated/types/agents";
 // ----------[ Setup ]----------
 
 defineProps<{
-    status: StartStepStatus;
+    status: "waiting" | "running" | "done" | "failed";
+    size?: "compact" | "normal";
 }>();
 </script>
 
 <template>
+    <span v-if="size === 'compact'" class="grid size-4 flex-none place-items-center">
+        <SwitchCase :value="status">
+            <template #running><Spinner /></template>
+            <template #done><Icon name="tick" :size="14" class="text-tone-good" /></template>
+            <template #failed><Icon name="close" :size="14" /></template>
+            <template #waiting><span class="size-1.5 rounded-full bg-current" /></template>
+        </SwitchCase>
+    </span>
     <svg
+        v-else
         class="flex-none"
         width="16"
         height="16"

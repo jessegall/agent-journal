@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\RequestLog\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Resources\RequestLogEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -27,6 +31,7 @@ use Override;
  * @property ClearableOption<string> $request_body
  * @property ClearableOption<string> $response_headers
  * @property ClearableOption<string> $response_body
+ * @property ClearableOption<string> $actor_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> beyondNewest(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -40,6 +45,8 @@ use Override;
 #[Table('request_log_entries')]
 final class RequestLogEntry extends RootModel
 {
+    use BelongsToOneActor;
+
     /**
      * The updated at.
      */
@@ -50,6 +57,7 @@ final class RequestLogEntry extends RootModel
      * @column request_body \App\Engine\Options\ClearableOption<string>
      * @column response_headers \App\Engine\Options\ClearableOption<string>
      * @column response_body \App\Engine\Options\ClearableOption<string>
+     * @column actor_id \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -63,6 +71,7 @@ final class RequestLogEntry extends RootModel
             'request_body' => ClearableOption::class,
             'response_headers' => ClearableOption::class,
             'response_body' => ClearableOption::class,
+            'actor_id' => ClearableOption::class,
         ];
     }
 
@@ -70,12 +79,20 @@ final class RequestLogEntry extends RootModel
 
     /**
      * Creates the entry of a served request.
+     *
+     * @param  RecordServedRequestData  $data
+     * @param  Option<Actor>  $actor
+     * @return self
      */
-    public static function create(RecordServedRequestData $data): self
+    public static function create(RecordServedRequestData $data, Option $actor = new None()): self
     {
         $entry = new self();
 
         $entry->fillFromData($data);
+
+        foreach ($actor as $found) {
+            $entry->setActor($found);
+        }
 
         $entry->save();
 
@@ -125,7 +142,7 @@ final class RequestLogEntry extends RootModel
     #[Scope]
     protected function onlyListedColumns(Builder $query): void
     {
-        $query->select(['id', 'method', 'path', 'status', 'duration_ms', 'created_at']);
+        $query->select(['id', 'method', 'path', 'status', 'duration_ms', 'created_at', 'actor_id']);
     }
 
     /**

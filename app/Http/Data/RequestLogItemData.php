@@ -17,6 +17,7 @@ final class RequestLogItemData extends JournalData
 {
     public function __construct(
         public readonly RequestLogEntryResource $entry,
+        public readonly string $actorName,
         public readonly string $href,
         public readonly bool $isOpen,
     ) {}

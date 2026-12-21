@@ -20,6 +20,7 @@ final class RequestLogEntryResource extends JournalResource
 {
     /**
      * @param  string  $id
+     * @param  Option<string>  $actorId
      * @param  string  $method
      * @param  string  $path
      * @param  int  $status
@@ -32,6 +33,7 @@ final class RequestLogEntryResource extends JournalResource
      */
     public function __construct(
         public readonly string $id,
+        public readonly Option $actorId,
         public readonly string $method,
         public readonly string $path,
         public readonly int $status,

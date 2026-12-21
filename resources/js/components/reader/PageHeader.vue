@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PagesButton from "@components/layout/PagesButton.vue";
+import PageBar from "@components/layout/PageBar.vue";
 
 /**
  * A page's title with an optional count, the page's search after it and its buttons at the right end. Over a sidebar
@@ -16,7 +17,7 @@ defineProps<{
 </script>
 
 <template>
-    <header class="flex h-11 flex-none items-center gap-2.5 border-b border-line pr-2 pl-4">
+    <PageBar class="gap-2.5 pr-2 pl-4">
         <PagesButton />
         <div class="min-w-0" :class="{ '@2xl/page:w-71 @2xl/page:flex-none': overSidebar }">
             <h1 class="m-0 truncate text-body font-medium text-text">{{ title }}</h1>
@@ -32,5 +33,5 @@ defineProps<{
         <div class="ml-auto flex items-center gap-2">
             <slot name="actions" />
         </div>
-    </header>
+    </PageBar>
 </template>

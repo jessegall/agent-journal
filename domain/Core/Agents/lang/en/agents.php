@@ -266,6 +266,11 @@ return [
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
     'refused.turn_broken' => 'Something went wrong and the agent stopped. The error is in the system log.',
 
+    // ----------[ Request Actor ]----------
+
+    'request_actor.agent' => 'Agent',
+    'request_actor.subagent' => 'Subagent',
+
     // ----------[ Resource ]----------
 
     'resource.action_notice' => ':name saved.',

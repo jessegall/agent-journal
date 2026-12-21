@@ -43,6 +43,7 @@ use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Agents\Events\SubagentAssigned;
+use Domain\Core\Agents\Http\AgentRequestActor;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Menus\SubagentMenu;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
@@ -156,6 +157,7 @@ use Override;
     extensions: [
         JournalOverviewSection::class,
         AgentDriverSource::class,
+        AgentRequestActor::class,
         AgentNamePlaceholder::class,
         AgentReferencePlaceholder::class,
         InboxSubject::class,

@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from "vue";
-import Icon from "@components/icon/Icon.vue";
+import FoldableText from "@components/text/FoldableText.vue";
 import RichText from "@components/text/RichText.vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
 import { translate } from "@shared/translate";
 import type { ChatEntryData } from "@generated/types/chat";
-import { useFoldedText } from "@shared/useFoldedText";
 
 /**
  * What the two wrote, folded to its first lines, with a button that opens all of it in the box itself.
@@ -13,49 +11,32 @@ import { useFoldedText } from "@shared/useFoldedText";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     entry: ChatEntryData;
 }>();
 
 const FOLDED = "subagent-text-folded";
-
-// ----------[ State ]----------
-
-const isOpen = ref(false);
-const text = useTemplateRef<HTMLElement>("text");
-
-// ----------[ Composables ]----------
-
-const { lines, isLong } = useFoldedText(text, () => props.entry.html, FOLDED);
 </script>
 
 <template>
-    <div>
-        <div
-            ref="text"
-            class="mt-1 text-field leading-[1.55] [overflow-wrap:anywhere]"
-            :class="[{ [FOLDED]: !isOpen }, `subagent-text-${entry.subagentMessage!.type}`]"
-            data-subagent-text
-        >
-            <template v-if="entry.textBlocks.length > 0"><TextBlocks :blocks="entry.textBlocks" /></template>
-            <template v-else><RichText :html="entry.html" /></template>
-        </div>
-        <button
-            v-if="isLong"
-            type="button"
-            class="relative mt-0.5 -ml-1 flex h-6 items-center gap-1 rounded-control px-1 text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
-            :aria-expanded="isOpen"
-            data-subagent-more
-            @click="isOpen = !isOpen"
-        >
-            <Icon name="chevron-down" :size="12" :class="{ 'rotate-180': isOpen }" />
+    <FoldableText
+        :text="entry.html"
+        :folded-class="FOLDED"
+        :content-class="`mt-1 text-field leading-[1.55] [overflow-wrap:anywhere] subagent-text-${entry.subagentMessage!.type}`"
+        button-class="relative mt-0.5 -ml-1 flex h-6 items-center gap-1 rounded-control px-1 text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
+        :content-attributes="{ 'data-subagent-text': '' }"
+        :button-attributes="{ 'data-subagent-more': '' }"
+    >
+        <template v-if="entry.textBlocks.length > 0"><TextBlocks :blocks="entry.textBlocks" /></template>
+        <template v-else><RichText :html="entry.html" /></template>
+        <template #label="{ open, lines }">
             {{
-                isOpen
+                open
                     ? translate("chat.frontend.list.subagent.less")
                     : translate("chat.frontend.list.subagent.more", { count: lines })
             }}
-        </button>
-    </div>
+        </template>
+    </FoldableText>
 </template>
 
 <style>

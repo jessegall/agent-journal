@@ -105,6 +105,7 @@ return [
     'frontend.chat.comment_on' => 'Comment on',
     'frontend.chat.less' => 'Show less',
     'frontend.chat.more' => 'Show all',
+    'frontend.chat.no_answer' => 'No answer yet',
     'frontend.chat.open' => 'Open',
     'frontend.panel.comment' => 'Comment',
     'frontend.panel.empty' => 'No comments yet',
