@@ -1,7 +1,23 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, ListPageItemData } from '../core';
-import { RecordCardStatus, RecordCardValueData, ChatSwitcherData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
+import { RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PanelItemData } from '../core';
+import { ChatSwitcherData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
+};
+export type ChatQuestionPage = {
+question?: QuestionAnswerData,
+record?: RecordReaderData,
+chatSwitcher?: ChatSwitcherData,
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
+agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
+dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
+conversation?: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type CreateQuestionData = {
 readonly title: string,
@@ -54,6 +70,21 @@ readonly lineType: string | null,
 export type QuestionOrigin = {
 readonly runSubject: string | null,
 };
+export type QuestionPanelItemData = {
+readonly group: ListItemGroupData | null,
+readonly note: string | null,
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly icon: Icon,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
+readonly contextMenu: MenuReferenceData | null,
+readonly actions: PageActionData[],
+readonly href: string | null,
+readonly isUnread: boolean,
+readonly lineType: string | null,
+};
 export type QuestionReaderData = {
 readonly title: string,
 readonly icon?: Icon,
@@ -74,6 +105,9 @@ readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
 readonly iconStatus?: IconStatus,
+readonly state?: ReaderStateData,
+readonly bodyTitle?: string,
+readonly leadingSection?: ReaderSectionData,
 };
 export type QuestionResource = {
 readonly id: string,
@@ -102,7 +136,7 @@ hasTopBar: boolean,
 };
 export type QuestionStatus = 'open' | 'answered' | 'withdrawn';
 export type QuestionsChatPage = {
-items: ListPageItemData[],
+items: PanelItemData[],
 chatSwitcher?: ChatSwitcherData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,

@@ -21,6 +21,7 @@ final class PlanReaderData extends RecordReaderData
         $meta = __('plans.from_plan.with_meta', ['number' => $plan->number]);
 
         $reader = self::ofStatus($plan->title, Icon::Flag, $plan->status->iconStatus(), $meta)
+            ->withBodyTitle(__('plans.reader.brief'))
             ->withFact($plan->progressLine());
 
         return $plan->brief->map($reader->withBody(...))->getOrElse($reader);

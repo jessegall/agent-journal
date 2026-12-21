@@ -416,6 +416,7 @@ return [
     'frontend.list.pager.page_of' => 'Page :page of :last_page',
     'frontend.list.pager.pages' => 'Pages',
     'frontend.list.pager.previous' => 'Previous',
+    'frontend.list.panel_list.show_older' => 'Show older',
     'frontend.menu.context.menus_and_lists' => 'Menus and lists',
     'frontend.menu.context.open_the_context_menu' => 'Open context menu',
     'frontend.page_components.the_page_names_a' => 'The page names a component that does not exist: :path',

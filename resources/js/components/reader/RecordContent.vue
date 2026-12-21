@@ -28,6 +28,7 @@ const hasFacts = computed(() => hasFactsIn(props.reader));
 const hasContent = computed(
     () =>
         props.reader.notices.length > 0 ||
+        props.reader.leadingSection !== undefined ||
         props.reader.sections.length > 0 ||
         props.reader.textBlocks.length > 0 ||
         Boolean(props.reader.bodyHtml) ||

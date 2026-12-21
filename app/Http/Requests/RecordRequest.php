@@ -16,16 +16,23 @@ use Illuminate\Foundation\Http\FormRequest;
 abstract class RecordRequest extends FormRequest
 {
     /**
+     * The route value that holds the id of a record open in the panel beside another page.
+     */
+    protected const string PANEL_PARAMETER = 'record';
+
+    /**
      * The record the address names, as what its domain's API gives when it is another domain's; not found when it does not exist.
      */
     abstract public function record(): Model|JournalResource|ApiRecord;
 
     /**
-     * The id of the record the address names.
+     * The id of the record the address names; a panel beside another page names it by a value of its own.
      */
     final public function recordId(): string
     {
-        return (string) $this->route($this->routeParameter());
+        $panelRecordId = $this->route(self::PANEL_PARAMETER);
+
+        return (string) $this->route($this->routeParameter(), $panelRecordId);
     }
 
     /**

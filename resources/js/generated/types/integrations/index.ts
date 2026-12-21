@@ -284,6 +284,9 @@ readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
 readonly iconStatus?: IconStatus,
+readonly state?: ReaderStateData,
+readonly bodyTitle?: string,
+readonly leadingSection?: ReaderSectionData,
 };
 export type IntegrationAccountRequest = {
 readonly id: string,
@@ -390,6 +393,9 @@ readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
 readonly iconStatus?: IconStatus,
+readonly state?: ReaderStateData,
+readonly bodyTitle?: string,
+readonly leadingSection?: ReaderSectionData,
 };
 export type IntegrationChangeResource = {
 readonly id: string,

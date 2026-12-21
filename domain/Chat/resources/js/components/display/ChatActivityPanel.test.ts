@@ -8,6 +8,7 @@ import type { ChatActivityData, ChatLayoutData, ChatPanelData } from "@generated
 const panel: ChatPanelData = {
     key: "terminal",
     emptyNotice: { icon: "activity", title: "No commands run yet", text: "Commands show here" },
+    endedNotice: null,
 };
 const layout = { inputLabel: "Input", outputLabel: "Output", noOutputText: "No output yet." } as ChatLayoutData;
 const line = {

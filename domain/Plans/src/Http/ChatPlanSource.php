@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Http;
+
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Records\Attributes\ForRecord;
+use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\RecordReference;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\ChatRecordSource;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Plans\Models\Plan;
+use Override;
+
+/**
+ * The plans of a chat: those linked to it, as the ones its messages name are.
+ */
+#[ForRecord(Plan::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class ChatPlanSource implements ChatRecordSource
+{
+    public function __construct(private LinkReader $links) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function recordIdsIn(string $inboxId): array
+    {
+        return $this->links->idsLinkedTo(RecordReference::to(Inbox::class, $inboxId), Plan::class);
+    }
+}

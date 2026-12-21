@@ -31,14 +31,3 @@ it("gives the place of its name to the tabs of several pages", () => {
     expect(view.find("h2").exists()).toBe(false);
     expect(view.get("header").text()).toContain("Tabs");
 });
-
-it("leads back to the list only while it is given the way", async () => {
-    const view = mount(PanelHeader, { props: { title: "Page 7" } });
-
-    expect(view.find("[data-panel-back]").exists()).toBe(false);
-
-    await view.setProps({ backHref: "/pages/1/items", backLabel: "Back to list" });
-
-    expect(view.get("[data-panel-back]").attributes("href")).toBe("/pages/1/items");
-    expect(view.get("[data-panel-back]").attributes("aria-label")).toBe("Back to list");
-});

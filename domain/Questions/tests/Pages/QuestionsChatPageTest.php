@@ -7,6 +7,9 @@ namespace Domain\Questions\Tests\Pages;
 use App\Http\Live\LiveGroup;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Data\AnswerQuestionData;
+use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Http\Pages\QuestionsChatPage;
 use Inertia\Testing\AssertableInertia;
@@ -34,13 +37,33 @@ final class QuestionsChatPageTest extends EngineTestCase
             ->where('layout.panel.openKey', ChildScreen::of(QuestionsChatPage::class)->key)
             ->has('items', 1)
             ->where('items.0.key', $question->id)
-            ->where('items.0.href', route('questions.show', $question->id)));
+            ->where('items.0.href', route('chats.questions.show', ['inbox' => $chat->id, 'record' => $question->id]))
+            ->where('items.0.group.key', QuestionStatus::Open->value)
+            ->where('items.0.note', (string) $question->number));
 
         $this->get(
             route('chats.questions', ['inbox' => $other->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items', 1)
             ->where('items.0.key', fn (string $key) => $key !== $question->id));
+    }
+
+    public function test_an_answered_question_stands_folded_below_the_open_ones(): void
+    {
+        $chat = $this->chatOf($this->actor());
+        $answered = $this->question();
+        $open = $this->question();
+
+        $this->dispatch(new AnswerQuestionCommand($answered->id, AnswerQuestionData::new(answer: 'Postgres.')));
+
+        $this->get(
+            route('chats.questions', ['inbox' => $chat->id]),
+        )->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('items.0.key', $open->id)
+            ->where('items.0.group.isFolded', false)
+            ->where('items.1.key', $answered->id)
+            ->where('items.1.group.isFolded', true)
+            ->where('items.1.line', null));
     }
 
     public function test_the_panel_is_read_again_when_a_question_changes(): void

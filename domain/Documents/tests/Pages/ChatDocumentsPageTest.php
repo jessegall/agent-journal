@@ -38,6 +38,8 @@ final class ChatDocumentsPageTest extends EngineTestCase
             ->where('layout.panel.openKey', ChildScreen::of(ChatDocumentsPage::class)->key)
             ->has('items', 1)
             ->where('items.0.href', $panelAddress)
+            ->where('items.0.group', null)
+            ->has('items.0.note')
             ->where('dock.items.0.card.href', $panelAddress)
             ->where('dock.items.0.card.contextMenu', null));
     }

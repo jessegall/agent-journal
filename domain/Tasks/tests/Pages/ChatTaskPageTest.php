@@ -32,7 +32,10 @@ final class ChatTaskPageTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('layout.panel.openKey', ChildScreen::of(ChatTaskPage::class)->key)
                 ->where('layout.panel.backHref', route('chats.tasks', ['inbox' => $chatId]))
-                ->has('record.title'));
+                ->has('record.title')
+                ->has('record.state')
+                ->has('record.menu.groups.0.items')
+                ->has('timeline.entries', 0));
     }
 
     public function test_the_list_of_tasks_has_no_way_back(): void

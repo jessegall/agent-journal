@@ -9,6 +9,7 @@ import { useMenuTarget } from "@shared/useContextMenu";
 import BesidePanel from "@components/layout/BesidePanel.vue";
 import Splitter from "@components/layout/Splitter.vue";
 import PanelHeader from "@components/panel/PanelHeader.vue";
+import PanelRecord from "@components/panel/PanelRecord.vue";
 import PanelTabs from "@components/tabs/PanelTabs.vue";
 import { useStoredNumber } from "@shared/useStoredNumber";
 import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
@@ -16,7 +17,8 @@ import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
 /**
  * A page with its child pages in one panel beside it: each a tab at its own address, or the open one's name where it
  * is no tab, the open one drawn below, and a splitter between the two. The open page's view options stand behind
- * the dots after them and Close at the end; a page with none open is drawn alone, and so is a panel in the page's place.
+ * the dots after them and Close at the end; the header of an open record takes the place of the tabs. A page with none
+ * open is drawn alone, and so is a panel in the page's place.
  */
 
 // ----------[ Setup ]----------
@@ -143,22 +145,27 @@ function visit(href: string | undefined): void {
             @before-leave="keepWidth"
         >
             <BesidePanel v-if="isOpen" :label="panel.label" data-page-panel @close="visit(panel.closeHref)">
-                <PanelHeader
-                    :title="panel.heading ?? panel.label"
-                    :close-label="panel.closeLabel"
-                    :back-href="panel.backHref"
-                    :back-label="panel.backLabel"
-                    :data-context-menu="panel.menu ? panelTarget.mark : undefined"
-                    @close="visit(panel.closeHref)"
-                >
-                    <template v-if="hasOpenTab" #tabs>
-                        <PanelTabs :tabs="panel.tabs" :open-key="panel.openKey" :label="panel.label" />
-                    </template>
-                    <template v-if="VIEW_OPTIONS.length > 0" #menu>
-                        <ViewMenu :label="panel.label" :options="VIEW_OPTIONS" data-panel-menu />
-                    </template>
-                </PanelHeader>
-                <ScrollPane class="relative"><slot name="panel" /></ScrollPane>
+                <template v-if="panel.backHref">
+                    <PanelRecord :panel="panel">
+                        <ScrollPane fills><slot name="panel" /></ScrollPane>
+                    </PanelRecord>
+                </template>
+                <template v-else>
+                    <PanelHeader
+                        :title="panel.heading ?? panel.label"
+                        :close-label="panel.closeLabel"
+                        :data-context-menu="panel.menu ? panelTarget.mark : undefined"
+                        @close="visit(panel.closeHref)"
+                    >
+                        <template v-if="hasOpenTab" #tabs>
+                            <PanelTabs :tabs="panel.tabs" :open-key="panel.openKey" :label="panel.label" />
+                        </template>
+                        <template v-if="VIEW_OPTIONS.length > 0" #menu>
+                            <ViewMenu :label="panel.label" :options="VIEW_OPTIONS" data-panel-menu />
+                        </template>
+                    </PanelHeader>
+                    <ScrollPane class="relative"><slot name="panel" /></ScrollPane>
+                </template>
             </BesidePanel>
         </Transition>
     </div>

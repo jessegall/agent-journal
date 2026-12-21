@@ -23,6 +23,7 @@ use Domain\Documents\Commands\RestoreDocument\RestoreDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Http\ChatDocumentSource;
 use Domain\Documents\Http\DocumentCard;
+use Domain\Documents\Http\DocumentPanelItems;
 use Domain\Documents\Http\Pages\ChatDocumentPage;
 use Domain\Documents\Http\Pages\ChatDocumentsPage;
 use Domain\Documents\Http\Pages\DocumentCommentsPage;
@@ -69,7 +70,7 @@ use Override;
         ChatDocumentsPage::class,
         ChatDocumentPage::class,
     ],
-    extensions: [DocumentCard::class, ChatDocumentSource::class],
+    extensions: [DocumentCard::class, ChatDocumentSource::class, DocumentPanelItems::class],
 )]
 final readonly class DocumentsDomain implements Domain
 {

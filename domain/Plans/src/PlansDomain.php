@@ -22,12 +22,14 @@ use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
+use Domain\Plans\Http\ChatPlanSource;
 use Domain\Plans\Http\Pages\ChatPlanPage;
 use Domain\Plans\Http\Pages\ChatPlansPage;
 use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\Http\PlanCard;
+use Domain\Plans\Http\PlanPanelItems;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
 use Domain\Plans\Mcp\Tools\CreatePlanTool;
@@ -73,7 +75,7 @@ use Override;
         ChatPlansPage::class,
         ChatPlanPage::class,
     ],
-    extensions: [PlanCompletedTrigger::class, PlanCard::class],
+    extensions: [PlanCompletedTrigger::class, PlanCard::class, ChatPlanSource::class, PlanPanelItems::class],
 )]
 final readonly class PlansDomain implements Domain
 {

@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, EditorTextData, ChildScreenTabData, PagePanelData, BreadcrumbData, EditorDetailData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, EditorTextData, ChildScreenTabData, PagePanelData, BreadcrumbData, EditorDetailData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
 import { CommentPanelData } from '../comments';
 export type CreateSkillData = {
 readonly name: string,
@@ -97,6 +97,9 @@ readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
 readonly iconStatus?: IconStatus,
+readonly state?: ReaderStateData,
+readonly bodyTitle?: string,
+readonly leadingSection?: ReaderSectionData,
 };
 export type SkillReadingData = {
 readonly id: string,

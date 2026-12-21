@@ -16,6 +16,7 @@ import type { ChatLayoutData, ChatPanelData, ChatTerminalLineData } from "@gener
 const panel: ChatPanelData = {
     key: "terminal",
     emptyNotice: { icon: "term", title: "No commands run yet", text: "Commands show here" },
+    endedNotice: null,
 };
 const layout = {} as ChatLayoutData;
 const listed: ChatTerminalLineData = {

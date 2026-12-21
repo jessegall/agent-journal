@@ -9,28 +9,28 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\ListPageItemData;
+use App\Http\Data\PanelItemData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Contracts\ChatRecordSource;
-use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Contracts\PanelItemSource;
+use Domain\Chat\Exceptions\RecordCardConflict;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\DockItem;
-use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordPanelRegistry;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
  * The records the open tab of a chat lists, each opening in the panel.
  *
- * @implements PageResolver<list<ListPageItemData>>
+ * @implements PageResolver<list<PanelItemData>>
  */
 final readonly class PanelRecordItemsDataResolver implements PageResolver
 {
     public function __construct(
         private ChatRequest $chat,
         private RecordPanelRegistry $panels,
-        private RecordCardRegistry $cards,
         private Journal $journal,
     ) {}
 
@@ -46,27 +46,38 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
     }
 
     /**
-     * The records of the tab as list items.
+     * The records of the tab as items that open in the panel, group by group.
      *
      * @param  class-string  $page
-     * @return list<ListPageItemData>
+     * @return list<PanelItemData>
      */
     private function itemsOfPage(string $page): array
     {
+        $recordClass = ListsRecords::of($page)->model;
         $inboxId = $this->chat->recordId();
-        $records = $this->recordsOf(ListsRecords::of($page)->model, $inboxId);
-        $cards = $this->cards->cardsOf($records);
+        $recordIds = array_column($this->recordsOf($recordClass, $inboxId), 'id');
         $items = [];
 
-        foreach ($records as $record) {
-            foreach (Option::fromArraysValue($cards, $record->toText()) as $card) {
-                foreach ($this->panels->addressOf($inboxId, $record) as $href) {
-                    $items[] = self::listItemOf($record, $card, $href);
-                }
+        foreach ($this->sourceOf($recordClass)->itemsOf($recordIds) as $item) {
+            foreach ($this->panels->addressOf($inboxId, RecordReference::to($recordClass, $item->key)) as $href) {
+                $items[] = $item->opensAt($href);
             }
         }
 
-        return $items;
+        return new Collection($items)->sortBy(static fn (PanelItemData $item): int => $item->groupPosition())->values()->all();
+    }
+
+    /**
+     * What gives the records of the class as items of their tab.
+     *
+     * @param  class-string<RootModel>  $recordClass
+     */
+    private function sourceOf(string $recordClass): PanelItemSource
+    {
+        $sources = $this->journal->extensions()->implementing(PanelItemSource::class);
+        $ofRecord = $sources->keyedBy(ForRecord::class, 'model', RecordCardConflict::twoItemSources(...));
+
+        return $ofRecord[$recordClass]->make();
     }
 
     /**
@@ -116,19 +127,5 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
         $ofClass = array_filter($records, static fn (RecordReference $record): bool => $record->isOf($recordClass));
 
         return array_values($ofClass);
-    }
-
-    /**
-     * The record as a line of the tab: its title, what it is, and the address that opens it in the panel.
-     */
-    private static function listItemOf(RecordReference $record, RecordCardData $card, string $href): ListPageItemData
-    {
-        return ListPageItemData::from([
-            'key' => $record->id,
-            'label' => $card->title,
-            'line' => $card->label,
-            'href' => $href,
-            'icon' => $card->icon,
-        ]);
     }
 }

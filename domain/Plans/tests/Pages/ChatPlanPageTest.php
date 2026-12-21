@@ -31,7 +31,8 @@ final class ChatPlanPageTest extends EngineTestCase
         $this->get($uri)
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('layout.panel.openKey', ChildScreen::of(ChatPlanPage::class)->key)
-                ->has('record.title'));
+                ->has('record.title')
+                ->has('phases'));
     }
 
     public function test_a_plan_that_does_not_exist_is_not_found(): void

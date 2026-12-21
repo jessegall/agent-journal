@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
-use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -25,7 +23,8 @@ final class TaskReaderData extends RecordReaderData
     {
         $reader = self::ofStatus($task->title, Icon::Todos, $task->status->iconStatus(), self::metaOf($task))
             ->withMarkdownBodyWhenSet($task->brief)
-            ->withSectionWhenSet(self::outcomeLabel($task), self::linesOf($task->outcome));
+            ->withBodyTitle(__('tasks.reader.brief'))
+            ->withLeadingSectionWhenSet(self::outcomeLabel($task), $task->outcome);
 
         foreach (Option::fromValue($task->lastLog?->created_at) as $lastLogTime) {
             $reader = $reader->withFact(__('tasks.reader.last_log', ['time' => $lastLogTime->ago()]));
@@ -60,16 +59,5 @@ final class TaskReaderData extends RecordReaderData
         }
 
         return __('tasks.reader_result');
-    }
-
-    /**
-     * The text as the one line of a section; no line without a text.
-     *
-     * @param  Option<string>  $text
-     * @return list<ReaderLineData>
-     */
-    private static function linesOf(Option $text = new None()): array
-    {
-        return [...$text->map(static fn (string $line): ReaderLineData => ReaderLineData::from(['text' => $line]))];
     }
 }

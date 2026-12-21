@@ -5,17 +5,31 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Pages;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildAddress;
+use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Attributes\SharedTab;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatRecordPanelPageLayout;
+use Domain\Tasks\Data\TimelineData;
+use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Http\Resolvers\TaskTimelineResolver;
+use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One chat with a task docked in it read in the panel beside it.
+ * One chat with a task of it read in the panel beside it, with its log.
  */
 #[TypeScript]
 #[SharedTab(ChatTasksPage::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[PanelComponent('components/panel/ChatTaskPanel')]
 #[ChildAddress('tasks/{record}', 'chats.tasks.show')]
-final class ChatTaskPage extends ChatRecordPanelPageLayout {}
+final class ChatTaskPage extends ChatRecordPanelPageLayout
+{
+    /**
+     * The task's log grouped by day, read again after each event of a task.
+     */
+    #[DataResolver(TaskTimelineResolver::class, reloadSignals: [TaskEvent::class])]
+    public LiveProp|TimelineData $timeline;
+}

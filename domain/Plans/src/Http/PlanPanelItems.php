@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Http;
+
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Records\Attributes\ForRecord;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\PanelItemSource;
+use Domain\Plans\Data\PlanPanelItemData;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\Support\PlanProgressReader;
+use Override;
+
+/**
+ * The plans of a chat as the items of its Plans tab, each with how many of its tasks are done.
+ */
+#[ForRecord(Plan::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class PlanPanelItems implements PanelItemSource
+{
+    public function __construct(private PlanProgressReader $progress) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function itemsOf(array $recordIds): array
+    {
+        $plans = Plan::query()->latest('updated_at')->findMany($recordIds)->all();
+
+        $this->progress->count($plans);
+
+        return array_values(PlanPanelItemData::collect($plans));
+    }
+}

@@ -11,7 +11,7 @@ import ReaderLines from "@components/reader/ReaderLines.vue";
 import type { RecordReaderData } from "@generated/types/core";
 
 /**
- * What the reader shows in its main column: its notices, its body and its sections.
+ * What the reader shows in its main column: its notices, the section that comes first, its body and its sections.
  */
 
 // ----------[ Setup ]----------
@@ -29,8 +29,14 @@ const bodyCase = computed(() => {
     return props.reader.body ? "text" : "none";
 });
 
+const bodyTitle = computed(() => (bodyCase.value === "none" ? undefined : props.reader.bodyTitle));
+
 const isEmpty = computed(
-    () => bodyCase.value === "none" && props.reader.notices.length === 0 && props.reader.sections.length === 0,
+    () =>
+        bodyCase.value === "none" &&
+        props.reader.leadingSection === undefined &&
+        props.reader.notices.length === 0 &&
+        props.reader.sections.length === 0,
 );
 </script>
 
@@ -43,6 +49,14 @@ const isEmpty = computed(
                         <PageActionButton :action="notice.action" />
                     </template>
                 </NoticePanel>
+            </template>
+            <template v-if="reader.leadingSection">
+                <TitledSection :title="reader.leadingSection.title" :level="3" compact data-reader-leading-section>
+                    <ReaderLines :lines="reader.leadingSection.lines" />
+                </TitledSection>
+            </template>
+            <template v-if="bodyTitle">
+                <h3 class="-mb-5.5 font-semibold">{{ bodyTitle }}</h3>
             </template>
             <SwitchCase :value="bodyCase">
                 <template #blocks>

@@ -151,9 +151,13 @@ return [
     'filters.list.label.ended' => 'Ended',
     'filters.list.label.started' => 'Started',
 
+    // ----------[ Reader ]----------
+
+    'reader.brief' => 'Brief',
+
     // ----------[ Chat Panel ]----------
 
     'chat_panel.label' => 'Plans',
     'chat_panel.empty_notice.title' => 'No plans here',
-    'chat_panel.empty_notice.text' => 'Plans docked in this chat show here.',
+    'chat_panel.empty_notice.text' => 'Plans docked or named in this chat show here.',
 ];

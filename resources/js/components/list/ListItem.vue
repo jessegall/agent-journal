@@ -4,7 +4,8 @@ import NameBlock from "@components/text/NameBlock.vue";
 
 /**
  * One row of a list: a lead slot, a NameBlock of the title and subline, and a trail of fixed-width cells that line up
- * from row to row, in the single, two or grid form. A row that opens is the pointer target while its link stays the
+ * from row to row, in the single, two or grid form, or in the panel form, with a line under it from edge to edge and room
+ * around its highlight. A row that opens is the pointer target while its link stays the
  * keyboard's control; in a listbox it is an option.
  */
 
@@ -12,7 +13,7 @@ import NameBlock from "@components/text/NameBlock.vue";
 
 const props = withDefaults(
     defineProps<{
-        variant?: "single" | "two" | "grid";
+        variant?: "single" | "two" | "grid" | "panel";
         selected?: boolean;
         static?: boolean;
         dim?: boolean;
@@ -34,6 +35,9 @@ const props = withDefaults(
     },
 );
 
+const PANEL_HIGHLIGHT =
+    "before:absolute before:inset-x-2 before:inset-y-1 before:-z-1 before:rounded-field before:transition-colors before:duration-(--duration-hover) group-focus-visible/link:before:outline-2 group-focus-visible/link:before:-outline-offset-2 group-focus-visible/link:before:outline-focus";
+
 // ----------[ Computed ]----------
 
 const shape = computed(
@@ -42,13 +46,31 @@ const shape = computed(
             single: "flex items-center gap-2.5 py-1.5",
             two: "flex min-h-[53px] items-center gap-2.5 py-2",
             grid: "grid items-center gap-3 py-1",
+            panel: "relative isolate flex min-h-10.5 items-center gap-2.5 border-b border-line px-4 py-2.5",
         })[props.variant],
 );
 
 const padding = computed(() => {
+    if (props.variant === "panel") return undefined;
     if (props.isInset) return "px-6";
 
     return props.hasMenu ? "pr-11.5 pl-2" : "px-2";
+});
+
+const highlight = computed(() => {
+    if (props.variant === "panel") {
+        const pointed = props.selected
+            ? "before:bg-sel [--icon-ground:var(--sel)]"
+            : props.opens && "group-hover/item:before:bg-hover group-hover/item:[--icon-ground:var(--hover)]";
+
+        return [PANEL_HIGHLIGHT, pointed];
+    }
+
+    return [
+        "rounded-field",
+        (!props.static || props.opens) && !props.selected && "hover:bg-hover hover:[--icon-ground:var(--hover)]",
+        props.selected && "bg-sel [--icon-ground:var(--sel)]",
+    ];
 });
 
 // ----------[ Methods ]----------
@@ -80,14 +102,13 @@ function moveBetweenOptions(event: KeyboardEvent): void {
             bare
                 ? undefined
                 : [
-                      'w-full rounded-field text-left text-field transition-colors duration-(--duration-hover) outline-none',
+                      'w-full text-left text-field transition-colors duration-(--duration-hover) outline-none',
                       shape,
                       padding,
                       static && !opens && 'cursor-default',
                       static && opens && 'cursor-pointer',
                       !static && 'focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset',
-                      (!static || opens) && !selected && 'hover:bg-hover hover:[--icon-ground:var(--hover)]',
-                      selected && 'bg-sel [--icon-ground:var(--sel)]',
+                      highlight,
                   ]
         "
         @keydown="moveBetweenOptions"
@@ -97,7 +118,7 @@ function moveBetweenOptions(event: KeyboardEvent): void {
         </template>
         <template v-else>
             <slot name="lead" />
-            <NameBlock :dim="dim">
+            <NameBlock :dim="dim" :wraps="variant === 'panel' && !dim">
                 <template #title>
                     <slot name="title" />
                 </template>
