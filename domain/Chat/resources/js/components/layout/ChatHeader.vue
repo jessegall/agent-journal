@@ -2,6 +2,7 @@
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import PagesButton from "@components/layout/PagesButton.vue";
 import type { ChatLayoutData } from "@generated/types/chat";
+import type { PagePanelData } from "@generated/types/core";
 import ChatPanelButton from "./ChatPanelButton.vue";
 import ChatTabs from "./ChatTabs.vue";
 
@@ -14,6 +15,7 @@ import ChatTabs from "./ChatTabs.vue";
 
 defineProps<{
     layout: ChatLayoutData;
+    panel: PagePanelData;
 }>();
 
 const emit = defineEmits<{
@@ -46,6 +48,6 @@ const emit = defineEmits<{
                 />
             </template>
         </ChatTabs>
-        <ChatPanelButton :panel="layout.panel" />
+        <ChatPanelButton :panel="panel" />
     </header>
 </template>

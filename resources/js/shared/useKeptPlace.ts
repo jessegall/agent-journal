@@ -8,8 +8,8 @@ interface ShownRow {
 /**
  * Keeps what the reader looks at where it stands while rows come in above it. Of the rows in view the first that is
  * still there afterwards is held in place; when none is, as one long row was drawn anew, the distance to the bottom is.
- * When something above the list pushes it down, what the reader looks at stays where it is too. A list that follows its
- * bottom is left alone.
+ * When something above the list pushes it down, or its text runs over other lines as it gets wider or narrower, what the
+ * reader looks at stays where it is too. A list that follows its bottom is left alone.
  */
 export function useKeptPlace(
     list: Ref<HTMLElement | null>,
@@ -19,7 +19,9 @@ export function useKeptPlace(
     let belowTop = 0;
     let firstKey: unknown;
     let listTop: number | null = null;
-    const observer = new ResizeObserver(followListTop);
+    let read: ShownRow | null = null;
+    let listWidth = 0;
+    const observer = new ResizeObserver(followListBox);
 
     function rowsInView(element: HTMLElement): ShownRow[] {
         const view = element.getBoundingClientRect();
@@ -52,6 +54,35 @@ export function useKeptPlace(
         else if (hasRowsAbove) moveBy(list.value, list.value.scrollHeight - list.value.scrollTop - belowTop);
     }
 
+    /** Remembers the first row in view and where it stands in the list. */
+    function rememberRead(): void {
+        if (list.value === null || options.isFollowing.value) return;
+
+        const [first] = rowsInView(list.value);
+
+        read = first ? { element: first.element, top: first.top - list.value.getBoundingClientRect().top } : null;
+    }
+
+    function followListBox(): void {
+        followListTop();
+        holdRead();
+    }
+
+    function holdRead(): void {
+        if (list.value === null) return;
+
+        const hasOtherWidth = list.value.clientWidth !== listWidth;
+
+        listWidth = list.value.clientWidth;
+
+        if (!hasOtherWidth || options.isFollowing.value) return;
+        if (read === null || !list.value.contains(read.element)) return;
+
+        const top = read.element.getBoundingClientRect().top - list.value.getBoundingClientRect().top;
+
+        moveBy(list.value, top - read.top);
+    }
+
     function followListTop(): void {
         if (list.value === null) return;
 
@@ -63,11 +94,17 @@ export function useKeptPlace(
         if (!options.isFollowing.value) moveBy(list.value, distance);
     }
 
-    function observeList(element: HTMLElement | null): void {
+    function observeList(element: HTMLElement | null, before?: HTMLElement | null): void {
         listTop = null;
+        read = null;
         observer.disconnect();
+        before?.removeEventListener("scroll", rememberRead);
 
-        if (element !== null) observer.observe(element);
+        if (element === null) return;
+
+        listWidth = element.clientWidth;
+        observer.observe(element);
+        element.addEventListener("scroll", rememberRead, { passive: true });
     }
 
     function moveBy(element: HTMLElement, distance: number): void {

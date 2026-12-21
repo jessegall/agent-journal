@@ -30,38 +30,40 @@ const page = usePage<{ breadcrumbs: BreadcrumbData[] }>();
 </script>
 
 <template>
-    <PagePanelLayout :panel="panel" :width="PANEL_WIDTH">
-        <header
-            class="flex h-11 flex-none items-center gap-1 border-b border-line pr-2 pl-4 text-body"
-            :data-context-menu="text.contextMenu?.mark"
-            data-editor-header
-        >
-            <PagesButton />
-            <Breadcrumbs :steps="page.props.breadcrumbs" :title="title">
-                <h1 class="m-0 truncate text-body font-medium">{{ title }}</h1>
-            </Breadcrumbs>
-            <template v-if="text.contextMenu">
-                <ItemMenuButton :mark="text.contextMenu.mark" :subject="title" />
-            </template>
-            <span class="flex-1" />
-            <template v-if="text.primaryAction">
-                <PageActionButton :action="text.primaryAction" is-primary />
-            </template>
-            <template v-for="tab in panels" :key="tab.key">
-                <IconButton
-                    :icon="tab.icon"
-                    size="lg"
-                    round
-                    :label="tab.label"
-                    :href="tab.key === panel.openKey ? panel.closeHref : tab.href"
-                    :pressed="tab.key === panel.openKey"
-                    preserve-state
-                    data-editor-panel-button
-                />
-            </template>
-        </header>
-        <div class="relative min-h-0 flex-1 overflow-y-auto" scroll-region><slot /></div>
-        <slot name="notice" />
+    <PagePanelLayout :panel="panel" :named-pages="panels" :width="PANEL_WIDTH">
+        <template #default="{ panel: shownPanel }">
+            <header
+                class="flex h-11 flex-none items-center gap-1 border-b border-line pr-2 pl-4 text-body"
+                :data-context-menu="text.contextMenu?.mark"
+                data-editor-header
+            >
+                <PagesButton />
+                <Breadcrumbs :steps="page.props.breadcrumbs" :title="title">
+                    <h1 class="m-0 truncate text-body font-medium">{{ title }}</h1>
+                </Breadcrumbs>
+                <template v-if="text.contextMenu">
+                    <ItemMenuButton :mark="text.contextMenu.mark" :subject="title" />
+                </template>
+                <span class="flex-1" />
+                <template v-if="text.primaryAction">
+                    <PageActionButton :action="text.primaryAction" is-primary />
+                </template>
+                <template v-for="tab in panels" :key="tab.key">
+                    <IconButton
+                        :icon="tab.icon"
+                        size="lg"
+                        round
+                        :label="tab.label"
+                        :href="tab.key === shownPanel.openKey ? panel.closeHref : tab.href"
+                        :pressed="tab.key === shownPanel.openKey"
+                        preserve-state
+                        data-editor-panel-button
+                    />
+                </template>
+            </header>
+            <div class="relative min-h-0 flex-1 overflow-y-auto" scroll-region><slot /></div>
+            <slot name="notice" />
+        </template>
         <template #panel><slot name="panel" /></template>
     </PagePanelLayout>
 </template>

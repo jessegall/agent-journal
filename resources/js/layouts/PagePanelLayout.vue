@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { computed, onMounted, ref, useTemplateRef, watch, watchEffect } from "vue";
-import { notePanelOpen, wasPanelClosed, wasPanelOpen } from "@shared/panelOpenState";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import BesidePanel from "@components/layout/BesidePanel.vue";
 import Splitter from "@components/layout/Splitter.vue";
 import PanelContent from "@components/panel/PanelContent.vue";
+import { usePanelVisit } from "@shared/usePanelVisit";
 import { useStoredNumber } from "@shared/useStoredNumber";
-import type { PagePanelData } from "@/generated/types/core";
+import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
 
 /**
  * A page with its child pages in one panel beside it, each at its own address, and a splitter between the two. A page
- * with none open is drawn alone, and so is a panel in the page's place. The page has its new width at once and the panel
- * slides in and out as a whole, so no text moves to another line on the way.
+ * with none open is drawn alone, and so is a panel in the page's place. The panel slides in and out the moment it is
+ * asked for, with a spinner until its content is there, and the page gives and takes its room in the same step.
  */
 
 // ----------[ Setup ]----------
@@ -19,30 +18,43 @@ import type { PagePanelData } from "@/generated/types/core";
 const props = withDefaults(
     defineProps<{
         panel: PagePanelData;
+        namedPages?: ChildScreenTabData[];
         isPanelAlone?: boolean;
         width?: number;
     }>(),
     {
+        namedPages: () => [],
         width: 460,
     },
 );
 
+defineSlots<{
+    default?: (props: { panel: PagePanelData }) => unknown;
+    panel?: () => unknown;
+}>();
+
 // ----------[ State ]----------
 
 const frame = useTemplateRef<HTMLElement>("frame");
-const isEntering = props.panel.openKey !== undefined && wasPanelClosed(props.panel.key);
-const isLeaving = ref(props.panel.openKey === undefined && wasPanelOpen(props.panel.key));
-
-let widthOpen = 0;
+const isMoving = ref(false);
 
 // ----------[ Composables ]----------
 
 const share = useStoredNumber(`page-panel-share:${props.panel.key}`, null);
 
+const { shownPanel, isLoading, hasFailed, tryAgain, close } = usePanelVisit(
+    () => props.panel,
+    () => props.namedPages,
+);
+
 // ----------[ Computed ]----------
 
-const isOpen = computed(() => props.panel.openKey !== undefined);
-const pageWidth = computed(() => (isBesidePanel() ? widthBesidePanel() : "100%"));
+const isOpen = computed(() => shownPanel.value.openKey !== undefined);
+const isBesidePanel = computed(() => isOpen.value && !props.isPanelAlone);
+const widthBesidePanel = computed(() =>
+    share.value === null ? `calc(100cqw - ${props.width}px)` : `calc(100cqw * ${share.value})`,
+);
+const pageWidth = computed(() => (isBesidePanel.value ? widthBesidePanel.value : "100cqw"));
 
 const dragged = computed({
     get: () => share.value ?? shareOfFirstWidth(),
@@ -51,57 +63,35 @@ const dragged = computed({
 
 // ----------[ Watchers ]----------
 
-watchEffect(() => notePanelOpen(props.panel.key, isOpen.value));
-
-// Measured before the page takes the room of a panel that closes, which leaves the panel none.
-watch(isOpen, noteWidth, { flush: "pre" });
-
-// ----------[ Lifecycle ]----------
-
-onMounted(() => window.requestAnimationFrame(finishLeaving));
+// Only a panel that comes or goes moves the page smoothly; a drag of the splitter follows the pointer.
+watch(isBesidePanel, () => (isMoving.value = true), { flush: "pre" });
 
 // ----------[ Methods ]----------
 
-function finishLeaving(): void {
-    isLeaving.value = false;
-}
-
-function isBesidePanel(): boolean {
-    return isOpen.value && !props.isPanelAlone;
-}
-
-function widthBesidePanel(): string {
-    return share.value === null ? `calc(100% - ${props.width}px)` : `${share.value * 100}%`;
+function endMove(): void {
+    isMoving.value = false;
 }
 
 function shareOfFirstWidth(): number {
     return 1 - props.width / (frame.value?.clientWidth ?? 2 * props.width);
 }
-
-function noteWidth(): void {
-    widthOpen = frame.value?.querySelector<HTMLElement>("[data-page-panel]")?.offsetWidth ?? 0;
-}
-
-function keepWidth(element: Element): void {
-    (element as HTMLElement).style.width = `${widthOpen}px`;
-}
-
-function visit(href: string | undefined): void {
-    if (href !== undefined) router.visit(href, { preserveScroll: true, preserveState: true });
-}
 </script>
 
 <template>
-    <div ref="frame" class="@container/beside relative flex h-full min-h-0 flex-1 overflow-hidden">
+    <div ref="frame" class="@container/beside relative flex h-full min-h-0 flex-1 overflow-clip">
         <div
             class="min-h-0 min-w-0 flex-col @max-3xl/beside:basis-full!"
-            :class="isPanelAlone ? 'hidden' : 'flex'"
+            :class="[
+                isPanelAlone ? 'hidden' : 'flex',
+                isMoving &&
+                    'transition-[flex-basis] duration-(--duration-view) ease-in-out motion-reduce:transition-none',
+            ]"
             :style="{ flex: `0 0 ${pageWidth}` }"
             data-page-panel-page
         >
-            <slot />
+            <slot :panel="shownPanel" />
         </div>
-        <template v-if="isOpen && !isPanelAlone">
+        <template v-if="isBesidePanel && !isMoving">
             <Splitter
                 v-model="dragged"
                 axis="x"
@@ -111,28 +101,61 @@ function visit(href: string | undefined): void {
             />
         </template>
         <Transition
-            :appear="isEntering"
-            enter-active-class="transition-[translate] duration-200 ease-out motion-reduce:transition-none"
-            enter-from-class="translate-x-full"
-            leave-active-class="absolute inset-y-0 right-0 transition-[translate] duration-200 ease-out motion-reduce:transition-none"
-            leave-to-class="translate-x-full"
-            @before-leave="keepWidth"
+            enter-active-class="panel-slide"
+            enter-from-class="panel-away"
+            leave-active-class="panel-slide"
+            leave-to-class="panel-away"
+            @after-enter="endMove"
+            @after-leave="endMove"
         >
-            <BesidePanel v-if="isOpen" :label="panel.label" data-page-panel @close="visit(panel.closeHref)">
-                <PanelContent :panel="panel" @close="visit(panel.closeHref)"><slot name="panel" /></PanelContent>
+            <BesidePanel
+                v-if="isOpen"
+                :label="panel.label"
+                :style="{ '--panel-width': `calc(100cqw - ${widthBesidePanel})` }"
+                data-page-panel
+                @close="close"
+            >
+                <PanelContent
+                    :panel="shownPanel"
+                    :is-loading="isLoading"
+                    :has-failed="hasFailed"
+                    @close="close"
+                    @try-again="tryAgain"
+                >
+                    <slot name="panel" />
+                </PanelContent>
             </BesidePanel>
-        </Transition>
-        <Transition
-            leave-active-class="transition-[translate] duration-200 ease-out motion-reduce:transition-none"
-            leave-to-class="translate-x-full"
-        >
-            <div
-                v-if="isLeaving"
-                class="absolute inset-y-0 right-0 border-l border-border bg-bg @max-xl/beside:w-full!"
-                :style="{ width: `calc(100% - ${widthBesidePanel()})` }"
-                aria-hidden="true"
-                data-page-panel-leaving
-            />
         </Transition>
     </div>
 </template>
+
+<style>
+.panel-slide {
+    transition: translate var(--duration-view) var(--ease-in-out);
+}
+
+.panel-away {
+    translate: 100%;
+}
+
+/* Beside the page it takes the room the page gives, so their edges move as one, and its content has its own width at once. */
+@container beside (width >= 48rem) {
+    .panel-away {
+        translate: none;
+    }
+
+    .panel-slide {
+        overflow: clip;
+    }
+
+    .panel-slide > * {
+        width: var(--panel-width);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .panel-slide {
+        transition: none;
+    }
+}
+</style>

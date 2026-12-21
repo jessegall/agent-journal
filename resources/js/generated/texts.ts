@@ -256,6 +256,8 @@ export const texts = {
     "core.frontend.pages.settings.search_results.match_many": ":count settings match “:words”",
     "core.frontend.pages.settings.search_results.match_one": "1 setting matches “:words”",
     "core.frontend.pages.settings.search_results.no_match": "No settings match “:words”.",
+    "core.frontend.panel.content.failed": "This could not be loaded.",
+    "core.frontend.panel.content.try_again": "Try again",
     "core.frontend.publishing.publication_review_dialog.close": "Close",
     "core.frontend.publishing.publication_review_dialog.title": "Review changes",
     "core.frontend.reader.fact_row.details": "Details",

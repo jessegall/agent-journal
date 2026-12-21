@@ -8,8 +8,8 @@ const visit = vi.fn();
 const post = vi.fn((_url: string, _data: unknown, options: { onSuccess?: () => void }) => options.onSuccess?.());
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
-    usePage: () => ({ props: {} }),
-    router: { visit },
+    usePage: () => ({ props: {}, url: "/chats/1" }),
+    router: { visit, on: () => () => undefined },
     useForm: (data: unknown) => ({
         post: (url: string, options: { onSuccess?: () => void }) => post(url, data, options),
     }),
