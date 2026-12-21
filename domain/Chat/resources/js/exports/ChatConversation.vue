@@ -573,13 +573,17 @@ function goToNewest(): void {
     });
 }
 
+/** Puts the message in the middle and stays there, also as the chat grows. */
 function goToMessage(id: string): boolean {
     const message = document.getElementById(`message-${id}`);
 
-    message?.scrollIntoView({ block: "center" });
-    message?.focus({ preventScroll: true });
+    if (message === null) return false;
 
-    return message !== null;
+    message.scrollIntoView({ block: "center" });
+    standAt(messageLog.value?.scrollTop ?? 0);
+    message.focus({ preventScroll: true });
+
+    return true;
 }
 
 async function openChat(): Promise<void> {
