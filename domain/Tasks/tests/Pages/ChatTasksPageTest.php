@@ -7,9 +7,13 @@ namespace Domain\Tasks\Tests\Pages;
 use App\Engine\Records\RecordReference;
 use App\Http\Live\LiveGroup;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Drivers\Claude\TerminalDriver;
 use Domain\Chat\Contracts\ChatApi;
+use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
@@ -24,11 +28,13 @@ use Domain\Tasks\Models\Task;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 #[PageTest(ChatTasksPage::class)]
 final class ChatTasksPageTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsToolCalls;
 
     public function test_the_tab_lists_the_docked_tasks_each_opening_in_the_panel(): void
     {
@@ -74,6 +80,25 @@ final class ChatTasksPageTest extends EngineTestCase
             ->where('currentTask.logText', 'Half way')
             ->where('currentTask.href', route('chats.tasks.show', ['inbox' => $chatId, 'record' => $written]))
             ->has('currentTask.others', 0));
+    }
+
+    #[TimeLimit(seconds: 5, reason: 'Replays native subagent hooks to start a subagent in the chat.')]
+    public function test_the_task_of_a_working_subagent_stands_above_the_list_while_the_agent_has_none(): void
+    {
+        $user = $this->actor();
+        $host = $this->host();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $host])->id;
+        $runId = $this->startChatRun($host, $chatId, driver: TerminalDriver::class);
+
+        $this->play($runId, 'claude', 'subagent launch');
+        $this->play($runId, 'claude', 'subagent start');
+
+        $child = Agent::query()->inSubject(InboxSubject::of($chatId))->newestNumberFirst()->firstOrFail()->asResource();
+        $task = $this->startedTaskOf($child, 'Done by the subagent');
+
+        $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('currentTask.key', $task)
+            ->where('currentTask.agentName', $child->name));
     }
 
     public function test_the_tab_and_its_record_are_read_again_when_a_task_changes(): void

@@ -290,7 +290,7 @@ return [
     'dock.open_label' => 'Open',
     'dock.pin_label' => 'Keep it here',
     'dock.unpin_label' => 'Stop keeping it here',
-    'dock.window_label' => 'Show in a window',
+    'dock.window_label' => 'Undock',
 
     // ----------[ Dock Form ]----------
 
