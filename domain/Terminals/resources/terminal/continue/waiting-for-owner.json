@@ -13,7 +13,7 @@
             "lines": [
                 "On the project page, allow the terminal with code {state.code}:",
                 "{state.address}",
-                "The conversation goes on here as soon as you do."
+                "Conversation resumes here after approval"
             ],
             "look": "lead"
         },

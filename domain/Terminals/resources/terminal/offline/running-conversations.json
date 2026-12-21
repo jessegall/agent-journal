@@ -30,7 +30,7 @@
         {
             "type": "text",
             "lines": [
-                "Choose the conversation whose settings you want to see."
+                "Choose a conversation"
             ],
             "look": "note"
         },
