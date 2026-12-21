@@ -27,7 +27,7 @@ use Tests\Support\EngineTestCase;
 
 #[Tests(AccountSettingsDialog::class)]
 #[Tests(ShareAccountController::class)]
-final class ShareAccountControllerTest extends EngineTestCase
+final class AccountSettingsDialogTest extends EngineTestCase
 {
     use SeedsAccounts;
 

@@ -26,7 +26,7 @@ use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(TerminalProjectAgents::class, ContinuationPagePart::class)]
-final class TerminalsOnProjectPageTest extends EngineTestCase
+final class TerminalProjectAgentsTest extends EngineTestCase
 {
     use StartsTerminalChats;
 

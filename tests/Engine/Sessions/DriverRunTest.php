@@ -15,7 +15,7 @@ use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(DriverRun::class)]
-final class DriverRunAnswerTest extends EngineTestCase
+final class DriverRunTest extends EngineTestCase
 {
     /**
      * The inbox id.
