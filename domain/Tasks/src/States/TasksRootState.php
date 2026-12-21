@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\States;
 
+use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -14,12 +16,12 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
-use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
+use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resources\TaskResource;
 use Generator;
 
 /**
@@ -83,7 +85,7 @@ final class TasksRootState extends ActorState
      * one.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|UpdateTaskCommand>
+     * @return Generator<mixed, ContextLine|AtomicCommandBatch>
      */
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): Generator
@@ -97,7 +99,9 @@ final class TasksRootState extends ActorState
         if ($this->needsNextTask) {
             $this->needsNextTask = false;
 
-            yield from $this->handOutNextTask();
+            if (! $this->settings->isOn(self::AGENTS_CHOOSE)) {
+                yield new AtomicCommandBatch($this->handOutNextTask());
+            }
         }
     }
 
@@ -131,7 +135,7 @@ final class TasksRootState extends ActorState
      */
     public function onTaskLogCreated(TaskLogCreated $event): array
     {
-        if ($event->actorId === $this->actorId) {
+        if ($this->isOwn($event->holderId)) {
             $this->edits = 0;
         }
 
@@ -139,16 +143,30 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Starts the count of edits again once a task of the agent changed, and remembers that it finished one.
+     * Starts the count of edits again once a task of the agent changed.
      *
      * @param  TaskUpdated  $event
      * @return list<never>
      */
     public function onTaskUpdated(TaskUpdated $event): array
     {
-        if ($event->actorId === $this->actorId) {
+        if ($this->isOwn($event->holderId)) {
             $this->edits = 0;
-            $this->needsNextTask = $event->hasEnded;
+        }
+
+        return [];
+    }
+
+    /**
+     * Remembers that a task of the agent became finished or cancelled.
+     *
+     * @param  TaskEnded  $event
+     * @return list<never>
+     */
+    public function onTaskEnded(TaskEnded $event): array
+    {
+        if ($this->isOwn($event->holderId)) {
+            $this->needsNextTask = true;
         }
 
         return [];
@@ -180,26 +198,28 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Starts the agent's next open task and tells it, unless it has one started or chooses for itself.
+     * Starts the agent's next open task, and gives back what tells the agent so; nothing when none was started.
      *
-     * @return Generator<mixed, ContextLine|UpdateTaskCommand>
+     * @return Generator<int, StartNextTaskCommand, Option<TaskResource>, ContextLine|null>
      */
     private function handOutNextTask(): Generator
     {
-        if ($this->settings->isOn(self::AGENTS_CHOOSE) || $this->startedTasks() !== []) {
-            return;
-        }
+        $started = yield new StartNextTaskCommand($this->actorId);
 
-        $next = Task::query()->ownedBy($this->actorId)->withStatuses(TaskStatus::Open)->nextFirst()->option();
+        return $started->map(static fn (TaskResource $task): ContextLine => new ContextLine(__('tasks.prompts.next_task', [
+            'task' => self::nameOf($task),
+            'brief' => $task->brief->getOrElse(''),
+        ])))->getOrElse(null);
+    }
 
-        foreach ($next as $task) {
-            yield new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started));
-
-            yield new ContextLine(__('tasks.prompts.next_task', [
-                'task' => self::nameOf($task),
-                'brief' => $task->brief->getOrElse(''),
-            ]));
-        }
+    /**
+     * Whether the holder a task has is this agent.
+     *
+     * @param  Option<string>  $holderId
+     */
+    private function isOwn(Option $holderId): bool
+    {
+        return $holderId->select($this->actorId)->isDefined();
     }
 
     /**
@@ -209,7 +229,7 @@ final class TasksRootState extends ActorState
      */
     private function startedTasks(): array
     {
-        return Task::query()->ownedBy($this->actorId)->startedLowestNumberFirst()->get()->values()->all();
+        return Task::query()->heldBy($this->actorId)->startedLowestNumberFirst()->get()->values()->all();
     }
 
     private function editsBeforeLog(): int
@@ -233,7 +253,7 @@ final class TasksRootState extends ActorState
     /**
      * The task as the agent reads it: its id, its number and its title.
      */
-    private static function nameOf(Task $task): string
+    private static function nameOf(Task|TaskResource $task): string
     {
         return __('tasks.prompts.task', [
             'id' => $task->id,

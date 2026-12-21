@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Mcp;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
@@ -18,6 +20,41 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(IndexTasksTool::class)]
 final class IndexTasksToolTest extends EngineTestCase
 {
+    use SeedsAssignments;
+
+    public function test_an_agent_lists_its_own_tasks_those_of_its_subagents_or_all_others_and_reads_any_by_number(): void
+    {
+        $user = $this->actor();
+        [$parent, $child] = $this->assignedFamily();
+
+        foreach (['Of the user' => $user, 'Of the parent' => $parent, 'Of the child' => $child] as $title => $actor) {
+            $command = new CreateTaskCommand(CreateTaskData::new(title: $title, brief: 'Do it.'));
+            $numbers[] = $this->asActor($actor, fn (): int => $this->dispatch($command)->number);
+        }
+
+        $this->assertListed($parent, [], 'Of the parent');
+        $this->assertListed($parent, ['whose' => 'subagents'], 'Of the child');
+        $this->assertListed($parent, ['whose' => 'others'], 'Of the user');
+        $this->assertListed($child, ['whose' => 'subagents'], '"total":0');
+        $this->assertListed($child, ['number' => $numbers[0]], 'Of the user');
+    }
+
+    /**
+     * Refuses a list of the agent that holds anything but the one text.
+     *
+     * @param  Actor  $agent
+     * @param  array<string, mixed>  $arguments
+     * @param  string  $text
+     */
+    private function assertListed(Actor $agent, array $arguments, string $text): void
+    {
+        $response = $this->asActor($agent, fn () => JournalServer::tool(IndexTasksTool::class, $arguments));
+
+        $others = array_diff(['Of the user', 'Of the parent', 'Of the child'], [$text]);
+
+        $response->assertHasNoErrors()->assertSee($text)->assertDontSee(array_values($others));
+    }
+
     public function test_the_tasks_come_a_page_at_a_time_newest_first_with_the_total(): void
     {
         $this->actor();

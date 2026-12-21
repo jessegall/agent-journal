@@ -258,19 +258,19 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Getters ]----------
 
     /**
-     * The plan's owner, then the owners of the tasks that are being worked on.
+     * The plan's owner, then those who have the tasks that are being worked on.
      *
      * @return list<string>
      */
     #[Override]
     public function workerIds(): array
     {
-        $ownerIds = $this->phaseTasks()->with('task')->get()
+        $holderIds = $this->phaseTasks()->with('task')->get()
             ->filter(static fn (PhaseTask $place): bool => $place->task->status->is(TaskStatus::Started))
-            ->map(static fn (PhaseTask $place): string => $place->task->actor_id)
+            ->flatMap(static fn (PhaseTask $place): array => [...$place->task->holder_actor_id])
             ->all();
 
-        return array_values(array_unique([$this->actor_id, ...$ownerIds]));
+        return array_values(array_unique([$this->actor_id, ...$holderIds]));
     }
 
     /**

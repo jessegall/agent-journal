@@ -38,6 +38,30 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The agents above that of the actor, at any depth; none for an agent no other started.
+     */
+    public static function above(string $actorId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->above($actorId));
+    }
+
+    /**
+     * The subagents of the actor, at any depth.
+     */
+    public static function below(string $actorId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->below($actorId));
+    }
+
+    /**
+     * The agent that started that of the actor; none for an agent no other started.
+     */
+    public static function parentOf(string $actorId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->parentOf($actorId));
+    }
+
+    /**
      * The subagents started in the subject, such as a chat, the newest first.
      */
     public static function startedIn(string $subject): self

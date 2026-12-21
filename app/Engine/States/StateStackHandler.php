@@ -32,7 +32,8 @@ abstract readonly class StateStackHandler extends CommandHandler
     ) {}
 
     /**
-     * Walks the actor's stack with the input and gives back what its states yield.
+     * Walks the actor's stack with the input and gives back what its states yield, with the context line a batch of
+     * commands answers.
      *
      * @param  Actor  $actor
      * @param  string|HookType  $handler
@@ -52,7 +53,13 @@ abstract readonly class StateStackHandler extends CommandHandler
             $frame->saveData($this->builder->valuesOf($states[$index]));
         }
 
-        yield from $result->messages;
+        foreach ($result->messages as $message) {
+            $answer = yield $message;
+
+            if ($answer instanceof ContextLine) {
+                $result->addContext($answer->text);
+            }
+        }
 
         foreach ($result->startedChildren as $position => $startedChildren) {
             yield from $this->saveStartedChildren($actor, $startedChildren, $frames[$position]);

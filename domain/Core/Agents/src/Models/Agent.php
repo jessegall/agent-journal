@@ -102,6 +102,8 @@ use Override;
  * @property-read Agent|null $parent
  * @property-read AgentPublication|null $publication
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> above(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> below(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> countedByAccount()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -116,6 +118,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onDrivers(list<string> $driverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> parentOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInHostRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -744,6 +747,63 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     protected function forActorIds(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
+    }
+
+    /**
+     * Limits the query to the agents above that of the actor: the one that started it, the one that started that, and so
+     * on.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function above(Builder $query, string $actorId): void
+    {
+        $query->whereRaw(<<<'SQL'
+            agents.id in (
+                with recursive family (parent_id) as (
+                    select parent_id from agents where actor_id = ?
+                    union
+                    select agents.parent_id from agents join family on agents.id = family.parent_id
+                )
+                select parent_id from family where parent_id is not null
+            )
+            SQL, [$actorId]);
+    }
+
+    /**
+     * Limits the query to the subagents of the actor, with those they started themselves.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function below(Builder $query, string $actorId): void
+    {
+        $query->whereRaw(<<<'SQL'
+            agents.id in (
+                with recursive family (id) as (
+                    select children.id from agents as children
+                    join agents as parents on children.parent_id = parents.id
+                    where parents.actor_id = ?
+                    union
+                    select agents.id from agents join family on agents.parent_id = family.id
+                )
+                select id from family
+            )
+            SQL, [$actorId]);
+    }
+
+    /**
+     * Limits the query to the agent that started that of the actor.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function parentOf(Builder $query, string $actorId): void
+    {
+        $query->whereHas('children', static fn (Builder $children): Builder => $children->where('actor_id', $actorId));
     }
 
     /**
