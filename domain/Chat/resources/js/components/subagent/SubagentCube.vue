@@ -52,7 +52,7 @@ const ink = computed(() => ({ "--ink": inkOf(props.mark) }));
                 </template>
             </g>
         </g>
-        <g data-tick>
+        <g data-tick transform="translate(8 0)">
             <circle cx="86" cy="22" r="8" />
             <path d="M82.4 22.2l2.6 2.6 4.6-5" />
         </g>
