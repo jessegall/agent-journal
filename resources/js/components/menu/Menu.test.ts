@@ -124,6 +124,30 @@ describe("Menu", () => {
         expect(document.activeElement).toBe(button.element);
     });
 
+    it("closes the menu of a setting line once a value is chosen, and leaves the menu around the line open", async () => {
+        const view = mount(Menu, {
+            attachTo: document.body,
+            props: { label: "Agent" },
+            slots: {
+                default: () => [
+                    h(MenuItem, () => "Rename"),
+                    h("div", { "data-setting-line": "" }, [
+                        h(Menu, { label: "Model" }, () => h(MenuItem, { radio: true, checked: false }, () => "Opus")),
+                    ]),
+                ],
+            },
+        });
+        const around = view.get('button[aria-label="Agent"]');
+        const line = view.get('button[aria-label="Model"]');
+
+        await around.trigger("click");
+        await line.trigger("click");
+        await view.get('[role="menuitemradio"]').trigger("click");
+
+        expect(line.attributes("aria-expanded")).toBe("false");
+        expect(around.attributes("aria-expanded")).toBe("true");
+    });
+
     it("closes when a chosen item sends the focus elsewhere and leaves it there, as Reply does with the composer", async () => {
         const composer = document.createElement("textarea");
         document.body.append(composer);

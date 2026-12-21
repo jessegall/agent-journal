@@ -154,9 +154,12 @@ function openAtPoint(left: number, top: number, from: HTMLElement): void {
 function closeAfterChoice(event: MouseEvent): void {
     const item = (event.target as Element).closest('[role^="menuitem"]');
 
+    const line = item?.closest("[data-setting-line]") ?? null;
+
     if (
         item === null ||
-        item.closest("[data-setting-line]") !== null ||
+        // A value chosen on a line in this menu keeps it open; the small menu of that line itself closes.
+        panel.value?.contains(line) === true ||
         item.getAttribute("aria-disabled") === "true"
     ) {
         return;

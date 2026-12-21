@@ -15,7 +15,7 @@ defineProps<{
 </script>
 
 <template>
-    <OpenedDialog body-height="short" :title="content?.title" :close-label="content?.closeLabel" data-account-people>
+    <OpenedDialog body-height="short" :title="content?.title" :close-label="content?.closeLabel">
         <template v-if="content">
             <p class="m-0 px-4 pt-4 text-small text-text-2">{{ content.line }}</p>
             <div class="flex flex-col gap-1 px-4 py-4">
