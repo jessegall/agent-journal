@@ -158,6 +158,15 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
         return $deleted;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->addressedTo($viewer->actorId());
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -184,15 +193,6 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
             'notifications.show',
             "#{$this->number} {$this->title}",
         )->withLine($this->status->value);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        $query->addressedTo($viewer->actorId());
     }
 
     /**

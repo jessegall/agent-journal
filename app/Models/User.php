@@ -219,14 +219,6 @@ final class User extends Auth\User implements Actor, EventRaiser
     }
 
     /**
-     * Whether the user chose a password, and so can sign in.
-     */
-    public function hasJoined(): bool
-    {
-        return Option::fromValue($this->joined_at)->isDefined();
-    }
-
-    /**
      * Whether the user turned two-step sign-in on in the last minutes, while the backup codes are still shown.
      */
     public function hasJustConfirmedTwoStep(): bool
@@ -235,6 +227,16 @@ final class User extends Auth\User implements Actor, EventRaiser
             ->map(static fn (CarbonImmutable $time): CarbonImmutable => $time->addMinutes(self::CODES_SHOWN_MINUTES))
             ->filter(static fn (CarbonImmutable $hidden): bool => $hidden->isFuture())
             ->isDefined();
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the user chose a password, and so can sign in.
+     */
+    public function hasJoined(): bool
+    {
+        return Option::fromValue($this->joined_at)->isDefined();
     }
 
     // ----------[ Asserts ]----------

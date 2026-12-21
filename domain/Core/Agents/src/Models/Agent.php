@@ -286,14 +286,6 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * Whether the agent works on the Git branch, as its driver last told it.
-     */
-    public function isOnBranch(string $branch): bool
-    {
-        return $this->branch->getOrElse('') === $branch;
-    }
-
-    /**
      * Moves the agent to another account, which its next turn runs on.
      */
     public function assignAccount(Account $account): void
@@ -469,6 +461,14 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the agent works on the Git branch, as its driver last told it.
+     */
+    public function isOnBranch(string $branch): bool
+    {
+        return $this->branch->getOrElse('') === $branch;
+    }
 
     /**
      * Whether the agent's driver signs in with a login of the account's provider.

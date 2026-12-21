@@ -301,16 +301,6 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * The record the line opens; none for a line that opens its dialog.
-     *
-     * @return Option<RecordReference>
-     */
-    public function openedRecord(): Option
-    {
-        return $this->opened_record->map(RecordReference::fromText(...));
-    }
-
-    /**
      * The mark's sealed content with what it is bound to; none for a mark from before marks kept their source.
      *
      * @return Option<SealedContent>
@@ -402,7 +392,25 @@ final class ChatMark extends RootModel
         return $this->owner->select($owner)->isDefined() && $this->mark_key->select($key)->isDefined();
     }
 
+    /**
+     * Whether the mark is the box of messages between agents.
+     */
+    public function isMessageBox(): bool
+    {
+        return $this->type->is(ChatMarkType::AgentMessages);
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The record the line opens; none for a line that opens its dialog.
+     *
+     * @return Option<RecordReference>
+     */
+    public function openedRecord(): Option
+    {
+        return $this->opened_record->map(RecordReference::fromText(...));
+    }
 
     /**
      * {@inheritDoc}
@@ -419,14 +427,6 @@ final class ChatMark extends RootModel
     public function firstMessagePosition(): ChronologicalPosition
     {
         return ChronologicalPosition::fromText(Str::after($this->occurrence->get(), '/'));
-    }
-
-    /**
-     * Whether the mark is the box of messages between agents.
-     */
-    public function isMessageBox(): bool
-    {
-        return $this->type->is(ChatMarkType::AgentMessages);
     }
 
     /**
