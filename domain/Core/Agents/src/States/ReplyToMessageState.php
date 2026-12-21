@@ -67,7 +67,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     public bool $isUrgent = false;
 
     /**
-     * Whether the agent was given the number of tool uses it has left.
+     * Whether the agent was told how to answer; after that it only sees the tool uses it has left.
      */
     public bool $isAnnounced = false;
 
@@ -108,23 +108,34 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     // ----------[ Hooks ]----------
 
     /**
-     * Gives the agent, once, the number of tool uses within which it has to answer.
+     * Gives the agent after every tool the number of tool uses it has left to answer, the first time with how to do so.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>
      */
-    #[Hook(HookType::ToolFinished)]
+    #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): Generator
     {
-        if ($this->isUrgent && ! $this->isAnnounced) {
-            $this->isAnnounced = true;
-
-            yield new ContextLine(__('agents.prompts.reply_within', [
-                'number' => $this->number,
-                'message' => $this->messageId,
-                'limit' => $this->limit(),
-            ]));
+        if (! $this->isUrgent) {
+            return;
         }
+
+        $values = [
+            'number' => $this->number,
+            'message' => $this->messageId,
+            'limit' => $this->limit(),
+            'left' => max(0, $this->limit() - $this->toolUses),
+        ];
+
+        if ($this->isAnnounced) {
+            yield new ContextLine(__('agents.prompts.reply_uses_left', $values));
+
+            return;
+        }
+
+        $this->isAnnounced = true;
+
+        yield new ContextLine(__('agents.prompts.reply_within', $values));
     }
 
     /**

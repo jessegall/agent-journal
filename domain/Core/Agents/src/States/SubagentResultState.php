@@ -114,7 +114,7 @@ final class SubagentResultState extends ActorState
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|OnDelivery>
      */
-    #[Hook(HookType::ToolRequested)]
+    #[Hook(HookType::ToolRequested, includesSubagents: false)]
     public function onToolRequested(HookCall $call): Generator
     {
         yield from $this->quotes();

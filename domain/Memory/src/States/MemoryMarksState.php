@@ -70,7 +70,7 @@ final class MemoryMarksState extends ActorState
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|StartWithHook>
      */
-    #[Hook(HookType::ToolFinished)]
+    #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): Generator
     {
         yield from $this->weighingAtMark($call);

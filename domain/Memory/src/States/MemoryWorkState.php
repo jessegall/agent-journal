@@ -42,7 +42,7 @@ final class MemoryWorkState extends ActorState
      * @param  HookCall  $call
      * @return list<never>
      */
-    #[Hook(HookType::ToolFinished)]
+    #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): array
     {
         $this->toolUses++;

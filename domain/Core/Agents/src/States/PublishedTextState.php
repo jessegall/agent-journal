@@ -60,7 +60,7 @@ final class PublishedTextState extends ActorState
      * @param  HookCall  $call
      * @return list<ContextLine>
      */
-    #[Hook(HookType::ToolRequested)]
+    #[Hook(HookType::ToolRequested, includesSubagents: false)]
     public function onToolRequested(HookCall $call): array
     {
         if ($this->runsOutsideContainer()) {

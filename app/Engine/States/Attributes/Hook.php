@@ -8,10 +8,11 @@ use App\Engine\States\Enums\HookType;
 use Attribute;
 
 /**
- * Marks the method of a state or behavior that answers one type of hook call.
+ * Marks the method of a state or behavior that answers one type of hook call. One that speaks to the agent itself, or
+ * counts what it does, leaves out the tools of the subagents the agent's driver runs under it.
  */
 #[Attribute(Attribute::TARGET_METHOD)]
 final readonly class Hook
 {
-    public function __construct(public HookType $type) {}
+    public function __construct(public HookType $type, public bool $includesSubagents = true) {}
 }

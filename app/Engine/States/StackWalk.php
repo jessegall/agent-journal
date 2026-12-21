@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -102,7 +103,7 @@ final readonly class StackWalk
         object $input,
     ): void {
         $reflector = Reflector::of($receiver);
-        $method = self::methodFor($reflector, $handler)->filter($reflector->hasPublicInstanceMethod(...));
+        $method = self::methodFor($reflector, $handler, $input)->filter($reflector->hasPublicInstanceMethod(...));
 
         foreach ($method as $name) {
             $this->addYields($result, $receiver, $receiver->{$name}($input));
@@ -136,32 +137,39 @@ final readonly class StackWalk
      *
      * @param  Reflector<object>  $reflector
      * @param  string|HookType  $handler
+     * @param  object  $input
      * @return Option<string>
      */
-    private static function methodFor(Reflector $reflector, string|HookType $handler): Option
+    private static function methodFor(Reflector $reflector, string|HookType $handler, object $input): Option
     {
         if ($handler instanceof HookType) {
-            return self::hookMethodOf($reflector, $handler);
+            $isSubagentTool = $input instanceof HookCall && $input->isSubagentTool();
+
+            return self::hookMethodOf($reflector, $handler, $isSubagentTool);
         }
 
         return new Some($handler);
     }
 
     /**
-     * The name of the receiver's method marked as answering the hook type; none when it answers none.
+     * The name of the receiver's method marked as answering the hook type; none when it answers none, or leaves out the
+     * tools of subagents and the call is about one.
      *
      * @param  Reflector<object>  $reflector
      * @param  HookType  $type
+     * @param  bool  $isSubagentTool
      * @return Option<string>
      */
-    private static function hookMethodOf(Reflector $reflector, HookType $type): Option
+    private static function hookMethodOf(Reflector $reflector, HookType $type, bool $isSubagentTool): Option
     {
         foreach ($reflector->methods() as $method) {
             $hook = $method->findAttribute(Hook::class);
             $isHandler = $hook->isDefined() && $hook->get()->type === $type;
 
             if ($isHandler) {
-                return new Some($method->name());
+                $isReached = ! $isSubagentTool || $hook->get()->includesSubagents;
+
+                return Option::when($isReached, $method->name());
             }
         }
 

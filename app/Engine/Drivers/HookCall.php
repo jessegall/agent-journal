@@ -61,6 +61,11 @@ final readonly class HookCall
     private const string TOOL_USE_ID = 'tool_use_id';
 
     /**
+     * The payload key of the subagent whose tool the call is about.
+     */
+    private const string SUBAGENT_ID = 'agent_id';
+
+    /**
      * The tool response.
      */
     private const string TOOL_RESPONSE = 'tool_response';
@@ -149,6 +154,16 @@ final readonly class HookCall
     public function isOf(HookType $hookType): bool
     {
         return HookType::tryFrom($this->event) === $hookType;
+    }
+
+    /**
+     * Whether the call is about a tool of a subagent the agent's driver runs under it, not of the agent itself.
+     */
+    public function isSubagentTool(): bool
+    {
+        $isTool = $this->isOf(HookType::ToolRequested) || $this->isOf(HookType::ToolFinished);
+
+        return $isTool && self::driverId($this->payload[self::SUBAGENT_ID] ?? null)->isDefined();
     }
 
     /**

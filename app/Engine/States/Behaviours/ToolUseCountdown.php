@@ -30,7 +30,7 @@ final class ToolUseCountdown extends Behaviour
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse>
      */
-    #[Hook(HookType::ToolRequested)]
+    #[Hook(HookType::ToolRequested, includesSubagents: false)]
     public function onToolRequested(HookCall $call): Generator
     {
         if ($this->isAllowedWithoutCounting($call)) {

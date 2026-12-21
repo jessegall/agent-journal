@@ -111,14 +111,22 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $messageId = $this->write();
 
         $announced = $this->listen(HookType::ToolFinished, ToolType::Shell);
-        $again = $this->listen(HookType::ToolFinished, ToolType::Shell);
-        $decisions = $this->decisionsOfToolUses($this->limit() + 1);
+        $lines = [];
+
+        foreach (range(1, 2) as $use) {
+            $this->listen(HookType::ToolRequested, ToolType::Shell);
+
+            $lines[$use] = $this->listen(HookType::ToolFinished, ToolType::Shell)->context->getOrElse('');
+        }
+
+        $decisions = $this->decisionsOfToolUses($this->limit() - 1);
 
         $this->assertStringContainsString($messageId, $announced->context->getOrElse(''));
         $this->assertStringContainsString("next {$this->limit()} tool uses", $announced->context->getOrElse(''));
-        $this->assertStringNotContainsString('tool uses', $again->context->getOrElse(''));
-        $this->assertNotContains(HookDecision::Deny, array_slice($decisions, 0, $this->limit()));
-        $this->assertSame(HookDecision::Deny, $decisions[$this->limit()]);
+        $this->assertStringContainsString(($this->limit() - 1)." of {$this->limit()} tool uses left", $lines[1]);
+        $this->assertStringContainsString(($this->limit() - 2)." of {$this->limit()} tool uses left", $lines[2]);
+        $this->assertNotContains(HookDecision::Deny, array_slice($decisions, 0, -1));
+        $this->assertSame(HookDecision::Deny, array_last($decisions));
     }
 
     public function test_reading_and_the_tools_of_the_journal_pass_while_an_answer_is_due(): void
@@ -159,6 +167,32 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->answer($firstId);
 
         $this->assertSame(1, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_subagent_of_the_agent_gets_no_message_and_is_not_counted_or_held(): void
+    {
+        $this->startTurn();
+
+        $messageId = $this->write();
+        $subagent = ['agent_id' => 'a63b'];
+
+        $toSubagent = $this->listen(HookType::ToolFinished, ToolType::Shell, $subagent);
+        $toAgent = $this->listen(HookType::ToolFinished, ToolType::Shell);
+
+        foreach (range(1, $this->limit() + 1) as $use) {
+            $ofSubagent = $this->listen(HookType::ToolRequested, ToolType::Shell, $subagent);
+
+            $this->assertNotSame(HookDecision::Deny, $ofSubagent->decision, "Tool use {$use} of the subagent was refused.");
+        }
+
+        $this->assertStringNotContainsString($messageId, $toSubagent->context->getOrElse(''));
+        $this->assertStringContainsString($messageId, $toAgent->context->getOrElse(''));
+        $this->assertNotContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit()));
+        $this->assertSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
+        $this->assertNotSame(
+            HookDecision::Deny,
+            $this->listen(HookType::ToolRequested, ToolType::Shell, $subagent)->decision,
+        );
     }
 
     public function test_the_agent_stops_only_after_it_answered(): void
@@ -242,10 +276,15 @@ final class ReplyToMessageStateTest extends EngineTestCase
 
     /**
      * The answer to the agent's driver at the moment.
+     *
+     * @param  HookType  $moment
+     * @param  ToolType  $toolType
+     * @param  array<string, string>  $payload
+     * @return HookResponse
      */
-    private function listen(HookType $moment, ToolType $toolType): HookResponse
+    private function listen(HookType $moment, ToolType $toolType, array $payload = []): HookResponse
     {
-        $call = new HookCall($moment->value, [], $toolType);
+        $call = new HookCall($moment->value, $payload, $toolType);
 
         return $this->asActor(
             $this->agent,
