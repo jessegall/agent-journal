@@ -13,8 +13,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('uploads_update')]
-#[Description('inboxes.mcp.tools.update_upload.description')]
 #[UseWords('inboxes.mcp.tools.update_upload.done')]
+#[Description('inboxes.mcp.tools.update_upload.description')]
 final class UpdateUploadTool extends CommandTool
 {
     protected string $command = UpdateUploadCommand::class;

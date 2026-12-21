@@ -10,8 +10,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('message_reactions_remove')]
-#[Description('inboxes.mcp.tools.remove_message_reaction.description')]
 #[UseWords('inboxes.mcp.tools.remove_message_reaction.done')]
+#[Description('inboxes.mcp.tools.remove_message_reaction.description')]
 final class RemoveMessageReactionTool extends MessageReactionTool
 {
     protected string $command = RemoveMessageReactionCommand::class;

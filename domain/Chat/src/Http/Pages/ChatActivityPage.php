@@ -23,8 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[PanelComponent('components/display/ChatActivityPanel')]
-#[ChildScreen('activity', 'chats.activity', 'chat.pages.activity.label', Icon::Activity, 10, isTab: false)]
 #[EmptyNotice('chat.pages.activity.empty_notice.title', 'chat.pages.activity.empty_notice.text')]
+#[ChildScreen('activity', 'chats.activity', 'chat.pages.activity.label', Icon::Activity, 10, isTab: false)]
 final class ChatActivityPage extends ChatPanelPageLayout
 {
     /**

@@ -384,8 +384,8 @@ final class JournalHookScriptTest extends EngineTestCase
         File::delete($received);
     }
 
-    #[TestWith(['git checkout -q -b local/lamps', 'local/lamps'])]
     #[TestWith(['git checkout -q --detach', null])]
+    #[TestWith(['git checkout -q -b local/lamps', 'local/lamps'])]
     public function test_the_git_branch_of_the_folder_is_told_once_a_tool_finished(string $change, string|null $branch): void
     {
         $received = "{$this->checkout}/received.json";

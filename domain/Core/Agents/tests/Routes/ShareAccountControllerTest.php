@@ -25,8 +25,8 @@ use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShareAccountController::class)]
 #[Tests(AccountSettingsDialog::class)]
+#[Tests(ShareAccountController::class)]
 final class ShareAccountControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

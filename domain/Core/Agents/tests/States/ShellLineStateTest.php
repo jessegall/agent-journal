@@ -66,12 +66,12 @@ final class ShellLineStateTest extends EngineTestCase
     }
 
     #[TestWith(['sleep 30'])]
-    #[TestWith(['sleep 4; cat log.txt; sleep 4'])]
+    #[TestWith(['npm test'])]
     #[TestWith(['sleep 1m && cat log.txt'])]
+    #[TestWith(['cd web && npm run build'])]
+    #[TestWith(['sleep 4; cat log.txt; sleep 4'])]
     #[TestWith(['until [ -f done ]; do sleep 2; done; cat log.txt'])]
     #[TestWith(["for i in 1 2 3; do\n  curl -s localhost && break\n  sleep 1\ndone"])]
-    #[TestWith(['npm test'])]
-    #[TestWith(['cd web && npm run build'])]
     public function test_a_line_that_waits_or_runs_a_test_or_build_is_refused(string $command): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_1', $command);
@@ -80,13 +80,13 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertTrue($reply->shellCommand->isEmpty());
     }
 
+    #[TestWith(['npm --version'])]
+    #[TestWith(['vendor/bin/pint'])]
     #[TestWith(['sleep 2; cat log.txt'])]
+    #[TestWith(['grep -rn "sleep 30" src'])]
+    #[TestWith(['for i in 1 2 3; do echo $i; done; sleep 1'])]
     #[TestWith(["echo 'while true; do sleep 60; done' > wait.sh"])]
     #[TestWith(["cat > wait.sh <<'E'\nwhile true; do sleep 60; done\nE"])]
-    #[TestWith(['for i in 1 2 3; do echo $i; done; sleep 1'])]
-    #[TestWith(['grep -rn "sleep 30" src'])]
-    #[TestWith(['vendor/bin/pint'])]
-    #[TestWith(['npm --version'])]
     public function test_a_short_pause_and_a_line_that_only_names_a_wait_run(string $command): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_1', $command);

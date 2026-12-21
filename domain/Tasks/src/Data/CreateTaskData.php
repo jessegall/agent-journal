@@ -34,8 +34,8 @@ final class CreateTaskData extends CommandData
         public readonly int $priority = TaskPriority::Normal->value,
         #[Between(1, 5)]
         public readonly Option $complexity = new None(),
-        #[ChildValue]
         #[Max(20)]
+        #[ChildValue]
         public readonly array $messages = [],
     ) {}
 

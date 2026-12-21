@@ -17,8 +17,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name(self::NAME)]
-#[Description('agents.mcp.tools.start_wait.description')]
 #[UseWords('agents.mcp.tools.start_wait.done')]
+#[Description('agents.mcp.tools.start_wait.description')]
 final class StartAgentWaitTool extends CommandTool
 {
     /**

@@ -92,13 +92,13 @@ use Override;
  */
 #[Table('plans')]
 #[SequenceNumber('number')]
-#[TakesComments(readerNote: 'plans.comments.read_by', openNote: 'plans.comments.read_by_none')]
 #[ReloadSignal(PlanEvent::class, TaskEvent::class)]
 #[Searchable('title', 'brief', 'phases.title', 'phases.goal')]
 #[Mentionable(['plan'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
+#[TakesComments(readerNote: 'plans.comments.read_by', openNote: 'plans.comments.read_by_none')]
 final class Plan extends RootModel implements ActionableRecord, AddressedRecord, HasWorkers, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;

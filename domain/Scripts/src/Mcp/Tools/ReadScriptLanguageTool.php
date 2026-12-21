@@ -12,8 +12,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('script_language_read')]
-#[Description('scripts.mcp.tools.read_language.description')]
 #[UseWords('scripts.mcp.tools.read_language.done')]
+#[Description('scripts.mcp.tools.read_language.description')]
 final class ReadScriptLanguageTool extends JournalTool
 {
     /**

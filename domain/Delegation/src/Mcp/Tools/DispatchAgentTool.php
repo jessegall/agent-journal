@@ -14,8 +14,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('agents_dispatch')]
-#[Description('delegation.mcp.tools.dispatch.description')]
 #[UseWords('delegation.mcp.tools.dispatch.done')]
+#[Description('delegation.mcp.tools.dispatch.description')]
 final class DispatchAgentTool extends CommandTool
 {
     protected string $command = DispatchAgentCommand::class;

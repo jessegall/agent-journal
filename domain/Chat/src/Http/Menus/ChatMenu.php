@@ -22,8 +22,8 @@ use Override;
 /**
  * The menu of a chat: its actions, with Delete last; none for a chat that is gone.
  */
-#[Dialog(ChatUsersDialog::class)]
 #[ContextMenu(self::KEY)]
+#[Dialog(ChatUsersDialog::class)]
 final readonly class ChatMenu implements LazyMenu
 {
     /**
