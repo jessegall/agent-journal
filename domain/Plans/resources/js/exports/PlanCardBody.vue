@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import type { PlanCardData } from "@generated/types/plans";
+import PlanProgressBar from "../components/progress/PlanProgressBar.vue";
+import PlanProgressLine from "../components/progress/PlanProgressLine.vue";
 
 /**
  * What stands under a plan's title on its card: a thin bar of how far it is, then what is done, the task that goes on and
@@ -10,36 +11,19 @@ import type { PlanCardData } from "@generated/types/plans";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     card: PlanCardData;
 }>();
-
-// ----------[ Computed ]----------
-
-const percent = computed(() => Math.round((props.card.finishedTaskCount / props.card.taskCount) * 100));
 </script>
 
 <template>
-    <template v-if="card.taskCount">
+    <template v-if="card.progress.total">
         <div class="flex flex-col gap-2.5 px-3 pt-0.5 pb-3 text-body text-text">
-            <div
-                class="h-1 overflow-hidden rounded-full bg-bar-track"
-                role="meter"
-                :aria-label="card.label"
-                :aria-valuenow="card.finishedTaskCount"
-                aria-valuemin="0"
-                :aria-valuemax="card.taskCount"
-            >
-                <div
-                    class="h-full rounded-full bg-text-2 transition-[width] duration-(--duration-pop) ease-journal motion-reduce:transition-none"
-                    :style="{ width: `${percent}%` }"
-                    data-plan-card-bar
-                />
-            </div>
+            <PlanProgressBar class="h-1 text-text-2" :label="card.label" :progress="card.progress" />
             <ul class="flex flex-col gap-1.5">
                 <li class="flex items-start gap-2">
                     <Icon name="tick" :size="16" class="mt-0.5 text-text-3" />
-                    <span data-plan-card-done>{{ card.doneLine }}</span>
+                    <PlanProgressLine :progress="card.progress" />
                 </li>
                 <template v-if="card.currentTask">
                     <li class="flex items-start gap-2">

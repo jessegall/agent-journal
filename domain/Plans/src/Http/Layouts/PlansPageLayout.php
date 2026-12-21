@@ -176,6 +176,15 @@ abstract class PlansPageLayout extends ListPageLayout
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function itemComponent(): Option
+    {
+        return self::relativeComponent('components/list/PlanItem');
+    }
+
+    /**
      * The action that opens the dialog of a new plan.
      */
     private static function newPlanAction(): PageActionData

@@ -42,9 +42,7 @@ final class PlanCardData extends RecordCardData
      * @param  ReaderStateData  $badge
      * @param  RecordCardStatus  $status
      * @param  string  $href
-     * @param  int  $finishedTaskCount
-     * @param  int  $taskCount
-     * @param  string  $doneLine
+     * @param  PlanProgressData  $progress
      * @param  Option<string>  $currentTask  the title of the first task being worked on
      * @param  Option<string>  $nextTask  the title of the first task nobody started
      */
@@ -54,9 +52,7 @@ final class PlanCardData extends RecordCardData
         ReaderStateData $badge,
         RecordCardStatus $status,
         string $href,
-        public readonly int $finishedTaskCount,
-        public readonly int $taskCount,
-        public readonly string $doneLine,
+        public readonly PlanProgressData $progress,
         public readonly Option $currentTask,
         public readonly Option $nextTask,
     ) {
@@ -84,9 +80,7 @@ final class PlanCardData extends RecordCardData
             $badge,
             $status,
             route('plans.show', $plan->id),
-            (int) $plan->finished_task_count,
-            (int) $plan->task_count,
-            trans_choice('plans.card.from_plan.done', (int) $plan->finished_task_count),
+            $plan->taskProgress(),
             $plan->firstTaskIn(TaskStatus::Started, TaskStatus::Testing, TaskStatus::Blocked)->map(self::titleOf(...)),
             $plan->firstTaskIn(TaskStatus::Open)->map(self::titleOf(...)),
         );
@@ -105,16 +99,16 @@ final class PlanCardData extends RecordCardData
      */
     private static function progressOf(Plan $plan): string
     {
-        $progress = $plan->progressLine();
-        $isCounted = $plan->task_count > 0 && $plan->status->isNot(PlanStatus::Cancelled);
+        $progress = $plan->taskProgress();
+        $isCounted = $progress->total > 0 && $plan->status->isNot(PlanStatus::Cancelled);
 
         if (! $isCounted) {
-            return $progress;
+            return $plan->progressLine();
         }
 
         return __('plans.card.from_plan.progress', [
-            'finished' => $plan->finished_task_count,
-            'total' => $plan->task_count,
+            'finished' => $progress->done,
+            'total' => $progress->total,
         ]);
     }
 

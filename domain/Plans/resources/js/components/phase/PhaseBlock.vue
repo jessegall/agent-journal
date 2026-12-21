@@ -4,6 +4,7 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import type { PhaseViewData } from "@generated/types/plans";
+import PlanProgressLine from "../progress/PlanProgressLine.vue";
 
 /**
  * One phase of a plan: its number, title, goal, how many of its tasks are done and Add task on the left, its tasks on
@@ -33,7 +34,7 @@ const isOpen = ref(!props.phase.isFinished);
             <p class="text-small text-text-3">{{ phase.label }}</p>
             <h4 class="font-semibold text-text">{{ phase.title }}</h4>
             <p class="text-body text-text-2">{{ phase.goal }}</p>
-            <p class="text-small text-text-3">{{ phase.progress }}</p>
+            <PlanProgressLine class="text-small text-text-3" :line="phase.progressLine" :progress="phase.progress" />
             <PageActionButton class="mt-1 self-start" :action="phase.addTask" data-phase-add-task />
         </div>
         <div class="min-w-0">

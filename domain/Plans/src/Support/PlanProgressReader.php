@@ -17,7 +17,7 @@ final readonly class PlanProgressReader
     public function __construct(private TasksApi $tasks) {}
 
     /**
-     * Gives each plan that has no counts yet the counts of its tasks and of those that have ended.
+     * Gives each plan without counts its current task progress.
      *
      * @param  list<Plan>  $plans
      */

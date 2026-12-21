@@ -31,6 +31,7 @@ use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\PlanActionsData;
 use Domain\Plans\Data\PlanListItemData;
+use Domain\Plans\Data\PlanProgressData;
 use Domain\Plans\Data\PlanReaderData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
@@ -72,8 +73,6 @@ use Override;
  * @property-read int|null $phase_tasks_count
  * @property-read Collection<int, Phase> $phases
  * @property-read int|null $phases_count
- * @property-read int $task_count
- * @property-read int $finished_task_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -112,6 +111,11 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     protected const string WORDS_COLUMN = 'title';
 
     /**
+     * The counts read for this instance of the plan.
+     */
+    private PlanProgressData $taskProgress;
+
+    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
@@ -127,8 +131,6 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
         return [
             'status' => PlanStatus::class,
             'brief' => ClearableOption::class,
-            'task_count' => 'integer',
-            'finished_task_count' => 'integer',
         ];
     }
 
@@ -257,7 +259,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function hasTaskProgress(): bool
     {
-        return array_key_exists('task_count', $this->getAttributes());
+        return isset($this->taskProgress);
     }
 
     // ----------[ Getters ]----------
@@ -288,8 +290,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * The plan with the counts of its tasks and of those that have ended, from the tasks as they are now; a task that is
-     * gone is not counted.
+     * The plan with its current task progress, leaving out tasks that were deleted.
      *
      * @param  array<string, TaskContract>  $tasks  the tasks by their id
      * @return self
@@ -297,10 +298,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     public function withTaskProgress(array $tasks): self
     {
         $held = array_intersect_key($tasks, array_flip($this->taskIds()));
-        $ended = array_filter($held, self::hasEnded(...));
-
-        $this->setAttribute('task_count', count($held));
-        $this->setAttribute('finished_task_count', count($ended));
+        $this->taskProgress = PlanProgressData::ofTasks($held);
 
         return $this;
     }
@@ -393,16 +391,26 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function progressLine(): string
     {
-        Container::getInstance()->make(PlanProgressReader::class)->count([$this]);
+        $progress = $this->taskProgress();
 
         return match (true) {
             $this->status->is(PlanStatus::Cancelled) => __('plans.progress_line.cancelled'),
-            $this->task_count === 0 => __('plans.progress_line.no_tasks'),
+            $progress->total === 0 => __('plans.progress_line.no_tasks'),
             default => __('plans.progress_line.of_tasks_done', [
-                'finished_task_count' => $this->finished_task_count,
-                'task_count' => $this->task_count,
+                'finished_task_count' => $progress->done,
+                'task_count' => $progress->total,
             ]),
         };
+    }
+
+    /**
+     * The counts of the plan's tasks as they stand now.
+     */
+    public function taskProgress(): PlanProgressData
+    {
+        Container::getInstance()->make(PlanProgressReader::class)->count([$this]);
+
+        return $this->taskProgress;
     }
 
     /**
@@ -474,14 +482,6 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     private static function taskIdOf(PhaseTask $phaseTask): string
     {
         return $phaseTask->task_id;
-    }
-
-    /**
-     * Whether the task has ended.
-     */
-    private static function hasEnded(TaskContract $task): bool
-    {
-        return $task->hasEnded();
     }
 
     // ----------[ Scopes ]----------

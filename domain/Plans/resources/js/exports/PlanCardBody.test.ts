@@ -6,9 +6,13 @@ import PlanCardBody from "./PlanCardBody.vue";
 
 const card = {
     label: "Plan 4",
-    finishedTaskCount: 5,
-    taskCount: 8,
-    doneLine: "5 tasks done",
+    progress: {
+        done: 5,
+        testing: 0,
+        total: 8,
+        doneLine: "5 tasks done",
+        testingLine: "0 in testing",
+    },
     currentTask: "The texts in Portuguese",
     nextTask: "Riders switch reminders off",
 } as PlanCardData;
@@ -18,8 +22,8 @@ describe("PlanCardBody", () => {
         const shown = mount(PlanCardBody, { props: { card } });
 
         expect(shown.get("[role=meter]").attributes("aria-valuenow")).toBe("5");
-        expect(shown.get("[data-plan-card-bar]").attributes("style")).toContain("63%");
-        expect(shown.get("[data-plan-card-done]").text()).toBe("5 tasks done");
+        expect(shown.get("[data-plan-progress-done]").attributes("style")).toContain("63%");
+        expect(shown.get("[data-plan-progress-done-count]").text()).toBe("5 tasks done");
         expect(shown.get("[data-plan-card-current]").text()).toBe("The texts in Portuguese");
         expect(shown.get("[data-plan-card-next]").text()).toBe("Riders switch reminders off");
     });
@@ -29,8 +33,30 @@ describe("PlanCardBody", () => {
 
         expect(finished.findAll("li")).toHaveLength(1);
 
-        const empty = mount(PlanCardBody, { props: { card: { ...card, taskCount: 0 } } });
+        const empty = mount(PlanCardBody, { props: { card: { ...card, progress: { ...card.progress, total: 0 } } } });
 
         expect(empty.find("[role=meter]").exists()).toBe(false);
+    });
+
+    it("adds a lighter segment in testing and fills it when the task is done", async () => {
+        const shown = mount(PlanCardBody, { props: { card } });
+        const done = shown.get("[data-plan-progress-done]");
+        const testing = shown.get("[data-plan-progress-testing]");
+        const meter = shown.get("[role=meter]");
+
+        expect(shown.find("[data-plan-progress-testing-count]").exists()).toBe(false);
+
+        await shown.setProps({ card: { ...card, progress: { ...card.progress, testing: 1, testingLine: "1 in testing" } } });
+        expect(meter.attributes("aria-valuenow")).toBe("6");
+        expect(done.attributes("style")).toContain("63%");
+        expect(testing.attributes("style")).toContain("12%");
+        expect(testing.classes()).toContain("opacity-45");
+        expect(shown.get("[data-plan-progress-testing-count]").text()).toBe("1 in testing");
+
+        await shown.setProps({ card: { ...card, progress: { ...card.progress, done: 6, doneLine: "6 tasks done" } } });
+        expect(meter.attributes("aria-valuenow")).toBe("6");
+        expect(done.attributes("style")).toContain("75%");
+        expect(testing.attributes("style")).toContain("0%");
+        expect(shown.find("[data-plan-progress-testing-count]").exists()).toBe(false);
     });
 });
