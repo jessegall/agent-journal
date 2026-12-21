@@ -98,9 +98,9 @@ return [
 
     // ----------[ Backup Disk ]----------
 
-    'backup_disk.label.other' => 'Stored on another disk.',
-    'backup_disk.label.same' => 'Stored on the same disk, so it will not survive a disk failure.',
-    'backup_disk.label.unknown' => 'Disk unknown.',
+    'backup_disk.label.other' => 'Stored on another disk',
+    'backup_disk.label.same' => 'Same disk · Not protected from disk failure',
+    'backup_disk.label.unknown' => 'Disk unknown',
 
     // ----------[ Card ]----------
 
@@ -121,7 +121,7 @@ return [
 
     // ----------[ Checkout Menu ]----------
 
-    'checkout_menu.switched' => 'Folder changed. The agent will use it once it is ready.',
+    'checkout_menu.switched' => 'Folder changed · Agent will use it when ready',
     'checkout_menu.use_project_folder' => 'Use project folder',
     'checkout_menu.use_separate_copy' => 'Use separate copy',
 
@@ -391,7 +391,7 @@ return [
     'pages.unused_files.delete_all' => 'Delete unused files',
     'pages.unused_files.delete_all_question' => 'Delete all unused files? What is in them is lost; the files of deleted agents stay.',
     'pages.unused_files.deleted' => 'Unused files deleted.',
-    'pages.unused_files.empty_notice.text' => 'Files no project uses show here. Only files that can be recreated are deleted automatically.',
+    'pages.unused_files.empty_notice.text' => 'Unused project files · Only files that can be recreated are deleted automatically',
     'pages.unused_files.empty_notice.title' => 'Nothing to review',
     'pages.unused_files.leftover' => ':name (project :number)',
     'pages.unused_files.leftovers' => 'Still cleaning up: :projects.',
@@ -435,8 +435,8 @@ return [
     'reader.kept_on_machine' => 'The files stay on :machine. Agents work on them through a driver in your terminal there.',
     'reader.last_backup' => 'Last backup :time',
     'reader.no_files' => 'No files yet. Choose :create for a folder on the server, or :connect for one on your computer.',
-    'reader.notice.no_reason' => 'No reason was given.',
-    'reader.notice.reconnect' => 'Reconnect it, or choose another folder.',
+    'reader.notice.no_reason' => 'No reason provided',
+    'reader.notice.reconnect' => 'Reconnect or choose another folder',
     'reader.notice.storage' => ':storage: :status',
     'reader.on_machine' => 'On :machine',
     'reader.on_server' => 'On this server',
@@ -518,8 +518,8 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.created_notice' => 'Project :number created.',
-    'resource.link_line_notice' => 'Link for project :number is ready. Run it in your folder.',
+    'resource.created_notice' => 'Project :number created',
+    'resource.link_line_notice' => 'Link ready for project :number · Run it in your folder',
     'resource.no_copy' => 'No copy yet',
 
     // ----------[ Running Storage Work ]----------
@@ -710,9 +710,9 @@ return [
 
     // ----------[ Volume Fault ]----------
 
-    'volume_fault.label.agent_deleted' => 'This agent is deleted. Review its files before deleting.',
-    'volume_fault.label.left_after_work' => 'Left over from finished work. Deleted automatically later.',
-    'volume_fault.label.not_current' => 'Contains unsaved work. Review it on the project page before deleting.',
+    'volume_fault.label.agent_deleted' => 'Agent deleted · Review files before deleting',
+    'volume_fault.label.left_after_work' => 'Finished work · Deleted automatically later',
+    'volume_fault.label.not_current' => 'Unsaved work · Review on the project page before deleting',
     'volume_fault.label.not_recorded' => 'No project uses it',
     'volume_fault.label.other_labels' => 'Does not match its project',
 
