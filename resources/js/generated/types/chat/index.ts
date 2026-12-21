@@ -355,6 +355,12 @@ conversation?: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ChatPeopleData = {
+title: string,
+line: string,
+closeLabel: string,
+readonly people: ReaderSettingData[],
+};
 export type ChatReactionData = {
 readonly reaction: string,
 readonly count: number,

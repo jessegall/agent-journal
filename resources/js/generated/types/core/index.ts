@@ -1957,6 +1957,7 @@ readonly limit: number,
 readonly type: string | null,
 readonly attribute: string | null,
 readonly recordId: string | null,
+readonly viewer: undefined | null,
 };
 export type SearchResultData = {
 readonly key: string,

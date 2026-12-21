@@ -3,10 +3,13 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Attributes ]----------
+    // ----------[ Access ]----------
 
     'access.full' => 'Takes part',
     'access.read' => 'Reads along',
+
+    // ----------[ Attributes ]----------
+
     'attributes.uploaded_files.validate' => 'Only files can be attached to a message.',
 
     // ----------[ Domain ]----------

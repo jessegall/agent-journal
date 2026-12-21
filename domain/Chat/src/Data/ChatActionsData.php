@@ -8,6 +8,7 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use Domain\Chat\Http\Dialogs\ChatPeopleDialog;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 
 /**
@@ -16,12 +17,20 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 final class ChatActionsData extends RecordActionsData
 {
     /**
-     * Adding the chat to the viewer's favorites or removing it, renaming it and moving it in or out of the archive, and
-     * Delete last.
+     * What a user who only reads along can do: add the chat to their favorites or remove it from them.
+     */
+    public static function forReader(InboxContract $chat): self
+    {
+        return self::of([self::favoriteActionOf($chat)]);
+    }
+
+    /**
+     * Adding the chat to the viewer's favorites or removing it, inviting others, renaming it and moving it in or out of
+     * the archive, and Delete last.
      */
     public static function fromChat(InboxContract $chat): self
     {
-        return self::of([self::favoriteActionOf($chat)])
+        return self::of([self::favoriteActionOf($chat), self::peopleActionOf($chat)])
             ->withForm(__('chat.chat_actions.rename'), self::renameFormOf($chat))
             ->withAction(self::archivingOf($chat))
             ->withDeleteAction(self::deleteOf($chat));
@@ -67,6 +76,17 @@ final class ChatActionsData extends RecordActionsData
         }
 
         return PageActionData::post(__('chat.chat_actions.add_to_favorites'), route('chats.favorite', $chat->id));
+    }
+
+    /**
+     * Opens who the chat is shared with.
+     */
+    private static function peopleActionOf(InboxContract $chat): PageActionData
+    {
+        return PageActionData::dialog(
+            __('chat.people.label'),
+            DialogReferenceData::forRecord(ChatPeopleDialog::class, $chat->id),
+        );
     }
 
     /**

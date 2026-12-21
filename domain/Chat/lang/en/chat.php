@@ -8,9 +8,12 @@ return [
     'action_marks.journal' => 'Journal request',
     'action_marks.process' => 'Process',
 
-    // ----------[ Actions ]----------
+    // ----------[ Access ]----------
 
     'access.reads_along' => 'You read along in this chat and cannot change anything in it.',
+
+    // ----------[ Actions ]----------
+
     'actions.label' => 'New chat',
 
     // ----------[ Agent Bar ]----------
@@ -54,6 +57,15 @@ return [
     'agent_message.names_between' => ' and ',
     'agent_message.read_only' => 'You read along here. To change something, write to your agent.',
     'agent_message.working' => ':name is working',
+
+    // ----------[ People ]----------
+
+    'people.close_label' => 'Close',
+    'people.label' => 'People',
+    'people.line' => 'Only the people you invite see this chat.',
+    'people.nobody' => 'Nobody else uses this journal yet.',
+    'people.not_invited' => 'Not invited',
+    'people.title' => 'People in this chat',
 
     // ----------[ Frontend ]----------
 
