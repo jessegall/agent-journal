@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Options\Option;
+use App\Models\User;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -36,8 +37,10 @@ final readonly class UserChatReader
      */
     public function chatOf(string $actorId): Option
     {
+        // Only the inboxes with a user in them, so an agent with many inboxes of its subagents still finds its chat.
         $filters = InboxFilters::forActor($this->actors->actorOf($actorId))
             ->matching(ArchiveFilter::Active)
+            ->withAnyOf(User::query()->pluck('id')->map(strval(...))->values()->all())
             ->withMembers()
             ->limit(self::INBOXES_READ);
 
