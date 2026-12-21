@@ -445,6 +445,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly title: string | null,
 readonly body: string | null,
+readonly agent: AgentResource | null,
 };
 export type SubagentMessageType = 'job' | 'message' | 'report' | 'end';
 export type SubagentProgress = {

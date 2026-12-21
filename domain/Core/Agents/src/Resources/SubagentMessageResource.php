@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Enums\SubagentMessageType;
+use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -30,6 +32,7 @@ final class SubagentMessageResource extends JournalResource
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $title
      * @param  Option<string>  $body
+     * @param  Option<AgentResource>  $agent
      */
     public function __construct(
         public readonly string $id,
@@ -42,5 +45,7 @@ final class SubagentMessageResource extends JournalResource
         public readonly Carbon $updatedAt,
         public readonly Option $title,
         public readonly Option $body,
+        #[RelatedResourceOf(Agent::class)]
+        public readonly Option $agent,
     ) {}
 }
