@@ -5,6 +5,7 @@
 set -u
 
 OUTPUT_BYTES_LIMIT=262144
+BUNDLE=$(cd "$(dirname "$0")" && pwd)
 
 main() {
     local origin folder process key log pid code
@@ -14,7 +15,7 @@ main() {
     read -r key
     log=$(log_file "$folder" "$process")
     post_signal "$origin" "$process" "$key" "{\"signal\":\"started\",\"at\":$(now)}"
-    start_command "$folder" "$4" "$log"
+    start_command "$folder" "$4" "$log" "$origin" "$process" "$key"
     pid=$!
     printf '%s\n' "$pid" > "$log.pid"
     post_output_while_running "$origin" "$process" "$key" "$pid" "$log"
@@ -22,7 +23,7 @@ main() {
     code=$?
     post_output "$origin" "$process" "$key" "$log"
     post_signal "$origin" "$process" "$key" "{\"signal\":\"stopped\",\"exitCode\":$code,\"at\":$(now)}"
-    rm -f -- "$log.pid" "$log.end"
+    rm -f -- "$log.pid" "$log.end" "$log.origin"
 }
 
 log_file() {
@@ -34,9 +35,17 @@ now() {
     date +%s
 }
 
-# The command runs in the chat's folder with nothing to read, beside this script, which waits for it.
+# The command runs in the chat's folder with nothing to read, beside this script, which waits for it. One with the token
+# of a secret runs in the journal's own wrapper, which fills in the value and masks it.
 start_command() {
-    (cd "$1" && exec sh -c "$2") > "$3" 2>&1 < /dev/null &
+    case "$2" in
+        *'[[secret:'*)
+            printf '%s\n' "$4" > "$3.origin"
+            (cd "$1" && JOURNAL_TOKEN=$6 JOURNAL_ORIGIN_FILE="$3.origin" exec "$BUNDLE/bin/journal-command-executor" \
+                --unreported "$5" sh -c "$2") > "$3" 2>&1 < /dev/null &
+            ;;
+        *) (cd "$1" && exec sh -c "$2") > "$3" 2>&1 < /dev/null & ;;
+    esac
 }
 
 post_output_while_running() {

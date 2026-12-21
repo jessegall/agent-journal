@@ -1,6 +1,8 @@
 #!/bin/sh
 # Runs one command of a shell line the journal rewrote; a sender beside it notifies the journal when it started and stopped.
-#   journal-command-executor [--detach] <segment id> <program> [arguments...]   (JOURNAL_TOKEN in the environment)
+#   journal-command-executor [--detach | --unreported] <segment id> <program> [arguments...]
+#   (JOURNAL_TOKEN in the environment; with --unreported the caller reports the start and the end, and the command never
+#   sees the token)
 # A token such as [[secret:01j...]] in an argument is filled in with the value of the secret. What the command prints
 # shows the token again, also for the secrets of the rest of the line, which JOURNAL_LINE_SECRETS names; the output of a segment
 # that pipes on, with JOURNAL_LINE_PIPED, goes to the next one as it is.
@@ -10,10 +12,14 @@ SECRETS_FOLDER=
 IS_PIPED=${JOURNAL_LINE_PIPED:-no}
 
 main() {
-    local segment code secrets=${JOURNAL_LINE_SECRETS:-} filled
+    local segment code secrets=${JOURNAL_LINE_SECRETS:-} filled is_reported=yes
     if [ "$1" = --detach ]; then
         shift
         detach_session "$@"
+    fi
+    if [ "$1" = --unreported ]; then
+        shift
+        is_reported=no
     fi
     unset JOURNAL_LINE_SECRETS JOURNAL_LINE_PIPED
     segment=$1
@@ -36,7 +42,12 @@ main() {
         fi
     fi
     exec 4>&1
-    code=$({ run_command "$@" | start_sender "$segment"; } 3>&1)
+    if [ "$is_reported" = yes ]; then
+        code=$({ run_command "$@" | start_sender "$segment"; } 3>&1)
+    else
+        unset JOURNAL_TOKEN
+        code=$({ run_command "$@" > /dev/null; } 3>&1)
+    fi
     exit "${code:-130}"
 }
 

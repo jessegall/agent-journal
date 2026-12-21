@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * A journal answering the waiter beside a terminal chat and its process runner: it adds one line per request to the file
  * REPORT_FILE names, answers the first ask for process work with the start of PROCESS_COMMAND, and has no work to wake
- * the driver with, or answers its ask for that work with the status WAKE_STATUS names.
+ * the driver with, or answers its ask for that work with the status WAKE_STATUS names. Every secret is the-value.
  */
 $path = parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $line = [
@@ -32,6 +32,12 @@ if ($path === '/hooks/journal/terminal-processes' && ! file_exists($given)) {
 
 if ($path === '/hooks/journal/terminal-wake' && getenv('WAKE_STATUS') !== false) {
     http_response_code((int) getenv('WAKE_STATUS'));
+
+    return;
+}
+
+if (str_starts_with((string) $path, '/secret-values/')) {
+    echo 'the-value';
 
     return;
 }

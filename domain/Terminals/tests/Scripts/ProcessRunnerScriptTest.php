@@ -60,4 +60,41 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertSame([self::AUTHORIZATION], $requests->pluck('authorization')->unique()->values()->all());
         $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.pid");
     }
+
+    public function test_a_process_with_a_secret_gets_its_value_prints_its_token_and_reports_its_end_once(): void
+    {
+        $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+        $token = '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]';
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/bundle/bin");
+        File::copy(base_path('domain/Terminals/resources/terminal/run-process.sh'), "{$folder}/bundle/run-process.sh");
+        File::copy(base_path('app/Drivers/resources/journal-command-executor.sh'), "{$folder}/bundle/bin/journal-command-executor");
+        File::chmod("{$folder}/bundle/bin/journal-command-executor", 0755);
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+        ]);
+
+        $result = Process::input(self::KEY."\n")->run([
+            'sh',
+            "{$folder}/bundle/run-process.sh",
+            $journal->address(),
+            "{$folder}/chat",
+            'process-1',
+            "printf %s '{$token}' | wc -c; echo 'key {$token}'; echo \"run token \${JOURNAL_TOKEN:-none}\"; exit 4",
+        ]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        $signals = $this->requestsTo($report, '/shell-segments/process-1')->pluck('body');
+        $output = $this->requestsTo($report, '/shell-segments/process-1/output')->last()['body'];
+
+        $this->assertCount(2, $signals);
+        $this->assertSame(4, json_decode((string) $signals->last(), true)['exitCode']);
+        $this->assertStringContainsString("9\nkey {$token}\nrun token none\n", $output);
+    }
 }
