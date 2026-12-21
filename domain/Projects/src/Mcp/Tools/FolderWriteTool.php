@@ -7,6 +7,7 @@ namespace Domain\Projects\Mcp\Tools;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Mcp\Attributes\ToolUse;
+use App\Mcp\Attributes\UseWords;
 use Domain\Projects\Dto\FolderFile;
 use Domain\Projects\Exceptions\FolderFileRefused;
 use Domain\Projects\Support\MachineFileDisk;
@@ -20,6 +21,7 @@ use Override;
 #[Name('folder_write')]
 #[ToolUse(ToolType::Write)]
 #[Description('projects.mcp.tools.folder_write.description')]
+#[UseWords('projects.mcp.tools.folder_write.done')]
 final class FolderWriteTool extends FolderTool
 {
     /**

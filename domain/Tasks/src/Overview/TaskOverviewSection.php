@@ -18,7 +18,7 @@ final readonly class TaskOverviewSection implements OverviewSection
     /**
      * The most tasks of one status the overview names.
      */
-    private const int TASKS_PER_STATUS_LIMIT = 20;
+    private const int TASKS_PER_STATUS_LIMIT = 50;
 
     #[Override]
     public function heading(): string
@@ -31,13 +31,19 @@ final readonly class TaskOverviewSection implements OverviewSection
     {
         $lines = [];
 
+        $owned = Task::query()->ownedBy($actor->actorId());
+
         foreach ([TaskStatus::Started, TaskStatus::Blocked, TaskStatus::Testing, TaskStatus::Open] as $status) {
-            $tasks = Task::query()->ownedBy($actor->actorId())->withStatuses($status)->lowestNumberFirst()
-                ->limit(self::TASKS_PER_STATUS_LIMIT)
-                ->get();
+            $ofStatus = $owned->clone()->withStatuses($status);
+            $leftOut = $ofStatus->count() - self::TASKS_PER_STATUS_LIMIT;
+            $tasks = $ofStatus->lowestNumberFirst()->limit(self::TASKS_PER_STATUS_LIMIT)->get();
 
             foreach ($tasks as $task) {
                 $lines[] = self::lineOf($task);
+            }
+
+            if ($leftOut > 0) {
+                $lines[] = __('tasks.overview.left_out', ['count' => $leftOut, 'status' => $status->label()]);
             }
         }
 

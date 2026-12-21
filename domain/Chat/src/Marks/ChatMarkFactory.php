@@ -16,7 +16,6 @@ use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Support\MarkRegistry;
-use Illuminate\Support\Str;
 
 /**
  * Makes the marks the chat writes itself: those of a run and a process, and the request of a tool that has no mark.
@@ -99,13 +98,10 @@ final readonly class ChatMarkFactory
     }
 
     /**
-     * The request of a tool that has no mark, named after the subject of the tool: Task request for tasks_create.
+     * The request of a tool that has no mark, in the words of the tool: Created a plan for plans_create.
      */
-    public static function ofRequest(string $toolName, Icon $icon): ToolMark
+    public static function ofRequest(string $words, Icon $icon): ToolMark
     {
-        $subject = str_replace('_', ' ', Str::beforeLast($toolName, '_'));
-        $line = __('chat.action_marks.request', ['subject' => Str::ucfirst(Str::singular($subject))]);
-
-        return new PlainMark(self::REQUEST, $line, $icon, MarkStep::Request);
+        return new PlainMark(self::REQUEST, $words, $icon, MarkStep::Request);
     }
 }

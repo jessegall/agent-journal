@@ -14,6 +14,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
+use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ShellSegmentStarted;
@@ -57,6 +58,7 @@ use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Chat\Http\Pages\FilesIndexPage;
 use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Domain\Chat\Listeners\ClearAgentActivity;
+use Domain\Chat\Listeners\DockBackgroundProcess;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
@@ -179,6 +181,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             TurnReplyWritten::class => [MarkTurnDone::class],
             MessageCreated::class => [NameChatByFirstMessage::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
+            BackgroundProcessCreated::class => [DockBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],
         ];
     }

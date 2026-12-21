@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Mcp\Tools;
 
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\WeighMemoriesData;
@@ -16,6 +17,7 @@ use Override;
 
 #[Name('memory_weigh')]
 #[Description('memory.mcp.tools.weigh_memories.description')]
+#[UseWords('memory.mcp.tools.weigh_memories.done')]
 final class WeighMemoriesTool extends CommandTool
 {
     protected string $command = WeighMemoriesCommand::class;

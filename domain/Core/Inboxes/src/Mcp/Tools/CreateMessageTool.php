@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -17,6 +18,7 @@ use Override;
 
 #[Name('messages_create')]
 #[Description('inboxes.mcp.tools.create_message.description')]
+#[UseWords('inboxes.mcp.tools.create_message.done')]
 final class CreateMessageTool extends CommandTool
 {
     protected string $command = CreateMessageCommand::class;

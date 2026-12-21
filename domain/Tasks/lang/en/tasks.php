@@ -88,6 +88,7 @@ return [
     'mcp.tools.create.description' => 'Creates an open task with the next task number.',
     'mcp.tools.create.title.description' => 'What the task is, in one line.',
     'mcp.tools.create_log.description' => 'Writes a log line on a task.',
+    'mcp.tools.create_log.done' => 'Wrote in the log of a task',
     'mcp.tools.create_log.important.description' => 'Whether the work differs from what the task asked.',
     'mcp.tools.create_log.task.description' => 'The id of the task.',
     'mcp.tools.create_log.text.description' => 'Where the work stands.',
@@ -108,6 +109,7 @@ return [
     // ----------[ Reader ]----------
 
     'overview.heading' => 'Your tasks',
+    'overview.left_out' => '- And :count more with status :status: read them with tasks_index.',
     'overview.task' => '- Task :number (task::id), :status: :title',
     'reader.added' => 'Added',
     'reader.brief' => 'Brief',

@@ -6,6 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -14,6 +15,7 @@ use Override;
 
 #[Name(self::NAME)]
 #[Description('core.mcp.tools.learn_shell_classification.description')]
+#[UseWords('core.mcp.tools.learn_shell_classification.done')]
 final class LearnShellClassificationTool extends CommandTool
 {
     /**

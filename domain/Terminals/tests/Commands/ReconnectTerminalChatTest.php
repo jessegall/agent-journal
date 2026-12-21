@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Commands;
 
 use App\Drivers\Codex\TerminalDriver;
+use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
@@ -38,8 +39,12 @@ final class ReconnectTerminalChatTest extends EngineTestCase
 
         $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
 
+        $published = AgentPublication::query()->forActors([$chat->agent_actor_id])->firstOrFail()->requested_number;
         $run = $this->dispatch(self::reconnectOf($chat, 1));
         $again = $chat->fresh();
+        $publishedAgain = AgentPublication::query()->forActors([$chat->agent_actor_id])->firstOrFail()->requested_number;
+
+        $this->assertSame($published + 1, $publishedAgain, 'The agent gets its instructions as they are now.');
 
         $this->assertSame($chat->agent_actor_id, $run->actorId);
         $this->assertSame(InboxSubject::of($chat->inbox_id), $run->subject);

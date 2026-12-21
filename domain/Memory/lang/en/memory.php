@@ -52,6 +52,7 @@ return [
     'mark.faded_lowered' => 'Weight :from → :to. :memory',
     'mark.faded_removed' => 'Removed, it was at 0. :memory',
     'mark.number' => 'Memory :number',
+    'mark.removed_count' => ':removed removed',
     'mark.saved' => 'Memory saved',
     'mark.saved_group' => ':count memories saved',
     'mark.text' => 'Memory',
@@ -72,6 +73,7 @@ return [
     'mcp.tools.update.text.description' => 'What to keep, in one or two plain sentences.',
     'mcp.tools.update.weight.description' => 'How long it lasts, from 0 to 9.',
     'mcp.tools.weigh_memories.description' => 'Gives several of your memories a new weight each, from 0 to 9. A memory at 0 fades at the next compaction.',
+    'mcp.tools.weigh_memories.done' => 'Weighed the memories',
     'mcp.tools.weigh_memories.memories.description' => 'The memories to weigh, each with its new weight.',
     'mcp.tools.weigh_memories.memory.description' => 'The id of the memory.',
     'mcp.tools.weigh_memories.weight.description' => 'The new weight, from 0 to 9.',
@@ -79,6 +81,7 @@ return [
     // ----------[ Reader Status ]----------
 
     'overview.heading' => 'Your memories',
+    'overview.left_out' => '- And :count lighter ones: read them with memories_index.',
     'overview.memory' => '- Memory :number (memory::id, weight :weight): :memory',
     'reader_status' => 'Status',
 

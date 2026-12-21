@@ -7,11 +7,13 @@ namespace Domain\Terminals\Commands\ReconnectTerminalChat;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Models\TerminalChat;
+use Generator;
 
 #[Handles(ReconnectTerminalChatCommand::class)]
 final readonly class ReconnectTerminalChatHandler extends CommandHandler
@@ -19,13 +21,16 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
     public function __construct(private CommandBus $commands) {}
 
     /**
-     * Makes the new run and binds the chat to it in one transaction, and gives back the run.
+     * Makes the new run and binds the chat to it in one transaction, and gives back the run; the agent gets its
+     * instructions as they are now, as an update of the journal may have changed them.
+     *
+     * @return Generator<int, PublishAgentFilesCommand, mixed, DriverRun>
      */
     public function handle(
         ReconnectTerminalChatCommand $command,
         TerminalChat $terminalChat,
         ProjectContract $project,
-    ): DriverRun {
+    ): Generator {
         $createdRun = $this->commands->dispatch(new CreateDriverRunCommand(
             $terminalChat->agent_actor_id,
             $terminalChat->inbox_id,
@@ -38,6 +43,8 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
         $run = DriverRun::query()->whereKey($createdRun->id)->firstOrFail();
 
         $terminalChat->reconnect($run, $command->proof);
+
+        yield new PublishAgentFilesCommand([$terminalChat->agent_actor_id]);
 
         return $run;
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -13,6 +14,7 @@ use Override;
 
 #[Name('task_logs_create')]
 #[Description('tasks.mcp.tools.create_log.description')]
+#[UseWords('tasks.mcp.tools.create_log.done')]
 final class CreateTaskLogTool extends CommandTool
 {
     protected string $command = CreateTaskLogCommand::class;

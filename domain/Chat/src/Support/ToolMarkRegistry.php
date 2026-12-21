@@ -82,6 +82,19 @@ final class ToolMarkRegistry
     }
 
     /**
+     * What a call of the tool did, in words; none for a tool the journal does not know.
+     *
+     * @param  string  $toolName  the name of the tool, as a hook names it
+     * @return Option<string>
+     */
+    public function wordsOf(string $toolName): Option
+    {
+        $name = JournalTool::nameOf($toolName);
+
+        return $this->index->classNamed($name)->map(static fn (string $class): string => JournalToolWords::of($class, $name));
+    }
+
+    /**
      * The mark with the key, such as memory.saved; none for a key no running domain gives.
      *
      * @param  string  $key
@@ -141,9 +154,9 @@ final class ToolMarkRegistry
         }
 
         foreach ($journal->tools()->all() as $tool) {
-            $name = $tool->attribute(Name::class)->value;
+            $words = JournalToolWords::of($tool->name, $tool->attribute(Name::class)->value);
 
-            $this->marksByTool[$tool->name] ??= ChatMarkFactory::ofRequest($name, $icons[$tool->owner]);
+            $this->marksByTool[$tool->name] ??= ChatMarkFactory::ofRequest($words, $icons[$tool->owner]);
         }
     }
 }

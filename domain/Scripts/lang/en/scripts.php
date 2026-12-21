@@ -245,6 +245,7 @@ return [
     'mcp.tools.read.description' => 'Reads a script: the source that runs, its working copy and the problems in the working copy with their lines.',
     'mcp.tools.read.script.description' => 'The id of the script.',
     'mcp.tools.read_language.description' => 'Reads the script language in one page: the order of a script, and every trigger, statement and command with its values. Read it before you write a script.',
+    'mcp.tools.read_language.done' => 'Read how scripts are written',
     'mcp.tools.update.description' => 'Changes a script; what is left out stays.',
     'mcp.tools.update.name.description' => 'A short name for the script.',
     'mcp.tools.update.script.description' => 'The id of the script.',

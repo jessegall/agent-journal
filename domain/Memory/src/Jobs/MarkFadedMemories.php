@@ -37,7 +37,13 @@ final readonly class MarkFadedMemories implements Job
                 $facts[__('memory.mark.number', ['number' => $memory->number])] = $memory->toLine();
             }
 
-            $preview = __($removed->isEmpty() ? 'memory.mark.faded_count' : 'memory.mark.faded_and_removed_count', [
+            $textKey = match (true) {
+                $removed->isEmpty() => 'memory.mark.faded_count',
+                $lowered->isEmpty() => 'memory.mark.removed_count',
+                default => 'memory.mark.faded_and_removed_count',
+            };
+
+            $preview = __($textKey, [
                 'lowered' => $lowered->count(),
                 'removed' => $removed->count(),
             ]);

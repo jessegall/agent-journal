@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Mcp\Tools;
 
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Projects\Enums\DispatchMode;
@@ -14,6 +15,7 @@ use Override;
 
 #[Name('agents_dispatch')]
 #[Description('delegation.mcp.tools.dispatch.description')]
+#[UseWords('delegation.mcp.tools.dispatch.done')]
 final class DispatchAgentTool extends CommandTool
 {
     protected string $command = DispatchAgentCommand::class;

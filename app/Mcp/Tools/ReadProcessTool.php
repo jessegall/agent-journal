@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Engine\Shell\Contracts\ProcessReader;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -15,6 +16,7 @@ use Override;
 
 #[Name('processes_read')]
 #[Description('core.mcp.tools.read_process.description')]
+#[UseWords('core.mcp.tools.read_process.done')]
 final class ReadProcessTool extends JournalTool
 {
     /**

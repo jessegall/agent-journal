@@ -6,6 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Http\Filters\SystemLogFilter;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\IndexTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,6 +23,7 @@ use Override;
  */
 #[Name('system_log_index')]
 #[Description('core.mcp.tools.index_system_log.description')]
+#[UseWords('core.mcp.tools.index_system_log.done')]
 final class IndexSystemLogTool extends IndexTool
 {
     protected bool $isNumbered = false;

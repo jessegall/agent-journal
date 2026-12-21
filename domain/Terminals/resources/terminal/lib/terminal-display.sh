@@ -16,7 +16,7 @@ main() {
     # The waiter beside the driver leaves a waiting line here for the display to type.
     export JOURNAL_DISPLAY_FOLDER="$folder"
     saved_mode=$(stty -g < /dev/tty)
-    trap 'restore_terminal "$saved_mode" "$folder"; exit 130' INT HUP TERM
+    trap 'stop_driver "$folder"; restore_terminal "$saved_mode" "$folder"; exit 130' INT HUP TERM
     make_pipes "$folder"
     write_window_size "$folder"
     start_driver "$folder" "$@"
@@ -25,6 +25,7 @@ main() {
     trap 'pass_window_size "$folder"' WINCH
     use_raw_keys
     read_keys "$folder" "$driver_pid"
+    stop_driver "$folder"
     status=$(exit_status_of "$folder")
     restore_terminal "$saved_mode" "$folder"
     exit "$status"
@@ -167,6 +168,12 @@ read_keys() {
         open_requested_settings "$folder"
         stop_disconnected_driver "$folder" "$driver_pid"
     done
+}
+
+# Ends the driver when it still runs, such as after its terminal closed, so none goes on unseen.
+stop_driver() {
+    [ -s "$1/driver" ] && kill -TERM "$(cat "$1/driver")" 2>/dev/null
+    return 0
 }
 
 # Stops the driver once the waiter found the journal ended its chat, so the journal command can show why.

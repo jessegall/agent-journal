@@ -517,8 +517,10 @@ return [
     'mcp.tools.delete_link.link.description' => 'The id of the link.',
     'mcp.tools.learn_shell_classification.actions.description' => 'Every action the command takes. Send an empty list for one that reads, writes and runs nothing, such as one that only prints its version.',
     'mcp.tools.learn_shell_classification.description' => 'Classifies a shell command the journal could not classify: give the command as the journal showed it and every action it takes. The journal then knows every command of its shape.',
+    'mcp.tools.learn_shell_classification.done' => 'Explained a command',
     'mcp.tools.learn_shell_classification.segment.description' => 'The command as the journal showed it.',
     'mcp.tools.read_process.description' => 'Reads a process that was started with processes_start: whether it still runs, the code it ended with and the last lines it printed.',
+    'mcp.tools.read_process.done' => 'Read the output of a process',
     'mcp.tools.read_process.lines.description' => 'How many of the last lines to read; 200 when left out, 2000 at most.',
     'mcp.tools.read_process.process.description' => 'The id of the process.',
     'mcp.tools.reset_setting.description' => 'Gives a setting its default back.',
@@ -538,6 +540,7 @@ return [
     'mcp.tools.update_setting.description.its_new_value' => 'Its new value.',
     'mcp.tools.update_setting.key.description' => 'The setting\'s key, such as agents.default_model.',
     'mcp.tools.index_system_log.description' => 'List what the journal logged, newest first: errors, warnings and notes with their data and where they came from. Use it to find out why something in the journal failed.',
+    'mcp.tools.index_system_log.done' => 'Read the system log',
     'mcp.tools.index_system_log.words' => 'Only entries whose message holds these words.',
 
     // ----------[ Page Action ]----------

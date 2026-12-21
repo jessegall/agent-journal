@@ -11,6 +11,7 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.dispatch.description' => 'Starts a subagent of yours on a profile with one job. It gets an inbox with you, whose first message is the work. A subagent that only reads works in your project folder, one that changes files in a copy on a branch of its own. A repeated call with the same work or key gives back the first receipt.',
+    'mcp.tools.dispatch.done' => 'Started a subagent',
     'mcp.tools.dispatch.key' => 'A key of up to 120 characters that names this job, so calling again with it gives back the first receipt. Use a new key for new work.',
     'mcp.tools.dispatch.mode' => 'direct to read your folder, worktree for a copy of the project on a branch of its own. Leave it out to choose by the profile: a subagent that changes files gets its own copy.',
     'mcp.tools.dispatch.name' => 'The subagent\'s name, up to 120 characters.',

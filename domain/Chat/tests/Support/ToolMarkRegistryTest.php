@@ -14,12 +14,12 @@ use Tests\Support\EngineTestCase;
 #[Tests(ToolMarkRegistry::class)]
 final class ToolMarkRegistryTest extends EngineTestCase
 {
-    public function test_a_tool_without_a_mark_shows_as_a_request_named_after_its_subject_with_the_icon_of_its_domain(): void
+    public function test_a_tool_without_a_mark_shows_as_a_request_in_its_own_words_with_the_icon_of_its_domain(): void
     {
         $mark = $this->registry()->markOf('mcp__journal__plans_create')->get();
 
         $this->assertSame(MarkStep::Request, $mark->step());
-        $this->assertSame(__('chat.action_marks.request', ['subject' => 'Plan']), $mark->line());
+        $this->assertSame('Created a plan', $mark->line());
         $this->assertSame(Icon::Flag, $mark->icon());
     }
 

@@ -28,9 +28,11 @@ final readonly class MemoryOverviewSection implements OverviewSection
     public function linesFor(Actor $actor): array
     {
         $limit = $this->settings->numberOf(MemoryRootState::OVERVIEW_MEMORY_LIMIT);
-        $memories = Memory::query()->forActor($actor->actorId())->active()->heaviestFirst()->limit($limit)->get();
+        $active = Memory::query()->forActor($actor->actorId())->active();
+        $leftOut = $active->count() - $limit;
+        $lines = $active->heaviestFirst()->limit($limit)->get()->map(self::lineOf(...))->values()->all();
 
-        return $memories->map(self::lineOf(...))->values()->all();
+        return $leftOut > 0 ? [...$lines, __('memory.overview.left_out', ['count' => $leftOut])] : $lines;
     }
 
     /**

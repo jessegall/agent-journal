@@ -64,4 +64,17 @@ final class ReadOverviewToolTest extends EngineTestCase
             fn () => JournalServer::tool(ReadOverviewTool::class)->assertSee(__('agents.overview.next')),
         );
     }
+
+    public function test_tasks_it_leaves_out_are_counted_with_where_to_read_them(): void
+    {
+        $agent = $this->agentActor();
+
+        $this->asActor($agent, function (): void {
+            foreach (range(1, 52) as $number) {
+                $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: "Task {$number}", brief: 'Do it.')));
+            }
+
+            JournalServer::tool(ReadOverviewTool::class)->assertSee('And 2 more with status Open');
+        });
+    }
 }

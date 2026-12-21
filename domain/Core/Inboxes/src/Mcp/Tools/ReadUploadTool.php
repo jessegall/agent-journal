@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\UploadResource;
@@ -20,6 +21,7 @@ use Override;
  */
 #[Name('uploads_read')]
 #[Description('inboxes.mcp.tools.read_upload.description')]
+#[UseWords('inboxes.mcp.tools.read_upload.done')]
 final class ReadUploadTool extends JournalTool
 {
     /**

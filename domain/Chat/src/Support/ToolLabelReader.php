@@ -9,30 +9,13 @@ use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\Contracts\ToolMark;
-use Illuminate\Support\Str;
 
 /**
- * The words for a tool an agent used, from its source: a journal tool by its own label or else by its name, such as
- * Created a memory, a driver's tool by the driver's account provider, and any other tool as Used and its name.
+ * The words for a tool an agent used, from its source: a journal tool by its own words, such as Created a
+ * memory, a driver's tool by the driver's account provider, and any other tool as Used and its name.
  */
 final readonly class ToolLabelReader
 {
-    /**
-     * The past tense of each action word a journal tool name ends in.
-     */
-    private const array PAST_TENSES = [
-        'create' => 'Created',
-        'update' => 'Updated',
-        'delete' => 'Deleted',
-        'add' => 'Added',
-        'remove' => 'Removed',
-        'read' => 'Read',
-        'list' => 'Listed',
-        'answer' => 'Answered',
-        'start' => 'Started',
-        'stop' => 'Stopped',
-    ];
-
     public function __construct(private AccountProviderRegistry $providers, private ToolMarkRegistry $toolMarks) {}
 
     /**
@@ -117,38 +100,13 @@ final readonly class ToolLabelReader
     }
 
     /**
-     * The words of a journal tool: those of its mark, or its name read as words.
+     * The words of a journal tool: those of its mark, or those of the tool.
      */
     private function journalLabelOf(string $toolName): string
     {
-        $name = JournalTool::nameOf($toolName);
-
         return $this->toolMarks->markOf($toolName)
             ->flatMap(static fn (ToolMark $mark): Option => $mark->label())
-            ->getOrCall(static fn (): string => self::wordsOf($name));
-    }
-
-    /**
-     * A journal tool's name as words, subject first and action word last: notes_create is Created a note.
-     */
-    private static function wordsOf(string $name): string
-    {
-        $action = Str::afterLast($name, '_');
-
-        return Option::fromArraysValue(self::PAST_TENSES, $action)->map(self::doneWordsOf($name, ?))
+            ->orElse($this->toolMarks->wordsOf($toolName))
             ->getOrElse(__('chat.tool_label.journal'));
-    }
-
-    /**
-     * A journal tool's words for the verb's past tense: Created a note.
-     */
-    private static function doneWordsOf(string $name, string $past): string
-    {
-        $subject = str_replace('_', ' ', Str::beforeLast($name, '_'));
-        $record = Str::singular($subject);
-        $startsWithVowel = Str::startsWith($record, ['a', 'e', 'i', 'o', 'u']);
-        $article = $startsWithVowel ? 'an' : 'a';
-
-        return "{$past} {$article} {$record}";
     }
 }

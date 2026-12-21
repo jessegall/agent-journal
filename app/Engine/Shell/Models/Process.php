@@ -17,6 +17,7 @@ use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Exceptions\ProcessRefused;
@@ -131,6 +132,8 @@ final class Process extends RootModel
         $process->tool_call_id = $process->id;
 
         $process->startIn($actor, $run);
+
+        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id));
 
         return $process;
     }

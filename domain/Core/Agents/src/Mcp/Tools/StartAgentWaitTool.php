@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Mcp\Tools;
 
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
@@ -17,6 +18,7 @@ use Override;
 
 #[Name(self::NAME)]
 #[Description('agents.mcp.tools.start_wait.description')]
+#[UseWords('agents.mcp.tools.start_wait.done')]
 final class StartAgentWaitTool extends CommandTool
 {
     /**

@@ -7,6 +7,7 @@ namespace Domain\Projects\Mcp\Tools;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Mcp\Attributes\ToolUse;
+use App\Mcp\Attributes\UseWords;
 use Domain\Projects\Support\MachineFileDisk;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -18,6 +19,7 @@ use Override;
 #[Name('folder_read')]
 #[ToolUse(ToolType::Read)]
 #[Description('projects.mcp.tools.folder_read.description')]
+#[UseWords('projects.mcp.tools.folder_read.done')]
 final class FolderReadTool extends FolderTool
 {
     /**

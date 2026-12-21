@@ -7,7 +7,6 @@ return [
 
     'action_marks.journal' => 'Journal request',
     'action_marks.process' => 'Process',
-    'action_marks.request' => ':subject request',
 
     // ----------[ Actions ]----------
 
@@ -329,8 +328,10 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.close_dock_item.description' => 'Take a card out of the dock of the chat you work in. A card the user pinned or that waits for them stays.',
+    'mcp.tools.close_dock_item.done' => 'Closed a docked card',
     'mcp.tools.close_dock_item.record.description' => 'The record, such as memory:5.',
     'mcp.tools.create_dock_item.description' => 'Dock a record as a card above the message box of the chat you work in, so the user sees how it is now.',
+    'mcp.tools.create_dock_item.done' => 'Docked a card',
     'mcp.tools.create_dock_item.record.description' => 'The record, such as memory:5 or task:12.',
     'mcp.tools.create_mark.description' => 'Draws a mark in a chat about what you are doing.',
     'mcp.tools.create_mark.inbox.description' => 'The id of the chat\'s inbox.',

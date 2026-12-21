@@ -7,6 +7,7 @@ namespace Domain\Projects\Mcp\Tools;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Mcp\Attributes\ToolUse;
+use App\Mcp\Attributes\UseWords;
 use Domain\Projects\Support\MachineFolder;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -18,6 +19,7 @@ use Override;
 #[Name('folder_run')]
 #[ToolUse(ToolType::Shell)]
 #[Description('projects.mcp.tools.folder_run.description')]
+#[UseWords('projects.mcp.tools.folder_run.done')]
 final class FolderRunTool extends FolderTool
 {
     /**

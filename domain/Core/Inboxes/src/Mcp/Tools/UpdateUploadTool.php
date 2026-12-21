@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -13,6 +14,7 @@ use Override;
 
 #[Name('uploads_update')]
 #[Description('inboxes.mcp.tools.update_upload.description')]
+#[UseWords('inboxes.mcp.tools.update_upload.done')]
 final class UpdateUploadTool extends CommandTool
 {
     protected string $command = UpdateUploadCommand::class;

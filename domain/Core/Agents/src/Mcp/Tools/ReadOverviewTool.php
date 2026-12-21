@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Overview\AgentOverview;
@@ -21,6 +22,7 @@ use Laravel\Mcp\Server\Attributes\Name;
  */
 #[Name(self::NAME)]
 #[Description('agents.mcp.tools.read_overview.description')]
+#[UseWords('agents.mcp.tools.read_overview.done')]
 final class ReadOverviewTool extends JournalTool
 {
     /**
