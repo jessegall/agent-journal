@@ -13,7 +13,10 @@ vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: {
-        visit: (...visited: unknown[]) => visit(...visited),
+        visit: (href: string, options: { onFinish?: () => void }) => {
+            visit(href, options);
+            options.onFinish?.();
+        },
         on: (_event: string, listener: () => void) => {
             leavePage = listener;
 
@@ -108,12 +111,15 @@ describe("PageActionHost", () => {
             .get("button")
             .trigger("click");
 
-        expect(visit).toHaveBeenCalledWith("/rules/1", {
-            method: "post",
-            only: ["results"],
-            preserveScroll: true,
-            preserveState: true,
-        });
+        expect(visit).toHaveBeenCalledWith(
+            "/rules/1",
+            expect.objectContaining({
+                method: "post",
+                only: ["results"],
+                preserveScroll: true,
+                preserveState: true,
+            }),
+        );
     });
 
     it("says below what it asks what a confirmed action does", async () => {

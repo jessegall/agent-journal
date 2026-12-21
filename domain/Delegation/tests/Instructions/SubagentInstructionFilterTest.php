@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Delegation\Tests\Instructions;
 
 use App\Engine\Instructions\InstructionComposer;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Delegation\Instructions\SubagentInstructionFilter;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
@@ -42,7 +41,7 @@ final class SubagentInstructionFilterTest extends EngineTestCase
         $this->actor();
 
         $host = $this->host();
-        $child = Agent::factory()->create(['parent_id' => $host->id])->asResource();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
         $text = $this->app->make(InstructionComposer::class)->textFor($child);
 
         $this->assertStringContainsString(self::DISPATCH_PIECE, $text);

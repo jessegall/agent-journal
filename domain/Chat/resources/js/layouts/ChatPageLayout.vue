@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { router } from "@inertiajs/vue3";
 import CopyableText from "@components/display/CopyableText.vue";
 import NoticeBar from "@components/feedback/NoticeBar.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
