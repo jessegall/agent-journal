@@ -1,19 +1,95 @@
 #!/bin/sh
 # Runs one command of a shell line the journal rewrote; a sender beside it notifies the journal when it started and stopped.
-#   journal-command-executor [--detach] <segment id> <program> [arguments...]   (JOURNAL_TOKEN in the environment)
+#   journal-command-executor [--detach] [--secrets <ids>] [--piped] <segment id> <program> [arguments...]
+#   (JOURNAL_TOKEN in the environment)
+# A token such as [[secret:01j...]] in an argument is filled in with the value of the secret. What the command prints
+# shows the token again, also for the secrets of the rest of the line, which --secrets names; the output of a segment
+# that pipes on goes to the next one as it is.
 set -u
 
+SECRETS_FOLDER=
+IS_PIPED=no
+
 main() {
-    local segment code
+    local segment code secrets='' filled
     if [ "$1" = --detach ]; then
         shift
         detach_session "$@"
     fi
+    while :; do
+        case "$1" in
+            --secrets) secrets=$2; shift 2 ;;
+            --piped) IS_PIPED=yes; shift ;;
+            *) break ;;
+        esac
+    done
     segment=$1
     shift
+    secrets="$secrets $(tokens_in "$@")"
+    if [ -n "$(printf '%s' "$secrets" | tr -d ' ')" ]; then
+        trap 'rm -rf "$SECRETS_FOLDER"' EXIT
+        trap 'exit 130' INT HUP TERM
+        read_secrets "$secrets" || exit 1
+        for filled in "$@"; do
+            filled=$(fill_in "$filled"; printf x)
+            set -- "$@" "${filled%x}"
+            shift
+        done
+    fi
     exec 4>&1
     code=$({ run_command "$@" | start_sender "$segment"; } 3>&1)
     exit "${code:-130}"
+}
+
+# The id of each secret whose token stands in the arguments.
+tokens_in() {
+    case "$*" in
+        *'[[secret:'*) printf '%s\n' "$@" | grep -o '\[\[secret:[0-9a-z]\{26\}]]' | cut -c 10-35 | sort -u | tr '\n' ' ' ;;
+    esac
+}
+
+# Keeps the value of each secret in a folder only this user can read, with the edits that turn a value into its token.
+read_secrets() {
+    local id origin
+    SECRETS_FOLDER=$(mktemp -d) || return 1
+    read -r origin < "${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}" || return 1
+    for id in $1; do
+        [ ! -f "$SECRETS_FOLDER/$id" ] || continue
+        if ! (umask 077 && fetch_secret "$origin/secret-values/$id" > "$SECRETS_FOLDER/$id"); then
+            echo "The secret [[secret:$id]] cannot be used here: its owner has to put it in a message of this chat." >&2
+            return 1
+        fi
+        (umask 077 && sed 's|[][\\.*^$/]|\\&|g; s|^|s/|; s|$|/[[secret:'"$id"']]/g|' "$SECRETS_FOLDER/$id" >> "$SECRETS_FOLDER/edits")
+        printf '\n' >> "$SECRETS_FOLDER/edits"
+    done
+}
+
+# The bearer reaches curl on its standard input.
+fetch_secret() {
+    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --fail \
+        --max-time 20 --connect-timeout 5 --max-redirs 0 --request POST "$1"
+}
+
+# The argument with the value in the place of each token.
+fill_in() {
+    local text=$1 id
+    for id in $(tokens_in "$text"); do
+        while :; do
+            case "$text" in
+                *"[[secret:$id]]"*) text="${text%%"[[secret:$id]]"*}$(cat "$SECRETS_FOLDER/$id")${text#*"[[secret:$id]]"}" ;;
+                *) break ;;
+            esac
+        done
+    done
+    printf '%s' "$text"
+}
+
+# Shows the token in the place of each value, line by line as the command prints.
+mask_secrets() {
+    case "$(uname -s)" in
+        Darwin) sed -l -f "$SECRETS_FOLDER/edits" ;;
+        *) sed -u -f "$SECRETS_FOLDER/edits" ;;
+    esac
 }
 
 # Starts the wrapper again in a session of its own where the machine has setsid, so a background segment outlives the
@@ -27,10 +103,33 @@ detach_session() {
 # Runs the command as it was written, with the line's own output; its exit code goes to main first, then to the sender.
 run_command() {
     local code
-    "$@" >&4 3>&- 4>&-
-    code=$?
+    if [ -z "$SECRETS_FOLDER" ]; then
+        "$@" >&4 3>&- 4>&-
+        code=$?
+    else
+        run_masked "$@"
+        code=$?
+    fi
     echo "$code" >&3
     echo "$code"
+}
+
+# Runs the command with its output through the mask, and ends once all of it was shown.
+run_masked() {
+    local code output errors
+    mkfifo -m 600 "$SECRETS_FOLDER/output" "$SECRETS_FOLDER/errors"
+    if [ "$IS_PIPED" = yes ]; then
+        cat < "$SECRETS_FOLDER/output" >&4 3>&- &
+    else
+        mask_secrets < "$SECRETS_FOLDER/output" >&4 3>&- &
+    fi
+    output=$!
+    mask_secrets < "$SECRETS_FOLDER/errors" >&2 3>&- 4>&- &
+    errors=$!
+    "$@" > "$SECRETS_FOLDER/output" 2> "$SECRETS_FOLDER/errors" 3>&- 4>&-
+    code=$?
+    wait "$output" "$errors"
+    return "$code"
 }
 
 # Leaves the sender running by itself and without the command's output, so nothing that reads the output waits for it.

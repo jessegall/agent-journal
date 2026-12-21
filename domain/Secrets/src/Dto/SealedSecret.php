@@ -15,4 +15,12 @@ final class SealedSecret extends JournalDto
         public readonly string $name,
         public readonly string $reference,
     ) {}
+
+    /**
+     * Whom the value of an actor's secret is sealed for.
+     */
+    public static function ownerOf(string $actorId): string
+    {
+        return "personal/{$actorId}";
+    }
 }

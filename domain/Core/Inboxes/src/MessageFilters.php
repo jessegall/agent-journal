@@ -79,6 +79,14 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the messages the actor wrote that hold the text as it stands.
+     */
+    public function writtenWith(string $actorId, string $text): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->writtenWith($actorId, $text));
+    }
+
+    /**
      * Keeps the messages written after the time.
      */
     public function since(CarbonInterface $time): self

@@ -18,6 +18,21 @@ final class CommandExecutorScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;
 
+    /**
+     * The secret of the tests.
+     */
+    private const string SECRET_ID = '01jbbbbbbbbbbbbbbbbbbbbbbb';
+
+    /**
+     * Its value, with every character that means something to a shell or to sed.
+     */
+    private const string SECRET_VALUE = 'p[a]s\\s.*w/o"r$d&^~|';
+
+    /**
+     * What stands in a command in its place.
+     */
+    private const string TOKEN = '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]';
+
     public function test_a_command_keeps_its_input_its_output_and_its_exit_code(): void
     {
         $result = Process::env($this->environmentIn($this->scriptFolder()))->input('given')->run([
@@ -127,9 +142,9 @@ final class CommandExecutorScriptTest extends EngineTestCase
     /**
      * Runs a command through the script and waits for all its output.
      */
-    private function execute(string $folder, string $command): ProcessResult
+    private function execute(string $folder, string ...$command): ProcessResult
     {
-        return Process::env($this->environmentIn($folder))->run(['journal-command-executor', 'segment-1', $command]);
+        return Process::env($this->environmentIn($folder))->run(['journal-command-executor', 'segment-1', ...$command]);
     }
 
     /**
@@ -152,5 +167,79 @@ final class CommandExecutorScriptTest extends EngineTestCase
         file_put_contents("{$folder}/gate", '');
 
         return (string) file_get_contents("{$folder}/curl.log");
+    }
+
+    public function test_a_token_reaches_the_command_as_its_value_and_everything_printed_shows_the_token(): void
+    {
+        $folder = $this->folderWithSecret(self::SECRET_VALUE);
+
+        $result = Process::env($this->environmentIn($folder))->input('given')->run([
+            'journal-command-executor',
+            'segment-1',
+            'sh',
+            '-c',
+            'cat; printf "%s" "$1" | wc -c | tr -d " "; echo "key=$1"; echo "wrong $1" >&2; exit 3',
+            'sh',
+            self::TOKEN,
+        ]);
+
+        $this->assertSame('given'.strlen(self::SECRET_VALUE)."\nkey=".self::TOKEN."\n", $result->output());
+        $this->assertSame('wrong '.self::TOKEN."\n", $result->errorOutput());
+        $this->assertSame(3, $result->exitCode());
+    }
+
+    public function test_a_segment_that_pipes_on_hands_over_the_value_and_the_next_masks_it(): void
+    {
+        $folder = $this->folderWithSecret('the-value');
+        $id = self::SECRET_ID;
+        $token = self::TOKEN;
+
+        $result = Process::env($this->environmentIn($folder))->run([
+            'sh',
+            '-c',
+            "journal-command-executor --secrets {$id} --piped segment-1 printf '%s' '{$token}'"
+                ." | journal-command-executor --secrets {$id} segment-2 sed 's/^/got /; s/value/value!/'",
+        ]);
+
+        $this->assertSame("got {$token}!", trim($result->output()));
+
+        $plain = Process::env($this->environmentIn($folder))->run([
+            'sh',
+            '-c',
+            "journal-command-executor --secrets {$id} --piped segment-1 printf '%s' '{$token}'"
+                ." | journal-command-executor --secrets {$id} segment-2 cat",
+        ]);
+
+        $this->assertSame($token, trim($plain->output()));
+    }
+
+    public function test_a_command_with_a_secret_the_agent_may_not_use_does_not_run(): void
+    {
+        $folder = $this->scriptFolder();
+
+        File::put("{$folder}/bin/curl", "#!/bin/sh\nexit 22\n");
+
+        $result = $this->execute($folder, 'touch', "{$folder}/".'ran', self::TOKEN);
+
+        $this->assertSame(1, $result->exitCode());
+        $this->assertFileDoesNotExist("{$folder}/ran");
+    }
+
+    /**
+     * A folder whose journal gives the value of the secret and knows no other.
+     */
+    private function folderWithSecret(string $value): string
+    {
+        $folder = $this->scriptFolder();
+
+        File::put("{$folder}/value", $value);
+
+        File::put("{$folder}/bin/curl", implode("\n", [
+            '#!/bin/sh',
+            'cat > /dev/null',
+            'case "$*" in *"/secret-values/'.self::SECRET_ID.'") cat "'.$folder.'/value" ;; *) exit 0 ;; esac',
+        ])."\n");
+
+        return $folder;
     }
 }

@@ -44,6 +44,11 @@ final class ShellLineState extends ActorState
      */
     public const string TOOL_USES_BEFORE_CLASSIFYING = 'agents.tool_uses_before_classifying';
 
+    /**
+     * How the token of a secret starts, which only the journal's own wrapper fills in.
+     */
+    private const string SECRET_TOKEN_START = '[[secret:';
+
     public function __construct(
         private readonly LineWrapper $wrapper,
         private readonly ShellLineReader $reader,
@@ -77,7 +82,15 @@ final class ShellLineState extends ActorState
                 return;
             }
 
-            if ($this->runsRewrittenShellLines()) {
+            $isRewritten = $this->runsRewrittenShellLines();
+
+            if (! $isRewritten && str_contains($shell->command, self::SECRET_TOKEN_START)) {
+                yield StateResponse::deny(__('agents.prompts.secret_in_process'));
+
+                return;
+            }
+
+            if ($isRewritten) {
                 yield from $this->wrapped($shell, $line, $call->workingFolder());
             }
 

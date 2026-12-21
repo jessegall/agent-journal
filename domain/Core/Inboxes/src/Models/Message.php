@@ -564,6 +564,19 @@ final class Message extends ChildModel implements ApiRecordProvider
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the messages to those of the actor that hold the text as it stands.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     * @param  string  $text
+     */
+    #[Scope]
+    protected function writtenWith(Builder $query, string $actorId, string $text): void
+    {
+        $query->where('actor_id', $actorId)->whereRaw('strpos(body, ?) > 0', [$text]);
+    }
+
+    /**
      * Limits the messages to those that answer another message.
      *
      * @param  Builder<self>  $query

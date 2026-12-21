@@ -33,6 +33,21 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     private const string DETACH_OPTION = '--detach';
 
     /**
+     * The wrapper's option that names the secrets of the line, so each segment masks their values in what it prints.
+     */
+    private const string SECRETS_OPTION = '--secrets';
+
+    /**
+     * The wrapper's option for a segment whose output goes to the next one, which gets it unmasked.
+     */
+    private const string PIPED_OPTION = '--piped';
+
+    /**
+     * The token of a secret, with its id.
+     */
+    private const string SECRET_TOKEN = '/\[\[secret:([0-9a-z]{26})]]/';
+
+    /**
      * Programs the shell runs itself: wrapped, they would run in a process of their own and lose their effect on the
      * shell, or stop being keywords.
      */
@@ -132,11 +147,12 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     private function rewrite(string $source, array $wrappable, array $segments): string
     {
         $rewritten = $source;
+        $secretIds = self::secretIdsIn($source);
 
         foreach (array_reverse(array_keys($wrappable)) as $index) {
             $segment = $wrappable[$index];
             $position = $segment->program->get()->span->start;
-            $prefix = $this->prefixOf($segment, $segments[$index]);
+            $prefix = $this->prefixOf($segment, $segments[$index], $secretIds);
             $rewritten = substr_replace($rewritten, $prefix, $position, 0);
         }
 
@@ -144,14 +160,44 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     }
 
     /**
-     * What goes before a segment's program: the wrapper, a session of its own for a background segment, and its id.
+     * The ids of the secrets whose tokens stand in the source, once each.
+     *
+     * @param  string  $source
+     * @return list<string>
      */
-    private function prefixOf(CommandSegment $segment, WrappedSegmentData $wrapped): string
+    private static function secretIdsIn(string $source): array
+    {
+        preg_match_all(self::SECRET_TOKEN, $source, $tokens);
+
+        return array_values(array_unique($tokens[1]));
+    }
+
+    /**
+     * What goes before a segment's program: the wrapper, a session of its own for a background segment, the secrets of
+     * the line, and its id.
+     *
+     * @param  CommandSegment  $segment
+     * @param  WrappedSegmentData  $wrapped
+     * @param  list<string>  $secretIds
+     * @return string
+     */
+    private function prefixOf(CommandSegment $segment, WrappedSegmentData $wrapped, array $secretIds): string
     {
         $words = [self::WRAPPER];
 
         if ($segment->join->is(Join::Background)) {
             $words[] = self::DETACH_OPTION;
+        }
+
+        if ($secretIds !== []) {
+            $words[] = self::SECRETS_OPTION;
+            $words[] = "'".implode(' ', $secretIds)."'";
+        }
+
+        $isPiped = $segment->join->is(Join::Pipe) || $segment->join->is(Join::PipeWithErrors);
+
+        if ($secretIds !== [] && $isPiped) {
+            $words[] = self::PIPED_OPTION;
         }
 
         $words[] = $wrapped->id;

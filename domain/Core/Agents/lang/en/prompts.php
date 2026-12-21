@@ -23,6 +23,7 @@ return [
     'reply_first' => 'Message :number of the user still has no answer from you. Answer it with messages_create, with :message as repliesToMessage, and then go on with your work. When it needs no words, a reaction with message_reactions_add is an answer too. One answer to the newest message also covers those before it.',
     'reply_uses_left' => 'Message :number still waits for your answer: :left of :limit tool uses left. Its id is :message.',
     'reply_within' => 'Answer message :number with messages_create, with :message as repliesToMessage, within your next :limit tool uses, and then go on with your work. When it needs no words, a reaction with message_reactions_add is an answer too. Reading and the journal\'s own tools do not count. One answer to the newest message also covers those before it.',
+    'secret_in_process' => 'Run a command with a secret through processes_start, the token in quotes: there the program gets the value.',
     'start_as_process' => 'Run a test, a check or a build with processes_start, in a line of its own, so the user can follow it. It tells you when it ends.',
     'subagent_answer' => "Your subagent :name answered in its inbox [inbox=:inbox, message=:message]:\n\n:body",
     'subagent_brief' => 'You work as a subagent for the agent that started you. Your work is in inbox :inbox, its newest part in message :message. When it is done, answer there with what you found or changed.',

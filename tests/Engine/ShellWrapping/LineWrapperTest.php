@@ -106,6 +106,19 @@ final class LineWrapperTest extends EngineTestCase
         $this->assertStringContainsString($wrapped, $line->source);
     }
 
+    public function test_every_segment_of_a_line_with_a_secret_names_it_and_one_that_pipes_on_says_so(): void
+    {
+        $id = '01jbbbbbbbbbbbbbbbbbbbbbbb';
+        $line = $this->wrap("printf '%s' '[[secret:{$id}]]' | login --stdin; ls");
+        $wrapper = LineWrapper::WRAPPER." --secrets '{$id}'";
+
+        $this->assertSame(implode('', [
+            "{$wrapper} --piped {$line->segments[0]->id} printf '%s' '[[secret:{$id}]]' | ",
+            "{$wrapper} {$line->segments[1]->id} login --stdin; ",
+            "{$wrapper} {$line->segments[2]->id} ls",
+        ]), $line->source);
+    }
+
     public function test_a_line_that_is_not_complete_stays_as_it_is(): void
     {
         $line = $this->wrap(self::UNCLOSED);

@@ -22,6 +22,6 @@ final readonly class SecretSeal
      */
     public function sealed(string $name, #[SensitiveParameter] SecretValueData $data, Actor $actor): SealedSecret
     {
-        return new SealedSecret($name, $this->secrets->seal($data->value, "personal/{$actor->actorId()}"));
+        return new SealedSecret($name, $this->secrets->seal($data->value, SealedSecret::ownerOf($actor->actorId())));
     }
 }

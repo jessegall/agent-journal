@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -120,6 +121,14 @@ final class Secret extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The value itself, for a program that may use it.
+     */
+    public function openWith(SecretStorage $secrets): string
+    {
+        return $secrets->open($this->reference, SealedSecret::ownerOf($this->actor_id));
+    }
 
     /**
      * What stands in a message in place of the value.

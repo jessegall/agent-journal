@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Chat\ChatDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Secrets\Chat\InsertSecret;
 use Domain\Secrets\Commands\CreateSecret\CreateSecretCommand;
 use Domain\Secrets\Commands\DeleteSecret\DeleteSecretCommand;
@@ -49,7 +50,7 @@ final readonly class SecretsDomain implements Domain, SharedPropsProvider
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(optional: [ChatDomain::class]);
+        return new DependencyDeclaration(required: [InboxesDomain::class], optional: [ChatDomain::class]);
     }
 
     #[Override]
