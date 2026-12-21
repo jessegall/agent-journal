@@ -32,6 +32,38 @@ function listOf(view: VueWrapper): HTMLElement {
 }
 
 describe("ChatMarkGroup", () => {
+    it("counts grouped searches and opens each search and its remaining results separately", async () => {
+        const one = {
+            ...mark("one"),
+            search: {
+                scope: "code",
+                words: "sendAt(",
+                count: 8,
+                hits: [{ title: "app/Reminders.php", line: 31, site: null, href: null, excerpt: null, file: null }],
+                fileDialog: null,
+            },
+        } satisfies ChatEntryData;
+        const two = {
+            ...mark("two"),
+            search: { scope: "files", words: "*.de.md", count: 0, hits: [], fileDialog: null },
+        } satisfies ChatEntryData;
+        const view = mount(ChatMarkGroup, { props: { marks: [one, two] } });
+
+        expect(view.get("[data-chat-mark-group-toggle]").text()).toContain("2 searches · 8 results");
+        await view.get("[data-chat-mark-group-toggle]").trigger("click");
+
+        const searches = view.findAll("[data-search-toggle]");
+        expect(searches[1].text()).toContain("No results");
+        expect(searches[1].attributes("aria-expanded")).toBeUndefined();
+        await searches[0].trigger("click");
+        expect(searches[0].attributes("aria-expanded")).toBe("true");
+        expect(view.get("[data-search-hit]").text()).toContain("line 31");
+
+        await view.get("[data-search-more]").trigger("click");
+
+        expect(view.emitted("open")?.[0]?.[0]).toMatchObject({ id: "one" });
+    });
+
     it("folds marks of every kind into one line with their count, and lists each when opened", async () => {
         const ran = mark("m3", "Ran", [{ label: "Command", value: "npm test" }]);
         const view = mount(ChatMarkGroup, { props: { marks: [mark("m1"), mark("m2", "Read"), ran] } });

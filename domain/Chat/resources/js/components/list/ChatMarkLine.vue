@@ -3,6 +3,7 @@ import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import QuietLine from "@components/list/QuietLine.vue";
 import type { ChatEntryData } from "@generated/types/chat";
 import { useShownPaths } from "@shared/shownPath";
+import SearchMarkLine from "./SearchMarkLine.vue";
 
 /**
  * A mark in the chat as the design draws it: one quiet line of an icon and what the agent is doing or did, which
@@ -25,7 +26,8 @@ const { shown } = useShownPaths();
 </script>
 
 <template>
-    <span class="group/mark relative flex items-center gap-1 self-start">
+    <SearchMarkLine v-if="mark.search" :search="mark.search" :author="mark.author.name" @open="emit('open')" />
+    <span v-else class="group/mark relative flex items-center gap-1 self-start">
         <QuietLine
             :icon="mark.icon"
             :text="mark.text"
