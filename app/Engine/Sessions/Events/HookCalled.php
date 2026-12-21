@@ -37,6 +37,7 @@ final readonly class HookCalled implements DriverRunEvent
      * @param  Option<string>  $turnId  the turn of the run the call belongs to
      * @param  Option<NativeSubagentData>  $nativeSubagent  the native child the call reported starting or stopping
      * @param  Option<RecordUsageLimitsData>  $usageReport  how much of the account's subscription is used, at the end of a turn
+     * @param  bool  $isSubagentTool  whether a subagent of the agent's driver uses the tool, not the agent itself
      */
     public function __construct(
         public string $runId,
@@ -56,6 +57,7 @@ final readonly class HookCalled implements DriverRunEvent
         public Option $turnId = new None(),
         public Option $nativeSubagent = new None(),
         public Option $usageReport = new None(),
+        public bool $isSubagentTool = false,
     ) {}
 
     /**

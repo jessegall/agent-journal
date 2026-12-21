@@ -128,6 +128,7 @@ final class DriverRunHookCall extends ChildModel
             turnId: new Some($data->turnId),
             nativeSubagent: $run->nativeReportOf($hookCall, $call->payload),
             usageReport: $call->usageReport(),
+            isSubagentTool: $call->isSubagentTool(),
         ));
 
         return $hookCall;
@@ -190,16 +191,17 @@ final class DriverRunHookCall extends ChildModel
     // ----------[ Getters ]----------
 
     /**
-     * The shell command the call starts: one the agent requested to run and the states let through; none for any other.
+     * The shell command the call starts: one the agent itself requested to run and the states let through; none for any
+     * other, such as a command of a subagent, which shows at that subagent.
      *
      * @param  HookCall  $call
      * @return Option<ShellCall>
      */
     public function startedShell(HookCall $call): Option
     {
-        $isAllowedRequest = $this->isAllowedRequest();
+        $isStarted = $this->isAllowedRequest() && ! $call->isSubagentTool();
 
-        return $call->shellCall->filter(static fn (): bool => $isAllowedRequest);
+        return $call->shellCall->filter(static fn (): bool => $isStarted);
     }
 
     /**

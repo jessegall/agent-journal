@@ -56,12 +56,13 @@ final class ShellLineState extends ActorState
 
     /**
      * Rewrites a requested shell line so each segment that runs a command runs inside the wrapper, keeps those
-     * segments, and gives the agent each segment without a rule to classify.
+     * segments, and gives the agent each segment without a rule to classify. A line of a subagent runs as it is, as its
+     * commands do not show in the chat.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand|StartWithHook>
      */
-    #[Hook(HookType::ToolRequested)]
+    #[Hook(HookType::ToolRequested, includesSubagents: false)]
     public function onToolRequested(HookCall $call): Generator
     {
         foreach ($call->shellCall as $shell) {

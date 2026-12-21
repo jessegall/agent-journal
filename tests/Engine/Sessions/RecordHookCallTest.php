@@ -11,6 +11,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -23,6 +24,7 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use App\Engine\Shell\Models\Process;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -66,6 +68,26 @@ final class RecordHookCallTest extends EngineTestCase
                 && $called->detail->isEmpty()
                 && $called->response->isEmpty(),
         );
+    }
+
+    public function test_a_command_of_a_subagent_is_kept_as_a_call_and_starts_no_process_of_the_agent(): void
+    {
+        $runId = $this->startRun();
+
+        foreach (['call-1' => [], 'call-2' => ['agent_id' => 'a63b']] as $toolCallId => $payload) {
+            $call = new HookCall(
+                'PreToolUse',
+                $payload,
+                ToolType::Shell,
+                toolName: new Some('Bash'),
+                shellCall: new Some(ShellCall::requested($toolCallId, "echo {$toolCallId}")),
+            );
+
+            $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+        }
+
+        $this->assertDatabaseCount('driver_run_hook_calls', 2);
+        $this->assertSame(['echo call-1'], Process::query()->pluck('command')->all());
     }
 
     public function test_a_run_keeps_the_newest_context_fill_its_calls_report(): void

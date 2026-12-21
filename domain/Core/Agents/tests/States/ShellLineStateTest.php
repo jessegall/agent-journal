@@ -63,6 +63,15 @@ final class ShellLineStateTest extends EngineTestCase
         );
     }
 
+    public function test_a_shell_line_of_a_subagent_is_left_as_requested(): void
+    {
+        $actorId = $this->claudeAgentId();
+
+        $reply = $this->shellRequestOf($actorId, 'toolu_1', 'npm test', ['agent_id' => 'a63b']);
+
+        $this->assertTrue($reply->shellCommand->isEmpty());
+    }
+
     public function test_the_wrapped_segments_are_kept_for_the_actor_in_line_order(): void
     {
         $actorId = $this->claudeAgentId();
@@ -209,14 +218,23 @@ final class ShellLineStateTest extends EngineTestCase
 
     /**
      * The answer to the actor's driver asking to run a shell line.
+     *
+     * @param  string  $actorId
+     * @param  string  $toolCallId
+     * @param  string  $command
+     * @param  array<string, mixed>  $payload
      */
-    private function shellRequestOf(string $actorId, string $toolCallId, string $command): HookResponse
-    {
+    private function shellRequestOf(
+        string $actorId,
+        string $toolCallId,
+        string $command,
+        array $payload = [],
+    ): HookResponse {
         $shell = ShellCall::requested($toolCallId, $command);
 
         $call = new HookCall(
             'PreToolUse',
-            [],
+            $payload,
             ToolType::Shell,
             toolName: new Some('Bash'),
             shellCall: new Some($shell),
