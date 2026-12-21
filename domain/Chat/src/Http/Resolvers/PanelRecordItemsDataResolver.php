@@ -13,10 +13,9 @@ use App\Http\Data\PanelItemData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Contracts\ChatRecordSource;
-use Domain\Chat\Contracts\PanelItemSource;
-use Domain\Chat\Exceptions\RecordCardConflict;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Support\PanelItemSourceRegistry;
 use Domain\Chat\Support\RecordPanelRegistry;
 use Illuminate\Support\Collection;
 use Override;
@@ -31,6 +30,7 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
     public function __construct(
         private ChatRequest $chat,
         private RecordPanelRegistry $panels,
+        private PanelItemSourceRegistry $sources,
         private Journal $journal,
     ) {}
 
@@ -58,26 +58,13 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
         $recordIds = array_column($this->recordsOf($recordClass, $inboxId), 'id');
         $items = [];
 
-        foreach ($this->sourceOf($recordClass)->itemsOf($recordIds) as $item) {
+        foreach ($this->sources->sourceOf($recordClass)->itemsOf($recordIds) as $item) {
             foreach ($this->panels->addressOf($inboxId, RecordReference::to($recordClass, $item->key)) as $href) {
                 $items[] = $item->opensAt($href);
             }
         }
 
         return new Collection($items)->sortBy(static fn (PanelItemData $item): int => $item->groupPosition())->values()->all();
-    }
-
-    /**
-     * What gives the records of the class as items of their tab.
-     *
-     * @param  class-string<RootModel>  $recordClass
-     */
-    private function sourceOf(string $recordClass): PanelItemSource
-    {
-        $sources = $this->journal->extensions()->implementing(PanelItemSource::class);
-        $ofRecord = $sources->keyedBy(ForRecord::class, 'model', RecordCardConflict::twoItemSources(...));
-
-        return $ofRecord[$recordClass]->make();
     }
 
     /**

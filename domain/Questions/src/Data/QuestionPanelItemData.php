@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
 final class QuestionPanelItemData extends PanelItemData
 {
     /**
-     * The statuses in the order their groups stand; a withdrawn question stands among the answered ones.
+     * The statuses in the order their groups stand; a revoked question stands among the answered ones.
      */
     private const array GROUP_ORDER = [QuestionStatus::Open, QuestionStatus::Answered];
 
@@ -59,7 +59,7 @@ final class QuestionPanelItemData extends PanelItemData
     }
 
     /**
-     * The number of the question, after its status when it was withdrawn.
+     * The number of the question, after its status when it was revoked.
      */
     private static function noteOf(Question $question): string
     {

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts;
 
+use App\Engine\Options\Option;
 use App\Http\Data\PanelItemData;
+use App\Http\Data\ReaderStateData;
 
 /**
  * The records of the model its ForRecord names as the items of their tab beside a chat.
@@ -18,4 +20,12 @@ interface PanelItemSource
      * @return list<PanelItemData>
      */
     public function itemsOf(array $recordIds): array;
+
+    /**
+     * The state of the record as the badge of its reader names it; none for a record without one.
+     *
+     * @param  string  $recordId
+     * @return Option<ReaderStateData>
+     */
+    public function readerStateOf(string $recordId): Option;
 }

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Questions\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
+use App\Http\Data\ReaderStateData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Questions\Data\QuestionPanelItemData;
@@ -28,5 +30,24 @@ final readonly class QuestionPanelItemSource implements PanelItemSource
         $questions = Question::query()->latest('updated_at')->findMany($recordIds);
 
         return array_values(QuestionPanelItemData::collect($questions->all()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function readerStateOf(string $recordId): Option
+    {
+        $question = Option::fromValue(Question::query()->find($recordId));
+
+        return $question->map(self::stateOf(...));
+    }
+
+    /**
+     * The status of the question, in its tone.
+     */
+    private static function stateOf(Question $question): ReaderStateData
+    {
+        return ReaderStateData::of($question->status->label(), $question->status->tone());
     }
 }
