@@ -17,10 +17,12 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\ReaderStateData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\AddressedRecord;
+use App\Http\Pages\Contracts\HasReaderState;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Comments\Attributes\TakesComments;
@@ -97,7 +99,7 @@ use Override;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
+final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, HasReaderState, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -263,12 +265,31 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
+     * When the task last changed or got a line in its log.
+     */
+    public function lastChangeAt(): Carbon
+    {
+        $changes = array_filter([$this->updated_at, $this->lastLog?->created_at]);
+
+        return max($changes);
+    }
+
+    /**
      * The task with its brief, its outcome once it has one, and its log in order.
      */
     #[Override]
     public function toRecordReader(): RecordReaderData
     {
         return TaskReaderData::from($this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function readerState(): ReaderStateData
+    {
+        return ReaderStateData::of($this->status->label(), $this->status->tone());
     }
 
     /**

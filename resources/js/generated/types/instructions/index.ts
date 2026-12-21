@@ -1,5 +1,5 @@
 import { CommentPanelData } from '../comments';
-import { EditorTextData, ChildScreenTabData, PagePanelData, BreadcrumbData, EditorDetailData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { EditorTextData, ChildScreenTabData, PagePanelData, BreadcrumbData, EditorDetailData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData } from '../core';
 export type CreateUserInstructionData = {
 readonly name: string,
 readonly body: string,
@@ -176,6 +176,9 @@ readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
 readonly iconStatus?: IconStatus,
+readonly state?: ReaderStateData,
+readonly bodyTitle?: string,
+readonly leadingSection?: ReaderSectionData,
 };
 export type UserInstructionResource = {
 readonly id: string,

@@ -9,7 +9,10 @@ use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Data\UpdatePlanData;
+use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Http\Pages\ChatPlansPage;
 use Domain\Plans\Models\Plan;
 use Inertia\Testing\AssertableInertia;
@@ -32,8 +35,21 @@ final class ChatPlansPageTest extends EngineTestCase
             ->where('layout.panel.openKey', ChildScreen::of(ChatPlansPage::class)->key)
             ->has('items', 1)
             ->where('items.0.href', $panelAddress)
+            ->where('items.0.group.key', PlanStatus::Draft->value)
+            ->has('items.0.line')
             ->where('dock.items.0.card.href', $panelAddress)
             ->where('dock.items.0.card.contextMenu', null));
+    }
+
+    public function test_a_completed_plan_stays_in_the_tab_after_its_card_left_the_dock(): void
+    {
+        [$chatId, $recordId] = $this->dockedChat();
+
+        $this->dispatch(new UpdatePlanCommand($recordId, UpdatePlanData::new(status: PlanStatus::Completed)));
+
+        $this->get(route('chats.plans', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('items.0.key', $recordId)
+            ->where('items.0.group.isFolded', true));
     }
 
     public function test_the_tab_is_empty_for_a_chat_without_docked_plans(): void

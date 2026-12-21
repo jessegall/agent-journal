@@ -517,6 +517,9 @@ readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
 readonly iconStatus?: IconStatus,
+readonly state?: ReaderStateData,
+readonly bodyTitle?: string,
+readonly leadingSection?: ReaderSectionData,
 };
 export type ProjectResource = {
 readonly id: string,

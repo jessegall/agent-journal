@@ -6,7 +6,7 @@ import type { ChatShowPage } from "@generated/types/chat";
 
 /**
  * One chat: the tabs of the viewer's chats, its conversation, and the open panel's page beside it, drawn by the component
- * that panel names with the items its page sends.
+ * that panel names with what its page sends.
  */
 
 // ----------[ Setup ]----------
@@ -36,10 +36,10 @@ defineOptions({
         <template v-if="layout.panel.component" #panel>
             <component
                 :is="pageComponent(layout.panel.component)"
+                :key="layout.openPanel?.key"
+                v-bind="$attrs"
                 :panel="layout.openPanel"
                 :layout="layout"
-                :items="$attrs.items"
-                :record="$attrs.record"
             />
         </template>
     </ChatPageLayout>

@@ -28,6 +28,7 @@ use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
+use Domain\Tasks\Http\TaskPanelItems;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
@@ -70,6 +71,7 @@ use Override;
         StatusEnum::class,
         TaskCard::class,
         ChatTaskSource::class,
+        TaskPanelItems::class,
         AgentTasksMenuExtension::class,
     ],
 )]

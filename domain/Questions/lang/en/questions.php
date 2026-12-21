@@ -84,7 +84,7 @@ return [
     // ----------[ Status ]----------
 
     'status.label.answered' => 'Answered',
-    'status.label.waiting_for_an' => 'Waiting for an answer',
+    'status.label.open' => 'Open',
     'status.label.withdrawn' => 'Withdrawn',
 
     // ----------[ Title ]----------

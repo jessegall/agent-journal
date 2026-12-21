@@ -1076,6 +1076,11 @@ readonly forms: CreationFormData[],
 readonly isListHidden: boolean,
 readonly menu: MenuData | null,
 };
+export type ListItemGroupData = {
+readonly key: string,
+readonly label: string,
+readonly isFolded: boolean,
+};
 export type ListLandingData = {
 readonly line?: string,
 readonly ways: WayData[],
@@ -1495,6 +1500,21 @@ readonly heading?: string,
 readonly backHref?: string,
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type PanelItemData = {
+readonly group: ListItemGroupData | null,
+readonly note: string | null,
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly icon: Icon,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
+readonly contextMenu: MenuReferenceData | null,
+readonly actions: PageActionData[],
+readonly href: string | null,
+readonly isUnread: boolean,
+readonly lineType: string | null,
+};
 export type PasswordSetupPage = {
 passwordLabel: string,
 passwordHint: string,
@@ -1685,6 +1705,9 @@ readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
 readonly iconStatus?: IconStatus,
+readonly state?: ReaderStateData,
+readonly bodyTitle?: string,
+readonly leadingSection?: ReaderSectionData,
 };
 export type RecordServedRequestData = {
 readonly method: string,

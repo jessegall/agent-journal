@@ -1,4 +1,4 @@
-import { DriverMarkData, PageActionData, CreationFormData, Icon, BreadcrumbData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, DriverTextType } from '../core';
+import { DriverMarkData, PageActionData, CreationFormData, Icon, BreadcrumbData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, DriverTextType } from '../core';
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -201,20 +201,6 @@ conversation?: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type ChatItemsPanelPageLayout = {
-chatSwitcher?: ChatSwitcherData,
-layout?: ChatLayoutData,
-agentBar?: ChatAgentBarData,
-entries?: ChatEntryListData,
-newestEntries?: ChatEntryListData | null,
-agentActivity: ChatAgentActivityData[],
-agentText: ChatAgentTextData | null,
-dock?: ChatDockData,
-agentMenu?: ChatAgentMenuData | null,
-conversation?: ChatConversationData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
-};
 export type ChatLayoutData = {
 readonly title: string,
 readonly tabs: ChatTabData[],
@@ -298,6 +284,7 @@ hasTopBar: boolean,
 export type ChatPanelData = {
 readonly key: string,
 readonly emptyNotice: PageNoticeData,
+readonly endedNotice: PageNoticeData | null,
 };
 export type ChatPanelPageLayout = {
 chatSwitcher?: ChatSwitcherData,
@@ -334,7 +321,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatRecordsPanelPageLayout = {
-items: ListPageItemData[],
+items: PanelItemData[],
 chatSwitcher?: ChatSwitcherData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
@@ -382,7 +369,7 @@ readonly label: string,
 readonly isRequested: boolean,
 };
 export type ChatSubagentsData = {
-readonly items: ListPageItemData[],
+readonly items: PanelItemData[],
 readonly pager: ListPagePagerData,
 };
 export type ChatSubagentsPage = {

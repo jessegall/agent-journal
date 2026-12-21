@@ -25,6 +25,8 @@ return [
 
     'chat_panel.empty_notice.text' => 'Tasks made or named in this chat show here.',
     'chat_panel.empty_notice.title' => 'No tasks here',
+    'chat_panel.ended_notice.text' => 'New tasks of this chat show here.',
+    'chat_panel.ended_notice.title' => 'All tasks are completed',
     'chat_panel.label' => 'Tasks',
 
     // ----------[ Creation Forms ]----------
@@ -101,6 +103,7 @@ return [
     // ----------[ Reader ]----------
 
     'reader.added' => 'Added',
+    'reader.brief' => 'Brief',
     'reader.changed' => 'Last change',
     'reader.empty_log' => 'Nothing logged yet.',
     'reader.important' => 'Important',
@@ -140,10 +143,10 @@ return [
 
     'status.label.blocked' => 'Blocked',
     'status.label.cancelled' => 'Cancelled',
-    'status.label.done' => 'Done',
+    'status.label.completed' => 'Completed',
     'status.label.open' => 'Open',
+    'status.label.started' => 'Started',
     'status.label.testing' => 'Testing',
-    'status.label.working' => 'Working',
 
     // ----------[ Status Action ]----------
 

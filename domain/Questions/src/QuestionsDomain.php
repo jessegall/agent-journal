@@ -15,11 +15,14 @@ use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
+use Domain\Questions\Http\ChatQuestionSource;
 use Domain\Questions\Http\Menus\QuestionChatMenuExtension;
+use Domain\Questions\Http\Pages\ChatQuestionPage;
 use Domain\Questions\Http\Pages\QuestionsChatPage;
 use Domain\Questions\Http\Pages\QuestionShowPage;
 use Domain\Questions\Http\Pages\QuestionsIndexPage;
 use Domain\Questions\Http\QuestionCard;
+use Domain\Questions\Http\QuestionPanelItems;
 use Domain\Questions\Marks\NewQuestionMark;
 use Domain\Questions\Mcp\Tools\AnswerQuestionTool;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
@@ -49,11 +52,13 @@ use Override;
         AnswerQuestionTool::class,
         DeleteQuestionTool::class,
     ],
-    pages: [QuestionsIndexPage::class, QuestionShowPage::class, QuestionsChatPage::class],
+    pages: [QuestionsIndexPage::class, QuestionShowPage::class, QuestionsChatPage::class, ChatQuestionPage::class],
     extensions: [
         NewQuestionMark::class,
         QuestionCreatedTrigger::class,
         QuestionCard::class,
+        ChatQuestionSource::class,
+        QuestionPanelItems::class,
         QuestionChatMenuExtension::class,
     ],
 )]

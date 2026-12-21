@@ -10,7 +10,12 @@ use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\CreateTaskLogData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Models\Task;
@@ -80,12 +85,62 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->assertEqualsCanonicalizing([$named->id, $made->id], array_column($items, 'key'));
     }
 
+    public function test_the_tasks_stand_in_the_groups_of_their_status_with_the_ended_ones_folded(): void
+    {
+        $user = $this->actor();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+
+        $this->workInRun($user, $chatId);
+
+        $this->taskWith(TaskStatus::Cancelled);
+        $this->taskWith(TaskStatus::Open);
+        $this->taskWith(TaskStatus::Blocked);
+        $this->taskWith(TaskStatus::Completed);
+        $this->taskWith(TaskStatus::Testing);
+
+        $startedId = $this->taskWith(TaskStatus::Started);
+
+        $this->dispatch(new CreateTaskLogCommand($startedId, CreateTaskLogData::new(text: 'Half way.')));
+
+        $page = $this->get(route('chats.tasks', ['inbox' => $chatId]));
+
+        $items = $page->inertiaProps('items');
+        $groups = array_column($items, 'group');
+
+        $this->assertSame(
+            ['started', 'testing', 'blocked', 'open', 'completed', 'completed'],
+            array_column($groups, 'key'),
+        );
+
+        $this->assertSame([false, false, false, false, true, true], array_column($groups, 'isFolded'));
+        $this->assertStringContainsString('Half way.', $items[0]['line']);
+        $this->assertNull($items[3]['line']);
+
+        $page->assertInertia(fn (AssertableInertia $inertia) => $inertia
+            ->has('layout.openPanel.endedNotice.title')
+            ->has('items.0.contextMenu.mark'));
+    }
+
     public function test_the_tab_is_empty_for_a_chat_without_tasks(): void
     {
         $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items', 0));
+    }
+
+    /**
+     * The id of a new task with the status.
+     */
+    private function taskWith(TaskStatus $status): string
+    {
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: $status->value)));
+
+        if ($status !== TaskStatus::Open) {
+            $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: $status, outcome: 'So.')));
+        }
+
+        return $task->id;
     }
 
     /**

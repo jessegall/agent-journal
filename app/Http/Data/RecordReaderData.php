@@ -50,6 +50,9 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  string|Optional  $emptyText
      * @param  string|Optional  $foldedFacts  the title the facts fold under, below the main column
      * @param  IconStatus|Optional  $iconStatus
+     * @param  ReaderStateData|Optional  $state
+     * @param  string|Optional  $bodyTitle  the title the body stands under; a body without one stands alone
+     * @param  ReaderSectionData|Optional  $leadingSection  the section that stands before the body, such as a result
      */
     public function __construct(
         public readonly string $title,
@@ -79,6 +82,9 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly string|Optional $emptyText = new Optional(),
         public readonly string|Optional $foldedFacts = new Optional(),
         public readonly IconStatus|Optional $iconStatus = new Optional(),
+        public readonly ReaderStateData|Optional $state = new Optional(),
+        public readonly string|Optional $bodyTitle = new Optional(),
+        public readonly ReaderSectionData|Optional $leadingSection = new Optional(),
     ) {}
 
     /**
@@ -106,6 +112,22 @@ class RecordReaderData extends JournalData implements Contextual
             'icon' => $icon,
             'iconStatus' => $state,
         ]);
+    }
+
+    /**
+     * The reader with the state of its record as a badge under its title.
+     */
+    public function withState(ReaderStateData $state): static
+    {
+        return clone ($this, ['state' => $state]);
+    }
+
+    /**
+     * The reader with its body under a title.
+     */
+    public function withBodyTitle(string $title): static
+    {
+        return clone ($this, ['bodyTitle' => $title]);
     }
 
     /**
@@ -301,6 +323,27 @@ class RecordReaderData extends JournalData implements Contextual
         ]);
 
         return $this->withAppended('sections', $section);
+    }
+
+    /**
+     * The reader with a titled section of one text before its body, or as it is when there is no text.
+     *
+     * @param  string  $title
+     * @param  Option<string>  $text
+     * @return static
+     */
+    public function withLeadingSectionWhenSet(string $title, Option $text): static
+    {
+        foreach ($text as $line) {
+            $section = ReaderSectionData::from([
+                'title' => $title,
+                'lines' => [ReaderLineData::from(['text' => $line])],
+            ]);
+
+            return clone ($this, ['leadingSection' => $section]);
+        }
+
+        return $this;
     }
 
     /**

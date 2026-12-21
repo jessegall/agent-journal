@@ -17,6 +17,7 @@ import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
 const panel: ChatPanelData = {
     key: "edits",
     emptyNotice: { icon: "file", title: "No files changed yet", text: "Files show here" },
+    endedNotice: null,
 };
 const entries = Array.from({ length: 8 }, (_, index) => ({ type: "add", text: `line ${index}` }));
 const edit: ChatFileEditData = {

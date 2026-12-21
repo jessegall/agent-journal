@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\HasReaderState;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\ReadableRecord;
+use App\Http\Support\ReaderDecorator;
 use Domain\Chat\Http\Requests\ChatPanelRecordRequest;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -18,10 +20,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class PanelRecordReaderResolver implements PageResolver
 {
-    public function __construct(private ChatPanelRecordRequest $request) {}
+    public function __construct(private ChatPanelRecordRequest $request, private ReaderDecorator $decorator) {}
 
     /**
-     * The record as its reader shows it; not found when it shows none.
+     * The record as its reader shows it, with its actions and what the domains add to it; not found when it shows none.
      */
     #[Override]
     public function resolve(): RecordReaderData
@@ -32,6 +34,8 @@ final readonly class PanelRecordReaderResolver implements PageResolver
             throw new NotFoundHttpException();
         }
 
-        return $record->toRecordReader();
+        $reader = $this->decorator->applyTo($record->toRecordReader(), $record);
+
+        return $record instanceof HasReaderState ? $reader->withState($record->readerState()) : $reader;
     }
 }

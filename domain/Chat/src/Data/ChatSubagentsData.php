@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
+use App\Http\Data\PanelItemData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,11 +17,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatSubagentsData extends JournalData
 {
     /**
-     * @param  list<ListPageItemData>  $items
+     * @param  list<PanelItemData>  $items
      * @param  ListPagePagerData  $pager
      */
     public function __construct(
-        #[DataCollectionOf(ListPageItemData::class)]
+        #[DataCollectionOf(PanelItemData::class)]
         public readonly array $items,
         public readonly ListPagePagerData $pager,
     ) {}

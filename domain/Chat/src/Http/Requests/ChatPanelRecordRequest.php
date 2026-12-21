@@ -40,7 +40,7 @@ final class ChatPanelRecordRequest extends RecordRequest
     #[Override]
     protected function routeParameter(): string
     {
-        return 'record';
+        return self::PANEL_PARAMETER;
     }
 
     /**

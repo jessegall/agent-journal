@@ -15,6 +15,8 @@ vi.mock("@inertiajs/vue3", () => ({
 const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 const { default: PagePanelLayout } = await import("./PagePanelLayout.vue");
+const { default: RecordBack } = await import("@components/reader/RecordBack.vue");
+const { default: RecordClose } = await import("@components/reader/RecordClose.vue");
 const { showPanelViewOptions } = await import("@shared/panelViewOptions");
 
 const panel: PagePanelData = {
@@ -151,6 +153,25 @@ describe("PagePanelLayout", () => {
         expect(view.get("[data-panel-heading]").text()).toBe("First");
         expect(view.find("[data-page-panel-tabs]").exists()).toBe(false);
         expect(view.find("[data-panel-close]").exists()).toBe(true);
+    });
+
+    it("gives the header of an open record the place of the tabs, with the way back and Close", () => {
+        const record = defineComponent({
+            components: { RecordBack, RecordClose },
+            template: "<header><RecordBack /><RecordClose /></header>",
+        });
+        const view = mount(menuHosted(PagePanelLayout), {
+            props: {
+                panel: { ...panel, openKey: "first", backHref: "/pages/1/first", closeHref: "/pages/1" },
+                isPanelAlone: false,
+            },
+            slots: { default: "<p>The page</p>", panel: record },
+        });
+
+        expect(view.find("[data-page-panel-tabs]").exists()).toBe(false);
+        expect(view.get("[data-reader-back]").attributes("href")).toBe("/pages/1/first");
+        expect(view.get("[data-reader-back]").attributes("aria-label")).toBe("Back to list");
+        expect(view.get("[data-record-close]").attributes("href")).toBe("/pages/1");
     });
 
     it("marks its header with the menu of its panel", () => {

@@ -34,6 +34,7 @@ const hasContent = computed(
         props.reader.notices.length > 0 ||
         props.reader.bodyHtml !== undefined ||
         props.reader.body !== undefined ||
+        props.reader.leadingSection !== undefined ||
         props.reader.sections.length > 0,
 );
 

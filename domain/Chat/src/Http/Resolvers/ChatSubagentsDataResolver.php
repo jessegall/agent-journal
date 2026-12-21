@@ -6,8 +6,8 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Domains\Paginated;
 use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
+use App\Http\Data\PanelItemData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatSubagentsData;
 use Domain\Chat\Http\Requests\ChatRequest;
@@ -48,9 +48,9 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     /**
      * The subagent as an item of the list, with what it runs on.
      */
-    private static function itemOf(AgentContract $agent): ListPageItemData
+    private static function itemOf(AgentContract $agent): PanelItemData
     {
-        return ListPageItemData::of(
+        return PanelItemData::of(
             $agent->id,
             $agent->familyLabel,
             Icon::Agents,

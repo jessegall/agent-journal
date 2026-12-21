@@ -1,9 +1,13 @@
 import { computed, inject, provide, type ComputedRef, type InjectionKey } from "vue";
 
-/** Where a record page leads: back to the list it came from while that list is hidden, and Close to the list. */
+/**
+ * Where a record page leads: back to the list it came from while that list is hidden, and Close to the list. In a panel
+ * beside a page both always show, and the page keeps its state.
+ */
 export type RecordNavigation = {
     back?: { href: string; label: string };
     close?: { href: string };
+    isInPanel?: boolean;
 };
 
 const recordNavigationKey: InjectionKey<() => RecordNavigation> = Symbol("recordNavigation");

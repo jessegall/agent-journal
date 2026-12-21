@@ -16,9 +16,11 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\ReaderStateData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\HasReaderState;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Core\Agents\InboxSubject;
@@ -87,7 +89,7 @@ use Override;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-final class Question extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
+final class Question extends RootModel implements ActionableRecord, HasReaderState, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -225,6 +227,15 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     public function toRecordReader(): RecordReaderData
     {
         return QuestionReaderData::from($this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function readerState(): ReaderStateData
+    {
+        return ReaderStateData::of($this->status->label(), $this->status->tone());
     }
 
     /**

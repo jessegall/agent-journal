@@ -17,7 +17,7 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const RELOADED = ["reader", "question", "results"];
+const RELOADED = ["reader", "record", "question", "results"];
 
 // ----------[ Methods ]----------
 
