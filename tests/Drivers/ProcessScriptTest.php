@@ -37,6 +37,7 @@ final class ProcessScriptTest extends EngineTestCase
 
         $this->assertSame(self::PRINTED, File::get("{$folder}/processes/process-1.log"));
         $this->assertMatchesRegularExpression('/^\d+\n$/', File::get("{$folder}/processes/process-1.group"));
+        $this->assertSame("3\n", File::get("{$folder}/processes/process-1.code"));
         $this->assertStringContainsString('/shell-segments/process-1', $calls);
         $this->assertMatchesRegularExpression('/signal=stopped&exitCode=3&at=\d+/', $calls);
     }

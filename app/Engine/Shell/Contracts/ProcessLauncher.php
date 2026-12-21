@@ -38,4 +38,13 @@ interface ProcessLauncher
      * Ends the process with everything it started; nothing when it runs no more.
      */
     public function stop(string $actorId, string $processId): void;
+
+    /**
+     * The code of a process that ended without its report reaching the journal; none while it may still run.
+     *
+     * @param  string  $actorId
+     * @param  string  $processId
+     * @return Option<int>
+     */
+    public function unreportedEndOf(string $actorId, string $processId): Option;
 }

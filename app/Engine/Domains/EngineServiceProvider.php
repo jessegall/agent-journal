@@ -63,6 +63,7 @@ use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
+use App\Engine\Shell\UnreportedProcessFinisher;
 use App\Engine\States;
 use App\Engine\States\StateEventListener;
 use App\Engine\States\StateTypeRegistry;
@@ -314,6 +315,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(SetStaleActorsOffline::class)->everyMinute()->name('set-stale-actors-offline');
         $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
         $schedule->call(EndedContainerCleaner::class)->everyMinute()->name('remove-ended-containers');
+        $schedule->call(UnreportedProcessFinisher::class)->everyMinute()->name('finish-unreported-processes');
         $schedule->call(IdleImageCleaner::class)->hourly()->name('remove-idle-images')->withoutOverlapping();
         $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
 

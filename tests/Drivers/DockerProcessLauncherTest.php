@@ -7,7 +7,10 @@ namespace Tests\Drivers;
 use App\Drivers\AgentContainer;
 use App\Drivers\DockerProcessLauncher;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartOptions;
+use App\Engine\Shell\UnreportedProcessFinisher;
 use Illuminate\Support\Facades\File;
 use Tests\Support\Attributes\Tests;
 
@@ -58,6 +61,25 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
             self::PROCESS,
             '/run/journal-driver/processes',
         ], $this->lastExec()->command);
+    }
+
+    public function test_a_process_that_left_its_code_or_whose_container_is_gone_is_finished_without_a_report(): void
+    {
+        $this->workingAgent();
+
+        $ended = $this->startProcess();
+        $running = $this->startProcess();
+        $folder = new AgentContainer($ended->actorId)->processesFolderIn(config('journal.accounts.driver_stdio_root'));
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/{$ended->id}.code", "3\n");
+
+        $this->travel(1)->minutes();
+        $this->app->make(UnreportedProcessFinisher::class)();
+
+        $this->assertSame(3, Process::query()->findOrFail($ended->id)->exit_code->get());
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($running->id)->status);
+        $this->assertSame(137, $this->launcher()->unreportedEndOf($this->newActor()->actorId(), self::PROCESS)->get());
     }
 
     public function test_the_output_is_what_the_process_printed_so_far(): void

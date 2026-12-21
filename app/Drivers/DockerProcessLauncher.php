@@ -45,6 +45,16 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
      */
     private const int OUTPUT_BYTES_LIMIT = 262144;
 
+    /**
+     * The most a file with an exit code holds.
+     */
+    private const int CODE_BYTES_LIMIT = 16;
+
+    /**
+     * The code of a program that was killed.
+     */
+    private const int KILLED_EXIT_CODE = 137;
+
     public function __construct(
         private DockerService $docker,
         private JournalFilesystem $files,
@@ -106,6 +116,24 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
         $command = [self::STOP_EXECUTABLE, $processId, self::FOLDER_IN_CONTAINER];
 
         $this->run($actorId, ExecStart::inContainerFolder($command, new EnvironmentVariableBag()));
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * The program beside the process leaves its code in the agent's folder; without its container it runs no more.
+     */
+    #[Override]
+    public function unreportedEndOf(string $actorId, string $processId): Option
+    {
+        $folder = new AgentContainer($actorId)->processesFolderIn($this->sharedRoot);
+        $code = $this->files->textEndIn($folder, "{$processId}.code", self::CODE_BYTES_LIMIT)->map(intval(...));
+
+        if ($code->isDefined() || $this->runningContainerOf($actorId)->isDefined()) {
+            return $code;
+        }
+
+        return new Some(self::KILLED_EXIT_CODE);
     }
 
     /**

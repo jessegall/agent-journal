@@ -12,7 +12,7 @@ SECRETS_FOLDER=
 IS_PIPED=${JOURNAL_LINE_PIPED:-no}
 
 main() {
-    local segment code secrets=${JOURNAL_LINE_SECRETS:-} filled is_reported=yes
+    local segment code secrets=${JOURNAL_LINE_SECRETS:-} filled is_reported=yes code_file=${JOURNAL_CODE_FILE:-}
     if [ "$1" = --detach ]; then
         shift
         detach_session "$@"
@@ -21,7 +21,7 @@ main() {
         shift
         is_reported=no
     fi
-    unset JOURNAL_LINE_SECRETS JOURNAL_LINE_PIPED
+    unset JOURNAL_LINE_SECRETS JOURNAL_LINE_PIPED JOURNAL_CODE_FILE
     segment=$1
     shift
     secrets="$secrets $(tokens_in "$@")"
@@ -48,6 +48,8 @@ main() {
         unset JOURNAL_TOKEN
         code=$({ run_command "$@" > /dev/null; } 3>&1)
     fi
+    # For a process the code also stays in a file, which the journal reads when the report of the end did not reach it.
+    [ -z "$code_file" ] || printf '%s\n' "${code:-130}" > "$code_file"
     exit "${code:-130}"
 }
 

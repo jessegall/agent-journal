@@ -22,7 +22,7 @@ main() {
     wait "$pid"
     code=$?
     post_output "$origin" "$process" "$key" "$log"
-    post_signal "$origin" "$process" "$key" "{\"signal\":\"stopped\",\"exitCode\":$code,\"at\":$(now)}"
+    post_end "$origin" "$process" "$key" "{\"signal\":\"stopped\",\"exitCode\":$code,\"at\":$(now)}"
     rm -f -- "$log.pid" "$log.end" "$log.origin"
 }
 
@@ -64,11 +64,21 @@ post_signal() {
     post_with_key "$1/shell-segments/$2" "$3" "$4" 'application/json'
 }
 
+# The end is reported again until the journal takes it, for some ten minutes, as it may be away for an update.
+post_end() {
+    local attempt=0
+    while [ "$attempt" -lt 120 ]; do
+        ! post_signal "$@" || return 0
+        attempt=$((attempt + 1))
+        sleep 5
+    done
+}
+
 # A report that fails never stops the process; the key reaches curl on its standard input.
 post_with_key() {
-    printf 'header = "Authorization: Bearer %s"\n' "$2" | curl -q --config - --silent --max-time 10 \
+    printf 'header = "Authorization: Bearer %s"\n' "$2" | curl -q --config - --silent --fail --max-time 10 \
         --connect-timeout 5 --max-redirs 0 --header "Content-Type: $4" --data-binary "$3" \
-        --output /dev/null "$1" 2> /dev/null || true
+        --output /dev/null "$1" 2> /dev/null
 }
 
 main "$@"

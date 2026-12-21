@@ -62,4 +62,15 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
     {
         $this->queue->addStop($actorId, $processId);
     }
+
+    /**
+     * {@inheritDoc}
+     *
+     * The program beside the process on the user's machine reports its end until the journal takes it.
+     */
+    #[Override]
+    public function unreportedEndOf(string $actorId, string $processId): Option
+    {
+        return None::create();
+    }
 }
