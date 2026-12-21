@@ -22,7 +22,6 @@ use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(BoxAgentMessage::class)]
@@ -90,7 +89,7 @@ final class BoxAgentMessageTest extends EngineTestCase
 
         $address = route('chats.agent-messages.show', ['inbox' => $chatId, 'record' => $shared]);
 
-        $this->assertThrows(fn () => $this->get($address), NotFoundHttpException::class);
+        $this->withExceptionHandling()->get($address)->assertRedirect(route('chats.show', $chatId));
 
         $this->write($agent, $shared, 'Do the tests pass?');
 
