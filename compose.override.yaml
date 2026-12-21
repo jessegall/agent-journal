@@ -180,6 +180,14 @@ services:
             - .:/app
             - /app/node_modules
 
+    # The front door reads its settings from the checkout and takes a change over by itself, as an update in development
+    # builds no image.
+    web:
+        command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile", "--watch"]
+        volumes:
+            - ./.docker/web:/etc/caddy:ro
+
+
     # Development only: keeps the updates folder the way the host updater keeps an installation's, with the commit the
     # checkout points to as the newest version. Update now in the settings migrates the database and starts the
     # services again on that commit.

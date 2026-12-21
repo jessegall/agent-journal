@@ -35,9 +35,11 @@ run_provider() {
         set -- --resume "$(cat "$config/resumed")" "$@"
     fi
     # The journal's segment wrapper, which the rewritten shell lines run, is found on the driver's path.
-    # Only the chat folder's settings load; the project's skills were copied into it.
+    # Only the chat folder's settings load; the project's skills were copied into it. Its own instructions say who writes
+    # in the chat, as Claude takes what only a hook tells for the word of a stranger.
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" claude --setting-sources user \
-        --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" --effort "$effort" "$@"
+        --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" --effort "$effort" \
+        --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
 }
 
 is_session_resumed() {

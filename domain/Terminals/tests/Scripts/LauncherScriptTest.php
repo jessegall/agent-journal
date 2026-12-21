@@ -81,6 +81,7 @@ final class LauncherScriptTest extends EngineTestCase
 
         $this->assertContains("config={$config}", $arguments);
         $this->assertSame('user', $arguments[(int) array_search('--setting-sources', $arguments, true) + 1]);
+        $this->assertContains('--append-system-prompt', $arguments);
         $this->assertFileExists("{$config}/settings.json");
         $this->assertSame("mine\n", file_get_contents("{$config}/skills/mine/SKILL.md"));
         $this->assertDirectoryDoesNotExist("{$home}/.local/state/journal");

@@ -108,9 +108,9 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
         $limit = $this->settings->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
         $tool = LearnShellClassificationTool::NAME;
 
-        foreach ($this->unannounced as $text) {
-            yield new ContextLine(__('agents.prompts.classify_command', [
-                'text' => $text,
+        if ($this->unannounced !== []) {
+            yield new ContextLine(__('agents.prompts.classify_commands', [
+                'commands' => implode(', ', array_map(self::quoted(...), $this->unannounced)),
                 'tool' => $tool,
                 'limit' => $limit,
             ]));

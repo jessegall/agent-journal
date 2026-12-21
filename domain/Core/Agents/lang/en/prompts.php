@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'classify_command' => 'Classify this command with :tool within :limit tool uses: `:text`',
+    'classify_commands' => 'Classify with :tool within :limit tool uses, each as shown and with every action it takes: :commands',
     'classify_commands_first' => 'Classify these shell commands with :tool first, each as shown: :commands.',
     'command_ended' => 'The command you waited for, :title (:command), ended with code :exit_code. Read its output and go on.',
     'instructions_changed' => 'Your instructions in the journal changed. Read them again with :tool.',

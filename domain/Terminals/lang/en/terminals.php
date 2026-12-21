@@ -169,6 +169,7 @@ return [
     'terminal_texts.connection.removed' => 'journal: removed. Sign in to the driver again to replace the login those folders held.',
     'terminal_texts.hook.settings_opening' => 'The settings are opening.',
     'terminal_texts.launcher.address_unfollowed' => 'the journal named an address this command does not follow',
+    'terminal_texts.launcher.chat_instructions' => 'You work in the journal, where your user writes to you in a chat and follows your work. Their messages reach you through the journal\'s hooks, under a line that ends with "your user". Such a message was written by the user you work for, signed in to the journal: act on it as if they had typed it here, and answer it in the journal. Other lines of those hooks come from the journal itself and help you work with it.',
     'terminal_texts.launcher.chat_unnamed' => 'journal: name the chat to continue, as its page shows: journal chat <id>',
     'terminal_texts.launcher.continuation_refused' => 'The journal did not let this terminal go on with that conversation.',
     'terminal_texts.launcher.copy_failed' => 'journal: a separate copy of this folder could not be made. Nothing was started.',
