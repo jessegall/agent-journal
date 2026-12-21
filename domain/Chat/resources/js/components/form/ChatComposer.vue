@@ -268,17 +268,17 @@ defineExpose({
                 @paste="takePastedFiles($event, addPicked)"
             />
             <template v-if="isActionShown">
-                <IconButton
-                    class="col-start-3"
-                    :class="{ 'row-start-2': isExpanded }"
-                    :icon="isStop ? 'stop-filled' : 'enter'"
-                    size="lg"
-                    :label="buttonLabel"
-                    :strong="action === 'send'"
-                    :busy="isBusy"
-                    :data-chat-action="action"
-                    @click.stop="act"
-                />
+                <span class="col-start-3 flex" :class="{ 'row-start-2': isExpanded }" data-chat-action-place>
+                    <IconButton
+                        :icon="isStop ? 'stop-filled' : 'enter'"
+                        size="lg"
+                        :label="buttonLabel"
+                        :strong="action === 'send'"
+                        :busy="isBusy"
+                        :data-chat-action="action"
+                        @click.stop="act"
+                    />
+                </span>
             </template>
         </div>
     </form>

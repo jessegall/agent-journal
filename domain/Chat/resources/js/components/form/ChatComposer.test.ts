@@ -152,6 +152,17 @@ it("sends files alone with Enter, with nothing written", async () => {
     expect(view.emitted("send")).toHaveLength(1);
 });
 
+it("keeps the send button at the right, below a message of more lines", async () => {
+    const view = mount(ChatComposer, { props: { ...props, modelValue: "one" } });
+
+    await view.setProps({ modelValue: "one\ntwo" });
+
+    const place = view.get("[data-chat-action-place]");
+
+    expect(place.element.parentElement?.classList.contains("grid")).toBe(true);
+    expect(place.classes()).toEqual(expect.arrayContaining(["col-start-3", "row-start-2"]));
+});
+
 it("holds a message with a key back until the key is taken out", async () => {
     const key = "ghp_" + "a".repeat(24);
     page.props = { composer: { keyPattern: "ghp_[A-Za-z0-9_-]{20,}", insertion: null } };
