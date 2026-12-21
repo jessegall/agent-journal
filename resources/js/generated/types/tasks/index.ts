@@ -76,6 +76,7 @@ readonly isImportant: boolean,
 };
 export type CurrentTaskData = {
 readonly key: string,
+readonly agentName: string,
 readonly number: number,
 readonly title: string,
 readonly href: string,
