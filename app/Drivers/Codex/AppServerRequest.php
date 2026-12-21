@@ -83,15 +83,19 @@ final class AppServerRequest
     }
 
     /**
-     * The request that resumes a thread.
+     * The request that resumes a thread on the model and in the folder of the start: Codex keeps those of the thread's
+     * last turn otherwise, also after its agent got another project.
      *
      * @param  string  $threadId
+     * @param  DriverStartOptions  $start
      * @return array<string, mixed>
      */
-    public static function resumeThread(string $threadId): array
+    public static function resumeThread(string $threadId, DriverStartOptions $start): array
     {
         return self::request(self::THREAD_ID, 'thread/resume', [
             'threadId' => $threadId,
+            'model' => $start->model->key(),
+            'cwd' => $start->workingFolder,
             ...self::POLICY,
         ]);
     }

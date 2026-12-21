@@ -74,7 +74,7 @@ final class AppServerRun extends JsonLinesRun
      */
     private function threadRequestOf(DriverStartOptions $start): array
     {
-        $resumed = $start->resumedSessionId->map(AppServerRequest::resumeThread(...));
+        $resumed = $start->resumedSessionId->map(AppServerRequest::resumeThread(?, $start));
 
         return $resumed->getOrCall(static fn (): array => AppServerRequest::startThread($start));
     }

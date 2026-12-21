@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\AppServerDriver;
+use App\Drivers\Codex\AppServerRequest;
 use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\HookProtocol;
 use App\Drivers\Codex\Model;
@@ -218,6 +219,17 @@ final class AppServerDriverTest extends EngineTestCase
 
         $this->assertSame(['app-server', '--stdio'], $launcher->starts[1]->arguments);
         $this->assertSame(['apple', 'apple'], $events->texts);
+    }
+
+    public function test_a_resumed_thread_goes_on_in_the_folder_and_on_the_model_its_agent_has_now(): void
+    {
+        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, '/projects/current', 'unused');
+        $request = AppServerRequest::resumeThread(self::THREAD, $start);
+
+        $this->assertSame('thread/resume', $request['method']);
+        $this->assertSame(self::THREAD, $request['params']['threadId']);
+        $this->assertSame('/projects/current', $request['params']['cwd']);
+        $this->assertSame(Model::Luna->key(), $request['params']['model']);
     }
 
     private function recordedCodex(): RecordedDriver
