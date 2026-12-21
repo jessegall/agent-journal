@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Projects\WorkingFolderReader;
@@ -26,6 +27,7 @@ use Domain\Core\Agents\Support\SubagentRunnerResolver;
 use Domain\Delegation\Contracts\DispatchedTaskSource;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
+use Domain\Delegation\Dto\AgentChoice;
 use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Profiles\Contracts\ProfileContract;
@@ -47,6 +49,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private DriverRunStore $runs,
         private SubagentRunnerResolver $runners,
         private Journal $journal,
+        private AccountProviderRegistry $providers,
     ) {}
 
     /**
@@ -89,6 +92,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         DispatchRequest $request,
     ): DispatchedAgentData {
         $taskId = $data->taskName()->map(fn (string $name): string => $this->tasks()->idGivenBy($name, $parent));
+        $choice = AgentChoice::of($data, $profile, $this->providers);
         $mode = $data->modeFor($profile->writesFiles() && $this->worksInProject($origin));
         $runner = $this->runners->runnerForSubagentsOf($parent->actorId);
 
@@ -96,14 +100,14 @@ final readonly class DispatchAgentHandler extends CommandHandler
             ->map(static fn (SubagentRunner $runner): StartedConversationData => $runner->startSubagent(
                 $parent->actorId,
                 new SubagentStartOptions(
-                    $profile->driver,
-                    $profile->model,
-                    $profile->effort,
+                    $choice->driver,
+                    $choice->model,
+                    $choice->effort,
                     $data->role,
                     $mode->is(DispatchMode::Worktree),
                 ),
             ))
-            ->getOrCall(fn (): StartedConversationData => $this->startSubagent($profile, $data, $parent));
+            ->getOrCall(fn (): StartedConversationData => $this->startSubagent($choice, $data, $parent));
 
         $this->profiles->addAgent($profile->id, $conversation->agentActorId);
 
@@ -128,11 +132,11 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * Creates the subagent in the journal's containers, on the newest account of the profile's driver that the parent may use.
+     * Creates the subagent in the journal's containers, on the newest account of the chosen driver that the parent may use.
      */
-    private function startSubagent(ProfileContract $profile, DispatchAgentData $data, AgentContract $parent): StartedConversationData
+    private function startSubagent(AgentChoice $choice, DispatchAgentData $data, AgentContract $parent): StartedConversationData
     {
-        $accounts = $this->agents->accountsFor($parent->actorId, $profile->driver);
+        $accounts = $this->agents->accountsFor($parent->actorId, $choice->driver);
 
         $account = Option::fromValue($accounts->first())
             ->getOrThrow(DelegationRefused::noAccount());
@@ -140,9 +144,9 @@ final readonly class DispatchAgentHandler extends CommandHandler
         return $this->agents->startConversation(
             $account->id,
             label: $data->role,
-            driver: $profile->driver->agentDriver(),
-            model: $profile->model,
-            effort: $profile->effort,
+            driver: $choice->driver->agentDriver(),
+            model: $choice->model,
+            effort: $choice->effort,
             role: $data->role,
         );
     }

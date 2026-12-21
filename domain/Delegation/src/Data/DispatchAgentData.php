@@ -19,15 +19,15 @@ use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Optional;
 
 /**
- * What a parent gives agents_dispatch: the subagent's role, its work, where it works, a key that finds the same
- * dispatch again and the task it is for.
+ * What a parent gives agents_dispatch: the subagent's role, its work, the model and effort it runs on, where it works,
+ * a key that finds the same dispatch again and the task it is for.
  */
 final class DispatchAgentData extends CommandData
 {
     /**
      * The arguments the tool takes; any other is refused, so a caller never names a parent, project or folder.
      */
-    private const array ARGUMENTS = ['profile', 'role', 'work', 'workspaceMode', 'requestKey', 'task'];
+    private const array ARGUMENTS = ['profile', 'role', 'work', 'model', 'effort', 'workspaceMode', 'requestKey', 'task'];
 
     public function __construct(
         #[Trimmed]
@@ -35,6 +35,12 @@ final class DispatchAgentData extends CommandData
         public readonly string $role,
         #[Filled, Max(20000), Regex('/\S/u')]
         public readonly string $work,
+        #[Trimmed]
+        #[Filled, Max(64)]
+        public readonly string|Optional $model = new Optional(),
+        #[Trimmed]
+        #[Filled, Max(32)]
+        public readonly string|Optional $effort = new Optional(),
         public readonly DispatchMode|Optional $workspaceMode = new Optional(),
         #[Trimmed]
         #[Filled, Max(120)]
@@ -50,6 +56,8 @@ final class DispatchAgentData extends CommandData
     public static function new(
         string $role,
         string $work,
+        string|Optional $model = new Optional(),
+        string|Optional $effort = new Optional(),
         DispatchMode|Optional $workspaceMode = new Optional(),
         string|Optional $requestKey = new Optional(),
         string|Optional $task = new Optional(),
@@ -116,6 +124,26 @@ final class DispatchAgentData extends CommandData
         }
 
         return None::create();
+    }
+
+    /**
+     * The model the parent chose; none to run the profile's.
+     *
+     * @return Option<string>
+     */
+    public function modelChoice(): Option
+    {
+        return is_string($this->model) ? Some::create($this->model) : None::create();
+    }
+
+    /**
+     * The effort the parent chose; none to run the profile's, or the default of the chosen model's driver.
+     *
+     * @return Option<string>
+     */
+    public function effortChoice(): Option
+    {
+        return is_string($this->effort) ? Some::create($this->effort) : None::create();
     }
 
     /**

@@ -2,6 +2,8 @@ import { DispatchMode } from '../projects';
 export type DispatchAgentData = {
 readonly role: string,
 readonly work: string,
+readonly model?: string,
+readonly effort?: string,
 readonly workspaceMode?: DispatchMode,
 readonly requestKey?: string,
 readonly task?: string,

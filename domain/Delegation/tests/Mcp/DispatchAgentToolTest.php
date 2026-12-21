@@ -214,6 +214,36 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('agent_assignments', 0);
     }
 
+    public function test_the_model_and_effort_given_to_the_dispatch_win_over_the_profiles(): void
+    {
+        [$host] = $this->hostWithCheckout();
+
+        $this->dispatchAs($host, $this->mountedRunOf($host, 'claude'), [
+            'profile' => $this->readerProfile(),
+            'role' => 'Ada',
+            'work' => self::WORK,
+            'model' => 'gpt-6.3-astra',
+            'effort' => 'high',
+        ])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('agents', ['role' => 'Ada', 'model' => 'gpt-6.3-astra', 'effort' => 'high']);
+    }
+
+    public function test_a_model_no_account_runs_is_refused_with_the_models_there_are(): void
+    {
+        [$host] = $this->hostWithCheckout();
+
+        $response = $this->dispatchAs($host, $this->mountedRunOf($host, 'claude'), [
+            'profile' => $this->readerProfile(),
+            'role' => 'Ada',
+            'work' => self::WORK,
+            'model' => 'gpt-9',
+        ]);
+
+        $response->assertSee('gpt-6.1-terra');
+        $this->assertDatabaseCount('agents', 1);
+    }
+
     public function test_an_argument_the_tool_does_not_take_is_refused(): void
     {
         [$host] = $this->hostWithCheckout();

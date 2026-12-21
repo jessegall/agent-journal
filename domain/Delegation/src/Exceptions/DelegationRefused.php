@@ -36,6 +36,26 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a model that no driver runs.
+     *
+     * @param  list<string>  $models
+     */
+    public static function unknownModel(string $model, array $models): self
+    {
+        return new self('delegation.model', __('delegation.refused.model', ['model' => $model, 'models' => implode(', ', $models)]));
+    }
+
+    /**
+     * Refuses an effort the chosen model's driver does not have.
+     *
+     * @param  list<string>  $efforts
+     */
+    public static function unknownEffort(string $effort, array $efforts): self
+    {
+        return new self('delegation.effort', __('delegation.refused.effort', ['effort' => $effort, 'efforts' => implode(', ', $efforts)]));
+    }
+
+    /**
      * Refuses arguments the tool does not take.
      */
     public static function unknownArguments(): self
