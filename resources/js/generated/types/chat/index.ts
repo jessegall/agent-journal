@@ -320,6 +320,7 @@ readonly occurrence: string | null,
 readonly preview: string | null,
 readonly isInline: boolean,
 readonly openedRecord: string | null,
+readonly search: ChatSearchData | null,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record' | 'agent-messages' | 'subagent-message';
 export type ChatMessageRecordData = {
