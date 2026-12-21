@@ -19,7 +19,7 @@ spec:
     {{- end }}
   template:
     metadata:
-      labels: {journal-role: journal}
+      labels: {journal-role: journal, journal-answers: pages}
       annotations:
         journal-commit: {{ .Values.commit | quote }}
         journal-environment: {{ include (print $.Template.BasePath "/environment.yaml") . | sha256sum }}
@@ -32,8 +32,6 @@ spec:
       terminationGracePeriodSeconds: 1950
       nodeSelector: {{ .Values.nodeSelector | toJson }}
       volumes:
-        - {name: agent-docker-socket, emptyDir: {medium: Memory}}
-        - {name: credentials-socket, emptyDir: {medium: Memory}}
         - {name: journal-network, emptyDir: {}}
         - {name: release, configMap: {name: journal-release}}
         - {name: start, configMap: {name: journal-start}}
@@ -51,7 +49,7 @@ spec:
             - {name: work-data, mountPath: /work}
             - {name: installation-data, mountPath: /installation}
             - {name: credentials-data, mountPath: /sealed}
-            - {name: credentials-socket, mountPath: /run/journal-credentials}
+            - {name: installation-data, subPath: sockets/credentials, mountPath: /run/journal-credentials}
             - {name: journal-network, mountPath: /run/journal-network}
         - name: agent-docker
           image: {{ .Values.images.dind | quote }}
@@ -77,7 +75,7 @@ spec:
           volumeMounts:
             - {name: start, mountPath: /opt/journal, readOnly: true}
             - {name: journal-network, mountPath: /run/journal-network, readOnly: true}
-            - {name: agent-docker-socket, mountPath: /run/agent-docker}
+            - {name: installation-data, subPath: sockets/agent-docker, mountPath: /run/agent-docker}
             - {name: agent-docker-data, mountPath: /var/lib/docker}
             {{- include "journal.sharedFolders" . | nindent 12 }}
         - name: credentials
@@ -97,34 +95,9 @@ spec:
             failureThreshold: 24
           volumeMounts:
             - {name: credentials-data, mountPath: /srv/journal/credentials}
-            - {name: credentials-socket, mountPath: /run/journal-credentials}
+            - {name: installation-data, subPath: sockets/credentials, mountPath: /run/journal-credentials}
       containers:
-        - name: app
-          image: {{ .Values.images.app | quote }}
-          imagePullPolicy: {{ .Values.pullPolicy }}
-          command: ["sh", "/opt/journal/client.sh"]
-          args: ["sh", ".docker/app/serve.sh"]
-          resources: {{ .Values.resources.app | toJson }}
-          {{- include "journal.php" . | nindent 10 }}
-          ports: [{containerPort: 54706}]
-          startupProbe: {httpGet: {path: /up, port: 54706}, periodSeconds: 5, failureThreshold: 120}
-          readinessProbe: {httpGet: {path: /up, port: 54706}, periodSeconds: 3}
-          volumeMounts:
-            - {name: start, mountPath: /opt/journal, readOnly: true}
-            - {name: release, mountPath: /app/.installed-commit, subPath: commit, readOnly: true}
-            - {name: journal-network, mountPath: /run/journal-network, readOnly: true}
-            - {name: agent-docker-socket, mountPath: /run/agent-docker}
-            - {name: credentials-socket, mountPath: /run/journal-credentials}
-            - {name: installation-data, mountPath: /app/storage/installation, readOnly: true}
-            {{- range $path := list "reset" "resources" "github-cli" "updates" }}
-            - {name: installation-data, subPath: {{ $path }}, mountPath: /app/storage/installation/{{ $path }}}
-            {{- end }}
-            - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}
-            - {name: work-data, subPath: exports, mountPath: /app/project-exports}
-            - {name: work-data, subPath: driver-stdio, mountPath: /srv/journal/driver-stdio, readOnly: true}
-            {{- range $path := list "accounts" "session-skills" "uploads" }}
-            - {name: work-data, subPath: {{ $path }}, mountPath: /srv/journal/{{ $path }}}
-            {{- end }}
+        {{- include "journal.app" . | nindent 8 }}
         - name: scheduler
           image: {{ .Values.images.app | quote }}
           imagePullPolicy: {{ .Values.pullPolicy }}
@@ -134,7 +107,7 @@ spec:
           {{- include "journal.php" . | nindent 10 }}
           volumeMounts:
             - {name: start, mountPath: /opt/journal, readOnly: true}
-            - {name: agent-docker-socket, mountPath: /run/agent-docker}
+            - {name: installation-data, subPath: sockets/agent-docker, mountPath: /run/agent-docker}
             - {name: journal-network, mountPath: /run/journal-network, readOnly: true}
             - {name: work-data, subPath: driver-stdio, mountPath: /srv/journal/driver-stdio, readOnly: true}
         {{- range $worker := $workers }}

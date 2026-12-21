@@ -1,0 +1,38 @@
+{{- if has .Values.stage (list "serve" "update") }}
+# A second copy of the app, beside the one in the runtime pod. An update starts its new copy before the old one goes, so
+# the journal keeps answering while the runtime pod, which there can be only one of, restarts.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: app}
+spec:
+  replicas: 1
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 1, maxUnavailable: 0}}
+  selector: {matchLabels: {journal-role: app}}
+  template:
+    metadata:
+      labels: {journal-role: app, journal-answers: pages}
+      annotations:
+        journal-commit: {{ .Values.commit | quote }}
+        journal-environment: {{ include (print $.Template.BasePath "/environment.yaml") . | sha256sum }}
+    spec:
+      {{- include "journal.pod" . | nindent 6 }}
+      securityContext:
+        {{- with .Values.appArmor }}
+        appArmorProfile: {type: {{ . }}}
+        {{- end }}
+      nodeSelector: {{ .Values.nodeSelector | toJson }}
+      # It shares the volumes of the runtime pod, which only pods on one node can.
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {journal-role: journal}}
+      volumes:
+        - {name: release, configMap: {name: journal-release}}
+        - {name: start, configMap: {name: journal-start}}
+        - {name: journal-network, emptyDir: {}}
+        - {name: work-data, persistentVolumeClaim: {claimName: work-data-journal-0}}
+        - {name: installation-data, persistentVolumeClaim: {claimName: installation-data-journal-0}}
+      containers:
+        {{- include "journal.app" . | nindent 8 }}
+{{- end }}
