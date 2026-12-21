@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Commands;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Models\Process;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
@@ -15,8 +16,9 @@ use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
-use Domain\Chat\Docking\DockableProcess;
+use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Jobs\CloseRecordDockLater;
+use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -107,15 +109,15 @@ final class UndockItemsTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $processId = $this->commandIn($inboxId, 'call-1');
 
-        $this->nameProcessServer($processId);
+        $dockable = new ImmediateDockable(RecordReference::to(Process::class, $processId));
 
-        $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
+        $this->dispatch(new DockRecordCommand($inboxId, $dockable));
 
         $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::new(0)));
 
         Queue::assertPushed(
             CloseRecordDockLater::class,
-            static fn (CloseRecordDockLater $job): bool => $job->delay === DockableProcess::SECONDS,
+            static fn (CloseRecordDockLater $job): bool => $job->delay === ExpireEndedProcessDock::SECONDS,
         );
     }
 
@@ -126,7 +128,9 @@ final class UndockItemsTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $processId = $this->commandIn($inboxId, 'call-2');
 
-        $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
+        $dockable = new ImmediateDockable(RecordReference::to(Process::class, $processId));
+
+        $this->dispatch(new DockRecordCommand($inboxId, $dockable));
 
         $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::new(2)));
 

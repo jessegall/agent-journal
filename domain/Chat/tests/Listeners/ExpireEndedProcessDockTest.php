@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Models\Process;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
-use Domain\Chat\Docking\DockableProcess;
+use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -30,7 +32,7 @@ final class ExpireEndedProcessDockTest extends EngineTestCase
 
         Queue::assertPushed(
             CloseRecordDockLater::class,
-            static fn (CloseRecordDockLater $job): bool => $job->delay === DockableProcess::SECONDS,
+            static fn (CloseRecordDockLater $job): bool => $job->delay === ExpireEndedProcessDock::SECONDS,
         );
     }
 
@@ -65,9 +67,9 @@ final class ExpireEndedProcessDockTest extends EngineTestCase
         $inboxId = $this->workingChat();
         $processId = $this->commandIn($inboxId, 'call-1');
 
-        $this->nameProcessServer($processId);
+        $dockable = new ImmediateDockable(RecordReference::to(Process::class, $processId));
 
-        $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
+        $this->dispatch(new DockRecordCommand($inboxId, $dockable));
 
         return $processId;
     }

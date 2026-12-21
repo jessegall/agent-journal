@@ -57,7 +57,6 @@ use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Chat\Http\Pages\FilesIndexPage;
 use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Domain\Chat\Listeners\ClearAgentActivity;
-use Domain\Chat\Listeners\DockProcessOfChat;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
@@ -178,7 +177,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             DriverRunStopRequested::class => [MarkStoppedRun::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
             MessageCreated::class => [NameChatByFirstMessage::class],
-            ProcessCreated::class => [MarkProcessOfChat::class, DockProcessOfChat::class],
+            ProcessCreated::class => [MarkProcessOfChat::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],
         ];
     }

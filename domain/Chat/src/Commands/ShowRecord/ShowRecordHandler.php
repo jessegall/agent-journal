@@ -37,7 +37,7 @@ final readonly class ShowRecordHandler extends CommandHandler
 
         $mark = ChatMark::create($actor, $inbox, $writer, None::create(), $data);
 
-        yield new DockRecordWhenReady($command->inboxId, $command->dockable, 0);
+        yield new DockRecordWhenReady($command->inboxId, $command->dockable);
 
         return $mark;
     }

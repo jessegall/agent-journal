@@ -28,8 +28,6 @@ use Domain\Questions\Models\Question;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
-use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\WritesRecords;
 
 trait SeedsDockItems
 {
@@ -143,14 +141,5 @@ trait SeedsDockItems
         $request = $this->dispatch(new RecordHookCallCommand($runId, $hookCall, HookResponse::neutral()));
 
         return Process::query()->withToolCall($runId, $request->id)->firstOrFail();
-    }
-
-    /**
-     * Gives the process the name of a server, as a background process has.
-     */
-    #[WritesRecords('a process named like a server, which a recorded hook call never names')]
-    protected function nameProcessServer(string $processId): void
-    {
-        DB::table('processes')->where('id', $processId)->update(['name' => 'server']);
     }
 }

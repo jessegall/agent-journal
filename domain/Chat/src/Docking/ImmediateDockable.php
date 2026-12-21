@@ -26,10 +26,4 @@ final readonly class ImmediateDockable implements Dockable
     {
         return $this->isWaiting;
     }
-
-    #[Override]
-    public function dockDelaySeconds(): int
-    {
-        return 0;
-    }
 }

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
+use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Events\ProcessFinished;
-use Domain\Chat\Docking\DockableProcess;
+use App\Engine\Shell\Models\Process;
 use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Models\DockItem;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -17,6 +18,11 @@ use Illuminate\Contracts\Bus\Dispatcher;
 #[DisplayOnly]
 final readonly class ExpireEndedProcessDock
 {
+    /**
+     * The seconds the cards of a command stay after it ended well.
+     */
+    public const int SECONDS = 5;
+
     public function __construct(private Dispatcher $jobs) {}
 
     /**
@@ -25,16 +31,22 @@ final readonly class ExpireEndedProcessDock
      */
     public function handle(ProcessFinished $finished): void
     {
-        $dockable = new DockableProcess($finished->processId);
-        $record = $dockable->record();
+        $process = Process::query()->whereKey($finished->processId)->option();
+        $record = RecordReference::to(Process::class, $finished->processId);
         $versions = DockItem::query()->openOfRecord($record)->pluck('version', 'id')->all();
 
-        if ($versions === []) {
+        if ($versions === [] || $process->filter(self::isEndedWell(...))->isEmpty()) {
             return;
         }
 
-        foreach ($dockable->closeDelaySeconds() as $delay) {
-            $this->jobs->dispatch(new CloseRecordDockLater($record->toText(), $versions, $delay));
-        }
+        $this->jobs->dispatch(new CloseRecordDockLater($record->toText(), $versions, self::SECONDS));
+    }
+
+    /**
+     * Whether the command ended well.
+     */
+    private static function isEndedWell(Process $process): bool
+    {
+        return $process->hasSucceeded();
     }
 }

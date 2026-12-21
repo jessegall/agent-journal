@@ -172,16 +172,6 @@ final class Process extends RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the process still runs or ran at least the given seconds.
-     */
-    public function hasRunFor(int $seconds): bool
-    {
-        $endedAt = $this->status->is(ProcessStatus::Running) ? now() : $this->updated_at;
-
-        return $this->created_at !== null && $this->created_at->diffInSeconds($endedAt) >= $seconds;
-    }
-
-    /**
      * Whether the process ended and ended well, with code 0.
      */
     public function hasSucceeded(): bool

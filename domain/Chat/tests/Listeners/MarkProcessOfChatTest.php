@@ -5,28 +5,26 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Drivers\ShellCall;
-use Domain\Chat\Jobs\DockRecordWhenReady;
+use App\Engine\Options\None;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Data\FinishProcessData;
+use Domain\Chat\Enums\ProcessOutcome;
 use Domain\Chat\Listeners\MarkProcessOfChat;
+use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use Override;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
 #[ListenerTest(MarkProcessOfChat::class)]
 final class MarkProcessOfChatTest extends EngineTestCase
 {
+    use OpensMarks;
     use SeedsDockItems;
-
-    #[Override]
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Queue::fake([DockRecordWhenReady::class]);
-    }
 
     public function test_a_command_of_a_chat_run_is_marked_in_that_chat_with_its_command(): void
     {
@@ -63,5 +61,76 @@ final class MarkProcessOfChatTest extends EngineTestCase
         $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
 
         $this->assertDatabaseMissing('chat_marks', ['mark_key' => MarkRegistry::PROCESS]);
+    }
+
+    public function test_a_command_docks_nothing_by_itself_and_its_dialog_docks_it_in_its_chat(): void
+    {
+        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn(None::create());
+
+        $chatId = $this->workingChat();
+
+        $this->commandIn($chatId, 'call-1');
+
+        $mark = $this->processMarkIn($chatId);
+
+        $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
+
+        $this->post($this->dialogOf($mark)->action->get()->href->get())->assertRedirect();
+
+        $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
+        $this->assertTrue($this->dialogOf($mark)->action->isEmpty());
+    }
+
+    public function test_a_command_of_a_chat_run_is_marked_with_its_command_and_opens_running_with_its_command(): void
+    {
+        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn(None::create());
+
+        $chatId = $this->workingChat();
+
+        $this->commandIn($chatId, 'call-1');
+
+        $mark = $this->processMarkIn($chatId);
+        $dialog = $this->dialogOf($mark);
+
+        $this->assertSame('make', $mark->preview->get());
+        $this->assertSame('make', $dialog->content->get()->command);
+        $this->assertTrue($dialog->isRunning);
+        $this->assertSame(ProcessOutcome::Running->label(), $dialog->status->get());
+    }
+
+    public function test_a_finished_command_settles_on_its_outcome_by_its_exit_code(): void
+    {
+        $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn(None::create());
+
+        $outcomes = [
+            ProcessOutcome::Finished->label() => FinishProcessData::new(output: 'done'),
+            ProcessOutcome::Success->label() => FinishProcessData::new(0, 'done'),
+            ProcessOutcome::Failed->label() => FinishProcessData::new(127, 'missing'),
+        ];
+
+        foreach ($outcomes as $label => $data) {
+            $chatId = $this->workingChat();
+            $processId = $this->commandIn($chatId, "call-{$label}");
+
+            $this->dispatch(new FinishProcessCommand($processId, $data));
+
+            $dialog = $this->dialogOf($this->processMarkIn($chatId));
+
+            $this->assertFalse($dialog->isRunning);
+            $this->assertSame($label, $dialog->status->get());
+            $this->assertSame($data->output->get(), $dialog->content->get()->output->get());
+        }
+    }
+
+    /**
+     * The line of the command in the chat.
+     */
+    private function processMarkIn(string $chatId): ChatMark
+    {
+        $marks = ChatMark::query()->inInbox($chatId)->firstUpTo(20)->get();
+
+        return $marks->firstOrFail(
+            static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === MarkRegistry::PROCESS,
+        );
     }
 }

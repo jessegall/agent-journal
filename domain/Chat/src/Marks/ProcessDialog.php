@@ -6,22 +6,28 @@ namespace Domain\Chat\Marks;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\Models\Process;
+use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
 use App\Http\Dialogs\Enums\DialogHeight;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Attributes\OpensAtHeight;
+use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Contracts\MarkDialog;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Data\ProcessMarkData;
 use Domain\Chat\Enums\ProcessOutcome;
+use Domain\Chat\Models\DockItem;
 use Domain\Chat\Resources\ChatMarkResource;
 use Override;
 
 /**
  * Opens the mark of a command: the command line, how long it ran, the last lines it printed and what
- * became of it, read again while it runs; the summary alone for a process that is gone or not of the mark's run.
+ * became of it, read again while it runs, with Dock to keep it in view; the summary alone for a process that is gone or not of the mark's run.
  */
 #[OpensAtHeight(DialogHeight::Tall)]
 final readonly class ProcessDialog implements MarkDialog
@@ -79,8 +85,30 @@ final readonly class ProcessDialog implements MarkDialog
         $content = ProcessMarkData::fromObservation($seen, CarbonImmutable::now());
         $component = PageComponentData::ofPage(self::class, self::COMPONENT);
 
-        $dialog = MarkDialogData::content($mark, $component, $content, None::create());
+        $dock = self::dockActionOf($mark, $seen->process->id);
+        $dialog = MarkDialogData::content($mark, $component, $content, $dock);
 
         return $dialog->withStatus($outcome->is(ProcessOutcome::Running), $outcome->label());
+    }
+
+    /**
+     * The action that docks the command in the mark's chat; none while its card is there.
+     *
+     * @param  ChatMarkResource  $mark
+     * @param  string  $processId
+     * @return Option<PageActionData>
+     */
+    private static function dockActionOf(ChatMarkResource $mark, string $processId): Option
+    {
+        $record = RecordReference::to(Process::class, $processId);
+
+        if (DockItem::query()->openIn($mark->inboxId)->openOfRecord($record)->exists()) {
+            return None::create();
+        }
+
+        $label = __('chat.mark_dialog.dock');
+        $values = ['record' => $record->toText()];
+
+        return new Some(PageActionData::ofCommand($label, CreateDockItemCommand::class, $mark->inboxId, $values));
     }
 }
