@@ -20,11 +20,11 @@ final readonly class CreateChatPinHandler extends CommandHandler
     /**
      * Creates the pin, or puts the one that opens the same first again.
      */
-    public function handle(Actor $actor, InboxContract $inbox, CreateChatPinData $data): ChatPin
+    public function handle(CreateChatPinCommand $command, Actor $actor, InboxContract $inbox, CreateChatPinData $data): ChatPin
     {
         $space = $this->spaces->spaceFor($actor, $inbox, $data->destination);
 
-        foreach (ChatPin::query()->opening($inbox->id, $data->destination)->option() as $pin) {
+        foreach (ChatPin::query()->opening($command->inboxId, $data->destination)->option() as $pin) {
             $pin->pinAgain($actor, $space, $data);
 
             return $pin;
