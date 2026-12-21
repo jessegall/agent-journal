@@ -110,3 +110,6 @@ compose.exports.yaml
 # The designs: kept locally to look at, never committed. A designer may still save under docs/designs.
 /designs/
 /docs/designs/
+
+# A backup of an older journal of this project
+/.journal.bak*
