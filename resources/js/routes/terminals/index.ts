@@ -135,6 +135,37 @@ processes.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \Domain\Terminals\Http\Controllers\TakeWaitingSubagentsController::__invoke
+* @route '/hooks/journal/terminal-subagents'
+*/
+export const subagents = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: subagents.url(options),
+    method: 'post',
+})
+
+subagents.definition = {
+    methods: ["post"],
+    url: '/hooks/journal/terminal-subagents',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\TakeWaitingSubagentsController::__invoke
+* @route '/hooks/journal/terminal-subagents'
+*/
+subagents.url = (options?: RouteQueryOptions) => {
+    return subagents.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\TakeWaitingSubagentsController::__invoke
+* @route '/hooks/journal/terminal-subagents'
+*/
+subagents.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: subagents.url(options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Terminals\Http\Controllers\SignTerminalChatController::__invoke
 * @route '/terminal/sessions/sign'
 */
@@ -203,6 +234,7 @@ const terminals = {
     client: Object.assign(client, client),
     wake: Object.assign(wake, wake),
     processes: Object.assign(processes, processes),
+    subagents: Object.assign(subagents, subagents),
     sign: Object.assign(sign, sign),
     end: Object.assign(end, end),
 }

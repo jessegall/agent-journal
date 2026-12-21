@@ -33,7 +33,8 @@ main() {
     while true; do
         if [ "$generated" = 0 ] || detect_model_changes "$stamp"; then
             wait_for_quiet detect_model_changes record_models "$pending"
-            if php tools/refactor relation-api --apply; then
+            # Without a time limit: cut off on a busy machine, it would start over and keep that machine busy.
+            if php -d max_execution_time=0 tools/refactor relation-api --apply; then
                 cp "$pending" "$stamp"
                 generated=1
             fi
