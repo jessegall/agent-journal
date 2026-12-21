@@ -735,7 +735,7 @@ return [
     'pages.settings.system_log.first_label' => 'First logged',
     'pages.settings.system_log.last_label' => 'Last logged',
     'pages.settings.system_log.message_label' => 'Message',
-    'pages.settings.system_log.no_match' => 'Nothing found.',
+    'pages.settings.system_log.no_match' => 'No matches',
     'pages.settings.system_log.search_label' => 'Search log',
     'pages.settings.system_log.severity_label' => 'Severity',
     'pages.settings.system_log.source_label' => 'From',
