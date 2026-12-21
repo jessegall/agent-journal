@@ -19,7 +19,7 @@ function select(options: readonly { value: string; label: string }[]) {
 }
 
 function highlighted(view: ReturnType<typeof select>): string[] {
-    return view.findAll('[role="option"][aria-selected="true"]').map((option) => option.text());
+    return view.findAll('[role="option"][data-highlighted]').map((option) => option.text());
 }
 
 function shownLabels(view: ReturnType<typeof select>): string[] {
@@ -44,6 +44,27 @@ describe("Select", () => {
 
         expect(view.emitted("update:modelValue")?.[0]).toEqual(["green"]);
         expect(view.get("button").attributes("aria-expanded")).toBe("false");
+    });
+
+    it("says which option is chosen, and gives one that opens a dialog no circle", async () => {
+        const dialog = { url: "/colors/new" } as never;
+        const view = mount(Select<string>, {
+            attachTo: document.body,
+            props: { options: [...colors, { value: "new", label: "New color", dialog }], modelValue: "green" },
+        });
+
+        await view.get("button").trigger("click");
+        await flushPromises();
+
+        const options = view.findAll('[role="option"]');
+
+        expect(options.map((option) => option.attributes("aria-selected"))).toEqual([
+            "false",
+            "true",
+            "false",
+            "false",
+        ]);
+        expect(options.map((option) => option.find("[data-choice-mark]").exists())).toEqual([true, true, true, false]);
     });
 
     it("opens a long list with a search field that narrows it and says when nothing matches", async () => {

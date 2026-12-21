@@ -193,6 +193,7 @@ function passOrOpen(event: KeyboardEvent): void {
             keeps-mounted
             closes-on-scroll
             closes-on-tab
+            sheet-on-phone
             @placed="startList"
             @closed="forgetSearch"
         >
@@ -265,6 +266,7 @@ function passOrOpen(event: KeyboardEvent): void {
                             :icon="option.icon"
                             :tall="hasLines"
                             :quiet="option.value === '' || Boolean(option.dialog)"
+                            :opens="Boolean(option.dialog)"
                             :chosen="option.value === value"
                             :active="optionId(option) === activeId"
                             :keyed="isKeyed"

@@ -100,7 +100,7 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
         :disabled="isLink ? undefined : disabled || pending"
         :id="id"
         :role="role"
-        :aria-selected="option ? isActive : undefined"
+        :aria-selected="option ? (checked ?? isActive) : undefined"
         :aria-checked="checked === undefined || option ? undefined : checked"
         :aria-busy="pending || undefined"
         tabindex="-1"
