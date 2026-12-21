@@ -25,11 +25,14 @@ use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UndoTaskProjects\UndoTaskProjectsCommand;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
 use Domain\Tasks\Http\Filters\TaskListFilter;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
+use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Support\TaskChoices;
 use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Database\Eloquent\Builder;
@@ -234,7 +237,11 @@ abstract class TasksPageLayout extends ListPageLayout
     {
         $primary = PageActionData::draft(__('tasks.actions.label'), DialogReferenceData::to(CreateTaskCommand::class));
 
-        return PageActionSetData::withPrimary($primary);
+        $menuActions = $this->oldTaskActions();
+
+        return $menuActions === []
+            ? PageActionSetData::withPrimary($primary)
+            : PageActionSetData::withMenu($primary, $menuActions);
     }
 
     /**
@@ -291,6 +298,10 @@ abstract class TasksPageLayout extends ListPageLayout
             ->map(self::stateLineOf(...));
 
         return [
+            ReaderSectionData::from([
+                'title' => __('tasks.old_tasks.section'),
+                'lines' => $this->oldTaskLines(),
+            ]),
             ReaderSectionData::counted(__('tasks.landing.needs_holder'), $needing->values()->all()),
             ReaderSectionData::counted(__('tasks.landing.waiting'), $waiting->values()->all()),
             ReaderSectionData::counted(__('tasks.landing.working'), $working->values()->all()),
@@ -445,5 +456,92 @@ abstract class TasksPageLayout extends ListPageLayout
             'value' => (string) $priority->value,
             'label' => $priority->label(),
         ]);
+    }
+
+    /**
+     * Choosing the projects of older tasks while some have none, and undoing each choice of the last days.
+     *
+     * @return list<PageActionData>
+     */
+    private function oldTaskActions(): array
+    {
+        if (! $this->showsAll()) {
+            return [];
+        }
+
+        $choose = Task::query()->ofUnknownProject()->exists() ? [self::chooseProjectsAction()] : [];
+
+        $undo = TaskProjectChoice::query()->undoable()->latest('id')->get()->map(
+            static fn (TaskProjectChoice $choice): PageActionData => self::undoOf(
+                $choice,
+                trans_choice('tasks.old_tasks.undo_of', $choice->taskCount()),
+            ),
+        );
+
+        return [...$choose, ...array_values($undo->all())];
+    }
+
+    /**
+     * Takes back the projects of one choice.
+     */
+    private static function undoOf(TaskProjectChoice $choice, string $label): PageActionData
+    {
+        return PageActionData::ofCommand($label, UndoTaskProjectsCommand::class, $choice->id, []);
+    }
+
+    /**
+     * Whether the page shows the tasks of every holder and every project.
+     */
+    private function showsAll(): bool
+    {
+        return $this->shownHolder()->isEmpty() && $this->shownProject()->isEmpty();
+    }
+
+    /**
+     * Opens the dialog that chooses the projects of older tasks.
+     */
+    private static function chooseProjectsAction(): PageActionData
+    {
+        return PageActionData::dialog(
+            __('tasks.old_tasks.choose'),
+            DialogReferenceData::to(ChooseTaskProjectsDialog::class),
+        );
+    }
+
+    /**
+     * How many older tasks can get a project, and what was chosen in the last days with the way to undo it.
+     *
+     * @return list<ReaderLineData>
+     */
+    private function oldTaskLines(): array
+    {
+        if (! $this->showsAll()) {
+            return [];
+        }
+
+        $count = Task::query()->ofUnknownProject()->count();
+        $choices = TaskProjectChoice::query()->undoable()->latest('id')->get();
+
+        $waiting = $count === 0 ? [] : [ReaderLineData::withLineAndAction(
+            trans_choice('tasks.old_tasks.waiting', $count),
+            __('tasks.old_tasks.waiting_line'),
+            self::chooseProjectsAction(),
+        )];
+
+        return [...$waiting, ...array_values($choices->map($this->choiceLineOf(...))->all())];
+    }
+
+    /**
+     * How many tasks got a project at once, when and by whom, with Undo.
+     */
+    private function choiceLineOf(TaskProjectChoice $choice): ReaderLineData
+    {
+        $line = implode(' · ', [$this->names->nameOf($choice->actor_id), $choice->created_at?->ago()]);
+
+        return ReaderLineData::withLineAndAction(
+            trans_choice('tasks.old_tasks.chosen', $choice->taskCount()),
+            $line,
+            self::undoOf($choice, __('tasks.old_tasks.undo')),
+        );
     }
 }

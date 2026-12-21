@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use Override;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -32,6 +33,7 @@ final class CreationOptionData extends JournalData implements InstanceComparator
      * @param  bool  $isUnavailable
      * @param  Option<Icon>  $icon
      * @param  Option<DialogReferenceData>  $dialog  the dialog it opens in place of being chosen
+     * @param  string|Optional  $group  the name the option stands under, with the others of it
      */
     public function __construct(
         public readonly string $value,
@@ -41,6 +43,7 @@ final class CreationOptionData extends JournalData implements InstanceComparator
         public readonly bool $isUnavailable = false,
         public readonly Option $icon = new None(),
         public readonly Option $dialog = new None(),
+        public readonly string|Optional $group = new Optional(),
     ) {}
 
     /**
@@ -49,6 +52,14 @@ final class CreationOptionData extends JournalData implements InstanceComparator
     public static function under(string $parentValue, string $value, string $label): self
     {
         return new self($value, $label, new Some($parentValue));
+    }
+
+    /**
+     * The option under the name, with the others of it.
+     */
+    public function inGroup(string $name): self
+    {
+        return clone ($this, ['group' => $name]);
     }
 
     /**

@@ -55,6 +55,11 @@ conversation?: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ChooseTaskProjectsData = {
+readonly proposed: string[],
+readonly project: string,
+readonly others: string[],
+};
 export type CreateTaskData = {
 readonly title: string,
 readonly brief: string | null,
@@ -165,6 +170,13 @@ readonly lineType: string | null,
 readonly section: string | null,
 };
 export type TaskPriority = 10 | 20 | 30 | 40;
+export type TaskProjectChoiceResource = {
+readonly id: string,
+readonly actorId: string,
+readonly taskChanges: Record<string, number>,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type TaskReaderData = {
 readonly title: string,
 readonly icon?: Icon,
@@ -200,6 +212,7 @@ readonly holderActorId: string | null,
 readonly projectId: string | null,
 readonly needsHolder: boolean,
 readonly isProjectKnown: boolean,
+readonly projectChanges: number,
 readonly number: number,
 readonly title: string,
 readonly brief: string | null,

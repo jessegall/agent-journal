@@ -460,6 +460,7 @@ readonly note: string | null,
 readonly isUnavailable: boolean,
 readonly icon: Icon | null,
 readonly dialog: DialogReferenceData | null,
+readonly group?: string,
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {

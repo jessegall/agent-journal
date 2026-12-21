@@ -147,6 +147,14 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
+     * An agent chose the projects of older tasks, or took that back.
+     */
+    public static function onlyUsers(): self
+    {
+        return new self('task.only_users', __('tasks.refused.only_users'));
+    }
+
+    /**
      * The refusal for an actor that is neither a user nor an agent that is there.
      */
     public static function strangeActor(): self

@@ -162,6 +162,24 @@ return [
 
     'navigation.label' => 'Tasks',
 
+    // ----------[ Old Tasks ]----------
+
+    'old_tasks.choose' => 'Choose projects',
+    'old_tasks.chosen' => '{1} :count task got its project|[2,*] :count tasks got their project',
+    'old_tasks.later' => 'Choose later',
+    'old_tasks.none_chosen' => 'No task chosen.',
+    'old_tasks.others' => 'Which of the other tasks',
+    'old_tasks.project' => 'Project of the other tasks',
+    'old_tasks.proposed' => 'Tasks that get the project they were made in',
+    'old_tasks.proposed_hint' => 'The agent worked in this project when it made the task. Take out what is wrong.',
+    'old_tasks.section' => 'Projects of older tasks',
+    'old_tasks.submit' => 'Save projects',
+    'old_tasks.title' => 'Choose the projects of older tasks',
+    'old_tasks.undo' => 'Undo',
+    'old_tasks.undo_of' => '{1} Undo the project of :count task|[2,*] Undo the projects of :count tasks',
+    'old_tasks.waiting' => '{1} :count task can get a project|[2,*] :count tasks can get a project',
+    'old_tasks.waiting_line' => 'Until then, the journal starts none of them by itself.',
+
     // ----------[ Priority ]----------
 
     'priority.label.critical' => 'Critical',
@@ -227,6 +245,7 @@ return [
     'refused.native_receiver' => ':name is a subagent of the program of :parent and ends with one answer, so it cannot have a task. Give it to :parent.',
     'refused.needs_holder' => 'Whoever had task :number is gone. Only the user can give it to somebody.',
     'refused.not_open' => 'Task :number is :status. Only an open task can be taken.',
+    'refused.only_users' => 'Only a user can choose the projects of older tasks.',
     'refused.other_project' => 'Task :task is for :project, and you do not work there now. An agent that works there can do it.',
     'refused.project_gone' => 'There is no such project. Find the id of a project with projects_index, or give none.',
     'refused.project_in_use' => '{1} This project still has an unfinished task. Only a user can delete it, and chooses where the task goes.|[2,*] This project still has :count unfinished tasks. Only a user can delete it, and chooses where they go.',

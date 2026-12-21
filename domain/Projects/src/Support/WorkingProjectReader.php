@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use Closure;
 use Domain\Projects\Contracts;
 use Domain\Projects\Contracts\WorkingProjectSource;
 use Domain\Projects\Models\Project;
@@ -27,23 +28,57 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
     #[Override]
     public function projectOf(string $actorId): Option
     {
-        return $this->projectElsewhereOf($actorId)
+        return $this->elsewhere(static fn (WorkingProjectSource $source): Option => $source->projectIdOf($actorId))
             ->orElse($this->projectOfRunOf($actorId))
             ->orElse($this->linkedProjectOf($actorId))
-            ->flatMap(static fn (string $id): Option => Project::query()->whereKey($id)->option())
+            ->flatMap(self::holdingIdOf(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function projectOfRun(DriverRun $run): Option
+    {
+        return $this->elsewhere(static fn (WorkingProjectSource $source): Option => $source->projectIdOfRun($run))
+            ->orElse(self::checkoutProjectOf($run))
+            ->flatMap(self::holdingIdOf(...));
+    }
+
+    /**
+     * The project of the folder the run mounted, also when that is gone.
+     *
+     * @param  DriverRun  $run
+     * @return Option<string>
+     */
+    private static function checkoutProjectOf(DriverRun $run): Option
+    {
+        return ProjectCheckout::query()->mountedBy($run)->option()
+            ->map(static fn (ProjectCheckout $checkout): string => $checkout->project_id);
+    }
+
+    /**
+     * The id of the project, or of the one that holds its folder; none when it is gone.
+     *
+     * @param  string  $projectId
+     * @return Option<string>
+     */
+    private static function holdingIdOf(string $projectId): Option
+    {
+        return Project::query()->whereKey($projectId)->option()
             ->map(static fn (Project $project): string => $project->holdingProject()->id);
     }
 
     /**
-     * The project another part of the journal knows the agent works in.
+     * The project another part of the journal knows.
      *
-     * @param  string  $actorId
+     * @param  Closure(WorkingProjectSource): Option<string>  $asked
      * @return Option<string>
      */
-    private function projectElsewhereOf(string $actorId): Option
+    private function elsewhere(Closure $asked): Option
     {
         $sources = $this->journal->extensions()->implementing(WorkingProjectSource::class)->make();
-        $ids = array_map(static fn (WorkingProjectSource $source): array => [...$source->projectIdOf($actorId)], $sources);
+        $ids = array_map(static fn (WorkingProjectSource $source): array => [...$asked($source)], $sources);
 
         return Option::fromArraysValue(array_merge(...$ids), 0);
     }

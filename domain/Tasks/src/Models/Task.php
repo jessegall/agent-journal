@@ -48,6 +48,7 @@ use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
 use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
@@ -73,6 +74,7 @@ use Override;
  * @property bool $needs_holder
  * @property ClearableOption<string> $project_id
  * @property bool $is_project_known
+ * @property int $project_changes
  * @property int $number
  * @property string $title
  * @property ClearableOption<string> $brief
@@ -110,7 +112,7 @@ use Override;
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskEvent::class)]
-#[Dialog(GiveTaskDialog::class, MoveTaskDialog::class)]
+#[Dialog(GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
 #[Mentionable(['task'], [
     'number' => ColumnMatch::Number,
@@ -142,6 +144,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         'priority' => TaskPriority::Normal->value,
         'needs_holder' => false,
         'is_project_known' => true,
+        'project_changes' => 0,
     ];
 
     /**
@@ -259,6 +262,31 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     public function joinProject(string $holdingProjectId): void
     {
         $this->putIn(new Some($holdingProjectId));
+    }
+
+    /**
+     * Writes down the project a user chose for a task from before tasks had one; work on it goes on as it was.
+     *
+     * @param  Option<string>  $projectId  none for a task outside every project
+     */
+    public function chooseProject(Option $projectId): void
+    {
+        $this->putIn($projectId);
+    }
+
+    /**
+     * Leaves the task without a chosen project again, as before the user chose one.
+     */
+    public function forgetProject(): void
+    {
+        $this->project_id->clear();
+
+        $this->is_project_known = false;
+        $this->project_changes += 1;
+
+        $this->unsetRelation('project');
+
+        $this->saveChange();
     }
 
     /**
@@ -604,6 +632,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $this->project_id = $projectId->getOrElse(null);
         $this->is_project_known = true;
+        $this->project_changes += 1;
 
         $this->unsetRelation('project');
 

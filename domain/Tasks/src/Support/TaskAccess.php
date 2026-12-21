@@ -123,4 +123,14 @@ final readonly class TaskAccess
     {
         return $this->agents->findMany(AgentFilters::above($actor->actorId()))->isNotEmpty();
     }
+
+    /**
+     * Refuses everyone but a user.
+     */
+    public function assertIsUser(Actor $actor): void
+    {
+        if (! $this->users->includes($actor)) {
+            throw TaskRefused::onlyUsers();
+        }
+    }
 }

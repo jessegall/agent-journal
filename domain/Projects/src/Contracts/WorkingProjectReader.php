@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Contracts;
 
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects;
 use Illuminate\Container\Attributes\Bind;
 
@@ -22,4 +23,12 @@ interface WorkingProjectReader
      * @return Option<string>
      */
     public function projectOf(string $actorId): Option;
+
+    /**
+     * The id of the project the run works or worked in; none when that is not certain.
+     *
+     * @param  DriverRun  $run
+     * @return Option<string>
+     */
+    public function projectOfRun(DriverRun $run): Option;
 }

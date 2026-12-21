@@ -27,6 +27,7 @@ use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\ProjectsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
+use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -37,6 +38,7 @@ use Domain\Tasks\Commands\MoveTasksOfProject\MoveTasksOfProjectCommand;
 use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
+use Domain\Tasks\Commands\UndoTaskProjects\UndoTaskProjectsCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskEnded;
@@ -70,6 +72,7 @@ use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Mcp\Tools\MoveTaskTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Scripting\StatusEnum;
 use Domain\Tasks\Scripting\TaskCreatedTrigger;
@@ -82,7 +85,7 @@ use Override;
  * The Tasks domain: units of work and their logs.
  */
 #[Registers(
-    models: ['task' => Task::class],
+    models: ['task' => Task::class, 'task_project_choice' => TaskProjectChoice::class],
     commands: [
         CreateTaskCommand::class,
         UpdateTaskCommand::class,
@@ -94,6 +97,8 @@ use Override;
         ReturnTasksCommand::class,
         MoveTaskCommand::class,
         MoveTasksOfProjectCommand::class,
+        ChooseTaskProjectsCommand::class,
+        UndoTaskProjectsCommand::class,
         JoinTasksOfProjectCommand::class,
         CreateTaskLogCommand::class,
     ],

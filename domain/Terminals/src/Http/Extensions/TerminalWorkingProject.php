@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Extensions;
 
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Contracts\WorkingProjectSource;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
@@ -21,6 +22,16 @@ final readonly class TerminalWorkingProject implements WorkingProjectSource
     public function projectIdOf(string $actorId): Option
     {
         return TerminalChat::query()->forAgent($actorId)->connected()->option()
+            ->map(static fn (TerminalChat $chat): string => $chat->project_id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function projectIdOfRun(DriverRun $run): Option
+    {
+        return TerminalChat::query()->ofRunInTerminal($run)->option()
             ->map(static fn (TerminalChat $chat): string => $chat->project_id);
     }
 }
