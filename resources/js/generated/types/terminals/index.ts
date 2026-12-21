@@ -14,6 +14,11 @@ readonly startCode: string,
 readonly tabChoices: Record<string, string>,
 readonly skipsPermissions: boolean,
 readonly canType: boolean,
+readonly parentActorId: string | null,
+};
+export type OpenedLocalRun = {
+readonly run: undefined,
+readonly token: string,
 };
 export type RequestTerminalChatContinuationData = {
 readonly continueCode: string,
@@ -64,6 +69,7 @@ readonly agentActorId: string,
 readonly inboxId: string,
 readonly projectId: string,
 readonly driverRunId: string,
+readonly parentActorId: string | null,
 readonly startCode: string,
 readonly createdAt: string,
 readonly updatedAt: string,

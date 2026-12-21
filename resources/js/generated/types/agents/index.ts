@@ -374,6 +374,13 @@ readonly result: string | null,
 readonly startedAt: string,
 readonly changedAt: string,
 };
+export type SubagentStartOptions = {
+readonly provider: string,
+readonly model: string,
+readonly effort: string,
+readonly name: string,
+readonly isWriter: boolean,
+};
 export type SubagentStatus = 'running' | 'waiting' | 'interrupted' | 'finished';
 export type SubagentType = 'journal' | 'native';
 export type SwitchAgentAccountData = {

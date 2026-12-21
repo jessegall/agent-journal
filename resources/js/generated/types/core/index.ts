@@ -710,6 +710,7 @@ readonly actorId: string,
 readonly currentTurnId: string | null,
 readonly subject: string,
 readonly tokenHash: string,
+readonly reusedTokenHash: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly isEnded: boolean,
@@ -1019,6 +1020,11 @@ hasTopBar: boolean,
 export type JournalData = object;
 export type JournalDto = object;
 export type JournalResource = object;
+export type KeptDriverData = {
+readonly folder: string,
+readonly digest: string,
+readonly tokenHash: string,
+};
 export type KeptPropsData = {
 readonly from: string,
 readonly names: string[],
@@ -2495,6 +2501,18 @@ readonly key: string,
 export type TerminalProcessWorkData = {
 readonly starts: TerminalProcessStartData[],
 readonly stops: string[],
+readonly subagents: TerminalSubagentStartData[],
+};
+export type TerminalSubagentStartData = {
+readonly session: string,
+readonly token: string,
+readonly driver: string,
+readonly driverLabel: string,
+readonly model: string,
+readonly effort: string,
+readonly skipFlag: string,
+readonly folder: string,
+readonly previousRun: string,
 };
 export type TextBlockData = {
 readonly html: string | null,
