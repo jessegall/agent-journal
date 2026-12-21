@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\Context;
 use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Attributes\PageTest;
 
-#[Tests(UsersPage::class)]
+#[PageTest(UsersPage::class)]
 final class UsersPageTest extends EngineTestCase
 {
     private User $owner;
