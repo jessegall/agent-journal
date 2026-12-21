@@ -116,6 +116,11 @@ final class DriverRun extends RootModel
     use DriverRunRelationApi;
 
     /**
+     * The folder in a project where the journal keeps its own files.
+     */
+    private const string JOURNAL_FOLDER = '.journal/';
+
+    /**
      * The most requests, and the most finishes, read of one tool call id: two show a reused id against a single one.
      */
     private const int DRIVER_CALL_LIMIT = 2;
@@ -630,6 +635,31 @@ final class DriverRun extends RootModel
             ->map(self::pathWithin(?, $folder))
             ->values()
             ->all();
+    }
+
+    /**
+     * The newest changes of files in the run's working folder, the newest first: without what the agent wrote elsewhere,
+     * such as in a temporary folder, or in the journal's own folder. A run without a working folder gives them all.
+     *
+     * @param  int  $limit
+     * @return Collection<int, DriverRunFileChange>
+     */
+    public function newestProjectFileChanges(int $limit): Collection
+    {
+        $folder = $this->working_folder->map(self::folderPrefixOf(...));
+        $changes = $this->getNewestFileChanges($limit);
+
+        if ($folder->isEmpty()) {
+            return $changes;
+        }
+
+        return $changes
+            ->filter(static function (DriverRunFileChange $change) use ($folder): bool {
+                $path = self::pathWithin($change->path, $folder);
+
+                return ! str_starts_with($path, '/') && ! str_starts_with($path, self::JOURNAL_FOLDER);
+            })
+            ->values();
     }
 
     /**

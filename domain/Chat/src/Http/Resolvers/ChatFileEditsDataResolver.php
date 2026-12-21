@@ -21,7 +21,7 @@ final readonly class ChatFileEditsDataResolver implements PageResolver
     public function __construct(private ChatRequest $request, private DriverRunStore $runs) {}
 
     /**
-     * The files the chat's agents changed, the newest first.
+     * The files of the project the chat's agents changed, the newest last.
      *
      * @return list<ChatFileEditData>
      */
@@ -30,7 +30,7 @@ final readonly class ChatFileEditsDataResolver implements PageResolver
     {
         $subject = $this->request->runSubject();
 
-        $changes = $this->runs->fileChangesOf($subject);
+        $changes = array_reverse($this->runs->fileChangesOf($subject));
         $edits = array_values(ChatFileEditData::collect($changes));
 
         $inboxId = $this->request->recordId();

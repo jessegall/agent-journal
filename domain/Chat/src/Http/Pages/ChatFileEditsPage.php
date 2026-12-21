@@ -27,7 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatFileEditsPage extends ChatPanelPageLayout
 {
     /**
-     * The files the chat's agents changed, the newest first.
+     * The files of the project the chat's agents changed, the newest last.
      *
      * @var list<ChatFileEditData>
      */

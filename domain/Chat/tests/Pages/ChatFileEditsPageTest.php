@@ -59,4 +59,32 @@ final class ChatFileEditsPageTest extends EngineTestCase
             ->where('items.0.change.removed', 1)
             ->where('items.0.change.entries.1.type', FileChangeEntryData::REMOVED));
     }
+
+    public function test_files_outside_the_project_are_left_out_and_the_newest_stands_last(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $runId = $this->startChatRun($actor, $chat->id);
+
+        $paths = [
+            self::RUN_FOLDER.'/first.md',
+            '/private/tmp/scratchpad/source.html',
+            self::RUN_FOLDER.'/.journal/localhost/chats/memory.md',
+            'second.md',
+        ];
+
+        foreach ($paths as $path) {
+            $this->travel(1)->seconds();
+
+            $change = new FileChangeData($path, FileChangeType::Update, 0, 0, []);
+
+            $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$change])));
+        }
+
+        $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('items', 2)
+                ->where('items.0.change.path', self::RUN_FOLDER.'/first.md')
+                ->where('items.1.change.path', 'second.md'));
+    }
 }

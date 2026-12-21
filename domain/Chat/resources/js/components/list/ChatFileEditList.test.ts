@@ -49,6 +49,25 @@ describe("ChatFileEditList", () => {
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
     });
 
+    it("keeps the pane it scrolls in at the newest change", async () => {
+        const Pane = defineComponent({
+            props: { edits: { type: Array<ChatFileEditData>, required: true } },
+            setup: (props) => () => h("div", { "scroll-region": "" }, h(ChatFileEditList, { edits: props.edits })),
+        });
+        const view = mount(menuHosted(Pane), { props: { edits: [edit] }, attachTo: document.body });
+        await flushPromises();
+        const pane = view.get("[scroll-region]").element as HTMLElement;
+        pane.scrollTo = vi.fn();
+        Object.defineProperty(pane, "scrollHeight", { value: 900, configurable: true });
+
+        await view.setProps({ edits: [edit, { ...edit, key: "c2" }] });
+        await flushPromises();
+
+        expect(pane.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 900 }));
+
+        view.unmount();
+    });
+
     it("shows every line with no way to open when every line shows, and a flush row instead of a card", () => {
         const view = mount(menuHosted(ChatFileEditList), {
             props: { edits: [edit], showsEveryLine: true, isFlush: true },
