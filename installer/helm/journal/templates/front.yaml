@@ -1,4 +1,4 @@
-{{- if has .Values.stage (list "serve" "update") }}
+{{- if has .Values.stage (list "serve" "beside" "update") }}
 {{- range $name := list "web" "reverb" }}
 ---
 apiVersion: apps/v1

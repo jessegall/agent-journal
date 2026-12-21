@@ -21,14 +21,11 @@ run_cluster_update() {
     deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
     values=$(prepare_cluster_values)
     ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || fail "$(print_text update.work_started)"
-    hold_new_work
-    ensure_idle "${JOURNAL_UPDATE_HELD_WAIT:-120}" || abort_cluster_update "$(print_text update.work_started)"
     mark_phase "$lock" "backup $commit"
     back_up_cluster_database "$folder/backups" "$installed"
     mark_phase "$lock" "start $commit"
     print_text update.restarting
     start_cluster_release
-    release_new_work
     build_agent_images
     swap_in_candidate "$work"
     write_installed_commit "$commit"
@@ -66,18 +63,23 @@ back_up_cluster_database() {
     }
 }
 
-# Migrates the database and starts the new release as one release of the chart; one that does not start makes way for the
-# one before it.
+# Migrates the database and starts the new release: a copy of the app beside the one that runs first, and then the pod with
+# the agents, so one of the two always answers. A release that does not start makes way for the one before it.
 start_cluster_release() {
     local before
     clear_stopped_stage "$namespace"
     before=$(read_chart_revision)
-    ! install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" update || return 0
+    ! start_cluster_stages || return 0
     print_cluster_state
     clear_stopped_stage "$namespace"
     helm rollback journal "$before" --namespace "$namespace" --wait --timeout 20m ||
         print_text update.services_not_restarted >&2
     abort_cluster_update "$(print_text update.cluster_not_started)"
+}
+
+start_cluster_stages() {
+    install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" beside &&
+        install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" update
 }
 
 read_chart_revision() {

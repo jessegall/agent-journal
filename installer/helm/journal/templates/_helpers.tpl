@@ -147,3 +147,11 @@ imagePullSecrets: [{name: {{ . | quote }}}]
     - {name: work-data, subPath: {{ $path }}, mountPath: /srv/journal/{{ $path }}}
     {{- end }}
 {{- end }}
+
+{{/* The label of the pods that answer the pages. A runtime pod from before there was a copy of the app beside it does not
+have it, and answers alone until that copy does. */}}
+{{- define "journal.answering" -}}
+{{- $runtime := lookup "apps/v1" "StatefulSet" .Release.Namespace "journal" -}}
+{{- $isAlone := and $runtime (not (dig "spec" "template" "metadata" "labels" "journal-answers" "" $runtime)) -}}
+{{- if and (eq .Values.stage "beside") $isAlone }}journal-role: journal{{ else }}journal-answers: pages{{ end -}}
+{{- end }}

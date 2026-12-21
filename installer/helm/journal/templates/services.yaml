@@ -10,7 +10,7 @@ spec:
   type: ClusterIP
   {{- end }}
   selector:
-    {{ if eq $name "app" }}journal-answers: pages{{ else }}journal-role: {{ $name }}{{ end }}
+    {{ if eq $name "app" }}{{ include "journal.answering" $ }}{{ else }}journal-role: {{ $name }}{{ end }}
   ports:
     - name: tcp
       port: {{ $port }}

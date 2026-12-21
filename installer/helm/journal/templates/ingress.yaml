@@ -1,4 +1,4 @@
-{{- if and (has .Values.stage (list "serve" "update")) .Values.ingress.host }}
+{{- if and (has .Values.stage (list "serve" "beside" "update")) .Values.ingress.host }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

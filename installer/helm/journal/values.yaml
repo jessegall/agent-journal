@@ -1,6 +1,6 @@
 # The stage the release is in: data starts the database and Redis, schema runs the migrations once, serve starts the
-# journal and its front door. An update of a journal that runs is one stage, update: it runs the migrations and then
-# replaces what serves.
+# journal and its front door. An update of a journal that runs has two: beside runs the migrations and puts a new copy of
+# the app beside the runtime pod, and update then restarts that pod, while the copy answers.
 stage: data
 # The release's commit, and the attempt of its migration; a new attempt only after the last one is known to have ended.
 commit: ""

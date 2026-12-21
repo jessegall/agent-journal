@@ -1,4 +1,4 @@
-{{- if has .Values.stage (list "serve" "update") }}
+{{- if has .Values.stage (list "serve" "beside" "update") }}
 # A second copy of the app, beside the one in the runtime pod. An update starts its new copy before the old one goes, so
 # the journal keeps answering while the runtime pod, which there can be only one of, restarts.
 apiVersion: apps/v1
