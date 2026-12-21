@@ -6,7 +6,7 @@ set -eu
 
 LOOK_SECONDS=2
 # How often the provider itself is looked at, so its folder goes soon after it ended and the next one can start.
-PAUSE_SECONDS=1
+PAUSE_SECONDS=0.2
 
 main() {
     local folder=$1 idle_seconds=$2 provider listener

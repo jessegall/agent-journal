@@ -142,6 +142,62 @@ final class KeptDriverLauncherTest extends EngineTestCase
         $second->close();
     }
 
+    public function test_a_partial_line_survives_the_poll_and_a_kept_turn_leaves_the_provider_open(): void
+    {
+        $folder = $this->scriptFolder();
+        $attach = base_path(self::SCRIPTS.'/journal-provider-attach.sh');
+        $script = <<<'SH'
+            set -eu
+            mkdir -p "$1/turn"
+            mkfifo "$1/turn/in" "$1/turn/out"
+            exec 3<> "$1/turn/in" 4<> "$1/turn/out"
+            setsid sh -c 'cat "$1/in" > "$1/received"' sh "$1/turn" 3>&- 4>&- &
+            provider=$!
+            trap 'kill -s TERM -- "-$provider" 2>/dev/null || :' EXIT
+            printf '%s\n' "$provider" > "$1/turn/provider.group"
+            { printf 'part'; sleep 1.2; printf '%s\n' 'ial' '{"journal":"keep"}'; } |
+                bash "$2" "$1/turn" 3>&- 4>&- > "$1/opened"
+            kill -0 "$provider"
+            exec 3>&- 4>&-
+            wait "$provider"
+            cat "$1/turn/received"
+            SH;
+
+        $result = Process::timeout(10)->run(['sh', '-c', $script, 'test', $folder, $attach]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame("partial\n", $result->output());
+    }
+
+    public function test_the_turn_ends_when_the_provider_output_closes_while_input_is_open(): void
+    {
+        $folder = $this->scriptFolder();
+        $attach = base_path(self::SCRIPTS.'/journal-provider-attach.sh');
+        $script = <<<'SH'
+            set -eu
+            mkdir -p "$1/turn"
+            mkfifo "$1/turn/in" "$1/turn/out" "$1/input" "$1/opened"
+            exec 3<> "$1/turn/in" 4<> "$1/turn/out" 5<> "$1/input"
+            setsid sh -c 'cat "$1/in" > /dev/null' sh "$1/turn" 3>&- 4>&- 5>&- &
+            provider=$!
+            trap 'kill -s TERM -- "-$provider" 2>/dev/null || :' EXIT
+            printf '%s\n' "$provider" > "$1/turn/provider.group"
+            bash "$2" "$1/turn" <&5 3>&- 4>&- 5>&- > "$1/opened" &
+            turn=$!
+            exec 6< "$1/opened"
+            IFS= read -r opened <&6
+            printf 'ready\n' >&4
+            IFS= read -r ready <&6
+            exec 4>&-
+            wait "$turn"
+            if wait "$provider"; then exit 1; fi
+            SH;
+
+        $result = Process::timeout(5)->run(['sh', '-c', $script, 'test', $folder, $attach]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+    }
+
     public function test_a_turn_with_other_arguments_starts_its_own_driver_once_the_open_one_is_gone(): void
     {
         $first = $this->turn('token-1');
