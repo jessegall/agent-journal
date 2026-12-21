@@ -52,7 +52,7 @@ final class ScriptChatPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_the_chat_of_one_script_is_not_found_at_the_address_of_a_second_script(): void
+    public function test_the_chat_of_one_script_opens_only_the_second_script_at_the_address_of_that_one(): void
     {
         Queue::fake();
 
@@ -72,6 +72,6 @@ final class ScriptChatPageTest extends EngineTestCase
                 'script' => $second->id,
                 'inbox' => $chat->id,
             ]))
-            ->assertNotFound();
+            ->assertRedirect(route('scripts.show', $second->id));
     }
 }

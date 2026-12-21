@@ -45,7 +45,7 @@ final class DocumentRevisionPageTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_revision_the_document_does_not_have_is_not_found(): void
+    public function test_a_revision_the_document_does_not_have_opens_the_document(): void
     {
         $this->actor();
 
@@ -56,6 +56,6 @@ final class DocumentRevisionPageTest extends EngineTestCase
                 'document' => $document->id,
                 'revision' => 9,
             ]))
-            ->assertNotFound();
+            ->assertRedirect(route('documents.show', $document->id));
     }
 }
