@@ -24,7 +24,7 @@ return [
 
     'creation_forms.label.due' => 'Due',
     'creation_forms.label.title' => 'Reminder',
-    'creation_forms.placeholder.title' => 'What to do',
+    'creation_forms.placeholder.title' => 'Reminder',
     'creation_forms.submit' => 'Create reminder',
     'creation_forms.title' => 'New reminder',
 
