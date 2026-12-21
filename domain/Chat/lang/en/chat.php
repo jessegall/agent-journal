@@ -198,8 +198,8 @@ return [
     'frontend.list.mark_facts.output' => 'Output',
     'frontend.new_chat.placeholder' => 'Start a chat',
     'frontend.new_chat.send' => 'Send',
-    'frontend.new_chat.no_account' => 'Add an account to start a chat.',
-    'frontend.new_chat.start_command' => 'Run this in the folder of the project. The chat opens in your terminal.',
+    'frontend.new_chat.no_account' => 'Add an account to start a chat',
+    'frontend.new_chat.start_command' => 'Run in the project folder · Opens chat in terminal',
     'frontend.project_menu.label' => 'Project',
     'frontend.project_menu.find' => 'Find a project',
     'frontend.project_menu.none' => 'No project',
@@ -255,7 +255,7 @@ return [
     // ----------[ Chat Start ]----------
 
     'chat_start.add_account_label' => 'Add an account',
-    'chat_start.no_account' => 'Add an account first to run an agent.',
+    'chat_start.no_account' => 'Add an account to run an agent',
     'chat_start.send_label' => 'Send',
 
     // ----------[ Card Value ]----------
@@ -274,12 +274,12 @@ return [
 
     // ----------[ Controllers ]----------
 
-    'controllers.archive_chat.invoke.back_with_notice' => 'Chat archived.',
+    'controllers.archive_chat.invoke.back_with_notice' => 'Chat archived',
     'controllers.delete_chat.invoke.after_delete' => 'Chat deleted.',
     'controllers.delete_upload.invoke.after_delete' => 'File deleted.',
-    'controllers.rename_chat.invoke.back_with_notice' => 'Chat renamed.',
-    'controllers.share_upload.invoke.back_with_notice' => 'Moved to the shared folder.',
-    'controllers.unarchive_chat.invoke.back_with_notice' => 'Chat is active again.',
+    'controllers.rename_chat.invoke.back_with_notice' => 'Chat renamed',
+    'controllers.share_upload.invoke.back_with_notice' => 'Moved to shared folder',
+    'controllers.unarchive_chat.invoke.back_with_notice' => 'Chat unarchived',
 
     // ----------[ Dock ]----------
 
@@ -402,7 +402,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Start a conversation with an agent.',
+    'landing.way_line' => 'Start a conversation with an agent',
 
     // ----------[ Layout Of ]----------
 
