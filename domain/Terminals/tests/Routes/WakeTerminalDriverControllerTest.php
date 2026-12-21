@@ -29,6 +29,9 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
     use SeedsAccounts;
     use StartsTerminalChats;
 
+    /**
+     * The token.
+     */
     private const string TOKEN = 'a-token-the-waiter-beside-the-driver-has';
 
     public function test_the_waiter_gets_the_wake_line_once_work_waits_and_nothing_before(): void

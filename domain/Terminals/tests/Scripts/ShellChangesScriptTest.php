@@ -18,6 +18,9 @@ use Tests\Support\EngineTestCase;
 #[CoversNothing]
 final class ShellChangesScriptTest extends EngineTestCase
 {
+    /**
+     * The curl.
+     */
     private const string CURL = <<<'SH'
         #!/bin/sh
         while [ $# -gt 0 ]; do

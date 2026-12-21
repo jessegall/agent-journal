@@ -20,6 +20,9 @@ use Tests\Support\ShellRun;
 #[ScriptTest('scripts/lib/cluster-removal.sh')]
 final class ClusterUpdateScriptTest extends EngineTestCase
 {
+    /**
+     * The installed.
+     */
     private const string INSTALLED = '1111111111111111111111111111111111111111';
 
     /**
@@ -44,6 +47,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         esac
         SH;
 
+    /**
+     * The helm.
+     */
     private const string HELM = <<<'SH'
         #!/bin/sh
         case "$1" in
