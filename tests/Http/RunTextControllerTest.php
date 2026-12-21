@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Options\None;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Contracts\RunTextLog;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Controllers\Hooks\RunTextController;
+use Domain\Chat\Support\AgentTextFeed;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Testing\TestResponse;
+use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(RunTextController::class)]
+final class RunTextControllerTest extends EngineTestCase
+{
+    /**
+     * The token of the run.
+     */
+    private const string TOKEN = 'run-text-token';
+
+    private RunOrigin $origin;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+
+        $command = new CreateDriverRunCommand(
+            $actor->actorId(),
+            InboxSubject::of($chat->id),
+            DriverRun::hashOf(self::TOKEN),
+            TerminalDriver::class,
+            workingFolder: None::create(),
+        );
+
+        $run = $this->dispatch($command);
+
+        $this->origin = DriverRun::query()->findOrFail($run->id)->origin();
+    }
+
+    public function test_the_lines_show_in_the_chat_while_they_come_in_until_they_stand_in_a_message(): void
+    {
+        $this->report('first', 0, "I look at\n")->assertNoContent();
+        $this->report('first', 1, 'the folder.')->assertNoContent();
+        $this->report('second', 0, 'It is there.')->assertNoContent();
+        $this->report('second', 1, '')->assertNoContent();
+
+        $texts = $this->app->make(RunTextLog::class);
+
+        $this->assertSame(["I look at\nthe folder.", 'It is there.'], $texts->textsOf($this->origin));
+        $this->assertCount(2, $this->shown());
+
+        $texts->clear($this->origin);
+
+        $this->assertSame([], $texts->textsOf($this->origin));
+        $this->assertCount(0, $this->shown());
+    }
+
+    public function test_a_text_with_an_access_key_is_not_passed_on(): void
+    {
+        $this->report('first', 0, 'Use ghp_'.str_repeat('a', 24))->assertNoContent();
+
+        $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($this->origin));
+        $this->assertCount(0, $this->shown());
+    }
+
+    public function test_lines_without_the_token_of_an_open_run_are_refused(): void
+    {
+        $this->withToken('nobody')->postJson('/run-texts', [])->assertUnauthorized();
+    }
+
+    /**
+     * Reports the next lines of a text, as the hook relay does.
+     */
+    private function report(string $textId, int $index, string $words): TestResponse
+    {
+        return $this->withToken(self::TOKEN)->postJson('/run-texts', [
+            'textId' => $textId,
+            'index' => $index,
+            'words' => $words,
+        ]);
+    }
+
+    /**
+     * The blocks the chat shows of what the agent writes.
+     *
+     * @return list<mixed>
+     */
+    private function shown(): array
+    {
+        $text = $this->app->make(AgentTextFeed::class)->textOf($this->origin);
+
+        return $text->map(static fn ($written): array => $written->blocks)->getOrElse([]);
+    }
+}

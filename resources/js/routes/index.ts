@@ -191,6 +191,37 @@ fileChanges.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \App\Http\Controllers\Hooks\RunTextController::__invoke
+* @route '/run-texts'
+*/
+export const runTexts = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: runTexts.url(options),
+    method: 'post',
+})
+
+runTexts.definition = {
+    methods: ["post"],
+    url: '/run-texts',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Hooks\RunTextController::__invoke
+* @route '/run-texts'
+*/
+runTexts.url = (options?: RouteQueryOptions) => {
+    return runTexts.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Hooks\RunTextController::__invoke
+* @route '/run-texts'
+*/
+runTexts.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: runTexts.url(options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\HomeController::__invoke
 * @route '/'
 */

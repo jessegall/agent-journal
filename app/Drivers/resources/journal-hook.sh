@@ -24,6 +24,10 @@ main() {
     folder=$(mktemp -d)
     trap 'rm -rf "$folder"' EXIT
     cat > "$folder/payload"
+    if [ "$hook_type" = MessageDisplay ]; then
+        relay_shown_text "$folder"
+        exit 0
+    fi
     if is_settings_command "$hook_type" "$folder/payload"; then
         open_settings "$protocol"
         exit 0
@@ -37,6 +41,17 @@ main() {
     verify_status "$status" "$failure"
     code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
     play_reply "$folder/reply" "$code"
+}
+
+# Passes on the next lines of what the agent writes. The driver holds them back until this ends, so it takes three
+# seconds at most, and lines the journal did not get only fail to show there.
+relay_shown_text() {
+    local origin
+    origin=$(read_origin) || return 0
+    jq '{textId: .message_id, index: .index, words: .delta}' "$1/payload" > "$1/shown" 2> /dev/null || return 0
+    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --max-time 3 \
+        --connect-timeout 1 --max-redirs 0 --header 'Content-Type: application/json' --data-binary "@$1/shown" \
+        --output /dev/null "$origin/run-texts" || :
 }
 
 # Whether the user typed /journal, which opens the settings and never reaches the model.

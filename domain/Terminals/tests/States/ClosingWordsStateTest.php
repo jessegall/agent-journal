@@ -9,7 +9,9 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
+use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
@@ -111,6 +113,27 @@ final class ClosingWordsStateTest extends EngineTestCase
             TurnReplyWritten::class,
             static fn (TurnReplyWritten $written): bool => $written->inboxId === $chat->inbox_id,
         );
+    }
+
+    public function test_everything_the_agent_showed_in_the_turn_stands_in_its_message_once(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $texts = $this->app->make(RunTextLog::class);
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+
+        $texts->add($origin, RunTextPieceData::new('first', 0, "I look at\n"));
+        $texts->add($origin, RunTextPieceData::new('first', 1, 'the folder.'));
+        $texts->add($origin, RunTextPieceData::new('last', 0, 'The folder is'));
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Go on.']);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'Nothing left.']);
+
+        $bodies = array_column($this->messagesOf($chat), 'body');
+
+        $this->assertContains("I look at\nthe folder.\n\n".self::SAMPLE_CLOSING_WORDS, $bodies);
+        $this->assertSame('Nothing left.', array_last($bodies));
     }
 
     public function test_a_stack_saved_before_the_split_keeps_the_words_it_wrote(): void

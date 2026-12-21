@@ -10,6 +10,7 @@ use App\Http\Controllers\Accounts\UpdateAccountController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Hooks\FileChangesController;
 use App\Http\Controllers\Hooks\HookController;
+use App\Http\Controllers\Hooks\RunTextController;
 use App\Http\Controllers\Hooks\ShellLineController;
 use App\Http\Controllers\Hooks\ShellSegmentController;
 use App\Http\Controllers\Hooks\ShellSegmentOutputController;
@@ -109,6 +110,7 @@ Route::withoutMiddleware([PreventRequestForgery::class, TrimStrings::class, Conv
         Route::post('/shell-segments/{segment}', ShellSegmentController::class)->name('shell-segments');
         Route::post('/shell-segments/{segment}/output', ShellSegmentOutputController::class)->name('shell-segments.output');
         Route::post('/file-changes', FileChangesController::class)->middleware(ActAsDriverRun::class)->name('file-changes');
+        Route::post('/run-texts', RunTextController::class)->middleware(ActAsDriverRun::class)->name('run-texts');
     });
 
 Route::get('/records/{type}/{id}/download', DownloadRecordController::class)->middleware('auth')->name('records.download');

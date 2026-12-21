@@ -19,11 +19,16 @@ use Spatie\LaravelData\Attributes\Validation\RequiredWithout;
 final class CreateMessageData extends CommandData
 {
     /**
+     * The most characters the body of a message holds.
+     */
+    public const int BODY_LENGTH_LIMIT = 20_000;
+
+    /**
      * @param  string  $body
      * @param  list<UploadedFile>  $files  the files sent with it, stored as uploads of the inbox first
      */
     public function __construct(
-        #[RequiredWithout('files'), Max(20000), WithoutKey]
+        #[RequiredWithout('files'), Max(self::BODY_LENGTH_LIMIT), WithoutKey]
         public readonly string $body,
         #[ChildValue]
         #[UploadedFiles]

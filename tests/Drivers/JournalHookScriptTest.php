@@ -85,6 +85,30 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertStringContainsString('unreadable', $result->errorOutput());
     }
 
+    public function test_the_lines_an_agent_shows_are_passed_on_and_print_nothing(): void
+    {
+        $received = sys_get_temp_dir().'/journal-shown-'.Str::random(8).'.json';
+
+        $payload = json_encode([
+            'message_id' => 'text-1',
+            'index' => 2,
+            'final' => false,
+            'delta' => "Reading it.\n",
+        ], JSON_THROW_ON_ERROR);
+
+        $result = $this->relay([], 'MessageDisplay', $payload, $received);
+
+        $this->assertSame([0, ''], [$result->exitCode(), $result->output().$result->errorOutput()]);
+
+        $this->assertSame([
+            'textId' => 'text-1',
+            'index' => 2,
+            'words' => "Reading it.\n",
+        ], File::json($received));
+
+        File::delete($received);
+    }
+
     public function test_only_the_last_lines_of_a_transcript_are_read(): void
     {
         $response = static fn (int $tokens): string => json_encode([

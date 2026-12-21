@@ -58,6 +58,15 @@ final readonly class AgentTextFeed implements TurnTextReceiver
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function forget(RunOrigin $origin): void
+    {
+        $this->cache->forget(self::keyOf($origin));
+    }
+
+    /**
      * The text the agent is writing in the run, as far as it got; none when it wrote nothing yet.
      *
      * @param  RunOrigin  $origin

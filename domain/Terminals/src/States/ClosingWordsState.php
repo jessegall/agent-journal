@@ -9,6 +9,8 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -21,8 +23,8 @@ use Domain\Terminals\Models\TerminalChat;
 use Generator;
 
 /**
- * Writes the agent's closing words of a turn in its terminal chat, once a turn; the next prompt starts a turn that may
- * close with the same words.
+ * Writes what the agent wrote in a turn in its terminal chat as one message, once a turn; the next prompt starts a turn
+ * that may close with the same words.
  */
 #[State(AgentActorType::class, 'terminals.closing_words', uniqueBy: new Some([]))]
 final class ClosingWordsState extends ActorState
@@ -33,6 +35,8 @@ final class ClosingWordsState extends ActorState
      * @var Option<string>
      */
     public Option $writtenWords;
+
+    public function __construct(private readonly CurrentRun $run, private readonly RunTextLog $texts) {}
 
     // ----------[ Hooks ]----------
 
@@ -51,8 +55,8 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * Writes the closing words of the agent's turn in the chat as the agent's message, once: the reply of its turn when
-     * the agent may stop.
+     * Writes the texts of the agent's turn, the closing words last, in the chat as the agent's message, once: the reply
+     * of its turn when the agent may stop.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, OnDelivery>
@@ -73,14 +77,38 @@ final class ClosingWordsState extends ActorState
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
             $this->writtenWords = new Some($words);
 
+            $body = $this->bodyOf($words);
+
             yield new OnDelivery(
-                fn (): array => [$this->batchOf($chat->inbox_id, $words, isTurnReply: true)],
-                otherwise: new Some(fn (): array => [$this->batchOf($chat->inbox_id, $words, isTurnReply: false)]),
+                fn (): array => [$this->batchOf($chat->inbox_id, $body, isTurnReply: true)],
+                otherwise: new Some(fn (): array => [$this->batchOf($chat->inbox_id, $body, isTurnReply: false)]),
             );
         }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Every text of the turn in its order, the closing words last; the closing words alone when a message cannot hold
+     * them all.
+     */
+    private function bodyOf(string $closingWords): string
+    {
+        $texts = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
+        $isLastTextCut = $texts !== [] && str_starts_with($closingWords, array_last($texts));
+
+        if ($isLastTextCut) {
+            array_pop($texts);
+        }
+
+        $body = implode("\n\n", [...$texts, $closingWords]);
+
+        if (mb_strlen($body) > CreateMessageData::BODY_LENGTH_LIMIT) {
+            return $closingWords;
+        }
+
+        return $body;
+    }
 
     /**
      * The write of the words in the inbox, in the transaction of the hook: the words count as written only when it succeeds.
@@ -103,5 +131,7 @@ final class ClosingWordsState extends ActorState
         $data = CreateMessageData::new($words);
 
         yield new CreateTerminalMessageCommand($this->actorId, $inboxId, $data, [], $isTurnReply);
+
+        $this->run->origin()->forAll($this->texts->clear(...));
     }
 }

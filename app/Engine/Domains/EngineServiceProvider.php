@@ -169,6 +169,7 @@ final class EngineServiceProvider extends ServiceProvider
         Sessions\Contracts\DriverRunStore::class => Sessions\DriverRunStore::class,
         Sessions\Contracts\PreparedStartRegistry::class => PreparedStartRegistry::class,
         Sessions\Contracts\DriverImageResolver::class => Sessions\DriverImageResolver::class,
+        Sessions\Contracts\RunTextLog::class => Sessions\RunTextLog::class,
         Sessions\Contracts\SessionRunner::class => Sessions\SessionRunner::class,
         Settings\Contracts\InstallationId::class => Settings\InstallationId::class,
         Settings\Contracts\Settings::class => Settings\Settings::class,
