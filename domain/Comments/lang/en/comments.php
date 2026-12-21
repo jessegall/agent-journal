@@ -105,10 +105,10 @@ return [
     'frontend.text.before' => 'Comment before',
     'frontend.text.close' => 'Close',
     'frontend.text.count' => '{1} 1 comment|[2,*] :count comments',
-    'frontend.text.gone' => 'These words are no longer in the text.',
+    'frontend.text.gone' => 'These words are no longer in the document.',
     'frontend.text.list_gone' => 'On words that are gone',
     'frontend.text.list_text' => 'On the text',
-    'frontend.text.list_whole' => 'On the whole text',
+    'frontend.text.list_whole' => 'On the whole document',
     'frontend.text.new' => 'Comment on these words',
     'frontend.text.next' => 'Next comment',
     'frontend.text.open' => 'Open the comment',
@@ -116,7 +116,7 @@ return [
     'frontend.text.resolved' => 'Resolved',
     'frontend.text.undo' => 'Undo',
     'frontend.text.write_answer' => 'Write an answer',
-    'frontend.text.write_whole' => 'Comment on the whole text',
+    'frontend.text.write_whole' => 'Comment on the whole document',
 
     // ----------[ List Item ]----------
 
