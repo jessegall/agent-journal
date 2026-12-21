@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
-import Chip from "@components/display/Chip.vue";
 import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
 import PanelItemIcon from "@components/list/PanelItemIcon.vue";
@@ -22,7 +21,6 @@ const props = defineProps<{
     size: PanelListSize;
     parts: PanelListPart[];
     selected?: boolean;
-    oneLine?: boolean;
 }>();
 
 const NOTE_UNDER_MENU =
@@ -73,8 +71,7 @@ const settingsPlace = computed(() =>
                 static
                 :selected="selected"
                 :dim="hasEnded"
-                :one-line="oneLine"
-                :title="oneLine ? shown(item.label) : undefined"
+                :title="shown(item.label)"
             >
                 <template v-if="item.icon" #lead>
                     <PanelItemIcon :item="item" :size="size" :has-line="hasLine || item.facts !== null" />
@@ -83,12 +80,9 @@ const settingsPlace = computed(() =>
                     <template v-if="item.number !== null">
                         <span class="mr-1.5 text-text-4 tabular-nums" data-panel-item-number>#{{ item.number }}</span>
                     </template>
-                    <span :class="{ 'font-medium': (hasLine || item.facts !== null) && size !== 'compact' }">{{ shown(item.label) }}</span>
-                    <template v-if="item.badge">
-                        <Chip class="ml-1.5 align-[1px]" variant="inverse" :title="item.badge.hint" data-item-badge>
-                            {{ item.badge.label }}
-                        </Chip>
-                    </template>
+                    <span :class="{ 'font-medium': (hasLine || item.facts !== null) && size !== 'compact' }">
+                        {{ shown(item.label) }}
+                    </span>
                     <template v-if="item.iconStatusLabel">
                         <span class="sr-only">{{ item.iconStatusLabel }}</span>
                     </template>
@@ -105,7 +99,7 @@ const settingsPlace = computed(() =>
                     </template>
                     <span
                         class="min-w-7 flex-none text-right text-text-4 tabular-nums"
-                        :class="[size === 'large' ? 'text-body' : 'text-small', noteWhileMenuShows]"
+                        :class="[size === 'large' ? 'text-small' : 'text-meta', noteWhileMenuShows]"
                         data-panel-item-note
                     >
                         {{ item.note }}

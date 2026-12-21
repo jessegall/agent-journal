@@ -14,6 +14,8 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
+use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
+use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Models\Memory;
 use Illuminate\Container\Container;
 
@@ -23,8 +25,8 @@ use Illuminate\Container\Container;
 final class MemoryActionsData extends RecordActionsData
 {
     /**
-     * Opening the agent that wrote the memory, then the one change a user makes to a memory, which only agents write:
-     * deleting it.
+     * Opening the agent that wrote the memory, then the changes a user makes to a memory, which only agents write:
+     * making it permanent and deleting it.
      */
     public static function fromMemory(Memory $memory): self
     {
@@ -36,7 +38,21 @@ final class MemoryActionsData extends RecordActionsData
             $actions = $actions->withAction($open);
         }
 
+        $actions = $actions->withAction(self::standingActionOf($memory));
+
         return $actions->withDelete(DeleteMemoryCommand::class, $memory->id, $question, $notice);
+    }
+
+    /**
+     * The action that makes the memory permanent, or lets a permanent one fade again.
+     */
+    private static function standingActionOf(Memory $memory): PageActionData
+    {
+        $isPermanent = $memory->status->is(MemoryStatus::Permanent);
+        $label = $isPermanent ? __('memory.actions.let_fade') : __('memory.actions.make_permanent');
+        $status = $isPermanent ? MemoryStatus::Active : MemoryStatus::Permanent;
+
+        return PageActionData::ofCommand($label, UpdateMemoryCommand::class, $memory->id, ['status' => $status->value]);
     }
 
     /**

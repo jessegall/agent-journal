@@ -46,6 +46,16 @@ final class TasksRootState extends ActorState
     public const string AGENTS_CHOOSE = 'tasks.agents_choose';
 
     /**
+     * The setting that holds from how many started tasks an agent is asked to finish some.
+     */
+    public const string MANY_STARTED = 'tasks.many_started';
+
+    /**
+     * The setting that holds from how many tasks in testing an agent is asked to test some.
+     */
+    public const string MANY_IN_TESTING = 'tasks.many_in_testing';
+
+    /**
      * How many edits an agent can still make once it was asked for a log line.
      */
     private const int EDITS_AFTER_ASKING = 10;
@@ -59,6 +69,11 @@ final class TasksRootState extends ActorState
      * Whether the agent finished a task and was not handed its next one yet.
      */
     public bool $needsNextTask = false;
+
+    /**
+     * The status a task of the agent was changed in since its last tool, when many of them ask for a nudge; empty for none.
+     */
+    public string $changedStatus = '';
 
     public function __construct(
         private readonly Settings $settings,
@@ -89,8 +104,8 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Counts an edit and asks for a log line after enough of them, and hands the agent its next task once it finished
-     * one.
+     * Counts an edit and asks for a log line after enough of them, says when many tasks are left started or in testing,
+     * and hands the agent its next task once it finished one.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|AtomicCommandBatch>
@@ -103,6 +118,8 @@ final class TasksRootState extends ActorState
 
             yield from $this->askForLog();
         }
+
+        yield from $this->nudgeAboutMany();
 
         if ($this->needsNextTask) {
             $this->needsNextTask = false;
@@ -151,7 +168,7 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Starts the count of edits again once a task of the agent changed.
+     * Starts the count of edits again once a task of the agent changed, and remembers in what status it is.
      *
      * @param  TaskUpdated  $event
      * @return list<never>
@@ -160,6 +177,7 @@ final class TasksRootState extends ActorState
     {
         if ($this->isOwn($event->holderId)) {
             $this->edits = 0;
+            $this->changedStatus = $event->status->value;
         }
 
         return [];
@@ -205,6 +223,34 @@ final class TasksRootState extends ActorState
         }
 
         $this->edits = 0;
+    }
+
+    /**
+     * Reminds the agent of its tasks when it just put one with many that are started or in testing already; it only says so
+     * and holds nothing.
+     *
+     * @return Generator<int, ContextLine>
+     */
+    private function nudgeAboutMany(): Generator
+    {
+        $status = TaskStatus::tryFrom($this->changedStatus);
+        $this->changedStatus = '';
+
+        [$setting, $prompt] = match ($status) {
+            TaskStatus::Started => [self::MANY_STARTED, 'tasks.prompts.many_started'],
+            TaskStatus::Testing => [self::MANY_IN_TESTING, 'tasks.prompts.many_in_testing'],
+            default => [null, null],
+        };
+
+        if ($status === null || $setting === null) {
+            return;
+        }
+
+        $count = Task::query()->heldBy($this->actorId)->withStatuses($status)->count();
+
+        if ($count >= $this->settings->numberOf($setting)) {
+            yield new ContextLine(__($prompt, ['count' => $count]));
+        }
     }
 
     /**

@@ -24,6 +24,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\States\TasksRootState;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -159,6 +160,31 @@ final class TasksRootStateTest extends EngineTestCase
 
         $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: 'Halfway.')));
 
+        $this->assertNotSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Write)->decision);
+    }
+
+    #[TestWith([TaskStatus::Started, 5, 'started tasks'])]
+    #[TestWith([TaskStatus::Testing, 10, 'tasks in testing'])]
+    public function test_an_agent_with_many_tasks_in_a_status_is_reminded_once_and_never_held(
+        TaskStatus $status,
+        int $many,
+        string $words,
+    ): void {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $change = UpdateTaskData::new(status: $status);
+
+        for ($number = 1; $number <= $many; $number++) {
+            $this->assertStringNotContainsString($words, $this->linesAfter($agent, ToolType::Shell));
+
+            $task = $this->taskOf($agent, "Task {$number}");
+
+            $this->asActor($agent, fn () => $this->dispatch(new UpdateTaskCommand($task->id, $change)));
+        }
+
+        $this->assertStringContainsString("{$many} {$words}", $this->linesAfter($agent, ToolType::Shell));
+        $this->assertStringNotContainsString($words, $this->linesAfter($agent, ToolType::Shell));
         $this->assertNotSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Write)->decision);
     }
 

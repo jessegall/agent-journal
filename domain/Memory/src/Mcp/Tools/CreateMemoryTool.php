@@ -26,6 +26,7 @@ final class CreateMemoryTool extends CommandTool
         return [
             'text' => $schema->string()->description(__('memory.mcp.tools.create.text.description'))->required(),
             'weight' => $schema->integer()->description(__('memory.mcp.tools.create.weight.description'))->required(),
+            'permanent' => $schema->boolean()->description(__('memory.mcp.tools.create.permanent.description')),
         ];
     }
 }

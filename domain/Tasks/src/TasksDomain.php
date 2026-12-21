@@ -56,8 +56,8 @@ use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Http\Pages\ProjectTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
-use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\SubagentTaskSource;
+use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\TaskPanelItemSource;
 use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
 use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
@@ -222,6 +222,20 @@ final readonly class TasksDomain implements Domain
                 __('tasks.settings.edits_before_log.description'),
                 20,
                 __('tasks.settings.edits_before_log.unit'),
+            ),
+            SettingDeclaration::number(
+                TasksRootState::MANY_STARTED,
+                __('tasks.settings.many_started.label'),
+                __('tasks.settings.many_started.description'),
+                5,
+                __('tasks.settings.many_started.unit'),
+            ),
+            SettingDeclaration::number(
+                TasksRootState::MANY_IN_TESTING,
+                __('tasks.settings.many_in_testing.label'),
+                __('tasks.settings.many_in_testing.description'),
+                10,
+                __('tasks.settings.many_in_testing.unit'),
             ),
             SettingDeclaration::switch(
                 TasksRootState::AGENTS_CHOOSE,

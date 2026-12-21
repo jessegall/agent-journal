@@ -6,7 +6,6 @@ namespace Domain\Chat\Data;
 
 use App\Enums\Icon;
 use App\Http\Data\PanelItemData;
-use Domain\Chat\Support\AgentPlaceBadge;
 use Domain\Chat\Support\SubagentFacts;
 use Domain\Chat\Support\WorkingTime;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -33,8 +32,7 @@ final class SubagentPanelItemData extends PanelItemData
             ->withIconStatus($status->iconStatus(), $status->label())
             ->inGroup($status->group())
             ->withNote(self::noteOf($progress))
-            ->withFacts(SubagentFacts::of($agent, $driver))
-            ->withBadge(AgentPlaceBadge::of($agent));
+            ->withFacts(SubagentFacts::withPlace($agent, $driver));
     }
 
     /**

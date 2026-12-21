@@ -20,20 +20,25 @@ final class MemoryPanelItemData extends PanelItemData
     /**
      * The statuses in the order their groups stand.
      */
-    private const array GROUP_ORDER = [MemoryStatus::Active, MemoryStatus::Faded];
+    private const array GROUP_ORDER = [MemoryStatus::Permanent, MemoryStatus::Active, MemoryStatus::Faded];
 
     /**
-     * The memory in the group of its status, with its weight below its text and its number at the end.
+     * The memory in the group of its status, with its number, and its weight below its text unless it is permanent.
      */
     public static function fromMemory(Memory $memory): PanelItemData
     {
         $status = $memory->status;
         $group = ListItemGroupData::ofStatus($status, $status->label(), self::GROUP_ORDER, $status->is(MemoryStatus::Faded));
 
-        return self::atRoute($memory->id, $memory->text, Icon::Bulb, 'memories.show')
+        $item = self::atRoute($memory->id, $memory->text, Icon::Bulb, 'memories.show')
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($memory)))
             ->inGroup($group)
-            ->withLine(__('memory.list_item.from_memory.standing', ['weight' => $memory->weight]))
             ->withNumber($memory->number);
+
+        if ($status->is(MemoryStatus::Permanent)) {
+            return $item;
+        }
+
+        return $item->withLine(__('memory.list_item.from_memory.standing', ['weight' => $memory->weight]));
     }
 }

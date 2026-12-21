@@ -3,6 +3,7 @@ import ChatDivider from "../conversation/ChatDivider.vue";
 import MessageReplyLine from "../conversation/MessageReplyLine.vue";
 import ChatBubble from "../display/ChatBubble.vue";
 import WrittenText from "../display/WrittenText.vue";
+import SentFiles from "./SentFiles.vue";
 import type { ChatReplyData } from "@generated/types/chat";
 
 /**
@@ -14,6 +15,7 @@ import type { ChatReplyData } from "@generated/types/chat";
 
 defineProps<{
     text: string;
+    files: File[];
     replyTo: ChatReplyData | null;
     timeLine: string | null;
     isFirst: boolean;
@@ -35,9 +37,14 @@ defineProps<{
                 <template v-if="replyTo">
                     <MessageReplyLine :message="replyTo" />
                 </template>
-                <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
-                    <WrittenText :text="text" />
-                </p>
+                <template v-if="files.length > 0">
+                    <SentFiles :files="files" :class="{ 'mb-0': !text }" />
+                </template>
+                <template v-if="text">
+                    <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
+                        <WrittenText :text="text" />
+                    </p>
+                </template>
             </ChatBubble>
         </div>
     </div>

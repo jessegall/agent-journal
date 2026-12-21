@@ -38,7 +38,6 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         note: null,
         settings: [],
         number: null,
-        badge: null,
         facts: null,
     };
 }
@@ -178,9 +177,9 @@ it("offers the priority and the complexity only where an item has them, and hide
     expect(view.find("[data-setting-menu]").exists()).toBe(false);
 });
 
-it("keeps a title on one line where the panel asks for it, with the whole title under the pointer", () => {
+it("keeps a title on one line, with the whole title under the pointer", () => {
     const view = mount(panelHosted(PanelList), {
-        props: { items: [itemIn(STARTED, "one")], oneLine: true },
+        props: { items: [itemIn(STARTED, "one")] },
         attachTo: document.body,
     });
 

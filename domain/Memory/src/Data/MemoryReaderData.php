@@ -6,6 +6,7 @@ namespace Domain\Memory\Data;
 
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
+use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Models\Memory;
 use Illuminate\Support\Str;
 
@@ -29,8 +30,11 @@ final class MemoryReaderData extends RecordReaderData
         $reader = self::titled($title)
             ->withIcon(Icon::Bulb)
             ->withMeta(__('memory.from_memory.with_meta', ['number' => $memory->number]))
-            ->withField(__('memory.reader_status'), $memory->status->label())
-            ->withField(__('memory.reader_weight'), (string) $memory->weight);
+            ->withField(__('memory.reader_status'), $memory->status->label());
+
+        if ($memory->status->isNot(MemoryStatus::Permanent)) {
+            $reader = $reader->withField(__('memory.reader_weight'), (string) $memory->weight);
+        }
 
         $isWhole = $title === $memory->text;
 

@@ -51,7 +51,7 @@ const endedNotice = computed(() => {
                     :text="endedNotice.text"
                 />
             </template>
-            <PanelList :items="loaded" one-line />
+            <PanelList :items="loaded" />
         </LoadedList>
     </template>
 </template>

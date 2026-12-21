@@ -24,7 +24,6 @@ const props = withDefaults(
         hasMenu?: boolean;
         hasButton?: boolean;
         size?: PanelListSize;
-        oneLine?: boolean;
     }>(),
     {
         variant: "single",
@@ -49,9 +48,6 @@ const PANEL_SHAPE = {
     large: "min-h-15 gap-3 py-3.25 text-empty before:inset-y-1",
 };
 
-const PANEL_LINES = { compact: 1, normal: 2, large: 3 } as const;
-const PANEL_LINES_WHEN_DIM = { compact: 1, normal: 1, large: 2 } as const;
-
 // ----------[ Computed ]----------
 
 const shape = computed(
@@ -63,12 +59,6 @@ const shape = computed(
             panel: `relative isolate flex items-center border-b border-line px-4 ${PANEL_SHAPE[props.size]}`,
         })[props.variant],
 );
-
-const titleLines = computed(() => {
-    if (props.variant !== "panel" || props.oneLine) return 1;
-
-    return props.dim ? PANEL_LINES_WHEN_DIM[props.size] : PANEL_LINES[props.size];
-});
 
 const padding = computed(() => {
     if (props.variant === "panel") return undefined;
@@ -140,7 +130,7 @@ function moveBetweenOptions(event: KeyboardEvent): void {
         </template>
         <template v-else>
             <slot name="lead" />
-            <NameBlock :dim="dim" :lines="titleLines" :size="size">
+            <NameBlock :dim="dim" :size="size">
                 <template #title>
                     <slot name="title" />
                 </template>

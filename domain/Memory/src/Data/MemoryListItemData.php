@@ -31,12 +31,16 @@ final class MemoryListItemData extends ListPageItemData
     }
 
     /**
-     * Where the memory stands: faded, or the weight it holds.
+     * Where the memory stands: faded, permanent, or the weight it holds.
      */
     private static function standingOf(Memory $memory): string
     {
         if ($memory->status->is(MemoryStatus::Faded)) {
             return __('memory.card.from_memory.faded');
+        }
+
+        if ($memory->status->is(MemoryStatus::Permanent)) {
+            return $memory->status->label();
         }
 
         return __('memory.list_item.from_memory.standing', ['weight' => $memory->weight]);

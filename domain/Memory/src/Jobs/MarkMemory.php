@@ -14,6 +14,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
+use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
 use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
@@ -89,7 +90,11 @@ final readonly class MarkMemory implements Job
             }
 
             foreach ($this->memoryOf($origin) as $memory) {
-                $preview = __('memory.mark.number', ['number' => $memory->number]);
+                $isPermanent = $memory->status->is(MemoryStatus::Permanent);
+
+                $preview = __($isPermanent ? 'memory.mark.permanent_number' : 'memory.mark.number', [
+                    'number' => $memory->number,
+                ]);
 
                 $this->mark($chat, $origin, $preview, [
                     'number' => $memory->number,

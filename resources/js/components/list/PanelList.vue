@@ -33,7 +33,6 @@ type ShownGroup = {
 
 const props = defineProps<{
     items: PanelItemData[];
-    oneLine?: boolean;
 }>();
 
 const FIRST_COUNT = 20;
@@ -199,7 +198,6 @@ function scroller(): HTMLElement | null {
                         :size="size"
                         :parts="parts"
                         :selected="item.key === selectedKey"
-                        :one-line="oneLine"
                         @click="keepPosition(item.key)"
                     />
                 </template>

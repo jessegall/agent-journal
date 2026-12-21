@@ -2,6 +2,7 @@
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { ChatEntryData } from "@generated/types/chat";
+import { sentPictureOf } from "../../sentImages";
 
 /**
  * The files of a message.
@@ -21,7 +22,7 @@ defineProps<{
                 <template v-if="attachment.isImage">
                     <a :href="attachment.href" target="_blank" class="block" data-chat-attachment-image>
                         <img
-                            :src="attachment.href"
+                            :src="sentPictureOf(attachment.id) ?? attachment.href"
                             :alt="attachment.name"
                             class="block max-h-60 max-w-full rounded-field border border-line object-contain"
                         />
