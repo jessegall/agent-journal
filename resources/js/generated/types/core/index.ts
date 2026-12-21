@@ -476,6 +476,24 @@ readonly sections: ReaderSectionData[],
 readonly deleteAction: PageActionData,
 };
 export type DeliveryMethod = 'typing' | 'channel' | 'background_hook' | 'queue';
+export type DeveloperSettingsPage = {
+title: string,
+section?: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent?: PageComponentData | null,
+sectionFooterComponent?: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections: SettingSearchSectionData[],
+emptyText: string,
+panel?: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type Diagnostic = {
 readonly position: number,
 readonly reason: string,
@@ -1464,6 +1482,7 @@ hasTopBar: boolean,
 };
 export type PagePanelData = {
 closeLabel: string,
+backLabel: string,
 widthLabel: string,
 menu: MenuData | null,
 readonly key: string,
@@ -1473,6 +1492,7 @@ readonly openKey?: string,
 readonly component?: PageComponentData,
 readonly closeHref?: string,
 readonly heading?: string,
+readonly backHref?: string,
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type PasswordSetupPage = {
@@ -1826,6 +1846,11 @@ panel?: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type RunTextPieceData = {
+readonly textId: string,
+readonly index: number,
+readonly words: string,
+};
 export type ScanSetupPage = {
 keyLine: string,
 codeLabel: string,
@@ -2008,7 +2033,7 @@ readonly unit: string | null,
 readonly isChanged: boolean,
 readonly choices: SettingChoiceData[],
 };
-export type SettingGroup = 'system' | 'system-log' | 'request-log' | 'services' | 'domain' | 'disposable-agents';
+export type SettingGroup = 'system' | 'system-log' | 'request-log' | 'services' | 'domain' | 'disposable-agents' | 'developer';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,

@@ -34,6 +34,14 @@ final class PagePanelData extends JournalData
     }
 
     /**
+     * What the button does that leads from an open record back to its list.
+     */
+    #[Computed]
+    public string $backLabel {
+        get => __('core.child_pages.panel.back_label');
+    }
+
+    /**
      * What the splitter beside the panel does.
      */
     #[Computed]
@@ -59,6 +67,7 @@ final class PagePanelData extends JournalData
      * @param  PageComponentData|Optional  $component
      * @param  string|Optional  $closeHref
      * @param  string|Optional  $heading  the open panel's name, shown in place of the tabs of a panel with fewer than two
+     * @param  string|Optional  $backHref  the address of the list the open record stands in; left out for any other page
      */
     public function __construct(
         public readonly string $key,
@@ -69,7 +78,16 @@ final class PagePanelData extends JournalData
         public readonly PageComponentData|Optional $component = new Optional(),
         public readonly string|Optional $closeHref = new Optional(),
         public readonly string|Optional $heading = new Optional(),
+        public readonly string|Optional $backHref = new Optional(),
     ) {}
+
+    /**
+     * The same panel with the way back to the list the open record stands in.
+     */
+    public function withBackHref(string $href): self
+    {
+        return clone ($this, ['backHref' => $href]);
+    }
 
     /**
      * The panel's menu with Close panel; none for a panel that cannot be closed.

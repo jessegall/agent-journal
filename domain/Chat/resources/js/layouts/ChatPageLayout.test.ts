@@ -51,6 +51,7 @@ const layout: ChatLayoutData = {
             },
             { key: "terminal", label: "Terminal", icon: "term", href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/terminal" },
         ],
+        backLabel: "Back to list",
         closeLabel: "Close the panel",
         widthLabel: "Resize the panel",
         menu: null,

@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\ParentPage;
+use App\Http\Screens\Attributes\SharedTab;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use App\Http\Screens\Exceptions\ChildScreenRefused;
@@ -116,7 +117,26 @@ final readonly class ChildScreenRegistry implements Contracts\ChildScreenRegistr
         $tabs = $this->tabsOf($parent, $parameters);
         $closeHref = route($pageRoute, $parameters);
 
-        return PagePanelData::ofChildScreens($key, $label, $tabs, $openPage, $closeHref);
+        $panel = PagePanelData::ofChildScreens($key, $label, $tabs, $openPage, $closeHref);
+
+        foreach ($openPage->filter(self::isUnderSharedTab(...)) as $page) {
+            $listHref = route(ChildScreen::of($page)->route, $parameters);
+
+            return $panel->withBackHref($listHref);
+        }
+
+        return $panel;
+    }
+
+    /**
+     * Whether the page opens under the tab of a sibling, as a record does under the tab of its list.
+     *
+     * @param  class-string  $page
+     * @return bool
+     */
+    private static function isUnderSharedTab(string $page): bool
+    {
+        return Reflector::of($page)->hasAttribute(SharedTab::class);
     }
 
     /**

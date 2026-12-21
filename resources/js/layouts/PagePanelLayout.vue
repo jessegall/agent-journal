@@ -141,6 +141,8 @@ function visit(href: string | undefined): void {
                 <PanelHeader
                     :title="panel.heading ?? panel.label"
                     :close-label="panel.closeLabel"
+                    :back-href="panel.backHref"
+                    :back-label="panel.backLabel"
                     :data-context-menu="panel.menu ? panelTarget.mark : undefined"
                     @close="visit(panel.closeHref)"
                 >

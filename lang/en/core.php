@@ -63,6 +63,7 @@ return [
 
     // ----------[ Child Pages ]----------
 
+    'child_pages.panel.back_label' => 'Back to list',
     'child_pages.panel.close_label' => 'Close panel',
     'child_pages.panel.width_label' => 'Resize panel',
 

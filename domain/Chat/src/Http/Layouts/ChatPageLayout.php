@@ -16,8 +16,6 @@ use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Pages\PageObject;
-use App\Http\Screens\Attributes\ChildScreen;
-use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
@@ -42,7 +40,6 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Optional;
 
 /**
  * The page object every chat page extends: the tabs of the viewer's chats, the conversation of one and the panels that
@@ -134,7 +131,6 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $viewer = $this->current->actor();
         $tabs = $this->tabs->tabsOf($viewer, $inbox->id);
         $listHref = route('chats.index');
-        $panels = $this->panels();
 
         return ChatLayoutData::builder()
             ->title($inbox->label)
@@ -142,7 +138,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
             ->currentKey($inbox->id)
             ->tabsLabel(__('chat.layout_of.tabs_label'))
             ->listHref($listHref)
-            ->panel($this->panelOf($inbox->id, $panels))
+            ->panel($this->panelOf($inbox->id))
             ->contextMenu(MenuReferenceData::to(ChatMenu::class, $inbox->id))
             ->menuSubject(__('chat.toolbar.menu_subject'))
             ->openPanel($this->openPanel())
@@ -200,28 +196,17 @@ abstract class ChatPageLayout extends PageObject implements Screen
 
     /**
      * The panel beside the conversation, with the child pages of the chat as its tabs, the open one named.
-     *
-     * @param  string  $inboxId
-     * @param  list<ChildScreenTabData>  $panels
-     * @return PagePanelData
      */
-    private function panelOf(string $inboxId, array $panels): PagePanelData
+    private function panelOf(string $inboxId): PagePanelData
     {
-        $open = $this->openPanelPage();
-
-        return PagePanelData::from([
-            'key' => 'chat',
-            'label' => __('chat.panel_of.label'),
-            'tabs' => $panels,
-            'openKey' => $open->map(
-                static fn (string $page): string => ChildScreen::of($page)->key,
-            )->getOrCall(Optional::create(...)),
-            'component' => $open->map(PanelComponent::of(...))->getOrCall(Optional::create(...)),
-            'closeHref' => route('chats.show', ['inbox' => $inboxId]),
-            'heading' => $open->map(
-                static fn (string $page): string => ChildScreen::of($page)->label(),
-            )->getOrCall(Optional::create(...)),
-        ]);
+        return $this->childScreens->panelOf(
+            ChatPanelPageLayout::class,
+            'chat',
+            __('chat.panel_of.label'),
+            ['inbox' => $inboxId],
+            'chats.show',
+            $this->openPanelPage(),
+        );
     }
 
     /**

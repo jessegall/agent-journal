@@ -24,6 +24,7 @@ const panel: PagePanelData = {
         { key: "first", label: "First", icon: "activity", href: "/pages/1/first" },
         { key: "second", label: "Second", icon: "file", href: "/pages/1/second" },
     ],
+    backLabel: "Back to list",
     closeLabel: "Close the panel",
     widthLabel: "Resize the panel",
     menu: null,
