@@ -82,7 +82,14 @@ build_image() {
     run_buildctl build --progress=plain --frontend dockerfile.v0 --local "context=$release" --local "dockerfile=$recipe" \
         "$@" --output "type=docker,name=$image,dest=$WORK/$name.tar"
     k3s ctr images import "$WORK/$name.tar"
+    protect_image "$image" || { k3s ctr images import "$WORK/$name.tar" && protect_image "$image"; }
     rm -f -- "$WORK/$name.tar"
+}
+
+# Marks the image as one to keep: a clean-up of unused images, by Kubernetes or by the machine, would take it away before
+# the first pod uses it, and no registry has it.
+protect_image() {
+    k3s ctr images label "$1" io.cri-containerd.pinned=pinned > /dev/null
 }
 
 run_buildctl() {

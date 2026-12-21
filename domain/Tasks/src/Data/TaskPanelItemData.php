@@ -38,10 +38,14 @@ final class TaskPanelItemData extends PanelItemData
             ->withIconStatus($task->status->iconStatus(), $task->status->label())
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($task)))
             ->inGroup(self::groupOf($task->status))
-            ->withNote(self::noteOf($task));
+            ->withNumber($task->number);
+
+        if ($task->status->is(TaskStatus::Cancelled)) {
+            return $item->withNote($task->status->label());
+        }
 
         if (! $task->hasEnded()) {
-            $item = $item->withLevels(TaskSettings::priorityOf($task), $task->complexity);
+            $item = $item->withSettings(TaskSettings::complexityOf($task), TaskSettings::priorityOf($task));
         }
 
         if ($task->status->is(TaskStatus::Open) || $task->hasEnded()) {
@@ -59,18 +63,6 @@ final class TaskPanelItemData extends PanelItemData
         $group = $status->isEnded() ? TaskStatus::Completed : $status;
 
         return ListItemGroupData::ofStatus($group, $group->label(), self::GROUP_ORDER, $status->isEnded());
-    }
-
-    /**
-     * The number of the task, after its status when it was cancelled.
-     */
-    private static function noteOf(Task $task): string
-    {
-        if ($task->status->is(TaskStatus::Cancelled)) {
-            return "{$task->status->label()} · {$task->number}";
-        }
-
-        return (string) $task->number;
     }
 
     /**

@@ -39,6 +39,8 @@ final class ChatTasksPageTest extends EngineTestCase
             ->where('layout.panel.openKey', ChildScreen::of(ChatTasksPage::class)->key)
             ->has('items', 1)
             ->where('items.0.href', $panelAddress)
+            ->where('items.0.settings.0.mark', 'complexity')
+            ->where('items.0.settings.1.mark', 'priority')
             ->where('dock.items.0.card.href', $panelAddress)
             ->where('dock.items.0.card.contextMenu', null));
     }

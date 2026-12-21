@@ -34,6 +34,6 @@ final class MemoryPanelItemData extends PanelItemData
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($memory)))
             ->inGroup($group)
             ->withLine(__('memory.list_item.from_memory.standing', ['weight' => $memory->weight]))
-            ->withNote((string) $memory->number);
+            ->withNumber($memory->number);
     }
 }

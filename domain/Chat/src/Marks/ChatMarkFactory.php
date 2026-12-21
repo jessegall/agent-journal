@@ -16,6 +16,9 @@ use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Support\MarkRegistry;
+use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
+use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
+use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReactionTool;
 
 /**
  * Makes the marks the chat writes itself: those of a run and a process, and the request of a tool that has no mark.
@@ -41,6 +44,14 @@ final readonly class ChatMarkFactory
                 Icon::Speech,
                 MarkStep::Manual,
                 [CreateChatMarkTool::class],
+            ),
+            // The message or the reaction itself stands in the chat, so it has no line of its own.
+            new PlainMark(
+                'message.sent',
+                __('chat.mark.message_sent'),
+                Icon::Speech,
+                MarkStep::Manual,
+                [CreateMessageTool::class, AddMessageReactionTool::class, RemoveMessageReactionTool::class],
             ),
             new PlainMark(
                 MarkRegistry::START,

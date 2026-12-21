@@ -147,7 +147,7 @@ load_libraries() {
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
-    for library in cluster cluster-steps; do
+    for library in process-tree cluster cluster-steps; do
         # shellcheck disable=SC1090
         . "$1/installer/lib/$library.sh"
     done

@@ -6,7 +6,7 @@ import type { IconStatus } from "@/generated/types/core";
 
 /**
  * The icon a list item or a card leads with, in its square tile: its form shows the record's state, and a mark on the
- * corner says that somebody is needed or that it failed; small on a card's line.
+ * corner says that somebody is needed or that it failed; small on a card's line, and bare without the tile.
  */
 
 // ----------[ Setup ]----------
@@ -16,8 +16,17 @@ const props = defineProps<{
     state?: IconStatus | null;
     stateLabel?: string;
     tone?: "danger";
-    size?: "sm";
+    size?: "bare" | "sm" | "lg";
 }>();
+
+const SHAPES = {
+    bare: "size-3.5 bg-transparent!",
+    sm: "size-[22px] rounded-md",
+    md: "size-8 rounded-field border",
+    lg: "size-9 rounded-field border",
+};
+
+const ICON_SIZES = { bare: 14, sm: 13, md: 16, lg: 18 };
 
 // ----------[ Computed ]----------
 
@@ -30,11 +39,11 @@ const hasCornerMark = computed(() => hasFailed.value || props.state === "waiting
         class="relative grid shrink-0 place-items-center"
         :class="[
             tone === 'danger' ? 'border-danger-line bg-danger-soft text-danger' : 'border-line bg-chip text-text-2',
-            size === 'sm' ? 'size-[22px] rounded-md' : 'size-8 rounded-field border',
+            SHAPES[size ?? 'md'],
         ]"
     >
         <slot>
-            <template v-if="name"><Icon :name="name" :size="size === 'sm' ? 13 : 16" :state="state" /></template>
+            <template v-if="name"><Icon :name="name" :size="ICON_SIZES[size ?? 'md']" :state="state" /></template>
         </slot>
         <template v-if="hasCornerMark">
             <IconCornerMark :has-failed="hasFailed" :label="stateLabel" />

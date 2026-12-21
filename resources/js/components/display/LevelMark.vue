@@ -11,6 +11,7 @@ import type { ReaderMark } from "@/generated/types/core";
 defineProps<{
     mark: ReaderMark;
     level: number | null;
+    isLarge?: boolean;
 }>();
 
 const CHEVRONS = [
@@ -27,15 +28,16 @@ const BARS = [1, 2, 3, 4, 5];
 <template>
     <template v-if="mark === 'priority'">
         <span
-            class="inline-grid size-4 flex-none place-items-center rounded-[4px]"
-            :class="
-                (level ?? 0) >= HIGHEST ? 'bg-brand text-on-brand' : (level ?? 0) >= HIGH ? 'text-text' : 'text-text-3'
-            "
+            class="inline-grid flex-none place-items-center rounded-[4px]"
+            :class="[
+                isLarge ? 'size-4.5' : 'size-4',
+                (level ?? 0) >= HIGHEST ? 'bg-brand text-on-brand' : (level ?? 0) >= HIGH ? 'text-text' : 'text-text-3',
+            ]"
             :data-level-mark="level"
         >
             <svg
                 viewBox="0 0 16 16"
-                class="size-3.5"
+                :class="isLarge ? 'size-4' : 'size-3.5'"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="1.7"
@@ -53,7 +55,13 @@ const BARS = [1, 2, 3, 4, 5];
         </span>
     </template>
     <template v-else>
-        <svg viewBox="0 0 16 16" class="size-3.75 flex-none" aria-hidden="true" :data-level-mark="level">
+        <svg
+            viewBox="0 0 16 16"
+            class="flex-none"
+            :class="isLarge ? 'size-4.5' : 'size-3.75'"
+            aria-hidden="true"
+            :data-level-mark="level"
+        >
             <rect
                 v-for="bar in BARS"
                 :key="bar"

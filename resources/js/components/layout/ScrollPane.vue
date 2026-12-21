@@ -13,7 +13,7 @@ defineProps<{
 <template>
     <div
         class="flex min-h-0 flex-1 flex-col"
-        :class="fills ? 'overflow-hidden' : 'overflow-y-auto'"
+        :class="fills ? 'overflow-hidden' : 'overflow-x-hidden overflow-y-auto'"
         scroll-region
         data-reader-scroll
     >

@@ -26,7 +26,7 @@ final class MarkToolRefusalTest extends EngineTestCase
     /**
      * A tool whose line shows at its request.
      */
-    private const string CREATE_PLAN = 'plans_create';
+    private const string LIST_PLANS = 'plans_index';
 
     /**
      * The reason the tool was refused.
@@ -52,7 +52,7 @@ final class MarkToolRefusalTest extends EngineTestCase
         $chatId = $this->chat();
         $origin = $this->originIn($chatId);
 
-        $this->app->make(Dispatcher::class)->dispatch(new ToolRefused(self::CREATE_PLAN, $origin, self::REASON));
+        $this->app->make(Dispatcher::class)->dispatch(new ToolRefused(self::LIST_PLANS, $origin, self::REASON));
 
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $chatId]);
     }

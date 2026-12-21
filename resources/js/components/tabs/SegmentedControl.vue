@@ -16,6 +16,7 @@ const props = defineProps<{
     label: string;
     items: readonly { value: TValue; label: string; disabled?: boolean; hint?: string }[];
     bare?: boolean;
+    fills?: boolean;
     disabled?: boolean;
 }>();
 
@@ -70,12 +71,19 @@ async function moveBy(event: KeyboardEvent): Promise<void> {
         ref="root"
         role="radiogroup"
         :aria-label="label"
-        :class="bare ? undefined : 'inline-flex gap-0.5 rounded-button border border-border-2 p-0.5'"
+        :class="
+            bare ? undefined : [fills ? 'flex' : 'inline-flex', 'gap-0.5 rounded-button border border-border-2 p-0.5']
+        "
         @keydown="moveBy"
     >
         <slot name="items">
             <template v-for="item in items" :key="item.value">
-                <SegmentedItem :value="item.value" :disabled="disabled || item.disabled" :title="item.hint">
+                <SegmentedItem
+                    :value="item.value"
+                    :disabled="disabled || item.disabled"
+                    :title="item.hint"
+                    :class="{ 'flex-1 pointer-coarse:min-h-10': fills }"
+                >
                     <span class="inline-flex items-center gap-2">
                         <slot name="icon" :value="item.value" :is-on="selected === item.value" />
                         {{ item.label }}

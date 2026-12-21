@@ -103,7 +103,7 @@ spec:
           image: {{ .Values.images.app | quote }}
           imagePullPolicy: {{ .Values.pullPolicy }}
           command: ["sh", "/opt/journal/client.sh"]
-          args: ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=54706", "--caddyfile=.docker/app/Caddyfile"]
+          args: ["sh", ".docker/app/serve.sh"]
           resources: {{ .Values.resources.app | toJson }}
           {{- include "journal.php" . | nindent 10 }}
           ports: [{containerPort: 54706}]

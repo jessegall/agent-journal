@@ -129,7 +129,7 @@ COPY . .
 
 EXPOSE 54706
 
-CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=54706", "--caddyfile=.docker/app/Caddyfile"]
+CMD ["sh", ".docker/app/serve.sh"]
 
 # The served application includes the built frontend, with no Node.
 FROM runtime AS app
@@ -140,7 +140,7 @@ COPY . .
 
 EXPOSE 54706
 
-CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=54706", "--caddyfile=.docker/app/Caddyfile"]
+CMD ["sh", ".docker/app/serve.sh"]
 
 # The credential service: the journal's PHP code and packages without the frontend, run as its own user, the only
 # container that holds the credentials key and the sealed credentials. It answers the credential operations on a Unix

@@ -13,6 +13,7 @@ import { useAgentText } from "../composables/useAgentText";
 import { isReactionGiven, pressReaction } from "../chatReactions";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
+import { useShownMessage } from "../composables/useShownMessage";
 import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
@@ -140,6 +141,8 @@ useKeptPlace(messageLog, {
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
 useDraft(() => props.conversation.key, toRef(form, "body"));
 
+const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(() => props.conversation.key, scrollToMessage);
+
 const { isFileAbove, dropEvents } = useFileDrop(addFiles);
 
 const dialog = useDialog();
@@ -253,7 +256,7 @@ function writeMessage(): void {
         replyTo: replyingTo.value,
     };
 
-    queueMessage(sent);
+    forgetNamed(() => queueMessage(sent));
     form.body = "";
     form.files = [];
     replyingTo.value = null;
@@ -553,9 +556,7 @@ function spaceBelow(index: number): string {
 async function openAtNewest(): Promise<void> {
     await nextTick();
 
-    const askedId = new URLSearchParams(window.location.search).get("message");
-
-    if (askedId !== null && goToMessage(askedId)) return;
+    if (showNamed()) return;
 
     const firstUnreadKey = props.entries.firstUnreadKey;
     const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
@@ -575,31 +576,25 @@ function followReplyLine(event: MouseEvent): void {
 
     event.preventDefault();
 
-    if (goToMessage(id)) return;
-
-    router.reload({
-        only: ["entries"],
-        reset: ["entries"],
-        data: { message: id },
-        preserveUrl: true,
-        onSuccess: () => void nextTick(() => goToMessage(id)),
-    });
+    showMessage(id);
 }
 
 /** To the newest message; when the reader stands around an older one, the end of the chat is read first. */
 function goToNewest(): void {
-    if (isAtEnd.value) return void followAgain();
+    forgetNamed(() => {
+        if (isAtEnd.value) return void followAgain();
 
-    router.reload({
-        only: ["entries"],
-        reset: ["entries"],
-        preserveUrl: true,
-        onSuccess: () => void followAgain(),
+        router.reload({
+            only: ["entries"],
+            reset: ["entries"],
+            preserveUrl: true,
+            onSuccess: () => void followAgain(),
+        });
     });
 }
 
 /** Puts the message in the middle and stays there, also as the chat grows. */
-function goToMessage(id: string): boolean {
+function scrollToMessage(id: string): boolean {
     const message = document.getElementById(`message-${id}`);
 
     if (message === null) return false;
@@ -609,6 +604,10 @@ function goToMessage(id: string): boolean {
     message.focus({ preventScroll: true });
 
     return true;
+}
+
+function isLit(turn: Turn): boolean {
+    return turn.marks.some(({ id }) => id === litId.value);
 }
 
 async function openChat(): Promise<void> {
@@ -672,8 +671,11 @@ defineExpose({ focusMessageBox });
                             <ChatDivider class="mb-6" :text="turn.timeLine" data-chat-time-line />
                         </template>
                         <div
-                            class="flex flex-col gap-2"
-                            :class="[spaceBelow(index), { 'chat-message-land': landsAnew(turn.entry.id) }]"
+                            class="relative flex flex-col gap-2"
+                            :class="[
+                                spaceBelow(index),
+                                { 'chat-message-land': landsAnew(turn.entry.id), 'chat-message-lit': isLit(turn) },
+                            ]"
                             data-turn
                         >
                             <ChatTurn
@@ -818,6 +820,26 @@ defineExpose({ focusMessageBox });
 
 .turn-writing-leave-to {
     opacity: 0;
+}
+
+/* The message a link went to: a wash behind it that stays a moment and then fades. */
+.chat-message-lit::before {
+    content: "";
+    position: absolute;
+    inset: -8px -10px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--tone-work) 16%, transparent);
+    pointer-events: none;
+    animation: chat-message-lit 1600ms ease-in both;
+}
+
+@keyframes chat-message-lit {
+    60% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
 }
 
 .chat-message-land {

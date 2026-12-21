@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import ScrollPane from "@components/layout/ScrollPane.vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
+import ViewPopover from "@components/menu/ViewPopover.vue";
 import PanelHeader from "@components/panel/PanelHeader.vue";
 import PanelRecord from "@components/panel/PanelRecord.vue";
 import PanelTabs from "@components/tabs/PanelTabs.vue";
@@ -32,6 +33,7 @@ const panelTarget = useMenuTarget(() => ({ key: "panel", subject: props.panel.ke
 
 // ----------[ Computed ]----------
 
+const hasControls = computed(() => VIEW_OPTIONS.value.some((option) => option.control !== undefined));
 const hasOpenTab = computed(() => props.panel.tabs.length > 1 && props.panel.tabs.some(isOpenTab));
 
 // ----------[ Methods ]----------
@@ -58,7 +60,12 @@ function isOpenTab(tab: ChildScreenTabData): boolean {
                 <PanelTabs :tabs="panel.tabs" :open-key="panel.openKey" :label="panel.label" />
             </template>
             <template v-if="VIEW_OPTIONS.length > 0" #menu>
-                <ViewMenu :label="panel.label" :options="VIEW_OPTIONS" data-panel-menu />
+                <template v-if="hasControls">
+                    <ViewPopover :options="VIEW_OPTIONS" />
+                </template>
+                <template v-else>
+                    <ViewMenu :label="panel.label" :options="VIEW_OPTIONS" data-panel-menu />
+                </template>
             </template>
         </PanelHeader>
         <ScrollPane class="relative"><slot /></ScrollPane>

@@ -99,6 +99,7 @@ install.cluster_images_unloaded	The cluster cannot get the journal's images: nam
 install.cluster_named	Installing in the cluster :context
 install.cluster_no_address	The cluster names no address for its nodes: give a domain with JOURNAL_DOMAIN.
 install.cluster_no_dns	The cluster has no kube-dns service in kube-system, which the journal's agents ask for names.
+install.cluster_part_stopping	The journal did not start: :part keeps stopping. Read why with kubectl -n :namespace logs :pod -c :part --previous.
 install.cluster_refused	The cluster refused the journal its namespace :namespace or its keys: check that kubectl may create them.
 install.cluster_rights	The cluster on this machine only takes the journal from an administrator.
 install.cluster_rights_refused	The journal cannot be put in the cluster without your password.
