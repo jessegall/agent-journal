@@ -241,7 +241,7 @@ return [
     'reader.version' => 'Version :number',
     'reader.waiting' => 'Waiting',
     'reader.waiting_messages' => '{1} 1 message|[2,*] :count messages',
-    'reader.waiting_reason' => 'The agent could not start.',
+    'reader.waiting_reason' => 'Agent failed to start',
     'reader.waiting_uncertain' => 'The agent may have received these. Check the conversation before you send them again.',
 
     // ----------[ Reader Effort ]----------
