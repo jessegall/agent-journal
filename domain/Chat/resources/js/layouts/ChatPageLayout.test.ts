@@ -5,13 +5,14 @@ import { h } from "vue";
 import type { ChatLayoutData } from "@generated/types/chat";
 
 const visit = vi.fn();
-const post = vi.fn((_url: string, _data: unknown, options: { onSuccess?: () => void }) => options.onSuccess?.());
+type Answers = { onSuccess?: () => void; onHttpException?: () => void; onFinish?: () => void };
+const post = vi.fn((_url: string, _data: unknown, options: Answers) => options.onSuccess?.());
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
     usePage: () => ({ props: {}, url: "/chats/1" }),
     router: { visit, on: () => () => undefined },
     useForm: (data: unknown) => ({
-        post: (url: string, options: { onSuccess?: () => void }) => post(url, data, options),
+        post: (url: string, options: Answers) => post(url, data, options),
     }),
 }));
 
@@ -166,6 +167,39 @@ describe("ChatPageLayout", () => {
         await closeOpenTab(tabsOf(["a", "b"], "a"), "b");
 
         expect(post).toHaveBeenCalledWith("/chats/b/close", {}, expect.anything());
+        expect(visit).not.toHaveBeenCalled();
+    });
+
+    function tabKeysIn(page: ReturnType<typeof mount>): (string | undefined)[] {
+        return page.findAll("[data-tab-key]").map((tab) => tab.attributes("data-tab-key"));
+    }
+
+    it("takes a tab away before the server answers, and puts it back when the server refuses", async () => {
+        post.mockImplementationOnce(() => undefined);
+
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout: tabsOf(["a", "b", "c"], "a") }, slots });
+
+        await page.find('[data-tab-key="b"] button').trigger("click");
+
+        expect(tabKeysIn(page)).toEqual(["a", "c"]);
+
+        post.mock.lastCall?.[2].onHttpException?.();
+        await page.vm.$nextTick();
+
+        expect(tabKeysIn(page)).toEqual(["a", "b", "c"]);
+    });
+
+    it("chooses the tab beside the open one at once when that closes", async () => {
+        post.mockImplementationOnce(() => undefined);
+
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout: tabsOf(["a", "b"], "b") }, slots });
+
+        await page.find('[data-tab-key="b"] button').trigger("click");
+
+        expect(tabKeysIn(page)).toEqual(["a"]);
+        expect(
+            page.find('[data-tab-key="a"] [aria-selected="true"], [data-tab-key="a"][aria-selected="true"]').exists(),
+        ).toBe(true);
         expect(visit).not.toHaveBeenCalled();
     });
 });

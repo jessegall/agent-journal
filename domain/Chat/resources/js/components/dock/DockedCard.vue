@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import PageActionIconButton from "@components/button/PageActionIconButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import { isAsked } from "@shared/askedActions";
 import { provideMenuCapability } from "@shared/menuActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import type { DockItemData } from "@generated/types/chat";
@@ -39,6 +40,10 @@ const cardTarget = useMenuTarget(() => ({
     capabilities: [provideMenuCapability(dockedCard, { showInWindow: () => undock(props.item.key) })],
 }));
 
+// ----------[ Computed ]----------
+
+const isPinned = computed(() => props.item.isPinned !== isAsked(props.item.pin));
+
 // ----------[ Watchers ]----------
 
 watch(
@@ -59,7 +64,7 @@ function tellOpened(isOpened: boolean): void {
     <div :data-context-menu="cardTarget.mark" data-dock-card-frame>
         <CollapsibleRecordCard v-model:open="isOpen" :card="item.card" :data-dock-key="item.key" data-docked-card>
             <template #controls>
-                <template v-if="item.isPinned">
+                <template v-if="isPinned">
                     <PageActionIconButton
                         class="text-text! @max-[480px]:size-10"
                         :action="item.pin"

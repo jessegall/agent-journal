@@ -28,6 +28,16 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
     private const int MESSAGE_LENGTH_LIMIT = 2000;
 
     /**
+     * The agent takes some ten seconds, so it runs with the workers for long work and holds no ordinary job.
+     */
+    public string $connection = 'images';
+
+    /**
+     * The queue those workers read.
+     */
+    public string $queue = 'images';
+
+    /**
      * It is tried once: a chat takes its first words when no better name comes.
      */
     public int $tries = 1;

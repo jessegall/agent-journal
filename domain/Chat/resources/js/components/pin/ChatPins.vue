@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import Popover from "@components/menu/Popover.vue";
+import { isAsked } from "@shared/askedActions";
 import { useHostedActions } from "@shared/usePageActions";
 import { translate } from "@shared/translate";
 import ChatPin from "./ChatPin.vue";
@@ -50,8 +51,9 @@ const { choose } = useHostedActions();
 
 // ----------[ Computed ]----------
 
-const shownPins = computed(() => props.pins.slice(0, capacityFor(props.pins.length)));
-const hiddenCount = computed(() => props.pins.length - shownPins.value.length);
+const openPins = computed(() => props.pins.filter((pin) => !isAsked(pin.close)));
+const shownPins = computed(() => openPins.value.slice(0, capacityFor(openPins.value.length)));
+const hiddenCount = computed(() => openPins.value.length - shownPins.value.length);
 const hasNumber = computed(() => hiddenCount.value > 0 || isListOpen.value);
 
 const numberLabel = computed(() =>
@@ -62,7 +64,7 @@ const numberLabel = computed(() =>
 
 // ----------[ Watchers ]----------
 
-watch(() => [props.chatKey, props.pins] as const, takeChange, { flush: "post" });
+watch(() => [props.chatKey, openPins.value] as const, takeChange, { flush: "post" });
 
 // ----------[ Lifecycle ]----------
 
@@ -148,7 +150,7 @@ function settleAfterClose(position: number): void {
 
 <template>
     <div ref="band" class="flex-none">
-        <template v-if="pins.length > 0">
+        <template v-if="openPins.length > 0">
             <section
                 class="flex h-7 border-b border-line bg-bg-2 text-small text-text pointer-coarse:h-9"
                 :class="{ 'pointer-events-none': isResting }"
@@ -182,7 +184,7 @@ function settleAfterClose(position: number): void {
                             </BaseButton>
                         </template>
                         <div ref="list">
-                            <ChatPinList :pins="pins" @open="isListOpen = false" @close="close" />
+                            <ChatPinList :pins="openPins" @open="isListOpen = false" @close="close" />
                         </div>
                     </Popover>
                 </template>
