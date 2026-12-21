@@ -277,7 +277,7 @@ final class ChatShowPageTest extends EngineTestCase
 
             $page->reloadOnly(
                 'agentBar',
-                static fn (AssertableInertia $bar) => $bar->has('agentBar.agent.settings', 1)->etc(),
+                static fn (AssertableInertia $bar) => $bar->has('agentBar.agent.settings', 2)->etc(),
             );
 
             DB::disableQueryLog();
@@ -449,7 +449,7 @@ final class ChatShowPageTest extends EngineTestCase
         $modelCount = count(new ClaudeAccountProvider()->models());
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('agentBar.agent.settings', 1)
+            ->has('agentBar.agent.settings', 2)
             ->has('agentBar.agent.choices.accounts', 1)
             ->has('agentBar.agent.choices.accounts.0.models', $modelCount)
             ->where('agentBar.agent.choices.model', 'haiku')
