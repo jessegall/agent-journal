@@ -19,9 +19,9 @@ final readonly class SwitchAgentAccountHandler extends CommandHandler
     /**
      * Puts the agent on the account, with a model and an effort its driver has.
      */
-    public function handle(Agent $agent, Account $account, SwitchAgentAccountData $data): Agent
+    public function handle(SwitchAgentAccountCommand $command, Agent $agent, Account $account, SwitchAgentAccountData $data): Agent
     {
-        if ($agent->account_id !== $account->id) {
+        if ($agent->account_id !== $command->accountId) {
             $this->access->assertMayStart($account);
         }
 

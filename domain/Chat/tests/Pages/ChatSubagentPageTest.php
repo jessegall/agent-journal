@@ -109,6 +109,8 @@ final class ChatSubagentPageTest extends EngineTestCase
     /**
      * Opens the subagent beside the chat.
      *
+     * @param  string  $chatId
+     * @param  AgentResource  $child
      * @return TestResponse<Response>
      */
     private function open(string $chatId, AgentResource $child): TestResponse

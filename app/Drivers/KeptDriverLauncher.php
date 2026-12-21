@@ -14,7 +14,6 @@ use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
@@ -45,6 +44,9 @@ final readonly class KeptDriverLauncher
      */
     private const int GONE_TRIES = 60;
 
+    /**
+     * The gone milliseconds.
+     */
     private const int GONE_MILLISECONDS = 100;
 
     public function __construct(
@@ -163,7 +165,7 @@ final readonly class KeptDriverLauncher
 
         $connection = new SocketConnection($socket);
 
-        return self::isOpen($connection) ? new Some($connection) : new None();
+        return Option::when(self::isOpen($connection), $connection);
     }
 
     /**
@@ -203,11 +205,17 @@ final readonly class KeptDriverLauncher
         return $this->folderOf($actorId, $driver).'/provider.group';
     }
 
+    /**
+     * @return UnixSocket
+     */
     private function socketOf(string $actorId, KeptDriverData $driver): UnixSocket
     {
         return new UnixSocket($this->folderOf($actorId, $driver).'/stdio.sock');
     }
 
+    /**
+     * @return string
+     */
     private function folderOf(string $actorId, KeptDriverData $driver): string
     {
         return new AgentContainer($actorId)->sharedFolderIn($this->stdioRoot)."/{$driver->folder}";

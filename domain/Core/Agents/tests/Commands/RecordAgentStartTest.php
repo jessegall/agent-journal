@@ -120,11 +120,17 @@ final class RecordAgentStartTest extends EngineTestCase
         $this->assertNotSame($id, $this->start()->id);
     }
 
+    /**
+     * @return void
+     */
     private function record(StartObservation $observation): void
     {
         $this->dispatch(new RecordAgentStartCommand($this->agent->actorId(), $this->inboxId, $observation));
     }
 
+    /**
+     * @return AgentStart
+     */
     private function start(): AgentStart
     {
         return AgentStart::query()->sole();

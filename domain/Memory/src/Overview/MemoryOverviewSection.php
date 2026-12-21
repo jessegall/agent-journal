@@ -18,12 +18,18 @@ final readonly class MemoryOverviewSection implements OverviewSection
 {
     public function __construct(private Settings $settings) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function heading(): string
     {
         return __('memory.overview.heading');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function linesFor(Actor $actor): array
     {

@@ -14,6 +14,9 @@ use Illuminate\Contracts\Routing\UrlGenerator;
  */
 final readonly class JoinLink
 {
+    /**
+     * The days.
+     */
     private const int DAYS = 7;
 
     public function __construct(private UrlGenerator $urls) {}
@@ -34,6 +37,9 @@ final readonly class JoinLink
         return $this->signed('join.store', $user);
     }
 
+    /**
+     * @return string
+     */
     private function signed(string $route, User $user): string
     {
         $end = CarbonImmutable::now()->addDays(self::DAYS);

@@ -25,7 +25,7 @@ final readonly class OverviewReader
     {
         return $this->journal->extensions()
             ->implementing(OverviewSection::class)
-            ->gather(static fn (OverviewSection $section): array => self::textsOf($section, $actor));
+            ->gather(self::textsOf(?, $actor));
     }
 
     /**

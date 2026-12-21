@@ -146,6 +146,7 @@ final class TaskAccessTest extends EngineTestCase
     /**
      * Each command that changes the task.
      *
+     * @param  string  $taskId
      * @return list<Command<*>>
      */
     private function changesOf(string $taskId): array
@@ -158,11 +159,17 @@ final class TaskAccessTest extends EngineTestCase
         ];
     }
 
+    /**
+     * @return CreateTaskLogCommand
+     */
     private function logOn(string $taskId): CreateTaskLogCommand
     {
         return new CreateTaskLogCommand($taskId, CreateTaskLogData::new(text: 'Halfway.'));
     }
 
+    /**
+     * @return UpdateTaskCommand
+     */
     private function moveTo(string $taskId, TaskStatus $status): UpdateTaskCommand
     {
         return new UpdateTaskCommand($taskId, UpdateTaskData::fromTaskStatus($status));

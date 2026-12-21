@@ -18,6 +18,9 @@ use Tests\Support\EngineTestCase;
 #[CoversNothing]
 final class ShellChangesScriptTest extends EngineTestCase
 {
+    /**
+     * The curl.
+     */
     private const string CURL = <<<'SH'
         #!/bin/sh
         while [ $# -gt 0 ]; do
@@ -28,6 +31,9 @@ final class ShellChangesScriptTest extends EngineTestCase
 
     private string $home;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -52,6 +58,9 @@ final class ShellChangesScriptTest extends EngineTestCase
         $this->git('worktree add -q work -b other');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -115,6 +124,9 @@ final class ShellChangesScriptTest extends EngineTestCase
         $this->assertCount(1, $this->sent());
     }
 
+    /**
+     * @return void
+     */
     private function step(string $step, string $call, string $line = 'true'): void
     {
         $payload = "{$this->home}/payload.json";
@@ -155,6 +167,9 @@ final class ShellChangesScriptTest extends EngineTestCase
         );
     }
 
+    /**
+     * @return string
+     */
     private function git(string $arguments): string
     {
         $line = "git -c user.name=Ada -c user.email=ada@example.com {$arguments}";

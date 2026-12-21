@@ -21,7 +21,7 @@ defineProps<{
 const askedCount = ref(0);
 const place = useTemplateRef<HTMLElement>("place");
 
-// ----------[ Composables ]----------
+// ----------[ Lifecycle ]----------
 
 usePartAsked(place, () => {
     askedCount.value++;

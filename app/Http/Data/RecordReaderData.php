@@ -158,6 +158,7 @@ class RecordReaderData extends JournalData implements Contextual
      * The reader with a word that marks its record before its state; none leaves it out.
      *
      * @param  Option<BadgeData>  $badge
+     * @return static
      */
     public function withBadge(Option $badge): static
     {

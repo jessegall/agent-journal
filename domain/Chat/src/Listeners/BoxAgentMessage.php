@@ -52,6 +52,9 @@ final readonly class BoxAgentMessage
         }
     }
 
+    /**
+     * @return void
+     */
     private function boxIn(string $chatId, Actor $agent, MessageCreated $created): void
     {
         $box = ChatMark::query()->inInbox($chatId)->messageBoxesOf($created->inboxId)->latest('id')->option();
@@ -105,6 +108,8 @@ final readonly class BoxAgentMessage
     }
 
     /**
+     * @param  Actor  $agent
+     * @param  string  $inboxId
      * @return Option<string>
      */
     private function boxedChatOf(Actor $agent, string $inboxId): Option
@@ -119,6 +124,7 @@ final readonly class BoxAgentMessage
 
     /**
      * @param  list<string>  $actorIds
+     * @return bool
      */
     private function hasUser(array $actorIds): bool
     {

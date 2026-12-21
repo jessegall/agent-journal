@@ -40,7 +40,7 @@ final readonly class OpenSecretController
         $agentId = $this->segments->ownerOf($segmentId, (string) $request->bearerToken());
         $secret = Secret::query()->findOrFail($secretId);
 
-        $isAllowed = $agentId->filter(fn (string $actorId): bool => $this->wasGivenTo($secret, $actorId))->isDefined();
+        $isAllowed = $agentId->filter($this->wasGivenTo($secret, ?))->isDefined();
 
         if (! $isAllowed) {
             return new Response(status: Response::HTTP_NOT_FOUND);

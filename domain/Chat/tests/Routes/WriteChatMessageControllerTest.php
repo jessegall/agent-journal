@@ -87,6 +87,25 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $this->assertCount(2, $sent);
     }
 
+    public function test_a_message_sent_again_with_other_words_gets_those_and_keeps_them_over_a_late_copy(): void
+    {
+        $chat = $this->chat();
+        $actorId = $this->app->make(CurrentActor::class)->actor()->actorId();
+
+        foreach (['Helo', 'Hello', 'Hello'] as $body) {
+            $this->post("/chats/{$chat->id}/messages", ['body' => $body, 'key' => 'one'])->assertRedirect();
+        }
+
+        $this->assertSame(['Hello'], $this->bodiesWrittenBy($chat->id, $actorId));
+
+        $message = $this->messagesWrittenBy($chat->id, $actorId)[0];
+
+        $this->patch("/chats/{$chat->id}/messages/{$message->id}", ['body' => 'Hello there'])->assertRedirect();
+        $this->post("/chats/{$chat->id}/messages", ['body' => 'Hello', 'key' => 'one'])->assertRedirect();
+
+        $this->assertSame(['Hello there'], $this->bodiesWrittenBy($chat->id, $actorId));
+    }
+
     public function test_a_file_that_is_too_large_is_refused_with_the_limit(): void
     {
         $chat = $this->chat();

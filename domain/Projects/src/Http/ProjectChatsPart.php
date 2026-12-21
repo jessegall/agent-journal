@@ -61,7 +61,7 @@ final readonly class ProjectChatsPart implements ProjectPagePart
             return $page;
         }
 
-        $rowOf = static fn (InboxContract $chat): ProjectRowData => self::rowOf($chat, $names);
+        $rowOf = self::rowOf(?, $names);
 
         return $page->withChats(ProjectSectionData::from([
             'title' => __('projects.page.chats.title'),

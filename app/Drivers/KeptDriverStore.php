@@ -31,6 +31,7 @@ final readonly class KeptDriverStore
     /**
      * The driver the agent has open, which stays there for its next turn.
      *
+     * @param  string  $actorId
      * @return Option<KeptDriverData>
      */
     public function find(string $actorId): Option
@@ -41,6 +42,7 @@ final readonly class KeptDriverStore
     /**
      * Takes the driver the agent has open, so no other turn connects to it meanwhile.
      *
+     * @param  string  $actorId
      * @return Option<KeptDriverData>
      */
     public function take(string $actorId): Option
@@ -52,12 +54,16 @@ final readonly class KeptDriverStore
      * The driver as it was kept.
      *
      * @param  array<string, mixed>  $kept
+     * @return KeptDriverData
      */
     private static function driverOf(array $kept): KeptDriverData
     {
         return KeptDriverData::from($kept);
     }
 
+    /**
+     * @return string
+     */
     private static function keyOf(string $actorId): string
     {
         return "kept-driver:{$actorId}";

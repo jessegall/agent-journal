@@ -60,6 +60,9 @@ final class JournalHookScriptTest extends EngineTestCase
      */
     private string $checkout;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -68,6 +71,9 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->checkout = sys_get_temp_dir().'/journal-hook-'.Str::random(8);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -378,8 +384,8 @@ final class JournalHookScriptTest extends EngineTestCase
         File::delete($received);
     }
 
-    #[TestWith(['git checkout -q -b local/lamps', 'local/lamps'])]
     #[TestWith(['git checkout -q --detach', null])]
+    #[TestWith(['git checkout -q -b local/lamps', 'local/lamps'])]
     public function test_the_git_branch_of_the_folder_is_told_once_a_tool_finished(string $change, string|null $branch): void
     {
         $received = "{$this->checkout}/received.json";

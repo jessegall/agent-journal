@@ -40,11 +40,11 @@ final readonly class ProjectNoticeReader
             ...Option::fromValue($project->lastOperation)
                 ->filter(self::isOwnFailure(...))
                 ->map(self::failureNoticeOf(...)),
-            ...$waiting->map(static fn (ProjectStorage $storage): ProjectNoticeData => self::accessNoticeOf($project, $storage))
+            ...$waiting->map(self::accessNoticeOf($project, ?))
                 ->values(),
             ...$project->linkCommand()->map(self::commandNoticeOf(...)),
             ...$this->offlineLinkOf($project)
-                ->map(static fn (ProjectLink $link): ProjectNoticeData => self::offlineNoticeOf($project, $link)),
+                ->map(self::offlineNoticeOf($project, ?)),
         ];
     }
 

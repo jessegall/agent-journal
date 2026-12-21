@@ -38,7 +38,7 @@ final readonly class WorkingAgentReader
      */
     public function agentsOf(Project $project): array
     {
-        $checkouts = array_values($project->allWorkingCheckouts()->all());
+        $checkouts = $project->allWorkingCheckouts()->values()->all();
         $folderAgentIds = $project->folderAgentActorIds();
         $names = $this->names->namesOf([...array_map(self::actorIdOf(...), $checkouts), ...$folderAgentIds]);
         $writerIds = StorageLock::queryUnder(Project::query()->whereKey($project->id))->pluck('actor_id')->all();

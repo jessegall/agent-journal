@@ -39,7 +39,6 @@ function showOpenTab(): void {
     const before = tab.offsetLeft - row.offsetLeft;
     const after = before + tab.offsetWidth - row.clientWidth;
 
-    // Only the row scrolls: scrolling the tab into view would drag along the panel that slides in.
     row.scrollLeft = Math.max(after, Math.min(row.scrollLeft, before));
 }
 

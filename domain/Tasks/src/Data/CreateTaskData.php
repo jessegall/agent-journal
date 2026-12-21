@@ -21,6 +21,8 @@ final class CreateTaskData extends CommandData
     /**
      * @param  string  $title
      * @param  Option<string>  $brief  none for a task made without one
+     * @param  int  $priority
+     * @param  Option  $complexity
      * @param  list<string>  $messages  the ids of the messages the task comes from
      */
     public function __construct(
@@ -32,8 +34,8 @@ final class CreateTaskData extends CommandData
         public readonly int $priority = TaskPriority::Normal->value,
         #[Between(1, 5)]
         public readonly Option $complexity = new None(),
-        #[ChildValue]
         #[Max(20)]
+        #[ChildValue]
         public readonly array $messages = [],
     ) {}
 
@@ -42,6 +44,8 @@ final class CreateTaskData extends CommandData
      *
      * @param  string  $title
      * @param  string|Option<string>|null  $brief
+     * @param  int  $priority
+     * @param  int|Option|null  $complexity
      * @param  list<string>  $messages
      * @return static
      */

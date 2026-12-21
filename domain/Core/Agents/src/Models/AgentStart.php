@@ -151,10 +151,10 @@ final class AgentStart extends RootModel
     }
 
     // ----------[ Getters ]----------
-
     /**
      * The steps that are this far.
      *
+     * @param  StartStepStatus  $status
      * @return list<StartStep>
      */
     public function stepsThatAre(StartStepStatus $status): array
@@ -200,7 +200,7 @@ final class AgentStart extends RootModel
      */
     private function fillFrom(StartObservation $observation): void
     {
-        $before = $this->exists ? array_values($this->steps->all()) : [];
+        $before = $this->exists ? $this->steps->values()->all() : [];
 
         $this->steps = DataCollection::of(StartProgressData::class, $observation->stepsAfter($before));
         $this->status = $observation->status;

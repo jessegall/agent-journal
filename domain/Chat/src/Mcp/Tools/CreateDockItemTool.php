@@ -18,8 +18,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('dock_items_create')]
-#[Description('chat.mcp.tools.create_dock_item.description')]
 #[UseWords('chat.mcp.tools.create_dock_item.done')]
+#[Description('chat.mcp.tools.create_dock_item.description')]
 final class CreateDockItemTool extends CommandTool
 {
     protected string $command = CreateDockItemCommand::class;

@@ -24,6 +24,7 @@ final readonly class FadedMemory
      * The memory a mark kept in its content.
      *
      * @param  array{id: string, number: int, text: string, weight: int, isRemoved: bool}  $kept
+     * @return self
      */
     public static function fromMark(array $kept): self
     {

@@ -6,9 +6,7 @@ namespace App\Http\Pages\Users;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\UserBelongingsReader;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
 use App\Http\Data\UserItemData;
 use App\Http\Data\UsersData;
@@ -26,6 +24,9 @@ final readonly class UsersDataResolver implements PageResolver
 {
     public function __construct(private CurrentActor $current, private JoinLink $links, private UserBelongingsReader $belongings) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function resolve(): UsersData
     {
@@ -33,10 +34,10 @@ final readonly class UsersDataResolver implements PageResolver
         $belongings = $this->belongings->linesOf(array_values($users->modelKeys()));
 
         return UsersData::from([
-            'users' => array_values($users->map(fn (User $user): UserItemData => $this->itemOf(
+            'users' => $users->map(fn (User $user): UserItemData => $this->itemOf(
                 $user,
                 Option::fromArraysValue($belongings, $user->id),
-            ))->all()),
+            ))->values()->all(),
             'addHref' => route('users.store'),
         ]);
     }
@@ -60,8 +61,8 @@ final readonly class UsersDataResolver implements PageResolver
             'joinedOn' => Option::fromValue($user->joined_at?->isoFormat('D MMMM YYYY')),
             'belongings' => $belongings,
             'joinHref' => $this->joinHrefOf($user),
-            'changeRole' => $isOther ? new Some($this->changeRole($user)) : new None(),
-            'delete' => $isOther ? new Some($this->delete($user, $belongings)) : new None(),
+            'changeRole' => Option::when($isOther, fn() => $this->changeRole($user)),
+            'delete' => Option::when($isOther, fn() => $this->delete($user, $belongings)),
         ]);
     }
 
@@ -76,13 +77,17 @@ final readonly class UsersDataResolver implements PageResolver
     }
 
     /**
+     * @param  User  $user
      * @return Option<string>
      */
     private function joinHrefOf(User $user): Option
     {
-        return $user->hasJoined() ? new None() : new Some($this->links->to($user));
+        return Option::when(!$user->hasJoined(), fn() => $this->links->to($user));
     }
 
+    /**
+     * @return PageActionData
+     */
     private function changeRole(User $user): PageActionData
     {
         $href = route('users.role', ['user' => $user->id, 'owner' => $user->is_owner ? 0 : 1]);
@@ -112,6 +117,9 @@ final readonly class UsersDataResolver implements PageResolver
             ->asDangerous();
     }
 
+    /**
+     * @return bool
+     */
     private function isViewer(User $user): bool
     {
         return $this->current->actor()->actorId() === $user->actorId();

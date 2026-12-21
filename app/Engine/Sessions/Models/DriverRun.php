@@ -1127,7 +1127,7 @@ final class DriverRun extends RootModel
      */
     public function callingSubagentKeyOf(string $driverCallId): Option
     {
-        $call = Option::fromValue($this->toolCallsWithDriverIds([$driverCallId])->first());
+        $call = $this->toolCallsWithDriverIds([$driverCallId])->option();
 
         return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_subagent_key);
     }
@@ -1170,7 +1170,7 @@ final class DriverRun extends RootModel
 
         return $job
             ->flatMap(static fn (DriverRunHookCall $request): Option => $request->detail)
-            ->map(static fn (string $detail): string => Str::limit($detail, self::SUBAGENT_NAME_LIMIT, ''))
+            ->map(Str::limit(?, self::SUBAGENT_NAME_LIMIT, ''))
             ->orElse($seen->name);
     }
 

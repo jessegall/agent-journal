@@ -202,4 +202,28 @@ describe("ChatPageLayout", () => {
         ).toBe(true);
         expect(visit).not.toHaveBeenCalled();
     });
+
+    it("opens a record a text links to in its tab beside the chat, and leaves any other link alone", async () => {
+        const chat = "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA";
+        const tab = { key: "documents", label: "Documents", icon: "documents" as const, href: `${chat}/documents` };
+        const withTab = { ...layout, panel: { ...layout.panel, tabs: [...layout.panel.tabs, tab] } };
+        const shown = mount(menuHosted(ChatPageLayout), {
+            props: { layout: withTab },
+            slots: {
+                default: () => [
+                    h("a", { href: "/documents/5", "data-record": "" }, "Document 5"),
+                    h("a", { href: "/rules/2", "data-other": "", onClick: (event: Event) => event.preventDefault() }),
+                ],
+            },
+        });
+
+        visit.mockClear();
+        await shown.get("[data-record]").trigger("click");
+        await shown.get("[data-other]").trigger("click");
+
+        expect(visit).toHaveBeenCalledExactlyOnceWith(`${chat}/documents/5`, {
+            preserveScroll: true,
+            preserveState: true,
+        });
+    });
 });

@@ -19,10 +19,10 @@ final readonly class FireReminderHandler extends CommandHandler
      * @param  Reminder  $reminder
      * @return Generator<int, TellOfReminder, mixed, Reminder>
      */
-    public function handle(Reminder $reminder): Generator
+    public function handle(FireReminderCommand $command, Reminder $reminder): Generator
     {
         if ($reminder->fire()) {
-            yield new TellOfReminder($reminder->id);
+            yield new TellOfReminder($command->reminderId);
         }
 
         return $reminder;

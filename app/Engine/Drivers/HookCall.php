@@ -225,7 +225,7 @@ final readonly class HookCall
         $reported = $this->payload[self::TEXTS] ?? [];
         $ages = array_filter(array_column(is_array($reported) ? $reported : [], 'secondsAgo'), is_int(...));
 
-        return $ages === [] ? new None() : new Some(now()->subSeconds(max(0, min($ages))));
+        return Option::when($ages !== [], static fn() => now()->subSeconds(max(0, min($ages))));
     }
 
     /**

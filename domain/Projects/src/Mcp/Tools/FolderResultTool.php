@@ -18,8 +18,8 @@ use Override;
 
 #[Name('folder_result')]
 #[ToolUse(ToolType::Read)]
-#[Description('projects.mcp.tools.folder_result.description')]
 #[UseWords('projects.mcp.tools.folder_result.done')]
+#[Description('projects.mcp.tools.folder_result.description')]
 final class FolderResultTool extends FolderTool
 {
     /**

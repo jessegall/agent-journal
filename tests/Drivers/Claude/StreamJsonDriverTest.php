@@ -183,7 +183,7 @@ final class StreamJsonDriverTest extends EngineTestCase
         $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Haiku, '/work', self::SESSION, hasDriverTools: false);
 
         $arguments = ClaudeArgumentBuilder::opening($start, self::SESSION);
-        $given = (string) array_find($arguments, static fn (string $word): bool => str_starts_with($word, '--tools='));
+        $given = (string) array_find($arguments, str_starts_with(?, '--tools='));
         $tools = explode(',', substr($given, strlen('--tools=')));
 
         $this->assertSame([], array_intersect(['Bash', 'Edit', 'Write'], $tools));

@@ -64,8 +64,8 @@ final readonly class ProjectPlaceReader
         $link = Option::fromValue($project->link)->filter(self::isLinked(...));
 
         $places = [
-            ...$link->map(fn (ProjectLink $linked): ProjectPlaceData => $this->computerOf($project, $linked)),
-            $storage->map(static fn (ProjectStorage $shown): ProjectPlaceData => self::serverOf($project, $shown))
+            ...$link->map($this->computerOf($project, ?)),
+            $storage->map(self::serverOf($project, ?))
                 ->getOrCall(self::emptyServer(...)),
             ...$project->remoteAddress()->map(self::repositoryAt(...)),
         ];
@@ -73,9 +73,9 @@ final readonly class ProjectPlaceReader
         $rows = $project->storages
             ->reject(static fn (ProjectStorage $kept): bool => $storage->filter($kept->is(...))->isDefined())
             ->reject(static fn (ProjectStorage $kept): bool => $kept->awaitsAccess())
-            ->reject(static fn (ProjectStorage $kept): bool => self::isOnlyOnComputer($project, $kept))
+            ->reject(self::isOnlyOnComputer($project, ?))
             ->reject(self::isUnfilled(...))
-            ->map(static fn (ProjectStorage $kept): ProjectRowData => self::rowOf($project, $kept));
+            ->map(self::rowOf($project, ?));
 
         return ProjectFilesData::from([
             'title' => __('projects.reader.files'),
@@ -94,7 +94,7 @@ final readonly class ProjectPlaceReader
     private static function shownStorageOf(Project $project): Option
     {
         $expected = $project->storages
-            ->reject(static fn (ProjectStorage $storage): bool => self::isOnlyOnComputer($project, $storage))
+            ->reject(self::isOnlyOnComputer($project, ?))
             ->first(self::isPlace(...));
 
         return Option::fromValue($project->readySources->first())->orElse(Option::fromValue($expected));

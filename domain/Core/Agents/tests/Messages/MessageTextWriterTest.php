@@ -132,6 +132,9 @@ final class MessageTextWriterTest extends EngineTestCase
         ];
     }
 
+    /**
+     * @return Actor
+     */
     private function agentNamed(string $name, string $driver = StreamJsonDriver::class): Actor
     {
         return $this->dispatch(

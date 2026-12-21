@@ -15,8 +15,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('processes_read')]
-#[Description('core.mcp.tools.read_process.description')]
 #[UseWords('core.mcp.tools.read_process.done')]
+#[Description('core.mcp.tools.read_process.description')]
 final class ReadProcessTool extends JournalTool
 {
     /**

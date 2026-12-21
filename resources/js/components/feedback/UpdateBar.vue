@@ -60,7 +60,6 @@ const elapsed = computed(() => {
     return runTime(milliseconds);
 });
 
-// A page that was loaded after the update shows the new version already.
 const isReloadOffered = computed(() => props.bar.status === "done" && props.isPageOlder);
 
 // ----------[ Lifecycle ]----------

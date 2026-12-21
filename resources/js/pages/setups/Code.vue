@@ -14,7 +14,9 @@ const props = defineProps<Required<CodeSetupPage>>();
 
 // ----------[ State ]----------
 
-const form = useForm({ code: "" });
+const form = useForm({
+    code: "",
+});
 
 // ----------[ Methods ]----------
 

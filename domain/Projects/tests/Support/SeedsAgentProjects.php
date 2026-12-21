@@ -45,6 +45,6 @@ trait SeedsAgentProjects
      */
     private function checkoutsOf(AgentResource $agent): array
     {
-        return array_values(ProjectCheckout::query()->activeOf($agent->actorId)->get()->all());
+        return ProjectCheckout::query()->activeOf($agent->actorId)->get()->values()->all();
     }
 }

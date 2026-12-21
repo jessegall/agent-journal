@@ -14,8 +14,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name(self::NAME)]
-#[Description('core.mcp.tools.learn_shell_classification.description')]
 #[UseWords('core.mcp.tools.learn_shell_classification.done')]
+#[Description('core.mcp.tools.learn_shell_classification.description')]
 final class LearnShellClassificationTool extends CommandTool
 {
     /**

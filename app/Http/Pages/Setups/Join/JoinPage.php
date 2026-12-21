@@ -64,30 +64,45 @@ final class JoinPage extends SetupStepPageLayout
         return 'setups/Password';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function title(): string
     {
         return __('core.pages.join.title', ['name' => $this->user()->first_name]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function headerTitle(): string
     {
         return __('core.pages.join.header_title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return __('core.pages.join.line', ['email' => $this->user()->email]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => __('core.pages.join.primary.label')]));
     }
 
+    /**
+     * @return User
+     */
     private function user(): User
     {
         return User::query()->findOrFail((string) $this->visit->route()?->originalParameter('user'));

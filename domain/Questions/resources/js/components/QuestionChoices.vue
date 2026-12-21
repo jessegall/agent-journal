@@ -16,6 +16,8 @@ defineProps<{
 
 const chosen = defineModel<string[]>({ required: true });
 
+// ----------[ Composables ]----------
+
 const NAME = useId();
 
 // ----------[ Methods ]----------

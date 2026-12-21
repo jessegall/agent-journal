@@ -21,8 +21,8 @@ use Laravel\Mcp\Server\Attributes\Name;
  * Gives an agent everything it needs to go on: what waits for it, what it holds, and what to do next.
  */
 #[Name(self::NAME)]
-#[Description('agents.mcp.tools.read_overview.description')]
 #[UseWords('agents.mcp.tools.read_overview.done')]
+#[Description('agents.mcp.tools.read_overview.description')]
 final class ReadOverviewTool extends JournalTool
 {
     /**

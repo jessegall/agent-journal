@@ -16,8 +16,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('memory_weigh')]
-#[Description('memory.mcp.tools.weigh_memories.description')]
 #[UseWords('memory.mcp.tools.weigh_memories.done')]
+#[Description('memory.mcp.tools.weigh_memories.description')]
 final class WeighMemoriesTool extends CommandTool
 {
     protected string $command = WeighMemoriesCommand::class;

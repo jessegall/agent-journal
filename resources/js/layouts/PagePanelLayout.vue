@@ -51,9 +51,11 @@ const { shownPanel, isLoading, hasFailed, tryAgain, close } = usePanelVisit(
 
 const isOpen = computed(() => shownPanel.value.openKey !== undefined);
 const isBesidePanel = computed(() => isOpen.value && !props.isPanelAlone);
+
 const widthBesidePanel = computed(() =>
     share.value === null ? `calc(100cqw - ${props.width}px)` : `calc(100cqw * ${share.value})`,
 );
+
 const pageWidth = computed(() => (isBesidePanel.value ? widthBesidePanel.value : "100cqw"));
 
 const dragged = computed({
@@ -63,7 +65,6 @@ const dragged = computed({
 
 // ----------[ Watchers ]----------
 
-// Only a panel that comes or goes moves the page smoothly; a drag of the splitter follows the pointer.
 watch(isBesidePanel, () => (isMoving.value = true), { flush: "pre" });
 
 // ----------[ Methods ]----------

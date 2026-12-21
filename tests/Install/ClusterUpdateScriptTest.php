@@ -20,6 +20,9 @@ use Tests\Support\ShellRun;
 #[ScriptTest('scripts/lib/cluster-removal.sh')]
 final class ClusterUpdateScriptTest extends EngineTestCase
 {
+    /**
+     * The installed.
+     */
     private const string INSTALLED = '1111111111111111111111111111111111111111';
 
     /**
@@ -44,6 +47,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         esac
         SH;
 
+    /**
+     * The helm.
+     */
     private const string HELM = <<<'SH'
         #!/bin/sh
         case "$1" in
@@ -64,6 +70,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
 
     private string $commit;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -108,6 +117,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         ]));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -230,6 +242,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist($this->folder);
     }
 
+    /**
+     * @return ShellRun
+     */
     private function round(): ShellRun
     {
         return $this->docker->run("{$this->folder}/scripts/updater.sh", ['UPDATER_ROUND' => 'once']);
