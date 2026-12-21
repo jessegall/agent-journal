@@ -516,14 +516,19 @@ async function openChat(): Promise<void> {
             data-chat-footer
         >
             <template v-if="!isFollowing && !isBlank">
-                <SecondaryButton
-                    size="small"
-                    class="absolute bottom-full left-1/2 z-(--z-strip) mb-3 -translate-x-1/2 shadow-pop"
-                    data-to-newest
-                    @click="followAgain"
-                >
-                    <IconText icon="chevron-down" :text="translate('chat.frontend.exports.conversation.to_newest')" />
-                </SecondaryButton>
+                <div class="pointer-events-none absolute inset-x-0 bottom-full z-(--z-strip) mb-4 flex justify-center">
+                    <SecondaryButton
+                        size="small"
+                        class="pointer-events-auto shadow-pop"
+                        data-to-newest
+                        @click="followAgain"
+                    >
+                        <IconText
+                            icon="chevron-down"
+                            :text="translate('chat.frontend.exports.conversation.to_newest')"
+                        />
+                    </SecondaryButton>
+                </div>
             </template>
             <template v-if="dock">
                 <ChatDock :dock="dock" @emptied="composer?.focus()" />
