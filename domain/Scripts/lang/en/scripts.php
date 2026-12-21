@@ -322,7 +322,7 @@ return [
     'store_panel.clear_shared_label' => 'Clear',
     'store_panel.clear_shared_question' => 'Clear :name for every script that uses it? It is shared with :scripts, and starts at its first value again in each.',
     'store_panel.cleared' => 'Store cleared.',
-    'store_panel.empty_line' => 'No stored values yet.',
+    'store_panel.empty_line' => 'No stored values yet',
     'store_panel.shared_cleared' => 'Shared value cleared.',
     'store_panel.title' => 'Stored values',
     'store_panel.whose_script' => 'This script',
