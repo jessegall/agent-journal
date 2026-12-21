@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
@@ -61,8 +62,14 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->toolRequestOf($agent);
         $this->show($origin, 1, self::SAMPLE_LINE);
         $this->dispatch(new StopDriverRunCommand($origin->runId));
+        $this->show($origin, 2, 'A last word.');
 
         $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+        $this->assertSame(['A last word.'], $this->app->make(RunTextLog::class)->textsOf($origin));
+
+        $this->dispatch(new EndDriverRunCommand($origin->runId));
+
+        $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
     }
 
     public function test_a_line_waits_for_the_end_of_the_turn_where_another_agent_would_read_it(): void

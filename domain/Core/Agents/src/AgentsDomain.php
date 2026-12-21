@@ -42,6 +42,7 @@ use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
+use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
@@ -173,7 +174,7 @@ final readonly class AgentsDomain implements Domain
             AccountEvent::class => [MoveAgentsWithoutAccount::class],
             ProcessFinished::class => [ReplyAfterCommandsEnded::class],
             HookCalled::class => [ObserveNativeSubagent::class, RecordUsageReport::class],
-            DriverRunEnded::class => [EndNativeSubagent::class],
+            DriverRunEnded::class => [EndNativeSubagent::class, ForgetStoppedText::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
         ];
     }
