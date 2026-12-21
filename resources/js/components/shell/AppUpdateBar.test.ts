@@ -24,7 +24,7 @@ function bar(status: UpdateBarData["status"]): UpdateBarData {
         stepLabel: null,
         startedAt: null,
         logAction: null,
-        doneNote: "Reloaded",
+        reloadLabel: "Reload",
         closeLabel: "Hide",
     };
 }
@@ -56,6 +56,18 @@ describe("the update bar above every page", () => {
         expect(reload).toHaveBeenCalledOnce();
 
         versionReloader.isWaiting.value = false;
+    });
+
+    it("loads the page anew from the bar of a finished update", async () => {
+        props.updateBar = bar("done");
+
+        const reload = vi.spyOn(versionReloader, "reload").mockImplementation(() => undefined);
+        const shown = mount(AppUpdateBar);
+        reload.mockClear();
+
+        await shown.get("[data-update-reload]").trigger("click");
+
+        expect(reload).toHaveBeenCalledOnce();
     });
 
     it("reads the update again while it works, and stops once it finished", async () => {

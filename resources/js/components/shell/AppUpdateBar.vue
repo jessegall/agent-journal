@@ -52,6 +52,6 @@ function followUpdate(): void {
         </NoticeBar>
     </template>
     <template v-else-if="bar">
-        <UpdateBar :bar="bar" data-app-update-bar />
+        <UpdateBar :bar="bar" data-app-update-bar @reload="versionReloader.reload()" />
     </template>
 </template>

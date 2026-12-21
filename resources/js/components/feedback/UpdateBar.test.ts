@@ -16,7 +16,7 @@ function bar(values: Partial<UpdateBarData>): UpdateBarData {
         stepLabel: "Step 2 of 3, install",
         startedAt: STARTED,
         logAction: null,
-        doneNote: "Reloaded on the new version",
+        reloadLabel: "Reload to see the update",
         closeLabel: "Hide this notice",
         ...values,
     };

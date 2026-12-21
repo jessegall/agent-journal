@@ -2432,7 +2432,7 @@ readonly stepNumber: number,
 readonly stepLabel: string | null,
 readonly startedAt: string | null,
 readonly logAction: PageActionData | null,
-readonly doneNote: string,
+readonly reloadLabel: string,
 readonly closeLabel: string,
 };
 export type UpdateBarStatus = 'working' | 'done' | 'failed';

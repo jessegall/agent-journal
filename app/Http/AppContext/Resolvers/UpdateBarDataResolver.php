@@ -62,7 +62,7 @@ final readonly class UpdateBarDataResolver implements PageResolver
             ->stepLabel($stepLabel)
             ->startedAt($startedAt)
             ->logAction($logAction)
-            ->doneNote(__('core.pages.settings.update_bar.done_note'))
+            ->reloadLabel(__('core.pages.settings.update_bar.reload_label'))
             ->closeLabel(__('core.pages.settings.update_bar.close_label'))
             ->build();
     }

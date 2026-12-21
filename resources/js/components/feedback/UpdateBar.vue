@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
+import GhostButton from "@components/button/GhostButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
 import Spinner from "@components/feedback/Spinner.vue";
@@ -11,13 +12,17 @@ import type { UpdateBarData } from "@/generated/types/core";
 /**
  * The bar above the journal while it updates itself and a few minutes after: a status line with its mark,
  * headline and detail in the tone of the update (working, done, failed), and at the right the three steps with the time
- * taken, the way to the updater's log, or the note that the page reloaded. A done or failed bar closes for the page.
+ * taken, the way to the updater's log, or the button that loads the page anew. A done or failed bar closes for the page.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     bar: UpdateBarData;
+}>();
+
+const emit = defineEmits<{
+    reload: [];
 }>();
 
 const TONES = {
@@ -121,7 +126,9 @@ function barClass(number: number): string {
                 <PageActionButton :action="bar.logAction" class="flex-none" />
             </template>
             <template v-if="bar.status === 'done'">
-                <span class="flex-none text-text-3">{{ bar.doneNote }}</span>
+                <GhostButton size="small" class="flex-none" data-update-reload @click="emit('reload')">
+                    {{ bar.reloadLabel }}
+                </GhostButton>
             </template>
             <template v-if="!isWorking">
                 <CloseButton size="xs" :label="bar.closeLabel" @click="hide" />

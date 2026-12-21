@@ -21,7 +21,7 @@ final class UpdateBarDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['status', 'headline', 'stepNumber', 'doneNote', 'closeLabel'];
+    private const array REQUIRED = ['status', 'headline', 'stepNumber', 'reloadLabel', 'closeLabel'];
 
     /**
      * The builder with the status set.
@@ -114,12 +114,12 @@ final class UpdateBarDataBuilding extends ValueBuilding
     /**
      * The builder with the done note set.
      *
-     * @param  string  $doneNote
+     * @param  string  $reloadLabel
      * @return self
      */
-    public function doneNote(string $doneNote): self
+    public function reloadLabel(string $reloadLabel): self
     {
-        return $this->with('doneNote', $doneNote);
+        return $this->with('reloadLabel', $reloadLabel);
     }
 
     /**
