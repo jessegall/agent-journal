@@ -8,6 +8,7 @@ import SubagentEarlier from "./SubagentEarlier.vue";
 import SubagentHead from "./SubagentHead.vue";
 import SubagentStateLine from "./SubagentStateLine.vue";
 import SubagentText from "./SubagentText.vue";
+import { titleBeside } from "./subagentTitle";
 
 /**
  * What an agent and its subagent wrote each other: the job, the messages meanwhile with the newest in full, or the
@@ -27,6 +28,7 @@ const props = defineProps<{
 const entry = computed(() => props.entries.at(-1)!);
 const earlier = computed(() => props.entries.slice(0, -1));
 const message = computed(() => entry.value.subagentMessage!);
+const isJob = computed(() => message.value.type === "job");
 const isEnd = computed(() => message.value.type === "end");
 
 const spokenName = computed(() => {
@@ -42,7 +44,7 @@ const spokenName = computed(() => {
 const heading = computed(() => {
     if (message.value.type === "report") return translate("chat.frontend.list.subagent.report");
 
-    return message.value.type === "job" ? message.value.title : null;
+    return isJob.value ? titleBeside(message.value.name, message.value.title) : null;
 });
 </script>
 
@@ -54,7 +56,7 @@ const heading = computed(() => {
         data-subagent-box
         :data-type="message.type"
     >
-        <SubagentHead :entry="entry" :title="message.type === 'job' ? null : title" />
+        <SubagentHead :entry="entry" :title="isJob ? null : titleBeside(message.name, title)" :is-name-whole="isJob" />
         <h4 v-if="heading" class="mt-1.5 text-field font-semibold [overflow-wrap:anywhere] text-text">{{ heading }}</h4>
         <SubagentEarlier v-if="earlier.length > 0" :entries="earlier" />
         <SubagentText v-if="entry.text && !isEnd" :key="entry.id" :entry="entry" />

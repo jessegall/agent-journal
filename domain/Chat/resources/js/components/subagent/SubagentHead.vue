@@ -19,6 +19,7 @@ const props = defineProps<{
     entry: ChatEntryData;
     several?: string;
     title?: string | null;
+    isNameWhole?: boolean;
 }>();
 
 // ----------[ Computed ]----------
@@ -42,7 +43,9 @@ const badge = computed(() => (props.several ? null : message.value.badge));
             <Icon name="arrow" :size="12" class="flex-none text-text-4" />
             <span class="flex min-w-0 items-center gap-1.5">
                 <SubagentMark />
-                <span class="truncate font-medium text-text-2">{{ several ?? message.name }}</span>
+                <span class="font-medium text-text-2" :class="isNameWhole ? '[overflow-wrap:anywhere]' : 'truncate'">
+                    {{ several ?? message.name }}
+                </span>
             </span>
         </span>
         <template v-if="badge">

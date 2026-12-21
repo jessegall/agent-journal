@@ -101,4 +101,11 @@ describe("SubagentBoxes", () => {
         expect(boxes.get("[data-subagent-end]").text()).toBe("Words of 1");
         expect(boxes.find("[data-subagent-state]").exists()).toBe(false);
     });
+
+    it("leaves the title out of a subagent that is named after its work", () => {
+        const job = entryOf("1", "job");
+        const named = { ...job, subagentMessage: { ...job.subagentMessage!, title: job.subagentMessage!.name } };
+
+        expect(boxesOf([named], "1").find("h4").exists()).toBe(false);
+    });
 });

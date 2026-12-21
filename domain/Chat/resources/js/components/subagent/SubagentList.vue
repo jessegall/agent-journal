@@ -6,6 +6,7 @@ import type { ChatEntryData, SubagentStateData } from "@generated/types/chat";
 import SubagentHead from "./SubagentHead.vue";
 import SubagentMark from "./SubagentMark.vue";
 import SubagentStateLine from "./SubagentStateLine.vue";
+import { titleBeside } from "./subagentTitle";
 
 /**
  * Several jobs given right after each other, or many reports in a row, as one box with a line each. A job says how its
@@ -39,8 +40,10 @@ function stateOf(entry: ChatEntryData): SubagentStateData | null {
     return props.states.find((state) => state.agentId === entry.subagentMessage!.agentId) ?? null;
 }
 
-function lineOf(entry: ChatEntryData): string {
-    return areJobs.value ? (entry.subagentMessage!.title ?? entry.text) : entry.text;
+function lineOf(entry: ChatEntryData): string | null {
+    const { name, title } = entry.subagentMessage!;
+
+    return areJobs.value ? titleBeside(name, title) : entry.text;
 }
 </script>
 
@@ -63,8 +66,13 @@ function lineOf(entry: ChatEntryData): string {
                     data-subagent-row
                 >
                     <SubagentMark />
-                    <span class="flex-none font-medium text-text">{{ entry.subagentMessage!.name }}</span>
-                    <span class="min-w-0 flex-1 truncate">{{ lineOf(entry) }}</span>
+                    <span
+                        class="min-w-0 truncate font-medium text-text"
+                        :class="lineOf(entry) ? 'max-w-1/2 flex-none' : 'flex-1'"
+                    >
+                        {{ entry.subagentMessage!.name }}
+                    </span>
+                    <span v-if="lineOf(entry)" class="min-w-0 flex-1 truncate">{{ lineOf(entry) }}</span>
                     <SubagentStateLine v-if="areJobs" class="max-w-[45%] flex-none" :state="stateOf(entry)" />
                 </Link>
             </li>
