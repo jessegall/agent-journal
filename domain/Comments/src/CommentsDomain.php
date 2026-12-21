@@ -17,7 +17,7 @@ use Domain\Comments\Commands\TellAgentsOfComments\TellAgentsOfCommentsCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Events\CommentTold;
-use Domain\Comments\Http\AnswerMoments;
+use Domain\Comments\Http\CommentMoments;
 use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Comments\Http\Menus\CommentMenuExtension;
 use Domain\Comments\Http\Pages\CommentShowPage;
@@ -51,7 +51,7 @@ use Override;
     ],
     tools: [IndexCommentsTool::class, CreateCommentTool::class, UpdateCommentTool::class, DeleteCommentTool::class],
     pages: [CommentsIndexPage::class, CommentShowPage::class],
-    extensions: [AnswerMoments::class, CommentMenuExtension::class, CommentsReaderExtension::class],
+    extensions: [CommentMoments::class, CommentMenuExtension::class, CommentsReaderExtension::class],
 )]
 final readonly class CommentsDomain implements Domain
 {

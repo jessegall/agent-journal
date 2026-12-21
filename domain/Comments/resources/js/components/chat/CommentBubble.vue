@@ -9,8 +9,7 @@ import { openedKey } from "../../openComment";
 import CommentAnswer from "./CommentAnswer.vue";
 
 /**
- * The answers an agent gave to comments on one record, as a speech bubble in the chat in the colour comments have in a
- * text. Open goes to the comment on the record.
+ * Comments on a record in the conversation, with a link to the comment beside the chat.
  */
 
 // ----------[ Setup ]----------
@@ -21,15 +20,16 @@ const props = defineProps<{
 
 // ----------[ Computed ]----------
 
-const answers = computed(() => props.entries.map((entry) => ({ entry, moment: entry.moment as CommentMomentData })));
-const record = computed(() => answers.value[0].moment);
-const recordHref = computed(() => props.entries[0].href ?? record.value.href);
+const comments = computed(() => props.entries.map((entry) => ({ entry, moment: entry.moment as CommentMomentData })));
+const firstMoment = computed(() => comments.value[0].moment);
+const recordHref = computed(() => props.entries[0].href ?? firstMoment.value.href);
 </script>
 
 <template>
     <article
-        class="comment-bubble relative mb-1.75 w-full max-w-140 rounded-[14px] border px-3.5 py-2.5 text-field"
-        :aria-label="translate('comments.frontend.chat.about', { record: record.title })"
+        class="comment-bubble relative mb-1.75 rounded-[14px] border px-3.5 py-2.5 text-field"
+        :class="firstMoment.isUserComment ? 'comment-bubble-user w-[90%] max-w-120 self-end' : 'w-full max-w-140'"
+        :aria-label="translate('comments.frontend.chat.about', { record: firstMoment.title })"
         data-comment-bubble
     >
         <header class="mb-2 flex min-w-0 items-center gap-1.5 text-small text-text-3">
@@ -40,20 +40,20 @@ const recordHref = computed(() => props.entries[0].href ?? record.value.href);
                 preserve-scroll
                 preserve-state
                 class="flex min-w-0 items-center gap-1.25 rounded-control font-medium text-text decoration-text-4 underline-offset-3 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
-                :title="record.title"
+                :title="firstMoment.title"
                 data-comment-record
             >
-                <Icon :name="record.icon" :size="13" class="flex-none text-text-3" />
-                <span class="truncate">{{ record.title }}</span>
+                <Icon :name="firstMoment.icon" :size="13" class="flex-none text-text-3" />
+                <span class="truncate">{{ firstMoment.title }}</span>
             </Link>
         </header>
         <CommentAnswer
-            v-for="{ entry, moment } in answers"
+            v-for="{ entry, moment } in comments"
             :key="entry.id"
             class="comment-part"
             :entry="entry"
             :moment="moment"
-            @open="openedKey = moment.commentId"
+            @open="openedKey = moment.comment.id"
         />
     </article>
 </template>
@@ -79,6 +79,11 @@ const recordHref = computed(() => props.entries[0].href ?? record.value.href);
     background: var(--wash);
     content: "";
     transform: rotate(45deg);
+}
+
+.comment-bubble-user::after {
+    right: 22px;
+    left: auto;
 }
 
 .comment-part + .comment-part {

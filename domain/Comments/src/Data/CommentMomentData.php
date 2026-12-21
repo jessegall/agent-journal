@@ -13,14 +13,13 @@ use Domain\Comments\Models\Comment;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The answer to a comment where a conversation shows it: the record it is on, the comment that was answered with the words
- * it is about, and the answer.
+ * A comment with its record and any answer, as a conversation shows it.
  */
 #[TypeScript]
 final class CommentMomentData extends RecordMomentData
 {
     /**
-     * The component that draws the answers to the comments on a record.
+     * The component that draws comments on a record.
      */
     private const string COMPONENT = 'components/chat/CommentBubble';
 
@@ -31,11 +30,9 @@ final class CommentMomentData extends RecordMomentData
      * @param  string  $title  the record the comment is on
      * @param  Icon  $icon
      * @param  string  $href
-     * @param  string  $commentId  the comment that was answered
-     * @param  string  $writerName  who wrote it
-     * @param  string  $question
-     * @param  Option<string>  $quote
-     * @param  string  $answer
+     * @param  CommentExcerptData  $comment
+     * @param  bool  $isUserComment  whether this is the user's own comment
+     * @param  Option<CommentExcerptData>  $answer
      */
     public function __construct(
         PageComponentData $component,
@@ -44,32 +41,42 @@ final class CommentMomentData extends RecordMomentData
         public readonly string $title,
         public readonly Icon $icon,
         public readonly string $href,
-        public readonly string $commentId,
-        public readonly string $writerName,
-        public readonly string $question,
-        public readonly Option $quote,
-        public readonly string $answer,
+        public readonly CommentExcerptData $comment,
+        public readonly bool $isUserComment,
+        public readonly Option $answer,
     ) {
         parent::__construct($component, $about, $label);
     }
 
     /**
-     * The answer to the comment, on the record as its list shows it.
+     * The comment on its record and any answer, with the label of the entry that shows them.
+     *
+     * @param  Comment  $shown
+     * @param  ListPageItemData  $record
+     * @param  CommentExcerptData  $comment
+     * @param  Option<CommentExcerptData>  $answer
+     * @return self
      */
-    public static function ofAnswer(Comment $answer, Comment $asked, string $writerName, ListPageItemData $record): self
-    {
+    public static function of(
+        Comment $shown,
+        ListPageItemData $record,
+        CommentExcerptData $comment,
+        Option $answer,
+    ): self {
+        $component = PageComponentData::ofPage(self::class, self::COMPONENT);
+        $label = __('comments.comment_label', ['number' => $shown->number]);
+        $href = $record->href->getOrCall(static fn (): string => route('comments.show', $comment->id));
+
         return new self(
-            PageComponentData::ofPage(self::class, self::COMPONENT),
-            $answer->record,
-            __('comments.comment_label', ['number' => $answer->number]),
+            $component,
+            $shown->record,
+            $label,
             $record->label,
             $record->icon,
-            $record->href->getOrElse(route('comments.show', $asked->id)),
-            $asked->id,
-            $writerName,
-            $asked->text,
-            $asked->quote,
-            $answer->text,
+            $href,
+            $comment,
+            $shown->id === $comment->id,
+            $answer,
         );
     }
 }

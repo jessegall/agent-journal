@@ -11,6 +11,12 @@ readonly state: CommentDelivery,
 readonly agentName: string,
 readonly readAt: string | null,
 };
+export type CommentExcerptData = {
+readonly id: string,
+readonly writerName: string,
+readonly text: string,
+readonly quote: string | null,
+};
 export type CommentListFilter = 'all' | 'threads' | 'replies';
 export type CommentListItemData = {
 readonly key: string,
@@ -30,11 +36,9 @@ export type CommentMomentData = {
 readonly title: string,
 readonly icon: Icon,
 readonly href: string,
-readonly commentId: string,
-readonly writerName: string,
-readonly question: string,
-readonly quote: string | null,
-readonly answer: string,
+readonly comment: CommentExcerptData,
+readonly isUserComment: boolean,
+readonly answer: CommentExcerptData | null,
 readonly component: PageComponentData,
 readonly about: string,
 readonly label: string,

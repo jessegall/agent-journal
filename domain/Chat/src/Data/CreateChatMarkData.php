@@ -8,6 +8,7 @@ use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Dto\MarkPreview;
@@ -58,7 +59,15 @@ final class CreateChatMarkData extends CommandData
      */
     public static function fromDockable(Dockable $dockable): self
     {
-        return self::new(ChatMarkType::Record, $dockable->record()->toText());
+        return self::ofRecord($dockable->record());
+    }
+
+    /**
+     * The mark that gives a record its place in a chat.
+     */
+    public static function ofRecord(RecordReference $record): self
+    {
+        return self::new(ChatMarkType::Record, $record->toText());
     }
 
     /**
