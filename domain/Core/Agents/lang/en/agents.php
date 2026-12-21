@@ -154,7 +154,7 @@ return [
     'messages.text.attachment_of.tool_heading' => 'Attached file :upload; read it with the tool uploads_read, inbox :inbox, upload :id',
     'messages.text.origin' => '[inbox=:inbox, message=:message, from=:writer:about]',
     'messages.text.quote' => '> In answer to message::message: :start',
-    'messages.text.tell_your_user' => 'This answers you. Your user does not read here: tell them in their chat with messages_create, to: :inbox. Then end your turn without more words.',
+    'messages.text.for_your_user' => 'This answers you. What you answer now goes to your user, who has not read it: tell them what came back.',
     'messages.text.user' => ':name, your user',
 
     // ----------[ Model ]----------

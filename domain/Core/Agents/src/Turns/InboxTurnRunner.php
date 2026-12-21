@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Turns;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
@@ -21,7 +22,9 @@ use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\UserChatReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
 
 /**
  * Runs an agent's turn in an inbox and writes the reply the turn ends with there.
@@ -34,6 +37,7 @@ final readonly class InboxTurnRunner
         private WorkingFolderReader $folders,
         private InboxesApi $inboxes,
         private CommandBus $commands,
+        private UserChatReader $userChats,
     ) {}
 
     /**
@@ -79,7 +83,7 @@ final readonly class InboxTurnRunner
 
     /**
      * Runs the turn on the prompt, which holds these messages, oldest first: the agent has read exactly those once its
-     * driver takes the prompt, and its reply is to the newest of them. A turn that ends without a reply, such as one that
+     * driver takes the prompt, and its reply is to the newest of them, or for its user when that one answers the agent. A turn that ends without a reply, such as one that
      * failed, writes nothing.
      *
      * @param  string  $actorId
@@ -102,8 +106,30 @@ final readonly class InboxTurnRunner
         $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
 
         foreach ($reply as $reply) {
+            foreach ($this->chatAwaiting($inboxId, $newestId, $actor) as $chatId) {
+                $this->inboxes->send($chatId, self::bodyOf($reply), None::create(), $reply->origin);
+
+                return;
+            }
+
             $this->inboxes->send($inboxId, self::bodyOf($reply), $newestId, $reply->origin);
         }
+    }
+
+    /**
+     * The chat in which the user of the agent waits for what the message brings; none when the reply is for its writer.
+     *
+     * @param  string  $inboxId
+     * @param  Option<string>  $messageId
+     * @param  Actor  $agent
+     * @return Option<string>
+     */
+    private function chatAwaiting(string $inboxId, Option $messageId, Actor $agent): Option
+    {
+        return $messageId
+            ->map(MessageFilters::inInbox($inboxId)->withQuoteAndFiles()->only(...))
+            ->flatMap(fn (MessageFilters $filters): Option => Option::fromValue($this->inboxes->findMessages($filters)->first()))
+            ->flatMap($this->userChats->chatAwaiting(?, $agent));
     }
 
     /**

@@ -47,17 +47,17 @@ final class MessageTextWriterTest extends EngineTestCase
         $this->assertStringContainsString($heading, $text);
     }
 
-    public function test_an_agent_that_gets_its_answer_of_another_agent_is_told_where_its_user_waits(): void
+    public function test_an_agent_that_gets_its_answer_of_another_agent_is_told_that_its_user_waits(): void
     {
         Queue::fake([ReplyToMessage::class]);
 
         [$asker, $other] = [$this->agentNamed('Ada'), $this->agentNamed('Grace')];
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$this->actor(), $asker]);
+        $inboxes->create(label: 'Talk', members: [$this->actor(), $asker]);
         $shared = $inboxes->create(label: 'Tests', members: [$asker, $other]);
         $question = $this->asActor($asker, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
         $answer = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'All of them.', $question->id));
-        $line = __('agents.messages.text.tell_your_user', ['inbox' => $chat->id]);
+        $line = __('agents.messages.text.for_your_user');
         $writer = $this->app->make(MessageTextWriter::class);
 
         $this->assertStringEndsWith($line, $writer->textsOf($shared->id, [$answer->id], $asker)->text);

@@ -17,6 +17,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\PlaysRecordedReplies;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -106,6 +107,38 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $this->assertSame(['container-1'], $this->docker->removedContainers);
         $this->assertCount(2, $this->replies());
         $this->assertFalse(DriverRun::query()->notEnded()->exists());
+    }
+
+    public function test_what_an_agent_says_about_the_answer_of_another_agent_goes_to_its_user(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
+        $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $sharedId = $inboxes->create(label: 'Fruit', members: [$this->agent, $other])->id;
+        $queue = Queue::getFacadeRoot();
+
+        Queue::fake();
+
+        $question = $this->asActor($this->agent, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
+        $answer = $this->asActor($other, static fn () => $inboxes->send($sharedId, 'An apple.', $question->id));
+        $job = Queue::pushed(ReplyToMessage::class)->last();
+
+        Queue::swap($queue);
+
+        $text = $this->app->make(MessageTextWriter::class)->textsOf($sharedId, [$answer->id], $this->agent)->text;
+        $prompt = __('core.prompts.no_commands')."\n\n{$text}";
+        $recording = $this->driverShowing(self::RECORDING, self::QUESTION, $prompt);
+
+        $this->app->instance(DriverLauncher::class, new ContainerRecordedLauncher(
+            $this->app->make(DockerDriverLauncher::class),
+            $recording,
+            static function (): void {},
+        ));
+
+        $this->app->call([$job, 'handle']);
+
+        $this->assertSame(['apple'], $this->replies());
+        $this->assertSame(['Which fruit?'], $this->bodiesWrittenBy($sharedId, $this->agent->actorId()));
     }
 
     public function test_why_a_turn_could_not_start_stands_in_the_chat(): void
