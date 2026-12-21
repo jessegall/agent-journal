@@ -128,7 +128,6 @@ function close(pin: ChatPinData, position: number): void {
     choose(pin.close);
 }
 
-/** Gives the focus to the cross that took the place of the closed one, or gives it away when none is left. */
 function settleAfterClose(position: number): void {
     closedPosition = null;
     isResting.value = true;

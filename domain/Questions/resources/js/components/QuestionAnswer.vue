@@ -25,11 +25,13 @@ const emit = defineEmits<{
 }>();
 
 const HAS_CHOICES = props.question.choices.length > 0;
+
 const ANSWER_PLACEHOLDER = translate(
     HAS_CHOICES
         ? "questions.frontend.exports.card_body.own_words"
         : "questions.frontend.exports.card_body.write_your_answer",
 );
+
 const SEVERAL_NOTE = translate("questions.frontend.exports.card_body.several");
 const ANSWER_LABEL = translate("questions.frontend.exports.card_body.answer");
 

@@ -39,9 +39,7 @@ const props = defineProps<{
     text: HTMLElement | null;
 }>();
 
-/** The key the words of a comment that is being written are marked with. */
 const NEW = "new";
-
 const PHONE_SCREEN = "(max-width: 760px)";
 const TOUCH_SCREEN = "(pointer: coarse)";
 
@@ -64,7 +62,6 @@ const { place, roomBelow, placeOffer, placeCard, showWords } = useCardPlace(() =
 
 const talks = computed(() => talksOf(props.part.comments.comments).filter((talk) => talk.key !== resolved.value?.key));
 
-/** The comments as the arrows of the card walk them: in the order of the text, then those without words in it. */
 const orderedTalks = computed(() => [
     ...placedKeys.value.flatMap((key) => talks.value.filter((talk) => talk.key === key)),
     ...talks.value.filter((talk) => talk.start.quote !== null && !placedKeys.value.includes(talk.key)),
@@ -125,7 +122,6 @@ function listenTo(text: HTMLElement | null, before: HTMLElement | null | undefin
     text?.addEventListener("keydown", pressWordsWithKeys);
 }
 
-/** Marks the words of every comment where they stand now. It waits while words are chosen, as marking moves the choice. */
 function markText(): void {
     if (props.text === null || chosen.value !== null) return;
 
@@ -170,7 +166,6 @@ function followChoice(range: Range | null): void {
     else if (cardKey.value === null) placeOffer([...range.getClientRects()]);
 }
 
-/** Starts a comment on the chosen words. */
 function startWriting(): void {
     if (chosen.value === null || props.text === null) return;
 
@@ -182,7 +177,6 @@ function startWriting(): void {
     written.value = words === null ? null : quoteBetween(plain.text, words.start, words.end);
 }
 
-/** Puts the card at its words and gives it the focus, unless its field took that already. */
 async function showCard(key: string | null): Promise<void> {
     if (props.text === null) return;
 
@@ -235,7 +229,6 @@ function step(by: number): void {
     openedKey.value = orderedTalks.value[(position.value - 1 + by + count) % count].key;
 }
 
-/** Leaves the card open on the comment that was just sent, which is the newest on its words. */
 function showSent(): void {
     const sent = talks.value.findLast((talk) => talk.start.quote === written.value?.words);
 
@@ -243,7 +236,6 @@ function showSent(): void {
     openedKey.value = sent?.key ?? null;
 }
 
-/** Closes the card; what was typed in it is let go. */
 function close(): void {
     delete drafts.value[cardKey.value ?? NEW];
     written.value = null;
@@ -276,7 +268,6 @@ function pressKey(event: KeyboardEvent): void {
     closeAndReturn();
 }
 
-/** Takes the talk away from the text at once; its card keeps one line with Undo. */
 function resolve(): void {
     const talk = openedTalk.value;
 
@@ -324,7 +315,6 @@ function undo(): void {
             </div>
         </template>
     </Teleport>
-    <!-- Room below the text, for a card or a sheet at its last words. -->
     <div :style="{ height: `${roomBelow}px` }" aria-hidden="true" />
     <CommentCardFrame
         :is-open="cardKey !== null"

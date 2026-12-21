@@ -110,7 +110,6 @@ function focusShown(): void {
     firstFocus = START;
     focusAt(position);
 
-    // The items of a menu the server sends come in once it stands open.
     if (items().length > 0 || panel.value === null) return;
 
     lateItems.disconnect();
@@ -158,7 +157,6 @@ function closeAfterChoice(event: MouseEvent): void {
 
     if (
         item === null ||
-        // A value chosen on a line in this menu keeps it open; the small menu of that line itself closes.
         panel.value?.contains(line) === true ||
         item.getAttribute("aria-disabled") === "true"
     ) {

@@ -16,7 +16,9 @@ const props = defineProps<{
 
 // ----------[ State ]----------
 
-const form = useForm({ label: props.name });
+const form = useForm({
+    label: props.name,
+});
 
 // ----------[ Methods ]----------
 

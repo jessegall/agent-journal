@@ -32,7 +32,6 @@ const emit = defineEmits<{
 
 const draft = defineModel<string>("draft", { default: "" });
 
-/** The most answers that show at once, and how many of the last ones show when there are more. */
 const MOST_ANSWERS = 3;
 const LAST_ANSWERS = 2;
 

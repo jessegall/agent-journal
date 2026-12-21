@@ -28,10 +28,11 @@ const emit = defineEmits<{
     opened: [];
 }>();
 
+const isOpen = props.startsFolded ? ref(false) : useDockCardOpen(() => props.item.key);
+
 // ----------[ Composables ]----------
 
 const { undock } = useFloatingDockItems();
-const isOpen = props.startsFolded ? ref(false) : useDockCardOpen(() => props.item.key);
 
 const cardTarget = useMenuTarget(() => ({
     key: "chat.dock-card",

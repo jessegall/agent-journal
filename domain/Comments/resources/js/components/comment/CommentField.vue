@@ -21,12 +21,12 @@ const props = defineProps<{
     isLean?: boolean;
 }>();
 
-const emit = defineEmits<{
-    sent: [];
-}>();
-
 defineSlots<{
     default?: () => unknown;
+}>();
+
+const emit = defineEmits<{
+    sent: [];
 }>();
 
 const text = defineModel<string>({ default: "" });
@@ -34,7 +34,10 @@ const text = defineModel<string>({ default: "" });
 // ----------[ State ]----------
 
 const field = useTemplateRef<InstanceType<typeof Textarea>>("field");
-const form = useForm({ text: "" });
+
+const form = useForm({
+    text: "",
+});
 
 // ----------[ Lifecycle ]----------
 
@@ -61,9 +64,12 @@ function send(): void {
         },
     });
 }
+
 // ----------[ Exports ]----------
 
-defineExpose({ focus });
+defineExpose({
+    focus,
+});
 </script>
 
 <template>

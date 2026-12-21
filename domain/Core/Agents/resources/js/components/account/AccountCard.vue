@@ -49,7 +49,6 @@ onUnmounted(closeOwnDialog);
 
 // ----------[ Methods ]----------
 
-/** Closes the dialog about this account once the account is gone. */
 function closeOwnDialog(): void {
     if (opened.value?.reference.recordId === props.account.id) close();
 }

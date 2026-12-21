@@ -28,8 +28,13 @@ const FORM_ID = "add-user";
 
 // ----------[ State ]----------
 
-const form = useForm({ firstName: "", lastName: "", email: "" });
 const addedEmail = ref<string>();
+
+const form = useForm({
+    firstName: "",
+    lastName: "",
+    email: "",
+});
 
 // ----------[ Computed ]----------
 
