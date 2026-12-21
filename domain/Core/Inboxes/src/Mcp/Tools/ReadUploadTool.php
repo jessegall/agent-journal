@@ -20,8 +20,8 @@ use Override;
  * Gives an agent a file given in one of its inboxes: a text file as text, an image or a sound as itself.
  */
 #[Name('uploads_read')]
-#[Description('inboxes.mcp.tools.read_upload.description')]
 #[UseWords('inboxes.mcp.tools.read_upload.done')]
+#[Description('inboxes.mcp.tools.read_upload.description')]
 final class ReadUploadTool extends JournalTool
 {
     /**

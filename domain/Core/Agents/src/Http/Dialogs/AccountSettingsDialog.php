@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Dialogs;
 
-use Domain\Core\Agents\Http\Menus\AccountMenu;
-use Domain\Core\Agents\Data\AddAccountDialogData;
-use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
-use App\Http\Actions\ReaderActionAddress;
-use App\Engine\Options\Option;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
+use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\Option;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderChoiceData;
@@ -20,6 +18,8 @@ use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
 use App\Models\User;
 use Domain\Core\Agents\Data\AccountSettingsData;
+use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -51,21 +51,21 @@ final readonly class AccountSettingsDialog implements PageDialog
             ReaderActionAddress::of(UpdateAccountCommand::class, $account->id),
             Option::when(! $account->isLocal(), static fn (): ReaderSettingData => self::everyoneOf($account)),
             $account->is_for_everyone,
-            $account->isLocal() ? [] : self::peopleOf($account),
+            $account->isLocal() ? [] : self::usersOf($account),
             $account->isLocal() ? [$removal] : [$signIn, $removal],
         );
     }
 
     /**
-     * The choice between everyone and the people its owner chooses.
+     * The choice between everyone and the users its owner chooses.
      */
     private static function everyoneOf(Account $account): ReaderSettingData
     {
         return self::settingOf(
             $account,
-            __('agents.account.people.available_to'),
-            __('agents.account.people.everyone'),
-            __('agents.account.people.chosen'),
+            __('agents.account.users.available_to'),
+            __('agents.account.users.everyone'),
+            __('agents.account.users.chosen'),
             $account->is_for_everyone,
         );
 
@@ -77,20 +77,20 @@ final readonly class AccountSettingsDialog implements PageDialog
      * @param  Account  $account
      * @return list<ReaderSettingData>
      */
-    private static function peopleOf(Account $account): array
+    private static function usersOf(Account $account): array
     {
         $others = User::query()->whereKeyNot($account->owner_actor_id)->orderBy('name')->get();
 
-        return array_values($others->map(
+        return $others->map(
             static fn (User $user): ReaderSettingData => self::settingOf(
                 $account,
                 $user->name,
-                __('agents.account.people.allowed'),
-                __('agents.account.people.not_allowed'),
+                __('agents.account.users.allowed'),
+                __('agents.account.users.not_allowed'),
                 $account->isAllowedFor($user->id),
                 ['user' => $user->id],
             ),
-        )->all());
+        )->values()->all();
     }
 
     /**

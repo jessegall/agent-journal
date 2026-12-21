@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
-use App\Http\Data\PageActionData;
-use App\Engine\Options\Option;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderSettingData;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -25,10 +25,10 @@ final class AccountSettingsData extends JournalData
     #[Computed]
     public string $line {
         get => match (true) {
-                $this->everyone->isEmpty() => __('agents.account.people.line_local'),
-            $this->people === [] => __('agents.account.people.nobody'),
-            $this->isForEveryone => __('agents.account.people.line_everyone'),
-            default => __('agents.account.people.line_chosen'),
+            $this->everyone->isEmpty() => __('agents.account.users.line_local'),
+            $this->users === [] => __('agents.account.users.nobody'),
+            $this->isForEveryone => __('agents.account.users.line_everyone'),
+            default => __('agents.account.users.line_chosen'),
         };
     }
 
@@ -37,7 +37,7 @@ final class AccountSettingsData extends JournalData
      */
     #[Computed]
     public string $closeLabel {
-        get => __('agents.account.people.close_label');
+        get => __('agents.account.users.close_label');
     }
 
     /**
@@ -45,7 +45,7 @@ final class AccountSettingsData extends JournalData
      * @param  string  $renameUrl
      * @param  Option<ReaderSettingData>  $everyone  none for the login on its owner's own machine
      * @param  bool  $isForEveryone
-     * @param  list<ReaderSettingData>  $people  each user with the choice of what they may do
+     * @param  list<ReaderSettingData>  $users  each user with the choice of what they may do
      * @param  list<PageActionData>  $actions
      */
     public function __construct(
@@ -54,7 +54,7 @@ final class AccountSettingsData extends JournalData
         public readonly Option $everyone,
         public readonly bool $isForEveryone,
         #[DataCollectionOf(ReaderSettingData::class)]
-        public readonly array $people,
+        public readonly array $users,
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions,
     ) {}

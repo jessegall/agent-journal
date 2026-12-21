@@ -31,6 +31,7 @@ final class FadedMemoriesMarkData extends JournalData
      * The memories a compaction touched, each under what became of it.
      *
      * @param  list<FadedMemory>  $memories
+     * @return self
      */
     public static function ofMemories(array $memories): self
     {

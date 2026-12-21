@@ -18,8 +18,8 @@ use Override;
 
 #[Name('folder_run')]
 #[ToolUse(ToolType::Shell)]
-#[Description('projects.mcp.tools.folder_run.description')]
 #[UseWords('projects.mcp.tools.folder_run.done')]
+#[Description('projects.mcp.tools.folder_run.description')]
 final class FolderRunTool extends FolderTool
 {
     /**

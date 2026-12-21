@@ -12,7 +12,7 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\ChatActionsData;
-use Domain\Chat\Http\Dialogs\ChatPeopleDialog;
+use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Chat\Support\ChatAccess;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -22,8 +22,8 @@ use Override;
 /**
  * The menu of a chat: its actions, with Delete last; none for a chat that is gone.
  */
-#[Dialog(ChatPeopleDialog::class)]
 #[ContextMenu(self::KEY)]
+#[Dialog(ChatUsersDialog::class)]
 final readonly class ChatMenu implements LazyMenu
 {
     /**

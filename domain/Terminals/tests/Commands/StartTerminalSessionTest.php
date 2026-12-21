@@ -98,12 +98,13 @@ final class StartTerminalSessionTest extends EngineTestCase
             'target_id' => $target->id,
         ]);
 
+        $this->assertMatchesRegularExpression('/^\w+ \w+$/', $created->name);
+
         $this->assertSame([
-            __('agents.model.agent.default_local_name', ['number' => $created->number]),
             'Grace',
             TerminalDriver::class,
             Model::Luna,
-        ], [$created->name, Inbox::query()->findOrFail($chat->inbox_id)->label, $created->driver, $created->model]);
+        ], [Inbox::query()->findOrFail($chat->inbox_id)->label, $created->driver, $created->model]);
 
         $this->assertSame(self::LOCAL_ACCOUNT, $created->accountId);
 

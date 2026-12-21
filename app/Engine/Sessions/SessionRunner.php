@@ -76,7 +76,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      * {@inheritDoc}
      */
     #[Override]
-    public function assertStartable(Actor $agent, SessionSettings $settings): void
+    public function stepsOf(Actor $agent, SessionSettings $settings): array
     {
         $provider = $this->providers->ofDriver($settings->driver);
         $session = AgentSession::query()->forActor($agent)->onDriver($settings->driver)->option();
@@ -86,7 +86,21 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             $start = $start->withDriverImage($receipt);
         }
 
-        $this->launcher->assertStartable($start->processStart($provider->key(), []));
+        return $this->launcher->stepsOf($start->processStart($provider->key(), []));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function assertImageReady(Actor $agent, string $driver): void
+    {
+        $provider = $this->providers->ofDriver($driver);
+        $session = AgentSession::query()->forActor($agent)->onDriver($driver)->option();
+
+        if ($this->resolver->sourceImageFor($agent, $provider, $session)->isEmpty()) {
+            $this->launcher->assertImageReady($provider);
+        }
     }
 
     /**
@@ -104,7 +118,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $this->recordUsageLimits($settings, $collector);
 
-        $collector->contextWindow->forAll(fn (int $window) => $this->windows->keep($settings, $window));
+        $collector->contextWindow->forAll($this->windows->keep($settings, ?));
 
         return $collector->turnReply();
     }

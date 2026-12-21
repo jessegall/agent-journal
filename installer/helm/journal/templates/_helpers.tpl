@@ -19,11 +19,11 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 {{- end }}
 {{- end }}
 
-{{/* The host people reach the journal at, and its scheme: the domain's over HTTPS, or the address's as given. */}}
+{{/* The host users reach the journal at, and its scheme: the domain's over HTTPS, or the address's as given. */}}
 {{- define "journal.host" -}}
 {{- if .Values.ingress.host }}{{ .Values.ingress.host }}{{ else }}{{ .Values.address | trimPrefix "http://" | trimPrefix "https://" | splitList ":" | first }}{{ end -}}
 {{- end }}
-{{/* The host with the port people reach it on, as the app writes it into its own addresses. */}}
+{{/* The host with the port users reach it on, as the app writes it into its own addresses. */}}
 {{- define "journal.authority" -}}
 {{- if .Values.ingress.host }}{{ .Values.ingress.host }}{{ else }}{{ .Values.address | trimPrefix "http://" | trimPrefix "https://" | trimSuffix "/" }}{{ end -}}
 {{- end }}

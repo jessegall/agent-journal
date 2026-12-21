@@ -15,6 +15,7 @@ enum RestingStatus
 
     case Idle;
     case Starting;
+    case Waiting;
     case Offline;
 
     /**
@@ -25,6 +26,7 @@ enum RestingStatus
         return match ($this) {
             self::Idle => __('chat.agent_bar.idle'),
             self::Starting => __('chat.agent_bar.starting'),
+            self::Waiting => __('chat.agent_bar.waiting_label'),
             self::Offline => __('chat.agent_bar.offline'),
         };
     }

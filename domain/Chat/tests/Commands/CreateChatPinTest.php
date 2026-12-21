@@ -47,9 +47,9 @@ final class CreateChatPinTest extends EngineTestCase
         $this->assertNotRaised(ChatPinCreated::class);
     }
 
+    #[TestWith(['example'])]
     #[TestWith(['javascript:alert(1)'])]
     #[TestWith(['ftp://example.com/file'])]
-    #[TestWith(['example'])]
     #[TestWith(['task:01jzzzzzzzzzzzzzzzzzzzzzzz'])]
     public function test_only_a_web_address_a_record_or_a_message_that_is_there_can_be_pinned(string $destination): void
     {

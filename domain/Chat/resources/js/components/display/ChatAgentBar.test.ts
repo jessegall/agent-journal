@@ -55,6 +55,7 @@ const bar = {
     stoppingLabel: "Stopping",
     isOffline: false,
     waitingFor: null,
+    startLine: null,
 };
 
 it("shows what the agent is doing, with no menu of its own", () => {
@@ -110,7 +111,19 @@ it("shows that the agent waits and, smaller, what it waits for", () => {
     const view = mount(hosted(ChatAgentBar), { props: { bar: waitingBar } });
 
     expect(view.get("[data-chat-state]").text()).toBe("Waiting");
-    expect(view.get("[data-chat-waiting-for]").text()).toBe("the test suite");
+    expect(view.get("[data-chat-agent-note]").text()).toBe("the test suite");
+    view.unmount();
+});
+
+it("says what a start is at, and leaves it to the chat while that shows it", async () => {
+    const resting = { ...bar, isWorking: false, stop: null, restingLabel: "Starting" };
+    const starting = { ...resting, startLine: "Making its container" };
+    const view = mount(hosted(ChatAgentBar), { props: { bar: starting } });
+
+    expect(view.get("[data-chat-agent-note]").text()).toBe("Making its container");
+
+    await view.setProps({ isStartInSight: true });
+    expect(view.find("[data-chat-agent-note]").exists()).toBe(false);
     view.unmount();
 });
 

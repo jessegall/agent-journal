@@ -14,7 +14,7 @@ return [
     'mcp.tools.dispatch.done' => 'Started a subagent',
     'mcp.tools.dispatch.key' => 'A key of up to 120 characters that names this job, so calling again with it gives back the first receipt. Use a new key for new work.',
     'mcp.tools.dispatch.mode' => 'direct to read your folder, worktree for a copy of the project on a branch of its own. Leave it out to choose by the profile: a subagent that changes files gets its own copy.',
-    'mcp.tools.dispatch.name' => 'The subagent\'s name, up to 120 characters.',
+    'mcp.tools.dispatch.name' => 'A proper name that fits the job, such as Route reviewer; up to 120 characters.',
     'mcp.tools.dispatch.profile' => 'The id of the profile the subagent works by, from profiles_index.',
     'mcp.tools.dispatch.work' => 'The job, up to 20000 characters. It becomes the first message of your inbox with the subagent.',
 

@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The agents that get ready for the first time in a chat, or could not start, as the chat shows them under its messages.
+ */
+#[TypeScript]
+final class AgentStartsData extends JournalData
+{
+    /**
+     * @param  string  $title
+     * @param  Option<string>  $description  what happens, for a user who waits
+     * @param  list<AgentStartData>  $starts
+     */
+    public function __construct(
+        public readonly string $title,
+        public readonly Option $description,
+        #[DataCollectionOf(AgentStartData::class)]
+        public readonly array $starts,
+    ) {}
+}

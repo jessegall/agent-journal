@@ -49,7 +49,7 @@ final class CreateAgentTest extends EngineTestCase
         $this->assertRaised(AgentCreated::class, fn (AgentCreated $event) => $event->agentId === $two->id);
     }
 
-    public function test_an_agent_given_no_name_is_named_agent_and_its_number(): void
+    public function test_an_agent_given_no_name_gets_a_first_and_a_last_name(): void
     {
         $agent = $this->dispatch(
             new CreateAgentCommand(
@@ -58,10 +58,7 @@ final class CreateAgentTest extends EngineTestCase
             ),
         );
 
-        $number = (string) $agent->number;
-
-        $this->assertStringEndsWith($number, $agent->name);
-        $this->assertStringStartsNotWith($number, $agent->name);
+        $this->assertMatchesRegularExpression('/^\w+ \w+$/', $agent->name);
     }
 
     public function test_a_blank_name_is_refused(): void

@@ -26,6 +26,7 @@ final readonly class StartLocalSubagentAgainHandler extends CommandHandler
     /**
      * Binds the chat to a new run and starts it in the folder it worked in before.
      *
+     * @param  TerminalChat  $terminalChat
      * @return Generator<int, PublishAgentFilesCommand, mixed, TerminalChat>
      */
     public function handle(TerminalChat $terminalChat): Generator

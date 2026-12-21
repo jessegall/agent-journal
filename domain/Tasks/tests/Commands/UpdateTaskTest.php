@@ -23,6 +23,9 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(UpdateTaskCommand::class)]
 final class UpdateTaskTest extends EngineTestCase
 {
+    /**
+     * The sample fix the socket.
+     */
     private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';
 
     public function test_the_segments_given_change_and_the_rest_stays(): void
@@ -76,6 +79,9 @@ final class UpdateTaskTest extends EngineTestCase
         $this->assertTrue($reopened->outcome->isEmpty());
     }
 
+    /**
+     * @return TaskResource
+     */
     private function task(): TaskResource
     {
         $this->actor();

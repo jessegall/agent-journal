@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Options\Option;
+use Domain\Core\Agents\Enums\AgentStartStatus;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The start of one agent as its chat shows it: its steps, what it does now and why it failed.
+ */
+#[TypeScript]
+final class AgentStartData extends JournalData
+{
+    /**
+     * @param  string  $id
+     * @param  string  $name
+     * @param  DriverMarkData  $mark
+     * @param  AgentStartStatus  $status
+     * @param  int  $secondsRunning  how long ago it began
+     * @param  string  $line  what it does now, in a few words
+     * @param  list<AgentStartStepData>  $steps
+     * @param  Option<AgentStartFailureData>  $failure
+     */
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        public readonly string $name,
+        public readonly DriverMarkData $mark,
+        public readonly AgentStartStatus $status,
+        public readonly int $secondsRunning,
+        public readonly string $line,
+        #[DataCollectionOf(AgentStartStepData::class)]
+        public readonly array $steps,
+        public readonly Option $failure,
+    ) {}
+}

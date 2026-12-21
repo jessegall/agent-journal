@@ -82,11 +82,11 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[TakesComments(readerNote: 'questions.comments.read_by')]
 #[Table('questions')]
 #[SequenceNumber('number')]
 #[ReloadSignal(QuestionEvent::class)]
 #[Searchable('title', 'context', 'answer')]
+#[TakesComments(readerNote: 'questions.comments.read_by')]
 #[Mentionable(['question'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,

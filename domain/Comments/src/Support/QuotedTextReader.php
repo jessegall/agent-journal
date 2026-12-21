@@ -24,7 +24,7 @@ final readonly class QuotedTextReader
     public function countIn(RecordReference $record, string $words): int
     {
         return $this->textOf($record)
-            ->map(static fn (string $text): int => substr_count($text, $words))
+            ->map(substr_count(?, $words))
             ->getOrElse(0);
     }
 

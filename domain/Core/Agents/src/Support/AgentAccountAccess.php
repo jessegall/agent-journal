@@ -101,6 +101,7 @@ final readonly class AgentAccountAccess
      * The users the agent works for: those in its chat, or for a subagent those of the agent that started it; none when no
      * user takes part.
      *
+     * @param  Agent  $agent
      * @return list<string>
      */
     public function userIdsOf(Agent $agent): array
@@ -108,7 +109,7 @@ final readonly class AgentAccountAccess
         foreach ($this->userChats->chatOf($agent->actor_id) as $inboxId) {
             $memberIds = $this->inboxes->memberActorIds($inboxId);
 
-            return array_values(User::query()->whereKey($memberIds)->pluck('id')->all());
+            return User::query()->whereKey($memberIds)->pluck('id')->values()->all();
         }
 
         foreach ($agent->parent_id as $parentId) {

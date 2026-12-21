@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Data;
+
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Illuminate\Support\Str;
+
+/**
+ * Why an agent could not start: the reason as its chat says it, what a build printed, and whether signing in to its account
+ * again helps.
+ */
+final class StartFailureData extends JournalData
+{
+    /**
+     * The words Docker uses on a full disk.
+     */
+    private const string DISK_FULL = 'no space left on device';
+
+    /**
+     * @param  string  $reason
+     * @param  Option<string>  $output
+     * @param  bool  $isSignInNeeded
+     */
+    public function __construct(
+        public readonly string $reason,
+        public readonly Option $output = new None(),
+        public readonly bool $isSignInNeeded = false,
+    ) {}
+
+    /**
+     * A start the journal refused.
+     */
+    public static function ofRefusal(DomainRefusal $refusal): self
+    {
+        $isSignInNeeded = $refusal instanceof AccountRefused && $refusal->isLoginMissing();
+        $reason = $isSignInNeeded ? __('agents.starts.failure.signed_out') : $refusal->getMessage();
+
+        return new self($reason, isSignInNeeded: $isSignInNeeded);
+    }
+
+    /**
+     * A start whose image could not be built.
+     */
+    public static function ofBuild(string $output): self
+    {
+        $isDiskFull = Str::contains($output, self::DISK_FULL, ignoreCase: true);
+        $reason = $isDiskFull ? __('agents.starts.failure.disk_full') : __('agents.starts.failure.build');
+
+        return new self($reason, new Some($output));
+    }
+}

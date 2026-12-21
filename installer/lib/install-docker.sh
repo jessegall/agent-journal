@@ -228,7 +228,7 @@ remove_installed_docker() {
         print_text docker.removal_failed reason "$(last_lines_of "$INSTALL_WORK/removal.log")"
 }
 
-# The command that removes what this run installed of Docker, for a person to run.
+# The command that removes what this run installed of Docker, for a user to run.
 print_docker_removal() {
     case "$1" in
         apt) print_text docker.removal_apt ;;

@@ -73,6 +73,7 @@ final class OwnMessageControllerTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $inboxId
      * @return list<string>
      */
     private function bodiesIn(string $inboxId): array

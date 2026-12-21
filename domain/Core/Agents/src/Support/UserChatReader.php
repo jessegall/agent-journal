@@ -81,11 +81,30 @@ final readonly class UserChatReader
     }
 
     /**
+     * Whether a user reads the inbox, not only agents.
+     */
+    public function isUserChat(string $inboxId): bool
+    {
+        return $this->isUserAmong($this->inboxes->memberActorIds($inboxId));
+    }
+
+    /**
      * Whether a user is in the inbox.
      */
     private function hasUser(InboxContract $inbox): bool
     {
-        $members = array_map($this->actors->actorOf(...), $inbox->memberActorIds());
+        return $this->isUserAmong($inbox->memberActorIds());
+    }
+
+    /**
+     * Whether one of the actors is a user.
+     *
+     * @param  list<string>  $actorIds
+     * @return bool
+     */
+    private function isUserAmong(array $actorIds): bool
+    {
+        $members = array_map($this->actors->actorOf(...), $actorIds);
 
         return array_any($members, new UserActorType()->includes(...));
     }

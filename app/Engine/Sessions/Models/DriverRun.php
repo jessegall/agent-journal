@@ -133,6 +133,11 @@ final class DriverRun extends RootModel
     private const int DRIVER_CALL_LIMIT = 2;
 
     /**
+     * The most characters of a job a native child is named after.
+     */
+    private const int SUBAGENT_NAME_LIMIT = 120;
+
+    /**
      * The hook calls that keep a turn open, beside a stop the journal refused; isTurnOpen and the inTurn scope both read
      * them, so the two agree.
      *
@@ -1144,12 +1149,29 @@ final class DriverRun extends RootModel
     {
         return NativeSubagentData::from([
             'key' => $this->nativeSubagentKeyOf($seen->identity()),
-            'name' => $seen->name,
+            'name' => $this->nameOf($seen),
             'sessionDigest' => $seen->sessionDigest(),
             'occurrence' => $seen->occurrence,
             'sequence' => $hookCall->number,
             'isStarted' => $seen->isStarted,
         ]);
+    }
+
+    /**
+     * The name of the native child: what the tool that asked for it says of its job, else the kind of child its driver
+     * named.
+     *
+     * @param  NativeSubagentSighting  $seen
+     * @return Option<string>
+     */
+    private function nameOf(NativeSubagentSighting $seen): Option
+    {
+        $job = $seen->isStarted ? $this->firstAwaitingSubagentRequest() : new None();
+
+        return $job
+            ->flatMap(static fn (DriverRunHookCall $request): Option => $request->detail)
+            ->map(Str::limit(?, self::SUBAGENT_NAME_LIMIT, ''))
+            ->orElse($seen->name);
     }
 
     /**

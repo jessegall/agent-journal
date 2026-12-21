@@ -19,6 +19,7 @@ final class AgentPlaceBadge
     /**
      * Local for an agent on a driver of the user's machine, also for a subagent such a driver started itself.
      *
+     * @param  AgentContract  $agent
      * @return Option<BadgeData>
      */
     public static function of(AgentContract $agent): Option

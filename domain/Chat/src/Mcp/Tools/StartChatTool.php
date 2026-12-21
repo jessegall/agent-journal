@@ -18,8 +18,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name(StartChatTool::NAME)]
-#[Description('chat.mcp.tools.start_chat.description')]
 #[UseWords('chat.mcp.tools.start_chat.done')]
+#[Description('chat.mcp.tools.start_chat.description')]
 final class StartChatTool extends CommandTool
 {
     public const string NAME = 'chats_create';

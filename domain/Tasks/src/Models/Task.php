@@ -6,12 +6,14 @@ namespace Domain\Tasks\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Models;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -38,6 +40,7 @@ use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Events\TaskDeleted;
+use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
@@ -47,6 +50,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
@@ -59,6 +63,8 @@ use Override;
  *
  * @property string $id
  * @property string $actor_id
+ * @property ClearableOption<string> $holder_actor_id
+ * @property bool $needs_holder
  * @property int $number
  * @property string $title
  * @property ClearableOption<string> $brief
@@ -66,6 +72,7 @@ use Override;
  * @property ClearableOption<string> $outcome
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Models\Actor|null $holder
  * @property-read TaskLog|null $lastLog
  * @property-read Collection<int, TaskLog> $logs
  * @property-read int|null $logs_count
@@ -74,6 +81,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> free()
+ * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> lowestNumberFirst()
@@ -82,7 +91,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
- * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> notHeldBy(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> startedLowestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -93,12 +102,12 @@ use Override;
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskEvent::class)]
-#[TakesComments(readerNote: 'tasks.comments.read_by', openNote: 'tasks.comments.read_by_none')]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
 #[Mentionable(['task'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
+#[TakesComments(readerNote: 'tasks.comments.read_by', openNote: 'tasks.comments.read_by_none')]
 final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, HasWorkers, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
@@ -119,6 +128,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected $attributes = [
         'status' => TaskStatus::Open,
         'priority' => TaskPriority::Normal->value,
+        'needs_holder' => false,
     ];
 
     /**
@@ -132,19 +142,22 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             'brief' => ClearableOption::class,
             'outcome' => ClearableOption::class,
             'complexity' => ClearableOption::class,
+            'holder_actor_id' => ClearableOption::class,
+            'needs_holder' => 'boolean',
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * A new open task with the next task number.
+     * A new open task with the next task number, which its maker has.
      */
     public static function create(Actor $actor, CreateTaskData $data): self
     {
         $task = new self();
 
         $task->setActor($actor);
+        $task->setHolder($actor);
         $task->fillFromData($data);
 
         $task->save();
@@ -157,13 +170,41 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the task by the given values and raises its update event.
+     * Changes the task by the given values and raises its update event, and that it ended when it became so.
      */
     public function updateWith(UpdateTaskData $data): void
     {
+        $hadEnded = $this->hasEnded();
+
         $this->fillFromData($data, $this->changedValueOf(...));
-        $this->save();
-        $this->raise(new TaskUpdated($this->id, $this->actor_id, $this->status, $this->hasEnded()));
+
+        $this->saveChange();
+
+        if ($this->hasEnded() && ! $hadEnded) {
+            $this->raise(new TaskEnded($this->id, $this->holder_actor_id));
+        }
+    }
+
+    /**
+     * Gives a task nobody has to the actor that begins to work on it.
+     */
+    public function giveTo(Actor $actor): void
+    {
+        $this->needs_holder = false;
+
+        $this->assignHolder($actor);
+    }
+
+    /**
+     * Leaves the task without anyone, as who had it is gone; only a user can then give it to somebody.
+     */
+    public function loseHolder(): void
+    {
+        $this->holder_actor_id->clear();
+
+        $this->needs_holder = true;
+
+        $this->saveChange();
     }
 
     /**
@@ -188,6 +229,16 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The actor that has the task.
+     *
+     * @return BelongsTo<Models\Actor, $this>
+     */
+    public function holder(): BelongsTo
+    {
+        return $this->belongsTo(Models\Actor::class, 'holder_actor_id');
+    }
 
     /**
      * The task's log lines.
@@ -223,6 +274,30 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the actor has the task.
+     */
+    public function isHeldBy(Actor $actor): bool
+    {
+        return $this->holder_actor_id->select($actor->actorId())->isDefined();
+    }
+
+    /**
+     * Whether the actor made the task.
+     */
+    public function isMadeBy(Actor $actor): bool
+    {
+        return $this->actor_id === $actor->actorId();
+    }
+
+    /**
+     * Whether the values start a task nobody has, which takes it.
+     */
+    public function isTakenWith(UpdateTaskData $data): bool
+    {
+        return $this->holder_actor_id->isEmpty() && $data->status === TaskStatus::Started;
+    }
+
+    /**
      * Whether the task has ended, completed or cancelled.
      */
     public function hasEnded(): bool
@@ -241,7 +316,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Getters ]----------
 
     /**
-     * The task's owner, then those who wrote in its log.
+     * Who has the task, then those who wrote in its log.
      *
      * @return list<string>
      */
@@ -250,7 +325,21 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $writerIds = $this->logs()->distinct()->pluck('actor_id')->map(strval(...))->all();
 
-        return array_values(array_unique([$this->actor_id, ...$writerIds]));
+        return array_values(array_unique([...$this->holder_actor_id, ...$writerIds]));
+    }
+
+    /**
+     * The name of who has the task, or that anyone may take it, or that it needs somebody.
+     */
+    public function holderName(): string
+    {
+        if ($this->needs_holder) {
+            return __('tasks.holder.needed');
+        }
+
+        return Option::fromValue($this->holder)
+            ->map(static fn (Models\Actor $holder): string => $holder->name())
+            ->getOrElse(__('tasks.holder.anyone'));
     }
 
     /**
@@ -343,16 +432,30 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses any move except reopening when the task has ended.
+     * Refuses any move except reopening when the task has ended, and work on a task nobody has.
      */
     private function assertCanChangeTo(TaskStatus $status): void
     {
+        if ($this->holder_actor_id->isEmpty() && $status->isInHand()) {
+            throw TaskRefused::untaken($this);
+        }
+
         if ($this->isChangedAfterEnd($status)) {
             throw TaskRefused::ended($this->number, $status->value);
         }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Saves the task and says that it changed.
+     */
+    private function saveChange(): void
+    {
+        $this->save();
+
+        $this->raise(new TaskUpdated($this->id, $this->holder_actor_id, $this->status));
+    }
 
     /**
      * The value the task takes for a given one: a new status when the task can change to it, and an outcome only once the
@@ -396,15 +499,40 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the tasks that belong to the actor.
+     * Keeps the tasks one of the actors has.
      *
      * @param  Builder<self>  $query
-     * @param  string  $actorId
+     * @param  string  ...$actorIds
      */
     #[Scope]
-    protected function ownedBy(Builder $query, string $actorId): void
+    protected function heldBy(Builder $query, string ...$actorIds): void
     {
-        $query->where('actor_id', $actorId);
+        $query->whereIn('holder_actor_id', $actorIds);
+    }
+
+    /**
+     * Keeps the tasks none of the actors has, also those nobody has.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  ...$actorIds
+     */
+    #[Scope]
+    protected function notHeldBy(Builder $query, string ...$actorIds): void
+    {
+        $query->where(static fn (Builder $tasks): Builder => $tasks
+            ->whereNotIn('holder_actor_id', $actorIds)
+            ->orWhereNull('holder_actor_id'));
+    }
+
+    /**
+     * Keeps the tasks an agent may take: open ones nobody has, not those that lost who had them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function free(Builder $query): void
+    {
+        $query->whereNull('holder_actor_id')->where('needs_holder', false)->where('status', TaskStatus::Open);
     }
 
     /**

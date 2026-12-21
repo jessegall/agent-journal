@@ -135,6 +135,17 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the start line set.
+     *
+     * @param  Option<string>|string  $startLine
+     * @return self
+     */
+    public function startLine(mixed $startLine): self
+    {
+        return $this->with('startLine', $startLine);
+    }
+
+    /**
      * The builder with the location set.
      *
      * @param  Option<ProjectLocationData>|ProjectLocationData  $location
@@ -143,6 +154,17 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     public function location(mixed $location): self
     {
         return $this->with('location', $location);
+    }
+
+    /**
+     * The builder with the branch set.
+     *
+     * @param  Option<string>|string  $branch
+     * @return self
+     */
+    public function branch(mixed $branch): self
+    {
+        return $this->with('branch', $branch);
     }
 
     /**

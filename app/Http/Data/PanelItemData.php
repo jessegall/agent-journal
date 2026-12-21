@@ -81,6 +81,7 @@ class PanelItemData extends ListPageItemData
      * The item with a word that marks its record behind its title; none leaves it out.
      *
      * @param  Option<BadgeData>  $badge
+     * @return static
      */
     public function withBadge(Option $badge): static
     {

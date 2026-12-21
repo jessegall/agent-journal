@@ -22,6 +22,8 @@ use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\DriverProcessOptions;
+use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
@@ -185,13 +187,28 @@ final readonly class DockerDriverLauncher implements DriverLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function assertStartable(DriverProcessOptions $start): void
+    public function stepsOf(DriverProcessOptions $start): array
     {
         $wanted = $this->wantedContainerOf($start, $this->preparedImageOf($start));
         $name = new AgentContainer($start->actorId)->name();
         $existing = $this->docker->inspectNamed($name);
 
         $this->assertReplaceable($start->actorId, $existing, $wanted);
+
+        if ($existing->filter(self::isKeptFor($wanted, ?))->isEmpty()) {
+            return StartStep::MakeContainer->andLater();
+        }
+
+        return $this->keptDrivers->hasOpenDriver($start->actorId) ? [] : StartStep::StartDriver->andLater();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function assertImageReady(AccountProvider $provider): void
+    {
+        $this->preparedProviderImageOf($provider);
     }
 
     /**
@@ -252,10 +269,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
 
         $existing = $this->docker->inspectNamed($name);
 
-        $kept = $existing->filter(static fn (ContainerInspection $found): bool => $found->isRunning()
-            && $found->matchesImageAndStart($wanted));
-
-        foreach ($kept as $container) {
+        foreach ($existing->filter(self::isKeptFor($wanted, ?)) as $container) {
             return $container->id;
         }
 
@@ -263,7 +277,19 @@ final readonly class DockerDriverLauncher implements DriverLauncher
 
         $this->stopAgentContainer($start->actorId);
 
-        return $this->docker->startContainer($wanted)->id;
+        $containerId = $this->docker->startContainer($wanted)->id;
+
+        $this->events->dispatch(new AgentContainerStarted($start->actorId));
+
+        return $containerId;
+    }
+
+    /**
+     * Whether the container runs as the start wants it, so it stays as it is.
+     */
+    private static function isKeptFor(ContainerStart $wanted, ContainerInspection $found): bool
+    {
+        return $found->isRunning() && $found->matchesImageAndStart($wanted);
     }
 
     /**
@@ -318,8 +344,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     }
 
     /**
-     * The id of the image the start would run on, without building one: a start whose provider image is not built yet
-     * queues its build and is refused, to be tried again once it is ready.
+     * The id of the image the start would run on, without building one; refused while that image is not built yet.
      *
      * @param  DriverProcessOptions  $start
      * @return string
@@ -335,8 +360,18 @@ final readonly class DockerDriverLauncher implements DriverLauncher
             return $receipt->imageDigest;
         }
 
-        $provider = $this->providers->of($start->driver);
+        return $this->preparedProviderImageOf($this->providers->of($start->driver));
+    }
 
+    /**
+     * The id of the provider's image; one that is not built yet is refused, with its build queued.
+     *
+     * @param  AccountProvider  $provider
+     * @throws DriverImagePreparing
+     * @return string
+     */
+    private function preparedProviderImageOf(AccountProvider $provider): string
+    {
         foreach ($this->images->existingProviderImage($provider) as $image) {
             return $image->digest;
         }

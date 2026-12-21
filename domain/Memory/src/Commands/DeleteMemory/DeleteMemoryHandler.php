@@ -24,13 +24,13 @@ final readonly class DeleteMemoryHandler extends CommandHandler
      * @param  Memory  $memory
      * @return Generator<int, MarkMemory, mixed, void>
      */
-    public function handle(Memory $memory): Generator
+    public function handle(DeleteMemoryCommand $command, Memory $memory): Generator
     {
         $memory->delete();
 
         yield new MarkMemory(
             DeleteMemoryTool::class,
-            [$memory->id],
+            [$command->memoryId],
             $this->run->origin(),
             new Some($memory->number),
         );

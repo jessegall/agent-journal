@@ -1,0 +1,215 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Tests\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Command;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
+use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\CreateTaskLogData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Overview\TaskOverviewSection;
+use Tests\Support\EngineTestCase;
+
+final class TaskAccessTest extends EngineTestCase
+{
+    use SeedsAssignments;
+
+    public function test_only_the_holder_those_above_it_and_a_user_change_a_task(): void
+    {
+        $user = $this->actor();
+        [$parent, $child] = $this->assignedFamily();
+        $stranger = $this->agentOn($child->accountId);
+        $taskId = $this->taskOf($child);
+
+        foreach ([$child, $parent, $user] as $allowed) {
+            $this->asActor($allowed, fn () => $this->dispatch($this->logOn($taskId)));
+        }
+
+        foreach ($this->changesOf($taskId) as $change) {
+            $this->assertRefused($stranger, $change, "is of {$child->name}");
+        }
+
+        foreach ($this->changesOf($parentTaskId = $this->taskOf($parent)) as $change) {
+            $this->assertRefused($child, $change, "is of {$parent->name}");
+        }
+
+        $this->asActor($child, fn () => $this->dispatch(new DeleteTaskCommand($taskId)));
+
+        $this->assertDatabaseMissing('tasks', ['id' => $taskId]);
+        $this->assertDatabaseHas('tasks', ['id' => $parentTaskId]);
+    }
+
+    public function test_a_subagent_finishes_a_task_it_was_given_and_does_not_delete_it(): void
+    {
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+        $taskId = $this->taskOf($parent);
+
+        Task::query()->findOrFail($taskId)->giveTo($child);
+
+        $this->assertRefused($child, new DeleteTaskCommand($taskId), 'was given to you');
+
+        $this->asActor($child, fn () => $this->dispatch($this->moveTo($taskId, TaskStatus::Completed)));
+        $this->asActor($parent, fn () => $this->dispatch(new DeleteTaskCommand($taskId)));
+
+        $this->assertDatabaseMissing('tasks', ['id' => $taskId]);
+    }
+
+    public function test_the_first_agent_that_starts_a_task_of_nobody_has_it(): void
+    {
+        $this->actor();
+
+        $first = $this->agentActor();
+        $second = $this->agentOn($first->accountId);
+        $taskId = $this->taskOfNobody();
+
+        $this->assertRefused($first, $this->logOn($taskId), 'Start it first');
+        $this->assertRefused($first, $this->moveTo($taskId, TaskStatus::Completed), 'Start it first');
+        $this->assertRefused($first, new DeleteTaskCommand($taskId), 'Start it first');
+
+        $this->asActor($first, fn () => $this->dispatch($this->moveTo($taskId, TaskStatus::Started)));
+
+        $this->assertRefused($second, $this->moveTo($taskId, TaskStatus::Started), "is of {$first->name}");
+        $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($first));
+    }
+
+    public function test_an_agent_that_lost_a_task_no_longer_changes_it(): void
+    {
+        $this->actor();
+
+        $loser = $this->agentActor();
+        $winner = $this->agentOn($loser->accountId);
+        $taskId = $this->taskOf($loser);
+
+        Task::query()->findOrFail($taskId)->giveTo($winner);
+
+        foreach ($this->changesOf($taskId) as $change) {
+            $this->assertRefused($loser, $change, "is of {$winner->name}");
+        }
+    }
+
+    public function test_the_tasks_of_a_deleted_agent_wait_for_a_user_and_it_has_no_right_left(): void
+    {
+        $user = $this->actor();
+        $gone = $this->agentActor();
+        $other = $this->agentOn($gone->accountId);
+        $taskId = $this->taskOf($gone);
+
+        $this->dispatch(new DeleteAgentCommand($gone->id, DeleteAgentData::new()));
+
+        $this->assertTrue(Task::query()->findOrFail($taskId)->needs_holder);
+        $this->assertRefused($gone, $this->logOn($taskId), 'Only a user or an agent');
+        $this->assertRefused($other, $this->moveTo($taskId, TaskStatus::Started), 'Only the user can give it');
+        $this->assertSame([], $this->app->make(TaskOverviewSection::class)->linesFor($other));
+
+        $this->dispatch($this->moveTo($taskId, TaskStatus::Started));
+
+        $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($user));
+        $this->assertFalse(Task::query()->findOrFail($taskId)->needs_holder);
+    }
+
+    public function test_existing_tasks_stay_with_their_maker_and_those_of_a_deleted_agent_need_somebody(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $gone = $this->agentOn($agent->accountId);
+        $taskIds = array_map($this->taskOf(...), [$user, $agent, $gone]);
+
+        $this->dispatch(new DeleteAgentCommand($gone->id, DeleteAgentData::new()));
+
+        $migration = require base_path('domain/Tasks/database/migrations/2026_12_31_430000_give_every_task_a_holder.php');
+
+        $migration->down();
+        $migration->up();
+
+        $tasks = Task::query()->findOrFail($taskIds)->sortBy('number')->values();
+
+        $this->assertTrue($tasks[0]->isHeldBy($user));
+        $this->assertTrue($tasks[1]->isHeldBy($agent));
+        $this->assertTrue($tasks[2]->holder_actor_id->isEmpty());
+        $this->assertSame([false, false, true], $tasks->pluck('needs_holder')->all());
+    }
+
+    /**
+     * Each command that changes the task.
+     *
+     * @param  string  $taskId
+     * @return list<Command<*>>
+     */
+    private function changesOf(string $taskId): array
+    {
+        return [
+            $this->logOn($taskId),
+            $this->moveTo($taskId, TaskStatus::Started),
+            $this->moveTo($taskId, TaskStatus::Completed),
+            new DeleteTaskCommand($taskId),
+        ];
+    }
+
+    /**
+     * @return CreateTaskLogCommand
+     */
+    private function logOn(string $taskId): CreateTaskLogCommand
+    {
+        return new CreateTaskLogCommand($taskId, CreateTaskLogData::new(text: 'Halfway.'));
+    }
+
+    /**
+     * @return UpdateTaskCommand
+     */
+    private function moveTo(string $taskId, TaskStatus $status): UpdateTaskCommand
+    {
+        return new UpdateTaskCommand($taskId, UpdateTaskData::fromTaskStatus($status));
+    }
+
+    /**
+     * Refuses the actor the command, in words that hold the text.
+     *
+     * @param  Actor  $actor
+     * @param  Command<*>  $command
+     * @param  string  $text
+     */
+    private function assertRefused(Actor $actor, Command $command, string $text): void
+    {
+        $this->assertThrows(
+            fn () => $this->asActor($actor, fn () => $this->dispatch($command)),
+            TaskRefused::class,
+            $text,
+        );
+    }
+
+    /**
+     * The id of an open task the actor made.
+     */
+    private function taskOf(Actor $actor): string
+    {
+        $command = new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket'));
+
+        return $this->asActor($actor, fn (): string => $this->dispatch($command)->id);
+    }
+
+    /**
+     * The id of an open task nobody has.
+     */
+    private function taskOfNobody(): string
+    {
+        $taskId = $this->taskOf($this->current()->actor());
+
+        Task::query()->whereKey($taskId)->update(['holder_actor_id' => null]);
+
+        return $taskId;
+    }
+}

@@ -34,7 +34,7 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
             $subject = DriverRun::query()->findOrFail($command->runId)->subject;
 
             return InboxSubject::inboxIdOf($subject)
-                ->map(fn (string $inboxId): bool => $this->mayChange($inboxId, $user))
+                ->map($this->mayChange(?, $user))
                 ->getOrElse(true);
         }
 

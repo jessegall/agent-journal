@@ -102,7 +102,16 @@ final class RecordedDriver implements DriverLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function assertStartable(DriverProcessOptions $start): void {}
+    public function stepsOf(DriverProcessOptions $start): array
+    {
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function assertImageReady(AccountProvider $provider): void {}
 
     /**
      * {@inheritDoc}

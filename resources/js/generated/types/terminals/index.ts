@@ -86,3 +86,14 @@ readonly skipsPermissions: boolean,
 readonly canType: boolean,
 readonly copyBranch: string | null,
 };
+export type TerminalSubagentStartData = {
+readonly session: string,
+readonly token: string,
+readonly driver: string,
+readonly driverLabel: string,
+readonly model: string,
+readonly effort: string,
+readonly skipFlag: string,
+readonly branch: string,
+readonly previousRun: string,
+};

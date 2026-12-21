@@ -96,12 +96,14 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 
         $status = $agentStatus->map($this->restingStatusOf(...))->getOrElse(RestingStatus::Idle);
 
+        $startLine = $agentStatus->flatMap(static fn (AgentStatus $status): Option => $status->startLine);
+
         $location = $foundAgent->flatMap(
             fn (AgentContract $agent): Option => $this->projectChoices->locationOf($agent->actorId),
         );
 
         return ChatAgentBarData::builder()
-            ->isWorking($stop->isDefined())
+            ->isWorking($stop->isDefined() && $startLine->isEmpty())
             ->restingLabel($status->label())
             ->agent($foundAgent->map($this->chatAgentOf(...)))
             ->workingLabel(__('chat.agent_bar.working_label'))
@@ -111,13 +113,15 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             ->waitingFor($agentStatus->flatMap($this->waitingForOf(...)))
             ->stoppingLabel(__('chat.agent_bar.stopping_label'))
             ->isOffline($status->is(RestingStatus::Offline))
+            ->startLine($startLine)
             ->location($location)
+            ->branch($foundAgent->flatMap(static fn (AgentContract $agent): Option => $agent->branch))
             ->build();
     }
 
     /**
-     * How the agent is while it runs no turn: starting while it owes the chat a reply it does not work on yet, which an
-     * agent away in a place of its own never does.
+     * How the agent is while it works on nothing: starting while it owes the chat a reply it does not work on yet, which an
+     * agent away in a place of its own never does, and waiting once it could not start.
      */
     private function restingStatusOf(AgentStatus $status): RestingStatus
     {
@@ -125,7 +129,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             return RestingStatus::Offline;
         }
 
-        if ($status->owesReply) {
+        if ($status->hasFailedStart) {
+            return RestingStatus::Waiting;
+        }
+
+        if ($status->owesReply || $status->startLine->isDefined()) {
             return RestingStatus::Starting;
         }
 

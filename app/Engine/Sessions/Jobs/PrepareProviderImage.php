@@ -7,8 +7,11 @@ namespace App\Engine\Sessions\Jobs;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\DriverImageResolver;
+use App\Engine\Sessions\Events\DriverImageBuildFailed;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Throwable;
 
 /**
  * Builds a provider's agent image ahead of the start that found it missing, once for every start that needs it.
@@ -51,5 +54,13 @@ final class PrepareProviderImage implements Job, ShouldBeUnique, ShouldQueue
     public function handle(AccountProviderRegistry $providers, DriverImageResolver $images): void
     {
         $images->providerImage($providers->of($this->providerKey));
+    }
+
+    /**
+     * Says that the build failed, so no start goes on waiting for it.
+     */
+    public function failed(Throwable $error): void
+    {
+        app(Dispatcher::class)->dispatch(new DriverImageBuildFailed($this->providerKey, $error->getMessage()));
     }
 }

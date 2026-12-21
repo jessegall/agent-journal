@@ -38,6 +38,7 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         note: null,
         settings: [],
         number: null,
+        badge: null,
     };
 }
 

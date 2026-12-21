@@ -14,7 +14,6 @@ use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
@@ -45,6 +44,9 @@ final readonly class KeptDriverLauncher
      */
     private const int GONE_TRIES = 60;
 
+    /**
+     * The gone milliseconds.
+     */
     private const int GONE_MILLISECONDS = 100;
 
     public function __construct(
@@ -65,6 +67,14 @@ final readonly class KeptDriverLauncher
     public function isOn(): bool
     {
         return $this->settings->numberOf(self::OPEN_MINUTES) > 0;
+    }
+
+    /**
+     * Whether the agent has a driver open that its next turn may go on with.
+     */
+    public function hasOpenDriver(string $actorId): bool
+    {
+        return $this->isOn() && $this->kept->find($actorId)->filter($this->isRunning($actorId, ?))->isDefined();
     }
 
     /**
@@ -128,10 +138,9 @@ final readonly class KeptDriverLauncher
      */
     private function waitUntilGone(string $actorId, KeptDriverData $driver): void
     {
-        $group = $this->folderOf($actorId, $driver).'/provider.group';
         $tries = 0;
 
-        while (File::exists($group) && $tries < self::GONE_TRIES) {
+        while ($this->isRunning($actorId, $driver) && $tries < self::GONE_TRIES) {
             clearstatcache();
             Sleep::for(self::GONE_MILLISECONDS)->milliseconds();
 
@@ -156,7 +165,7 @@ final readonly class KeptDriverLauncher
 
         $connection = new SocketConnection($socket);
 
-        return self::isOpen($connection) ? new Some($connection) : new None();
+        return Option::when(self::isOpen($connection), $connection);
     }
 
     /**
@@ -180,11 +189,33 @@ final readonly class KeptDriverLauncher
         }
     }
 
+    /**
+     * Whether the driver has not ended yet, which removes its group file. Connecting to look would end it.
+     */
+    private function isRunning(string $actorId, KeptDriverData $driver): bool
+    {
+        return File::exists($this->groupFileOf($actorId, $driver));
+    }
+
+    /**
+     * The file that is there for as long as the driver runs.
+     */
+    private function groupFileOf(string $actorId, KeptDriverData $driver): string
+    {
+        return $this->folderOf($actorId, $driver).'/provider.group';
+    }
+
+    /**
+     * @return UnixSocket
+     */
     private function socketOf(string $actorId, KeptDriverData $driver): UnixSocket
     {
         return new UnixSocket($this->folderOf($actorId, $driver).'/stdio.sock');
     }
 
+    /**
+     * @return string
+     */
     private function folderOf(string $actorId, KeptDriverData $driver): string
     {
         return new AgentContainer($actorId)->sharedFolderIn($this->stdioRoot)."/{$driver->folder}";

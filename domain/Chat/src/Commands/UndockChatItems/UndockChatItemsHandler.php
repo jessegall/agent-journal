@@ -20,10 +20,10 @@ final readonly class UndockChatItemsHandler extends CommandHandler
      * @param  UndockItemsData  $data
      * @return list<DockItem>
      */
-    public function handle(InboxContract $inbox, UndockItemsData $data): array
+    public function handle(UndockChatItemsCommand $command, UndockItemsData $data): array
     {
         $items = DockItem::query()
-            ->openIn($inbox->id)
+            ->openIn($command->inboxId)
             ->whereKey(array_keys($data->versions))
             ->get()
             ->values()

@@ -47,6 +47,11 @@ final readonly class HookCall
     private const string USAGE_LIMITS = 'journal_usage_limits';
 
     /**
+     * The payload key the hook relay adds with the Git branch of the folder the agent works in.
+     */
+    private const string BRANCH = 'journal_branch';
+
+    /**
      * The payload key the hook relay adds with why an agent started a panic.
      */
     private const string PANIC = 'journal_panic';
@@ -220,7 +225,7 @@ final readonly class HookCall
         $reported = $this->payload[self::TEXTS] ?? [];
         $ages = array_filter(array_column(is_array($reported) ? $reported : [], 'secondsAgo'), is_int(...));
 
-        return $ages === [] ? new None() : new Some(now()->subSeconds(max(0, min($ages))));
+        return Option::when($ages !== [], static fn() => now()->subSeconds(max(0, min($ages))));
     }
 
     /**
@@ -297,6 +302,18 @@ final readonly class HookCall
         }
 
         return new None();
+    }
+
+    /**
+     * The Git branch the agent works on, or the short commit of a copy on none; none outside Git.
+     *
+     * @return Option<string>
+     */
+    public function workingBranch(): Option
+    {
+        $branch = $this->payload[self::BRANCH] ?? null;
+
+        return Option::fromValue(is_string($branch) && $branch !== '' ? $branch : null);
     }
 
     /**

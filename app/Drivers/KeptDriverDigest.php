@@ -64,6 +64,9 @@ final readonly class KeptDriverDigest
         return $entries;
     }
 
+    /**
+     * @return string
+     */
     private function loginOf(DriverProcessOptions $start): string
     {
         return $start->accountId

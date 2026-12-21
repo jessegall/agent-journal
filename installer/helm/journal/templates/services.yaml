@@ -20,7 +20,7 @@ spec:
     - name: signals
       port: 6379
       targetPort: 6379
-    - name: people
+    - name: users
       port: 54708
       targetPort: 54708
       {{- with $.Values.webNodePort }}

@@ -96,6 +96,9 @@ final readonly class WorldWithoutDocker
         return File::glob("{$this->world->home}/build/build.*") === [];
     }
 
+    /**
+     * @return string
+     */
     private function calls(): string
     {
         return (string) @file_get_contents("{$this->world->home}/calls");

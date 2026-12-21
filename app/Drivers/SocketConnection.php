@@ -48,9 +48,6 @@ final readonly class SocketConnection implements DriverConnection
         $this->close();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function close(): void
     {

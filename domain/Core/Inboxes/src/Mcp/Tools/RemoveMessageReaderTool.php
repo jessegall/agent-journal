@@ -13,8 +13,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('messages_remove_reader')]
-#[Description('inboxes.mcp.tools.remove_message_reader.description.marks_a_message')]
 #[UseWords('inboxes.mcp.tools.remove_message_reader.done')]
+#[Description('inboxes.mcp.tools.remove_message_reader.description.marks_a_message')]
 final class RemoveMessageReaderTool extends CommandTool
 {
     protected string $command = RemoveMessageReaderCommand::class;

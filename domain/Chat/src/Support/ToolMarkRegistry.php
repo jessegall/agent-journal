@@ -91,7 +91,7 @@ final class ToolMarkRegistry
     {
         $name = JournalTool::nameOf($toolName);
 
-        return $this->index->classNamed($name)->map(static fn (string $class): string => JournalToolWords::of($class, $name));
+        return $this->index->classNamed($name)->map(JournalToolWords::of(?, $name));
     }
 
     /**

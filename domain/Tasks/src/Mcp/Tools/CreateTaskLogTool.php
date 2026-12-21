@@ -13,8 +13,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('task_logs_create')]
-#[Description('tasks.mcp.tools.create_log.description')]
 #[UseWords('tasks.mcp.tools.create_log.done')]
+#[Description('tasks.mcp.tools.create_log.description')]
 final class CreateTaskLogTool extends CommandTool
 {
     protected string $command = CreateTaskLogCommand::class;

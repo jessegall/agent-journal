@@ -22,8 +22,8 @@ use Override;
  * @extends IndexTool<SystemLogEntry>
  */
 #[Name('system_log_index')]
-#[Description('core.mcp.tools.index_system_log.description')]
 #[UseWords('core.mcp.tools.index_system_log.done')]
+#[Description('core.mcp.tools.index_system_log.description')]
 final class IndexSystemLogTool extends IndexTool
 {
     protected bool $isNumbered = false;

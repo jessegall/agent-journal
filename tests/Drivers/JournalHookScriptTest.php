@@ -60,6 +60,9 @@ final class JournalHookScriptTest extends EngineTestCase
      */
     private string $checkout;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -68,6 +71,9 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->checkout = sys_get_temp_dir().'/journal-hook-'.Str::random(8);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -376,6 +382,29 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame(400_000, File::json($received)['journal_context_window']);
 
         File::delete($received);
+    }
+
+    #[TestWith(['git checkout -q --detach', null])]
+    #[TestWith(['git checkout -q -b local/lamps', 'local/lamps'])]
+    public function test_the_git_branch_of_the_folder_is_told_once_a_tool_finished(string $change, string|null $branch): void
+    {
+        $received = "{$this->checkout}/received.json";
+
+        File::ensureDirectoryExists($this->checkout);
+
+        Process::path($this->checkout)->run('git init -q . && git config user.email a@b.c && git config user.name Ada '
+            ."&& git commit -q --allow-empty -m First && {$change}")->throw();
+
+        $commit = trim(Process::path($this->checkout)->run('git rev-parse --short HEAD')->output());
+        $payload = ['hook_event_name' => 'PostToolUse', 'cwd' => $this->checkout];
+
+        $this->relay(['exitCode' => 0], 'PostToolUse', json_encode($payload), $received);
+
+        $this->assertSame($branch ?? $commit, File::json($received)['journal_branch']);
+
+        $this->relay(['exitCode' => 0], 'PostToolUse', json_encode([...$payload, 'agent_id' => 'child']), $received);
+
+        $this->assertArrayNotHasKey('journal_branch', File::json($received));
     }
 
     /**

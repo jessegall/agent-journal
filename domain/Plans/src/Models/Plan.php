@@ -92,13 +92,13 @@ use Override;
  */
 #[Table('plans')]
 #[SequenceNumber('number')]
-#[TakesComments(readerNote: 'plans.comments.read_by', openNote: 'plans.comments.read_by_none')]
 #[ReloadSignal(PlanEvent::class, TaskEvent::class)]
 #[Searchable('title', 'brief', 'phases.title', 'phases.goal')]
 #[Mentionable(['plan'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
+#[TakesComments(readerNote: 'plans.comments.read_by', openNote: 'plans.comments.read_by_none')]
 final class Plan extends RootModel implements ActionableRecord, AddressedRecord, HasWorkers, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
@@ -258,19 +258,19 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Getters ]----------
 
     /**
-     * The plan's owner, then the owners of the tasks that are being worked on.
+     * The plan's owner, then those who have the tasks that are being worked on.
      *
      * @return list<string>
      */
     #[Override]
     public function workerIds(): array
     {
-        $ownerIds = $this->phaseTasks()->with('task')->get()
+        $holderIds = $this->phaseTasks()->with('task')->get()
             ->filter(static fn (PhaseTask $place): bool => $place->task->status->is(TaskStatus::Started))
-            ->map(static fn (PhaseTask $place): string => $place->task->actor_id)
+            ->flatMap(static fn (PhaseTask $place): array => [...$place->task->holder_actor_id])
             ->all();
 
-        return array_values(array_unique([$this->actor_id, ...$ownerIds]));
+        return array_values(array_unique([$this->actor_id, ...$holderIds]));
     }
 
     /**
@@ -378,11 +378,9 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
             ->sortBy('position')
             ->flatMap(static fn (Phase $phase): Collection => $phase->phaseTasksInOrder)
             ->map(static fn (PhaseTask $place): Option => Option::fromValue($place->task))
-            ->flatMap(static fn (Option $task): array => iterator_to_array($task, false));
+            ->flatMap(iterator_to_array(?, false));
 
-        return Option::fromValue(
-            $tasks->first(static fn (Task $task): bool => $task->status->isOneOf(...$statuses)),
-        );
+        return Option::fromValue($tasks->first(static fn (Task $task): bool => $task->status->isOneOf(...$statuses)));
     }
 
     /**

@@ -15,6 +15,8 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\MountType;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverProcessOptions;
+use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
@@ -25,6 +27,7 @@ use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCom
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use LogicException;
@@ -286,7 +289,15 @@ final class DockerDriverLauncherTest extends EngineTestCase
             accountId: None::create(),
         );
 
+        $startedActorIds = [];
+
+        Event::listen(AgentContainerStarted::class, static function (AgentContainerStarted $started) use (&$startedActorIds): void {
+            $startedActorIds[] = $started->actorId;
+        });
+
         $launcher->start($scratchStart);
+
+        $this->assertSame([$actor->actorId()], $startedActorIds);
 
         $this->workInRun($actor, 'x');
 
@@ -307,7 +318,7 @@ final class DockerDriverLauncherTest extends EngineTestCase
             accountId: None::create(),
         );
 
-        $launcher->assertStartable($scratchStart);
+        $this->assertSame([StartStep::StartDriver, StartStep::ReadPrompt], $launcher->stepsOf($scratchStart));
 
         $this->assertThrows(fn () => $launcher->start($siteStart), CommandsStillRunning::class);
         $this->assertCount(1, $docker->startedContainers);
@@ -349,12 +360,12 @@ final class DockerDriverLauncherTest extends EngineTestCase
         );
 
         $this->assertThrows(
-            fn () => $this->app->make(DockerDriverLauncher::class)->assertStartable($start),
+            fn () => $this->app->make(DockerDriverLauncher::class)->stepsOf($start),
             DriverImagePreparing::class,
         );
 
         $this->assertThrows(
-            fn () => $this->app->make(DockerDriverLauncher::class)->assertStartable($start),
+            fn () => $this->app->make(DockerDriverLauncher::class)->stepsOf($start),
             DriverImagePreparing::class,
         );
 

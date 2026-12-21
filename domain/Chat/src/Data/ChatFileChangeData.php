@@ -6,9 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -50,7 +48,7 @@ final class ChatFileChangeData extends JournalData
 
         return new self(
             $isInCopy ? $found['path'] : $change->path,
-            $isInCopy ? new Some($found['copy']) : new None(),
+            Option::when($isInCopy, static fn() => $found['copy']),
             $change->added,
             $change->removed,
             $change->entries,

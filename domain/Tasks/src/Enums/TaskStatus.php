@@ -87,6 +87,14 @@ enum TaskStatus: string
     }
 
     /**
+     * Whether somebody works on the task or waits to go on with it, so it needs a holder.
+     */
+    public function isInHand(): bool
+    {
+        return ! $this->isEnded() && $this !== self::Open;
+    }
+
+    /**
      * Whether a status is one a task ends in.
      */
     private static function isEndedStatus(self $status): bool

@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -19,11 +21,13 @@ use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Sessions\SessionSettings;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentAccountAccess;
+use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Agents\Support\UserChatReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -42,6 +46,8 @@ final readonly class InboxTurnRunner
         private CommandBus $commands,
         private UserChatReader $userChats,
         private AgentAccountAccess $access,
+        private StartRecorder $starts,
+        private AgentStartsReader $startsReader,
         private ShownTextKeeper $texts,
     ) {}
 
@@ -62,28 +68,65 @@ final readonly class InboxTurnRunner
     }
 
     /**
-     * Writes why the turn cannot start as the agent's reply in the inbox.
+     * Writes why the turn cannot start or stopped as the agent's reply in the inbox.
      */
-    public function refuse(string $inboxId, DomainRefusal $refusal): void
+    public function refuse(string $actorId, string $inboxId, DomainRefusal $refusal): void
     {
+        $this->starts->finish($actorId, $inboxId);
+
         $this->inboxes->send($inboxId, $refusal->getMessage());
     }
 
     /**
-     * Keeps the messages waiting for Resume, with why the turn could not start, once it gave up retrying.
+     * Notes that the turn starts once what the refusal is about is ready.
+     */
+    public function waitFor(string $actorId, string $inboxId, StartNotReady $refusal): void
+    {
+        $this->starts->waitFor($actorId, $inboxId, $refusal);
+    }
+
+    /**
+     * Notes that the agent has nothing to start for in the inbox any more.
+     */
+    public function leaveStart(string $actorId, string $inboxId): void
+    {
+        $this->starts->finish($actorId, $inboxId);
+    }
+
+    /**
+     * Whether the agent's start for the inbox failed and waits for Resume.
+     */
+    public function hasFailedStart(string $actorId, string $inboxId): bool
+    {
+        return $this->startsReader->hasFailed($actorId, $inboxId);
+    }
+
+    /**
+     * Keeps the messages waiting for Resume, with why the turn could not start: a user sees it at the start in the chat,
+     * an agent that wrote reads it as the reply.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
      * @param  list<string>  $messageIds
-     * @param  DomainRefusal  $refusal
+     * @param  StartFailureData  $failure
      * @return void
      */
-    public function keepWaiting(string $actorId, string $inboxId, array $messageIds, DomainRefusal $refusal): void
+    public function keepWaiting(string $actorId, string $inboxId, array $messageIds, StartFailureData $failure): void
     {
-        $reason = Option::fromValue($refusal->getMessage());
+        $reason = new Some($failure->reason);
         $observation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Waiting, $reason);
 
         $this->record($actorId, $inboxId, $observation);
+
+        if ($this->userChats->isUserChat($inboxId)) {
+            $this->starts->fail($actorId, $inboxId, $failure);
+
+            return;
+        }
+
+        $this->starts->finish($actorId, $inboxId);
+
+        $this->inboxes->send($inboxId, $failure->reason);
     }
 
     /**
@@ -116,6 +159,8 @@ final readonly class InboxTurnRunner
 
             throw $broken;
         }
+
+        $this->starts->finish($actorId, $inboxId);
 
         foreach ($reply as $reply) {
             if ($this->isAfterAnswerOfAgent($inboxId, $newestId, $actor)) {
@@ -162,8 +207,8 @@ final readonly class InboxTurnRunner
     }
 
     /**
-     * How the agent runs its turn in the inbox, refused when its folder cannot be used now or its start would cut off a
-     * command that still runs.
+     * How the agent runs its turn in the inbox, with the steps its start takes recorded; refused when its folder cannot be
+     * used now or its start would cut off a command that still runs.
      */
     private function startableSettingsOf(Agent $agent, string $inboxId): SessionSettings
     {
@@ -172,15 +217,17 @@ final readonly class InboxTurnRunner
         $folder = $this->folders->folderOf($agent);
         $settings = $agent->sessionSettingsFor($folder, $inboxId);
 
-        $this->sessions->assertStartable($agent, $settings);
+        $steps = $this->sessions->stepsOf($agent, $settings);
+
+        $this->starts->begin($agent->actorId(), $inboxId, $steps);
 
         return $settings;
     }
 
     /**
      * The delivery of the messages: recorded as being handed over just before the driver may take them, and as taken,
-     * with the agent recorded as their reader, once it did; refused, they wait for Resume. A turn about something else
-     * follows nothing.
+     * with the agent recorded as their reader, once it did; refused, they wait for Resume. Of a turn about something else
+     * only its start is followed.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
@@ -190,19 +237,22 @@ final readonly class InboxTurnRunner
     private function deliveryOf(string $actorId, string $inboxId, array $versions): PromptDelivery
     {
         if ($versions === []) {
-            return PromptDelivery::unfollowed();
+            return PromptDelivery::begunBy(fn () => $this->starts->reach($actorId, StartStep::ReadPrompt));
         }
 
         $messageIds = array_keys($versions);
         $sendingObservation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Sending);
         $acceptedObservation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Accepted);
-        $reason = new Some(__('agents.turns.inbox_turn_runner.prompt_refused'));
-        $refusedObservation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Waiting, $reason);
+        $failure = new StartFailureData(__('agents.turns.inbox_turn_runner.prompt_refused'));
 
         return new PromptDelivery(
-            fn () => $this->record($actorId, $inboxId, $sendingObservation),
+            function () use ($actorId, $inboxId, $sendingObservation): void {
+                $this->record($actorId, $inboxId, $sendingObservation);
+
+                $this->starts->reach($actorId, StartStep::ReadPrompt);
+            },
             fn () => $this->record($actorId, $inboxId, $acceptedObservation, $versions),
-            fn () => $this->record($actorId, $inboxId, $refusedObservation),
+            fn () => $this->keepWaiting($actorId, $inboxId, $messageIds, $failure),
         );
     }
 

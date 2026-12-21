@@ -13,14 +13,18 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use App\Events\UserDeleted;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
+use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
+use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Http\ChatTaskSource;
@@ -32,6 +36,7 @@ use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\TaskPanelItemSource;
+use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
 use Domain\Tasks\Listeners\TellWorkerOfComments;
 use Domain\Tasks\Marks\CreatedTaskMark;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
@@ -55,6 +60,8 @@ use Override;
         CreateTaskCommand::class,
         UpdateTaskCommand::class,
         DeleteTaskCommand::class,
+        ReleaseTasksCommand::class,
+        StartNextTaskCommand::class,
         CreateTaskLogCommand::class,
     ],
     tools: [
@@ -121,7 +128,11 @@ final readonly class TasksDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [TaskLogCreated::class => [TellWorkerOfComments::class]];
+        return [
+            AgentDeleted::class => [ReleaseTasksOfDeletedHolder::class],
+            TaskLogCreated::class => [TellWorkerOfComments::class],
+            UserDeleted::class => [ReleaseTasksOfDeletedHolder::class],
+        ];
     }
 
     /**

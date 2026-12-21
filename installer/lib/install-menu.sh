@@ -63,7 +63,7 @@ write_cluster_lines() {
 }
 
 # On this machine, asks whether the journal may read the home folder; a journal on a server or in a cluster never does, and
-# asks how people reach it instead.
+# asks how users reach it instead.
 choose_sharing() {
     if [ "$2" = machine ]; then
         run_screen_alone "$1/installer/menus/install-sharing.json" "$3" || return 1
@@ -73,7 +73,7 @@ choose_sharing() {
     choose_reach "$1" "$3"
 }
 
-# Asks how people reach the journal on a server, and the domain for the two ways that use one; ends with 1 on Esc.
+# Asks how users reach the journal on a server, and the domain for the two ways that use one; ends with 1 on Esc.
 choose_reach() {
     local reach
     run_screen_alone "$1/installer/menus/install-reach.json" "$2" || return 1
@@ -513,7 +513,7 @@ store_build_cache_choice() {
     run_in_app php artisan journal:build-cache "$(cat "$INSTALL_WORK/build-cache")" > /dev/null 2>&1 || :
 }
 
-# What the person still does to reach the journal: point a served domain at this server, send their proxy to the
+# What the user still does to reach the journal: point a served domain at this server, send their proxy to the
 # journal's port, or over SSH forward the port of an install at the machine itself; nothing when it is reached already.
 remote_reach_line() {
     local port server domain
@@ -727,7 +727,7 @@ write_install_location() {
         -f "$release/installer/install-state.jq" > "$saved.new" && mv "$saved.new" "$saved"
 }
 
-# Writes the note the location screen shows for the way people reach the journal: where to point a proxy, or where to
+# Writes the note the location screen shows for the way users reach the journal: where to point a proxy, or where to
 # point the domain the journal serves, the address as the screen's field holds it; none for the server's own address.
 write_reach_note() {
     local reach domain note

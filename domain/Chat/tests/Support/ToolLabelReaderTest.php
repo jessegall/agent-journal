@@ -24,9 +24,9 @@ final class ToolLabelReaderTest extends EngineTestCase
     }
 
     #[TestWith(['tasks_index', 'Listed tasks'])]
-    #[TestWith(['inboxes_add_member', 'Added a member to an inbox'])]
-    #[TestWith(['plans_remove_task', 'Removed a task from a plan'])]
     #[TestWith(['message_reactions_add', 'Reacted to a message'])]
+    #[TestWith(['plans_remove_task', 'Removed a task from a plan'])]
+    #[TestWith(['inboxes_add_member', 'Added a member to an inbox'])]
     public function test_a_journal_tool_reads_as_what_it_did(string $tool, string $words): void
     {
         $this->assertSame($words, $this->domain(ToolLabelReader::class)->labelOf("mcp__journal__{$tool}"));

@@ -29,6 +29,7 @@ use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\AgentMessageStatesResolver;
+use Domain\Chat\Http\Resolvers\AgentStartsDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentTextResolver;
@@ -37,7 +38,9 @@ use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Support\ChatAccess;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Core\Agents\Data\AgentStartsData;
 use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -80,8 +83,20 @@ trait HasConversation
         DriverRunEvent::class,
         AgentWaitEvent::class,
         PresenceEvent::class,
+        AgentStartEvent::class,
     ])]
     public LiveProp|ChatAgentBarData $agentBar;
+
+    /**
+     * The agents that get ready for the first time or could not start, read again at each step; none while there is none.
+     *
+     * @var LiveProp|Option<AgentStartsData>
+     */
+    #[Optional]
+    #[KeptValue('inbox')]
+    #[TypeScriptType(Option::class.'<'.AgentStartsData::class.'>')]
+    #[DataResolver(AgentStartsDataResolver::class, reloadSignals: [AgentStartEvent::class])]
+    public LiveProp|Option $agentStarts;
 
     #[Hidden, FromContainer(ChatAgentBarDataResolver::class)]
     public ChatAgentBarDataResolver $agentBars;

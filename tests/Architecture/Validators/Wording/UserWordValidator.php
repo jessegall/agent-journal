@@ -28,6 +28,8 @@ final readonly class UserWordValidator extends WordLineValidator
         'routes',
         'scripts',
         'bootstrap',
+        'installer',
+        'lang',
         '.docker',
         '.commandments/custom',
     ];
@@ -59,7 +61,7 @@ final readonly class UserWordValidator extends WordLineValidator
     #[Override]
     public function message(): string
     {
-        return 'Say user, not human or person, on each line named.';
+        return 'Say user, not human, person or people, on each line named.';
     }
 
     // ----------[ Tests ]----------

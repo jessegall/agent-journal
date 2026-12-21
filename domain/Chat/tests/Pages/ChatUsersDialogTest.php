@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Pages;
+
+use App\Http\Data\DialogReferenceData;
+use App\Http\Requests\DialogRequest;
+use Domain\Chat\Http\Dialogs\ChatUsersDialog;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\InboxAccess;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(ChatUsersDialog::class)]
+final class ChatUsersDialogTest extends EngineTestCase
+{
+    public function test_another_user_is_invited_gets_another_right_and_is_taken_out_again(): void
+    {
+        $guest = $this->newActor();
+        $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chatId = $inboxes->create(label: 'Talk', members: [$this->current()->actor()])->id;
+
+        $this->assertSame([true, false, false], $this->chosen($chatId));
+
+        $this->choose($chatId, 1);
+        $this->assertSame([false, true, false], $this->chosen($chatId));
+        $this->assertFalse($inboxes->mayWrite($chatId, $guest->actorId()));
+
+        $this->choose($chatId, 2);
+        $this->assertSame([false, false, true], $this->chosen($chatId));
+
+        $this->choose($chatId, 0);
+        $this->assertNotContains($guest->actorId(), $inboxes->memberActorIds($chatId));
+    }
+
+    public function test_someone_who_reads_along_opens_no_such_dialog(): void
+    {
+        $guest = $this->newActor();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+
+        $this->dispatch(new AddInboxMemberCommand($chatId, $guest->actorId(), InboxAccess::Read));
+
+        $this->withExceptionHandling()->actingAs($guest);
+        $this->get('/files', [
+            DialogRequest::DIALOG => DialogReferenceData::forRecord(ChatUsersDialog::class, $chatId)->key,
+            DialogRequest::RECORD => $chatId,
+        ])->assertNotFound();
+    }
+
+    /**
+     * Which of the choices of the only other user stands now.
+     *
+     * @param  string  $chatId
+     * @return list<bool>
+     */
+    private function chosen(string $chatId): array
+    {
+        return array_column($this->choicesOf($chatId), 'isCurrent');
+    }
+
+    /**
+     * @return void
+     */
+    private function choose(string $chatId, int $choice): void
+    {
+        $this->from('/chats')->post($this->choicesOf($chatId)[$choice]['action']['href'])->assertRedirect('/chats');
+    }
+
+    /**
+     * The choices of the only other user, as the dialog gives them.
+     *
+     * @param  string  $chatId
+     * @return list<array<string, mixed>>
+     */
+    private function choicesOf(string $chatId): array
+    {
+        $choices = [];
+
+        $dialog = DialogReferenceData::forRecord(ChatUsersDialog::class, $chatId);
+
+        $this->assertDialog('/files', $dialog, static function (AssertableInertia $page) use (&$choices): void {
+            $choices = $page->has('dialog.users', 1)->toArray()['props']['dialog']['users'][0]['choices'];
+        });
+
+        return $choices;
+    }
+}
