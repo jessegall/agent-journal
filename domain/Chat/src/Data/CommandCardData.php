@@ -37,6 +37,7 @@ final class CommandCardData extends RecordCardData
      * @param  ReaderStateData  $badge
      * @param  RecordCardStatus  $status
      * @param  string  $href
+     * @param  string  $command
      * @param  string  $emptyText
      * @param  bool  $isRunning
      * @param  Option<string>  $output  none while it printed nothing
@@ -48,6 +49,7 @@ final class CommandCardData extends RecordCardData
         ReaderStateData $badge,
         RecordCardStatus $status,
         string $href,
+        public readonly string $command,
         public readonly string $emptyText,
         public readonly bool $isRunning,
         public readonly Option $output,
@@ -76,6 +78,7 @@ final class CommandCardData extends RecordCardData
             $state,
             self::cardStatusOf($process->status),
             $href,
+            $process->command,
             self::emptyTextOf($process),
             $process->status->is(ProcessStatus::Running),
             $process->output,

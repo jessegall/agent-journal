@@ -9,7 +9,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Users section of the settings: every user, and where a new one is sent.
+ * The Users page: every user, and where a new one is sent.
  */
 #[TypeScript]
 final class UsersData extends JournalData

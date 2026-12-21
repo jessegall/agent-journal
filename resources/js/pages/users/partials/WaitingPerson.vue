@@ -33,6 +33,8 @@ defineProps<{
         <template v-if="user.joinHref">
             <JoinLink class="sm:max-w-140" :href="user.joinHref" :name="user.name" />
         </template>
-        <PersonMenu class="absolute top-3 right-3 sm:static" :user="user" />
+        <div class="absolute top-3 right-3 sm:static">
+            <PersonMenu :user="user" />
+        </div>
     </li>
 </template>

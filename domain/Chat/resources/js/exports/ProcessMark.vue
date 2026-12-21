@@ -2,6 +2,7 @@
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { onBeforeUnmount, ref, watch } from "vue";
 import { runTime } from "@shared/format";
+import { useShownPaths } from "@shared/shownPath";
 import { translate } from "@shared/translate";
 import type { ProcessMarkData } from "@generated/types/chat";
 
@@ -22,6 +23,10 @@ const TIMER = setInterval(tick, TICK_MS);
 // ----------[ State ]----------
 
 const elapsed = ref(props.content.elapsedMs);
+
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 
 // ----------[ Watchers ]----------
 
@@ -53,13 +58,13 @@ function exitLine(code: number): string {
                 <pre
                     class="px-4 wrap-anywhere whitespace-pre-wrap text-term-out"
                     data-process-command
-                    v-text="content.command"
+                    v-text="shown(content.command)"
                 />
                 <pre
                     class="px-4 wrap-anywhere whitespace-pre-wrap"
                     :class="content.output ? 'text-term-out' : 'text-term-dim'"
                     data-command-output
-                    v-text="content.output || content.emptyText"
+                    v-text="shown(content.output || content.emptyText)"
                 />
             </div>
         </TerminalScreen>

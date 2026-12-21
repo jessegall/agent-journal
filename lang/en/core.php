@@ -94,7 +94,6 @@ return [
     'controllers.settings.request_update' => 'The update starts within a minute. The journal restarts briefly.',
     'controllers.setup.confirm_two_step.wrong_code' => 'That code didn\'t work. Try the newest one from the app.',
     'controllers.sign_in.confirm_code.wrong_code' => 'That code didn\'t work. Please try again.',
-    'controllers.users.added' => ':name is added.',
     'controllers.users.deleted' => ':name is deleted.',
     'controllers.users.role_changed' => 'The role of :name is changed.',
 

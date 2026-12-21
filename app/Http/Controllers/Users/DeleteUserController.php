@@ -11,7 +11,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Deletes a user from the Users section of the settings.
+ * Deletes a user from the Users page.
  */
 final readonly class DeleteUserController
 {

@@ -546,6 +546,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type CommandCardData = {
+readonly command: string,
 readonly emptyText: string,
 readonly isRunning: boolean,
 readonly output: string | null,
