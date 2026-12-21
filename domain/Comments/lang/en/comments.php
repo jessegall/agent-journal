@@ -11,7 +11,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this comment?',
-    'actions.deleted' => 'Comment deleted.',
+    'actions.deleted' => 'Comment deleted',
 
     // ----------[ Attributes ]----------
 
@@ -82,7 +82,7 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Comment :number added.',
+    'resource.action_notice' => 'Comment :number added',
 
     // ----------[ Title ]----------
 
