@@ -373,7 +373,7 @@ return [
     'frontend.editor.not_saved_notice' => 'Your last words are not saved yet.',
     'frontend.editor.try_again' => 'Try again',
     'frontend.deletion.delete_dialog.cancel' => 'Cancel',
-    'frontend.dialog.creation.an_agent_fills_the' => 'An agent fills the fields for you',
+    'frontend.dialog.creation.an_agent_fills_the' => 'Filled by an agent',
     'frontend.dialog.creation.describe_it_in_a' => 'Describe it in a sentence',
     'frontend.dialog.creation.draft' => 'Draft',
     'frontend.dialog.creation.draft_differs' => 'The draft suggests other text for :fields.',
