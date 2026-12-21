@@ -18,7 +18,7 @@ final class NativeSubagentData extends JournalData
      * @param  string  $occurrence  the child's own identity in the driver
      * @param  int  $sequence  the number of the run's hook call that reported it
      * @param  bool  $isStarted  whether it reported the start rather than the stop
-     * @param  Option<string>  $name  the kind of child the driver named, such as general-purpose; none for no kind
+     * @param  Option<string>  $name  what the child is to do, or the kind of child the driver named, such as general-purpose; none for neither
      */
     public function __construct(
         public readonly string $key,

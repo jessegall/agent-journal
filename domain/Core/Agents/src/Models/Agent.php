@@ -62,6 +62,7 @@ use Domain\Core\Agents\Events\SubagentLinked;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Support\AgentNameChooser;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -183,7 +184,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * Gives a new agent its default name when it is saved, after its number is filled.
+     * Gives a new agent nobody named a name when it is saved.
      */
     #[Override]
     protected static function booted(): void
@@ -668,10 +669,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             return;
         }
 
-        $isLocal = ! $agent->driver::worksInAgentContainer();
-        $nameKey = $isLocal ? 'agents.model.agent.default_local_name' : 'agents.model.agent.default_name';
-
-        $agent->name = __($nameKey, ['number' => $agent->number]);
+        $agent->name = app(AgentNameChooser::class)->choose();
     }
 
     /**
