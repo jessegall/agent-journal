@@ -91,3 +91,18 @@ it("keeps a user's comment separate from the next agent answer on the same recor
 
     expect(turnsOf(comment, answer)).toEqual(["moment x1", "moment x1"]);
 });
+
+it("joins only consecutive searches by the same actor", () => {
+    const search = (actorId: string) => entryOf({
+        type: "mark",
+        actorId,
+        search: { words: "reminder", place: "in tasks", count: 0, hits: [] },
+    });
+
+    expect(turnsOf(search("one"), search("one"), search("two"), step(), search("two"))).toEqual([
+        "mark x2",
+        "mark x1",
+        "mark x1",
+        "mark x1",
+    ]);
+});

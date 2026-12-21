@@ -19,7 +19,7 @@ export function turnToJoin<Turn extends EntryGroup>(turns: readonly Turn[], entr
 }
 
 export function isStep(entry: ChatEntryData): boolean {
-    return entry.type === "mark" && !entry.isBoundary && !entry.isInline;
+    return entry.type === "mark" && !entry.search && !entry.isBoundary && !entry.isInline;
 }
 
 function subagentTurnToJoin<Turn extends EntryGroup>(turns: readonly Turn[], entry: ChatEntryData): Turn | undefined {
@@ -47,6 +47,7 @@ function findBack<Turn extends EntryGroup>(
 }
 
 function isGroupedWith(previous: ChatEntryData, entry: ChatEntryData): boolean {
+    if (previous.search || entry.search) return Boolean(previous.search && entry.search && previous.actorId === entry.actorId);
     if (previous.type === "agent-message") return entry.type === "agent-message";
     if (previous.moment) return previous.actorId === entry.actorId && previous.moment.about === entry.moment?.about;
 

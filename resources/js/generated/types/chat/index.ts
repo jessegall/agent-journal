@@ -215,6 +215,7 @@ readonly records: ChatMessageRecordData[],
 readonly panelHref: string | null,
 readonly subagentMessage: SubagentMessageData | null,
 readonly moment: RecordMomentData | null,
+readonly search?: ChatSearchData | null,
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {
@@ -453,6 +454,16 @@ export type ChatReplyData = {
 readonly id: string,
 readonly authorName: string,
 readonly text: string,
+};
+export type ChatSearchData = {
+readonly words: string,
+readonly place: string,
+readonly count: number,
+readonly hits: ChatSearchHitData[],
+};
+export type ChatSearchHitData = {
+readonly title: string,
+readonly href: string | null,
 };
 export type ChatSection = 'favorites' | 'others';
 export type ChatShowPage = {
@@ -1232,6 +1243,7 @@ readonly versions: Record<string, number>,
 export type UpdateChatMarkData = {
 readonly label: string,
 readonly value: string,
+readonly search?: ChatSearchData,
 };
 export type UpdateDockItemData = {
 readonly version: number,

@@ -254,6 +254,89 @@ final class MarkToolUseTest extends EngineTestCase
         $this->assertStringStartsWith('2', $details[0]['value']);
     }
 
+    public function test_a_journal_search_keeps_the_words_and_five_hits_on_its_original_mark(): void
+    {
+        $runId = $this->workInRun($this->actor(), $this->chatId)->id;
+        $rows = array_fill(0, 7, [
+            'record' => "inbox:{$this->chatId}",
+            'title' => 'Evening reminder',
+            'href' => route('inboxes.show', $this->chatId, absolute: false),
+        ]);
+
+        $this->recordCall($runId, 'PreToolUse', [
+            'tool_use_id' => 'toolu_9',
+            'tool_input' => [
+                'words' => 'evening reminder',
+                'record' => "inbox:{$this->chatId}",
+            ],
+        ], self::REQUEST_ID);
+        $this->recordCall($runId, 'PostToolUse', [
+            'tool_use_id' => 'toolu_9',
+            'tool_response' => json_encode($rows, JSON_THROW_ON_ERROR),
+        ], self::FINISH_ID);
+
+        $mark = ChatMark::query()->inInbox($this->chatId)->sole();
+        $search = $mark->foundSearch()->get();
+
+        $this->assertSame(self::REQUEST_ID, $mark->tool_call_id->get());
+        $this->assertSame('evening reminder', $search->words);
+        $this->assertSame(__('chat.search_mark.record', ['record' => 'Talk']), $search->place);
+        $this->assertSame(7, $search->count);
+        $this->assertCount(5, $search->hits);
+        $this->assertSame('Evening reminder', $search->hits[0]->title);
+        $this->assertSame($rows[0]['href'], $search->hits[0]->href->get());
+    }
+
+    public function test_a_search_of_one_record_type_keeps_that_type_when_there_are_no_results(): void
+    {
+        $runId = $this->workInRun($this->actor(), $this->chatId)->id;
+        $this->recordCall($runId, 'PreToolUse', [
+            'tool_use_id' => 'toolu_9',
+            'tool_input' => [
+                'words' => 'translation',
+                'type' => 'task',
+            ],
+        ], self::REQUEST_ID);
+        $this->recordCall($runId, 'PostToolUse', [
+            'tool_use_id' => 'toolu_9',
+            'tool_response' => '[]',
+        ], self::FINISH_ID);
+
+        $search = ChatMark::query()->inInbox($this->chatId)->sole()->foundSearch()->get();
+
+        $this->assertSame(__('chat.search_mark.type', ['type' => 'tasks']), $search->place);
+        $this->assertSame(0, $search->count);
+        $this->assertSame([], $search->hits);
+    }
+
+    public function test_finishing_a_shell_search_leaves_the_chat_marks_without_search_results(): void
+    {
+        $runId = $this->startChatRun($this->actor(), $this->chatId);
+        $this->enterChatRun($runId);
+        $command = "rg -n 'Evening reminder' app";
+        $toolId = 'toolu_search';
+        $shell = ShellCall::requested(self::REQUEST_ID, $command);
+        $input = [
+            'tool_use_id' => $toolId,
+            'tool_input' => ['command' => $command],
+        ];
+        $output = [
+            ...$input,
+            'tool_response' => ['stdout' => "app/Notice.php:18:Evening reminder\n"],
+        ];
+        $toolName = new Some('Bash');
+        $request = new HookCall('PreToolUse', $input, ToolType::Shell, toolName: $toolName, shellCall: new Some($shell));
+        $finished = new HookCall('PostToolUse', $output, ToolType::Shell, toolName: $toolName);
+
+        $this->dispatch(new RecordHookCallCommand($runId, $request, HookResponse::neutral()));
+        $marks = ChatMark::query()->inInbox($this->chatId)->count();
+
+        $this->dispatch(new RecordHookCallCommand($runId, $finished, HookResponse::neutral()));
+
+        $this->assertSame($marks, ChatMark::query()->inInbox($this->chatId)->count());
+        $this->assertFalse(ChatMark::query()->inInbox($this->chatId)->whereNotNull('search')->exists());
+    }
+
     public function test_a_finish_whose_id_the_driver_reused_gives_no_mark_a_result(): void
     {
         $runId = $this->workInRun($this->actor(), $this->chatId)->id;
