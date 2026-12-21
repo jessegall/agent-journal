@@ -13,7 +13,7 @@
             "type": "confirm",
             "key": "confirm",
             "prompt": "Send your files?",
-            "consequence": "They replace the files your journal has.",
+            "consequence": "Replaces the journal’s files",
             "items": [
                 {
                     "key": "keep",

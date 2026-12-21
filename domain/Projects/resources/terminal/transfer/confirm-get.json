@@ -13,7 +13,7 @@
             "type": "confirm",
             "key": "confirm",
             "prompt": "Get the files?",
-            "consequence": "They replace the files in this folder. The ones they replace are kept outside it.",
+            "consequence": "Replaces files in this folder · Previous files kept outside it",
             "items": [
                 {
                     "key": "keep",
