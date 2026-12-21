@@ -6,7 +6,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this script?',
-    'actions.deleted' => 'Script deleted.',
+    'actions.deleted' => 'Script deleted',
     'actions.label' => 'New script',
     'actions.rename' => 'Rename',
     'actions.run_tests' => 'Run tests',
@@ -26,7 +26,7 @@ return [
     // ----------[ Chat Start ]----------
 
     'chat_start.placeholder' => 'Describe the script',
-    'chat_start.purpose' => 'Say what this script must do. An agent writes it and tests it. Nothing runs until you save it.',
+    'chat_start.purpose' => 'Describe the script · An agent writes and tests it · Runs only after saving',
     'chat_start.title' => 'Write a script',
 
     // ----------[ Comparisons ]----------
@@ -34,7 +34,7 @@ return [
     'comparisons.at_least_comparison.help' => 'The number is this or greater.',
     'comparisons.at_most_comparison.help' => 'The number is this or less.',
     'comparisons.containment_comparison.help' => 'The text holds this, or the list does.',
-    'comparisons.empty_value_predicate.help' => 'There is nothing in it: no value, an empty text or an empty list. The number 0 is a value.',
+    'comparisons.empty_value_predicate.help' => 'Empty: no value, empty text or empty list · 0 is a value',
     'comparisons.equality_comparison.help' => 'The value is this one.',
     'comparisons.filled_value_predicate.help' => 'There is something in it.',
     'comparisons.greater_than_comparison.help' => 'The number is greater than this.',
@@ -46,9 +46,9 @@ return [
 
     // ----------[ Controllers ]----------
 
-    'controllers.clear_agent_store.done' => 'Store cleared.',
-    'controllers.clear_user_store.done' => 'Store cleared.',
-    'controllers.repeat_test_run.done' => 'Test run started.',
+    'controllers.clear_agent_store.done' => 'Store cleared',
+    'controllers.clear_user_store.done' => 'Store cleared',
+    'controllers.repeat_test_run.done' => 'Test run started',
 
     // ----------[ Data ]----------
 
@@ -93,7 +93,7 @@ return [
     'frontend.reader.compilation_panel.your_text_is_kept' => 'Select a problem to view its line',
     'frontend.reader.ctrl_space_completes' => 'Ctrl Space completes',
     'frontend.reader.editor' => 'Editor',
-    'frontend.reader.empty.a_script_reacts_to' => 'A script reacts to what an agent does. It starts with ON and the moment, such as ON StopRequested AS hook, and ends with END.',
+    'frontend.reader.empty.a_script_reacts_to' => 'React to agent activity · Start with ON and a moment, such as ON StopRequested AS hook · End with END',
     'frontend.reader.empty.no_script_yet' => 'No script yet',
     'frontend.reader.empty.start_from_an_example' => 'Start from an example',
     'frontend.reader.flow_panel.flow_of_the_script' => 'Flow',
@@ -148,7 +148,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Write a script that runs when something happens.',
+    'landing.way_line' => 'Run a script on an event',
 
     // ----------[ Language ]----------
 
@@ -297,7 +297,7 @@ return [
 
     // ----------[ Reader Missing ]----------
 
-    'reader_missing' => 'Does not run: the journal does not have :words.',
+    'reader_missing' => 'Not running · Missing :words',
 
     // ----------[ Refused ]----------
 
@@ -321,9 +321,9 @@ return [
     'store_panel.clear_question' => 'Clear this script\'s stored values for every agent?',
     'store_panel.clear_shared_label' => 'Clear',
     'store_panel.clear_shared_question' => 'Clear :name for every script that uses it? It is shared with :scripts, and starts at its first value again in each.',
-    'store_panel.cleared' => 'Store cleared.',
+    'store_panel.cleared' => 'Store cleared',
     'store_panel.empty_line' => 'No stored values yet',
-    'store_panel.shared_cleared' => 'Shared value cleared.',
+    'store_panel.shared_cleared' => 'Shared value cleared',
     'store_panel.title' => 'Stored values',
     'store_panel.whose_script' => 'This script',
     'store_panel.whose_shared' => 'Every script',
@@ -349,7 +349,7 @@ return [
     'test_panel.line_of' => 'Run by :name on :copy',
     'test_panel.line_of.copy.an_earlier_version' => 'an earlier version',
     'test_panel.line_of.copy.the_script_as' => 'the current script',
-    'test_panel.note' => 'This was a test. Nothing the script did really happened.',
+    'test_panel.note' => 'Test only · No actions were performed',
     'test_panel.panel_of.title' => 'Test run :number',
     'test_panel.passed_label' => ':passed passed',
     'test_panel.repeat_label' => 'Run again',
