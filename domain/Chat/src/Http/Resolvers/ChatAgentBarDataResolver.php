@@ -115,6 +115,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             ->isOffline($status->is(RestingStatus::Offline))
             ->startLine($startLine)
             ->location($location)
+            ->branch($foundAgent->flatMap(static fn (AgentContract $agent): Option => $agent->branch))
             ->build();
     }
 

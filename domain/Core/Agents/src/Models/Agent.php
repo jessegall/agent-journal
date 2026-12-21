@@ -23,6 +23,7 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Publishing\Events\PublicationEvent;
 use App\Engine\Publishing\Models\AgentPublication;
@@ -50,6 +51,7 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\FamilyLink;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\Events\AgentBranchChanged;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
@@ -60,6 +62,7 @@ use Domain\Core\Agents\Events\SubagentLinked;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Support\AgentNameChooser;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -92,6 +95,7 @@ use Override;
  * @property ClearableOption<SubagentType> $subagent_type
  * @property ClearableOption<string> $origin_subject
  * @property ClearableOption<string> $native_key
+ * @property ClearableOption<string> $branch
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read Collection<int, Agent> $children
@@ -175,11 +179,12 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             'subagent_type' => ClearableOption::asCast(SubagentType::class),
             'origin_subject' => ClearableOption::class,
             'native_key' => ClearableOption::class,
+            'branch' => ClearableOption::class,
         ];
     }
 
     /**
-     * Gives a new agent its default name when it is saved, after its number is filled.
+     * Gives a new agent nobody named a name when it is saved.
      */
     #[Override]
     protected static function booted(): void
@@ -262,6 +267,30 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         $this->save();
 
         $this->raise(new AgentSwitched($this->id, $this->actor_id, $this->number, $this->name));
+    }
+
+    /**
+     * Keeps the Git branch the agent works on now, and raises it when it is another one.
+     */
+    public function moveToBranch(string $branch): void
+    {
+        if ($this->isOnBranch($branch)) {
+            return;
+        }
+
+        $this->branch = new Some($branch);
+
+        $this->save();
+
+        $this->raise(new AgentBranchChanged($this->id, $this->actor_id, $this->number, $branch));
+    }
+
+    /**
+     * Whether the agent works on the Git branch, as its driver last told it.
+     */
+    public function isOnBranch(string $branch): bool
+    {
+        return $this->branch->getOrElse('') === $branch;
     }
 
     /**
@@ -640,10 +669,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             return;
         }
 
-        $isLocal = ! $agent->driver::worksInAgentContainer();
-        $nameKey = $isLocal ? 'agents.model.agent.default_local_name' : 'agents.model.agent.default_name';
-
-        $agent->name = __($nameKey, ['number' => $agent->number]);
+        $agent->name = app(AgentNameChooser::class)->choose();
     }
 
     /**

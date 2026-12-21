@@ -29,6 +29,7 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
+use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
@@ -101,6 +102,7 @@ use Override;
     commands: [
         AssignSubagentCommand::class,
         ObserveNativeSubagentCommand::class,
+        RecordAgentBranchCommand::class,
         CreateAgentCommand::class,
         StartConversationCommand::class,
         UpdateAgentCommand::class,

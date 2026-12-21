@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Options\Option;
 
 /**
  * An agent as other domains get it: the actor it is, its names and what it runs on.
@@ -61,6 +62,13 @@ interface AgentContract extends Actor, ApiRecord
      * How full its context gets before it is compacted, in percent; 0 leaves it to its driver.
      */
     public int $compactPercent { get; }
+
+    /**
+     * The Git branch it works on, as its driver last told it; none outside Git.
+     *
+     * @var Option<string>
+     */
+    public Option $branch { get; }
 
     /**
      * Whether its driver started it as a subagent of its own, outside the journal.

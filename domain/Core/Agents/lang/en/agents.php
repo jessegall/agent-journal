@@ -184,8 +184,6 @@ return [
 
     // ----------[ Model ]----------
 
-    'model.agent.default_local_name' => 'Local agent :number',
-    'model.agent.default_name' => 'Agent :number',
     'model.agent.family_label' => ':name #:number',
 
     // ----------[ Navigation ]----------
