@@ -332,7 +332,7 @@ final class LauncherScriptTest extends EngineTestCase
         $arguments = explode("\n", trim((string) file_get_contents("{$home}/args"), "\n"));
         $resumedFolder = $this->written($home, 'resumed-folder');
 
-        $this->assertFileExists("{$resumedFolder}/newer.jsonl");
+        $this->assertStringContainsString('"continued"', (string) file_get_contents("{$resumedFolder}/newer.jsonl"));
         $this->assertSame('newer', $arguments[(int) array_search('--resume', $arguments, true) + 1]);
     }
 

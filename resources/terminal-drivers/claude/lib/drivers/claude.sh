@@ -55,9 +55,8 @@ write_channel_config() {
 # The values of the earlier sessions screen: the newest sessions of the folder on this machine, each read only from its
 # end: list_driver_sessions <folder>
 list_driver_sessions() {
-    local folder transcript
-    folder=$(print_sessions_folder "$HOME/.claude" "$1")
-    list_newest_transcripts "$folder" | while IFS= read -r transcript; do
+    local transcript
+    list_newest_transcripts "$1" | while IFS= read -r transcript; do
         print_session_item "$transcript"
     done | jq -s --arg project "$(basename "$1")" '{project: $project, sessions: .}'
 }
@@ -66,7 +65,7 @@ list_driver_sessions() {
 # copy_driver_session <config> <folder> <session id>
 copy_driver_session() {
     local from to
-    from=$(print_sessions_folder "$HOME/.claude" "$2")/$3.jsonl
+    from=$(list_longest_transcripts "$2" "$3")
     to=$(print_sessions_folder "$1" "$2")
     [ -f "$from" ] || return 1
     mkdir -p "$to" && cp "$from" "$to/$3.jsonl"
@@ -78,10 +77,28 @@ print_sessions_folder() {
     printf '%s/projects/%s\n' "$1" "$(printf '%s' "$2" | tr -c 'A-Za-z0-9' '-')"
 }
 
+# The 20 sessions of the folder that changed last, newest first: list_newest_transcripts <folder>
 list_newest_transcripts() {
-    # The names are Claude Code's own session ids, without spaces.
-    # shellcheck disable=SC2012
-    ls -t "$1"/*.jsonl 2> /dev/null | head -n 20
+    local transcript
+    list_longest_transcripts "$1" '*' | while IFS= read -r transcript; do
+        printf '%s %s\n' "$(date -r "$transcript" '+%s')" "$transcript"
+    done | sort -rn | head -n 20 | cut -d ' ' -f 2-
+}
+
+# A chat carries on a copy of its session in its chat folder, so one session can stand in several places. The longest
+# copy went on the furthest, and is the only one listed: list_longest_transcripts <folder> <session id or *>
+list_longest_transcripts() {
+    local own chats transcript name seen=' '
+    own=$(print_sessions_folder "$HOME/.claude" "$1")
+    chats=$(print_sessions_folder "" "$1")
+    # The id is left open for the shell to fill in, and ls puts the longest first.
+    # shellcheck disable=SC2012,SC2086
+    ls -S "$own"/$2.jsonl "$JOURNAL_SERVER_FOLDER"/chats/*"$chats"/$2.jsonl 2> /dev/null | while IFS= read -r transcript; do
+        name=$(basename "$transcript")
+        case $seen in *" $name "*) continue ;; esac
+        seen="$seen$name "
+        printf '%s\n' "$transcript"
+    done
 }
 
 # A transcript is read only from its last 64 KiB, whose first line may be cut.

@@ -29,6 +29,16 @@ write_sessions() {
         jq -nc --arg prompt "$PROMPT" '{type: "last-prompt", lastPrompt: $prompt}'
     } > "$folder/newer.jsonl"
     touch -t 202602010000 "$folder/newer.jsonl"
+    write_continued_copy "$folder/newer.jsonl"
+}
+
+# The newer session went on in an earlier chat, whose folder holds the longer copy of it.
+write_continued_copy() {
+    local copy
+    copy=$(print_sessions_folder "$JOURNAL_SERVER_FOLDER/chats/earlier" "$JOURNAL_PROJECT_ROOT")
+    mkdir -p "$copy"
+    { cat "$1"; printf '{"type":"continued"}\n'; } > "$copy/newer.jsonl"
+    touch -t 202603010000 "$copy/newer.jsonl"
 }
 
 resume_in_project() {
