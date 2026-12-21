@@ -31,11 +31,12 @@ final class SystemLogEntryPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_an_entry_that_is_not_there_is_not_found(): void
+    public function test_an_entry_that_is_not_there_opens_the_log(): void
     {
         $this->actor();
         $this->withExceptionHandling();
 
-        $this->get(route('settings.system-log.show', '01JZZZZZZZZZZZZZZZZZZZZZZZ'))->assertNotFound();
+        $this->get(route('settings.system-log.show', '01JZZZZZZZZZZZZZZZZZZZZZZZ'))
+            ->assertRedirect(route('settings.system-log'));
     }
 }

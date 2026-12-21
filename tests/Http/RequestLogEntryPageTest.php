@@ -40,11 +40,12 @@ final class RequestLogEntryPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_a_request_that_is_not_there_is_not_found(): void
+    public function test_a_request_that_is_not_there_opens_the_log(): void
     {
         $this->actor();
         $this->withExceptionHandling();
 
-        $this->get(route('settings.request-log.show', '01JZZZZZZZZZZZZZZZZZZZZZZZ'))->assertNotFound();
+        $this->get(route('settings.request-log.show', '01JZZZZZZZZZZZZZZZZZZZZZZZ'))
+            ->assertRedirect(route('settings.request-log'));
     }
 }
