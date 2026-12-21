@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Contracts;
+
+/**
+ * Says whether the journal knows what a command does by now, from its rules or from what an agent answered.
+ */
+interface KnownCommandReader
+{
+    /**
+     * Whether the actions of the command are known now.
+     */
+    public function isKnown(string $command): bool;
+}

@@ -14,11 +14,10 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
-use App\Engine\Shell\Contracts\SegmentShape;
 use App\Engine\Shell\Data\LearnShellClassificationData;
-use App\Engine\Shell\Events\ShellClassificationUpdated;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Contracts\StateBuilder;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ShellLineState;
@@ -111,23 +110,49 @@ final class ClassifyCommandsStateTest extends EngineTestCase
         $this->assertTrue($this->shellFinishOf($actorId, 'toolu_4', $command)->context->isEmpty());
     }
 
-    public function test_tools_pass_again_also_when_the_shape_was_classified_before(): void
+    public function test_an_answer_of_another_agent_to_another_value_ends_the_question(): void
     {
         $actorId = $this->agentActor()->actorId();
+        $otherId = $this->agentActor()->actorId();
 
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
 
         $limit = $this->app->make(Settings::class)->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
 
         foreach (range(1, $limit) as $use) {
-            $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out');
+            $this->shellRequestOf($actorId, "toolu_{$use}", "zork -c1-80 - <<'E'\nnotes\nE");
         }
 
-        $shape = $this->app->make(SegmentShape::class)->ofCommand('zork --fast build/out');
+        $this->assertSame(HookDecision::Deny, $this->shellRequestOf($actorId, 'toolu_8', 'ls')->decision);
 
-        event(new ShellClassificationUpdated($actorId, $shape));
+        $data = LearnShellClassificationData::new("zork -c1-300 - <<'E'", [Action::Read]);
+
+        $this->asActor($otherId, fn () => $this->dispatch(new LearnShellClassificationCommand($data)));
 
         $this->assertSame(HookDecision::Neutral, $this->shellRequestOf($actorId, 'toolu_9', 'ls')->decision);
+    }
+
+    public function test_a_question_kept_under_an_old_shape_ends_with_its_answer(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
+        $state = $this->app->make(StateBuilder::class)->build(
+            ClassifyCommandsState::class,
+            ['unclassified' => ['zork -c1-80' => 'zork -c1-80']],
+            $actorId,
+        );
+
+        $this->assertInstanceOf(ClassifyCommandsState::class, $state);
+        $this->assertTrue($state->isCounting());
+
+        $data = LearnShellClassificationData::new('zork -c1-80', [Action::Read]);
+
+        $this->asActor($actorId, fn () => $this->dispatch(new LearnShellClassificationCommand($data)));
+
+        $this->assertFalse($state->isCounting());
+        $this->assertTrue($state->isFinished());
     }
 
     public function test_the_tools_of_the_journal_pass_while_other_tools_are_refused(): void

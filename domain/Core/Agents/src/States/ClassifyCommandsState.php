@@ -8,8 +8,7 @@ use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
-use App\Engine\Shell\Events\ShellClassificationCreated;
-use App\Engine\Shell\Events\ShellClassificationUpdated;
+use App\Engine\Shell\Contracts\KnownCommandReader;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -24,7 +23,8 @@ use Override;
 
 /**
  * Gives an agent the shell commands the journal has no rule for to classify, and refuses its tools once it used too
- * many without doing so; it leaves once every command is classified.
+ * many without doing so. What is still open is asked of the journal each time, so it leaves once every command is known,
+ * whoever classified it.
  */
 #[State(Actor::class, 'agents.classify_commands', uniqueBy: new Some([]))]
 final class ClassifyCommandsState extends ActorState implements ToolUseCounter
@@ -32,7 +32,7 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
     use CountsToolUses;
 
     /**
-     * The commands still to classify, by their shape.
+     * The commands given to classify, by their shape; those classified since are among them.
      *
      * @var array<string, string>
      */
@@ -45,7 +45,10 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
      */
     public array $unannounced = [];
 
-    public function __construct(private readonly Settings $settings) {}
+    public function __construct(
+        private readonly Settings $settings,
+        private readonly KnownCommandReader $known,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -88,7 +91,7 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
     #[Override]
     public function isCounting(): bool
     {
-        return $this->unclassified !== [];
+        return $this->stillUnknown() !== [];
     }
 
     // ----------[ Hooks ]----------
@@ -116,34 +119,6 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
         $this->unannounced = [];
     }
 
-    // ----------[ Events ]----------
-
-    /**
-     * Lets go of a command once it was classified.
-     *
-     * @param  ShellClassificationCreated  $event
-     * @return list<never>
-     */
-    public function onShellClassificationCreated(ShellClassificationCreated $event): array
-    {
-        unset($this->unclassified[$event->shape]);
-
-        return [];
-    }
-
-    /**
-     * Lets go of a command also when its shape was known already and was classified again.
-     *
-     * @param  ShellClassificationUpdated  $event
-     * @return list<never>
-     */
-    public function onShellClassificationUpdated(ShellClassificationUpdated $event): array
-    {
-        unset($this->unclassified[$event->shape]);
-
-        return [];
-    }
-
     // ----------[ Internals ]----------
 
     /**
@@ -152,12 +127,24 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
     private function refusal(): string
     {
         $tool = LearnShellClassificationTool::NAME;
-        $commands = implode(', ', array_map(self::quoted(...), array_values($this->unclassified)));
+        $commands = implode(', ', array_map(self::quoted(...), $this->stillUnknown()));
 
         return __('agents.prompts.classify_commands_first', [
             'tool' => $tool,
             'commands' => $commands,
         ]);
+    }
+
+    /**
+     * The commands the journal does not know yet.
+     *
+     * @return list<string>
+     */
+    private function stillUnknown(): array
+    {
+        $isUnknown = fn (string $command): bool => ! $this->known->isKnown($command);
+
+        return array_values(array_filter($this->unclassified, $isUnknown));
     }
 
     /**

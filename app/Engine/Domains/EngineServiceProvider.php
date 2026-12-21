@@ -175,6 +175,7 @@ final class EngineServiceProvider extends ServiceProvider
         Settings\Contracts\Settings::class => Settings\Settings::class,
         Shell\Contracts\LineWrapper::class => Shell\Wrapping\LineWrapper::class,
         Shell\Contracts\ProcessReader::class => Shell\ProcessReader::class,
+        Shell\Contracts\KnownCommandReader::class => Shell\Classifying\KnownCommandReader::class,
         Shell\Contracts\SegmentShape::class => Shell\Classifying\Embedding\SegmentShape::class,
         Shell\Contracts\ShellLineReader::class => Shell\Parsing\ShellLineReader::class,
         States\Contracts\KnownFrameReader::class => States\KnownFrameReader::class,
