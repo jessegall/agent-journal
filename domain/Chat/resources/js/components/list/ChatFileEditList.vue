@@ -1,27 +1,21 @@
 <script setup lang="ts">
 import { onMounted, shallowRef, useTemplateRef } from "vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
-import ChatFileEdit from "./ChatFileEdit.vue";
-import type { ChatFileEditData } from "@generated/types/chat";
+import ChatEditedFile from "./ChatEditedFile.vue";
+import type { ChatEditedFileData } from "@generated/types/chat";
 
 /**
- * The files a chat's agent changed, newest last, each a card or flush against the next. The pane they scroll in follows the
- * newest, unless the reader scrolled up.
+ * The expandable files changed by a chat's agent, with optional scrolling to the newest change.
  */
 
 // ----------[ Setup ]----------
 
-const props = withDefaults(
-    defineProps<{
-        edits: ChatFileEditData[];
-        isFlush?: boolean;
-        showsEveryLine?: boolean;
-    }>(),
-    {
-        isFlush: false,
-        showsEveryLine: false,
-    },
-);
+const props = defineProps<{
+    files: ChatEditedFileData[];
+    openByDefault: boolean;
+    showsWholeFile: boolean;
+    followsNewest?: boolean;
+}>();
 
 // ----------[ State ]----------
 
@@ -30,14 +24,16 @@ const pane = shallowRef<HTMLElement | null>(null);
 
 // ----------[ Lifecycle ]----------
 
-useFollowBottom(pane, () => props.edits.at(-1)?.key);
-onMounted(() => (pane.value = list.value?.closest<HTMLElement>("[scroll-region]") ?? null));
+useFollowBottom(pane, () => props.files.at(-1)?.edits[0].key);
+onMounted(() => {
+    if (props.followsNewest) pane.value = list.value?.closest<HTMLElement>("[scroll-region]") ?? null;
+});
 </script>
 
 <template>
-    <ol ref="list" class="flex flex-col" :class="isFlush ? '' : 'gap-3 p-3'" data-chat-file-edits>
-        <template v-for="edit in edits" :key="edit.key">
-            <ChatFileEdit :edit="edit" :is-flush="isFlush" :shows-every-line="showsEveryLine" />
+    <ol ref="list" class="min-w-0 border-t border-line" data-chat-file-edits>
+        <template v-for="file in files" :key="file.path">
+            <ChatEditedFile :file="file" :open-by-default="openByDefault" :shows-whole-file="showsWholeFile" />
         </template>
     </ol>
 </template>

@@ -112,12 +112,12 @@ return [
     'frontend.display.activity_panel.one_line_each' => 'One line each',
     'frontend.display.activity_panel.show' => 'Show',
     'frontend.display.activity_panel.with_input_and_output' => 'With input and output',
-    'frontend.display.file_edit_panel.5_lines_a_change' => 'Up to 5 lines per change',
-    'frontend.display.file_edit_panel.cards' => 'Cards',
-    'frontend.display.file_edit_panel.every_line' => 'Every line',
-    'frontend.display.file_edit_panel.flush' => 'Plain',
-    'frontend.display.file_edit_panel.lines' => 'Lines',
-    'frontend.display.file_edit_panel.show_as' => 'Show as',
+    'frontend.display.file_edit_view.changed_lines' => 'Changed lines',
+    'frontend.display.file_edit_view.closed' => 'Closed by default',
+    'frontend.display.file_edit_view.files' => 'Files',
+    'frontend.display.file_edit_view.lines' => 'Lines',
+    'frontend.display.file_edit_view.open' => 'Open by default',
+    'frontend.display.file_edit_view.whole_file' => 'Whole file',
     'frontend.display.agent_bar.reconnecting' => 'Reconnecting…',
     'frontend.display.subagent_files.count' => '{1} :count file|[2,*] :count files',
     'frontend.display.subagent_overview.activity' => 'Activity',
@@ -161,6 +161,7 @@ return [
     'frontend.form.refused_message.try_again' => 'Try again',
     'frontend.list.activity_item.refused' => 'Refused',
     'frontend.list.file_edit.in_copy' => 'in the copy :copy',
+    'frontend.list.file_edit.recorded_lines' => 'Only recorded lines are available.',
     'frontend.list.message.edited' => 'Edited',
     'frontend.display.inserted_text.gone' => 'Secret not found',
     'frontend.list.mark_group.steps' => ':count steps',
@@ -216,8 +217,8 @@ return [
     // ----------[ Changed File Menu ]----------
 
     'changed_file_menu.copy_path' => 'Copy path',
-    'changed_file_menu.show_all' => 'Show all :length lines',
-    'changed_file_menu.show_fewer' => 'Show fewer lines',
+    'changed_file_menu.hide_changes' => 'Hide changes',
+    'changed_file_menu.show_changes' => 'Show changes',
 
     // ----------[ Chat Actions ]----------
 

@@ -25,25 +25,15 @@ final class ChangedFileMenuTest extends EngineTestCase
 {
     use SeedsToolCalls;
 
-    public function test_a_short_change_offers_copy_path_alone(): void
+    public function test_a_file_offers_copy_path_and_actions_to_open_and_close_the_row(): void
     {
         $actor = $this->actor();
-        [$chatId, $changeId] = $this->changeOf($actor, ChangedFileMenu::SHOWN_LINES);
+        [$chatId, $changeId] = $this->changeOf($actor, 1);
 
         $items = $this->open("{$chatId}:{$changeId}", $actor)->get()->toArray()['groups'][0]['items'];
 
-        $this->assertSame(['copy-path'], array_column($items, 'key'));
+        $this->assertSame(['copy-path', 'show-changes', 'hide-changes'], array_column($items, 'key'));
         $this->assertSame('notes.md', $items[0]['action']['text']);
-    }
-
-    public function test_a_long_change_offers_show_all_while_collapsed_and_show_fewer_while_expanded(): void
-    {
-        $actor = $this->actor();
-        [$chatId, $changeId] = $this->changeOf($actor, ChangedFileMenu::SHOWN_LINES + 1);
-
-        $items = $this->open("{$chatId}:{$changeId}", $actor)->get()->toArray()['groups'][0]['items'];
-
-        $this->assertSame(['copy-path', 'show-all', 'show-fewer'], array_column($items, 'key'));
         $this->assertSame(['collapsed', 'expanded'], [$items[1]['display'], $items[2]['display']]);
         $this->assertSame([true, false], [$items[1]['action']['isExpanded'], $items[2]['action']['isExpanded']]);
     }
@@ -77,7 +67,7 @@ final class ChangedFileMenuTest extends EngineTestCase
 
         $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new($changes)));
 
-        $changeId = $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->inertiaProps('items.0.key');
+        $changeId = $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->inertiaProps('items.0.edits.0.key');
 
         return [$chat->id, $changeId];
     }

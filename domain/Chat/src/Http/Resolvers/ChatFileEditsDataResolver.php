@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Chat\Data\ChatFileEditData;
+use Domain\Chat\Data\ChatEditedFileData;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Override;
@@ -14,7 +14,7 @@ use Override;
 /**
  * Reads the file edits panel of the chat the address names.
  *
- * @implements PageResolver<list<ChatFileEditData>>
+ * @implements PageResolver<list<ChatEditedFileData>>
  */
 final readonly class ChatFileEditsDataResolver implements PageResolver
 {
@@ -23,23 +23,22 @@ final readonly class ChatFileEditsDataResolver implements PageResolver
     /**
      * The files of the project the chat's agents changed, the newest last.
      *
-     * @return list<ChatFileEditData>
+     * @return list<ChatEditedFileData>
      */
     #[Override]
     public function resolve(): array
     {
         $subject = $this->request->runSubject();
 
-        $changes = array_reverse($this->runs->fileChangesOf($subject));
-        $edits = array_values(ChatFileEditData::collect($changes));
-
+        $changes = $this->runs->fileChangesOf($subject);
+        $files = array_reverse(ChatEditedFileData::grouped($changes));
         $inboxId = $this->request->recordId();
 
         return array_map(
-            static fn (ChatFileEditData $edit): ChatFileEditData => $edit->withContextMenu(
-                ChangedFileMenu::referenceTo($inboxId, $edit->key),
+            static fn (ChatEditedFileData $file): ChatEditedFileData => $file->withContextMenu(
+                ChangedFileMenu::referenceTo($inboxId, $file->edits[0]->key),
             ),
-            $edits,
+            $files,
         );
     }
 }

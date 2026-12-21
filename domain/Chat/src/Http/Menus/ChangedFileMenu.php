@@ -18,8 +18,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Override;
 
 /**
- * The menu of one file a chat's agent changed: Copy path, and Show all lines or Show fewer lines when it has more than a
- * few; none for a change in a chat the viewer is not shown.
+ * The menu of a changed file, which can copy its path or show or hide its changes.
  *
  * @extends ChatItemMenu<DriverRunFileChangeResource>
  */
@@ -30,11 +29,6 @@ final readonly class ChangedFileMenu extends ChatItemMenu
      * The key.
      */
     public const string KEY = 'chat.changed-file';
-
-    /**
-     * How many changed lines show while a file is collapsed.
-     */
-    public const int SHOWN_LINES = 5;
 
     public function __construct(InboxesApi $inboxes, private DriverRunStore $runs)
     {
@@ -48,30 +42,6 @@ final readonly class ChangedFileMenu extends ChatItemMenu
     protected function itemOf(string $chatSubject, string $itemKey): Option
     {
         return $this->runs->fileChangeOf($chatSubject, $itemKey);
-    }
-
-    /**
-     * The label that shows all lines of the change.
-     */
-    public static function showAllLabel(DriverRunFileChangeResource $change): string
-    {
-        return __('chat.changed_file_menu.show_all', ['length' => count($change->entries)]);
-    }
-
-    /**
-     * The label that shows fewer lines again.
-     */
-    public static function showFewerLabel(): string
-    {
-        return __('chat.changed_file_menu.show_fewer');
-    }
-
-    /**
-     * Whether the change has more lines than show while it is collapsed.
-     */
-    public static function isLong(DriverRunFileChangeResource $change): bool
-    {
-        return count($change->entries) > self::SHOWN_LINES;
     }
 
     /**
@@ -92,23 +62,18 @@ final readonly class ChangedFileMenu extends ChatItemMenu
         );
 
         return MenuData::forSubject(self::KEY, $subject, [
-            MenuGroupData::items('file', [$copy, ...self::expansionOf($subject, $change)]),
+            MenuGroupData::items('file', [$copy, ...self::expansionOf($subject)]),
         ]);
     }
 
     /**
-     * Show all lines while collapsed and Show fewer lines while expanded, for a change with more lines than show.
+     * The actions to open and close the file's changes.
      *
      * @param  string  $subject
-     * @param  DriverRunFileChangeResource  $change
      * @return list<MenuItemData>
      */
-    private static function expansionOf(string $subject, DriverRunFileChangeResource $change): array
+    private static function expansionOf(string $subject): array
     {
-        if (! self::isLong($change)) {
-            return [];
-        }
-
         $expand = SetExpandedMenuActionData::from([
             'subject' => $subject,
             'isExpanded' => true,
@@ -117,8 +82,8 @@ final readonly class ChangedFileMenu extends ChatItemMenu
         $collapse = SetExpandedMenuActionData::from(['subject' => $subject]);
 
         return [
-            MenuItemData::action('show-all', self::showAllLabel($change), $expand)->whenCollapsed(),
-            MenuItemData::action('show-fewer', self::showFewerLabel(), $collapse)->whenExpanded(),
+            MenuItemData::action('show-changes', __('chat.changed_file_menu.show_changes'), $expand)->whenCollapsed(),
+            MenuItemData::action('hide-changes', __('chat.changed_file_menu.hide_changes'), $collapse)->whenExpanded(),
         ];
     }
 }
