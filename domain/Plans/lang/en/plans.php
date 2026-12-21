@@ -19,6 +19,11 @@ return [
     'actions.label' => 'New plan',
     'actions.show_tasks' => 'Show tasks',
 
+    // ----------[ Comments ]----------
+
+    'comments.read_by' => ':name reads it while it works on this plan.',
+    'comments.read_by_none' => 'No agent works on this plan, so none is told of it.',
+
     // ----------[ Creation Forms ]----------
 
     'creation_forms.label.brief' => 'Brief',

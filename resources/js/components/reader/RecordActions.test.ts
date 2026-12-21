@@ -12,13 +12,13 @@ vi.mock("@inertiajs/vue3", async (importOriginal) => ({
 }));
 
 const { default: RecordActions } = await import("@components/reader/RecordActions.vue");
-const { provideReaderPart, useListAsked } = await import("@components/reader/readerPart");
+const { provideReaderPart, usePartAsked } = await import("@components/reader/readerPart");
 
 const comment = { key: "notes.comment", label: "Comment", options: [], isDangerous: false };
 const edit = { key: "notes.edit", label: "Edit", options: [], isDangerous: false };
 
 const reader = {
-    textPart: { actionKey: "notes.comment" },
+    sectionPart: { actionKey: "notes.comment" },
     menu: { groups: [{ key: "primary", items: [comment, edit].map((page) => ({ action: { type: "page", page } })) }] },
 } as unknown as RecordReaderData;
 
@@ -29,7 +29,7 @@ describe("RecordActions", () => {
         const List = defineComponent(() => {
             const place = ref<HTMLElement | null>(null);
 
-            useListAsked(place, shown);
+            usePartAsked(place, shown);
 
             return () => h("div", { ref: place }, "list");
         });
@@ -47,7 +47,7 @@ describe("RecordActions", () => {
         await view.get("[data-reader-part-action]").trigger("click");
         await nextTick();
 
-        expect(shown).toHaveBeenCalledOnce();
+        expect(shown).toHaveBeenCalledExactlyOnceWith({ isWriting: true });
         expect(view.findAll("[data-page-action]")).toHaveLength(1);
         vi.restoreAllMocks();
     });

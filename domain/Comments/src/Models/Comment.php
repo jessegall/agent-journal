@@ -18,7 +18,6 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
-use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
@@ -32,9 +31,11 @@ use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Events\CommentDeleted;
 use Domain\Comments\Events\CommentEvent;
+use Domain\Comments\Events\CommentRead;
 use Domain\Comments\Events\CommentReopened;
 use Domain\Comments\Events\CommentRepliesMoved;
 use Domain\Comments\Events\CommentResolved;
+use Domain\Comments\Events\CommentTold;
 use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Concerns\Api\CommentRelationApi;
@@ -69,6 +70,8 @@ use Override;
  * @property-read Comment|null $parentComment
  * @property-read Collection<int, Comment> $replies
  * @property-read int|null $replies_count
+ * @property-read Collection<int, CommentReceipt> $receipts
+ * @property-read int|null $receipts_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -163,7 +166,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function updateWith(UpdateCommentData $data): void
     {
-        $this->fillFromData($data, $this->keptOnItsRecord(...));
+        $this->fillFromData($data, $this->allowedValueOf(...));
 
         $this->save();
         $this->moveRepliesToRecord();
@@ -192,6 +195,32 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         $this->save();
 
         $this->raise(new CommentReopened($this->id, $this->number));
+    }
+
+    /**
+     * Records that the actor is told of the comment, once.
+     */
+    public function tell(Actor $actor): void
+    {
+        if ($this->receiptsOf($actor)->exists()) {
+            return;
+        }
+
+        $this->createReceipt($actor);
+
+        $this->raise(new CommentTold($this->id, $this->number, $actor->actorId()));
+    }
+
+    /**
+     * Records that the actor read the comment it was told of.
+     */
+    public function markReadBy(Actor $actor): void
+    {
+        foreach ($this->receiptsOf($actor)->option() as $receipt) {
+            $receipt->markRead();
+
+            $this->raise(new CommentRead($this->id, $this->number, $actor->actorId()));
+        }
     }
 
     /**
@@ -227,6 +256,27 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     public function replies(): HasMany
     {
         return $this->hasMany(Comment::class, 'parent_comment_id');
+    }
+
+    /**
+     * What came of the comment at each agent that was told of it, the first told first.
+     *
+     * @return HasMany<CommentReceipt, $this>
+     */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(CommentReceipt::class)->oldest('id');
+    }
+
+    /**
+     * What came of the comment at this actor; nothing when it was not told.
+     *
+     * @param  Actor  $actor
+     * @return HasMany<CommentReceipt, $this>
+     */
+    public function receiptsOf(Actor $actor): HasMany
+    {
+        return $this->receipts()->forActor($actor);
     }
 
     // ----------[ Getters ]----------
@@ -281,23 +331,6 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * The comment as a line of the reader of the record it is on.
-     *
-     * @param  array<string, int>  $numbers  the numbers of the comments on the same record, by id
-     * @return ReaderLineData
-     */
-    public function toReaderLine(array $numbers): ReaderLineData
-    {
-        $replied = $this->parent_comment_id->flatMap(Option::fromArraysValue($numbers, ?));
-        $note = $replied->map($this->replyNote(...))->getOrCall($this->note(...));
-
-        return ReaderLineData::from([
-            'text' => $this->text,
-            'note' => $note,
-        ]);
-    }
-
-    /**
      * The comment's actions, the same in its list item's menu and on its reader.
      */
     #[Override]
@@ -326,6 +359,16 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Refuses to end a talk through one of its replies: only the comment that starts it is dealt with or not.
+     */
+    private function assertStartsTalk(): void
+    {
+        foreach ($this->parent_comment_id as $parentId) {
+            throw CommentRefused::replyResolved($this->number, $parentId);
+        }
+    }
+
+    /**
      * Refuses to move a reply away from the comment it answers; its thread moves with the comment that starts it.
      */
     private function assertReplyStaysOnRecord(string $record): void
@@ -346,10 +389,14 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * The given value as it is, once a reply is refused a move to another record.
+     * The given value as it is, once a reply is refused a move to another record and the end of its talk.
      */
-    private function keptOnItsRecord(mixed $value, string $property): mixed
+    private function allowedValueOf(mixed $value, string $property): mixed
     {
+        if ($property === 'isResolved') {
+            $this->assertStartsTalk();
+        }
+
         if ($property === 'record') {
             $this->assertReplyStaysOnRecord($value);
         }
@@ -381,25 +428,6 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     private static function recordOf(self $comment): string
     {
         return $comment->record;
-    }
-
-    /**
-     * The note of a reader line that names the comment and the comment it answers.
-     */
-    private function replyNote(int $repliedNumber): string
-    {
-        return __('comments.to_reader_line.reply_note', [
-            'number' => $this->number,
-            'replied' => $repliedNumber,
-        ]);
-    }
-
-    /**
-     * The note of a reader line that names the comment.
-     */
-    private function note(): string
-    {
-        return __('comments.to_reader_line.note', ['number' => $this->number]);
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use Domain\Chat\ChatDomain;
+use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
@@ -81,7 +82,7 @@ final readonly class QuestionsDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [ChatDomain::class, ScriptsDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class, ScriptsDomain::class],
         );
     }
 

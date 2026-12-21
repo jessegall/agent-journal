@@ -20,6 +20,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Comments\Attributes\TakesComments;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Memory\Data\CreateMemoryData;
@@ -72,6 +73,7 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[TakesComments]
 #[Table('memories')]
 #[Searchable('text')]
 #[SequenceNumber('number')]

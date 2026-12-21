@@ -10,18 +10,27 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
+use Domain\Comments\Commands\ReadComment\ReadCommentCommand;
 use Domain\Comments\Commands\ReopenComment\ReopenCommentCommand;
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
+use Domain\Comments\Commands\TellAgentsOfComments\TellAgentsOfCommentsCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
+use Domain\Comments\Events\CommentCreated;
+use Domain\Comments\Events\CommentTold;
 use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Comments\Http\Menus\CommentMenuExtension;
 use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
+use Domain\Comments\Listeners\HandCommentToAgent;
+use Domain\Comments\Listeners\MarkCommentsRead;
+use Domain\Comments\Listeners\TellAgentsOfComment;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
 use Domain\Comments\Mcp\Tools\IndexCommentsTool;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
 use Domain\Comments\Models\Comment;
+use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentNoticesShown;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
@@ -35,6 +44,8 @@ use Override;
         UpdateCommentCommand::class,
         ResolveCommentCommand::class,
         ReopenCommentCommand::class,
+        TellAgentsOfCommentsCommand::class,
+        ReadCommentCommand::class,
         DeleteCommentCommand::class,
     ],
     tools: [IndexCommentsTool::class, CreateCommentTool::class, UpdateCommentTool::class, DeleteCommentTool::class],
@@ -58,13 +69,17 @@ final readonly class CommentsDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [InboxesDomain::class]);
+        return new DependencyDeclaration(required: [InboxesDomain::class, AgentsDomain::class]);
     }
 
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [
+            CommentCreated::class => [TellAgentsOfComment::class],
+            CommentTold::class => [HandCommentToAgent::class],
+            AgentNoticesShown::class => [MarkCommentsRead::class],
+        ];
     }
 
     #[Override]

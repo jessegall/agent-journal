@@ -6,7 +6,8 @@ import Textarea from "@components/form/Textarea.vue";
 
 /**
  * The field a comment or an answer is written in, with the button that sends it. Cmd or Ctrl with Enter sends it too.
- * What could not be sent stays in the field, with the reason below it.
+ * What could not be sent stays in the field, with the reason below it. A lean field is one line until you write, and has
+ * its button once there are words. What stands beside the button goes in the slot.
  */
 
 // ----------[ Setup ]----------
@@ -17,10 +18,15 @@ const props = defineProps<{
     submit: string;
     values?: Record<string, string | number | null>;
     startsWriting?: boolean;
+    isLean?: boolean;
 }>();
 
 const emit = defineEmits<{
     sent: [];
+}>();
+
+defineSlots<{
+    default?: () => unknown;
 }>();
 
 const text = defineModel<string>({ default: "" });
@@ -55,6 +61,9 @@ function send(): void {
         },
     });
 }
+// ----------[ Exports ]----------
+
+defineExpose({ focus });
 </script>
 
 <template>
@@ -63,7 +72,8 @@ function send(): void {
             ref="field"
             v-model="text"
             :rows="2"
-            class="min-h-14! resize-none! pointer-coarse:text-[16px]"
+            class="resize-none! pointer-coarse:text-[16px]"
+            :class="isLean ? 'field-sizing-content min-h-9.5! focus:min-h-16! pointer-coarse:min-h-11!' : 'min-h-14!'"
             :placeholder="placeholder"
             :aria-label="placeholder"
             :invalid="Boolean(form.errors.text)"
@@ -73,13 +83,18 @@ function send(): void {
         <template v-if="form.errors.text">
             <p role="alert" class="text-small text-danger">{{ form.errors.text }}</p>
         </template>
-        <PrimaryButton
-            type="submit"
-            size="small"
-            class="justify-self-end pointer-coarse:h-10 pointer-coarse:px-3.5"
-            :pending="form.processing"
-        >
-            {{ submit }}
-        </PrimaryButton>
+        <div class="flex min-h-6 items-center justify-end gap-1">
+            <slot />
+            <template v-if="!isLean || text.trim() !== ''">
+                <PrimaryButton
+                    type="submit"
+                    size="small"
+                    class="pointer-coarse:h-10 pointer-coarse:px-3.5"
+                    :pending="form.processing"
+                >
+                    {{ submit }}
+                </PrimaryButton>
+            </template>
+        </div>
     </form>
 </template>

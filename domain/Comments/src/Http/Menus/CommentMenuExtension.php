@@ -18,7 +18,7 @@ use Domain\Comments\Http\CommentForm;
 use Override;
 
 /**
- * Adds Comment to the menu of a record that takes comments, among its leading actions when its model says so.
+ * Adds Comment to the menu of a record that takes comments, among its leading actions.
  */
 #[ExtendsMenu(RecordMenu::KEY)]
 final readonly class CommentMenuExtension implements MenuExtension
@@ -38,14 +38,7 @@ final readonly class CommentMenuExtension implements MenuExtension
             return $menu;
         }
 
-        $label = __('comments.comment_form.label');
-        $form = CommentForm::forRecord($request->subject);
-
-        if ($comments->get()->isLeading) {
-            return $menu->withLeadingForm($label, $form);
-        }
-
-        return $menu->withForm($label, $form);
+        return $menu->withLeadingForm(__('comments.comment_form.label'), CommentForm::forRecord($request->subject));
     }
 
     /**

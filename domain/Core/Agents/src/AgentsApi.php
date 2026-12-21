@@ -10,6 +10,7 @@ use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
+use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
@@ -31,6 +32,7 @@ use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -40,6 +42,7 @@ use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Support\UserChatReader;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Optional;
@@ -63,6 +66,8 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         private SubagentProgressReader $subagents,
         private UserChatReader $userChats,
         private AgentAccountAccess $access,
+        private PresenceReader $presence,
+        private Dispatcher $jobs,
     ) {}
 
     // ----------[ Agents ]----------
@@ -83,9 +88,8 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         );
 
         $awaited = Option::fromValue($wait)->map(static fn (WaitingState $state): string => $state->title);
-        $runsElsewhere = $this->runners->claimingRunnerOf($actorId)->isDefined();
 
-        return new AgentStatus($actorId, $owesReply, $runsElsewhere, $awaited);
+        return new AgentStatus($actorId, $owesReply, $this->runsElsewhere($actorId), $awaited);
     }
 
     /**
@@ -168,6 +172,34 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startWith(AgentNotice $notice): void
+    {
+        $this->holdNotice($notice);
+
+        $actorId = $notice->actorId();
+
+        if ($this->runsElsewhere($actorId)) {
+            return;
+        }
+
+        foreach ($this->userChats->inboxAwaiting($this->actors->actorOf($actorId)) as $inboxId) {
+            $this->jobs->dispatch(new StartWithNotice($actorId, $inboxId, $notice->source()));
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isAway(string $actorId): bool
+    {
+        return $this->runsElsewhere($actorId) && ! $this->presence->isOnline($actorId);
+    }
+
     // ----------[ Assignments ]----------
 
     /**
@@ -227,6 +259,14 @@ final readonly class AgentsApi implements Contracts\AgentsApi
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent runs in a place of its own rather than in the journal's containers.
+     */
+    private function runsElsewhere(string $actorId): bool
+    {
+        return $this->runners->claimingRunnerOf($actorId)->isDefined();
+    }
 
     /**
      * {@inheritDoc}

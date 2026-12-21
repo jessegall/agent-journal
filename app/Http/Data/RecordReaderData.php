@@ -55,6 +55,7 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  ReaderSectionData|Optional  $leadingSection  the section that stands before the body, such as a result
      * @param  bool  $hasFoldedBody
      * @param  ReaderTextPartData|Optional  $textPart  what a domain draws over the body and lists beside the facts
+     * @param  ReaderSectionPartData|Optional  $sectionPart  the section a domain adds right below the body
      */
     public function __construct(
         public readonly string $title,
@@ -89,6 +90,7 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly ReaderSectionData|Optional $leadingSection = new Optional(),
         public readonly bool $hasFoldedBody = false,
         public readonly ReaderTextPartData|Optional $textPart = new Optional(),
+        public readonly ReaderSectionPartData|Optional $sectionPart = new Optional(),
     ) {}
 
     /**
@@ -241,6 +243,14 @@ class RecordReaderData extends JournalData implements Contextual
     public function withTextPart(ReaderTextPartData $part): static
     {
         return clone ($this, ['textPart' => $part]);
+    }
+
+    /**
+     * The reader with the section a domain adds right below its body.
+     */
+    public function withSectionPart(ReaderSectionPartData $part): static
+    {
+        return clone ($this, ['sectionPart' => $part]);
     }
 
     /**
@@ -409,19 +419,6 @@ class RecordReaderData extends JournalData implements Contextual
         ]);
 
         return $this->withAppended('factSections', $section);
-    }
-
-    /**
-     * The reader with one more titled section of lines in the facts column, with how many lines the record has in all.
-     *
-     * @param  string  $title
-     * @param  list<ReaderLineData>  $lines
-     * @param  int  $total
-     * @return static
-     */
-    public function withTotalFactSection(string $title, array $lines, int $total): static
-    {
-        return $this->withAppended('factSections', ReaderSectionData::withTotal($title, $lines, $total));
     }
 
     /**

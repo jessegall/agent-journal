@@ -29,6 +29,11 @@ return [
     'chat_panel.ended_notice.title' => 'All tasks are completed',
     'chat_panel.label' => 'Tasks',
 
+    // ----------[ Comments ]----------
+
+    'comments.read_by' => ':name reads it while it works on this task.',
+    'comments.read_by_none' => 'The agent that works on this task reads it.',
+
     // ----------[ Complexity ]----------
 
     'complexity.label' => ':complexity of :hardest',

@@ -14,13 +14,14 @@ import type { RecordReaderData } from "@generated/types/core";
 
 /**
  * What the reader shows in its main column: its notices, the section that comes first, its body with
- * what a domain draws over it, and its sections.
+ * what a domain draws over it, the section a domain adds to it, and its other sections.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     reader: RecordReaderData;
+    isPartLeftOut?: boolean;
 }>();
 
 // ----------[ State ]----------
@@ -65,29 +66,26 @@ const isEmpty = computed(
             <template v-if="bodyTitle">
                 <h3 class="-mb-5.5 font-semibold">{{ bodyTitle }}</h3>
             </template>
-            <SwitchCase :value="bodyCase">
-                <template #blocks>
-                    <div class="relative">
-                        <div ref="text" data-reader-body><TextBlocks :blocks="reader.textBlocks" /></div>
-                        <template v-if="reader.textPart">
-                            <PageComponent
-                                :named="reader.textPart.textComponent"
-                                :part="reader.textPart"
-                                :text="text"
-                            />
-                        </template>
+            <template v-if="bodyCase !== 'none'">
+                <div class="relative">
+                    <div ref="text" data-reader-body>
+                        <SwitchCase :value="bodyCase">
+                            <template #blocks><TextBlocks :blocks="reader.textBlocks" /></template>
+                            <template #folded><FoldedRichText :html="reader.bodyHtml!" /></template>
+                            <template #html><RichText class="text-body" :html="reader.bodyHtml!" /></template>
+                            <template #text>
+                                <p class="whitespace-pre-wrap text-body text-text" v-text="reader.body" />
+                            </template>
+                        </SwitchCase>
                     </div>
-                </template>
-                <template #folded>
-                    <FoldedRichText :html="reader.bodyHtml!" data-reader-body />
-                </template>
-                <template #html>
-                    <RichText class="text-body" :html="reader.bodyHtml!" data-reader-body />
-                </template>
-                <template #text>
-                    <p class="whitespace-pre-wrap text-body text-text" v-text="reader.body" />
-                </template>
-            </SwitchCase>
+                    <template v-if="reader.textPart">
+                        <PageComponent :named="reader.textPart.textComponent" :part="reader.textPart" :text="text" />
+                    </template>
+                </div>
+            </template>
+            <template v-if="reader.sectionPart && !isPartLeftOut">
+                <PageComponent :named="reader.sectionPart.component" :part="reader.sectionPart" :text="text" />
+            </template>
             <template v-if="isEmpty && reader.emptyText">
                 <EmptyState density="panel" :title="reader.emptyText" data-reader-empty />
             </template>
