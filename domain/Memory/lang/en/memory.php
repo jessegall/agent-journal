@@ -6,7 +6,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this memory?',
-    'actions.deleted' => 'Memory deleted.',
+    'actions.deleted' => 'Memory deleted',
     'actions.let_fade' => 'Let it fade again',
     'actions.make_permanent' => 'Make permanent',
 
@@ -115,7 +115,7 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.created_notice' => 'Memory created.',
+    'resource.created_notice' => 'Memory created',
 
     // ----------[ Settings ]----------
 
