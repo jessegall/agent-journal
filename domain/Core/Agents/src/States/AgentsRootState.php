@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -19,12 +20,15 @@ use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
+use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\AgentOverview;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
@@ -106,7 +110,19 @@ final class AgentsRootState extends ActorState
         $told = $call->writtenTexts();
         $write = fn (): array => $this->shownTexts->batchesOf($told);
 
-        return [new OnDelivery($write, otherwise: new Some($write))];
+        return [...$this->modelChangeOf($call), new OnDelivery($write, otherwise: new Some($write))];
+    }
+
+    /**
+     * Keeps the model a driver in a terminal runs on, as the user chooses it there.
+     *
+     * @param  HookCall  $call
+     * @return list<UpdateAgentCommand>
+     */
+    #[Hook(HookType::PromptSubmitted)]
+    public function onPromptSubmitted(HookCall $call): array
+    {
+        return $this->modelChangeOf($call);
     }
 
     // ----------[ Events ]----------
@@ -210,6 +226,29 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The change to the model the driver tells it runs on, for an agent that works outside a container and has another;
+     * the journal itself chooses the model of an agent in one.
+     *
+     * @param  HookCall  $call
+     * @return list<UpdateAgentCommand>
+     */
+    private function modelChangeOf(HookCall $call): array
+    {
+        $agent = Agent::query()->forActorIds([$this->actorId])->option()
+            ->filterNot(static fn (Agent $agent): bool => $agent->driver::worksInAgentContainer());
+
+        $command = $agent->flatMap(static fn (Agent $agent): Option => $call->reportedModel()
+            ->flatMap(new ($agent->driver::provider())()->modelReportedAs(...))
+            ->filterNot(static fn (DriverModel $model): bool => $model->key() === $agent->model->key())
+            ->map(static fn (DriverModel $model): UpdateAgentCommand => new UpdateAgentCommand(
+                $agent->id,
+                UpdateAgentData::new(model: $model->key()),
+            )));
+
+        return [...$command];
+    }
 
     /**
      * The line that sends the agent to its overview, and the state that holds its tools until it read it.

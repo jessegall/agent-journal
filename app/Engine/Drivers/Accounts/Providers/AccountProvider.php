@@ -353,6 +353,19 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     }
 
     /**
+     * The provider's model a driver reports to run on; none for one the provider does not offer.
+     *
+     * @param  string  $reported
+     * @return Option<DriverModel>
+     */
+    public function modelReportedAs(string $reported): Option
+    {
+        return Option::fromValue(
+            array_find($this->models(), static fn (DriverModel $known): bool => $known->key() === $reported),
+        );
+    }
+
+    /**
      * The provider's effort of the name; refused when the provider has no effort of that name.
      */
     public function effortOf(string $name): DriverEffort

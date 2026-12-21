@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -19,12 +21,16 @@ use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -86,6 +92,28 @@ final class AgentsRootStateTest extends EngineTestCase
         );
 
         $this->assertStringContainsString($notice, $this->toolRequestOf($actorId)->context->getOrElse(''));
+    }
+
+    #[TestWith([TerminalDriver::class, 'opus'])]
+    #[TestWith([StreamJsonDriver::class, 'haiku'])]
+    public function test_only_an_agent_in_a_terminal_takes_over_the_model_its_driver_tells_of(string $driver, string $model): void
+    {
+        $this->actor();
+
+        $data = CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada');
+        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+
+        $call = new HookCall(
+            'UserPromptSubmit',
+            ['prompt' => 'Hello', 'journal_model' => 'claude-opus-5-5'],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
+
+        $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+
+        $this->assertSame($model, Agent::query()->forActorIds([$agent->actorId()])->sole()->model->key());
     }
 
     public function test_an_agent_is_told_when_a_process_it_started_ends_or_is_stopped(): void

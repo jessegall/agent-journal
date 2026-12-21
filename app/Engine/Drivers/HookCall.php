@@ -51,6 +51,11 @@ final readonly class HookCall
     private const string PANIC = 'journal_panic';
 
     /**
+     * The payload fields that name the model, as the driver itself or the journal's relay fills them.
+     */
+    private const array MODEL_FIELDS = ['journal_model', 'model'];
+
+    /**
      * The payload key the hook relay adds with what the agent wrote in the answer the call belongs to.
      */
     private const string TEXTS = 'journal_texts';
@@ -260,6 +265,24 @@ final readonly class HookCall
     public function isAfterRefusedStop(): bool
     {
         return ($this->payload['stop_hook_active'] ?? null) === true;
+    }
+
+    /**
+     * The name of the model the driver runs on; none when it does not tell.
+     *
+     * @return Option<string>
+     */
+    public function reportedModel(): Option
+    {
+        foreach (self::MODEL_FIELDS as $field) {
+            $name = $this->payload[$field] ?? null;
+
+            if (is_string($name) && $name !== '') {
+                return new Some($name);
+            }
+        }
+
+        return new None();
     }
 
     /**

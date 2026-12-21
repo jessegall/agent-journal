@@ -159,6 +159,19 @@ final readonly class ClaudeAccountProvider extends AccountProvider
 
     /**
      * {@inheritDoc}
+     *
+     * Claude reports the whole name of a version, such as claude-opus-5-5, of which the journal names the family.
+     */
+    #[Override]
+    public function modelReportedAs(string $reported): Option
+    {
+        return Option::fromValue(
+            array_find(Model::cases(), static fn (Model $known): bool => str_contains($reported, $known->value)),
+        );
+    }
+
+    /**
+     * {@inheritDoc}
      */
     #[Override]
     public function models(): array

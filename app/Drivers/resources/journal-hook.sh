@@ -205,7 +205,7 @@ add_known_window() {
         '{journal_context_window: $window} + .' "$1" > "$1.sized" && mv "$1.sized" "$1"
 }
 
-# A driver that reports its context and its limits elsewhere, such as Claude in its status line, leaves them in a file
+# A driver that reports its model, its context and its limits elsewhere, such as Claude in its status line, leaves them in a file
 # per session.
 add_reported_window() {
     local session window
@@ -216,6 +216,7 @@ add_reported_window() {
         '. + ($reported[0] | {
                 journal_context_percent: .percent,
                 journal_context_window: .window,
+                journal_model: .model,
                 journal_usage_limits: .limits
             }
             | with_entries(select(.value != null)))' "$1" > "$1.windowed" \
