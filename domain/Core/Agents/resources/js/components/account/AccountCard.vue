@@ -12,7 +12,7 @@ import { useDialog } from "@shared/useDialog";
 import { useHostedActions } from "@shared/usePageActions";
 import { accountCard } from "../../menuActions";
 import AccountAgents from "./AccountAgents.vue";
-import AccountFact from "./AccountFact.vue";
+import CardFact from "@components/display/CardFact.vue";
 import AccountName from "./AccountName.vue";
 import type { AccountCardData } from "@generated/types/agents";
 
@@ -89,15 +89,15 @@ function closeOwnDialog(): void {
         </div>
         <div class="grid content-start border-t border-line pt-2">
             <AccountAgents :agents="account.agents" :mark="account.mark" />
-            <AccountFact :label="translate('agents.frontend.account_card.models')" :title="account.models">
+            <CardFact :label="translate('agents.frontend.account_card.models')" :title="account.models">
                 {{ account.models }}
-            </AccountFact>
-            <AccountFact :label="translate('agents.frontend.account_card.available_to')" :title="account.audience">
+            </CardFact>
+            <CardFact :label="translate('agents.frontend.account_card.available_to')" :title="account.audience">
                 {{ account.audience }}
-            </AccountFact>
-            <AccountFact :label="translate('agents.frontend.account_card.this_week')">
+            </CardFact>
+            <CardFact :label="translate('agents.frontend.account_card.this_week')">
                 {{ account.weeklyTokens }}
-            </AccountFact>
+            </CardFact>
         </div>
     </article>
 </template>

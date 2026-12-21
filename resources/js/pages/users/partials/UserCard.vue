@@ -3,7 +3,7 @@ import Chip from "@components/display/Chip.vue";
 import { translate } from "@shared/translate";
 import type { UserItemData } from "@/generated/types/core";
 import UserFace from "./UserFace.vue";
-import UserFact from "./UserFact.vue";
+import CardFact from "@components/display/CardFact.vue";
 import UserMenu from "./UserMenu.vue";
 
 /**
@@ -37,11 +37,11 @@ defineProps<{
             <UserMenu class="flex-none self-start" :user="user" />
         </header>
         <div class="grid border-t border-line pt-2">
-            <UserFact :label="translate('core.frontend.users.fact_role')">{{ user.role }}</UserFact>
-            <UserFact :label="translate('core.frontend.users.fact_owns')">
+            <CardFact :label="translate('core.frontend.users.fact_role')">{{ user.role }}</CardFact>
+            <CardFact :label="translate('core.frontend.users.fact_owns')">
                 {{ user.belongings ?? translate("core.frontend.users.nothing") }}
-            </UserFact>
-            <UserFact :label="translate('core.frontend.users.fact_joined')">{{ user.joinedOn }}</UserFact>
+            </CardFact>
+            <CardFact :label="translate('core.frontend.users.fact_joined')">{{ user.joinedOn }}</CardFact>
         </div>
     </article>
 </template>
