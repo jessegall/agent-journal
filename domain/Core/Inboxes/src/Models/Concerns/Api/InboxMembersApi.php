@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Models\Concerns\Api;
 
-use Domain\Core\Inboxes\Enums\InboxAccess;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\InboxMember;
 use Illuminate\Database\Eloquent\Collection;
 
