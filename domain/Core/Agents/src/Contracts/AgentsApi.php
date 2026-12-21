@@ -169,6 +169,15 @@ interface AgentsApi extends ResourceApi
     public function subagentMessagesOf(array $ids): array;
 
     /**
+     * What the subagent and the agent that started it wrote each other, by its id, the first written first; one whose
+     * message was deleted is left out.
+     *
+     * @param  string  $agentId
+     * @return array<string, SubagentMessageContent>
+     */
+    public function conversationWithSubagent(string $agentId): array;
+
+    /**
      * Whether the inbox is the one an agent gave a subagent its work in.
      */
     public function isInboxOfWork(string $inboxId): bool;

@@ -182,7 +182,7 @@ final readonly class HookPayload
     /**
      * Whether the hook reports a tool that failed, such as a command that ended with another code than 0.
      */
-    private function isToolFailure(): bool
+    public function isToolFailure(): bool
     {
         return $this->line->isTextAt(self::TOOL_FAILURE_EVENT, self::EVENT);
     }

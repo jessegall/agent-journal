@@ -10,7 +10,8 @@ import { translate } from "@shared/translate";
 
 /**
  * One file a chat's agent changed: its path, whose folders give way before its name does, the copy of the project it
- * stands in, and the lines it added and removed. Its first changed lines open to all of them unless every line shows.
+ * stands in, and the lines it added and removed. Its first changed lines open to all of them unless every line shows. The path
+ * is left out where the page names it already.
  */
 
 // ----------[ Setup ]----------
@@ -19,6 +20,7 @@ const props = defineProps<{
     edit: ChatFileEditData;
     isFlush: boolean;
     showsEveryLine: boolean;
+    hidesPath?: boolean;
 }>();
 
 // ----------[ State ]----------
@@ -75,6 +77,7 @@ function itemSign(type: string): string {
         data-chat-file-edit
     >
         <div
+            v-if="!hidesPath"
             class="flex items-center gap-2 border-b border-line bg-bg-2 px-3 py-1.5 text-small"
             :data-context-menu="edit.contextMenu ? editTarget.mark : undefined"
         >

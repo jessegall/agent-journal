@@ -43,6 +43,11 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     protected const array TOOL_DETAILS = [];
 
     /**
+     * What the name of an input ends in that holds the path of a file.
+     */
+    private const string FILE_INPUT_END = '_path';
+
+    /**
      * The inputs of a journal tool that say what it is about, the first given wins: a record's title, a note's text.
      */
     private const array JOURNAL_DETAIL_KEYS = ['title', 'text', 'name', 'body'];
@@ -83,7 +88,31 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             $hook->printedText(),
             $this->webPagesOf($hook),
             $this->handedWorkOf($hook),
+            $this->purposeOf($hook),
+            $this->isAboutFile($hook),
+            $hook->isToolFailure(),
         );
+    }
+
+    /**
+     * What the agent wrote with the tool that it does; none for a driver that has no words with a tool.
+     *
+     * @param  HookPayload  $hook
+     * @return Option<string>
+     */
+    protected function purposeOf(HookPayload $hook): Option
+    {
+        return new None();
+    }
+
+    /**
+     * Whether the tool reads or changes the one file its input names.
+     */
+    private function isAboutFile(HookPayload $hook): bool
+    {
+        return $hook->toolName()
+            ->filter(static fn (string $name): bool => str_ends_with(static::TOOL_DETAILS[$name] ?? '', self::FILE_INPUT_END))
+            ->isDefined();
     }
 
     /**

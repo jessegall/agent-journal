@@ -477,11 +477,20 @@ readonly label: string,
 readonly isRequested: boolean,
 };
 export type ChatSubagentData = {
+readonly key: string,
+readonly name: string,
+readonly parentName: string | null,
 readonly reader: RecordReaderData,
+readonly stop: PageActionData | null,
+readonly now: SubagentNowData | null,
+readonly reportHtml: string | null,
+readonly changedAt: string,
 readonly work: string | null,
+readonly records: PanelItemData[],
+readonly log: SubagentLogLineData[],
+readonly messages: SubagentLineData[],
+readonly activity: SubagentActivityData[],
 readonly files: SubagentFileData[],
-readonly activity: ChatActivityData[],
-readonly agentHref: string,
 };
 export type ChatSubagentPage = {
 subagent?: ChatSubagentData,
@@ -942,10 +951,45 @@ readonly model?: string,
 readonly effort?: string,
 readonly project?: string,
 };
+export type SubagentActivityData = {
+readonly key: string,
+readonly icon: Icon,
+readonly words: string,
+readonly isRawCommand: boolean,
+readonly names: string[],
+readonly command: ChatTerminalLineData | null,
+readonly failure: string | null,
+readonly startedAt: string,
+readonly finishedAt: string | null,
+};
 export type SubagentFileData = {
 readonly path: string,
 readonly added: number,
 readonly removed: number,
+readonly edits: ChatFileEditData[],
+};
+export type SubagentLineData = {
+readonly key: string,
+readonly writer: string,
+readonly isBySubagent: boolean,
+readonly html: string,
+readonly writtenAt: string,
+};
+export type SubagentLogLine = {
+readonly key: string,
+readonly record: undefined,
+readonly recordLabel: string,
+readonly text: string,
+readonly isImportant: boolean,
+readonly writtenAt: string,
+};
+export type SubagentLogLineData = {
+readonly key: string,
+readonly recordLabel: string,
+readonly href: string | null,
+readonly text: string,
+readonly isImportant: boolean,
+readonly writtenAt: string,
 };
 export type SubagentMessageData = {
 readonly agentId: string,
@@ -958,6 +1002,13 @@ readonly title: string | null,
 readonly mark: DriverMarkData | null,
 readonly changes: string | null,
 readonly state: SubagentStateData | null,
+};
+export type SubagentNowData = {
+readonly status: SubagentStatus,
+readonly icon: Icon,
+readonly line: string,
+readonly text: string | null,
+readonly runningSince: string | null,
 };
 export type SubagentPanelItemData = {
 readonly group: ListItemGroupData | null,

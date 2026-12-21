@@ -305,6 +305,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi
      * {@inheritDoc}
      */
     #[Override]
+    public function conversationWithSubagent(string $agentId): array
+    {
+        return $this->subagentMessages->contentsWith($agentId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function isInboxOfWork(string $inboxId): bool
     {
         return AgentAssignment::query()->forInbox($inboxId)->exists();

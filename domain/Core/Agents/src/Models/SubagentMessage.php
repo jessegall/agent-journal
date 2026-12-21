@@ -11,7 +11,9 @@ use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Agents\Events\SubagentMessageCreated;
 use Domain\Core\Agents\Models\Concerns\Api\SubagentMessageRelationApi;
 use Domain\Core\Agents\Resources\SubagentMessageResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -114,5 +116,19 @@ final class SubagentMessage extends RootModel
     public function asResource(): SubagentMessageResource
     {
         return SubagentMessageResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps what was written with the subagent.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $agentId
+     */
+    #[Scope]
+    protected function withSubagent(Builder $query, string $agentId): void
+    {
+        $query->where('agent_id', $agentId);
     }
 }

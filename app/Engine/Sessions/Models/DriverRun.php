@@ -1081,7 +1081,8 @@ final class DriverRun extends RootModel
     private function toolCallOf(DriverRunHookCall $request, ToolCallMatcher $matcher): DriverRunToolCall
     {
         $toolUse = $this->toolUseOf($request->payload);
-        $finish = $matcher->finishOf($request->asResource())->map($this->toolUseOfCall(...));
+        $finishCall = $matcher->finishOf($request->asResource());
+        $finish = $finishCall->map($this->toolUseOfCall(...));
 
         $output = $finish->map(static fn (HookToolUse $finished): string => $finished->output);
         $printed = $finish->flatMap(static fn (HookToolUse $finished): Option => $finished->printed);
@@ -1095,6 +1096,10 @@ final class DriverRun extends RootModel
             printed: $printed,
             workingFolder: $this->working_folder,
             webPages: $webPages,
+            finishedAt: $finishCall->flatMap(static fn (DriverRunHookCall $call): Option => Option::fromValue($call->created_at)),
+            purpose: $toolUse->purpose,
+            isAboutFile: $toolUse->isAboutFile,
+            hasFailed: $finish->map(static fn (HookToolUse $finished): bool => $finished->hasFailed)->getOrElse(false),
         );
     }
 

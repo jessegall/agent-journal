@@ -7,8 +7,10 @@ namespace App\Engine\Sessions\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Dto\WebPage;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use Carbon\CarbonInterface;
 use Closure;
 
 /**
@@ -24,6 +26,10 @@ final class DriverRunToolCall extends JournalDto
      * @param  Option<string>  $printed  none while it has not finished, and when it printed nothing
      * @param  Option<string>  $workingFolder  the folder the run works in, when it is known
      * @param  list<WebPage>  $webPages  the pages a search on the web found
+     * @param  Option<CarbonInterface>  $finishedAt  none while it has not finished
+     * @param  Option<string>  $purpose  what the agent wrote with a command that it does; none when it wrote nothing
+     * @param  bool  $isAboutFile  whether the tool reads or changes one file
+     * @param  bool  $hasFailed
      */
     public function __construct(
         public readonly DriverRunHookCallResource $request,
@@ -32,6 +38,10 @@ final class DriverRunToolCall extends JournalDto
         public readonly Option $printed,
         public readonly Option $workingFolder,
         public readonly array $webPages = [],
+        public readonly Option $finishedAt = new None(),
+        public readonly Option $purpose = new None(),
+        public readonly bool $isAboutFile = false,
+        public readonly bool $hasFailed = false,
     ) {}
 
     /**

@@ -298,6 +298,10 @@ return [
     'status_action.outcome_placeholder.what_was_done' => 'What was done',
     'status_action.outcome_placeholder.why_it_is' => 'Reason for cancelling',
 
+    // ----------[ Subagent ]----------
+
+    'subagent.task' => 'Task :number',
+
     // ----------[ Title ]----------
 
     'title' => 'Tasks',

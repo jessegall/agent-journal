@@ -6,8 +6,10 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Drivers\Contracts\HookLog;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
@@ -39,10 +41,25 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function toolCallsOfTypes(string $subject, array $types): array
     {
-        $runs = self::runsOf($subject);
-        $calls = $runs->flatMap(static fn (DriverRun $run): array => $run->toolCallsOfTypes($types, self::READ_LIMIT));
+        return self::toolCallsAmong(self::runsOf($subject), $types);
+    }
 
-        return $calls->take(self::READ_LIMIT)->values()->all();
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toolCallsOfActor(string $actorId): array
+    {
+        return self::toolCallsAmong(self::runsOfActor($actorId), ToolType::cases());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fileChangesOfActor(string $actorId): array
+    {
+        return self::fileChangesAmong(self::runsOfActor($actorId));
     }
 
     /**
@@ -62,9 +79,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function fileChangesOf(string $subject): array
     {
-        $changes = self::runsOf($subject)->flatMap->newestProjectFileChanges(self::READ_LIMIT);
-
-        return $changes->take(self::READ_LIMIT)->values()->all();
+        return self::fileChangesAmong(self::runsOf($subject));
     }
 
     /**
@@ -335,6 +350,42 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     private static function runsOf(string $subject): Collection
     {
         return DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
+    }
+
+    /**
+     * The runs of the actor, the newest first.
+     *
+     * @param  string  $actorId
+     * @return Collection<int, DriverRun>
+     */
+    private static function runsOfActor(string $actorId): Collection
+    {
+        return DriverRun::query()->forActors([$actorId])->newestFirst()->limit(self::READ_LIMIT)->get();
+    }
+
+    /**
+     * The newest tools of the types the runs used.
+     *
+     * @param  Collection<int, DriverRun>  $runs
+     * @param  list<ToolType>  $types
+     * @return list<DriverRunToolCall>
+     */
+    private static function toolCallsAmong(Collection $runs, array $types): array
+    {
+        $calls = $runs->flatMap(static fn (DriverRun $run): array => $run->toolCallsOfTypes($types, self::READ_LIMIT));
+
+        return $calls->take(self::READ_LIMIT)->values()->all();
+    }
+
+    /**
+     * The newest files the runs changed.
+     *
+     * @param  Collection<int, DriverRun>  $runs
+     * @return list<DriverRunFileChangeResource>
+     */
+    private static function fileChangesAmong(Collection $runs): array
+    {
+        return $runs->flatMap->newestProjectFileChanges(self::READ_LIMIT)->take(self::READ_LIMIT)->values()->all();
     }
 
     /**
