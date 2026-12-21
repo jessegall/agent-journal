@@ -149,7 +149,7 @@ return [
     // ----------[ Grants ]----------
 
     'grants.asks.hint' => 'Its agents prepare these. The owner of the integration allows each one.',
-    'grants.asks.label' => 'Integration actions it asks for',
+    'grants.asks.label' => 'Actions requiring approval',
     'grants.empty' => 'None',
     'grants.reads.hint' => 'Its agents read these without asking.',
     'grants.reads.label' => 'Integration reads',
@@ -261,7 +261,7 @@ return [
     'pages.setups.github_command.line' => 'Run one command where the GitHub CLI is signed in.',
     'pages.setups.github_command.renew_label' => 'New command',
     'pages.setups.github_command.title' => 'GitHub on your computer',
-    'pages.setups.github_command.waiting_label' => 'Waiting for you to run the command',
+    'pages.setups.github_command.waiting_label' => 'Waiting for command',
     'pages.setups.github_connecting.clone_step' => 'Cloning :repository',
     'pages.setups.github_connecting.continue_label' => 'Continue',
     'pages.setups.github_connecting.failed_text' => 'The repository could not be cloned.',
