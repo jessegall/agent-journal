@@ -9,6 +9,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -62,6 +63,22 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->withToken($key)->postJson($continueAddress, ['machine' => 'laptop'])->assertOk();
 
         $this->assertTrue(self::closedChat()->continue_code->isDefined());
+    }
+
+    public function test_a_chat_is_also_found_by_any_run_that_worked_for_it(): void
+    {
+        $key = $this->folderWithClosedChat();
+        $continueAddress = route('terminals.chats.continue', self::closedChat()->driver_run_id);
+
+        $this->withToken($key)->postJson($continueAddress, ['machine' => 'laptop'])->assertOk();
+
+        $this->assertTrue(self::closedChat()->continue_code->isDefined());
+
+        $unknownAddress = route('terminals.chats.continue', (string) Str::ulid());
+
+        $this->withExceptionHandling()->withToken($key)
+            ->postJson($unknownAddress, ['machine' => 'laptop'])
+            ->assertNotFound();
     }
 
     public function test_a_closed_chat_of_the_folder_waits_for_its_owner_with_the_code_the_terminal_shows(): void

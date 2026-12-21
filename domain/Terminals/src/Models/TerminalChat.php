@@ -8,8 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Contracts\ProjectContract;
@@ -426,7 +428,7 @@ final class TerminalChat extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the chats to the one with the id, or the one whose inbox has it.
+     * Limits the chats to the one with the id, the one whose inbox has it, or the one an earlier run with it worked for.
      *
      * @param  Builder<self>  $query
      * @param  string  $id
@@ -435,7 +437,11 @@ final class TerminalChat extends RootModel
     #[Scope]
     protected function named(Builder $query, string $id): void
     {
-        $query->whereAny(['id', 'inbox_id'], $id);
+        $inboxId = DriverRun::query()->whereKey($id)->option()
+            ->flatMap(static fn (DriverRun $run): Option => InboxSubject::inboxIdOf($run->subject))
+            ->getOrElse($id);
+
+        $query->where(static fn (Builder $named): Builder => $named->whereKey($id)->orWhere('inbox_id', $inboxId));
     }
 
     /**

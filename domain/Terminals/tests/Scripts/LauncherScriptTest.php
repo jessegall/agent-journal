@@ -329,6 +329,14 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertSame($oneLinePrompt, $values['sessions'][1]['title']);
     }
 
+    public function test_a_session_that_ran_in_a_chat_is_known_by_the_run_that_went_on_the_furthest(): void
+    {
+        $home = $this->resumeSession();
+
+        $this->assertSame('earlier', $this->written($home, 'run-of-newer'));
+        $this->assertSame('', $this->written($home, 'run-of-older'));
+    }
+
     public function test_a_chat_that_carries_on_a_session_finds_it_in_its_chat_folder_and_claude_resumes_it(): void
     {
         $home = $this->resumeSession();

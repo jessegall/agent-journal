@@ -59,6 +59,8 @@ resume_in_project() {
     load_driver claude || exit 1
     write_sessions
     list_driver_sessions "$HOME/project" > "$HOME/sessions.json"
+    find_session_run "$HOME/project" newer > "$HOME/run-of-newer"
+    find_session_run "$HOME/project" older > "$HOME/run-of-older" || :
     config=$(write_chat_config http://127.0.0.1:1 chatone) || exit 1
     printf '%s\n' "$config" > "$HOME/config-path"
     print_sessions_folder "$config" "$HOME/project" > "$HOME/resumed-folder"

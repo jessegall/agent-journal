@@ -251,11 +251,20 @@ action_continue_conversation() {
     [ -s "$START_FOLDER/continued" ] || return 3
 }
 
-# S on the start screen: the chosen driver's earlier sessions of this folder; one chosen there is carried on by the chat
-# that starts at once.
+# S on the start screen: the chosen driver's earlier sessions of this folder. One that ran in a chat goes on in that chat,
+# as journal chat <id> does; one that never did, or whose chat is deleted, is carried on by the chat that starts at once.
 action_resume_session() {
-    choose_driver_session "$(jq -r '.values.driver // empty' "$START_FOLDER/screen.json")" > "$START_FOLDER/resumed" || :
-    [ -s "$START_FOLDER/resumed" ] || return 3
+    local session run status=0
+    session=$(choose_driver_session "$(jq -r '.values.driver // empty' "$START_FOLDER/screen.json")") || return 3
+    run=$(find_session_run "$JOURNAL_PROJECT_ROOT" "$session") || run=
+    if [ -n "$run" ]; then
+        MISSING_CHAT_IS_QUIET=yes go_on_with_chat "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$run" "$START_FOLDER" \
+            > "$START_FOLDER/continued" || status=$?
+        [ "$status" -ne 0 ] || return 0
+        rm -f -- "$START_FOLDER/continued"
+        [ "$status" -eq 4 ] || return 3
+    fi
+    printf '%s\n' "$session" > "$START_FOLDER/resumed"
 }
 
 # Prints the session chosen on the driver's list of its earlier sessions of this folder; nothing when none was chosen or
@@ -296,7 +305,7 @@ action_start_transfer() {
 # of waking the driver and its token.
 go_on_with_chat() {
     local origin=$1 key=$2 chat=$3 folder=$4
-    request_continuation "$origin" "$key" "$chat" "$folder" || return 1
+    request_continuation "$origin" "$key" "$chat" "$folder" || return $?
     wait_for_owner "$origin" "$key" "$chat" "$folder" || return 1
     jq -c --slurpfile run "$folder/run.json" --arg token "$(cat "$folder/token")" \
         '.values + {session: $run[0].session, driverLabel: $run[0].driverLabel,
@@ -356,13 +365,14 @@ build_chats_address() {
 }
 
 # Asks the journal to let this terminal go on with the chat; a refusal, such as a chat open in another terminal, is
-# shown until Esc.
+# shown until Esc. A chat that is gone ends with 4, and shows nothing for a caller that goes on without it.
 request_continuation() {
     local origin=$1 key=$2 chat=$3 folder=$4 status
     status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
         --max-filesize 65536 --header 'Accept: application/json' --data-urlencode "machine=$(hostname)" \
         --output "$folder/continue.json" --write-out '%{http_code}' "$origin/terminal/chats/$chat/continue") || status=000
     [ "$status" = 200 ] && return 0
+    [ "$status" != 404 ] || [ "${MISSING_CHAT_IS_QUIET:-}" != yes ] || return 4
     show_refusal "$folder/continue.json"
     return 1
 }

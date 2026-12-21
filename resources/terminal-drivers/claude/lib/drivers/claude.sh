@@ -116,6 +116,16 @@ list_longest_transcripts() {
     done
 }
 
+# The run whose chat folder holds the copy of the session that went on the furthest; nothing for a session that never ran
+# in a chat: find_session_run <folder> <session id>
+find_session_run() {
+    local transcript
+    transcript=$(list_longest_transcripts "$1" "$2" | head -n 1)
+    case $transcript in "$JOURNAL_SERVER_FOLDER"/chats/*) ;; *) return 1 ;; esac
+    transcript=${transcript#"$JOURNAL_SERVER_FOLDER"/chats/}
+    printf '%s\n' "${transcript%%/*}"
+}
+
 # A transcript is read only from its last 64 KiB, whose first line may be cut.
 print_session_item() {
     local changed
