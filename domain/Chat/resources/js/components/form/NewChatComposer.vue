@@ -3,6 +3,7 @@ import { computed, onMounted, useTemplateRef } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import Textarea from "@components/form/Textarea.vue";
+import { takePastedFiles } from "@shared/transferredFiles";
 import { translate } from "@shared/translate";
 import ComposerAttach from "./ComposerAttach.vue";
 import ComposerFiles from "./ComposerFiles.vue";
@@ -53,6 +54,10 @@ function focus(): void {
     field.value?.focus();
 }
 
+function add(picked: File[]): void {
+    files.value = [...files.value, ...picked];
+}
+
 function send(): void {
     if (isReady.value) emit("send");
 }
@@ -97,11 +102,12 @@ defineExpose({
             :aria-label="PLACEHOLDER"
             class="block max-h-[40vh] w-full border-0 px-1 pt-0.5"
             @keydown.enter.exact.prevent="send"
+            @paste="takePastedFiles($event, add)"
         />
         <div class="flex min-w-0 items-center gap-0.5">
             <slot />
             <span class="ml-auto flex flex-none items-center gap-0.5">
-                <ComposerAttach @add="files = [...files, ...$event]" />
+                <ComposerAttach @add="add" />
                 <template v-if="insertion">
                     <PageComponent
                         :named="insertion"

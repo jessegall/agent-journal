@@ -164,3 +164,24 @@ it("holds a message with a key back until the key is taken out", async () => {
 
     expect(view.emitted("update:modelValue")).toEqual([["use  here"]]);
 });
+
+it("adds pasted files beside the ones it holds, and leaves pasted words to the field", async () => {
+    const [held, pasted] = [new File(["a"], "a.txt"), new File(["b"], "b.png")];
+    const view = mount(ChatComposer, { props: { ...props, files: [held] } });
+    const paste = (files: File[], text: string): Event =>
+        Object.assign(new Event("paste", { cancelable: true }), {
+            clipboardData: { files, getData: (type: string) => (type === "text/plain" ? text : "") },
+        });
+
+    const files = paste([pasted], "b.png");
+    view.get("textarea").element.dispatchEvent(files);
+
+    expect(files.defaultPrevented).toBe(true);
+    expect(view.emitted("update:files")).toEqual([[[held, pasted]]]);
+
+    const words = paste([], "Hello");
+    view.get("textarea").element.dispatchEvent(words);
+
+    expect(words.defaultPrevented).toBe(false);
+    expect(view.emitted("update:files")).toHaveLength(1);
+});

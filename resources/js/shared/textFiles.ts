@@ -1,6 +1,7 @@
 import { type Editor, Extension } from "@tiptap/core";
 import { Plugin, TextSelection, type Transaction } from "@tiptap/pm/state";
 import type { TextFileData } from "@generated/types/core";
+import { transferredFiles } from "./transferredFiles";
 
 declare module "@tiptap/core" {
     interface Commands<ReturnType> {
@@ -56,11 +57,11 @@ export const TextFiles = Extension.create<TextFilesOptions>({
     },
 });
 
-/** Whether what was pasted or dropped were files, which are then added. Copied words stay words. */
+/** Whether what was pasted or dropped were files, which are then added. */
 function taken(transfer: DataTransfer | null, add: (files: File[]) => void): boolean {
-    const files = [...(transfer?.files ?? [])];
+    const files = transferredFiles(transfer);
 
-    if (files.length === 0 || transfer?.getData("text/plain")) return false;
+    if (files.length === 0) return false;
 
     add(files);
 

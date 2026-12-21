@@ -10,6 +10,7 @@ import ComposerKeyLine from "./ComposerKeyLine.vue";
 import ComposerLine from "./ComposerLine.vue";
 import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
 import { useMessageKeys } from "../../composables/useMessageKeys";
+import { takePastedFiles } from "@shared/transferredFiles";
 import { translate } from "@shared/translate";
 
 /**
@@ -238,6 +239,7 @@ defineExpose({
                 :class="isExpanded ? 'col-span-3 col-start-1 row-start-1' : 'col-start-2'"
                 @keydown.enter.exact.prevent="send"
                 @keydown.escape="pressEscape"
+                @paste="takePastedFiles($event, addPicked)"
             />
             <template v-if="isActionShown">
                 <IconButton
