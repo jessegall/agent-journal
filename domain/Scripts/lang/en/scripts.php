@@ -25,7 +25,7 @@ return [
 
     // ----------[ Chat Start ]----------
 
-    'chat_start.placeholder' => 'What must this script do?',
+    'chat_start.placeholder' => 'Describe the script',
     'chat_start.purpose' => 'Say what this script must do. An agent writes it and tests it. Nothing runs until you save it.',
     'chat_start.title' => 'Write a script',
 
