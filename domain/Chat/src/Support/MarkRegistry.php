@@ -122,6 +122,10 @@ final readonly class MarkRegistry
      */
     public function dialogHeightOf(ChatMarkResource $mark): DialogHeight
     {
+        if ($mark->toolCallId->isDefined()) {
+            return DialogHeight::Middle;
+        }
+
         return $mark->markKey
             ->flatMap($this->toolMarks->markWithKey(...))
             ->flatMap(static fn (ToolMark $toolMark): Option => $toolMark->dialog())

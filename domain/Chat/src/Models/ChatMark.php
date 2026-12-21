@@ -422,7 +422,7 @@ final class ChatMark extends RootModel
         $subject = InboxSubject::of($this->inbox_id);
 
         return $this->tool_call_id->flatMap(
-            static fn (string $callId): Option => $runs->toolCallOf($subject, [ToolType::Read], $callId),
+            static fn (string $callId): Option => $runs->toolCallOf($subject, ToolType::cases(), $callId),
         );
     }
 

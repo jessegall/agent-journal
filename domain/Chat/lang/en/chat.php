@@ -173,6 +173,8 @@ return [
     'frontend.agent_menu.no_profile' => 'No profile',
     'frontend.agent_menu.none_found' => 'No model has that name',
     'frontend.agent_menu.profile' => 'Profile',
+    'frontend.list.mark_facts.input' => 'Input',
+    'frontend.list.mark_facts.output' => 'Output',
     'frontend.new_chat.placeholder' => 'What do you want to work on?',
     'frontend.new_chat.send' => 'Send',
     'frontend.new_chat.no_account' => 'Add an account to start a chat.',

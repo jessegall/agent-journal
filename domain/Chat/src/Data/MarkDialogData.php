@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Drivers\Dto\WebPage;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
 use Domain\Chat\Resources\ChatMarkResource;
@@ -33,6 +33,8 @@ final class MarkDialogData extends JournalData
      * @param  bool  $isRunning
      * @param  Option<string>  $status  what became of what the mark stands for, in words; none when it says nothing of that
      * @param  list<WebPageData>  $webPages  the pages a search on the web found
+     * @param  Option<string>  $input  everything the tool of the mark was given, as JSON text; none for another mark
+     * @param  Option<string>  $output  everything the tool answered, as JSON text; none while it has not finished
      */
     public function __construct(
         #[Ulid]
@@ -47,6 +49,8 @@ final class MarkDialogData extends JournalData
         public readonly Option $status = new None(),
         #[DataCollectionOf(WebPageData::class)]
         public readonly array $webPages = [],
+        public readonly Option $input = new None(),
+        public readonly Option $output = new None(),
     ) {}
 
     /**
@@ -129,15 +133,16 @@ final class MarkDialogData extends JournalData
     }
 
     /**
-     * The same dialog with the pages on the web the tool found.
-     *
-     * @param  list<WebPage>  $pages
-     * @return self
+     * The same dialog with what the tool of the mark was given and answered, and the pages on the web it found.
      */
-    public function withWebPages(array $pages): self
+    public function withToolCall(DriverRunToolCall $call): self
     {
-        $webPages = array_values(WebPageData::collect($pages));
+        $webPages = array_values(WebPageData::collect($call->webPages));
 
-        return clone ($this, ['webPages' => $webPages]);
+        return clone ($this, [
+            'webPages' => $webPages,
+            'input' => new Some($call->input),
+            'output' => $call->output,
+        ]);
     }
 }

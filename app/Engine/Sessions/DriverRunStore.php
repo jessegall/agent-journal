@@ -8,7 +8,6 @@ use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
@@ -52,12 +51,9 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function toolCallOf(string $subject, array $types, string $requestId): Option
     {
-        $runs = DriverRun::query()->withSubject($subject)->withHookCall($requestId)->get();
-        $calls = $runs->flatMap(static fn (DriverRun $run): array => $run->toolCallsOfTypes($types, self::READ_LIMIT));
+        $run = DriverRun::query()->withSubject($subject)->withHookCall($requestId)->option();
 
-        return Option::fromValue(
-            $calls->first(static fn (DriverRunToolCall $call): bool => $call->request->id === $requestId),
-        );
+        return $run->flatMap(static fn (DriverRun $found): Option => $found->toolCallOfRequest($types, $requestId));
     }
 
     /**

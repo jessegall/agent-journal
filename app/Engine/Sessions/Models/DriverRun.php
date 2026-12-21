@@ -525,7 +525,32 @@ final class DriverRun extends RootModel
      */
     public function toolCallsOfTypes(array $types, int $limit): array
     {
-        $requests = $this->getNewestToolRequests($types, $limit);
+        return $this->toolCallsOf($this->getNewestToolRequests($types, $limit));
+    }
+
+    /**
+     * The tool of one of the types the run used in the request, with the hook call made when it finished; none for a request
+     * of another type or another run.
+     *
+     * @param  list<ToolType>  $types
+     * @param  string  $requestId
+     * @return Option<DriverRunToolCall>
+     */
+    public function toolCallOfRequest(array $types, string $requestId): Option
+    {
+        $requests = $this->hookCalls()->whereKey($requestId)->whereIn('tool_type', $types)->get();
+
+        return Option::fromValue(array_first($this->toolCallsOf($requests)));
+    }
+
+    /**
+     * The tool of each request, with the hook call made when it finished.
+     *
+     * @param  Collection<int, DriverRunHookCall>  $requests
+     * @return list<DriverRunToolCall>
+     */
+    private function toolCallsOf(Collection $requests): array
+    {
         $callIds = $requests->flatMap(self::driverCallIdsOf(...))->unique()->values()->all();
         $matcher = new ToolCallMatcher($this->getToolCallsWithDriverIds($callIds)->values()->all());
         $calls = [];

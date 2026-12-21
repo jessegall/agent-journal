@@ -775,6 +775,28 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('dialog.webPages.0.site', 'vite.dev'));
     }
 
+    public function test_the_mark_of_a_tool_opens_with_what_it_was_given_and_answered_also_when_many_came_after(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $runId = $this->workInRun($actor, $chat->id)->id;
+        $tool = 'mcp__journal__shell_classifications_create';
+
+        $this->finishTool($runId, 'toolu_1', ['segment' => 'cut -c1-140'], ['shape' => 'cut'], $tool, ToolType::Journal);
+
+        $mark = ChatMark::query()->inInbox($chat->id)->firstOrFail();
+
+        for ($number = 0; $number < 51; $number++) {
+            $this->useTool($runId, $tool, ToolType::Journal);
+        }
+
+        $dialog = DialogReferenceData::forRecord(MarkDialog::class, $mark->id);
+
+        $this->assertDialog("/chats/{$chat->id}", $dialog, fn (AssertableInertia $read) => $read
+            ->where('dialog.input', static fn (string $input): bool => str_contains($input, 'cut -c1-140'))
+            ->where('dialog.output', static fn (string $output): bool => str_contains($output, 'shape')));
+    }
+
     public function test_a_tab_counts_the_messages_the_viewer_has_not_read(): void
     {
         $different = $this->actor();

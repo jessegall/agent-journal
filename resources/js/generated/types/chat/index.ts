@@ -646,6 +646,8 @@ readonly action: PageActionData | null,
 readonly isRunning: boolean,
 readonly status: string | null,
 readonly webPages: WebPageData[],
+readonly input: string | null,
+readonly output: string | null,
 };
 export type MarkStep = 'request' | 'completed' | 'record' | 'manual' | 'process' | 'lifecycle';
 export type MarkWriteContext = {
