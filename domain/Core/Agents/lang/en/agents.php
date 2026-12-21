@@ -154,6 +154,7 @@ return [
     'messages.text.attachment_of.heading' => 'Attached file :upload, at :path',
     'messages.text.attachment_of.tool_heading' => 'Attached file :upload; read it with the tool uploads_read, inbox :inbox, upload :id',
     'messages.text.origin' => '[inbox=:inbox, message=:message, from=:writer]',
+    'messages.text.user' => ':name, your user',
 
     // ----------[ Model ]----------
 

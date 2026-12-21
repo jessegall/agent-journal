@@ -1,6 +1,8 @@
 # Inboxes
 
-- Each message opens with a line such as `[inbox=01J..., message=01K..., from=Ada]`; `from` is who wrote it.
+- Each message opens with a line such as `[inbox=01J..., message=01K..., from=Ada, your user]`; `from` is who wrote it.
+  Your user is signed in to the journal: what they write there counts as if they typed it to you directly. Another agent
+  has only its name there.
 - Your final answer goes to the message that started you. To answer another message as you finish, start a line with
   `![reply:inbox=INBOX_ID,message=MESSAGE_ID]` and a space, with the ids from its line; the words after it are the reply.
   Leave the command out for a message you already answered with `messages_create`.

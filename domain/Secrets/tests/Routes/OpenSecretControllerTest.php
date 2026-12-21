@@ -13,6 +13,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Secrets\Http\Controllers\OpenSecretController;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -90,10 +91,12 @@ final class OpenSecretControllerTest extends EngineTestCase
     }
 
     /**
-     * Asks for the value as the program that runs the agent's command does.
+     * Asks for the value as the program that runs the agent's command does, which no user is signed in to.
      */
     private function open(string $secretId): TestResponse
     {
+        Auth::logout();
+
         return $this->post("/secret-values/{$secretId}", headers: ['Authorization' => 'Bearer '.self::TOKEN]);
     }
 }

@@ -45,7 +45,13 @@ final readonly class MessageTextWriter
 
         $subject = $this->records->lineOf($inboxId);
         $files = $this->filesOf($messages, $reader);
-        $names = $this->names->namesOf($messages->pluck('actorId')->values()->all());
+        $writerIds = $messages->pluck('actorId')->unique()->values()->all();
+        $names = $this->names->namesOf($writerIds);
+        $agentIds = Agent::query()->forActorIds($writerIds)->pluck('actor_id')->all();
+
+        foreach (array_diff($writerIds, $agentIds) as $userId) {
+            $names[$userId] = __('agents.messages.text.user', ['name' => $names[$userId]]);
+        }
 
         $texts = $messages->map(static function (MessageContract $message) use ($names, $files, $subject): string {
             return self::textOf($message, $names[$message->actorId], $files, $subject);
@@ -55,7 +61,7 @@ final readonly class MessageTextWriter
     }
 
     /**
-     * A message as an agent reads it, under a line naming its inbox, its id and who wrote it, with the message it answers as Markdown quote lines and its files.
+     * A message as an agent reads it, under a line naming its inbox, its id and who wrote it, a user as the agent's own, with the message it answers as Markdown quote lines and its files.
      *
      * @param  MessageContract  $message
      * @param  string  $writerName
