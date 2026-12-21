@@ -17,7 +17,7 @@ use Illuminate\Http\Response;
 
 /**
  * Gives the waiter beside a driver in a terminal the line that starts a turn of the driver, an interrupt when the
- * user stopped its turn, or no content while no work waits for its agent.
+ * user stopped its turn, or no content while no work waits for its agent or it works on a turn.
  */
 final readonly class WakeTerminalDriverController
 {
@@ -39,6 +39,11 @@ final readonly class WakeTerminalDriverController
     public function __invoke(Request $request): Response
     {
         $run = ActAsDriverRun::runOf($request);
+
+        if ($run->isWorkingOnTurn()) {
+            return self::noLine();
+        }
+
         $call = HookCall::ofHookType(HookType::WakeRequested);
         $reply = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
 
@@ -50,6 +55,14 @@ final readonly class WakeTerminalDriverController
             return $this->waitingLine($run, $line);
         }
 
+        return self::noLine();
+    }
+
+    /**
+     * No line: nothing waits, or the driver takes what waits with its next hook call.
+     */
+    private static function noLine(): Response
+    {
         return new Response(status: Response::HTTP_NO_CONTENT);
     }
 

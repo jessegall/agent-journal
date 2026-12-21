@@ -40,6 +40,7 @@ use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Sessions\ToolCallMatcher;
 use App\Engine\States\Enums\HookType;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -139,6 +140,12 @@ final class DriverRun extends RootModel
         HookType::SubagentStarted,
         HookType::SubagentStopped,
     ];
+
+    /**
+     * How long an open turn may report nothing before it counts as interrupted: a driver stopped with Escape reports no
+     * stop.
+     */
+    private const int SILENT_TURN_MINUTES = 3;
 
     protected $attributes = [
         'is_ended' => false,
@@ -451,6 +458,20 @@ final class DriverRun extends RootModel
         }
 
         return $this->firstNewestHookCall()->map(self::isTurnCall(...))->getOrElse(false);
+    }
+
+    /**
+     * Whether the driver works on a turn now, so its next hook call is soon to come: the turn is open and reported
+     * something in the last minutes.
+     */
+    public function isWorkingOnTurn(): bool
+    {
+        $silentSince = CarbonImmutable::now()->subMinutes(self::SILENT_TURN_MINUTES);
+        $newest = $this->firstNewestHookCall()->filter(
+            static fn (DriverRunHookCall $call): bool => $silentSince->isBefore($call->created_at),
+        );
+
+        return $newest->isDefined() && $this->isTurnOpen();
     }
 
     /**
