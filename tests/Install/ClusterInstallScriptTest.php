@@ -184,6 +184,25 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertSame('journal-tls', $values['ingress']['tlsSecret']);
     }
 
+    public function test_a_certificate_that_is_refused_is_said_with_when_the_next_one_can_come(): void
+    {
+        $reason = 'Failed to create Order: 429 rateLimited: too many certificates (5), retry after 2026-12-22 22:05:59 UTC: see';
+
+        $docker = $this->clusterAnswering([
+            'get clusterissuers -o jsonpath={.items[0].metadata.name}' => 'letsencrypt',
+            'get certificate journal-tls -o json' => '\'{"status":{"conditions":[{"type":"Ready","status":"False"}]}}\'',
+            'get orders.acme.cert-manager.io -o json' => "'{\"items\":[{\"status\":{\"state\":\"errored\",\"reason\":\"{$reason}\"}}]}'",
+        ]);
+
+        $docker->addExecutable('helm', self::VALUES_KEEPING_HELM);
+        $this->publishRelease($docker);
+
+        $run = $this->install($docker, ['JOURNAL_DOMAIN' => 'journal.example.com']);
+        $time = [':time' => '2026-12-22 22:05:59 UTC'];
+
+        $this->assertStringContainsString(strtr($this->terminalText('install.certificate_limit'), $time), $run->output);
+    }
+
     public function test_the_install_keeps_a_folder_from_which_the_journal_updates_itself(): void
     {
         $docker = $this->localCluster();
@@ -353,6 +372,23 @@ final class ClusterInstallScriptTest extends EngineTestCase
      */
     private function valuesWith(array $answers, array $settings = []): array
     {
+        $docker = $this->clusterAnswering($answers);
+
+        $docker->addExecutable('helm', self::VALUES_KEEPING_HELM);
+
+        $this->publishRelease($docker);
+        $this->install($docker, $settings);
+
+        return json_decode((string) file_get_contents("{$docker->home}/chart-values.json"), true);
+    }
+
+    /**
+     * A local cluster whose kubectl gives these answers to the calls that end so, and the recorded ones to every other.
+     *
+     * @param  array<string, string>  $answers
+     */
+    private function clusterAnswering(array $answers): RecordedDocker
+    {
         $docker = $this->localCluster();
         $cases = '';
 
@@ -365,12 +401,8 @@ final class ClusterInstallScriptTest extends EngineTestCase
         rename("{$docker->home}/bin/kubectl", "{$docker->home}/recorded/kubectl");
 
         $docker->addExecutable('kubectl', "#!/bin/sh\ncase \"$*\" in\n{$cases}    *' apply '* | *' run '*) exit 0 ;;\nesac\nexec \"\$HOME/recorded/kubectl\" \"$@\"\n");
-        $docker->addExecutable('helm', self::VALUES_KEEPING_HELM);
 
-        $this->publishRelease($docker);
-        $this->install($docker, $settings);
-
-        return json_decode((string) file_get_contents("{$docker->home}/chart-values.json"), true);
+        return $docker;
     }
 
     /**

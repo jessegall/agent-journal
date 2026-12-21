@@ -93,6 +93,9 @@ existing.removing_unfinished	Removing the unfinished install in :folder.
 existing.returning	The install did not finish. Starting the journal in :folder again.
 existing.undeleted	The old journal could not be deleted. Run docker compose down --volumes in :folder, then delete that folder.
 hook.settings_opening	The settings are opening.
+install.certificate_late	The certificate of your domain is not there yet. Your browser warns until it is; look again in a few minutes.
+install.certificate_limit	Let's Encrypt gives no more certificates for this domain until :time, as it had five in a week. Your browser warns until then.
+install.certificate_refused	The certificate of your domain was refused, so your browser warns: :reason
 install.cluster_folder_taken	The folder :folder holds something else, so this journal cannot update itself: run this again with JOURNAL_FOLDER naming a free folder.
 install.cluster_images_unbuilt	The journal's images could not be built.
 install.cluster_images_unloaded	The cluster cannot get the journal's images: name a registry it pulls from with JOURNAL_IMAGE_REGISTRY, or install on the machine of a single-node cluster.
