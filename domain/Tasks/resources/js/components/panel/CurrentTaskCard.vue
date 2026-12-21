@@ -67,7 +67,7 @@ onUnmounted(() => window.clearTimeout(timer));
 
 <template>
     <section
-        class="mx-2 mt-2 mb-2.5 overflow-hidden rounded-card border transition-colors duration-180 motion-reduce:transition-none"
+        class="mx-2 mt-2 mb-2.5 flex-none overflow-hidden rounded-card border transition-colors duration-180 motion-reduce:transition-none"
         :class="isAlive ? 'current-task-alive' : 'border-border bg-bg'"
         :aria-label="heading"
         data-current-task

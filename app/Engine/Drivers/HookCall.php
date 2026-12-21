@@ -184,7 +184,24 @@ final readonly class HookCall
     {
         $isTool = $this->isOf(HookType::ToolRequested) || $this->isOf(HookType::ToolFinished);
 
-        return $isTool && self::driverId($this->payload[self::SUBAGENT_ID] ?? null)->isDefined();
+        return $isTool && $this->isAboutSubagent();
+    }
+
+    /**
+     * Whether a subagent of the agent's driver starts its session, such as again after its own context was compacted; the
+     * session of the agent itself goes on.
+     */
+    public function isSubagentStart(): bool
+    {
+        return $this->isOf(HookType::SessionStarted) && $this->isAboutSubagent();
+    }
+
+    /**
+     * Whether the driver names a subagent of its own in the call.
+     */
+    private function isAboutSubagent(): bool
+    {
+        return self::driverId($this->payload[self::SUBAGENT_ID] ?? null)->isDefined();
     }
 
     /**
@@ -225,7 +242,7 @@ final readonly class HookCall
         $reported = $this->payload[self::TEXTS] ?? [];
         $ages = array_filter(array_column(is_array($reported) ? $reported : [], 'secondsAgo'), is_int(...));
 
-        return Option::when($ages !== [], static fn() => now()->subSeconds(max(0, min($ages))));
+        return Option::when($ages !== [], static fn () => now()->subSeconds(max(0, min($ages))));
     }
 
     /**
