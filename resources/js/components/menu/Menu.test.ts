@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { h } from "vue";
+import { defineComponent, h, ref } from "vue";
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { template: "<a><slot /></a>" },
@@ -186,6 +186,35 @@ describe("Menu", () => {
         await view.get('[role="menu"]').trigger("keydown", { key: "Escape" });
 
         expect(document.activeElement).toBe(invoker);
+    });
+
+    it("gives the focus to the first item once the items of an open menu come in", async () => {
+        const isRead = ref(false);
+        const view = mount(
+            defineComponent({
+                setup(_, { expose }) {
+                    const inner = ref<InstanceType<typeof Menu> | null>(null);
+                    const Late = defineComponent(
+                        () => () => (isRead.value ? h("button", { role: "menuitem" }, "Reply") : h("p", "Loading")),
+                    );
+
+                    expose({ open: () => inner.value?.openAtPoint(0, 0, document.body) });
+
+                    return () =>
+                        h(Menu, { ref: inner, label: "Menu", external: true, keepsOpenWithoutItems: true }, () =>
+                            h(Late),
+                        );
+                },
+            }),
+            { attachTo: document.body },
+        );
+
+        (view.vm as unknown as { open: () => void }).open();
+        await flushPromises();
+        isRead.value = true;
+        await flushPromises();
+        await vi.waitFor(() => expect(document.activeElement?.textContent).toBe("Reply"));
+        view.unmount();
     });
 
     it("closes when the focus leaves it", async () => {

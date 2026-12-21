@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
-import { onUpdated, ref, useTemplateRef } from "vue";
+import { onBeforeUnmount, onUpdated, ref, useTemplateRef } from "vue";
 import { useMenuKeys } from "@/composables/useMenuKeys";
 import Icon from "@components/icon/Icon.vue";
 import MenuBody from "@components/menu/MenuBody.vue";
@@ -63,6 +63,7 @@ const panel = useTemplateRef<HTMLElement>("panel");
 const point = ref<{ x: number; y: number } | undefined>(undefined);
 const invoker = ref<HTMLElement | null>(null);
 let firstFocus: MenuEnd = START;
+const lateItems = new MutationObserver(focusLateItems);
 
 // ----------[ Composables ]----------
 
@@ -86,6 +87,8 @@ onUpdated(() => {
     }
 });
 
+onBeforeUnmount(() => lateItems.disconnect());
+
 // ----------[ Methods ]----------
 
 function openAt(position: MenuEnd): void {
@@ -102,8 +105,23 @@ function openAt(position: MenuEnd): void {
 }
 
 function focusShown(): void {
-    focusAt(firstFocus);
+    const position = firstFocus;
+
     firstFocus = START;
+    focusAt(position);
+
+    // The items of a menu the server sends come in once it stands open.
+    if (items().length > 0 || panel.value === null) return;
+
+    lateItems.disconnect();
+    lateItems.observe(panel.value, { subtree: true, childList: true });
+}
+
+function focusLateItems(): void {
+    if (items().length === 0) return;
+
+    lateItems.disconnect();
+    if (isOpen.value) focusAt(START);
 }
 
 function openWithArrow(event: KeyboardEvent, position: MenuEnd): void {
