@@ -25,7 +25,7 @@ return [
 
     'creation_forms.label.brief' => 'Brief',
     'creation_forms.label.title' => 'Title',
-    'creation_forms.placeholder.brief' => 'The goal, and how you know it is reached',
+    'creation_forms.placeholder.brief' => 'Goal and success criteria',
     'creation_forms.placeholder.title' => 'What the plan is for',
     'creation_forms.submit' => 'Create plan',
     'creation_forms.title' => 'New plan',
