@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Unit;
 
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -40,6 +42,25 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'Count again.'));
 
         $this->assertSame(SubagentStatus::Waiting, $this->progressOf($child)->status);
+    }
+
+    public function test_a_subagent_does_not_run_while_only_its_parent_works_in_their_inbox(): void
+    {
+        Queue::fake();
+
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'nine'));
+
+        $runs = $this->createStub(DriverRunStore::class);
+
+        $runs->method('workingSubjectsOf')->willReturn([InboxSubject::of($inboxId)]);
+        $runs->method('workingActorIds')->willReturnOnConsecutiveCalls([$parent->actorId()], [$child->actorId()]);
+
+        $this->app->instance(DriverRunStore::class, $runs);
+
+        $this->assertSame(SubagentStatus::Finished, $this->progressOf($child)->status);
+        $this->assertSame(SubagentStatus::Running, $this->progressOf($child)->status);
     }
 
     public function test_an_agent_that_is_no_subagent_is_left_out(): void

@@ -106,10 +106,13 @@ final readonly class SubagentProgressReader
         $assignments = AgentAssignment::query()->forChildren($agentIds)->get()->load(['message', 'newestMessage']);
 
         $workingSubjects = $this->runs->workingSubjectsOf(self::subjectsOf($assignments));
+        $workingIds = $this->runs->workingActorIds();
         $progress = [];
 
         foreach ($assignments as $assignment) {
-            $isWorking = in_array(InboxSubject::of($assignment->inbox_id), $workingSubjects, true);
+            // The one who gave the work also works in this inbox, while it reads the answer.
+            $isWorking = in_array(InboxSubject::of($assignment->inbox_id), $workingSubjects, true)
+                && in_array($assignment->child_actor_id, $workingIds, true);
 
             $progress[$assignment->child_id] = SubagentProgress::ofJournal($assignment, $isWorking);
         }
