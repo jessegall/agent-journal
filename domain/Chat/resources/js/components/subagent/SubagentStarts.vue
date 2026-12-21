@@ -9,7 +9,7 @@ import { useNewSubagents } from "../../composables/useNewSubagents";
 import SubagentCube from "./SubagentCube.vue";
 import SubagentStartWords from "./SubagentStartWords.vue";
 import { inkOf } from "./subagentInk";
-import { jobBeside } from "./subagentTitle";
+import { jobBelow } from "./subagentTitle";
 
 /**
  * The subagents an agent started, each as a cube on a plate of its own beside its name, its job and how it is doing;
@@ -46,10 +46,10 @@ const starts = computed(() =>
         const message = entry.subagentMessage!;
         const state = props.states.find(({ agentId }) => agentId === message.agentId) ?? message.state;
         const time = timeOf(state);
-        const job = jobBeside(message.name, message.title, entry.text);
+        const job = jobBelow(`${message.name} ${state?.facts}`, message.title, entry.text);
         const words = [job, state?.label, time].filter(Boolean).join(". ");
 
-        return { entry, state, time, mark: message.mark, spoken: `${message.name}: ${words}` };
+        return { entry, state, job, time, mark: message.mark, spoken: `${message.name}: ${words}` };
     }),
 );
 
@@ -103,7 +103,13 @@ function waitOf(place: number): Record<string, string> {
             :status="only.state?.status ?? null"
             :is-new="isFrameNew"
         />
-        <SubagentStartWords data-start-words :entry="only.entry" :state="only.state" :time="only.time" />
+        <SubagentStartWords
+            data-start-words
+            :entry="only.entry"
+            :state="only.state"
+            :job="only.job"
+            :time="only.time"
+        />
         <Icon
             name="chevron"
             :size="14"
@@ -134,7 +140,7 @@ function waitOf(place: number): Record<string, string> {
         </div>
         <ul class="divide-y divide-line">
             <li
-                v-for="({ entry, state, time, spoken }, place) in starts"
+                v-for="({ entry, state, job, time, spoken }, place) in starts"
                 :key="entry.id"
                 :style="waitOf(place)"
                 :data-new="newIds.has(entry.id) || undefined"
@@ -148,7 +154,14 @@ function waitOf(place: number): Record<string, string> {
                     data-subagent-start
                     :data-status="state?.status"
                 >
-                    <SubagentStartWords data-start-words is-line :entry="entry" :state="state" :time="time" />
+                    <SubagentStartWords
+                        data-start-words
+                        is-line
+                        :entry="entry"
+                        :state="state"
+                        :job="job"
+                        :time="time"
+                    />
                     <Icon name="chevron" :size="14" class="flex-none text-text-4" />
                 </Link>
             </li>

@@ -2,7 +2,6 @@
 import { computed } from "vue";
 import Chip from "@components/display/Chip.vue";
 import type { ChatEntryData, SubagentStateData } from "@generated/types/chat";
-import { jobBeside } from "./subagentTitle";
 
 /**
  * What stands beside the cube of a subagent: its name, where it runs, what it runs on, its job, and what it does now or
@@ -14,6 +13,7 @@ import { jobBeside } from "./subagentTitle";
 const props = defineProps<{
     entry: ChatEntryData;
     state: SubagentStateData | null;
+    job: string | null;
     time: string;
     isLine?: boolean;
 }>();
@@ -26,7 +26,6 @@ const DOTS: Partial<Record<SubagentStateData["status"], string>> = {
 // ----------[ Computed ]----------
 
 const message = computed(() => props.entry.subagentMessage!);
-const job = computed(() => jobBeside(message.value.name, message.value.title, props.entry.text));
 </script>
 
 <template>
@@ -44,7 +43,14 @@ const job = computed(() => jobBeside(message.value.name, message.value.title, pr
                 </Chip>
             </template>
         </span>
-        <span v-if="state" class="[overflow-wrap:anywhere]" data-subagent-facts>{{ state.facts }}</span>
+        <span
+            v-if="state"
+            class="[overflow-wrap:anywhere]"
+            :class="isLine ? 'truncate' : 'line-clamp-2'"
+            data-subagent-facts
+        >
+            {{ state.facts }}
+        </span>
         <span
             v-if="job"
             class="text-body [overflow-wrap:anywhere] text-text-2"
