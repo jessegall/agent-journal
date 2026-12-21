@@ -94,6 +94,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readableBy(\App\Engine\Actors\Contracts\Actor $viewer, \Domain\Core\Inboxes\Contracts\InboxContract $inbox)
  * @method static \App\Engine\Domains\ModelQuery<static> summaries()
+ * @method static \App\Engine\Domains\ModelQuery<static> subagentMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withOccurrence(string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBefore(\App\Engine\Domains\ChronologicalPosition $before)
@@ -155,6 +156,7 @@ final class ChatMark extends RootModel
 
     /**
      * Creates the chat mark of the actor in an inbox, showing a tool call when it is given one.
+     * A record already shown in that inbox keeps its original mark.
      *
      * @param  Actor  $actor
      * @param  InboxContract  $inbox
@@ -171,6 +173,14 @@ final class ChatMark extends RootModel
         CreateChatMarkData $data,
     ): self {
         self::assertWrittenBy($writer, $inbox, $data);
+
+        if ($data->type->is(ChatMarkType::Record)) {
+            $record = RecordReference::fromText($data->subject);
+
+            foreach (self::query()->inInbox($inbox->id)->forRecord($record)->option() as $shown) {
+                return $shown;
+            }
+        }
 
         $mark = self::linkedTo($actor, $inbox, $toolCall);
 
@@ -761,6 +771,19 @@ final class ChatMark extends RootModel
     protected function messageBoxes(Builder $query): void
     {
         $query->where('type', ChatMarkType::AgentMessages);
+    }
+
+    /**
+     * The given subagent message marks in the order they were written.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $messageIds
+     * @return void
+     */
+    #[Scope]
+    protected function subagentMessages(Builder $query, array $messageIds): void
+    {
+        $query->where('type', ChatMarkType::SubagentMessage)->whereIn('subject', $messageIds)->oldest()->oldest('id');
     }
 
     /**

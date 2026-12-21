@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Layouts\Concerns;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Events\PresenceEvent;
+use App\Engine\Records\Contracts\MomentEvent;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
@@ -126,7 +127,10 @@ trait HasConversation
     #[Optional]
     #[KeptValue('inbox')]
     #[TypeScriptType(Option::class.'<'.ChatEntryListData::class.'>')]
-    #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: [
+        ...ChatPageLayout::CONVERSATION_EVENTS,
+        MomentEvent::class,
+    ])]
     public LiveProp|Option $newestEntries;
 
     /**

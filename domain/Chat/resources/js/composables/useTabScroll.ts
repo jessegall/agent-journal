@@ -3,12 +3,12 @@ import { useFollowBottom } from "@shared/useFollowBottom";
 
 /**
  * Where a reader stands after a change of tab: a tab begins right under the row of tabs once that row stands at the top,
- * and the tab that is read from its end, such as a terminal, opens there and follows what is added to it.
+ * and tabs read from their end open there and follow what is added to them.
  */
 export function useTabScroll<Tab>(
     tabs: Ref<HTMLElement | null>,
     active: Ref<Tab>,
-    readFromEnd: Tab,
+    readFromEnd: readonly Tab[],
     content: () => unknown,
 ): void {
     const followed = shallowRef<HTMLElement | null>(null);
@@ -18,7 +18,7 @@ export function useTabScroll<Tab>(
 
         const row = tabs.value;
         const pane = row?.closest<HTMLElement>("[data-reader-scroll]") ?? null;
-        const isReadFromEnd = active.value === readFromEnd;
+        const isReadFromEnd = readFromEnd.includes(active.value);
 
         followed.value = isReadFromEnd ? pane : null;
 

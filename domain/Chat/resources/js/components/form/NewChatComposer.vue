@@ -1,78 +1,38 @@
 <script setup lang="ts">
-import { computed, onMounted, useTemplateRef } from "vue";
-import IconButton from "@components/button/IconButton.vue";
-import PageComponent from "@components/layout/PageComponent.vue";
-import Textarea from "@components/form/Textarea.vue";
-import { takePastedFiles } from "@shared/transferredFiles";
+import { useTemplateRef } from "vue";
 import { translate } from "@shared/translate";
-import ComposerAttach from "./ComposerAttach.vue";
-import ComposerFiles from "./ComposerFiles.vue";
-import ComposerInsertedLine from "./ComposerInsertedLine.vue";
-import ComposerKeyLine from "./ComposerKeyLine.vue";
-import { useMessageKeys } from "../../composables/useMessageKeys";
+import ComposerInput from "./ComposerInput.vue";
 
 /**
- * The one field a new chat starts from: the first message, its files, and below it what the chat runs on, with the
- * button that sends.
+ * The first message and the toolbar that sets up the new chat.
  */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     isSending: boolean;
     isSendable: boolean;
 }>();
 
-const emit = defineEmits<{
-    send: [];
-}>();
-
+const emit = defineEmits<{ send: [] }>();
 const body = defineModel<string>("body", { required: true });
 const files = defineModel<File[]>("files", { required: true });
-
 const PLACEHOLDER = translate("chat.frontend.new_chat.placeholder");
+const SEND_LABEL = translate("chat.frontend.new_chat.send");
 
 // ----------[ State ]----------
 
-const field = useTemplateRef<InstanceType<typeof Textarea>>("field");
-
-// ----------[ Composables ]----------
-
-const { insertion, foundKey, isInsertionOpen, insert, removeFoundKey } = useMessageKeys(body, field);
-
-// ----------[ Computed ]----------
-
-const hasContent = computed(() => body.value.trim() !== "" || files.value.length > 0);
-const isReady = computed(() => hasContent.value && foundKey.value === null && props.isSendable && !props.isSending);
-
-// ----------[ Lifecycle ]----------
-
-onMounted(focus);
+const input = useTemplateRef<InstanceType<typeof ComposerInput>>("input");
 
 // ----------[ Methods ]----------
 
 function focus(): void {
-    field.value?.focus();
-}
-
-function add(picked: File[]): void {
-    files.value = [...files.value, ...picked];
-    focus();
-}
-
-function send(): void {
-    if (isReady.value) emit("send");
-}
-
-function remove(index: number): void {
-    files.value = files.value.filter((_, position) => position !== index);
+    input.value?.focus();
 }
 
 // ----------[ Exports ]----------
 
-defineExpose({
-    focus,
-});
+defineExpose({ focus });
 </script>
 
 <template>
@@ -80,56 +40,33 @@ defineExpose({
         :aria-label="PLACEHOLDER"
         class="flex w-full flex-col gap-2 rounded-composer border border-border-2 bg-raised p-2.5 focus-within:border-border-3"
         data-new-chat-composer
-        @submit.prevent="send"
+        @submit.prevent="input?.send()"
     >
-        <template v-if="files.length > 0"><ComposerFiles :files="files" @remove-file="remove" /></template>
-        <template v-if="foundKey !== null">
-            <ComposerKeyLine
-                class="mx-1"
-                :is-savable="insertion !== null"
-                @remove="removeFoundKey"
-                @save="isInsertionOpen = true"
-            />
-        </template>
-        <ComposerInsertedLine :text="body" />
-        <Textarea
-            ref="field"
-            v-model="body"
-            bare
-            grows
-            size="body"
-            name="body"
-            :rows="2"
-            :readonly="isSending"
+        <ComposerInput
+            ref="input"
+            v-model:body="body"
+            v-model:files="files"
             :placeholder="PLACEHOLDER"
-            :aria-label="PLACEHOLDER"
-            class="block max-h-[40vh] w-full border-0 px-1 pt-0.5"
-            @keydown.enter.exact.prevent="send"
-            @paste="takePastedFiles($event, add)"
-        />
-        <div class="flex min-w-0 items-center gap-0.5">
-            <slot />
-            <span class="ml-auto flex flex-none items-center gap-0.5">
-                <ComposerAttach @add="add" />
-                <template v-if="insertion">
-                    <PageComponent
-                        :named="insertion"
-                        v-model:open="isInsertionOpen"
-                        :found-key="foundKey"
-                        @insert="insert"
-                    />
-                </template>
-                <IconButton
-                    icon="enter"
-                    size="lg"
-                    :label="translate('chat.frontend.new_chat.send')"
-                    :strong="isReady"
-                    :busy="isSending"
-                    :disabled="!isReady && !isSending"
-                    data-new-chat-send
-                    @click="send"
-                />
-            </span>
-        </div>
+            :send-label="SEND_LABEL"
+            :is-sending="isSending"
+            idle-action="send"
+            :rows="2"
+            :is-readonly="isSending"
+            :is-sendable="isSendable"
+            disables-unavailable
+            files-class="order-first"
+            key-line-class="mx-1"
+            grid-class="grid-cols-[minmax(0,1fr)_auto_auto] gap-x-0.5 gap-y-2"
+            :controls="[
+                { part: 'field', class: 'col-span-3 col-start-1 row-start-1 max-h-[40vh] px-1 pt-0.5' },
+                { part: 'toolbar', class: 'col-start-1 row-start-2' },
+                { part: 'attachments', class: 'col-start-2 row-start-2' },
+                { part: 'action', class: 'col-start-3 row-start-2' },
+            ]"
+            :action-attrs="{ 'data-new-chat-send': true }"
+            @send="emit('send')"
+        >
+            <template #toolbar><slot /></template>
+        </ComposerInput>
     </form>
 </template>

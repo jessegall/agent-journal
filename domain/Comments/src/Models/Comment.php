@@ -208,7 +208,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
         $this->createReceipt($actor);
 
-        $this->raise(new CommentTold($this->id, $this->number, $actor->actorId()));
+        $this->raise(new CommentTold($this->id, $this->number, $actor->actorId(), $this->actor_id));
     }
 
     /**

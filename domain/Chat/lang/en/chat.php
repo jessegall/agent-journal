@@ -290,7 +290,7 @@ return [
     'dock.open_label' => 'Open',
     'dock.pin_label' => 'Keep it here',
     'dock.unpin_label' => 'Stop keeping it here',
-    'dock.window_label' => 'Show in a window',
+    'dock.window_label' => 'Undock',
 
     // ----------[ Dock Form ]----------
 
@@ -513,7 +513,6 @@ return [
     'pages.file_edits.empty_notice.title' => 'No file edits yet',
     'pages.file_edits.label' => 'File edits',
     'pages.new.title' => 'New chat',
-    'pages.subagents.deleted_agent' => 'Deleted agent',
     'pages.subagents.did.failed' => 'Failed',
     'pages.subagents.did.named' => ':label: :detail',
     'pages.subagents.did.read' => '{1} Read :name|[2,*] Read :count files',
@@ -523,11 +522,12 @@ return [
     'pages.subagents.empty_notice.title' => 'No agents yet',
     'pages.subagents.interrupted_reason' => 'Parent session ended · No report',
     'pages.subagents.label' => 'Agents',
-    'pages.subagents.no_report' => 'No report yet',
-    'pages.subagents.now.read' => 'Reading :name',
-    'pages.subagents.now.shell' => 'Running a command',
+    'pages.subagents.now.command' => '· :command',
+    'pages.subagents.now.reading' => 'Reading',
+    'pages.subagents.now.running' => 'Running',
     'pages.subagents.now.subagent' => 'Starting a subagent',
-    'pages.subagents.now.write' => 'Changing :name',
+    'pages.subagents.now.waiting_for' => 'for :name',
+    'pages.subagents.now.writing' => 'Writing',
     'pages.subagents.numbered' => 'Agent :number',
     'pages.subagents.open_agent' => 'Open agent',
     'pages.subagents.started_by' => 'Started by :parent',

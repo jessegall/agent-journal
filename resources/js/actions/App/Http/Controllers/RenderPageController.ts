@@ -1794,6 +1794,291 @@ RenderPageController27ded28a8bfe42e602277cec0e4e00f5.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/overview'
+*/
+const RenderPageController55e75df76bc44f1f8e5dbcbe6c251b86 = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController55e75df76bc44f1f8e5dbcbe6c251b86.url(args, options),
+    method: 'get',
+})
+
+RenderPageController55e75df76bc44f1f8e5dbcbe6c251b86.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/subagents/{record}/overview',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/overview'
+*/
+RenderPageController55e75df76bc44f1f8e5dbcbe6c251b86.url = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+            record: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+        record: args.record,
+    }
+
+    return RenderPageController55e75df76bc44f1f8e5dbcbe6c251b86.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace('{record}', parsedArgs.record.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/overview'
+*/
+RenderPageController55e75df76bc44f1f8e5dbcbe6c251b86.get = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController55e75df76bc44f1f8e5dbcbe6c251b86.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/overview'
+*/
+RenderPageController55e75df76bc44f1f8e5dbcbe6c251b86.head = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController55e75df76bc44f1f8e5dbcbe6c251b86.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/chat'
+*/
+const RenderPageController0c5150594295358a59d21d907af8da6d = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController0c5150594295358a59d21d907af8da6d.url(args, options),
+    method: 'get',
+})
+
+RenderPageController0c5150594295358a59d21d907af8da6d.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/subagents/{record}/chat',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/chat'
+*/
+RenderPageController0c5150594295358a59d21d907af8da6d.url = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+            record: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+        record: args.record,
+    }
+
+    return RenderPageController0c5150594295358a59d21d907af8da6d.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace('{record}', parsedArgs.record.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/chat'
+*/
+RenderPageController0c5150594295358a59d21d907af8da6d.get = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController0c5150594295358a59d21d907af8da6d.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/chat'
+*/
+RenderPageController0c5150594295358a59d21d907af8da6d.head = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController0c5150594295358a59d21d907af8da6d.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/activity'
+*/
+const RenderPageControllerc9e89a023b51f96f3bfbfe67093d09d4 = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerc9e89a023b51f96f3bfbfe67093d09d4.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllerc9e89a023b51f96f3bfbfe67093d09d4.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/subagents/{record}/activity',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/activity'
+*/
+RenderPageControllerc9e89a023b51f96f3bfbfe67093d09d4.url = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+            record: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+        record: args.record,
+    }
+
+    return RenderPageControllerc9e89a023b51f96f3bfbfe67093d09d4.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace('{record}', parsedArgs.record.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/activity'
+*/
+RenderPageControllerc9e89a023b51f96f3bfbfe67093d09d4.get = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerc9e89a023b51f96f3bfbfe67093d09d4.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/activity'
+*/
+RenderPageControllerc9e89a023b51f96f3bfbfe67093d09d4.head = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerc9e89a023b51f96f3bfbfe67093d09d4.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/files'
+*/
+const RenderPageController8bef2711985d91902d5d0d80b70e2a7d = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController8bef2711985d91902d5d0d80b70e2a7d.url(args, options),
+    method: 'get',
+})
+
+RenderPageController8bef2711985d91902d5d0d80b70e2a7d.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/subagents/{record}/files',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/files'
+*/
+RenderPageController8bef2711985d91902d5d0d80b70e2a7d.url = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+            record: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+        record: args.record,
+    }
+
+    return RenderPageController8bef2711985d91902d5d0d80b70e2a7d.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace('{record}', parsedArgs.record.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/files'
+*/
+RenderPageController8bef2711985d91902d5d0d80b70e2a7d.get = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController8bef2711985d91902d5d0d80b70e2a7d.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/files'
+*/
+RenderPageController8bef2711985d91902d5d0d80b70e2a7d.head = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController8bef2711985d91902d5d0d80b70e2a7d.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/terminal'
+*/
+const RenderPageController649cb1210ed078938b134c07b11a7fbf = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController649cb1210ed078938b134c07b11a7fbf.url(args, options),
+    method: 'get',
+})
+
+RenderPageController649cb1210ed078938b134c07b11a7fbf.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/subagents/{record}/terminal',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/terminal'
+*/
+RenderPageController649cb1210ed078938b134c07b11a7fbf.url = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+            record: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+        record: args.record,
+    }
+
+    return RenderPageController649cb1210ed078938b134c07b11a7fbf.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace('{record}', parsedArgs.record.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/terminal'
+*/
+RenderPageController649cb1210ed078938b134c07b11a7fbf.get = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController649cb1210ed078938b134c07b11a7fbf.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/subagents/{record}/terminal'
+*/
+RenderPageController649cb1210ed078938b134c07b11a7fbf.head = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController649cb1210ed078938b134c07b11a7fbf.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/chats/{inbox}/agent-messages/{record}'
 */
 const RenderPageController07ac537a74ef90dfcea456f52597a244 = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -6645,6 +6930,11 @@ const RenderPageController = {
     '/chats/{inbox}/activity': RenderPageControllerffe4c18f38ad8c8796c4c31b141f646c,
     '/chats/{inbox}/subagents': RenderPageControllerba6289b7ea1c9bfcc18223f6e4d86ad7,
     '/chats/{inbox}/subagents/{record}': RenderPageController27ded28a8bfe42e602277cec0e4e00f5,
+    '/chats/{inbox}/subagents/{record}/overview': RenderPageController55e75df76bc44f1f8e5dbcbe6c251b86,
+    '/chats/{inbox}/subagents/{record}/chat': RenderPageController0c5150594295358a59d21d907af8da6d,
+    '/chats/{inbox}/subagents/{record}/activity': RenderPageControllerc9e89a023b51f96f3bfbfe67093d09d4,
+    '/chats/{inbox}/subagents/{record}/files': RenderPageController8bef2711985d91902d5d0d80b70e2a7d,
+    '/chats/{inbox}/subagents/{record}/terminal': RenderPageController649cb1210ed078938b134c07b11a7fbf,
     '/chats/{inbox}/agent-messages/{record}': RenderPageController07ac537a74ef90dfcea456f52597a244,
     '/chats/{inbox}/terminal': RenderPageController6fb0feeb6b88c919b5f1c7f55e37f7d6,
     '/chats/{inbox}/file-edits': RenderPageController712217f8c4082c05510ce9fc26137842,

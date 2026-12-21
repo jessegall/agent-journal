@@ -8,6 +8,7 @@ import { MissingReloadMiddleware } from "@/framework/missingPages";
 import { OpenDialogMiddleware } from "@/framework/openDialog";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { markLiveReloadsAutomatic } from "@shared/automaticRequests";
+import { queueLiveReloads } from "@shared/liveReloadQueue";
 import { followWrittenLinks } from "@shared/writtenLinks";
 import { forgetPrivateAtSignOut } from "@shared/privateStorage";
 import { RequestBurstMiddleware } from "@/framework/requestBursts";
@@ -26,6 +27,7 @@ const browserErrors = watchBrowserErrors(window, import.meta.url, import.meta.en
 import.meta.hot?.dispose(browserErrors.stop);
 
 markLiveReloadsAutomatic();
+queueLiveReloads();
 pressedControlRegistry.watchPresses();
 historyClaimRegistry.watchHistory();
 followWrittenLinks();
