@@ -3,6 +3,7 @@ import { router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import PageScroll from "@components/list/PageScroll.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
+import { useKeptPlace } from "@shared/useKeptPlace";
 import { useGlidingTurns } from "../composables/useGlidingTurns";
 import { useAgentText } from "../composables/useAgentText";
 import { isReactionGiven, pressReaction } from "../chatReactions";
@@ -92,7 +93,14 @@ const form = useForm({
 
 const { entries: shownEntries, generation, arrivedIds, changeEntry } = useChatEntries(props);
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
-const { followAgain, standAt } = useFollowBottom(messageLog, shownTextOf);
+const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownTextOf);
+
+useKeptPlace(messageLog, {
+    rows: "[data-turn]",
+    content: () => shownEntries.value,
+    firstKey: () => shownEntries.value[0]?.id,
+    isFollowing,
+});
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
 const dialog = useDialog();
 
@@ -409,70 +417,72 @@ async function openChat(): Promise<void> {
                 :buffer="SCROLL_BUFFER"
                 class="flex flex-col pt-[22px] pb-[18px]"
                 :class="{ 'min-h-full': isBlank }"
-                data-chat-entries
             >
-                <template v-if="isBlank">
-                    <div class="m-auto flex flex-col items-center gap-1 text-center">
-                        <p class="text-empty text-text-2">{{ conversation.emptyText }}</p>
-                    </div>
-                </template>
-                <template v-for="(turn, index) in turns" :key="turn.entry.id">
-                    <template v-if="turn.timeLine">
-                        <ChatDivider class="mb-6" :text="turn.timeLine" data-chat-time-line />
+                <!-- One box without a size of its own, so Inertia finds no row to hold: useKeptPlace holds the place. -->
+                <div class="contents" data-chat-entries>
+                    <template v-if="isBlank">
+                        <div class="m-auto flex flex-col items-center gap-1 text-center">
+                            <p class="text-empty text-text-2">{{ conversation.emptyText }}</p>
+                        </div>
                     </template>
-                    <div
-                        class="flex flex-col gap-2"
-                        :class="[spaceBelow(index), { 'chat-message-land': landsAnew(turn.entry.id) }]"
-                        data-turn
-                    >
-                        <ChatTurn
-                            @open-mark="openMark"
-                            :turn="turn"
-                            :conversation="conversation"
-                            @read-again="readAgain"
-                            @reply-to="replyTo"
-                            @quote="quote"
-                            @react="react"
+                    <template v-for="(turn, index) in turns" :key="turn.entry.id">
+                        <template v-if="turn.timeLine">
+                            <ChatDivider class="mb-6" :text="turn.timeLine" data-chat-time-line />
+                        </template>
+                        <div
+                            class="flex flex-col gap-2"
+                            :class="[spaceBelow(index), { 'chat-message-land': landsAnew(turn.entry.id) }]"
+                            data-turn
+                        >
+                            <ChatTurn
+                                @open-mark="openMark"
+                                :turn="turn"
+                                :conversation="conversation"
+                                @read-again="readAgain"
+                                @reply-to="replyTo"
+                                @quote="quote"
+                                @react="react"
+                            />
+                        </div>
+                    </template>
+                    <template v-if="pending && !pending.isUnderReply">
+                        <ChatPendingMessage
+                            :text="pending.body"
+                            :reply-to="pending.replyTo"
+                            :time-line="pendingTimeLine"
+                            :is-first="shownEntries.length === 0"
                         />
-                    </div>
-                </template>
-                <template v-if="pending && !pending.isUnderReply">
-                    <ChatPendingMessage
-                        :text="pending.body"
-                        :reply-to="pending.replyTo"
-                        :time-line="pendingTimeLine"
-                        :is-first="shownEntries.length === 0"
-                    />
-                </template>
-                <Transition name="turn-writing" @before-leave="fadeWhereItStands">
-                    <div
-                        v-if="thought || reply.length > 0"
-                        class="flex flex-col"
-                        :class="pending?.isUnderReply ? 'mb-2' : 'mb-9'"
-                        data-turn-writing
-                    >
-                        <ChatAgentText :label="agentBar?.thinkingLabel ?? ''" :thought="thought" :reply="reply" />
-                    </div>
-                </Transition>
-                <template v-if="pending?.isUnderReply">
-                    <ChatPendingMessage
-                        :text="pending.body"
-                        :reply-to="pending.replyTo"
-                        :time-line="pendingTimeLine"
-                        :is-first="false"
-                    />
-                </template>
-                <template v-if="refused">
-                    <div class="mb-6 flex flex-col" data-turn-refused>
-                        <ChatRefusedMessage
-                            :text="refused.sent.body"
-                            :reason="refused.reason"
-                            @send-again="sendAgain"
-                            @put-back="putBackRefused"
-                            @discard="refused = null"
+                    </template>
+                    <Transition name="turn-writing" @before-leave="fadeWhereItStands">
+                        <div
+                            v-if="thought || reply.length > 0"
+                            class="flex flex-col"
+                            :class="pending?.isUnderReply ? 'mb-2' : 'mb-9'"
+                            data-turn-writing
+                        >
+                            <ChatAgentText :label="agentBar?.thinkingLabel ?? ''" :thought="thought" :reply="reply" />
+                        </div>
+                    </Transition>
+                    <template v-if="pending?.isUnderReply">
+                        <ChatPendingMessage
+                            :text="pending.body"
+                            :reply-to="pending.replyTo"
+                            :time-line="pendingTimeLine"
+                            :is-first="false"
                         />
-                    </div>
-                </template>
+                    </template>
+                    <template v-if="refused">
+                        <div class="mb-6 flex flex-col" data-turn-refused>
+                            <ChatRefusedMessage
+                                :text="refused.sent.body"
+                                :reason="refused.reason"
+                                @send-again="sendAgain"
+                                @put-back="putBackRefused"
+                                @discard="refused = null"
+                            />
+                        </div>
+                    </template>
+                </div>
             </PageScroll>
         </div>
         <div class="flex flex-col gap-1.5" :class="agentBar || agentMenu ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>

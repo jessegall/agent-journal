@@ -1,0 +1,83 @@
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
+import { defineComponent, h, nextTick, ref } from "vue";
+import { describe, expect, it } from "vitest";
+import { useKeptPlace } from "./useKeptPlace";
+
+const ROW_HEIGHT = 100;
+const VIEW_HEIGHT = 250;
+
+/** A list of rows of one height, laid out by hand, as the test page has no layout. */
+function mountRows(keys: string[], isFollowing = false) {
+    const rows = ref(keys);
+    const list = ref<HTMLElement | null>(null);
+    const page = mount(
+        defineComponent({
+            setup() {
+                useKeptPlace(list, {
+                    rows: "[data-row]",
+                    content: () => rows.value,
+                    firstKey: () => rows.value[0],
+                    isFollowing: ref(isFollowing),
+                });
+
+                return () =>
+                    h(
+                        "div",
+                        { ref: list },
+                        rows.value.map((key) => h("p", { key, "data-row": key })),
+                    );
+            },
+        }),
+    );
+    const element = page.element as HTMLElement;
+
+    Object.defineProperty(element, "scrollHeight", { get: () => element.children.length * ROW_HEIGHT });
+    element.getBoundingClientRect = () => new DOMRect(0, 0, 100, VIEW_HEIGHT);
+    element.scrollTo = (place?: ScrollToOptions | number) => {
+        if (typeof place === "object") element.scrollTop = place.top ?? 0;
+    };
+    HTMLParagraphElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+        const index = [...element.children].indexOf(this);
+
+        return new DOMRect(0, index * ROW_HEIGHT - element.scrollTop, 100, ROW_HEIGHT);
+    };
+
+    return { rows, element };
+}
+
+describe("useKeptPlace", () => {
+    it("holds the first row in view that is still there when the row above it is drawn anew", async () => {
+        const { rows, element } = mountRows(["c", "d", "e", "f"]);
+
+        rows.value = ["a", "b", "c again", "d", "e", "f"];
+        await nextTick();
+
+        expect(element.scrollTop).toBe(2 * ROW_HEIGHT);
+    });
+
+    it("keeps the distance to the bottom when every row in view is drawn anew", async () => {
+        const { rows, element } = mountRows(["c"]);
+
+        rows.value = ["a", "b", "c again"];
+        await nextTick();
+
+        expect(element.scrollTop).toBe(2 * ROW_HEIGHT);
+    });
+
+    it("leaves the place alone when rows come in below, and when the list follows its bottom", async () => {
+        const reading = mountRows(["a", "b", "c"]);
+
+        reading.rows.value = ["a", "b", "c", "d"];
+        await nextTick();
+
+        expect(reading.element.scrollTop).toBe(0);
+
+        const following = mountRows(["b", "c"], true);
+
+        following.rows.value = ["a", "b", "c"];
+        await nextTick();
+
+        expect(following.element.scrollTop).toBe(0);
+    });
+});
