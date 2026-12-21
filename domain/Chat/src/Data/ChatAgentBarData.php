@@ -33,6 +33,7 @@ final class ChatAgentBarData extends JournalData
      * @param  Option<string>  $waitingFor  what the agent says it waits for; none while it waits for nothing
      * @param  string  $stoppingLabel
      * @param  bool  $isOffline
+     * @param  Option<string>  $startLine  what the start of the agent does now; none while it does not start
      * @param  Option<ProjectLocationData>  $location  the project the agent works in; none while it works in none
      */
     public function __construct(
@@ -46,6 +47,7 @@ final class ChatAgentBarData extends JournalData
         public readonly Option $waitingFor,
         public readonly string $stoppingLabel,
         public readonly bool $isOffline,
+        public readonly Option $startLine,
         #[WithCastAndTransformer(OptionCast::class, ProjectLocationData::class)]
         public readonly Option $location,
     ) {}

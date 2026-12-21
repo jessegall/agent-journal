@@ -14,13 +14,14 @@ defineProps<{
     bar?: ChatShowPage["agentBar"];
     activity?: ChatShowPage["agentActivity"];
     menu?: ChatShowPage["agentMenu"];
+    isStartInSight?: boolean;
 }>();
 </script>
 
 <template>
     <div class="flex h-7 min-w-0 items-center gap-3 px-1" data-chat-agent-line>
         <template v-if="bar">
-            <ChatAgentBar :bar="bar" :activity="activity" />
+            <ChatAgentBar :bar="bar" :activity="activity" :is-start-in-sight="isStartInSight" />
         </template>
         <template v-if="bar?.location">
             <ToolButton

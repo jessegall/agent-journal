@@ -12,8 +12,11 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
+use App\Engine\Drivers\Contracts\StartPreparationEvent;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
+use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
+use App\Engine\Sessions\Events\DriverImageBuildFailed;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
@@ -26,6 +29,7 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
+use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
@@ -43,12 +47,17 @@ use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
+use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
+use Domain\Core\Agents\Listeners\FinishAbandonedStart;
+use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
+use Domain\Core\Agents\Listeners\ReachStartOfDriver;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
+use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
@@ -71,6 +80,7 @@ use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
+use Domain\Core\Agents\Turns\FirstWordsReceiver;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
@@ -90,6 +100,7 @@ use Override;
         MoveAgentsToAccountCommand::class,
         SwitchAgentAccountCommand::class,
         HoldAgentNoticeCommand::class,
+        RecordAgentStartCommand::class,
         RecordTurnDeliveryCommand::class,
         ResumeTurnDeliveryCommand::class,
         WriteShownTextCommand::class,
@@ -132,6 +143,7 @@ use Override;
         AgentReferencePlaceholder::class,
         InboxSubject::class,
         AccountMenu::class,
+        FirstWordsReceiver::class,
     ],
 )]
 final readonly class AgentsDomain implements Domain
@@ -174,8 +186,11 @@ final readonly class AgentsDomain implements Domain
         return [
             AccountEvent::class => [MoveAgentsWithoutAccount::class],
             ProcessFinished::class => [ReplyAfterCommandsEnded::class],
-            HookCalled::class => [ObserveNativeSubagent::class, RecordUsageReport::class],
-            DriverRunEnded::class => [EndNativeSubagent::class, ForgetStoppedText::class],
+            AgentContainerStarted::class => [ReachStartOfDriver::class],
+            StartPreparationEvent::class => [ReplyAfterPreparation::class],
+            DriverImageBuildFailed::class => [FailStartsOfUnbuiltImage::class],
+            HookCalled::class => [ObserveNativeSubagent::class, RecordUsageReport::class, FinishStartAtFirstTool::class],
+            DriverRunEnded::class => [EndNativeSubagent::class, ForgetStoppedText::class, FinishAbandonedStart::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
         ];
     }

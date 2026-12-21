@@ -101,10 +101,16 @@ final class KeptDriverLauncherTest extends EngineTestCase
 
     public function test_the_next_turn_goes_on_in_the_driver_of_the_last_one_and_answers_to_its_token(): void
     {
+        $kept = $this->app->make(KeptDriverLauncher::class);
+
+        $this->assertFalse($kept->hasOpenDriver($this->actorId));
+
         $first = $this->turn('token-1');
         $program = $this->programOf($first, 'one');
         $first->letGo();
         $this->endRun('token-1');
+
+        $this->assertTrue($kept->hasOpenDriver($this->actorId));
 
         $second = $this->turn('token-2');
 

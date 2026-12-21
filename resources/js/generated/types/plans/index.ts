@@ -1,5 +1,6 @@
 import { RecordReaderData, BreadcrumbData, PanelItemData, ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
 import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { AgentStartsData } from '../agents';
 export type ChatPlanPage = {
 phases?: PlanPhasesData,
 record?: RecordReaderData,
@@ -7,6 +8,7 @@ chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
+agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentMessageStates: AgentMessageStateData[],
@@ -24,6 +26,7 @@ chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
+agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentMessageStates: AgentMessageStateData[],

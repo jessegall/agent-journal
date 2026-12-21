@@ -32,4 +32,13 @@ final class DriverImagePreparing extends StartNotReady
     {
         return self::SECONDS_UNTIL_READY;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function waitsForImage(): bool
+    {
+        return true;
+    }
 }

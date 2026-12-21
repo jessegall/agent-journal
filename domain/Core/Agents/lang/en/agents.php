@@ -125,6 +125,14 @@ return [
     'frontend.account_sign_in.cancel' => 'Cancel',
     'frontend.account_agents.more' => 'More agents at work',
     'frontend.account_card.no_limits' => 'No limits reported yet.',
+    'frontend.starts.hide_output' => 'Hide the output',
+    'frontend.starts.kept' => 'Your message is kept.',
+    'frontend.starts.minutes' => ':minutes min',
+    'frontend.starts.show_output' => 'Show the output',
+    'frontend.starts.status.done' => 'done',
+    'frontend.starts.status.failed' => 'did not work',
+    'frontend.starts.status.running' => 'now',
+    'frontend.starts.status.waiting' => 'not yet',
 
     // ----------[ Instructions ]----------
 
@@ -288,6 +296,41 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Agents',
+
+    // ----------[ Starts ]----------
+
+    'starts.description.first' => 'This only happens the first time in this chat. After that :name starts in a few seconds. You can go on writing.',
+    'starts.description.others_go_on' => 'The others go on without it.',
+    'starts.description.several' => 'This only happens the first time in this chat. Each one answers as soon as it is ready. You can go on writing.',
+    'starts.description.several_updated' => 'The journal was updated, so the programs of your agents are installed again. This happens once after such an update. You can go on writing.',
+    'starts.description.update' => 'The journal was updated, so the programs of :name are installed again. This happens once after such an update. You can go on writing.',
+    'starts.doing.container' => 'Making its container',
+    'starts.doing.driver' => 'Starting',
+    'starts.doing.image' => 'Installing its programs',
+    'starts.doing.project' => 'Copying the project',
+    'starts.doing.prompt' => 'Reading your message',
+    'starts.failed.container' => 'Could not make its container',
+    'starts.failed.driver' => 'Could not start',
+    'starts.failed.image' => 'Could not install its programs',
+    'starts.failed.project' => 'Could not copy the project',
+    'starts.failed.prompt' => 'Could not read your message',
+    'starts.failure.build' => 'Its programs could not be installed.',
+    'starts.failure.disk_full' => 'There was not enough space to install the programs. Make some room and try again.',
+    'starts.failure.signed_out' => 'The account it works with is signed out. Sign in again, and then try again.',
+    'starts.few_minutes' => 'a few minutes',
+    'starts.ready' => 'Ready',
+    'starts.steps.container' => 'Make its container',
+    'starts.steps.driver' => 'Start :name',
+    'starts.steps.image' => 'Install its programs',
+    'starts.steps.project' => 'Copy your project',
+    'starts.steps.prompt' => 'Read your message',
+    'starts.title.failed' => ':name could not start',
+    'starts.title.preparing' => ':name is getting ready',
+    'starts.title.ready' => ':name is ready',
+    'starts.title.several' => 'Your agents are getting ready',
+    'starts.title.several_failed' => '{1} One of :total agents could not start|[2,*] :count of :total agents could not start',
+    'starts.try_again' => 'Try again',
+    'starts.try_again_with' => 'Try again with :name',
 
     // ----------[ Turns ]----------
 

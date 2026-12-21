@@ -52,7 +52,7 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
 
             return;
         } catch (DomainRefusal $refusal) {
-            $runner->refuse($this->inboxId, $refusal);
+            $runner->refuse($this->actorId, $this->inboxId, $refusal);
 
             return;
         }

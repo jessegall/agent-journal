@@ -5,6 +5,7 @@
             "@components/*": ["./resources/js/components/*"],
             "@layouts/*": ["./resources/js/layouts/*"],
             "@shared/*": ["./resources/js/shared/*"],
+            "@domain/agents/*": ["./domain/Core/Agents/resources/js/*"],
             "@domain/toolkits/*": ["./domain/Toolkits/resources/js/*"],
             "@generated/texts": ["./resources/js/generated/texts.ts"],
             "@generated/types/*": ["./resources/js/generated/types/*"],

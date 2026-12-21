@@ -11,6 +11,7 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Contracts\AgentRunner;
+use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Dto\InboxMessageNotice;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Messages\MessageTextWriter;
@@ -46,11 +47,19 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      */
     private const int LATER_RETRY_SECONDS = 20;
 
+    /**
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  string  $messageId
+     * @param  int  $attempt  how many tries went before this one
+     * @param  bool  $isEarly  whether it runs as soon as something was ready, between two tries that go on by themselves
+     */
     public function __construct(
         public string $actorId,
         public string $inboxId,
         public string $messageId,
         public int $attempt = 0,
+        public bool $isEarly = false,
     ) {}
 
     /**
@@ -116,8 +125,8 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
 
     /**
      * Runs one turn on all messages that wait, which the agent has read once its driver takes them; nothing when a turn
-     * covered this job's message already, or when it stopped waiting while the settings were made. Why it could not start
-     * stands in the chat.
+     * covered this job's message already, when it stopped waiting while the settings were made, or for a further try of a
+     * start that failed meanwhile. Why it could not start stands in the chat.
      */
     private function reply(
         InboxesApi $inboxes,
@@ -130,6 +139,12 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         $waitingIds = $this->waitingIds($inboxes, $actor);
 
         if (! in_array($this->messageId, $waitingIds, true)) {
+            $this->leaveWhenNothingWaits($runner, $waitingIds);
+
+            return;
+        }
+
+        if ($this->isRepeated() && $runner->hasFailedStart($this->actorId, $this->inboxId)) {
             return;
         }
 
@@ -138,6 +153,8 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
             $takenIds = $this->waitingIds($inboxes, $actor);
 
             if (! in_array($this->messageId, $takenIds, true)) {
+                $this->leaveWhenNothingWaits($runner, $takenIds);
+
                 return;
             }
 
@@ -177,7 +194,8 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     }
 
     /**
-     * Writes in the chat why the turn stopped, and keeps the messages the agent did not take waiting for Resume.
+     * Shows in the chat why the turn could not start, with the messages the agent did not take waiting for Resume, or why
+     * it stopped once the agent had them all.
      *
      * @param  InboxTurnRunner  $runner
      * @param  DomainRefusal  $refusal
@@ -186,16 +204,42 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      */
     private function giveUp(InboxTurnRunner $runner, DomainRefusal $refusal, array $untakenIds): void
     {
-        $runner->refuse($this->inboxId, $refusal);
+        if ($untakenIds === []) {
+            $runner->refuse($this->actorId, $this->inboxId, $refusal);
 
-        if ($untakenIds !== []) {
-            $runner->keepWaiting($this->actorId, $this->inboxId, $untakenIds, $refusal);
+            return;
+        }
+
+        $failure = StartFailureData::ofRefusal($refusal);
+
+        $runner->keepWaiting($this->actorId, $this->inboxId, $untakenIds, $failure);
+    }
+
+    /**
+     * Ends the agent's start once no message waits for it, such as when the last one was taken back.
+     *
+     * @param  InboxTurnRunner  $runner
+     * @param  list<string>  $waitingIds
+     * @return void
+     */
+    private function leaveWhenNothingWaits(InboxTurnRunner $runner, array $waitingIds): void
+    {
+        if ($waitingIds === []) {
+            $runner->leaveStart($this->actorId, $this->inboxId);
         }
     }
 
     /**
-     * Tries the turn again a little later while its folder or its image is still being made, the agent's bar showing it
-     * starting; once that takes too long, the messages wait for Resume.
+     * Whether another try went before this one.
+     */
+    private function isRepeated(): bool
+    {
+        return $this->attempt > 0 || $this->isEarly;
+    }
+
+    /**
+     * Tries the turn again a little later while its folder or its image is still being made, the chat showing which; once
+     * that takes too long, the messages wait for Resume.
      *
      * @param  InboxTurnRunner  $runner
      * @param  Factory  $queues
@@ -206,12 +250,16 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     private function tryAgain(InboxTurnRunner $runner, Factory $queues, StartNotReady $refusal, array $waitingIds): void
     {
         if ($this->secondsWaited() >= $refusal->secondsUntilReady()) {
-            $runner->keepWaiting($this->actorId, $this->inboxId, $waitingIds, $refusal);
+            $this->giveUp($runner, $refusal, $waitingIds);
 
             return;
         }
 
-        $queues->connection(TurnQueue::CONNECTION)->later($this->secondsToNextTry(), $this->nextAttempt());
+        $runner->waitFor($this->actorId, $this->inboxId, $refusal);
+
+        if (! $this->isEarly) {
+            $queues->connection(TurnQueue::CONNECTION)->later($this->secondsToNextTry(), $this->nextAttempt());
+        }
     }
 
     /**

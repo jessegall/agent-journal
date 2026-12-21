@@ -20,6 +20,7 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 
 /**
@@ -46,6 +47,7 @@ final readonly class KeptDriverLauncher
         private DriverRunStore $runs,
         private CommandBus $commands,
         private Settings $settings,
+        private Filesystem $files,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
     ) {}
@@ -56,6 +58,14 @@ final readonly class KeptDriverLauncher
     public function isOn(): bool
     {
         return $this->settings->numberOf(self::OPEN_MINUTES) > 0;
+    }
+
+    /**
+     * Whether the agent has a driver open that its next turn may go on with.
+     */
+    public function hasOpenDriver(string $actorId): bool
+    {
+        return $this->isOn() && $this->kept->find($actorId)->filter($this->hasFolder($actorId, ?))->isDefined();
     }
 
     /**
@@ -147,6 +157,14 @@ final readonly class KeptDriverLauncher
         foreach ($run as $open) {
             $this->commands->dispatch(new ReuseRunTokenCommand($open->id, $driver->tokenHash));
         }
+    }
+
+    /**
+     * Whether the folder of the driver is there, which goes when the driver ends. Connecting to look would end it.
+     */
+    private function hasFolder(string $actorId, KeptDriverData $driver): bool
+    {
+        return $this->files->exists($this->folderOf($actorId, $driver));
     }
 
     private function socketOf(string $actorId, KeptDriverData $driver): UnixSocket

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\TurnReply;
@@ -17,10 +20,26 @@ use App\Engine\Sessions\SessionSettings;
 interface SessionRunner
 {
     /**
-     * Refuses a turn whose start would cut off what the agent still runs, such as a command in the background of its
-     * container.
+     * The steps the agent's start takes; none when its driver is open already. A start that would cut off what the agent
+     * still runs, such as a command in the background of its container, is refused.
+     *
+     * @param  Actor  $agent
+     * @param  SessionSettings  $settings
+     * @return list<StartStep>
+     *
+     * @throws StartNotReady while the image the agent runs on is still being built
      */
-    public function assertStartable(Actor $agent, SessionSettings $settings): void;
+    public function stepsOf(Actor $agent, SessionSettings $settings): array;
+
+    /**
+     * Refuses while the image the agent runs on with the driver is not built yet, and has it built.
+     *
+     * @param  Actor  $agent
+     * @param  class-string<Driver>  $driver
+     *
+     * @throws StartNotReady
+     */
+    public function assertImageReady(Actor $agent, string $driver): void;
 
     /**
      * Sends the agent the prompt and returns its reply with the run it worked in, if it gave one, resuming its session on

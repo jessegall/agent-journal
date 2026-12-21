@@ -14,7 +14,9 @@ import { isReactionGiven, pressReaction } from "../chatReactions";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
 import { useShownMessage } from "../composables/useShownMessage";
+import { useShownStarts } from "../composables/useShownStarts";
 import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
+import AgentStarts from "@domain/agents/exports/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
@@ -88,6 +90,7 @@ const props = defineProps<
                 | "agentMenu"
                 | "agentActivity"
                 | "agentText"
+                | "agentStarts"
                 | "dock"
                 | "agentMessageStates"
             >
@@ -126,6 +129,8 @@ let retryTimer: number | null = null;
 let toldIds: ReadonlySet<string> = new Set();
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
+const entriesBox = useTemplateRef<HTMLElement>("entriesBox");
+const startsBlock = useTemplateRef<HTMLElement>("startsBlock");
 
 const form = useForm({
     body: "",
@@ -137,6 +142,17 @@ const form = useForm({
 
 const { entries: shownEntries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
+const {
+    shown: shownStarts,
+    keptHeight,
+    isInSight: areStartsInSight,
+} = useShownStarts(
+    () => props.agentStarts,
+    () => thought.value !== "" || reply.value.length > 0,
+    () => props.conversation.key,
+    entriesBox,
+    startsBlock,
+);
 const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownTextOf);
 
 useKeptPlace(messageLog, {
@@ -241,6 +257,7 @@ function shownTextOf(): string {
     return [
         newestEntryIdOf(),
         pending.value?.body,
+        shownStarts.value?.starts.length,
         thought.value,
         reply.value.map(({ html, code }) => html ?? code?.code),
     ].join();
@@ -683,9 +700,10 @@ defineExpose({ focusMessageBox });
                 :buffer="SCROLL_BUFFER"
                 class="flex flex-col pt-[22px] pb-[18px]"
                 :class="{ 'min-h-full': isBlank }"
+                :style="keptHeight > 0 ? { minHeight: `${keptHeight}px` } : undefined"
             >
                 <!-- One box without a size of its own, so Inertia finds no row to hold: useKeptPlace holds the place. -->
-                <div class="contents" data-chat-entries>
+                <div ref="entriesBox" class="contents" data-chat-entries>
                     <template v-if="isBlank">
                         <div class="m-auto flex flex-col items-center gap-1 text-center">
                             <p class="text-empty text-text-2">{{ conversation.emptyText }}</p>
@@ -750,6 +768,11 @@ defineExpose({ focusMessageBox });
                             :is-first="false"
                         />
                     </template>
+                    <Transition name="agent-starts" @before-leave="fadeWhereItStands">
+                        <div v-if="shownStarts" ref="startsBlock" class="mb-9 w-full" data-chat-starts>
+                            <AgentStarts :starts="shownStarts" />
+                        </div>
+                    </Transition>
                     <template v-if="refused">
                         <div class="mb-6 flex flex-col" data-turn-refused>
                             <ChatRefusedMessage
@@ -811,7 +834,12 @@ defineExpose({ focusMessageBox });
                 </p>
             </template>
             <template v-if="agentBar || agentMenu">
-                <ChatAgentLine :bar="agentBar" :activity="agentActivity" :menu="agentMenu" />
+                <ChatAgentLine
+                    :bar="agentBar"
+                    :activity="agentActivity"
+                    :menu="agentMenu"
+                    :is-start-in-sight="areStartsInSight"
+                />
             </template>
         </div>
     </div>
@@ -844,6 +872,20 @@ defineExpose({ focusMessageBox });
 }
 
 .turn-writing-leave-to {
+    opacity: 0;
+}
+
+.agent-starts-enter-active,
+.agent-starts-leave-active {
+    transition: opacity 180ms ease;
+}
+
+.agent-starts-leave-active {
+    position: absolute;
+}
+
+.agent-starts-enter-from,
+.agent-starts-leave-to {
     opacity: 0;
 }
 

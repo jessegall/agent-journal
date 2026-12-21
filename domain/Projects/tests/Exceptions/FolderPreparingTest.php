@@ -7,8 +7,12 @@ namespace Domain\Projects\Tests\Exceptions;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\AgentStartStepData;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -39,6 +43,8 @@ final class FolderPreparingTest extends EngineTestCase
 
     public function test_an_agent_whose_folder_is_being_prepared_writes_nothing_in_the_chat_and_keeps_the_message_unread(): void
     {
+        Queue::fake([PrepareProviderImage::class]);
+
         $user = $this->actor();
         $project = $this->readyProject();
         $agentActor = $this->agentWithCopyOf($project);
@@ -108,7 +114,35 @@ final class FolderPreparingTest extends EngineTestCase
         $this->assertSame([13], $tried->pluck('attempt')->all());
     }
 
-    public function test_an_agent_whose_copy_failed_replies_with_why_and_its_copy_is_prepared_again(): void
+    public function test_a_copy_and_an_image_are_made_side_by_side_and_the_reply_is_tried_once_the_copy_is_there(): void
+    {
+        Queue::fake();
+
+        $user = $this->actor();
+        $project = $this->readyProject();
+        $agentActor = $this->agentWithCopyOf($project);
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
+        $message = $inboxes->send($inbox->id, 'Run the tests');
+
+        $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id), 'handle']);
+
+        $steps = $this->domain(AgentsApi::class)->startsIn($inbox->id)->get()->starts[0]->steps;
+        $statuses = array_map(static fn (AgentStartStepData $step): StartStepStatus => $step->status, $steps);
+
+        $this->assertSame(
+            [StartStepStatus::Running, StartStepStatus::Running, ...array_fill(0, 3, StartStepStatus::Waiting)],
+            $statuses,
+        );
+
+        $job = new PrepareProjectCheckout($project->id, $project->getCheckout($this->checkoutId)->operation_id);
+
+        $job->handle($this->app->make(CommandBus::class));
+
+        Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->isEarly);
+    }
+
+    public function test_the_start_of_an_agent_whose_copy_failed_says_why_and_its_copy_is_prepared_again(): void
     {
         $user = $this->actor();
         $project = $this->readyProject();
@@ -126,13 +160,10 @@ final class FolderPreparingTest extends EngineTestCase
 
         $inboxes->send($inbox->id, 'Run the tests');
 
-        $expected = [ProjectRefused::emptyRepository()->getMessage()];
-        $actual = $this->bodiesWrittenBy($inbox->id, $agentActor->actorId());
+        $start = $this->domain(AgentsApi::class)->startsIn($inbox->id)->get()->starts[0];
 
-        $this->assertSame(
-            $expected,
-            $actual,
-        );
+        $this->assertSame(ProjectRefused::emptyRepository()->getMessage(), $start->failure->get()->reason);
+        $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->actorId()));
 
         $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->fresh()->status);
     }
