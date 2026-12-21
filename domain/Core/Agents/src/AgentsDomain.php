@@ -30,6 +30,7 @@ use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
+use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
@@ -37,6 +38,8 @@ use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
+use Domain\Core\Agents\Events\NativeOccurrenceChanged;
+use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Http\Pages\AccountSignInPage;
@@ -55,6 +58,10 @@ use Domain\Core\Agents\Listeners\KeepStoppedText;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
 use Domain\Core\Agents\Listeners\ReachStartOfDriver;
+use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
+use Domain\Core\Agents\Listeners\RecordNativeSubagentMessage;
+use Domain\Core\Agents\Listeners\RecordNativeSubagentTurn;
+use Domain\Core\Agents\Listeners\RecordSubagentJob;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
@@ -82,6 +89,7 @@ use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
@@ -102,6 +110,7 @@ use Override;
         SwitchAgentAccountCommand::class,
         HoldAgentNoticeCommand::class,
         RecordAgentStartCommand::class,
+        RecordSubagentMessageCommand::class,
         RecordTurnDeliveryCommand::class,
         ResumeTurnDeliveryCommand::class,
         WriteShownTextCommand::class,
@@ -191,8 +200,11 @@ final readonly class AgentsDomain implements Domain
             AgentContainerStarted::class => [ReachStartOfDriver::class],
             StartPreparationEvent::class => [ReplyAfterPreparation::class],
             DriverImageBuildFailed::class => [FailStartsOfUnbuiltImage::class],
-            HookCalled::class => [ObserveNativeSubagent::class, RecordUsageReport::class, FinishStartAtFirstTool::class],
+            HookCalled::class => [ObserveNativeSubagent::class, RecordUsageReport::class, FinishStartAtFirstTool::class, RecordNativeSubagentMessage::class],
             DriverRunEnded::class => [EndNativeSubagent::class, ForgetStoppedText::class, FinishAbandonedStart::class],
+            NativeOccurrenceChanged::class => [RecordNativeSubagentTurn::class],
+            SubagentAssigned::class => [RecordSubagentJob::class],
+            MessageCreated::class => [RecordAssignmentMessage::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
         ];
     }

@@ -43,7 +43,7 @@ final class ChatEntryData extends JournalData implements Contextual
         get => match ($this->type) {
             ChatEntryType::Message => new Some(MenuReferenceData::to(MessageMenu::class, $this->id)),
             ChatEntryType::Mark => new Some(MenuReferenceData::to(MarkMenu::class, $this->id)),
-            ChatEntryType::Card, ChatEntryType::AgentMessage => new None(),
+            ChatEntryType::Card, ChatEntryType::AgentMessage, ChatEntryType::SubagentMessage => new None(),
         };
     }
 
@@ -74,6 +74,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  bool  $isEdited  whether the writer of a message changed its text
      * @param  list<ChatMessageRecordData>  $records  what was made of a message, such as a task
      * @param  Option<string>  $panelHref  where a closed panel opens when the entry comes in; none for one that opens nothing
+     * @param  Option<SubagentMessageData>  $subagentMessage  what the agent and a subagent wrote each other; none for any other entry
      */
     public function __construct(
         #[Ulid]
@@ -109,7 +110,43 @@ final class ChatEntryData extends JournalData implements Contextual
         #[DataCollectionOf(ChatMessageRecordData::class)]
         public readonly array $records = [],
         public readonly Option $panelHref = new None(),
+        public readonly Option $subagentMessage = new None(),
     ) {}
+
+    /**
+     * The entry of what the agent of the chat and its subagent wrote each other, which opens the subagent.
+     */
+    public static function ofSubagentMessage(
+        string $id,
+        string $position,
+        string $actorId,
+        ChatAuthorData $author,
+        string $text,
+        string $at,
+        string $href,
+        SubagentMessageData $message,
+    ): self {
+        return new self(
+            $id,
+            $position,
+            ChatEntryType::SubagentMessage,
+            $actorId,
+            $author,
+            false,
+            $text,
+            SafeMarkdown::htmlOf($text, LineBreakStyle::Kept),
+            $at,
+            None::create(),
+            [],
+            None::create(),
+            MessageDeliveryData::of(MessageDelivery::Read),
+            [],
+            None::create(),
+            textBlocks: TextBlockData::listOf($text, $id, LineBreakStyle::Kept),
+            href: new Some($href),
+            subagentMessage: new Some($message),
+        );
+    }
 
     /**
      * The entry of a message, its Markdown text drawn as safe HTML.

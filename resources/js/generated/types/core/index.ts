@@ -1428,6 +1428,16 @@ export type NativeSubagentIdentity = {
 readonly occurrence: string,
 readonly session: string,
 };
+export type NativeSubagentMessage = {
+readonly child: NativeSubagentIdentity,
+readonly isByChild: boolean,
+readonly words: string,
+};
+export type NativeSubagentMessageData = {
+readonly key: string,
+readonly isByChild: boolean,
+readonly words: string,
+};
 export type NativeSubagentReport = {
 readonly title: string | null,
 readonly work: string | null,

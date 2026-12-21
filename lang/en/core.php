@@ -130,6 +130,7 @@ return [
     'drivers.claude.account.tool_labels.tool_search' => 'Loaded tools',
     'drivers.claude.account.tool_labels.web_fetch' => 'Read a web page',
     'drivers.claude.account.tool_labels.web_search' => 'Searched the web',
+    'drivers.claude.account.tool_labels.send_message' => 'Wrote to an agent',
     'drivers.claude.account.tool_labels.write' => 'Wrote a file',
     'drivers.codex.account.label' => 'Codex',
     'drivers.codex.account.tool_labels.apply_patch' => 'Changed a file',

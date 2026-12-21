@@ -97,6 +97,11 @@ final readonly class HookPayload
     private const string RESUME_SOURCE = 'resume';
 
     /**
+     * The field that says whether the tool did what it was asked.
+     */
+    private const string SUCCESS = 'success';
+
+    /**
      * The stdout.
      */
     private const string STDOUT = 'stdout';
@@ -175,6 +180,16 @@ final readonly class HookPayload
     private function isToolFailure(): bool
     {
         return $this->line->isTextAt(self::TOOL_FAILURE_EVENT, self::EVENT);
+    }
+
+    /**
+     * Whether the hook reports a tool that finished and did what it was asked.
+     */
+    public function isToolSuccess(): bool
+    {
+        return $this->isEvent(HookType::ToolFinished)
+            && ! $this->isToolFailure()
+            && $this->line->isTrue(self::TOOL_RESPONSE, self::SUCCESS);
     }
 
     /**

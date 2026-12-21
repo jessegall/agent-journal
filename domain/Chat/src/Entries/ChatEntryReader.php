@@ -13,6 +13,7 @@ use App\Engine\Records\Contracts\LinkReader;
 use App\Models\User;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryListData;
+use Domain\Chat\Dto\SubagentTalk;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ChatAgentReader;
@@ -52,6 +53,7 @@ final readonly class ChatEntryReader
         private MessageBoxReader $boxes,
         private InsertedTextNames $insertedTexts,
         private LinkReader $links,
+        private SubagentTalkReader $talks,
     ) {}
 
     /**
@@ -128,10 +130,12 @@ final readonly class ChatEntryReader
         $quotes = $messages->flatMap(static fn (MessageContract $message): array => [...$message->quotedMessage()]);
 
         $boxes = $this->boxes->boxesOf($marks);
+        $talks = $this->talks->talksOf($marks);
 
         $actorIds = $messages->concat($quotes)->pluck('actorId')
             ->concat($marks->pluck('actor_id'))
             ->concat(array_merge(...array_column($boxes, 'memberIds')))
+            ->concat(array_map(static fn (SubagentTalk $talk): string => $talk->subagent->actorId, $talks))
             ->unique()
             ->values()
             ->all();
@@ -158,6 +162,7 @@ final readonly class ChatEntryReader
             $this->panels,
             $boxes,
             $madeRecords,
+            $talks,
         );
     }
 

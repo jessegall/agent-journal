@@ -11,6 +11,7 @@ import { useKeptPlace } from "@shared/useKeptPlace";
 import { useGlidingTurns } from "../composables/useGlidingTurns";
 import { useAgentText } from "../composables/useAgentText";
 import { isReactionGiven, pressReaction } from "../chatReactions";
+import { turnToJoin } from "../components/conversation/turnEntries";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
 import { useShownMessage } from "../composables/useShownMessage";
@@ -95,6 +96,7 @@ const props = defineProps<
                 | "agentStarts"
                 | "dock"
                 | "agentMessageStates"
+                | "subagentStates"
             >
         >
 >();
@@ -184,10 +186,10 @@ const turns = computed(() => {
     const hasSeveralOthers = others.size > 1;
 
     for (const entry of shownEntries.value) {
-        const last = folded.at(-1);
+        const joined = turnToJoin(folded, entry);
 
-        if (last !== undefined && isGroupedWith(last.entry, entry)) {
-            last.marks.push(entry);
+        if (joined !== undefined) {
+            joined.marks.push(entry);
         } else {
             const timeLine = timeLineOf(entry.at, previous?.at, now);
 
@@ -208,6 +210,16 @@ const turns = computed(() => {
     }
 
     return folded;
+});
+
+const newestSubagentIds = computed(() => {
+    if (!isAtEnd.value) return new Set<string>();
+
+    const newest = shownEntries.value.flatMap(({ id, subagentMessage }): [string, string][] =>
+        subagentMessage ? [[subagentMessage.agentId, id]] : [],
+    );
+
+    return new Set(new Map(newest).values());
 });
 
 const pendingTimeLine = computed(() => {
@@ -529,17 +541,6 @@ function quote(entry: ChatEntryData): void {
     void nextTick(() => composer.value?.focus());
 }
 
-function isGroupedWith(previous: ChatEntryData, entry: ChatEntryData): boolean {
-    if (previous.type === "agent-message") return entry.type === "agent-message";
-    if (previous.groupLine !== null) return previous.groupLine === entry.groupLine;
-
-    return isStep(previous) && isStep(entry);
-}
-
-function isStep(entry: ChatEntryData): boolean {
-    return entry.type === "mark" && !entry.isBoundary && !entry.isInline;
-}
-
 function isOthersMessage(entry: ChatEntryData): boolean {
     return entry.type === "message" && !entry.isByViewer;
 }
@@ -742,6 +743,8 @@ defineExpose({ focusMessageBox });
                                 :turn="turn"
                                 :conversation="conversation"
                                 :agent-message-states="agentMessageStates"
+                                :subagent-states="subagentStates"
+                                :newest-subagent-ids="newestSubagentIds"
                                 @read-again="readAgain"
                                 @reply-to="replyTo"
                                 @quote="quote"

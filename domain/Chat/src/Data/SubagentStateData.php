@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use Domain\Core\Agents\Enums\SubagentStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * How a subagent of the chat's agent is doing now, below what the two wrote last.
+ */
+#[TypeScript]
+final class SubagentStateData extends JournalData
+{
+    /**
+     * @param  string  $agentId
+     * @param  SubagentStatus  $status
+     * @param  string  $label
+     * @param  Option<string>  $title  a few words for its work
+     * @param  Option<string>  $workingSince  when it started, for one that works now
+     */
+    public function __construct(
+        #[Ulid]
+        public readonly string $agentId,
+        public readonly SubagentStatus $status,
+        public readonly string $label,
+        public readonly Option $title,
+        public readonly Option $workingSince,
+    ) {}
+}
