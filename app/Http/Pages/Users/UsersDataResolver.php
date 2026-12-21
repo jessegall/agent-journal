@@ -26,6 +26,9 @@ final readonly class UsersDataResolver implements PageResolver
 {
     public function __construct(private CurrentActor $current, private JoinLink $links, private UserBelongingsReader $belongings) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function resolve(): UsersData
     {
@@ -84,6 +87,9 @@ final readonly class UsersDataResolver implements PageResolver
         return $user->hasJoined() ? new None() : new Some($this->links->to($user));
     }
 
+    /**
+     * @return PageActionData
+     */
     private function changeRole(User $user): PageActionData
     {
         $href = route('users.role', ['user' => $user->id, 'owner' => $user->is_owner ? 0 : 1]);
@@ -113,6 +119,9 @@ final readonly class UsersDataResolver implements PageResolver
             ->asDangerous();
     }
 
+    /**
+     * @return bool
+     */
     private function isViewer(User $user): bool
     {
         return $this->current->actor()->actorId() === $user->actorId();

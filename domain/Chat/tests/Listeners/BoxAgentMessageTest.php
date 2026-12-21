@@ -30,6 +30,9 @@ final class BoxAgentMessageTest extends EngineTestCase
 {
     use SeedsAccounts;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -129,6 +132,9 @@ final class BoxAgentMessageTest extends EngineTestCase
         ];
     }
 
+    /**
+     * @return void
+     */
     private function write(Actor $writer, string $inboxId, string $text): void
     {
         $this->travel(1)->seconds();
@@ -158,6 +164,9 @@ final class BoxAgentMessageTest extends EngineTestCase
         ));
     }
 
+    /**
+     * @return AgentMessageData
+     */
     private static function heldBy(ChatEntryData $box): AgentMessageData
     {
         return $box->agentMessage->get();

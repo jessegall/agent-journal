@@ -233,6 +233,9 @@ final class TasksRootState extends ActorState
         return Task::query()->heldBy($this->actorId)->startedLowestNumberFirst()->get()->values()->all();
     }
 
+    /**
+     * @return int
+     */
     private function editsBeforeLog(): int
     {
         return $this->settings->numberOf(self::EDITS_BEFORE_LOG);

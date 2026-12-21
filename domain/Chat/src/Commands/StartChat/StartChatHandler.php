@@ -71,6 +71,9 @@ final readonly class StartChatHandler extends CommandHandler
         return $conversation;
     }
 
+    /**
+     * @return CreateChatCommand
+     */
     private function createCommandOf(AgentContract $agent, StartChatData $data): CreateChatCommand
     {
         $chat = CreateChatData::new(

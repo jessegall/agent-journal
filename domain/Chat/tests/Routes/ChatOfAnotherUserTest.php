@@ -176,6 +176,9 @@ final class ChatOfAnotherUserTest extends EngineTestCase
         return $found;
     }
 
+    /**
+     * @return string
+     */
     private static function methodOf(Route $route): string
     {
         return $route->methods()[0];

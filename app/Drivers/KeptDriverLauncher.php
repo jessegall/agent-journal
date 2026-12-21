@@ -203,11 +203,17 @@ final readonly class KeptDriverLauncher
         return $this->folderOf($actorId, $driver).'/provider.group';
     }
 
+    /**
+     * @return UnixSocket
+     */
     private function socketOf(string $actorId, KeptDriverData $driver): UnixSocket
     {
         return new UnixSocket($this->folderOf($actorId, $driver).'/stdio.sock');
     }
 
+    /**
+     * @return string
+     */
     private function folderOf(string $actorId, KeptDriverData $driver): string
     {
         return new AgentContainer($actorId)->sharedFolderIn($this->stdioRoot)."/{$driver->folder}";

@@ -60,6 +60,9 @@ final class JournalHookScriptTest extends EngineTestCase
      */
     private string $checkout;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -68,6 +71,9 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->checkout = sys_get_temp_dir().'/journal-hook-'.Str::random(8);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {

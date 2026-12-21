@@ -31,6 +31,9 @@ final class MarkLoadedSkillTest extends EngineTestCase
 
     private string $chatId;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

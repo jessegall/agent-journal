@@ -206,6 +206,9 @@ final class KeptDriverLauncherTest extends EngineTestCase
         return $program;
     }
 
+    /**
+     * @return void
+     */
     private function endRun(string $token): void
     {
         $run = $this->app->make(DriverRunStore::class)->openRunWithToken($token)->get();

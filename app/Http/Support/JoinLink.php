@@ -34,6 +34,9 @@ final readonly class JoinLink
         return $this->signed('join.store', $user);
     }
 
+    /**
+     * @return string
+     */
     private function signed(string $route, User $user): string
     {
         $end = CarbonImmutable::now()->addDays(self::DAYS);

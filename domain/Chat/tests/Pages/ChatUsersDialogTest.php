@@ -62,6 +62,9 @@ final class ChatUsersDialogTest extends EngineTestCase
         return array_column($this->choicesOf($chatId), 'isCurrent');
     }
 
+    /**
+     * @return void
+     */
     private function choose(string $chatId, int $choice): void
     {
         $this->from('/chats')->post($this->choicesOf($chatId)[$choice]['action']['href'])->assertRedirect('/chats');

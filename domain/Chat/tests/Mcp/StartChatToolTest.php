@@ -88,6 +88,9 @@ final class StartChatToolTest extends EngineTestCase
         );
     }
 
+    /**
+     * @return Actor
+     */
     private function agentIn(StartedConversationData $conversation): Actor
     {
         return $this->app->make(ActorResolver::class)->actorOf($conversation->agentActorId);

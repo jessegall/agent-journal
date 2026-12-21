@@ -61,6 +61,9 @@ final readonly class KeptDriverStore
         return KeptDriverData::from($kept);
     }
 
+    /**
+     * @return string
+     */
     private static function keyOf(string $actorId): string
     {
         return "kept-driver:{$actorId}";

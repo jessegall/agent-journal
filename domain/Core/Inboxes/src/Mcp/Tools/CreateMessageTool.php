@@ -35,6 +35,9 @@ final class CreateMessageTool extends CommandTool
         private readonly CurrentActor $current,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function schema(JsonSchema $schema): array
     {
@@ -51,6 +54,9 @@ final class CreateMessageTool extends CommandTool
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function commandFor(Request $request): Command
     {

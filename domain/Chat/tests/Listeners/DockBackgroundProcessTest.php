@@ -24,6 +24,9 @@ final class DockBackgroundProcessTest extends EngineTestCase
 {
     use SeedsDockItems;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

@@ -21,6 +21,9 @@ final class UsersPageTest extends EngineTestCase
 {
     private User $owner;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -131,6 +134,9 @@ final class UsersPageTest extends EngineTestCase
         $this->assertNull(User::query()->find($other->id));
     }
 
+    /**
+     * @return void
+     */
     private function signOut(): void
     {
         Auth::logout();
@@ -138,6 +144,9 @@ final class UsersPageTest extends EngineTestCase
         Inertia::flushShared();
     }
 
+    /**
+     * @return bool
+     */
     private function joins(string $address): bool
     {
         $this->post($address, ['password' => 'My-own-words-1'])->assertRedirect('/');

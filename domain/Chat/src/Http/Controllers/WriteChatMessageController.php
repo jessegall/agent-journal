@@ -55,6 +55,9 @@ final readonly class WriteChatMessageController
         return $this->redirect->back();
     }
 
+    /**
+     * @return void
+     */
     private function write(WriteChatMessageRequest $request): void
     {
         $this->inboxes->send(

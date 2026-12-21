@@ -64,6 +64,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
 
     private string $commit;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -108,6 +111,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         ]));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -230,6 +236,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist($this->folder);
     }
 
+    /**
+     * @return ShellRun
+     */
     private function round(): ShellRun
     {
         return $this->docker->run("{$this->folder}/scripts/updater.sh", ['UPDATER_ROUND' => 'once']);

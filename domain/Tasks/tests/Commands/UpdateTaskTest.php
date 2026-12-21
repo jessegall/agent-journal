@@ -76,6 +76,9 @@ final class UpdateTaskTest extends EngineTestCase
         $this->assertTrue($reopened->outcome->isEmpty());
     }
 
+    /**
+     * @return TaskResource
+     */
     private function task(): TaskResource
     {
         $this->actor();
