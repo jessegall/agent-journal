@@ -7,7 +7,7 @@ return [
 
     'actions.copy_reference' => 'Copy reference',
     'actions.delete_question' => 'Delete this task?',
-    'actions.deleted' => 'Task deleted.',
+    'actions.deleted' => 'Task deleted',
     'actions.give' => 'Give to…',
     'actions.label' => 'New task',
     'actions.move' => 'Move to…',
@@ -110,7 +110,7 @@ return [
     'landing.waiting' => 'Waiting for you',
     'landing.working' => 'Working now',
     'landing.write.label' => 'Write a task',
-    'landing.write.line' => 'Give it a title and say when it is done.',
+    'landing.write.line' => 'Add a title and success criteria',
 
     // ----------[ List Item ]----------
 
@@ -169,7 +169,7 @@ return [
     'old_tasks.choose' => 'Choose projects',
     'old_tasks.chosen' => '{1} :count task got its project|[2,*] :count tasks got their project',
     'old_tasks.later' => 'Choose later',
-    'old_tasks.none_chosen' => 'No task chosen.',
+    'old_tasks.none_chosen' => 'No task selected',
     'old_tasks.others' => 'Which of the other tasks',
     'old_tasks.project' => 'Project of the other tasks',
     'old_tasks.proposed' => 'Tasks that get the project they were made in',
@@ -219,7 +219,7 @@ return [
     'reader.brief' => 'Brief',
     'reader.changed' => 'Last change',
     'reader.complexity' => 'Complexity',
-    'reader.empty_log' => 'Nothing logged yet.',
+    'reader.empty_log' => 'No log entries yet',
     'reader.important' => 'Important',
     'reader.important_only' => 'Important only',
     'reader.messages' => 'Related messages',
@@ -260,8 +260,8 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Task :number updated.',
-    'resource.created_notice' => 'Task :number created.',
+    'resource.action_notice' => 'Task :number updated',
+    'resource.created_notice' => 'Task :number created',
 
     // ----------[ Scripting ]----------
 

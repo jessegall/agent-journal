@@ -29,7 +29,7 @@ const timeline: TimelineData = {
     moreLabel: "Show older lines",
     importantLabel: "Important",
     importantOnlyLabel: "Important only",
-    emptyText: "Nothing logged yet.",
+    emptyText: "No log entries yet",
     entries: [
         { writtenAt: momentOf(0), writer: "Nora", text: "The mail shows the time.", isImportant: false },
         { writtenAt: momentOf(0), writer: "Nora", text: "Both read the shop's time zone.", isImportant: true },
@@ -74,6 +74,6 @@ describe("LogTimeline", () => {
     it("says so when the log is empty", () => {
         const view = mount(LogTimeline, { props: { timeline: { ...timeline, count: 0, entries: [] } } });
 
-        expect(view.text()).toContain("Nothing logged yet.");
+        expect(view.text()).toContain("No log entries yet");
     });
 });
