@@ -25,6 +25,8 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -181,7 +183,10 @@ final class ChatSubagentPageTest extends EngineTestCase
 
         [$parent, $child, $inboxId, $chatId] = $this->familyInChat();
 
-        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->send($inboxId, 'Which routes?'));
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Read the routes', brief: '')));
+        $text = "Which routes for `task:{$task->id}`?\n\n```text\nGET /routes\n```";
+        $link = 'href="'.route('tasks.show', $task->id).'">task '.$task->number.'</a>';
+        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->send($inboxId, $text));
 
         $runId = $this->startChatRun($child, $inboxId);
 
@@ -195,7 +200,9 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->has('subagentMessages', 2)
             ->where('subagentMessages.0.subagentMessage.isBySubagent', false)
             ->where('subagentMessages.1.author.name', $child->name)
-            ->where('subagentMessages.1.text', 'Which routes?')
+            ->where('subagentMessages.1.text', $text)
+            ->where('subagentMessages.1.html', static fn (string $html): bool => str_contains($html, $link))
+            ->where('subagentMessages.1.textBlocks.0.html', static fn (string $html): bool => str_contains($html, $link))
             ->where('subagent.activity.0.words', 'php artisan test')
             ->where('subagent.activity.0.isRawCommand', true)
             ->where('subagent.activity.0.failure', __('chat.pages.subagents.did.failed'))
