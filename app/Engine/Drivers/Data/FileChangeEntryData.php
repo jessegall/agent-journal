@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Data;
 
 use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One line of a file change: added, removed or kept as context, with its text.
+ * One line of a file change: added, removed or kept as context, with its text, which is empty for an empty line.
  */
 #[TypeScript]
 final class FileChangeEntryData extends JournalData
@@ -30,6 +31,7 @@ final class FileChangeEntryData extends JournalData
 
     public function __construct(
         public readonly string $type,
+        #[Present]
         public readonly string $text,
     ) {}
 

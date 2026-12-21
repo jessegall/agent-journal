@@ -38,6 +38,10 @@ final class FileChangesControllerTest extends EngineTestCase
                             'type' => 'add',
                             'text' => 'new',
                         ],
+                        [
+                            'type' => 'context',
+                            'text' => '',
+                        ],
                     ],
                 ],
             ],
