@@ -117,8 +117,17 @@ imagePullSecrets: [{name: {{ . | quote }}}]
   resources: {{ .Values.resources.app | toJson }}
   {{- include "journal.php" . | nindent 2 }}
   ports: [{containerPort: 54706}]
-  startupProbe: {httpGet: {path: /up, port: 54706}, periodSeconds: 5, failureThreshold: 120}
-  readinessProbe: {httpGet: {path: /up, port: 54706}, periodSeconds: 3}
+  # It takes visitors once it has shown a page, so the first of them does not wait for its code to be read in.
+  startupProbe:
+    httpGet:
+      path: /login
+      port: 54706
+      httpHeaders: [{name: Host, value: {{ include "journal.authority" . | quote }}}]
+    periodSeconds: 5
+    timeoutSeconds: 30
+    failureThreshold: 60
+  # A machine that starts everything at once answers slowly, which is no reason to take away the copy that answers.
+  readinessProbe: {httpGet: {path: /up, port: 54706}, periodSeconds: 5, timeoutSeconds: 15, failureThreshold: 4}
   # A pod that goes is taken off its Service first, so no request reaches it any more.
   lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
   volumeMounts:
