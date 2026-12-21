@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import Icon from "@components/icon/Icon.vue";
 import ToolButton from "@components/button/ToolButton.vue";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatAgentMenu from "../display/ChatAgentMenu.vue";
 import type { ChatShowPage } from "@generated/types/chat";
 
 /**
- * The line under a chat's composer: what its agent does, the project it works in and the agent's menu at the end.
+ * The line under a chat's composer: what its agent does, the project it works in with the Git branch it is on, and the agent's menu at the end.
  */
 
 // ----------[ Setup ]----------
@@ -31,6 +32,15 @@ defineProps<{
                 class="ml-auto"
                 data-chat-toolbar-place
             />
+            <span
+                v-if="bar.branch"
+                class="-ml-2 flex max-w-48 min-w-0 items-center gap-1.5 text-[11px] text-text-3"
+                :title="bar.branch"
+                data-chat-toolbar-branch
+            >
+                <Icon name="branch" :size="12" class="flex-none" />
+                <span class="truncate">{{ bar.branch }}</span>
+            </span>
         </template>
         <template v-if="menu">
             <span class="flex flex-none" :class="{ 'ml-auto': !bar?.location }" data-chat-agent-menu>
