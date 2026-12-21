@@ -4,6 +4,7 @@ import Breadcrumbs from "@components/navigation/Breadcrumbs.vue";
 import IconButton from "@components/button/IconButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import PagesButton from "@components/layout/PagesButton.vue";
+import PageBar from "@components/layout/PageBar.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import type { BreadcrumbData, ChildScreenTabData, EditorTextData, PagePanelData } from "@generated/types/core";
@@ -32,11 +33,7 @@ const page = usePage<{ breadcrumbs: BreadcrumbData[] }>();
 <template>
     <PagePanelLayout :panel="panel" :named-pages="panels" :width="PANEL_WIDTH">
         <template #default="{ panel: shownPanel }">
-            <header
-                class="flex h-11 flex-none items-center gap-1 border-b border-line pr-2 pl-4 text-body"
-                :data-context-menu="text.contextMenu?.mark"
-                data-editor-header
-            >
+            <PageBar class="gap-1 pr-2 pl-4 text-body" :data-context-menu="text.contextMenu?.mark" data-editor-header>
                 <PagesButton />
                 <Breadcrumbs :steps="page.props.breadcrumbs" :title="title">
                     <h1 class="m-0 truncate text-body font-medium">{{ title }}</h1>
@@ -60,7 +57,7 @@ const page = usePage<{ breadcrumbs: BreadcrumbData[] }>();
                         data-editor-panel-button
                     />
                 </template>
-            </header>
+            </PageBar>
             <div class="relative min-h-0 flex-1 overflow-y-auto" scroll-region><slot /></div>
             <slot name="notice" />
         </template>

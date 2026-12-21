@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import PagesButton from "@components/layout/PagesButton.vue";
+import PageBar from "@components/layout/PageBar.vue";
 import type { ChatLayoutData } from "@generated/types/chat";
 import type { PagePanelData } from "@generated/types/core";
 import ChatPanelButton from "./ChatPanelButton.vue";
@@ -26,12 +27,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <header
-        role="region"
-        :aria-label="layout.tabsLabel"
-        class="flex h-11 flex-none items-center gap-1 border-b border-line px-2 text-body"
-        data-chat-bar
-    >
+    <PageBar role="region" :aria-label="layout.tabsLabel" class="gap-1 px-2 text-body" data-chat-bar>
         <PagesButton />
         <ChatTabs
             :layout="layout"
@@ -49,5 +45,5 @@ const emit = defineEmits<{
             </template>
         </ChatTabs>
         <ChatPanelButton :panel="panel" />
-    </header>
+    </PageBar>
 </template>
