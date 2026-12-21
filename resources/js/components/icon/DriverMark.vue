@@ -7,9 +7,9 @@ import IconCornerMark from "@components/icon/IconCornerMark.vue";
 import type { DriverMarkData } from "@generated/types/core";
 
 /**
- * The mark of an agent's driver, named by the driver's label and its agent's state: in colour while the agent works,
- * grey while it does not, faint while it is offline, with a mark on its corner when it waits for you or failed, and a
- * spinner in its place while it starts. It is 11 px in a small avatar, 12 px in a tab and 16 px in a list.
+ * The mark of an agent's driver, named by the driver's label and its agent's state: in colour while the agent is
+ * online, whether it works or not, and faint while it is offline, with a mark on its corner when it waits for you or
+ * failed, and a spinner in its place while it starts. It is 11 px in a small avatar, 12 px in a tab and 16 px in a list.
  */
 
 // ----------[ Setup ]----------
@@ -27,9 +27,6 @@ const props = withDefaults(
 );
 
 const COLOURS: Partial<Record<AgentState, string>> = {
-    idle: "text-text-3 grayscale",
-    waiting: "text-text-3 grayscale",
-    failed: "text-text-3 grayscale",
     offline: "text-text-4 opacity-55 grayscale",
 };
 

@@ -318,6 +318,15 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function connectedSubjectsOf(array $subjects): array
+    {
+        return DriverRun::query()->withSubjects($subjects)->notEnded()->pluck('subject')->values()->all();
+    }
+
+    /**
      * The runs of the subject, the newest first.
      *
      * @param  string  $subject

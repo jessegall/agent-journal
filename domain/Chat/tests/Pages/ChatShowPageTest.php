@@ -19,11 +19,13 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
@@ -334,10 +336,25 @@ final class ChatShowPageTest extends EngineTestCase
                 'model' => Claude\Model::Haiku->label(),
             ])));
 
-        $this->dispatch(new RecordActorPresenceCommand($participant->actorId()));
+        $terminal = new CreateDriverRunCommand(
+            $participant->actorId(),
+            $chat->id,
+            DriverRun::hashOf('terminal'),
+            TerminalDriver::class,
+            workingFolder: None::create(),
+        );
+
+        $run = $this->dispatch($terminal);
+
+        $this->travel(2)->hours();
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.agent.status', ChatAgentStatus::Idle->value));
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.agent.status', ChatAgentStatus::Offline->value));
 
         $this->startChatRun($participant, $chat->id);
 

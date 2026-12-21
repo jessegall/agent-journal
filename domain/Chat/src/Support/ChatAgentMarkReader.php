@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Drivers\Contracts\DriverRegistry;
-use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Chat\Data\ChatAgentMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
@@ -24,7 +23,6 @@ final readonly class ChatAgentMarkReader
     public function __construct(
         private AgentsApi $agents,
         private DriverRegistry $drivers,
-        private PresenceReader $presence,
         private DriverRunStore $runs,
     ) {}
 
@@ -53,15 +51,16 @@ final readonly class ChatAgentMarkReader
     private function statusesOf(Collection $agents): array
     {
         $subjects = array_map(InboxSubject::of(...), $agents->keys()->values()->all());
-        $actorIds = $agents->pluck('actorId')->unique()->values()->all();
 
         $workingSubjects = $this->runs->workingSubjectsOf($subjects);
-        $onlineActorIds = $this->presence->onlineAmong($actorIds);
+        $connectedSubjects = $this->runs->connectedSubjectsOf($subjects);
         $statuses = [];
 
         foreach ($agents as $inboxId => $agent) {
-            $isWorking = in_array(InboxSubject::of($inboxId), $workingSubjects, true);
-            $isHere = self::isHere($agent, $onlineActorIds);
+            $subject = InboxSubject::of($inboxId);
+            $isWorking = in_array($subject, $workingSubjects, true);
+            $isConnected = in_array($subject, $connectedSubjects, true);
+            $isHere = $agent->driver::worksInAgentContainer() || $isConnected;
 
             $statuses[$inboxId] = self::statusOf($isWorking, $isHere);
         }
@@ -88,18 +87,6 @@ final readonly class ChatAgentMarkReader
     }
 
     /**
-     * Whether the agent can work at once: in a container of the journal, or online elsewhere.
-     *
-     * @param  AgentContract  $agent
-     * @param  list<string>  $onlineActorIds
-     * @return bool
-     */
-    private static function isHere(AgentContract $agent, array $onlineActorIds): bool
-    {
-        return $agent->driver::worksInAgentContainer() || in_array($agent->actorId, $onlineActorIds, true);
-    }
-
-    /**
      * The agent with its state, and the line that says its state, its driver and its model.
      */
     private function markOf(AgentContract $agent, ChatAgentStatus $status): ChatAgentMarkData
@@ -120,7 +107,8 @@ final readonly class ChatAgentMarkReader
     }
 
     /**
-     * The state of an agent that works in the chat or not, and is here: in a container of the journal, or online elsewhere.
+     * The state of an agent that works in the chat or not, and is here: in a container of the journal, or in a terminal that is
+     * connected.
      */
     private static function statusOf(bool $isWorking, bool $isHere): ChatAgentStatus
     {

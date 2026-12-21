@@ -15,6 +15,14 @@ describe("DriverMark", () => {
         expect(working.get("[role='img']").attributes("data-agent-state")).toBe("working");
     });
 
+    it("is in colour while its agent is online, also when it does nothing, and faint while it is offline", () => {
+        const idle = mount(DriverMark, { props: { mark, state: "idle" as const } });
+        const offline = mount(DriverMark, { props: { mark, state: "offline" as const } });
+
+        expect(idle.html()).not.toContain("grayscale");
+        expect(offline.html()).toContain("grayscale");
+    });
+
     it("marks an agent that failed with a badge", () => {
         const failed = mount(DriverMark, { props: { mark, state: "failed" as const } });
 

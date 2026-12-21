@@ -207,4 +207,12 @@ interface DriverRunStore
      * @return list<string>
      */
     public function workingSubjectsOf(array $subjects): array;
+
+    /**
+     * The subjects among these with a run that did not end, such as a chat whose terminal is connected.
+     *
+     * @param  list<string>  $subjects
+     * @return list<string>
+     */
+    public function connectedSubjectsOf(array $subjects): array;
 }
