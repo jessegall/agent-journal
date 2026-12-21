@@ -17,7 +17,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this plan?',
-    'actions.deleted' => 'Plan deleted.',
+    'actions.deleted' => 'Plan deleted',
     'actions.label' => 'New plan',
     'actions.show_tasks' => 'Show tasks',
 
@@ -49,7 +49,7 @@ return [
     'landing.plan_line' => 'Plan :number · :progress',
     'landing.started' => 'Started',
     'landing.write.label' => 'Write a plan',
-    'landing.write.line' => 'Put the tasks toward one goal in order, phase by phase.',
+    'landing.write.line' => 'Organize tasks into phases',
 
     // ----------[ Mark ]----------
 
@@ -126,8 +126,8 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Plan :number updated.',
-    'resource.created_notice' => 'Plan :number created.',
+    'resource.action_notice' => 'Plan :number updated',
+    'resource.created_notice' => 'Plan :number created',
 
     // ----------[ Status ]----------
 
