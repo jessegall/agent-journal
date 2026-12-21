@@ -15,6 +15,7 @@ use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\InsertedTextNames;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordCardRegistry;
@@ -47,6 +48,7 @@ final readonly class ChatEntryReader
         private RecordNumberWriter $numbers,
         private RecordPanelRegistry $panels,
         private MessageBoxReader $boxes,
+        private InsertedTextNames $insertedTexts,
     ) {}
 
     /**
@@ -137,7 +139,7 @@ final readonly class ChatEntryReader
         $viewerId = $viewer->actorId();
         $isAgentAway = $this->chatAgents->isAgentAway($inbox);
         $cardsByRecord = $this->cards->cardsOf($records);
-        $shownTexts = $this->numbers->textsOf($bodies);
+        $shownTexts = $this->insertedTexts->textsOf($this->numbers->textsOf($bodies));
         $isMember = in_array($viewer->actorId(), $inbox->memberActorIds(), true);
 
         return new ChatEntryFactory(

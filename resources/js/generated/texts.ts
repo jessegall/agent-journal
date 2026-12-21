@@ -31,6 +31,7 @@ export const texts = {
     "chat.frontend.display.file_edit_panel.flush": "Plain",
     "chat.frontend.display.file_edit_panel.lines": "Lines",
     "chat.frontend.display.file_edit_panel.show_as": "Show as",
+    "chat.frontend.display.inserted_text.gone": "Secret not found",
     "chat.frontend.display.subagent_activity.none": "No tools used.",
     "chat.frontend.display.subagent_activity.title": "Activity",
     "chat.frontend.display.subagent_files.none": "No files changed.",

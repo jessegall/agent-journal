@@ -11,6 +11,7 @@ use App\Http\Data\PageComponentData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Contracts\ComposerInsertion;
 use Domain\Chat\Data\ComposerData;
+use Domain\Chat\Support\InsertedTextNames;
 use Override;
 
 /**
@@ -20,7 +21,7 @@ use Override;
  */
 final readonly class ComposerResolver implements PageResolver
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private InsertedTextNames $names) {}
 
     /**
      * {@inheritDoc}
@@ -33,6 +34,7 @@ final readonly class ComposerResolver implements PageResolver
 
         return ComposerData::from([
             'keyPattern' => MessageKeyFilter::pattern(),
+            'names' => $this->names->all(),
             'insertion' => $insertion->map(static fn (ComposerInsertion $first): PageComponentData => $first->component()),
         ]);
     }

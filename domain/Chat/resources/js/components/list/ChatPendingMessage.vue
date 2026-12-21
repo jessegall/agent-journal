@@ -2,6 +2,7 @@
 import ChatDivider from "../conversation/ChatDivider.vue";
 import MessageReplyLine from "../conversation/MessageReplyLine.vue";
 import ChatBubble from "../display/ChatBubble.vue";
+import WrittenText from "../display/WrittenText.vue";
 import type { ChatReplyData } from "@generated/types/chat";
 
 /**
@@ -34,7 +35,9 @@ defineProps<{
                 <template v-if="replyTo">
                     <MessageReplyLine :message="replyTo" />
                 </template>
-                <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
+                <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
+                    <WrittenText :text="text" />
+                </p>
             </ChatBubble>
         </div>
     </div>

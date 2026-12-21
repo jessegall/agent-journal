@@ -15,4 +15,11 @@ interface ComposerInsertion
      * The component that draws the button and what opens from it.
      */
     public function component(): PageComponentData;
+
+    /**
+     * What each text it put in a message is shown as, by that text, as far as the viewer may know it.
+     *
+     * @return array<string, string>
+     */
+    public function names(): array;
 }

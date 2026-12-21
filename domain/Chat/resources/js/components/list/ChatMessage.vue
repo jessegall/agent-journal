@@ -10,6 +10,7 @@ import MessageControls from "../conversation/MessageControls.vue";
 import MessageReplyLine from "../conversation/MessageReplyLine.vue";
 import MessageFiles from "./MessageFiles.vue";
 import ChatBubble from "../display/ChatBubble.vue";
+import WrittenText from "../display/WrittenText.vue";
 import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
 import { provideMenuCapability, type MenuPageActions } from "@shared/menuActions";
 import { translate } from "@shared/translate";
@@ -110,7 +111,9 @@ function run(item: MenuItemData): void {
             </template>
             <template v-if="message.isByViewer">
                 <template v-if="message.text">
-                    <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="message.text" />
+                    <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
+                        <WrittenText :text="message.text" />
+                    </p>
                 </template>
             </template>
             <template v-else-if="message.textBlocks.length > 0">

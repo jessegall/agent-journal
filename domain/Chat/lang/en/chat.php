@@ -110,6 +110,7 @@ return [
     'frontend.form.refused_message.try_again' => 'Try again',
     'frontend.list.activity_item.refused' => 'Refused',
     'frontend.list.message.edited' => 'Edited',
+    'frontend.display.inserted_text.gone' => 'Secret not found',
     'frontend.list.mark_group.steps' => ':count steps',
     'frontend.list.tile_view_switch.grid' => 'Grid',
     'frontend.list.tile_view_switch.list' => 'List',

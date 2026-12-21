@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WrittenText from "../display/WrittenText.vue";
 import type { ChatReplyData } from "@generated/types/chat";
 
 /**
@@ -19,6 +20,6 @@ defineProps<{
         data-chat-reply-to
     >
         <span class="flex-none font-medium text-text-2">{{ message.authorName }}</span>
-        <span class="truncate">{{ message.text }}</span>
+        <WrittenText class="truncate" :text="message.text" />
     </a>
 </template>

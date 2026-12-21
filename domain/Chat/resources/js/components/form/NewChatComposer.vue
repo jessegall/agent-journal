@@ -7,6 +7,7 @@ import { takePastedFiles } from "@shared/transferredFiles";
 import { translate } from "@shared/translate";
 import ComposerAttach from "./ComposerAttach.vue";
 import ComposerFiles from "./ComposerFiles.vue";
+import ComposerInsertedLine from "./ComposerInsertedLine.vue";
 import ComposerKeyLine from "./ComposerKeyLine.vue";
 import { useMessageKeys } from "../../composables/useMessageKeys";
 
@@ -90,6 +91,7 @@ defineExpose({
                 @save="isInsertionOpen = true"
             />
         </template>
+        <ComposerInsertedLine :text="body" />
         <Textarea
             ref="field"
             v-model="body"

@@ -548,6 +548,7 @@ readonly iconStatus: IconStatus | null,
 };
 export type ComposerData = {
 readonly keyPattern: string,
+readonly names: Record<string, string>,
 readonly insertion: PageComponentData | null,
 };
 export type ComposerPropsData = {

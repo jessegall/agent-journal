@@ -38,7 +38,7 @@ function save(): void {
     if (form.processing) return;
 
     form.transform((typed) => ({ name: typed.name, value: props.foundKey ?? typed.value })).post(store().url, {
-        only: ["secretChoices"],
+        only: ["secretChoices", "composer"],
         preserveState: true,
         preserveScroll: true,
         onSuccess: () => emit("saved", page.flash.secretToken as string),

@@ -6,7 +6,9 @@ import PageComponent from "@components/layout/PageComponent.vue";
 import Textarea from "@components/form/Textarea.vue";
 import ComposerAttach from "./ComposerAttach.vue";
 import ComposerFiles from "./ComposerFiles.vue";
+import ComposerInsertedLine from "./ComposerInsertedLine.vue";
 import ComposerKeyLine from "./ComposerKeyLine.vue";
+import WrittenText from "../display/WrittenText.vue";
 import ComposerLine from "./ComposerLine.vue";
 import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
 import { useMessageKeys } from "../../composables/useMessageKeys";
@@ -212,7 +214,7 @@ defineExpose({
             <ComposerLine class="mx-1 mt-1 mb-2" data-chat-replying-to>
                 <span class="flex-none">{{ REPLYING_TO_LABEL }}</span>
                 <span class="flex-none font-medium text-text-2">{{ replyTo.authorName }}</span>
-                <span class="min-w-0 flex-1 truncate">{{ replyTo.text }}</span>
+                <WrittenText class="min-w-0 flex-1 truncate" :text="replyTo.text" />
                 <CloseButton
                     size="xs"
                     :label="CANCEL_REPLY_LABEL"
@@ -232,6 +234,7 @@ defineExpose({
                 @save="isInsertionOpen = true"
             />
         </template>
+        <ComposerInsertedLine :text="body" />
         <template v-if="files.length > 0">
             <ComposerFiles :files="files" @remove-file="removeFile" />
         </template>

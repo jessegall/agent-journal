@@ -17,10 +17,12 @@ final class ComposerData extends JournalData
 {
     /**
      * @param  string  $keyPattern  what an access key looks like, which no message may hold
+     * @param  array<string, string>  $names  what each text the button put in a message is shown as, by that text
      * @param  Option<PageComponentData>  $insertion  the button that puts a text in the message
      */
     public function __construct(
         public readonly string $keyPattern,
+        public readonly array $names,
         public readonly Option $insertion,
     ) {}
 }
