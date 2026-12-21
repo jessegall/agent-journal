@@ -40,10 +40,19 @@ final readonly class ShownTextWriter
      */
     public function batchesOf(array $told): array
     {
-        return $this->run->origin()
-            ->flatMap(fn (RunOrigin $origin): Option => $this->batchOf($origin, $told))
-            ->map(static fn (AtomicCommandBatch $batch): array => [$batch])
-            ->getOrElse([]);
+        return [...$this->run->origin()->flatMap(fn (RunOrigin $origin): Option => $this->batchOf($origin, $told))];
+    }
+
+    /**
+     * The write of what the run wrote so far and stands in no message yet, as its turn is stopped halfway; none when
+     * there is nothing.
+     *
+     * @param  RunOrigin  $origin
+     * @return list<AtomicCommandBatch>
+     */
+    public function batchesOfStopped(RunOrigin $origin): array
+    {
+        return [...$this->batchOf($origin, [])];
     }
 
     /**

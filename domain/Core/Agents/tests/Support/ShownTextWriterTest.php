@@ -9,12 +9,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunTextKeeper;
+use App\Engine\Shell\Contracts\ProcessLauncher;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +49,20 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame([self::SAMPLE_LINE], $this->bodies());
         $this->assertSame(['It is there.'], $this->app->make(RunTextLog::class)->textsOf($origin));
         $this->assertSame(['text-1' => 21], $this->app->make(RunTextLog::class)->lengthsInMessagesOf($origin));
+    }
+
+    public function test_what_a_turn_wrote_until_it_was_stopped_stays_as_its_message(): void
+    {
+        $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        $this->toolRequestOf($agent);
+        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->dispatch(new StopDriverRunCommand($origin->runId));
+
+        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
     }
 
     public function test_a_line_waits_for_the_end_of_the_turn_where_another_agent_would_read_it(): void

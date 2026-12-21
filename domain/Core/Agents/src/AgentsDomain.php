@@ -14,6 +14,7 @@ use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
@@ -41,6 +42,7 @@ use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
+use Domain\Core\Agents\Listeners\KeepStoppedText;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
@@ -172,6 +174,7 @@ final readonly class AgentsDomain implements Domain
             ProcessFinished::class => [ReplyAfterCommandsEnded::class],
             HookCalled::class => [ObserveNativeSubagent::class, RecordUsageReport::class],
             DriverRunEnded::class => [EndNativeSubagent::class],
+            DriverRunStopRequested::class => [KeepStoppedText::class],
         ];
     }
 
