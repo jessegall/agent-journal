@@ -18,7 +18,7 @@ const props = defineProps<{
 
 // ----------[ State ]----------
 
-const tabList = useTemplateRef<HTMLElement>("row");
+const tabList = useTemplateRef<HTMLElement>("tabList");
 
 // ----------[ Watchers ]----------
 
