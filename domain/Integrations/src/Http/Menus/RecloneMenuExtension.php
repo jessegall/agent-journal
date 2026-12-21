@@ -33,35 +33,41 @@ final readonly class RecloneMenuExtension implements MenuExtension
         $project = RecordReference::findInText($request->subject)
             ->filter(static fn (RecordReference $record): bool => $record->isOf(Project::class));
 
-        foreach ($project->flatMap(self::failedImportOf(...)) as $import) {
-            $action = PageActionData::ofCommand(__('integrations.reclone_menu.clone_again'), StartRepositoryReimportCommand::class, $import->id, [
-                'notice' => __('integrations.reclone_menu.cloning'),
-            ])->withConfirm(__('integrations.reclone_menu.question'));
-
-            return $menu->withGroup(MenuGroupData::ofActions('reclone', [$action]));
+        foreach ($project->flatMap(self::retryOf(...)) as $retry) {
+            return $menu->withGroup(MenuGroupData::ofActions('reclone', [$retry]));
         }
 
         return $menu;
     }
 
     /**
-     * The project's newest import, if its clone failed.
+     * Cloning the repository of the failed import again; none while its account cannot clone, so a service no longer offered
+     * shows no retry.
      *
-     * @param  RecordReference  $project
-     * @return Option<RepositoryImport>
+     * @param  RepositoryImport  $import
+     * @return Option<PageActionData>
      */
-    private static function failedImportOf(RecordReference $project): Option
+    public static function actionOf(RepositoryImport $import): Option
     {
-        $newest = RepositoryImport::query()->forProject($project->id)->newestNumberFirst()->option();
+        $isRetryable = $import->hasFailed() && $import->account->canClone();
 
-        return $newest->filter(self::hasFailed(...));
+        return Option::when($isRetryable, static fn (): PageActionData => PageActionData::ofCommand(
+            __('integrations.reclone_menu.clone_again'),
+            StartRepositoryReimportCommand::class,
+            $import->id,
+            ['notice' => __('integrations.reclone_menu.cloning')],
+        )->withConfirm(__('integrations.reclone_menu.question')));
     }
 
     /**
-     * Whether the import failed and its account can still clone, so a service no longer offered shows no retry.
+     * Cloning the project's repository again; none unless its newest import failed.
+     *
+     * @param  RecordReference  $project
+     * @return Option<PageActionData>
      */
-    private static function hasFailed(RepositoryImport $import): bool
+    private static function retryOf(RecordReference $project): Option
     {
-        return $import->hasFailed() && $import->account->canClone();
+        return RepositoryImport::query()->forProject($project->id)->newestNumberFirst()->option()
+            ->flatMap(self::actionOf(...));
     }
 }

@@ -1,4 +1,4 @@
-import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, NextStepData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, RecordReaderData } from '../core';
+import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, NextStepData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, StateTone, WayData, ReaderFieldData, UsageData, MenuData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, RecordReaderData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddProjectDialog = {
 choice?: DialogChoiceData,
@@ -427,6 +427,10 @@ readonly storage: ProjectStorageResource | null,
 readonly isReadOnly: boolean,
 };
 export type ProjectCheckoutStatus = 'preparing' | 'ready' | 'failed' | 'ended';
+export type ProjectCommitData = {
+readonly branch: string,
+readonly commit: string,
+};
 export type ProjectDockerData = {
 readonly note: string,
 readonly diskLabel: string,
@@ -441,6 +445,12 @@ readonly storageId: string,
 readonly generation: string,
 };
 export type ProjectDockerStatus = 'off' | 'running' | 'stopped' | 'refused';
+export type ProjectFilesData = {
+readonly title: string,
+readonly action: PageActionData,
+readonly places: ProjectPlaceData[],
+readonly rows: ProjectRowData[],
+};
 export type ProjectFolderAgentResource = {
 readonly id: string,
 readonly projectId: string,
@@ -497,6 +507,53 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+};
+export type ProjectMomentData = {
+readonly time: string,
+readonly text: string,
+};
+export type ProjectMovesData = {
+readonly line?: string,
+readonly actions: PageActionData[],
+};
+export type ProjectNoticeData = {
+readonly tone: StateTone,
+readonly title: string,
+readonly text: string,
+readonly command?: string,
+readonly actions: PageActionData[],
+};
+export type ProjectPageData = {
+readonly state: ReaderStateData,
+readonly facts: string[],
+readonly notices: ProjectNoticeData[],
+readonly waysTitle: string,
+readonly ways: WayData[],
+readonly files?: ProjectFilesData,
+readonly agents?: ProjectSectionData,
+readonly chats?: ProjectSectionData,
+readonly docker?: ProjectSectionData,
+readonly backups?: ProjectSectionData,
+readonly momentsTitle: string,
+readonly moments: ProjectMomentData[],
+readonly factsTitle: string,
+readonly fields: ReaderFieldData[],
+readonly removal: ProjectSectionData,
+readonly hasWatchedComputer: boolean,
+};
+export type ProjectPlaceData = {
+readonly key: string,
+readonly icon: Icon,
+readonly name: string,
+readonly isEmpty: boolean,
+readonly state?: ReaderStateData,
+readonly location?: string,
+readonly note?: string,
+readonly command?: ReaderFieldData,
+readonly commit?: ProjectCommitData,
+readonly space?: UsageData,
+readonly moves?: ProjectMovesData,
+readonly actions: PageActionData[],
 };
 export type ProjectReaderData = {
 readonly title: string,
@@ -560,8 +617,27 @@ readonly workingCheckouts: ProjectCheckoutResource[] | null,
 readonly writtenBackups: ProjectBackupResource[] | null,
 readonly folderLocation: string | null,
 };
+export type ProjectRowData = {
+readonly key: string,
+readonly text: string,
+readonly line?: string,
+readonly note?: string,
+readonly state?: ReaderStateData,
+readonly href?: string,
+readonly icon?: Icon,
+readonly actions: PageActionData[],
+};
+export type ProjectSectionData = {
+readonly title: string,
+readonly count?: number,
+readonly action?: PageActionData,
+readonly switch?: ProjectSwitchData,
+readonly text?: string,
+readonly rows: ProjectRowData[],
+};
 export type ProjectShowPage = {
 reader?: RecordReaderData,
+sections?: ProjectPageData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 results?: ListResultsData,
@@ -599,6 +675,11 @@ readonly root: ProjectResource | null,
 readonly awaitsAccess: boolean,
 };
 export type ProjectStorageStatus = 'not-checked' | 'ready' | 'missing' | 'changed' | 'waiting-for-access' | 'refused' | 'unlinking' | 'waiting-for-files' | 'deleting';
+export type ProjectSwitchData = {
+readonly isOn: boolean,
+readonly word: string,
+readonly action: PageActionData,
+};
 export type ProjectTransferResource = {
 readonly id: string,
 readonly projectId: string,
@@ -858,6 +939,14 @@ readonly state: StorageOperationStateData,
 readonly result: StorageStepResultData,
 };
 export type VolumeFault = 'not-recorded' | 'other-labels' | 'not-current' | 'left-after-work' | 'agent-deleted';
+export type WorkingAgent = {
+readonly actorId: string,
+readonly name: string,
+readonly place: string,
+readonly isWriting: boolean,
+readonly state: ReaderStateData | null,
+readonly review: PageActionData | null,
+};
 export type WrittenBackupData = {
 readonly location: string,
 readonly digest: string,

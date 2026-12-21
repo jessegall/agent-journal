@@ -467,4 +467,19 @@ return [
     'unavailable_action.path' => 'Has a path the journal cannot fill in.',
     'unavailable_action.sign_in' => 'Needs a sign-in the journal cannot do.',
     'unavailable_action.too_large' => 'Takes too many values.',
+
+    // ----------[ Project Page ]----------
+
+    'project_page.coming.title' => 'Getting the files from GitHub',
+    'project_page.coming.text' => ':repository, branch :branch. A chat you start now waits until they are here.',
+    'project_page.failed.title' => 'The files could not be fetched',
+    'project_page.failed.no_reason' => 'No reason was given.',
+    'project_page.fetched' => 'Fetched :time',
+    'project_page.fetched_moment' => 'Fetched from GitHub, branch :branch',
+    'project_page.not_on_github' => 'Not on GitHub.',
+    'project_page.publishing' => 'Publishing to GitHub now.',
+    'project_page.state.coming' => 'Getting its files',
+    'project_page.state.failed' => 'No files',
+    'project_page.way.title' => 'On GitHub',
+    'project_page.way.line' => 'Get a copy of a repository, as a new project',
 ];

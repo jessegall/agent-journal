@@ -50,9 +50,7 @@ final readonly class MachineReaderExtension implements ReaderExtension
      */
     private function presenceOf(ProjectLink $link): string
     {
-        $isOnline = $link->agents_key_digest->filter($this->queue->isOnline(...))->isDefined();
-
-        if ($isOnline) {
+        if ($this->queue->isMachineOnline($link)) {
             return __('projects.reader.agents_online');
         }
 

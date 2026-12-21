@@ -13,8 +13,8 @@ defineProps<{
 </script>
 
 <template>
-    <span class="inline-flex items-center gap-2" data-copyable-text>
-        <code class="font-mono text-small text-text" v-text="text" />
+    <span class="inline-flex max-w-full items-center gap-2" data-copyable-text>
+        <code class="min-w-0 font-mono text-small wrap-anywhere text-text" v-text="text" />
         <CopyButton :text="text" />
     </span>
 </template>

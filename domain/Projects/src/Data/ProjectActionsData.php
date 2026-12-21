@@ -29,6 +29,7 @@ use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
+use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
 use Domain\Projects\Http\Dialogs\GetFilesDialog;
 use Domain\Projects\Http\Dialogs\ProjectDockerDialog;
 use Domain\Projects\Http\Dialogs\SendFilesDialog;
@@ -54,13 +55,8 @@ final class ProjectActionsData extends RecordActionsData
     {
         $project->loadMissing(['link', 'storages', 'readySources']);
 
-        $link = PageActionData::post(__('projects.actions.link'), route('projects.link', $project->id));
-
-        $inspection = PageActionData::ofCommand(__('projects.actions.check_files'), StartStorageInspectionCommand::class, $project->id, [
-            'notice' => __('projects.actions.checking_files'),
-        ]);
-
-        $actions = self::withFolderFormsOf($project, self::of(self::filesActionsOf($project, $inspection)), $link);
+        $files = self::of(self::filesActionsOf($project, self::inspectionOf($project)));
+        $actions = self::withFolderFormsOf($project, $files, self::linkActionOf($project));
 
         $withStorages = self::withStorageActionsOf($project, $actions);
         $withDocker = $withStorages->withAction(self::dockerSwitchOf($project));
@@ -69,7 +65,7 @@ final class ProjectActionsData extends RecordActionsData
     }
 
     /**
-     * The actions with Connect folder as the main one and Link folder in the menu, while the project has no folder.
+     * The actions with Connect folder and Link folder, while the project has no folder.
      */
     private static function withFolderFormsOf(Project $project, self $actions, PageActionData $link): self
     {
@@ -78,7 +74,7 @@ final class ProjectActionsData extends RecordActionsData
         }
 
         return $actions
-            ->withPrimaryForm(__('projects.actions.connect'), self::connectFormOf($project))
+            ->withForm(__('projects.actions.connect'), self::connectFormOf($project))
             ->withAction($link);
     }
 
@@ -88,10 +84,7 @@ final class ProjectActionsData extends RecordActionsData
      */
     private static function withPageDialogsOf(Project $project, self $actions): self
     {
-        $delete = PageActionData::dialog(
-            __('core.page_action.delete'),
-            DialogReferenceData::forRecord(DeleteProjectDialog::class, $project->id),
-        );
+        $delete = self::deleteActionOf($project);
 
         $docker = PageActionData::dialog(
             __('projects.docker.title'),
@@ -102,17 +95,83 @@ final class ProjectActionsData extends RecordActionsData
             return $actions->withAction($docker)->withDeleteAction($delete);
         }
 
-        $send = PageActionData::dialog(
+        return $actions
+            ->withAction($docker)
+            ->withAction(self::sendActionOf($project))
+            ->withAction(self::getActionOf($project))
+            ->withDeleteAction($delete);
+    }
+
+    /**
+     * Checking the project's files.
+     */
+    public static function inspectionOf(Project $project): PageActionData
+    {
+        return PageActionData::ofCommand(__('projects.actions.check_files'), StartStorageInspectionCommand::class, $project->id, [
+            'notice' => __('projects.actions.checking_files'),
+        ]);
+    }
+
+    /**
+     * Linking a folder of the user's machine.
+     */
+    public static function linkActionOf(Project $project): PageActionData
+    {
+        return PageActionData::post(__('projects.actions.link'), route('projects.link', $project->id));
+    }
+
+    /**
+     * Connecting a folder of the server, which opens the form that takes it.
+     */
+    public static function connectAction(): PageActionData
+    {
+        $form = DialogReferenceData::to(RequestFolderAccessCommand::class);
+
+        return PageActionData::dialog(__('projects.actions.connect'), $form);
+    }
+
+    /**
+     * Sending files from the linked folder to the journal.
+     */
+    public static function sendActionOf(Project $project): PageActionData
+    {
+        return PageActionData::dialog(
             __('projects.send_files_dialog.open'),
             DialogReferenceData::forRecord(SendFilesDialog::class, $project->id),
         );
+    }
 
-        $get = PageActionData::dialog(
+    /**
+     * Getting files from the journal into the linked folder.
+     */
+    public static function getActionOf(Project $project): PageActionData
+    {
+        return PageActionData::dialog(
             __('projects.get_files_dialog.open'),
             DialogReferenceData::forRecord(GetFilesDialog::class, $project->id),
         );
+    }
 
-        return $actions->withAction($docker)->withAction($send)->withAction($get)->withDeleteAction($delete);
+    /**
+     * Deleting the project, which first shows what is lost with it.
+     */
+    public static function deleteActionOf(Project $project): PageActionData
+    {
+        return PageActionData::dialog(
+            __('core.page_action.delete'),
+            DialogReferenceData::forRecord(DeleteProjectDialog::class, $project->id),
+        );
+    }
+
+    /**
+     * Deleting a copy of the files, which first shows what is lost with it.
+     */
+    public static function deleteStorageActionOf(ProjectStorage $storage): PageActionData
+    {
+        return PageActionData::dialog(
+            __('projects.storage_delete_dialog.delete'),
+            DialogReferenceData::forRecord(DeleteStorageDialog::class, $storage->id),
+        );
     }
 
     /**
@@ -186,7 +245,7 @@ final class ProjectActionsData extends RecordActionsData
     /**
      * Cancelling the request for access to a folder.
      */
-    private static function cancelActionOf(Project $project, ProjectStorage $storage): PageActionData
+    public static function cancelActionOf(Project $project, ProjectStorage $storage): PageActionData
     {
         return PageActionData::ofCommand(__('projects.actions.cancel_access'), CancelFolderAccessCommand::class, $project->id, [
             'storage' => $storage->id,
@@ -230,7 +289,7 @@ final class ProjectActionsData extends RecordActionsData
     /**
      * Unlinking a folder, once its question is confirmed.
      */
-    private static function unlinkActionOf(Project $project, ProjectStorage $storage): PageActionData
+    public static function unlinkActionOf(Project $project, ProjectStorage $storage): PageActionData
     {
         $label = __('projects.actions.unlink', ['folder' => basename($storage->location)]);
 
@@ -269,7 +328,7 @@ final class ProjectActionsData extends RecordActionsData
     /**
      * Moving the project's current files into a new volume, which it uses once you choose them.
      */
-    private static function moveActionOf(Project $project): PageActionData
+    public static function moveActionOf(Project $project): PageActionData
     {
         return PageActionData::ofCommand(__('projects.actions.move'), CopyProjectStorageCommand::class, $project->id, [
             'notice' => __('projects.actions.moving'),
@@ -279,7 +338,7 @@ final class ProjectActionsData extends RecordActionsData
     /**
      * Using the files of a moved or restored volume as the project's current ones, once its question is confirmed.
      */
-    private static function switchActionOf(Project $project, ProjectStorage $storage): PageActionData
+    public static function switchActionOf(Project $project, ProjectStorage $storage): PageActionData
     {
         $label = __('projects.actions.use_files', ['files' => basename($storage->label())]);
 
@@ -296,7 +355,7 @@ final class ProjectActionsData extends RecordActionsData
     /**
      * Backing up the project's files.
      */
-    private static function backUpActionOf(Project $project): PageActionData
+    public static function backUpActionOf(Project $project): PageActionData
     {
         return PageActionData::ofCommand(__('projects.actions.back_up'), CreateProjectBackupCommand::class, $project->id, [
             'notice' => __('projects.actions.backing_up'),
@@ -363,7 +422,7 @@ final class ProjectActionsData extends RecordActionsData
     /**
      * Making a volume for the files of a project that has no folder.
      */
-    private static function storageActionOf(Project $project): PageActionData
+    public static function storageActionOf(Project $project): PageActionData
     {
         return PageActionData::ofCommand(__('projects.actions.make_place'), CreateProjectStorageCommand::class, $project->id, [
             'notice' => __('projects.actions.making_place'),
@@ -381,59 +440,84 @@ final class ProjectActionsData extends RecordActionsData
     {
         $hasStorage = $project->folderLocation()->isDefined() || $project->hasVolumeStorages();
 
-        $isLinkedHere = Option::fromValue($project->link)->filter(self::isLinkedWithoutKeptFiles(...))->isDefined();
+        $linkActions = [
+            ...self::keepFilesActionOf($project),
+            ...self::stopAgentsActionOf($project),
+            ...self::unlinkFolderActionOf($project),
+        ];
 
-        if ($isLinkedHere) {
-            return [
-                $inspection,
-                self::linkChoiceOf(
-                    $project,
-                    ProjectLinkChoice::KeepFiles,
-                    __('projects.actions.keep_files'),
-                    __('projects.actions.files_kept'),
-                ),
-                ...self::linkedFolderActionsOf($project),
-            ];
+        $isPlaceless = ! $hasStorage && self::keepFilesActionOf($project)->isEmpty();
+
+        if ($isPlaceless) {
+            return [$inspection, self::storageActionOf($project), ...$linkActions];
         }
 
-        if ($hasStorage) {
-            return [$inspection, ...self::linkedFolderActionsOf($project)];
-        }
-
-        return [$inspection, self::storageActionOf($project), ...self::linkedFolderActionsOf($project)];
+        return [$inspection, ...$linkActions];
     }
 
     /**
-     * The actions that end the work of agents in the linked folder, and the link itself while no storage lies in it.
+     * Keeping the files on the user's machine; none once the linked folder keeps them, or without one.
      *
      * @param  Project  $project
-     * @return list<PageActionData>
+     * @return Option<PageActionData>
      */
-    private static function linkedFolderActionsOf(Project $project): array
+    public static function keepFilesActionOf(Project $project): Option
     {
-        $actions = [];
+        return self::linkOf($project)
+            ->filterNot(static fn (ProjectLink $link): bool => $link->keeps_files)
+            ->map(static fn (): PageActionData => self::linkChoiceOf(
+                $project,
+                ProjectLinkChoice::KeepFiles,
+                __('projects.actions.keep_files'),
+                __('projects.actions.files_kept'),
+            ));
+    }
 
-        foreach (Option::fromValue($project->link)->filter(self::isLinked(...)) as $link) {
-            if ($link->allowsAgents()) {
-                $actions[] = self::linkChoiceOf(
-                    $project,
-                    ProjectLinkChoice::StopAgents,
-                    __('projects.actions.stop_agents'),
-                    __('projects.actions.agents_stopped'),
-                );
-            }
+    /**
+     * Ending the work of agents in the linked folder; none while they may not work there.
+     *
+     * @param  Project  $project
+     * @return Option<PageActionData>
+     */
+    public static function stopAgentsActionOf(Project $project): Option
+    {
+        return self::linkOf($project)
+            ->filter(static fn (ProjectLink $link): bool => $link->allowsAgents())
+            ->map(static fn (): PageActionData => self::linkChoiceOf(
+                $project,
+                ProjectLinkChoice::StopAgents,
+                __('projects.actions.stop_agents'),
+                __('projects.actions.agents_stopped'),
+            ));
+    }
 
-            if ($project->folderLocation()->isEmpty()) {
-                $actions[] = self::linkChoiceOf(
-                    $project,
-                    ProjectLinkChoice::Unlink,
-                    __('projects.actions.unlink_folder'),
-                    __('projects.actions.folder_unlinked'),
-                );
-            }
-        }
+    /**
+     * Unlinking the linked folder; none while the project's files lie in a folder of this server.
+     *
+     * @param  Project  $project
+     * @return Option<PageActionData>
+     */
+    public static function unlinkFolderActionOf(Project $project): Option
+    {
+        return self::linkOf($project)
+            ->filter(static fn (): bool => $project->folderLocation()->isEmpty())
+            ->map(static fn (): PageActionData => self::linkChoiceOf(
+                $project,
+                ProjectLinkChoice::Unlink,
+                __('projects.actions.unlink_folder'),
+                __('projects.actions.folder_unlinked'),
+            ));
+    }
 
-        return $actions;
+    /**
+     * The project's link once it is linked to a folder.
+     *
+     * @param  Project  $project
+     * @return Option<ProjectLink>
+     */
+    private static function linkOf(Project $project): Option
+    {
+        return Option::fromValue($project->link)->filter(self::isLinked(...));
     }
 
     /**
@@ -442,14 +526,6 @@ final class ProjectActionsData extends RecordActionsData
     private static function isLinked(ProjectLink $link): bool
     {
         return $link->status->is(ProjectLinkStatus::Linked);
-    }
-
-    /**
-     * Whether the link is linked and does not keep its files yet.
-     */
-    private static function isLinkedWithoutKeptFiles(ProjectLink $link): bool
-    {
-        return $link->status->is(ProjectLinkStatus::Linked) && ! $link->keeps_files;
     }
 
     /**

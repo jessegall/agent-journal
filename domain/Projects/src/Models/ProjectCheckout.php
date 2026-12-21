@@ -569,4 +569,15 @@ final class ProjectCheckout extends RootModel
     {
         $query->where('operation_id', $operationId);
     }
+
+    /**
+     * Limits the records to those of a separate copy that was made.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function separateCopy(Builder $query): void
+    {
+        $query->where('mode', FolderMode::SeparateCopy)->where('status', '!=', ProjectCheckoutStatus::Failed);
+    }
 }

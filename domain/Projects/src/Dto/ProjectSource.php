@@ -83,7 +83,7 @@ final class ProjectSource extends JournalDto
     /**
      * The repository as a user writes it: owner/repository on the familiar host, the host and the path elsewhere.
      */
-    private static function repositoryOf(string $remote): string
+    public static function repositoryOf(string $remote): string
     {
         $withoutScheme = MatchRemover::remove('#^[a-z+]+://#i', $remote);
         $withoutUser = MatchRemover::remove('#^[^@/]+@#', $withoutScheme);
@@ -96,6 +96,20 @@ final class ProjectSource extends JournalDto
         }
 
         return $address;
+    }
+
+    /**
+     * The page of the repository on the familiar host; none for one elsewhere.
+     *
+     * @param  string  $remote
+     * @return Option<string>
+     */
+    public static function siteOf(string $remote): Option
+    {
+        $repository = self::repositoryOf($remote);
+        $isFamiliar = str_contains($remote, self::FAMILIAR_HOST);
+
+        return Option::when($isFamiliar, 'https://'.self::FAMILIAR_HOST."/{$repository}");
     }
 
     /**

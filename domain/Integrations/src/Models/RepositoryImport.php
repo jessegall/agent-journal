@@ -74,6 +74,11 @@ final class RepositoryImport extends RootModel
     use RepositoryImportRelationApi;
 
     /**
+     * How many characters of a commit are shown.
+     */
+    private const int SHORT_COMMIT_LENGTH = 7;
+
+    /**
      * {@inheritDoc}
      */
     protected $attributes = [
@@ -235,6 +240,14 @@ final class RepositoryImport extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The first characters of the commit, as Git shows it.
+     */
+    public function shortCommit(): string
+    {
+        return substr($this->commit, 0, self::SHORT_COMMIT_LENGTH);
+    }
 
     /**
      * The name of the container of the import's current attempt, so a retry finds it.
