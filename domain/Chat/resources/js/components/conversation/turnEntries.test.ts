@@ -83,3 +83,26 @@ it("puts the answers to comments on one record together, and those on another ap
         "message x1",
     ]);
 });
+
+it("keeps a user's comment separate from the next agent answer on the same record", () => {
+    const moment = { about: "task:1" } as ChatEntryData["moment"];
+    const comment = entryOf({ type: "moment", actorId: "user", moment });
+    const answer = entryOf({ type: "moment", actorId: "agent", moment });
+
+    expect(turnsOf(comment, answer)).toEqual(["moment x1", "moment x1"]);
+});
+
+it("joins only consecutive searches by the same actor", () => {
+    const search = (actorId: string) => entryOf({
+        type: "mark",
+        actorId,
+        search: { words: "reminder", place: "in tasks", count: 0, hits: [] },
+    });
+
+    expect(turnsOf(search("one"), search("one"), search("two"), step(), search("two"))).toEqual([
+        "mark x2",
+        "mark x1",
+        "mark x1",
+        "mark x1",
+    ]);
+});

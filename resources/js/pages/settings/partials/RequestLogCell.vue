@@ -12,6 +12,7 @@ import type { RequestLogEntryResource } from "@/generated/types/core";
 const props = defineProps<{
     column: string;
     entry: RequestLogEntryResource;
+    actorName: string;
 }>();
 
 const FAILED_STATUS = 400;
@@ -32,6 +33,9 @@ function statusClass(): string {
             <span class="font-mono text-small">
                 <span class="text-text-3">{{ entry.method }}</span>
                 {{ entry.path }}
+            </span>
+            <span class="ml-2 hidden max-w-28 truncate align-bottom text-small text-text-3 @xl:inline-block">
+                {{ actorName }}
             </span>
         </template>
         <template #status>

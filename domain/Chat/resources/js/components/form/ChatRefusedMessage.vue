@@ -3,6 +3,7 @@ import GhostButton from "@components/button/GhostButton.vue";
 import CloseButton from "@components/button/CloseButton.vue";
 import { translate } from "@shared/translate";
 import ChatBubble from "../display/ChatBubble.vue";
+import ChatMessageBody from "../list/ChatMessageBody.vue";
 
 /**
  * Your message that was not sent, in its place in the chat: faded, with why it was not sent, Try again, Edit to put it
@@ -31,7 +32,11 @@ const DISCARD_LABEL = translate("chat.frontend.form.refused_message.discard");
 <template>
     <article class="flex max-w-[78%] flex-col items-end gap-1 self-end" data-chat-refused-message>
         <ChatBubble is-own faded>
-            <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
+            <ChatMessageBody :text="text">
+                <template #text>
+                    <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
+                </template>
+            </ChatMessageBody>
         </ChatBubble>
         <div class="flex min-w-0 items-center gap-1 text-small" role="alert">
             <span class="flex-none text-danger">{{ NOT_SENT_LABEL }}</span>

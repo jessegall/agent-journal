@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import TerminalScreen from "@components/terminal/TerminalScreen.vue";
+import CardTerminal from "@components/terminal/CardTerminal.vue";
 import { translate } from "@shared/translate";
 import type { IntegrationChangeCardData } from "@generated/types/integrations";
 import ChangeDecisionButtons from "../components/ChangeDecisionButtons.vue";
@@ -20,20 +20,17 @@ const REQUEST_LABEL = translate("integrations.frontend.exports.card_body.request
 
 <template>
     <div data-change-card-body>
-        <TerminalScreen
-            class="max-h-[190px] border-t border-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        <CardTerminal
             :content="card.decision.request.key"
             starts-at-top
-            tabindex="0"
-            role="region"
-            :aria-label="REQUEST_LABEL"
+            :label="REQUEST_LABEL"
         >
             <pre
                 class="px-3 pt-2 pb-2.5 font-[inherit] text-[11.5px] leading-[1.6] wrap-anywhere whitespace-pre-wrap text-term-out"
                 data-change-request
                 v-text="card.decision.request.code"
             />
-        </TerminalScreen>
+        </CardTerminal>
         <template v-if="card.decision.allow">
             <div class="flex flex-wrap items-center gap-2 px-3 pt-2.5 pb-3">
                 <span class="min-w-0 flex-1 text-small text-text-3">{{ card.decision.askedLine }}</span>

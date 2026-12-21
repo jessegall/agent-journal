@@ -35,7 +35,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A profile is a role for your agents: the model they run on, how they work and what they may do.',
+    'empty_notice.text' => 'Agent models, roles and permissions',
     'empty_notice.title' => 'No profiles yet',
 
     // ----------[ Everything ]----------

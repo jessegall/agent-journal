@@ -142,7 +142,7 @@ describe("ChatFileEditList", () => {
         view.unmount();
     });
 
-    it("anchors the header to its scroll area while the file is open", async () => {
+    it("anchors the shared disclosure header while its detail is open", async () => {
         const view = mount(menuHosted(ChatFileEditList), {
             props: { files: [file], openByDefault: false, showsWholeFile: false },
         });
@@ -152,8 +152,11 @@ describe("ChatFileEditList", () => {
         expect(header.classes()).not.toContain("sticky");
         await toggle.trigger("click");
         expect(header.classes()).toContain("sticky");
+        const detail = view.get("[data-disclosure-detail]");
+        expect(toggle.attributes("aria-controls")).toBe(detail.attributes("id"));
         await toggle.trigger("click");
         expect(header.classes()).not.toContain("sticky");
+        expect(view.find("[data-disclosure-detail]").exists()).toBe(false);
         view.unmount();
     });
 

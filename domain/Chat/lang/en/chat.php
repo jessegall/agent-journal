@@ -10,7 +10,7 @@ return [
 
     // ----------[ Access ]----------
 
-    'access.reads_along' => 'You read along in this chat and cannot change anything in it.',
+    'access.reads_along' => 'Read only',
 
     // ----------[ Actions ]----------
 
@@ -53,7 +53,7 @@ return [
 
     // ----------[ Archived Notice ]----------
 
-    'archived_notice.text' => 'Archive a chat to keep it out of the list.',
+    'archived_notice.text' => 'Archived chats appear here',
     'archived_notice.title' => 'No archived chats',
 
     // ----------[ Agent Message ]----------
@@ -66,8 +66,8 @@ return [
 
     'users.close_label' => 'Close',
     'users.label' => 'Users',
-    'users.line' => 'Only the users you invite see this chat.',
-    'users.nobody' => 'Nobody else uses this journal yet.',
+    'users.line' => 'Invited users only',
+    'users.nobody' => 'No other users yet',
     'users.not_invited' => 'Not invited',
     'users.title' => 'Users in this chat',
 
@@ -104,11 +104,14 @@ return [
     'frontend.menu.chat_switcher.label' => 'Chats',
     'frontend.menu.chat_switcher.new_chat' => 'New chat',
     'frontend.menu.chat_switcher.new_chat_named' => 'New chat “:words”',
-    'frontend.menu.chat_switcher.none' => 'No chat has this name.',
+    'frontend.menu.chat_switcher.none' => 'No matching chats',
+    'frontend.search.group' => ':searches searches · :results',
+    'frontend.search.more' => ':count more',
+    'frontend.search.results' => '{0} No results|{1} 1 result|[2,*] :count results',
     'frontend.composables.use_chat_switcher_shortcut.find_a_chat' => 'Find or open a chat',
     'frontend.layout.chat_panel_button.open' => 'Open :panel',
     'frontend.layout.hidden_tabs_button.label' => '{1} :count more chat|[2,*] :count more chats',
-    'frontend.layout.hidden_tabs_button.needs_you' => 'One of them needs you',
+    'frontend.layout.hidden_tabs_button.needs_you' => 'Needs you',
     'frontend.display.activity_panel.one_line_each' => 'One line each',
     'frontend.display.activity_panel.show' => 'Show',
     'frontend.display.activity_panel.with_input_and_output' => 'With input and output',
@@ -133,23 +136,23 @@ return [
     'frontend.display.terminal_panel.show' => 'Show',
     'frontend.display.terminal_panel.with_output' => 'With output',
     'frontend.dock.dock_back' => 'Dock back',
-    'frontend.dock.output' => 'What it printed',
+    'frontend.dock.output' => 'Output',
     'frontend.dock.docked' => ':count docked',
     'frontend.dock.finished' => ':count finished',
-    'frontend.dock.waiting' => '{1} :count waits for you|[2,*] :count wait for you',
+    'frontend.dock.waiting' => ':count waiting',
     'frontend.dock.resize' => 'Resize',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
     'frontend.exports.conversation.to_newest' => 'Newest message',
-    'frontend.exports.conversation.too_large' => 'The files are too large to send together.',
+    'frontend.exports.conversation.too_large' => 'Files too large to send together',
     'frontend.exports.process_mark.exit' => 'Exit :code',
-    'frontend.exports.session_mark.empty' => 'Nothing was given.',
+    'frontend.exports.session_mark.empty' => 'Nothing provided',
     'frontend.exports.session_mark.file' => 'Instruction file',
     'frontend.exports.session_mark.hook' => 'Start reply',
     'frontend.form.composer.attach_files' => 'Attach files',
     'frontend.form.composer.cancel_the_reply' => 'Cancel reply',
     'frontend.form.composer.key_found' => 'This looks like a key. Save it as a secret or remove it.',
-    'frontend.form.composer.cancel_the_edit' => 'Stop changing the message',
-    'frontend.form.composer.editing' => 'You are changing a message you sent',
+    'frontend.form.composer.cancel_the_edit' => 'Cancel edit',
+    'frontend.form.composer.editing' => 'Editing message',
     'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
     'frontend.form.composer.remove_key' => 'Remove',
     'frontend.form.composer.replying_to' => 'Replying to',
@@ -161,9 +164,9 @@ return [
     'frontend.form.refused_message.try_again' => 'Try again',
     'frontend.list.activity_item.refused' => 'Refused',
     'frontend.list.file_edit.in_copy' => 'in the copy :copy',
-    'frontend.list.file_edit.recorded_lines' => 'Only recorded lines are available.',
-    'frontend.list.file_edit.loading' => 'Loading changes…',
-    'frontend.list.file_edit.load_failed' => 'Could not load changes.',
+    'frontend.list.file_edit.recorded_lines' => 'Recorded lines only',
+    'frontend.list.file_edit.loading' => 'Loading',
+    'frontend.list.file_edit.load_failed' => 'Not loaded',
     'frontend.list.file_edit.retry' => 'Retry',
     'frontend.list.message.edited' => 'Edited',
     'frontend.display.inserted_text.gone' => 'Secret not found',
@@ -195,7 +198,7 @@ return [
     'frontend.agent_menu.label' => 'Agent',
     'frontend.agent_menu.no_account' => 'No account',
     'frontend.agent_menu.no_profile' => 'No profile',
-    'frontend.agent_menu.none_found' => 'No model has that name',
+    'frontend.agent_menu.none_found' => 'No matching models',
     'frontend.agent_menu.profile' => 'Profile',
     'frontend.list.mark_facts.input' => 'Input',
     'frontend.list.mark_facts.output' => 'Output',
@@ -206,7 +209,7 @@ return [
     'frontend.project_menu.label' => 'Project',
     'frontend.project_menu.find' => 'Find a project',
     'frontend.project_menu.none' => 'No project',
-    'frontend.project_menu.none_found' => 'No project has that name',
+    'frontend.project_menu.none_found' => 'No matching projects',
     'frontend.project_menu.create' => 'Create',
     'frontend.project_menu.create_named' => 'New project named :words',
     'frontend.project_menu.name' => 'Project name',
@@ -263,14 +266,14 @@ return [
 
     // ----------[ Card Value ]----------
 
-    'card_value.waits_for_you' => 'Waits for you',
+    'card_value.waits_for_you' => 'Needs you',
 
     // ----------[ Command Card ]----------
 
     'command_card.failed_after' => 'Failed after :time',
     'command_card.label' => 'Command',
-    'command_card.nothing_printed' => 'No output.',
-    'command_card.output_when_ended' => 'Output appears when the command finishes.',
+    'command_card.nothing_printed' => 'No output yet',
+    'command_card.output_when_ended' => 'Output available when finished',
     'command_card.stop' => 'Stop',
     'command_card.stopped_after' => 'Stopped after :time',
     'command_card.took' => 'Took :time',
@@ -291,19 +294,19 @@ return [
     'dock.from_label' => 'From: :chat',
     'dock.label' => 'Dock',
     'dock.open_label' => 'Open',
-    'dock.pin_label' => 'Keep it here',
-    'dock.unpin_label' => 'Stop keeping it here',
-    'dock.window_label' => 'Show in a window',
+    'dock.pin_label' => 'Pin',
+    'dock.unpin_label' => 'Unpin',
+    'dock.window_label' => 'Undock',
 
     // ----------[ Dock Form ]----------
 
     'dock_form.chat_label' => 'Chat',
     'dock_form.label' => 'Dock in chat',
-    'dock_form.no_chats' => 'You have no chats yet.',
+    'dock_form.no_chats' => 'No chats yet',
 
     // ----------[ Dock Item ]----------
 
-    'dock_item.created_notice' => 'Shown in the chat.',
+    'dock_item.created_notice' => 'Docked',
 
     // ----------[ Chat Start Refused ]----------
 
@@ -350,7 +353,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A chat is a conversation with an agent.',
+    'empty_notice.text' => 'Conversations with agents',
     'empty_notice.title' => 'No chats yet',
 
     // ----------[ File Actions ]----------
@@ -381,7 +384,7 @@ return [
 
     // ----------[ Files ]----------
 
-    'files.empty_notice.text' => 'Files shared in a chat appear here.',
+    'files.empty_notice.text' => 'Files shared in chats',
     'files.empty_notice.title' => 'No files yet',
     'files.grid_view' => 'Grid',
     'files.list_view' => 'List',
@@ -400,7 +403,7 @@ return [
     // ----------[ Has Conversation ]----------
 
     'has_conversation.conversation_of.composer_placeholder' => 'Write a message',
-    'has_conversation.conversation_of.empty_text' => 'No messages yet. Write the first one below.',
+    'has_conversation.conversation_of.empty_text' => 'No messages yet',
     'has_conversation.conversation_of.send_label' => 'Send',
 
     // ----------[ Landing ]----------
@@ -410,7 +413,7 @@ return [
     // ----------[ Layout Of ]----------
 
     'layout_of.input_label' => 'Input',
-    'layout_of.no_output_text' => 'No output.',
+    'layout_of.no_output_text' => 'No output yet',
     'layout_of.offline_command' => 'journal chat :chat',
     'layout_of.offline_notice' => 'This chat\'s terminal is offline. Run this in the project\'s folder to continue it:',
     'layout_of.output_label' => 'Output',
@@ -438,7 +441,7 @@ return [
     // ----------[ Mark Dialog ]----------
 
     'mark_dialog.dock' => 'Dock',
-    'mark_dialog.unavailable' => 'This content cannot be shown.',
+    'mark_dialog.unavailable' => 'Content unavailable',
     'mark_dialog.unavailable_label' => 'Details',
 
     // ----------[ Mark Menu ]----------
@@ -509,10 +512,10 @@ return [
 
     // ----------[ Pages ]----------
 
-    'pages.activity.empty_notice.text' => 'Journal tools the agent uses appear here, with their input and output.',
+    'pages.activity.empty_notice.text' => 'Agent tool activity',
     'pages.activity.empty_notice.title' => 'No activity yet',
     'pages.activity.label' => 'Activity',
-    'pages.file_edits.empty_notice.text' => 'Each file the agent changes shows here with the lines it added and removed.',
+    'pages.file_edits.empty_notice.text' => 'Files changed by the agent',
     'pages.file_edits.empty_notice.title' => 'No file edits yet',
     'pages.file_edits.label' => 'File edits',
     'pages.new.title' => 'New chat',
@@ -521,7 +524,7 @@ return [
     'pages.subagents.did.read' => '{1} Read :name|[2,*] Read :count files',
     'pages.subagents.did.refused' => 'Refused',
     'pages.subagents.did.write' => '{1} Changed :name|[2,*] Changed :count files',
-    'pages.subagents.empty_notice.text' => 'Agents that work in this chat show here.',
+    'pages.subagents.empty_notice.text' => 'Agents in this chat',
     'pages.subagents.empty_notice.title' => 'No agents yet',
     'pages.subagents.interrupted_reason' => 'Parent session ended · No report',
     'pages.subagents.label' => 'Agents',
@@ -529,13 +532,11 @@ return [
     'pages.subagents.now.reading' => 'Reading',
     'pages.subagents.now.running' => 'Running',
     'pages.subagents.now.subagent' => 'Starting a subagent',
-    'pages.subagents.now.waiting_for' => 'for :name',
     'pages.subagents.now.writing' => 'Writing',
     'pages.subagents.numbered' => 'Agent :number',
-    'pages.subagents.open_agent' => 'Open agent',
     'pages.subagents.started_by' => 'Started by :parent',
     'pages.subagents.stop' => 'Stop',
-    'pages.terminal.empty_notice.text' => 'Commands the agent runs appear here with their output.',
+    'pages.terminal.empty_notice.text' => 'Agent commands and output',
     'pages.terminal.empty_notice.title' => 'No commands yet',
     'pages.terminal.label' => 'Terminal',
 
@@ -555,6 +556,13 @@ return [
     'process_outcome.running' => 'Running',
     'process_outcome.stopped' => 'Stopped',
     'process_outcome.success' => 'Success',
+
+    // ----------[ Search Mark ]----------
+
+    'search_mark.journal' => 'in the journal',
+    'search_mark.record' => 'in :record',
+    'search_mark.record_unknown' => 'in a record',
+    'search_mark.type' => 'in :type',
 
     // ----------[ Stop ]----------
 
@@ -579,12 +587,7 @@ return [
 
     // ----------[ Subagent Message ]----------
 
-    'subagent_message.broken_off' => 'Interrupted after :time',
     'subagent_message.files' => ':count file changed|:count files changed',
-    'subagent_message.finished' => 'Finished in :time',
-    'subagent_message.starting' => 'Starting',
-    'subagent_message.stopped' => 'Stopped · No report',
-    'subagent_message.working' => 'Running',
 
     // ----------[ Toolbar ]----------
 

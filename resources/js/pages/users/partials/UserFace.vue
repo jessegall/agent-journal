@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import InitialsAvatar from "@components/icon/InitialsAvatar.vue";
 import { initialsOf } from "@shared/initials";
 import type { UserItemData } from "@/generated/types/core";
 
@@ -37,13 +38,11 @@ const tint = computed(() => {
 </script>
 
 <template>
-    <span
-        class="inline-flex size-11 flex-none items-center justify-center rounded-full text-empty font-medium"
+    <InitialsAvatar
+        :initials="initialsOf(user.name)"
+        class="size-11 text-empty font-medium"
         :class="look"
         :style="tint"
-        aria-hidden="true"
         data-user-face
-    >
-        {{ initialsOf(user.name) }}
-    </span>
+    />
 </template>

@@ -50,6 +50,7 @@ use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\FamilyLink;
 use Domain\Core\Agents\Dto\OccurrenceChange;
+use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\AgentBranchChanged;
 use Domain\Core\Agents\Events\AgentCreated;
@@ -58,6 +59,7 @@ use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentMoved;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Events\AgentUpdated;
+use Domain\Core\Agents\Events\SubagentDismissed;
 use Domain\Core\Agents\Events\SubagentLinked;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
@@ -90,13 +92,14 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property DriverEffort $effort
- * @property int $compact_percent
  * @property ClearableOption<string> $parent_id
  * @property ClearableOption<SubagentType> $subagent_type
  * @property ClearableOption<string> $origin_subject
  * @property ClearableOption<string> $native_key
+ * @property int $compact_percent
  * @property ClearableOption<string> $branch
  * @property ClearableOption<string> $role
+ * @property bool $is_dismissed
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read Collection<int, Agent> $children
@@ -127,6 +130,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> parentOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInHostRun(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> working()
  *
@@ -160,7 +164,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['compact_percent' => 0];
+    protected $attributes = ['compact_percent' => 0, 'is_dismissed' => false];
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
@@ -183,6 +187,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             'native_key' => ClearableOption::class,
             'branch' => ClearableOption::class,
             'role' => ClearableOption::class,
+            'is_dismissed' => 'boolean',
         ];
     }
 
@@ -216,6 +221,28 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Takes a subagent whose work is over out of the lists.
+     *
+     * @param  Option<SubagentProgress>  $progress
+     * @return void
+     */
+    public function dismiss(Option $progress): void
+    {
+        if ($this->is_dismissed) {
+            return;
+        }
+
+        if ($progress->filter(static fn (SubagentProgress $value): bool => $value->status->isOver())->isEmpty()) {
+            throw AgentRefused::cannotDismiss();
+        }
+
+        $this->is_dismissed = true;
+        $this->save();
+
+        $this->raise(new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name));
+    }
 
     /**
      * Makes the new agent the subagent of the parent, once, in the subject and way of starting the link gives.
@@ -720,6 +747,17 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     protected function inSubject(Builder $query, string $subject): void
     {
         $query->where('origin_subject', $subject);
+    }
+
+    /**
+     * Limits the query to agents that still appear in the lists.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function undismissed(Builder $query): void
+    {
+        $query->where('is_dismissed', false);
     }
 
     /**

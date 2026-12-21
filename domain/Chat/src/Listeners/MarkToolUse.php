@@ -7,6 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -15,14 +16,17 @@ use App\Enums\Icon;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Contracts\ToolMark;
+use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\SearchMarkReader;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Spatie\LaravelData\Optional;
 
 /**
  * Draws a mark in the chat a run works for: the tool the agent is using, and done when it stops.
@@ -36,6 +40,7 @@ final readonly class MarkToolUse
         private ToolMarkRegistry $toolMarks,
         private InboxesApi $inboxes,
         private DriverRunStore $runs,
+        private SearchMarkReader $searches,
     ) {}
 
     /**
@@ -132,11 +137,28 @@ final readonly class MarkToolUse
 
         foreach ($summary as $result) {
             foreach ($this->runs->requestFor($call)->flatMap(self::markOfToolCall(...)) as $mark) {
-                $data = UpdateChatMarkData::new(__('chat.listeners.mark_tool_use.result_label'), $result);
+                $label = __('chat.listeners.mark_tool_use.result_label');
+                $search = $this->searchOf($call, $toolName, $mark);
+                $data = UpdateChatMarkData::new($label, $result, $search);
 
                 $this->commands->dispatch(new UpdateChatMarkCommand($mark->id, $data));
             }
         }
+    }
+
+    /**
+     * The journal search behind a mark, when the tool reported results.
+     */
+    private function searchOf(HookCalled $call, string $toolName, ChatMark $mark): ChatSearchData|Optional
+    {
+        if (! $this->searches->recognizes($toolName)) {
+            return new Optional();
+        }
+
+        $requestId = $mark->tool_call_id->get();
+        $tool = $this->runs->toolCallOf($call->subject, ToolType::cases(), $requestId);
+
+        return $tool->flatMap($this->searches->read(...))->getOrCall(Optional::create(...));
     }
 
     /**

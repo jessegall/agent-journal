@@ -32,7 +32,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A plan puts tasks in order, step by step toward one goal.',
+    'empty_notice.text' => 'Tasks arranged by goal',
     'empty_notice.title' => 'No plans yet',
 
     // ----------[ From Plan ]----------
@@ -175,5 +175,5 @@ return [
 
     'chat_panel.label' => 'Plans',
     'chat_panel.empty_notice.title' => 'No plans here',
-    'chat_panel.empty_notice.text' => 'Plans docked or named in this chat show here.',
+    'chat_panel.empty_notice.text' => 'Plans in this chat',
 ];

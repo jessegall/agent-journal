@@ -31,7 +31,7 @@ const ICON_SIZES = { bare: 14, sm: 13, md: 16, lg: 18 };
 // ----------[ Computed ]----------
 
 const hasFailed = computed(() => props.state === "failed");
-const hasCornerMark = computed(() => hasFailed.value || props.state === "waiting" || props.state === "testing");
+const hasCornerMark = computed(() => hasFailed.value || props.state === "waiting");
 </script>
 
 <template>

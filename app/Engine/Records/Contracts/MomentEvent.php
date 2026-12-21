@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 
 /**
- * An event whose record shows in the conversation it happened in, such as the answer to a comment.
+ * An event whose record shows in a conversation.
  */
 interface MomentEvent extends BusMessage
 {

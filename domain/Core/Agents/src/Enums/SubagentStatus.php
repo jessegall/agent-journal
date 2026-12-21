@@ -17,9 +17,11 @@ enum SubagentStatus: string
 {
     use ComparesSelf;
 
+    case Starting = 'starting';
     case Running = 'running';
     case Waiting = 'waiting';
     case Interrupted = 'interrupted';
+    case Stopped = 'stopped';
     case Finished = 'finished';
 
     /**
@@ -40,11 +42,21 @@ enum SubagentStatus: string
     public function label(): string
     {
         return match ($this) {
+            self::Starting => __('agents.subagent_status.label.starting'),
             self::Running => __('agents.subagent_status.label.running'),
             self::Waiting => __('agents.subagent_status.label.waiting'),
             self::Interrupted => __('agents.subagent_status.label.interrupted'),
+            self::Stopped => __('agents.subagent_status.label.stopped'),
             self::Finished => __('agents.subagent_status.label.finished'),
         };
+    }
+
+    /**
+     * Whether the subagent's work can be dismissed from the lists.
+     */
+    public function isOver(): bool
+    {
+        return $this->isOneOf(self::Finished, self::Stopped, self::Interrupted);
     }
 
     /**
@@ -62,8 +74,8 @@ enum SubagentStatus: string
     {
         return match ($this) {
             self::Running => IconStatus::Working,
-            self::Waiting => IconStatus::Waiting,
-            self::Interrupted => IconStatus::Failed,
+            self::Starting, self::Waiting => IconStatus::Waiting,
+            self::Interrupted, self::Stopped => IconStatus::Failed,
             self::Finished => IconStatus::Done,
         };
     }
@@ -75,8 +87,8 @@ enum SubagentStatus: string
     {
         return match ($this) {
             self::Running => StateTone::Busy,
-            self::Waiting => StateTone::Warn,
-            self::Interrupted => StateTone::Danger,
+            self::Starting, self::Waiting => StateTone::Warn,
+            self::Interrupted, self::Stopped => StateTone::Danger,
             self::Finished => StateTone::Good,
         };
     }

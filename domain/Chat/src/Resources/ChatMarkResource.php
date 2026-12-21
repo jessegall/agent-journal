@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\ChatMarkDetailData;
+use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Enums\ChatMarkType;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -42,6 +43,7 @@ final class ChatMarkResource extends JournalResource
      * @param  Option<string>  $preview
      * @param  bool  $isInline
      * @param  Option<string>  $openedRecord
+     * @param  Option<ChatSearchData>  $search
      */
     public function __construct(
         public readonly string $id,
@@ -65,5 +67,6 @@ final class ChatMarkResource extends JournalResource
         public readonly Option $preview,
         public readonly bool $isInline,
         public readonly Option $openedRecord,
+        public readonly Option $search,
     ) {}
 }

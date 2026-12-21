@@ -364,6 +364,7 @@ final readonly class ChatEntryFactory
             $this->addressOf($mark),
             $this->marks->groupLineOf($mark->asResource()),
             $this->addressOf($mark)->filter(fn (): bool => $this->marks->opensPanel($mark->asResource())),
+            $mark->foundSearch(),
         );
     }
 

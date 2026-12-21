@@ -1,16 +1,17 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Runs a kept provider: the command the driver owner wrote into the turn's folder (the first argument, or the stdio
 # folder itself), with socat's connection as its stdin and stdout, in its working folder, which it first marks trusted.
-set -euo pipefail
+set -eu
 
 main() {
     local argv_file="${1:-/run/journal-driver}/argv.json"
-    local -a argv
+    local argv
     [ "$#" -eq 0 ] || write_group "$(dirname "$1")/processes"
-    mapfile -d '' -t argv < <(read_argv "$argv_file")
+    argv=$(read_argv "$argv_file")
+    eval "set -- $argv"
     journal-trust-folder "$PWD"
     write_git_identity
-    exec "${argv[@]}"
+    exec "$@"
 }
 
 # Writes the turn's process group where journal-process-stop finds it: socat started this script in a session of its own.
@@ -26,9 +27,9 @@ write_git_identity() {
     git config --global user.email "$JOURNAL_GIT_EMAIL"
 }
 
-# Prints each word of the command followed by a NUL, so a word may hold any character.
+# Prints the command's words quoted for the shell.
 read_argv() {
-    jq -j '.[] | . + "\u0000"' "$1"
+    jq -r 'map(@sh) | join(" ")' "$1"
 }
 
 main "$@"

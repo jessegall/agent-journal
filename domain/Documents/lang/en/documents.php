@@ -24,7 +24,7 @@ return [
 
     'editor.status' => 'Status',
     'editor.summary' => 'Summary',
-    'editor.summary_placeholder' => 'What it is about',
+    'editor.summary_placeholder' => 'Summary',
 
     // ----------[ List Item ]----------
 
@@ -38,7 +38,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A document holds a design, a spec or any knowledge worth keeping.',
+    'empty_notice.text' => 'Designs, specs and notes',
     'empty_notice.title' => 'No documents yet',
 
     // ----------[ From Document ]----------
@@ -126,5 +126,5 @@ return [
 
     'chat_panel.label' => 'Documents',
     'chat_panel.empty_notice.title' => 'No documents here',
-    'chat_panel.empty_notice.text' => 'Documents used in this chat show here.',
+    'chat_panel.empty_notice.text' => 'Documents in this chat',
 ];

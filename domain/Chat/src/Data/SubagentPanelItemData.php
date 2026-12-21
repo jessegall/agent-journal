@@ -10,6 +10,7 @@ use Domain\Chat\Support\SubagentFacts;
 use Domain\Chat\Support\WorkingTime;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Dto\SubagentProgress;
+use Domain\Core\Agents\Http\Menus\SubagentMenu;
 
 /**
  * A subagent as an item of the Subagents tab beside a chat.
@@ -29,8 +30,10 @@ final class SubagentPanelItemData extends PanelItemData
         $status = $progress->status;
 
         return self::of($agent->id, $agent->name, Icon::Agents, $href)
-            ->withIconStatus($status->iconStatus(), $status->label())
+            ->withIconStatus($status->iconStatus(), $progress->label())
             ->inGroup($status->group())
+            ->withLine($progress->label())
+            ->withContextMenu(SubagentMenu::reference($agent->id))
             ->withNote(self::noteOf($progress))
             ->withFacts(SubagentFacts::withPlace($agent, $driver));
     }

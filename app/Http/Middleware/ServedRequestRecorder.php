@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
@@ -35,7 +36,7 @@ final readonly class ServedRequestRecorder
      */
     private const int PATH_LIMIT = 512;
 
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private CurrentActor $current) {}
 
     /**
      * Handles the request, and leaves its start time for the record made at the end.
@@ -44,7 +45,11 @@ final readonly class ServedRequestRecorder
     {
         $request->attributes->set(self::class, microtime(true));
 
-        return $next($request);
+        try {
+            return $next($request);
+        } finally {
+            $request->attributes->set(self::class.'.actor', $this->current->acting());
+        }
     }
 
     /**
@@ -62,7 +67,8 @@ final readonly class ServedRequestRecorder
 
         $data = self::dataOf($request, $response, $startedAt);
 
-        $this->commands->dispatch(new RecordServedRequestCommand($data));
+        $actor = $request->attributes->get(self::class.'.actor');
+        $this->commands->dispatch(new RecordServedRequestCommand($data, $actor));
     }
 
     /**

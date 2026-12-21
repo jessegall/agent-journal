@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Layouts\Concerns;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Events\PresenceEvent;
+use App\Engine\Records\Contracts\MomentEvent;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
@@ -40,6 +41,7 @@ use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentStatesResolver;
 use Domain\Chat\Support\ChatAccess;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AgentStartsData;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
@@ -109,6 +111,12 @@ trait HasConversation
     #[Hidden, FromContainer(RecordCardRegistry::class)]
     public RecordCardRegistry $recordCards;
 
+    #[Hidden, FromContainer(AgentsApi::class)]
+    public AgentsApi $agents;
+
+    #[Hidden, FromContainer(SubagentStatesResolver::class)]
+    public SubagentStatesResolver $subagentsInChat;
+
     /**
      * The messages and marks of the conversation, a page at a time.
      *
@@ -126,7 +134,10 @@ trait HasConversation
     #[Optional]
     #[KeptValue('inbox')]
     #[TypeScriptType(Option::class.'<'.ChatEntryListData::class.'>')]
-    #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: [
+        ...ChatPageLayout::CONVERSATION_EVENTS,
+        MomentEvent::class,
+    ])]
     public LiveProp|Option $newestEntries;
 
     /**
@@ -148,12 +159,10 @@ trait HasConversation
     #[KeptValue('inbox')]
     #[DataCollectionOf(SubagentStateData::class)]
     #[TypeScriptType('list<'.SubagentStateData::class.'>')]
-    #[DataResolver(SubagentStatesResolver::class, reloadSignals: [
-        DriverRunEvent::class,
-        MessageEvent::class,
-        AgentEvent::class,
-    ])]
-    public LiveProp|array $subagentStates;
+    #[Computed]
+    public LiveProp|array $subagentStates {
+        get => DataResolver::liveReadOf($this->subagentsInChat->resolve(...), $this->agents->subagentProgressSignals());
+    }
 
     /**
      * The agent's latest commands, read again as it does more.

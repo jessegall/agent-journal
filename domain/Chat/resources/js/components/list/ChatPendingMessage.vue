@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import ChatDivider from "../conversation/ChatDivider.vue";
-import MessageReplyLine from "../conversation/MessageReplyLine.vue";
 import ChatBubble from "../display/ChatBubble.vue";
-import WrittenText from "../display/WrittenText.vue";
-import SentFiles from "./SentFiles.vue";
+import ChatMessageBody from "./ChatMessageBody.vue";
 import type { ChatReplyData } from "@generated/types/chat";
 
 /**
@@ -34,17 +32,7 @@ defineProps<{
                 :class="isFirst ? 'chat-message-rise' : 'chat-message-land'"
                 data-chat-pending-message
             >
-                <template v-if="replyTo">
-                    <MessageReplyLine :message="replyTo" />
-                </template>
-                <template v-if="files.length > 0">
-                    <SentFiles :files="files" :class="{ 'mb-0': !text }" />
-                </template>
-                <template v-if="text">
-                    <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
-                        <WrittenText :text="text" />
-                    </p>
-                </template>
+                <ChatMessageBody :text="text" :files="files" :reply-to="replyTo" is-written removes-file-margin />
             </ChatBubble>
         </div>
     </div>

@@ -69,9 +69,9 @@ function readChoices(): void {
     }) ?? new Map();
 }
 
-function toggle(file: ChatEditedFileData): void {
+function setOpen(file: ChatEditedFileData, open: boolean): void {
     const next = new Map(choices.value);
-    next.set(file.path, !isOpen(file));
+    next.set(file.path, open);
     choices.value = next;
     failed.delete(file.editKey);
     keepStoredJson("session", storageKey.value, Object.fromEntries(next));
@@ -110,11 +110,11 @@ function loadDetails(files: ChatEditedFileData[]): void {
         <template v-for="file in files" :key="file.path">
             <ChatEditedFile
                 :file="file"
-                :is-open="isOpen(file)"
+                :open="isOpen(file)"
                 :details="details.get(file.path)"
                 :failed="failed.has(file.editKey)"
                 :shows-whole-file="showsWholeFile"
-                @toggle="toggle(file)"
+                @update:open="setOpen(file, $event)"
                 @retry="failed.delete(file.editKey)"
             />
         </template>

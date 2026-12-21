@@ -26,7 +26,7 @@ return [
 
     // ----------[ Chat Panel ]----------
 
-    'chat_panel.empty_notice.text' => 'Tasks made or named in this chat show here.',
+    'chat_panel.empty_notice.text' => 'Tasks in this chat',
     'chat_panel.empty_notice.title' => 'No tasks here',
     'chat_panel.ended_notice.text' => 'New tasks of this chat show here.',
     'chat_panel.ended_notice.title' => 'All tasks are completed',
@@ -70,7 +70,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A task is a piece of work for you or an agent, with its brief, log and result.',
+    'empty_notice.text' => 'Work for you and your agents',
     'empty_notice.title' => 'No tasks yet',
 
     // ----------[ Filters ]----------

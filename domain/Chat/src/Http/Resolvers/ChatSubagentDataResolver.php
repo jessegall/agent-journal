@@ -135,31 +135,20 @@ final readonly class ChatSubagentDataResolver implements PageResolver
             return new None();
         }
 
-        if ($progress->isInterrupted()) {
-            $reason = new Some(__('chat.pages.subagents.interrupted_reason'));
-
-            return new Some(new SubagentNowData($progress->status, $progress->status->label(), $reason));
-        }
-
         $text = Option::fromValue(array_last($messages))
             ->filter(static fn (SubagentMessageContent $message): bool => $message->isBySubagent)
             ->flatMap(static fn (SubagentMessageContent $message): Option => $message->text);
 
-        $awaited = $agent->isNative ? new None() : $this->agents->statusIn($agent->actorId, $inboxId)->awaited;
-
-        foreach ($awaited as $name) {
-            $reason = new Some(__('chat.pages.subagents.now.waiting_for', ['name' => $name]));
-            $label = __('chat.agent_bar.waiting_label');
-
-            return new Some(new SubagentNowData(SubagentStatus::Waiting, $label, $reason, $text));
-        }
-
         $newest = Option::fromArraysValue($activity->toolCalls, 0);
 
         if (! $progress->isRunning()) {
-            $last = $newest->map($this->activities->pastWordsOf(...));
+            $last = match (true) {
+                $agent->isNative && $progress->status->is(SubagentStatus::Interrupted) => new Some(__('chat.pages.subagents.interrupted_reason')),
+                $progress->status->is(SubagentStatus::Waiting) => $this->agents->statusIn($agent->actorId, $inboxId)->awaited,
+                default => $newest->map($this->activities->pastWordsOf(...)),
+            };
 
-            return new Some(new SubagentNowData($progress->status, __('chat.agent_bar.idle'), $last, $text));
+            return new Some(new SubagentNowData($progress->status, $progress->label(), $last, $text));
         }
 
         return $newest->filter(static fn (DriverRunToolCall $call): bool => self::isCurrentTool($call, $agent, $run))

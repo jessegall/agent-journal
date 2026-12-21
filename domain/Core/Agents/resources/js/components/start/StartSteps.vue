@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useNow } from "@vueuse/core";
 import { ref, watch } from "vue";
-import StartStepMark from "./StartStepMark.vue";
+import StepMark from "@components/feedback/StepMark.vue";
 import { translate } from "@shared/translate";
 import type { AgentStartStepData, StartStepStatus } from "@generated/types/agents";
 
@@ -64,7 +64,7 @@ function spokenOf(step: AgentStartStepData): string {
             :data-start-step="step.key"
             :data-status="step.status"
         >
-            <StartStepMark :status="step.status" />
+            <StepMark :status="step.status" />
             <span class="truncate">{{ step.label }}</span>
             <span class="ml-auto flex-none text-small font-normal text-text-3 tabular-nums">{{ timeOf(step) }}</span>
         </li>

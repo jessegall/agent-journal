@@ -21,6 +21,7 @@ const props = defineProps<{
     entries: ChatEntryData[];
     state: SubagentStateData | null;
     title: string | null;
+    isLast: boolean;
 }>();
 
 // ----------[ Computed ]----------
@@ -43,7 +44,7 @@ const spokenName = computed(() => {
 const footer = computed((): { icon: IconName; text: string; look: string } => {
     if (message.value.changes) return { icon: "tick", text: message.value.changes, look: "[&_svg]:text-tone-good" };
 
-    if (props.state?.status === "waiting" && !message.value.isBySubagent) {
+    if (props.state?.status === "starting" && !message.value.isBySubagent) {
         return { icon: "clock", text: translate("chat.frontend.list.subagent.delivered"), look: "" };
     }
 
@@ -54,7 +55,7 @@ const footer = computed((): { icon: IconName; text: string; look: string } => {
 <template>
     <article
         class="subagent-box relative ml-4.5 w-[calc(100%-18px)] max-w-120 rounded-card border border-border-2 bg-bg px-3 pt-[9px] pb-2 text-text-2 @min-[520px]:ml-6 @min-[520px]:w-[calc(100%-24px)]"
-        :class="`subagent-box-${message.type}`"
+        :class="[`subagent-box-${message.type}`, { 'subagent-box-last': isLast }]"
         :aria-label="spokenName"
         data-subagent-box
         :data-type="message.type"
@@ -116,11 +117,27 @@ const footer = computed((): { icon: IconName; text: string; look: string } => {
     border-top-width: 1.5px;
 }
 
+.subagent-box-message.subagent-box-last::before {
+    bottom: calc(100% - 17px);
+}
+
 .subagent-box-report::before {
     top: 17px;
     bottom: -14px;
     border-top-width: 1.5px;
     border-left-width: 1.5px;
     border-top-left-radius: 9px;
+}
+
+.subagent-box-report.subagent-box-last::before {
+    top: -14px;
+    bottom: calc(100% - 17px);
+    border-top-width: 0;
+    border-top-left-radius: 0;
+}
+
+.subagent-box-report.subagent-box-last::after {
+    top: 17px;
+    border-top-width: 1.5px;
 }
 </style>

@@ -25,6 +25,7 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -77,6 +78,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  Option<string>  $panelHref  where a closed panel opens when the entry comes in; none for one that opens nothing
      * @param  Option<SubagentMessageData>  $subagentMessage  what the agent and a subagent wrote each other; none for any other entry
      * @param  Option<RecordMomentData>  $moment  a record as its own domain draws it; none for any other entry
+     * @param  Option<ChatSearchData>|Optional  $search  the results shown by a search mark
      */
     public function __construct(
         #[Ulid]
@@ -114,6 +116,7 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly Option $panelHref = new None(),
         public readonly Option $subagentMessage = new None(),
         public readonly Option $moment = new None(),
+        public readonly Option|Optional $search = new Optional(),
     ) {}
 
     /**
@@ -245,6 +248,7 @@ final class ChatEntryData extends JournalData implements Contextual
         Option $href,
         Option $groupLine,
         Option $panelHref,
+        Option $search = new None(),
     ): self {
         $html = e($text);
         $shownIcon = new Some($icon);
@@ -277,6 +281,7 @@ final class ChatEntryData extends JournalData implements Contextual
             $href,
             $groupLine,
             panelHref: $panelHref,
+            search: $search,
         );
     }
 

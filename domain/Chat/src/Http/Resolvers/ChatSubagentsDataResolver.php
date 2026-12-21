@@ -43,7 +43,7 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     #[Override]
     public function resolve(): ChatSubagentsData
     {
-        $filters = AgentFilters::startedIn($this->request->runSubject());
+        $filters = AgentFilters::startedIn($this->request->runSubject())->undismissed();
         $page = $this->agents->findMany($filters, new Paginated(self::PAGE_SIZE_LIMIT));
 
         return ChatSubagentsData::from([

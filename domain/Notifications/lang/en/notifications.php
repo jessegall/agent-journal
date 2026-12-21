@@ -31,7 +31,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Updates from your agents show here.',
+    'empty_notice.text' => 'Updates from agents',
     'empty_notice.title' => 'No notifications yet',
 
     // ----------[ Filters ]----------

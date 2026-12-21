@@ -1,6 +1,6 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Marks a folder trusted in Codex's own settings, so Codex starts there without asking whether to trust it.
-set -euo pipefail
+set -eu
 
 main() {
     local folder=$1
@@ -17,7 +17,7 @@ quote_folder() {
 
 # Whether the settings already name the folder.
 is_trusted() {
-    [[ -f $1 ]] && grep -qF "[projects.$2]" "$1"
+    [ -f "$1" ] && grep -qF "[projects.$2]" "$1"
 }
 
 # Adds the folder's table to the settings.

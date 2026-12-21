@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { Link } from "@inertiajs/vue3";
 import JsonTree from "@components/display/JsonTree.vue";
 import FactItem from "@components/list/FactItem.vue";
-import FactList from "@components/list/FactList.vue";
+import LogDetails from "./LogDetails.vue";
 import { dateTime, duration } from "@shared/format";
 import type { RequestLogEntryPanelData } from "@/generated/types/core";
 
@@ -22,18 +23,30 @@ defineOptions({
 </script>
 
 <template>
-    <section class="flex flex-col gap-4 px-5 py-4" data-request-log-entry>
-        <FactList fixed-terms>
-            <FactItem :term="requestLogEntry.methodLabel">{{ requestLogEntry.entry.method }}</FactItem>
-            <FactItem :term="requestLogEntry.pathLabel">
-                <span class="font-mono break-all">{{ requestLogEntry.entry.path }}</span>
-            </FactItem>
-            <FactItem :term="requestLogEntry.statusLabel">{{ requestLogEntry.entry.status }}</FactItem>
-            <FactItem :term="requestLogEntry.durationLabel">{{ duration(requestLogEntry.entry.durationMs) }}</FactItem>
-            <FactItem :term="requestLogEntry.timeLabel">{{ dateTime(requestLogEntry.entry.createdAt) }}</FactItem>
-        </FactList>
-        <template v-for="content in requestLogEntry.contents" :key="content.heading">
-            <JsonTree :heading="content.heading" :text="content.text" />
+    <LogDetails data-request-log-entry>
+        <FactItem :term="requestLogEntry.actorLabel">
+            <template v-if="requestLogEntry.actor">
+                <Link
+                    :href="requestLogEntry.actor.href"
+                    class="text-text hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+                >
+                    {{ requestLogEntry.actor.name }}
+                </Link>
+                <span>· {{ requestLogEntry.actor.kind }}</span>
+            </template>
+            <template v-else>{{ requestLogEntry.noActor }}</template>
+        </FactItem>
+        <FactItem :term="requestLogEntry.methodLabel">{{ requestLogEntry.entry.method }}</FactItem>
+        <FactItem :term="requestLogEntry.pathLabel">
+            <span class="font-mono break-all">{{ requestLogEntry.entry.path }}</span>
+        </FactItem>
+        <FactItem :term="requestLogEntry.statusLabel">{{ requestLogEntry.entry.status }}</FactItem>
+        <FactItem :term="requestLogEntry.durationLabel">{{ duration(requestLogEntry.entry.durationMs) }}</FactItem>
+        <FactItem :term="requestLogEntry.timeLabel">{{ dateTime(requestLogEntry.entry.createdAt) }}</FactItem>
+        <template #after>
+            <template v-for="content in requestLogEntry.contents" :key="content.heading">
+                <JsonTree :heading="content.heading" :text="content.text" />
+            </template>
         </template>
-    </section>
+    </LogDetails>
 </template>

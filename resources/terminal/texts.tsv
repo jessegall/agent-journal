@@ -92,7 +92,11 @@ existing.not_stopped	The journal in :folder could not be stopped, so nothing was
 existing.removing_unfinished	Removing the unfinished install in :folder.
 existing.returning	The install did not finish. Starting the journal in :folder again.
 existing.undeleted	The old journal could not be deleted. Run docker compose down --volumes in :folder, then delete that folder.
+hook.settings_key	Press :key to open the settings.
+hook.settings_open	The settings are open. Press :key to come back.
 hook.settings_opening	The settings are opening.
+hook.settings_other_terminal	Open the settings with journal settings in another terminal.
+hook.settings_start	Start this driver with journal :driver to open Settings.
 install.certificate_late	The certificate of your domain is not there yet. Your browser warns until it is; look again in a few minutes.
 install.certificate_limit	Let's Encrypt gives no more certificates for this domain until :time, as it had five in a week. Your browser warns until then.
 install.certificate_refused	The certificate of your domain was refused, so your browser warns: :reason

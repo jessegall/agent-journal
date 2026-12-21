@@ -836,6 +836,8 @@ final class ChatShowPageTest extends EngineTestCase
         $mark = ChatMark::query()->inInbox($chat->id)->firstOrFail();
         $dialog = DialogReferenceData::forRecord(MarkDialog::class, $mark->id);
 
+        $this->assertTrue($mark->foundSearch()->isEmpty());
+
         $this->assertDialog("/chats/{$chat->id}", $dialog, fn (AssertableInertia $read) => $read
             ->where('dialog.webPages.0.title', 'Vite 8')
             ->where('dialog.webPages.0.site', 'vite.dev'));

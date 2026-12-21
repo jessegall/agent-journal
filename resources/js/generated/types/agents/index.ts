@@ -214,12 +214,13 @@ readonly model: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly effort: string,
-readonly compactPercent: number,
 readonly subagentType: SubagentType | null,
 readonly originSubject: string | null,
 readonly nativeKey: string | null,
+readonly compactPercent: number,
 readonly branch: string | null,
 readonly role: string | null,
+readonly isDismissed: boolean,
 readonly children: AgentResource[] | null,
 readonly nativeOccurrence: NativeOccurrenceResource | null,
 readonly parent: AgentResource | null,
@@ -464,6 +465,7 @@ readonly newestTool: DriverRunHookCallResource | null,
 readonly result: string | null,
 readonly startedAt: string,
 readonly changedAt: string,
+readonly waitingFor: string | null,
 };
 export type SubagentStartOptions = {
 readonly provider: string,
@@ -472,7 +474,7 @@ readonly effort: string,
 readonly role: string,
 readonly isWriter: boolean,
 };
-export type SubagentStatus = 'running' | 'waiting' | 'interrupted' | 'finished';
+export type SubagentStatus = 'starting' | 'running' | 'waiting' | 'interrupted' | 'stopped' | 'finished';
 export type SubagentType = 'journal' | 'native';
 export type SubagentWords = {
 readonly type: SubagentMessageType,

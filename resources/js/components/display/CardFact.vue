@@ -1,13 +1,9 @@
 <script setup lang="ts">
-/**
- * One fact of a user's card: its name at the left and its value at the right, cut off when it is long.
- */
+/** A fact on a card, with its label and value. */
 
 // ----------[ Setup ]----------
 
-defineProps<{
-    label: string;
-}>();
+defineProps<{ label: string }>();
 </script>
 
 <template>

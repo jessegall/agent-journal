@@ -79,7 +79,7 @@ final class ProcessScriptTest extends EngineTestCase
         $running = Process::env($this->environmentIn($folder))->start([
             'setsid',
             '--wait',
-            'bash',
+            'sh',
             base_path(self::SCRIPTS.'/journal-provider.sh'),
             "{$folder}/turn-1",
         ]);
@@ -109,9 +109,27 @@ final class ProcessScriptTest extends EngineTestCase
                 'JOURNAL_GIT_NAME' => 'Ada Lovelace',
                 'JOURNAL_GIT_EMAIL' => 'ada@example.com',
             ])
-            ->run(['bash', base_path(self::SCRIPTS.'/journal-provider.sh'), "{$folder}/turn-1"]);
+            ->run(['sh', base_path(self::SCRIPTS.'/journal-provider.sh'), "{$folder}/turn-1"]);
 
         $this->assertSame("Ada Lovelace\nProject\n", $ran->output());
+    }
+
+    public function test_the_provider_keeps_command_arguments_as_written(): void
+    {
+        $folder = $this->scriptFolder();
+        $arguments = ['spaces and "quotes"', "line\nbreak", '$(touch should-not-exist)', ''];
+
+        File::ensureDirectoryExists("{$folder}/turn-1");
+        File::put("{$folder}/turn-1/argv.json", json_encode(['printf', '%s\n', ...$arguments], JSON_THROW_ON_ERROR));
+        File::put("{$folder}/bin/journal-trust-folder", "#!/bin/sh\n");
+        File::chmod("{$folder}/bin/journal-trust-folder", 0755);
+
+        $ran = Process::path($folder)->env($this->environmentIn($folder))
+            ->run(['sh', base_path(self::SCRIPTS.'/journal-provider.sh'), "{$folder}/turn-1"]);
+
+        $this->assertTrue($ran->successful());
+        $this->assertSame(implode("\n", $arguments)."\n", $ran->output());
+        $this->assertFileDoesNotExist("{$folder}/should-not-exist");
     }
 
     /**

@@ -97,7 +97,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Agents work for you in the journal. Each keeps its own name, memories and work.',
+    'empty_notice.text' => 'Agents and their work',
     'empty_notice.title' => 'No agents yet',
 
     // ----------[ Filters ]----------
@@ -256,6 +256,7 @@ return [
 
     'refused.account_unusable' => ':name cannot work on :account where it works now. Choose another account.',
     'refused.busy' => ':name is busy. :reason Delete it with force to end its work.',
+    'refused.cannot_dismiss' => 'Only a subagent whose work is over can be dismissed.',
     'refused.command_not_running' => 'No command of yours that reads ":command" is running. Name one command of the line exactly as you wrote it.',
     'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
     'refused.invalid_parent' => 'This agent already belongs to a parent, or would be its own parent.',
@@ -264,6 +265,11 @@ return [
     'refused.running_in_host' => ':name is still working for its parent agent. Stop the parent first, then delete it.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
     'refused.turn_broken' => 'Something went wrong and the agent stopped. The error is in the system log.',
+
+    // ----------[ Request Actor ]----------
+
+    'request_actor.agent' => 'Agent',
+    'request_actor.subagent' => 'Subagent',
 
     // ----------[ Resource ]----------
 
@@ -284,12 +290,21 @@ return [
     'settings.reply_within.unit' => 'steps',
     'settings.unit' => 'steps',
 
+    // ----------[ Subagent Menu ]----------
+
+    'subagent_menu.dismiss' => 'Dismiss',
+
     // ----------[ Subagent Status ]----------
 
     'subagent_status.label.finished' => 'Finished',
     'subagent_status.label.interrupted' => 'Interrupted',
     'subagent_status.label.running' => 'Running',
+    'subagent_status.label.starting' => 'Starting',
+    'subagent_status.label.stopped' => 'Stopped · No report',
     'subagent_status.label.waiting' => 'Waiting',
+    'subagent_status.wait.agent' => 'Waiting for :name',
+    'subagent_status.wait.command' => 'Waiting for a command',
+    'subagent_status.wait.user' => 'Waiting for a user',
 
     // ----------[ Title ]----------
 

@@ -22,6 +22,7 @@ use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use Domain\Chat\Data\ChatMarkDetailData;
+use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Dto\MarkBinding;
@@ -75,6 +76,7 @@ use Override;
  * @property ClearableOption<string> $snapshot
  * @property bool $is_inline
  * @property ClearableOption<string> $opened_record
+ * @property ClearableOption<ChatSearchData> $search
  * @property-read Inbox $inbox
  * @property-read Process|null $process
  * @property-read Message|null $replyMessage
@@ -149,6 +151,7 @@ final class ChatMark extends RootModel
             'snapshot' => ClearableOption::class,
             'is_inline' => 'boolean',
             'opened_record' => ClearableOption::class,
+            'search' => ClearableOption::asCast(ChatSearchData::class),
         ];
     }
 
@@ -156,6 +159,7 @@ final class ChatMark extends RootModel
 
     /**
      * Creates the chat mark of the actor in an inbox, showing a tool call when it is given one.
+     * A record already shown in that inbox keeps its original mark.
      *
      * @param  Actor  $actor
      * @param  InboxContract  $inbox
@@ -172,6 +176,14 @@ final class ChatMark extends RootModel
         CreateChatMarkData $data,
     ): self {
         self::assertWrittenBy($writer, $inbox, $data);
+
+        if ($data->type->is(ChatMarkType::Record)) {
+            $record = RecordReference::fromText($data->subject);
+
+            foreach (self::query()->inInbox($inbox->id)->forRecord($record)->option() as $shown) {
+                return $shown;
+            }
+        }
 
         $mark = self::linkedTo($actor, $inbox, $toolCall);
 
@@ -262,9 +274,23 @@ final class ChatMark extends RootModel
 
         $this->details = DataCollection::of(ChatMarkDetailData::class, ChatMarkDetailData::listOf($details));
 
+        if ($data->search instanceof ChatSearchData) {
+            $this->search = $data->search;
+        }
+
         $this->save();
 
         $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
+    }
+
+    /**
+     * The search kept on the mark, if it has finished.
+     *
+     * @return Option<ChatSearchData>
+     */
+    public function foundSearch(): Option
+    {
+        return $this->search;
     }
 
     /**
@@ -736,6 +762,7 @@ final class ChatMark extends RootModel
             'preview',
             'is_inline',
             'opened_record',
+            'search',
             'created_at',
             'updated_at',
         ]);
