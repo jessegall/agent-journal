@@ -177,3 +177,13 @@ it("offers the priority and the complexity only where an item has them, and hide
     await nextTick();
     expect(view.find("[data-setting-menu]").exists()).toBe(false);
 });
+
+it("keeps a title on one line where the panel asks for it, with the whole title under the pointer", () => {
+    const view = mount(panelHosted(PanelList), {
+        props: { items: [itemIn(STARTED, "one")], oneLine: true },
+        attachTo: document.body,
+    });
+
+    expect(view.find(".line-clamp-2").exists()).toBe(false);
+    expect(view.get("[data-panel-item] [title]").attributes("title")).toBe(itemIn(STARTED, "one").label);
+});

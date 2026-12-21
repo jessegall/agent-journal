@@ -107,7 +107,8 @@ onUnmounted(() => window.clearTimeout(timer));
                     </span>
                     <span class="min-w-0 flex-1">
                         <span
-                            class="line-clamp-3 text-[13.5px] leading-[1.4] font-semibold [overflow-wrap:anywhere] text-text"
+                            class="block truncate text-[13.5px] leading-[1.4] font-semibold text-text"
+                            :title="task.title"
                             data-current-task-title
                         >
                             <span class="mr-1.5 font-normal text-text-4 tabular-nums">#{{ task.number }}</span>

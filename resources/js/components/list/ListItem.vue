@@ -24,6 +24,7 @@ const props = withDefaults(
         hasMenu?: boolean;
         hasButton?: boolean;
         size?: PanelListSize;
+        oneLine?: boolean;
     }>(),
     {
         variant: "single",
@@ -64,7 +65,7 @@ const shape = computed(
 );
 
 const titleLines = computed(() => {
-    if (props.variant !== "panel") return 1;
+    if (props.variant !== "panel" || props.oneLine) return 1;
 
     return props.dim ? PANEL_LINES_WHEN_DIM[props.size] : PANEL_LINES[props.size];
 });
