@@ -188,6 +188,14 @@ final readonly class HookCall
     }
 
     /**
+     * Whether the agent asks its driver for a subagent with the call.
+     */
+    public function isSubagentRequest(): bool
+    {
+        return $this->isOf(HookType::ToolRequested) && $this->toolType->is(ToolType::Subagent);
+    }
+
+    /**
      * Why the agent starts a panic with this call; none for any other call.
      *
      * @return Option<string>
@@ -225,7 +233,7 @@ final readonly class HookCall
         $reported = $this->payload[self::TEXTS] ?? [];
         $ages = array_filter(array_column(is_array($reported) ? $reported : [], 'secondsAgo'), is_int(...));
 
-        return Option::when($ages !== [], static fn() => now()->subSeconds(max(0, min($ages))));
+        return Option::when($ages !== [], static fn () => now()->subSeconds(max(0, min($ages))));
     }
 
     /**

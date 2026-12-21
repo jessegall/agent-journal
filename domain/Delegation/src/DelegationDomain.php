@@ -8,10 +8,12 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Instructions\SubagentInstructionFilter;
+use Domain\Delegation\Marks\StartedSubagentMark;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
@@ -23,7 +25,7 @@ use Override;
 #[Registers(
     commands: [DispatchAgentCommand::class],
     tools: [DispatchAgentTool::class],
-    extensions: [SubagentInstructionFilter::class],
+    extensions: [SubagentInstructionFilter::class, StartedSubagentMark::class],
 )]
 final readonly class DelegationDomain implements Domain
 {
@@ -44,6 +46,7 @@ final readonly class DelegationDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class, ProfilesDomain::class, ProjectsDomain::class],
+            optional: [ChatDomain::class],
         );
     }
 

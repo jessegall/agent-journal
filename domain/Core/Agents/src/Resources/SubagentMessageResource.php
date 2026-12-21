@@ -27,7 +27,7 @@ final class SubagentMessageResource extends JournalResource
      * @param  Option<string>  $messageId
      * @param  SubagentMessageType  $type
      * @param  bool  $isBySubagent
-     * @param  int  $minutes
+     * @param  int  $changedFiles
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $title
@@ -40,7 +40,7 @@ final class SubagentMessageResource extends JournalResource
         public readonly Option $messageId,
         public readonly SubagentMessageType $type,
         public readonly bool $isBySubagent,
-        public readonly int $minutes,
+        public readonly int $changedFiles,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly Option $title,

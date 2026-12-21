@@ -24,7 +24,7 @@ use Override;
  * @property string $agent_id
  * @property SubagentMessageType $type
  * @property bool $is_by_subagent
- * @property int $minutes
+ * @property int $changed_files
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $message_id
@@ -52,7 +52,7 @@ final class SubagentMessage extends RootModel
         return [
             'type' => SubagentMessageType::class,
             'is_by_subagent' => 'boolean',
-            'minutes' => 'integer',
+            'changed_files' => 'integer',
             'message_id' => ClearableOption::class,
             'title' => ClearableOption::class,
             'body' => ClearableOption::class,
@@ -62,9 +62,10 @@ final class SubagentMessage extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Keeps what the subagent and its agent wrote each other. The subject is what the agent worked on, such as its chat.
+     * Keeps what the subagent and its agent wrote each other, with how many files the subagent changed by then. The
+     * subject is what the agent worked on, such as its chat.
      */
-    public static function create(Agent $subagent, SubagentWords $words, string $subject): self
+    public static function create(Agent $subagent, SubagentWords $words, string $subject, int $changedFiles): self
     {
         $message = new self();
 
@@ -74,7 +75,7 @@ final class SubagentMessage extends RootModel
         $message->title = $words->title;
         $message->body = $words->body;
         $message->message_id = $words->messageId;
-        $message->minutes = (int) $subagent->created_at?->diffInMinutes();
+        $message->changed_files = $changedFiles;
 
         $message->save();
 

@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
-import Icon from "@components/icon/Icon.vue";
+import Icon, { type IconName } from "@components/icon/Icon.vue";
+import IconText from "@components/text/IconText.vue";
 import { translate } from "@shared/translate";
 import type { ChatEntryData, SubagentStateData } from "@generated/types/chat";
 import SubagentEarlier from "./SubagentEarlier.vue";
 import SubagentHead from "./SubagentHead.vue";
-import SubagentStateLine from "./SubagentStateLine.vue";
 import SubagentText from "./SubagentText.vue";
 import { titleBeside } from "./subagentTitle";
 
 /**
- * What an agent and its subagent wrote each other: the job, the messages meanwhile with the newest in full, or the
- * report. It hangs on the text of the agent by a branch, so it never looks like an agent in another chat.
+ * What an agent and its subagent wrote each other: the messages meanwhile with the newest in full, or the
+ * report. How the subagent is doing stands at its start. It hangs on the text of the agent by a branch, so it never looks like an agent in another chat.
  */
 
 // ----------[ Setup ]----------
@@ -28,23 +28,26 @@ const props = defineProps<{
 const entry = computed(() => props.entries.at(-1)!);
 const earlier = computed(() => props.entries.slice(0, -1));
 const message = computed(() => entry.value.subagentMessage!);
-const isJob = computed(() => message.value.type === "job");
-const isEnd = computed(() => message.value.type === "end");
+const isReport = computed(() => message.value.type === "report");
 
 const spokenName = computed(() => {
     const { type, name, isBySubagent } = message.value;
 
-    if (type === "job") return translate("chat.frontend.list.subagent.job", { name });
-    if (type !== "message") return translate("chat.frontend.list.subagent.report_of", { name });
+    if (type === "report") return translate("chat.frontend.list.subagent.report_of", { name });
     if (isBySubagent) return translate("chat.frontend.list.subagent.message_of", { name });
 
     return translate("chat.frontend.list.subagent.message_to", { name });
 });
 
-const heading = computed(() => {
-    if (message.value.type === "report") return translate("chat.frontend.list.subagent.report");
+/** What is known of the message: how many files the work changed, that it still waits for the subagent, or was read. */
+const footer = computed((): { icon: IconName; text: string; look: string } => {
+    if (message.value.changes) return { icon: "tick", text: message.value.changes, look: "[&_svg]:text-tone-good" };
 
-    return isJob.value ? titleBeside(message.value.name, message.value.title) : null;
+    if (props.state?.status === "waiting" && !message.value.isBySubagent) {
+        return { icon: "clock", text: translate("chat.frontend.list.subagent.delivered"), look: "" };
+    }
+
+    return { icon: "tick", text: translate("chat.frontend.list.subagent.read"), look: "" };
 });
 </script>
 
@@ -56,18 +59,14 @@ const heading = computed(() => {
         data-subagent-box
         :data-type="message.type"
     >
-        <SubagentHead :entry="entry" :title="isJob ? null : titleBeside(message.name, title)" :is-name-whole="isJob" />
-        <h4 v-if="heading" class="mt-1.5 text-field font-semibold [overflow-wrap:anywhere] text-text">{{ heading }}</h4>
+        <SubagentHead :entry="entry" :title="titleBeside(message.name, title)" />
+        <h4 v-if="isReport" class="mt-1.5 text-field font-semibold text-text">
+            {{ translate("chat.frontend.list.subagent.report") }}
+        </h4>
         <SubagentEarlier v-if="earlier.length > 0" :entries="earlier" />
-        <SubagentText v-if="entry.text && !isEnd" :key="entry.id" :entry="entry" />
+        <SubagentText v-if="entry.text" :key="entry.id" :entry="entry" />
         <footer class="mt-1 flex min-h-6 items-center gap-2 text-small text-text-3">
-            <template v-if="isEnd">
-                <span class="flex items-center gap-1.5" data-subagent-end>
-                    <Icon name="stop" :size="12" class="flex-none" />
-                    {{ entry.text }}
-                </span>
-            </template>
-            <template v-else><SubagentStateLine :state="state" /></template>
+            <IconText :icon="footer.icon" :size="13" :text="footer.text" :class="footer.look" data-subagent-footer />
             <Link
                 :href="entry.href!"
                 preserve-scroll
@@ -104,14 +103,6 @@ const heading = computed(() => {
     pointer-events: none;
 }
 
-.subagent-box-job::before {
-    top: -14px;
-    height: 32px;
-    border-bottom-width: 1.5px;
-    border-left-width: 1.5px;
-    border-bottom-left-radius: 9px;
-}
-
 .subagent-box-message::before {
     top: -12px;
     bottom: -12px;
@@ -123,8 +114,7 @@ const heading = computed(() => {
     border-top-width: 1.5px;
 }
 
-.subagent-box-report::before,
-.subagent-box-end::before {
+.subagent-box-report::before {
     top: 17px;
     bottom: -14px;
     border-top-width: 1.5px;

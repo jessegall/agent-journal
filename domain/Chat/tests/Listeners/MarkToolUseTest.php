@@ -184,6 +184,17 @@ final class MarkToolUseTest extends EngineTestCase
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
     }
 
+    public function test_starting_a_subagent_draws_no_request_line(): void
+    {
+        $runId = $this->startChatRun($this->actor(), $this->chatId);
+
+        $this->enterChatRun($runId);
+        $this->useTool($runId, 'Agent', ToolType::Subagent, 'Read the tests');
+        $this->useTool($runId, 'mcp__journal__agents_dispatch', ToolType::Journal);
+
+        $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
+    }
+
     public function test_sending_a_message_draws_no_request_line(): void
     {
         $this->requestIn('mcp__journal__messages_create', HookDecision::Neutral);

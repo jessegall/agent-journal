@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Dto\SubagentWords;
 use Domain\Core\Agents\Enums\SubagentMessageType;
@@ -22,18 +25,21 @@ final class RecordSubagentMessageTest extends EngineTestCase
     public function test_what_the_two_wrote_is_kept_and_told_with_what_the_agent_works_on(): void
     {
         $host = $this->host();
-        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+        $token = DriverRun::hashOf('token');
+        $open = new CreateDriverRunCommand($host->actorId, '7', $token, TerminalDriver::class, workingFolder: new Some('/project'));
+        $runId = $this->dispatch($open)->id;
+        $child = $this->startedChildOf($host, $runId);
 
+        $this->writeFile($runId, '/project/notes.txt');
         $this->recordEvents();
-        $this->travel(3)->minutes();
 
         $words = SubagentWords::ending(new Some('Ten routes.'));
         $message = $this->dispatch(new RecordSubagentMessageCommand($child->id, $words, 'inbox:7'));
 
-        $this->assertSame([SubagentMessageType::Report, 'Ten routes.', 3], [
+        $this->assertSame([SubagentMessageType::Report, 'Ten routes.', 1], [
             $message->type,
             $message->body->get(),
-            $message->minutes,
+            $message->changedFiles,
         ]);
 
         $this->assertRaised(

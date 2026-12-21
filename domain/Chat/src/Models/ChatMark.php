@@ -753,17 +753,6 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * Limits the query to what agents and their subagents wrote each other.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function subagentMessages(Builder $query): void
-    {
-        $query->where('type', ChatMarkType::SubagentMessage);
-    }
-
-    /**
      * Limits the query to the boxes of what agents write to each other.
      *
      * @param  Builder<self>  $query

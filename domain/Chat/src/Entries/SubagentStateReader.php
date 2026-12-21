@@ -4,70 +4,105 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries;
 
+use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use Domain\Chat\Data\SubagentStateData;
+use Domain\Chat\Support\SubagentFacts;
+use Domain\Chat\Support\SubagentToolLabel;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Illuminate\Support\Collection;
 
 /**
- * Reads how subagents are doing now, in the words of a chat.
+ * Reads how the subagents of an agent are doing now, in the words the chat shows them with.
  */
 final readonly class SubagentStateReader
 {
-    public function __construct(private AgentsApi $agents) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private DriverRegistry $drivers,
+        private DriverRunStore $runs,
+    ) {}
 
     /**
-     * The state of each of the subagents.
+     * The state of each of the subagents, by its id; an agent that is no subagent is left out.
      *
-     * @param  list<string>  $agentIds
-     * @return list<SubagentStateData>
+     * @param  Collection<int, AgentContract>  $subagents
+     * @return array<string, SubagentStateData>
      */
-    public function statesOf(array $agentIds): array
+    public function statesOf(Collection $subagents): array
     {
+        $agentsById = $subagents->keyBy('id');
         $states = [];
 
-        foreach ($this->agents->subagentProgressOf($agentIds) as $agentId => $progress) {
-            $since = Option::when($progress->isRunning(), $progress->startedAt->toIso8601String());
-
-            $states[] = new SubagentStateData(
-                $agentId,
-                $progress->status,
-                $this->labelOf($agentId, $progress),
-                $progress->title,
-                $since,
-            );
+        foreach ($this->agents->subagentProgressOf($agentsById->keys()->all()) as $agentId => $progress) {
+            $states[$agentId] = $this->stateOf($agentsById[$agentId], $progress);
         }
 
         return $states;
     }
 
     /**
-     * What the subagent does, or how it ended.
+     * How the subagent is doing.
      */
-    private function labelOf(string $agentId, SubagentProgress $progress): string
+    private function stateOf(AgentContract $agent, SubagentProgress $progress): SubagentStateData
     {
-        return match ($progress->status) {
-            SubagentStatus::Running => __('chat.subagent_message.working'),
-            SubagentStatus::Waiting => __('chat.subagent_message.delivered'),
-            SubagentStatus::Interrupted => trans_choice('chat.subagent_message.broken_off', $progress->minutes()),
-            SubagentStatus::Finished => $this->finishOf($agentId, $progress),
-        };
+        $status = $this->hasStoppedWithoutWords($agent, $progress) ? SubagentStatus::Interrupted : $progress->status;
+
+        return new SubagentStateData(
+            $agent->id,
+            $status,
+            $this->labelOf($status, $progress),
+            SubagentFacts::of($agent, $this->drivers->markOf($agent->driver)->label),
+            $progress->title,
+            Option::when($progress->isRunning(), $progress->startedAt->toIso8601String()),
+        );
     }
 
     /**
-     * After how long the subagent finished, and how many files it changed when it changed any.
+     * Whether a subagent of the journal that is still ran since the newest message, so it is not about to start.
      */
-    private function finishOf(string $agentId, SubagentProgress $progress): string
+    private function hasStoppedWithoutWords(AgentContract $agent, SubagentProgress $progress): bool
     {
-        $changes = $this->agents->subagentActivityOf($agentId)->fileChanges;
-        $files = count(array_unique(array_column($changes, 'path')));
-        $line = trans_choice('chat.subagent_message.finished', $progress->minutes());
-
-        if ($files === 0) {
-            return $line;
+        if ($progress->status->isNot(SubagentStatus::Waiting)) {
+            return false;
         }
 
-        return $line.', '.trans_choice('chat.subagent_message.files', $files);
+        return $this->runs
+            ->newestRunOf($agent->actorId)
+            ->filter(static fn (DriverRun $run): bool => $run->created_at->greaterThanOrEqualTo($progress->changedAt))
+            ->isDefined();
+    }
+
+    /**
+     * What a subagent at work does now; only that it works while that is a tool without words of its own.
+     */
+    private function workOf(SubagentProgress $progress): string
+    {
+        return $progress->newestTool
+            ->filter(static fn (DriverRunHookCallResource $tool): bool => $tool->toolType->isNot(ToolType::Other))
+            ->map(SubagentToolLabel::of(...))
+            ->getOrElse(__('chat.subagent_message.working'));
+    }
+
+    /**
+     * What the subagent does, or how it ended.
+     */
+    private function labelOf(SubagentStatus $status, SubagentProgress $progress): string
+    {
+        return match ($status) {
+            SubagentStatus::Running => $this->workOf($progress),
+            SubagentStatus::Waiting => __('chat.subagent_message.starting'),
+            SubagentStatus::Interrupted => $progress->isInterrupted()
+                ? trans_choice('chat.subagent_message.broken_off', $progress->minutes())
+                : __('chat.subagent_message.stopped'),
+            SubagentStatus::Finished => trans_choice('chat.subagent_message.finished', $progress->minutes()),
+        };
     }
 }

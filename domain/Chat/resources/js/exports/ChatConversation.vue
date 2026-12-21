@@ -675,8 +675,9 @@ function isReplyTo(previousMessage: ChatEntryData | undefined, entry: ChatEntryD
     return entry.replyTo !== null && previousMessage?.id === entry.replyTo.id;
 }
 
-function landsAnew(id: string): boolean {
-    return arrivedIds.value.has(id) && !writtenIds.value.has(id);
+function landsAnew({ id, subagentMessage }: ChatEntryData): boolean {
+    // A subagent that starts has a moment of its own.
+    return arrivedIds.value.has(id) && !writtenIds.value.has(id) && subagentMessage?.type !== "job";
 }
 
 function fadeWhereItStands(line: Element): void {
@@ -814,7 +815,7 @@ defineExpose({
                             class="relative flex flex-col gap-2"
                             :class="[
                                 spaceBelow(index),
-                                { 'chat-message-land': landsAnew(turn.entry.id), 'chat-message-lit': isLit(turn) },
+                                { 'chat-message-land': landsAnew(turn.entry), 'chat-message-lit': isLit(turn) },
                             ]"
                             data-turn
                         >
@@ -825,6 +826,7 @@ defineExpose({
                                 :agent-message-states="agentMessageStates"
                                 :subagent-states="subagentStates"
                                 :newest-subagent-ids="newestSubagentIds"
+                                :arrived-ids="arrivedIds"
                                 @read-again="readAgain"
                                 @reply-to="replyTo"
                                 @quote="quote"

@@ -136,6 +136,7 @@ final class DriverRunHookCall extends ChildModel
             isSubagentTool: $call->isSubagentTool(),
             panicReason: $call->panicReason(),
             loadedSkill: $call->loadedSkill(),
+            isSubagentRequest: $call->isSubagentRequest(),
             subagentMessage: $run->subagentMessageOf($call->payload),
         ));
 

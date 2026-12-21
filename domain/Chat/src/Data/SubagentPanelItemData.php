@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\PanelItemData;
 use Domain\Chat\Support\AgentPlaceBadge;
+use Domain\Chat\Support\SubagentFacts;
 use Domain\Chat\Support\SubagentToolLabel;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Dto\SubagentProgress;
@@ -34,7 +35,7 @@ final class SubagentPanelItemData extends PanelItemData
             ->withIconStatus($status->iconStatus(), $status->label())
             ->inGroup($status->group())
             ->withNote(self::noteOf($progress))
-            ->withFacts(self::factsOf($agent, $driver))
+            ->withFacts(SubagentFacts::of($agent, $driver))
             ->withBadge(AgentPlaceBadge::of($agent));
 
         if ($progress->isFinished()) {
@@ -54,18 +55,6 @@ final class SubagentPanelItemData extends PanelItemData
         }
 
         return $progress->changedAt->ago();
-    }
-
-    /**
-     * What the subagent runs on: its driver, its model and how hard that thinks.
-     */
-    private static function factsOf(AgentContract $agent, string $driver): string
-    {
-        return __('chat.pages.subagents.facts', [
-            'driver' => $driver,
-            'model' => $agent->model->label(),
-            'effort' => $agent->effort->label(),
-        ]);
     }
 
     /**
