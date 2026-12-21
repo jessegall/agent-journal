@@ -65,7 +65,18 @@ type Turn = {
 
 const props = defineProps<
     Required<Pick<ChatShowPage, "conversation" | "entries">> &
-        Partial<Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentMenu" | "agentActivity" | "agentText" | "dock">>
+        Partial<
+            Pick<
+                ChatShowPage,
+                | "newestEntries"
+                | "agentBar"
+                | "agentMenu"
+                | "agentActivity"
+                | "agentText"
+                | "dock"
+                | "agentMessageStates"
+            >
+        >
 >();
 
 defineOptions({
@@ -307,6 +318,7 @@ function quote(entry: ChatEntryData): void {
 }
 
 function isGroupedWith(previous: ChatEntryData, entry: ChatEntryData): boolean {
+    if (previous.type === "agent-message") return entry.type === "agent-message";
     if (previous.groupLine !== null) return previous.groupLine === entry.groupLine;
 
     return isStep(previous) && isStep(entry);
@@ -447,6 +459,7 @@ async function openChat(): Promise<void> {
                                 @open-mark="openMark"
                                 :turn="turn"
                                 :conversation="conversation"
+                                :agent-message-states="agentMessageStates"
                                 @read-again="readAgain"
                                 @reply-to="replyTo"
                                 @quote="quote"

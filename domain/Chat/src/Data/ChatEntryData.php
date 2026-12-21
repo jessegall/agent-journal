@@ -43,7 +43,7 @@ final class ChatEntryData extends JournalData implements Contextual
         get => match ($this->type) {
             ChatEntryType::Message => new Some(MenuReferenceData::to(MessageMenu::class, $this->id)),
             ChatEntryType::Mark => new Some(MenuReferenceData::to(MarkMenu::class, $this->id)),
-            ChatEntryType::Card => new None(),
+            ChatEntryType::Card, ChatEntryType::AgentMessage => new None(),
         };
     }
 
@@ -70,6 +70,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  bool  $isInline  whether a mark stands in the chat itself, outside the folded steps
      * @param  Option<string>  $href  the address of the record a mark opens beside the chat; none for one with a dialog
      * @param  Option<string>  $groupLine  the words for several of these lines after each other, with :count in them
+     * @param  Option<AgentMessageData>  $agentMessage  the box of messages between agents; none for any other entry
      */
     public function __construct(
         #[Ulid]
@@ -100,6 +101,7 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly bool $isInline = false,
         public readonly Option $href = new None(),
         public readonly Option $groupLine = new None(),
+        public readonly Option $agentMessage = new None(),
     ) {}
 
     /**
@@ -249,6 +251,40 @@ final class ChatEntryData extends JournalData implements Contextual
             MessageDeliveryData::of(MessageDelivery::Read),
             [],
             new Some($card),
+        );
+    }
+
+    /**
+     * The chat entry of a box of messages between agents, with the start of its newest message.
+     */
+    public static function ofAgentMessage(
+        string $id,
+        string $position,
+        string $actorId,
+        ChatAuthorData $author,
+        string $text,
+        string $at,
+        string $href,
+        AgentMessageData $box,
+    ): self {
+        return new self(
+            $id,
+            $position,
+            ChatEntryType::AgentMessage,
+            $actorId,
+            $author,
+            false,
+            $text,
+            e($text),
+            $at,
+            None::create(),
+            [],
+            None::create(),
+            MessageDeliveryData::of(MessageDelivery::Read),
+            [],
+            None::create(),
+            href: new Some($href),
+            agentMessage: new Some($box),
         );
     }
 }

@@ -1,5 +1,5 @@
 import { RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PanelItemData } from '../core';
-import { ChatSwitcherData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ChatSwitcherData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
 };
@@ -11,6 +11,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
@@ -153,6 +154,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,

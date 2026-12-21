@@ -7,7 +7,8 @@ namespace Domain\Chat\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * What an entry of a chat is: a message of its inbox, a chat mark or the card of a record.
+ * What an entry of a chat is: a message of its inbox, a chat mark, the card of a record, or the box of what its
+ * agent and another agent write to each other.
  */
 enum ChatEntryType: string
 {
@@ -15,4 +16,5 @@ enum ChatEntryType: string
     case Message = 'message';
     case Mark = 'mark';
     case Card = 'card';
+    case AgentMessage = 'agent-message';
 }

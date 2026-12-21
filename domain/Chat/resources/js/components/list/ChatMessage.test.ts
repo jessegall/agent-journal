@@ -73,6 +73,7 @@ const agentMessage: ChatEntryData = {
     isBoundary: false,
     isInline: false,
     groupLine: null,
+    agentMessage: null,
     href: null,
     textBlocks: [],
     dialogHeight: null,

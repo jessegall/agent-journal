@@ -1,4 +1,4 @@
-import { DriverMarkData, PageActionData, CreationFormData, Icon, BreadcrumbData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DriverTextType } from '../core';
+import { DriverMarkData, RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DriverTextType } from '../core';
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -11,6 +11,40 @@ readonly defaultEffort: string,
 export type AgentChoiceData = {
 readonly key: string,
 readonly label: string,
+};
+export type AgentMessageData = {
+readonly inboxId: string,
+readonly recipients: ChatAuthorData[],
+readonly previous: ChatReplyData | null,
+readonly count: number,
+readonly fileNames: string[],
+readonly isLast: boolean,
+};
+export type AgentMessageStateData = {
+readonly inboxId: string,
+readonly isWorking: boolean,
+readonly label: string,
+};
+export type AgentMessagesData = {
+readonly reader: RecordReaderData,
+readonly entries: ChatEntryListData,
+readonly readOnlyLine: string,
+};
+export type AgentMessagesPage = {
+agentMessages?: AgentMessagesData,
+chatSwitcher?: ChatSwitcherData,
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
+agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
+dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
+conversation?: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type CardSupport = {
 readonly types: string[],
@@ -37,6 +71,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
@@ -159,6 +194,7 @@ readonly dialogHeight: DialogHeight | null,
 readonly isInline: boolean,
 readonly href: string | null,
 readonly groupLine: string | null,
+readonly agentMessage: AgentMessageData | null,
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {
@@ -173,7 +209,7 @@ readonly records: (undefined | undefined)[],
 readonly previous: undefined | null,
 readonly hasNewer: boolean,
 };
-export type ChatEntryType = 'message' | 'mark' | 'card';
+export type ChatEntryType = 'message' | 'mark' | 'card' | 'agent-message';
 export type ChatFileChangeData = {
 readonly path: string,
 readonly added: number,
@@ -196,6 +232,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
@@ -264,7 +301,7 @@ readonly preview: string | null,
 readonly isInline: boolean,
 readonly openedRecord: string | null,
 };
-export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record';
+export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record' | 'agent-messages';
 export type ChatNameReply = {
 readonly name: string,
 };
@@ -281,6 +318,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
@@ -300,6 +338,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
@@ -320,6 +359,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
@@ -335,6 +375,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
@@ -355,6 +396,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
@@ -391,6 +433,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
@@ -410,6 +453,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
@@ -453,6 +497,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
 agentActivity: ChatAgentActivityData[],
 agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
@@ -676,6 +721,13 @@ readonly isRunUnstopped: boolean,
 };
 export type MarkWriter = {
 readonly runSubject: string | null,
+};
+export type MessageBox = {
+readonly newest: undefined,
+readonly previous: undefined | null,
+readonly count: number,
+readonly memberIds: string[],
+readonly isLast: boolean,
 };
 export type MessageDelivery = 'waiting' | 'delivered' | 'read' | 'replied';
 export type MessageDeliveryData = {

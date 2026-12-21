@@ -13,6 +13,7 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
+use Domain\Chat\Data\AgentMessageStateData;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
@@ -27,6 +28,7 @@ use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Resolvers\AgentMessageStatesResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentTextResolver;
@@ -38,6 +40,7 @@ use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Computed;
@@ -104,6 +107,17 @@ trait HasConversation
     #[TypeScriptType(Option::class.'<'.ChatEntryListData::class.'>')]
     #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|Option $newestEntries;
+
+    /**
+     * What the agents do that the agent of the chat writes with, read again as their runs start and end.
+     *
+     * @var list<AgentMessageStateData>
+     */
+    #[KeptValue('inbox')]
+    #[DataCollectionOf(AgentMessageStateData::class)]
+    #[TypeScriptType('list<'.AgentMessageStateData::class.'>')]
+    #[DataResolver(AgentMessageStatesResolver::class, reloadSignals: [DriverRunEvent::class, MessageEvent::class])]
+    public LiveProp|array $agentMessageStates;
 
     /**
      * The agent's latest commands, read again as it does more.

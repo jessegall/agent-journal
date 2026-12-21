@@ -8,10 +8,11 @@ import ChatBoundary from "./ChatBoundary.vue";
 import ChatMarkGroup from "../list/ChatMarkGroup.vue";
 import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
-import type { ChatEntryData, ChatShowPage } from "@generated/types/chat";
+import type { AgentMessageStateData, ChatEntryData, ChatShowPage } from "@generated/types/chat";
+import AgentMessageBoxes from "../list/AgentMessageBoxes.vue";
 
 /**
- * What one turn of a conversation shows: a card, marks, a compaction as a line across the chat, or a message of the viewer, with
+ * What one turn of a conversation shows: a card, boxes of messages between agents, marks, a compaction as a line across the chat, or a message of the viewer, with
  * what it waits for under it while it waits, or of somebody else. A pressed mark is named by its id.
  */
 
@@ -26,6 +27,7 @@ const props = defineProps<{
         isNewest: boolean;
     };
     conversation: NonNullable<ChatShowPage["conversation"]>;
+    agentMessageStates?: AgentMessageStateData[];
 }>();
 
 const emit = defineEmits<{
@@ -42,6 +44,7 @@ const entry = computed(() => props.turn.entry);
 
 const shape = computed(() => {
     if (entry.value.card !== null) return "card";
+    if (entry.value.type === "agent-message") return "agentMessages";
     if (entry.value.isBoundary) return "boundary";
     if (entry.value.type === "mark") return props.turn.marks.length > 1 ? "marks" : "mark";
 
@@ -55,6 +58,9 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
     <SwitchCase :value="shape">
         <template #card>
             <RecordCard :card="entry.card!" @changed="emit('readAgain', entry)" />
+        </template>
+        <template #agentMessages>
+            <AgentMessageBoxes :entries="turn.marks" :states="agentMessageStates" />
         </template>
         <template #marks>
             <ChatMarkGroup :marks="turn.marks" @open="emit('openMark', $event.id)" />

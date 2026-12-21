@@ -41,78 +41,18 @@ return [
     'archived_notice.text' => 'Archive a chat to keep it out of the list.',
     'archived_notice.title' => 'No archived chats',
 
-    // ----------[ Author ]----------
+    // ----------[ Agent Message ]----------
 
-    'author.journal_name' => 'Journal',
-
-    // ----------[ Changed File Menu ]----------
-
-    'changed_file_menu.copy_path' => 'Copy path',
-    'changed_file_menu.show_all' => 'Show all :length lines',
-    'changed_file_menu.show_fewer' => 'Show fewer lines',
-
-    // ----------[ Chat Actions ]----------
-
-    'chat_actions.add_to_favorites' => 'Add to Favorites',
-    'chat_actions.archive' => 'Archive',
-    'chat_actions.delete_line' => 'The chat and its messages are gone for good.',
-    'chat_actions.delete_question' => 'Delete this chat?',
-    'chat_actions.remove_from_favorites' => 'Remove from Favorites',
-    'chat_actions.rename' => 'Rename',
-    'chat_actions.unarchive' => 'Unarchive',
-    'chat_actions.close_other_tabs' => 'Close other tabs',
-    'chat_actions.close_tab' => 'Close tab',
-    'chat_actions.pin_tab' => 'Pin tab',
-    'chat_actions.unpin_tab' => 'Unpin tab',
-
-    // ----------[ Chat Section ]----------
-
-    'chat_section.favorites' => 'Favorites',
-    'chat_section.others' => 'Other chats',
-
-    // ----------[ Chat Mark Refused ]----------
-
-    'chat_mark_refused.not_own' => 'You can only delete a Working mark.',
-    'chat_mark_refused.occurrence_taken' => 'This mark was already written by something else.',
-    'chat_mark_refused.other_chat' => 'You can only mark the chat you are working in.',
-    'chat_mark_refused.run_ended' => 'This run has stopped, so it writes no new marks.',
-    'chat_mark_refused.system_type' => 'Only the journal writes this kind of mark. Use Working for your own.',
-    'chat_mark_refused.unknown_source' => 'This mark does not match the action it names.',
-
-    // ----------[ Chat Start ]----------
-
-    'chat_start.add_account_label' => 'Add an account',
-    'chat_start.no_account' => 'Add an account first to run an agent.',
-    'chat_start.send_label' => 'Send',
-
-    // ----------[ Command Card ]----------
-
-    'command_card.label' => 'Command',
-    'command_card.nothing_printed' => 'No output.',
-    'command_card.output_when_ended' => 'Output appears when the command finishes.',
-    'command_card.stop' => 'Stop',
-
-    // ----------[ Controllers ]----------
-
-    'controllers.archive_chat.invoke.back_with_notice' => 'Chat archived.',
-    'controllers.delete_chat.invoke.after_delete' => 'Chat deleted.',
-    'controllers.delete_upload.invoke.after_delete' => 'File deleted.',
-    'controllers.rename_chat.invoke.back_with_notice' => 'Chat renamed.',
-    'controllers.share_upload.invoke.back_with_notice' => 'Moved to the shared folder.',
-    'controllers.unarchive_chat.invoke.back_with_notice' => 'Chat is active again.',
-
-    // ----------[ Dock ]----------
-
-    'dock.close_label' => 'Close',
-    'dock.fold_label' => 'Collapse dock',
-    'dock.from_label' => 'From: :chat',
-    'dock.label' => 'Dock',
-    'dock.pin_label' => 'Pin',
-    'dock.unfold_label' => 'Expand dock',
-    'dock.unpin_label' => 'Unpin',
+    'agent_message.finished' => 'Finished',
+    'agent_message.names_between' => ' and ',
+    'agent_message.read_only' => 'You read along here. To change something, write to your agent.',
+    'agent_message.working' => ':name is working',
 
     // ----------[ Frontend ]----------
 
+    'frontend.list.agent_message.and_more' => ':name and :count more',
+    'frontend.list.agent_message.count' => ':count messages',
+    'frontend.list.agent_message.to' => 'to',
     'frontend.dock.open' => 'Open',
     'frontend.dialog.mark.close' => 'Close',
     'frontend.menu.chat_switcher.all_chats' => 'All chats',
@@ -200,6 +140,76 @@ return [
     'frontend.project_menu.name' => 'Project name',
     'frontend.project_menu.workspace' => 'Workspace',
     'frontend.project_menu.search' => 'Search',
+
+    // ----------[ Author ]----------
+
+    'author.journal_name' => 'Journal',
+
+    // ----------[ Changed File Menu ]----------
+
+    'changed_file_menu.copy_path' => 'Copy path',
+    'changed_file_menu.show_all' => 'Show all :length lines',
+    'changed_file_menu.show_fewer' => 'Show fewer lines',
+
+    // ----------[ Chat Actions ]----------
+
+    'chat_actions.add_to_favorites' => 'Add to Favorites',
+    'chat_actions.archive' => 'Archive',
+    'chat_actions.delete_line' => 'The chat and its messages are gone for good.',
+    'chat_actions.delete_question' => 'Delete this chat?',
+    'chat_actions.remove_from_favorites' => 'Remove from Favorites',
+    'chat_actions.rename' => 'Rename',
+    'chat_actions.unarchive' => 'Unarchive',
+    'chat_actions.close_other_tabs' => 'Close other tabs',
+    'chat_actions.close_tab' => 'Close tab',
+    'chat_actions.pin_tab' => 'Pin tab',
+    'chat_actions.unpin_tab' => 'Unpin tab',
+
+    // ----------[ Chat Section ]----------
+
+    'chat_section.favorites' => 'Favorites',
+    'chat_section.others' => 'Other chats',
+
+    // ----------[ Chat Mark Refused ]----------
+
+    'chat_mark_refused.not_own' => 'You can only delete a Working mark.',
+    'chat_mark_refused.occurrence_taken' => 'This mark was already written by something else.',
+    'chat_mark_refused.other_chat' => 'You can only mark the chat you are working in.',
+    'chat_mark_refused.run_ended' => 'This run has stopped, so it writes no new marks.',
+    'chat_mark_refused.system_type' => 'Only the journal writes this kind of mark. Use Working for your own.',
+    'chat_mark_refused.unknown_source' => 'This mark does not match the action it names.',
+
+    // ----------[ Chat Start ]----------
+
+    'chat_start.add_account_label' => 'Add an account',
+    'chat_start.no_account' => 'Add an account first to run an agent.',
+    'chat_start.send_label' => 'Send',
+
+    // ----------[ Command Card ]----------
+
+    'command_card.label' => 'Command',
+    'command_card.nothing_printed' => 'No output.',
+    'command_card.output_when_ended' => 'Output appears when the command finishes.',
+    'command_card.stop' => 'Stop',
+
+    // ----------[ Controllers ]----------
+
+    'controllers.archive_chat.invoke.back_with_notice' => 'Chat archived.',
+    'controllers.delete_chat.invoke.after_delete' => 'Chat deleted.',
+    'controllers.delete_upload.invoke.after_delete' => 'File deleted.',
+    'controllers.rename_chat.invoke.back_with_notice' => 'Chat renamed.',
+    'controllers.share_upload.invoke.back_with_notice' => 'Moved to the shared folder.',
+    'controllers.unarchive_chat.invoke.back_with_notice' => 'Chat is active again.',
+
+    // ----------[ Dock ]----------
+
+    'dock.close_label' => 'Close',
+    'dock.fold_label' => 'Collapse dock',
+    'dock.from_label' => 'From: :chat',
+    'dock.label' => 'Dock',
+    'dock.pin_label' => 'Pin',
+    'dock.unfold_label' => 'Expand dock',
+    'dock.unpin_label' => 'Unpin',
 
     // ----------[ Dock Form ]----------
 

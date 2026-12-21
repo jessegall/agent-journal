@@ -3,6 +3,7 @@ import messages from './messages'
 import agent from './agent'
 import uploads from './uploads'
 import subagents338ad0 from './subagents'
+import agentMessages from './agent-messages'
 import tasks4ff2c7 from './tasks'
 import plansDaef78 from './plans'
 import documentsC2fd24 from './documents'
@@ -1250,6 +1251,7 @@ const chats = {
     show: Object.assign(show, show),
     activity: Object.assign(activity, activity),
     subagents: Object.assign(subagents, subagents338ad0),
+    agentMessages: Object.assign(agentMessages, agentMessages),
     terminal: Object.assign(terminal, terminal),
     fileEdits: Object.assign(fileEdits, fileEdits),
     tasks: Object.assign(tasks, tasks4ff2c7),

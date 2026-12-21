@@ -37,11 +37,18 @@ final class ChatReplyData extends JournalData
      */
     public static function ofMessage(string $id, string $authorName, string $body): self
     {
+        return new self($id, $authorName, self::startOf($body, self::SHOWN_CHARACTERS));
+    }
+
+    /**
+     * The start of the text on one line, without the marks of its markdown.
+     */
+    public static function startOf(string $body, int $characters): string
+    {
         // Escaped, as a tag the writer typed is part of the text and no mark-up.
         $html = Str::markdown(Str::substr($body, 0, self::READ_CHARACTERS), ['html_input' => 'escape']);
         $text = html_entity_decode(strip_tags($html));
-        $start = Str::limit(Str::squish($text), self::SHOWN_CHARACTERS);
 
-        return new self($id, $authorName, $start);
+        return Str::limit(Str::squish($text), $characters);
     }
 }

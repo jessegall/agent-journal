@@ -7,6 +7,7 @@ namespace Domain\Chat\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
+use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Enums\ToolType;
@@ -45,7 +46,9 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -216,6 +219,20 @@ final class ChatMark extends RootModel
         $mark->opened_record = $write->openedRecord->map(self::textOf(...));
 
         return $mark->saveAsNew();
+    }
+
+    /**
+     * The box of what the agent and other agents write to each other in an inbox of their own, from this message on.
+     */
+    public static function createMessageBox(Actor $agent, InboxContract $chat, MessageHeader $first): self
+    {
+        $box = self::linkedTo($agent, $chat);
+
+        $box->type = ChatMarkType::AgentMessages;
+        $box->subject = $first->inboxId;
+        $box->occurrence = "{$chat->id}/".ChronologicalPosition::at($first->createdAt, $first->id)->toText();
+
+        return $box->saveAsNew();
     }
 
     // ----------[ Mutations ]----------
@@ -394,6 +411,22 @@ final class ChatMark extends RootModel
     public function asResource(): ChatMarkResource
     {
         return ChatMarkResource::from($this);
+    }
+
+    /**
+     * The first message of a box between agents.
+     */
+    public function firstMessagePosition(): ChronologicalPosition
+    {
+        return ChronologicalPosition::fromText(Str::after($this->occurrence->get(), '/'));
+    }
+
+    /**
+     * Whether the mark is the box of messages between agents.
+     */
+    public function isMessageBox(): bool
+    {
+        return $this->type->is(ChatMarkType::AgentMessages);
     }
 
     /**
@@ -684,6 +717,29 @@ final class ChatMark extends RootModel
             'created_at',
             'updated_at',
         ]);
+    }
+
+    /**
+     * Limits the query to the boxes of what agents write to each other in these inboxes.
+     *
+     * @param  Builder<self>  $query
+     * @param  string|list<string>  ...$inboxIds
+     */
+    #[Scope]
+    protected function messageBoxesOf(Builder $query, string|array ...$inboxIds): void
+    {
+        $query->messageBoxes()->whereIn('subject', Arr::flatten($inboxIds));
+    }
+
+    /**
+     * Limits the query to the boxes of what agents write to each other.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function messageBoxes(Builder $query): void
+    {
+        $query->where('type', ChatMarkType::AgentMessages);
     }
 
     /**

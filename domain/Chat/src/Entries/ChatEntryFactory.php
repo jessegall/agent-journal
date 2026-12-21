@@ -8,12 +8,14 @@ use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use Domain\Chat\Data\AgentMessageData;
 use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Entries\Dto\MessageBox;
 use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
@@ -30,6 +32,11 @@ use Domain\Core\Inboxes\Models\Inbox;
 final readonly class ChatEntryFactory
 {
     /**
+     * The characters a box shows of a message between agents.
+     */
+    private const int BOX_CHARACTERS = 280;
+
+    /**
      * @param  array<string, ChatAuthorData>  $authorsByActorId
      * @param  string  $viewerId
      * @param  bool  $isAgentAway  whether the chat's agent is away
@@ -39,6 +46,7 @@ final readonly class ChatEntryFactory
      * @param  array<string, string>  $shownTexts  the text each message shows, by its id
      * @param  bool  $isMember  whether the viewer is in the chat
      * @param  RecordPanelRegistry  $panels
+     * @param  array<string, MessageBox>  $boxes  what the boxes of messages between agents hold, by the id of their mark
      */
     public function __construct(
         private array $authorsByActorId,
@@ -50,6 +58,7 @@ final readonly class ChatEntryFactory
         private array $shownTexts,
         private bool $isMember,
         private RecordPanelRegistry $panels,
+        private array $boxes,
     ) {}
 
     /**
@@ -110,6 +119,10 @@ final readonly class ChatEntryFactory
      */
     private function entryOfMark(ChatMark $mark): Option
     {
+        if ($mark->isMessageBox()) {
+            return Option::fromArraysValue($this->boxes, $mark->id)->map($this->entryOfBox($mark, ?));
+        }
+
         $card = $mark->record()->flatMap($this->cardOf(...))->map($this->entryOfCard($mark, ?));
 
         if (! $this->isMember) {
@@ -117,6 +130,35 @@ final readonly class ChatEntryFactory
         }
 
         return new Some($card->getOrCall(fn (): ChatEntryData => $this->entryOfPlainMark($mark)));
+    }
+
+    /**
+     * The chat entry of a box of messages between agents, which opens them beside the chat.
+     */
+    private function entryOfBox(ChatMark $mark, MessageBox $box): ChatEntryData
+    {
+        $newest = $box->newest;
+        $recipientIds = array_diff($box->memberIds, [$newest->actorId]);
+        $files = array_column($this->attachmentsOf($newest), 'name');
+        $recipients = array_values(array_map($this->authorOf(...), $recipientIds));
+
+        return ChatEntryData::ofAgentMessage(
+            $mark->id,
+            ChronologicalPosition::of($mark)->toText(),
+            $newest->actorId,
+            $this->authorOf($newest->actorId),
+            ChatReplyData::startOf($newest->body, self::BOX_CHARACTERS),
+            $newest->createdAt->toIso8601String(),
+            route('chats.agent-messages.show', ['inbox' => $mark->inbox_id, 'record' => $newest->inboxId]),
+            new AgentMessageData(
+                $newest->inboxId,
+                $recipients,
+                $box->previous->map($this->replyOf(...)),
+                $box->count,
+                $files,
+                $box->isLast,
+            ),
+        );
     }
 
     /**

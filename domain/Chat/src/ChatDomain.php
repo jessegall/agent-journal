@@ -25,6 +25,7 @@ use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
+use Domain\Chat\Commands\CreateMessageBox\CreateMessageBoxCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
@@ -48,6 +49,7 @@ use Domain\Chat\Http\Menus\FloatingCardMenu;
 use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Menus\TerminalCommandMenu;
+use Domain\Chat\Http\Pages\AgentMessagesPage;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatNewPage;
@@ -59,6 +61,7 @@ use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Chat\Http\Pages\FilesIndexPage;
 use Domain\Chat\Http\Ways\NewChatLandingWay;
+use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\DockBackgroundProcess;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
@@ -98,6 +101,7 @@ use Override;
     commands: [
         CreateChatCommand::class,
         StartChatCommand::class,
+        CreateMessageBoxCommand::class,
         CreateChatMarkCommand::class,
         DeleteChatMarkCommand::class,
         UpdateChatMarkCommand::class,
@@ -127,6 +131,7 @@ use Override;
         ChatActivityPage::class,
         ChatSubagentsPage::class,
         ChatSubagentPage::class,
+        AgentMessagesPage::class,
         ChatTerminalPage::class,
         ChatFileEditsPage::class,
     ],
@@ -194,7 +199,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             ToolRefused::class => [MarkToolRefusal::class],
             DriverRunStopRequested::class => [MarkStoppedRun::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
-            MessageCreated::class => [NameChatByFirstMessage::class],
+            MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [DockBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],

@@ -46,6 +46,7 @@ final readonly class ChatEntryReader
         private MarkRegistry $marks,
         private RecordNumberWriter $numbers,
         private RecordPanelRegistry $panels,
+        private MessageBoxReader $boxes,
     ) {}
 
     /**
@@ -121,8 +122,11 @@ final readonly class ChatEntryReader
         $marks = $page->marks();
         $quotes = $messages->flatMap(static fn (MessageContract $message): array => [...$message->quotedMessage()]);
 
+        $boxes = $this->boxes->boxesOf($marks);
+
         $actorIds = $messages->concat($quotes)->pluck('actorId')
             ->concat($marks->pluck('actor_id'))
+            ->concat(array_merge(...array_column($boxes, 'memberIds')))
             ->unique()
             ->values()
             ->all();
@@ -146,6 +150,7 @@ final readonly class ChatEntryReader
             $shownTexts,
             $isMember,
             $this->panels,
+            $boxes,
         );
     }
 

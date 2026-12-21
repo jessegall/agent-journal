@@ -21,6 +21,7 @@ enum ChatMarkType: string
     case Stopped = 'stopped';
     case Refused = 'refused';
     case Record = 'record';
+    case AgentMessages = 'agent-messages';
 
     /**
      * The icon a mark of this type shows in the chat.
@@ -36,6 +37,7 @@ enum ChatMarkType: string
             self::Stopped => Icon::Stop,
             self::Refused => Icon::Stop,
             self::Record => Icon::Records,
+            self::AgentMessages => Icon::Agents,
         };
     }
 }
