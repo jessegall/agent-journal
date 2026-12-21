@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData } from '../core';
 export type CreateReminderData = {
 readonly title: string,
 readonly dueAt: string,
@@ -52,6 +52,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type ReminderResource = {
 readonly id: string,

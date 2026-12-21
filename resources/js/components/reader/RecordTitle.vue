@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import { useAskForPart } from "@components/reader/readerPart";
+import Chip from "@components/display/Chip.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import { dateTime } from "@shared/format";
 import type { RecordReaderData } from "@/generated/types/core";
@@ -67,6 +68,9 @@ onBeforeUnmount(() => observer?.disconnect());
         <h2 ref="heading" class="text-reader font-semibold text-pretty text-text">{{ shown(reader.title) }}</h2>
         <template v-if="hasLine">
             <p class="mt-1 flex flex-wrap items-center gap-x-2 text-small text-text-3" data-reader-meta>
+                <template v-if="reader.badge">
+                    <Chip variant="faint" :title="reader.badge.hint" data-item-badge>{{ reader.badge.label }}</Chip>
+                </template>
                 <template v-if="reader.state">
                     <StateBadge :label="reader.state.label" :tone="reader.state.tone" />
                 </template>

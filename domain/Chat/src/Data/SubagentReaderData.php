@@ -8,6 +8,7 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\RecordReaderData;
+use Domain\Chat\Support\AgentPlaceBadge;
 use Domain\Chat\Support\SubagentToolLabel;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Dto\SubagentProgress;
@@ -50,6 +51,7 @@ final class SubagentReaderData extends RecordReaderData
 
         return self::ofStatus($title, Icon::Agents, $status->iconStatus(), $agent->familyLabel)
             ->withState(ReaderStateData::of($status->label(), $status->tone()))
+            ->withBadge(AgentPlaceBadge::of($agent))
             ->withFact(trans_choice('chat.pages.subagents.minutes', $progress->minutes()))
             ->withMarkdownBodyWhenSet($progress->result)
             ->withBodyTitle(__('chat.pages.subagents.result'));

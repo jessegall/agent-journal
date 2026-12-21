@@ -1,4 +1,4 @@
-import { ReaderStateData, ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, Icon, IconStatus, MenuReferenceData, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData } from '../core';
+import { ReaderStateData, ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, Icon, IconStatus, MenuReferenceData, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
 import { ImageRepairData, ImageBlockData, ToolkitImage, AddableToolkitsData, ToolkitManifestData } from '../toolkits';
 export type AgentProfileResource = {
 readonly id: string,
@@ -149,6 +149,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type ProfileRequirementData = {
 readonly name: string,

@@ -48,6 +48,8 @@ return [
 
     // ----------[ Archived Notice ]----------
 
+    'agent_place.local' => 'Local',
+    'agent_place.local_hint' => 'Runs on your own computer',
     'archived_notice.text' => 'Archive a chat to keep it out of the list.',
     'archived_notice.title' => 'No archived chats',
 

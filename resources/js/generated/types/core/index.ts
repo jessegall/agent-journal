@@ -180,6 +180,10 @@ layout?: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type BadgeData = {
+readonly label: string,
+readonly hint: string,
+};
 export type BehindAgent = {
 readonly actorId: string,
 readonly failure: string | null,
@@ -1568,6 +1572,7 @@ readonly group: ListItemGroupData | null,
 readonly note: string | null,
 readonly settings: ReaderSettingData[],
 readonly number: number | null,
+readonly badge: BadgeData | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -1796,6 +1801,7 @@ readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
 };
 export type RecordServedRequestData = {
 readonly method: string,
