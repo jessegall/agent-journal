@@ -7,7 +7,7 @@ x-journal-environment: &journal-environment
     # app 54706, set here over any older .env.
     REVERB_PORT: "54705"
     # Every service writes the journal's log to its own output too, so its Log on the Services page shows it.
-    LOG_STACK: single,stderr,journal
+    LOG_STACK: daily,stderr,journal
 
 x-worker-environment: &worker-environment
     <<: *journal-environment
