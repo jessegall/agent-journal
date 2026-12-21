@@ -25,6 +25,7 @@ use Domain\Chat\Support\AgentPlaceBadge;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordPanelRegistry;
+use Domain\Chat\Support\WorkingTime;
 use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
@@ -211,7 +212,7 @@ final readonly class ChatEntryFactory
             ChronologicalPosition::of($mark)->toText(),
             $writerId,
             $this->authorOf($writerId),
-            $isEnd ? trans_choice('chat.subagent_message.broken_off', $content->minutes) : $content->text->getOrElse(''),
+            $isEnd ? __('chat.subagent_message.broken_off', ['time' => WorkingTime::of($content->minutes)]) : $content->text->getOrElse(''),
             $mark->created_at->toIso8601String(),
             route('chats.subagents.show', ['inbox' => $mark->inbox_id, 'record' => $content->agentId]),
             new SubagentMessageData(

@@ -37,6 +37,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatTasksPage = {
+currentTask?: CurrentTaskData | null,
 items: PanelItemData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
@@ -66,6 +67,23 @@ readonly holder: string | null,
 export type CreateTaskLogData = {
 readonly text: string,
 readonly isImportant: boolean,
+};
+export type CurrentTaskData = {
+readonly key: string,
+readonly number: number,
+readonly title: string,
+readonly href: string,
+readonly startedAt: string | null,
+readonly logText: string | null,
+readonly logAt: string | null,
+readonly others: CurrentTaskLineData[],
+};
+export type CurrentTaskLineData = {
+readonly key: string,
+readonly agentName: string,
+readonly number: number,
+readonly title: string,
+readonly href: string,
 };
 export type HandoverReason = 'given' | 'work_over';
 export type TaskActionsData = {
@@ -188,6 +206,7 @@ readonly title: string,
 readonly brief: string | null,
 readonly status: TaskStatus,
 readonly outcome: string | null,
+readonly startedAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly lastLog: TaskLogResource | null,

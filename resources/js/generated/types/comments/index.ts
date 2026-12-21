@@ -150,7 +150,6 @@ readonly delivery: CommentDeliveryData | null,
 };
 export type RecordCommentsData = {
 readonly comments: CommentPanelData,
-readonly readerNote: string,
 readonly component: PageComponentData,
 readonly link: string | null,
 readonly actionKey: string,

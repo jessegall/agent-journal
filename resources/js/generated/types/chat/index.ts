@@ -29,7 +29,6 @@ readonly label: string,
 export type AgentMessagesData = {
 readonly reader: RecordReaderData,
 readonly entries: ChatEntryListData,
-readonly readOnlyLine: string,
 };
 export type AgentMessagesPage = {
 agentMessages?: AgentMessagesData,

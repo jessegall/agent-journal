@@ -8,6 +8,8 @@ use App\Engine\Records\RecordReference;
 use App\Http\Live\LiveGroup;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
+use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
@@ -26,6 +28,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatTasksPage::class)]
 final class ChatTasksPageTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
+
     public function test_the_tab_lists_the_docked_tasks_each_opening_in_the_panel(): void
     {
         [$chatId, $recordId] = $this->dockedChat();
@@ -43,6 +47,33 @@ final class ChatTasksPageTest extends EngineTestCase
             ->where('items.0.settings.1.mark', 'priority')
             ->where('dock.items.0.card.href', $panelAddress)
             ->where('dock.items.0.card.contextMenu', null));
+    }
+
+    public function test_the_started_task_the_agent_last_wrote_on_stands_above_the_list(): void
+    {
+        $user = $this->actor();
+        $host = $this->host();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $host])->id;
+
+        $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('currentTask', null));
+
+        $written = $this->startedTaskOf($host, 'Written on');
+
+        $this->travel(5)->minutes();
+        $this->startedTaskOf($host, 'Started later');
+
+        $this->travel(5)->minutes();
+
+        $this->asActor($host, fn (): mixed => $this->dispatch(
+            new CreateTaskLogCommand($written, CreateTaskLogData::new(text: 'Half way')),
+        ));
+
+        $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('currentTask.key', $written)
+            ->where('currentTask.logText', 'Half way')
+            ->where('currentTask.href', route('chats.tasks.show', ['inbox' => $chatId, 'record' => $written]))
+            ->has('currentTask.others', 0));
     }
 
     public function test_the_tab_and_its_record_are_read_again_when_a_task_changes(): void
@@ -161,5 +192,20 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Task::class, $task->id));
 
         return [$chatId, $task->id];
+    }
+
+    /**
+     * The id of a new task the agent started.
+     */
+    private function startedTaskOf(AgentResource $agent, string $title): string
+    {
+        return $this->asActor($agent, function () use ($title): string {
+            $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: $title)));
+
+            $id = Task::query()->newestNumberFirst()->firstOrFail()->id;
+            $this->dispatch(new UpdateTaskCommand($id, UpdateTaskData::new(status: TaskStatus::Started)));
+
+            return $id;
+        });
     }
 }

@@ -17,6 +17,7 @@ const props = defineProps<{
 
 const READ = translate("chat.frontend.list.subagent.read");
 const MINUTE = 60_000;
+const HOUR = 60;
 
 // ----------[ Composables ]----------
 
@@ -34,7 +35,15 @@ const label = computed(() => {
 
     if (minutes < 1) return props.state.label;
 
-    return translate("chat.frontend.list.subagent.minutes", { label: props.state.label, count: minutes });
+    if (minutes < HOUR) {
+        return translate("chat.frontend.list.subagent.minutes", { label: props.state.label, count: minutes });
+    }
+
+    return translate("chat.frontend.list.subagent.hours", {
+        label: props.state.label,
+        hours: Math.floor(minutes / HOUR),
+        minutes: minutes % HOUR,
+    });
 });
 
 const icon = computed(() => {

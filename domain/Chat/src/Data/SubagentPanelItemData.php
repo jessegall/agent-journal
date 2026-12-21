@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Enums\Icon;
 use App\Http\Data\PanelItemData;
 use Domain\Chat\Support\AgentPlaceBadge;
+use Domain\Chat\Support\WorkingTime;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Dto\SubagentProgress;
 
@@ -42,7 +43,7 @@ final class SubagentPanelItemData extends PanelItemData
     private static function noteOf(SubagentProgress $progress): string
     {
         if ($progress->isRunning()) {
-            return trans_choice('chat.pages.subagents.minutes', $progress->minutes());
+            return WorkingTime::of($progress->minutes());
         }
 
         return $progress->changedAt->ago();

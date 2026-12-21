@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Data;
+
+use App\Engine\Data\JournalData;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The task another agent of the chat works on, such as a subagent: whose it is, its number and its title.
+ */
+#[TypeScript]
+final class CurrentTaskLineData extends JournalData
+{
+    public function __construct(
+        public readonly string $key,
+        public readonly string $agentName,
+        public readonly int $number,
+        public readonly string $title,
+        public readonly string $href,
+    ) {}
+}

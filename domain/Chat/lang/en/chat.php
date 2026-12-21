@@ -60,7 +60,6 @@ return [
 
     'agent_message.finished' => 'Finished',
     'agent_message.names_between' => ' and ',
-    'agent_message.read_only' => 'You read along here. To change something, write to your agent.',
     'agent_message.working' => ':name is working',
 
     // ----------[ Users ]----------
@@ -78,19 +77,20 @@ return [
     'frontend.list.agent_message.count' => ':count messages',
     'frontend.list.agent_message.to' => 'to',
     'frontend.list.subagent.agents' => ':count agents',
-    'frontend.list.subagent.before' => '{1} 1 message before this|[2,*] :count messages before this',
+    'frontend.list.subagent.before' => '{1} 1 earlier message|[2,*] :count earlier messages',
+    'frontend.list.subagent.hours' => ':label · :hours h :minutes min',
     'frontend.list.subagent.job' => 'Job for :name',
     'frontend.list.subagent.less' => 'Show less',
-    'frontend.list.subagent.message_of' => 'Message of :name',
+    'frontend.list.subagent.message_of' => 'Message from :name',
     'frontend.list.subagent.message_to' => 'Message to :name',
-    'frontend.list.subagent.minutes' => ':label, :count min',
+    'frontend.list.subagent.minutes' => ':label · :count min',
     'frontend.list.subagent.more' => 'Show all :count lines',
-    'frontend.list.subagent.newest_only' => 'Only the newest',
+    'frontend.list.subagent.newest_only' => 'Show only the latest',
     'frontend.list.subagent.open' => 'Open',
     'frontend.list.subagent.open_named' => 'Open :name',
     'frontend.list.subagent.read' => 'Read',
     'frontend.list.subagent.report' => 'Report',
-    'frontend.list.subagent.report_of' => 'Report of :name',
+    'frontend.list.subagent.report_of' => 'Report from :name',
     'frontend.list.subagent.reports' => ':count reports',
     'frontend.list.subagent.several_jobs' => 'Jobs for :count agents',
     'frontend.pins.close' => 'Close: :text',
@@ -134,7 +134,6 @@ return [
     'frontend.dock.waiting' => '{1} :count waits for you|[2,*] :count wait for you',
     'frontend.dock.resize' => 'Resize',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
-    'frontend.exports.conversation.reads_along' => 'You read along in this chat.',
     'frontend.exports.conversation.to_newest' => 'Newest message',
     'frontend.exports.conversation.too_large' => 'The files are too large to send together.',
     'frontend.exports.process_mark.exit' => 'Exit :code',
@@ -498,14 +497,13 @@ return [
     'pages.file_edits.label' => 'File edits',
     'pages.new.title' => 'New chat',
     'pages.subagents.deleted_agent' => 'Deleted agent',
-    'pages.subagents.empty_notice.text' => 'Agents started in this chat, and agents its agent writes with, appear here.',
+    'pages.subagents.empty_notice.text' => 'Agents that work in this chat show here.',
     'pages.subagents.empty_notice.title' => 'No agents yet',
     'pages.subagents.facts' => ':driver · :model · :effort',
-    'pages.subagents.interrupted_reason' => 'The session of its parent ended before it was done. It wrote no report.',
-    'pages.subagents.interrupted_title' => 'Why it stopped',
+    'pages.subagents.interrupted_reason' => 'The session that started this agent ended first. No report was sent.',
+    'pages.subagents.interrupted_title' => 'Reason',
     'pages.subagents.label' => 'Agents',
-    'pages.subagents.messages' => 'Wrote with',
-    'pages.subagents.minutes' => '{0} Under a minute|[1,*] :count min',
+    'pages.subagents.messages' => 'Messages',
     'pages.subagents.now.other' => 'Uses :detail',
     'pages.subagents.now.read' => 'Reads :detail',
     'pages.subagents.now.shell' => 'Runs :detail',
@@ -557,11 +555,11 @@ return [
 
     // ----------[ Subagent Message ]----------
 
-    'subagent_message.broken_off' => '{0} It was broken off within a minute. It wrote no report.|[1,*] It was broken off after :count min. It wrote no report.',
+    'subagent_message.broken_off' => 'Interrupted after :time · No report',
     'subagent_message.delivered' => 'Delivered',
     'subagent_message.files' => ':count file changed|:count files changed',
-    'subagent_message.finished' => '{0} Finished within a minute|[1,*] Finished after :count min',
-    'subagent_message.working' => 'Working on it',
+    'subagent_message.finished' => 'Finished in :time',
+    'subagent_message.working' => 'Running',
 
     // ----------[ Toolbar ]----------
 
@@ -581,4 +579,9 @@ return [
     // ----------[ Record Name ]----------
 
     'record_name' => 'the chat',
+
+    // ----------[ Working Time ]----------
+
+    'working_time.hours' => ':hours h :minutes min',
+    'working_time.minutes' => '{0} under a minute|[1,*] :count min',
 ];

@@ -6,6 +6,7 @@ namespace Domain\Chat\Entries;
 
 use App\Engine\Options\Option;
 use Domain\Chat\Data\SubagentStateData;
+use Domain\Chat\Support\WorkingTime;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
@@ -50,7 +51,9 @@ final readonly class SubagentStateReader
         return match ($progress->status) {
             SubagentStatus::Running => __('chat.subagent_message.working'),
             SubagentStatus::Waiting => __('chat.subagent_message.delivered'),
-            SubagentStatus::Interrupted => trans_choice('chat.subagent_message.broken_off', $progress->minutes()),
+            SubagentStatus::Interrupted => __('chat.subagent_message.broken_off', [
+                'time' => WorkingTime::of($progress->minutes()),
+            ]),
             SubagentStatus::Finished => $this->finishOf($agentId, $progress),
         };
     }
@@ -62,12 +65,12 @@ final readonly class SubagentStateReader
     {
         $changes = $this->agents->subagentActivityOf($agentId)->fileChanges;
         $files = count(array_unique(array_column($changes, 'path')));
-        $line = trans_choice('chat.subagent_message.finished', $progress->minutes());
+        $line = __('chat.subagent_message.finished', ['time' => WorkingTime::of($progress->minutes())]);
 
         if ($files === 0) {
             return $line;
         }
 
-        return $line.', '.trans_choice('chat.subagent_message.files', $files);
+        return $line.' · '.trans_choice('chat.subagent_message.files', $files);
     }
 }

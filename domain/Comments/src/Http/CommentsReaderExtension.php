@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http;
 
-use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
@@ -16,7 +15,6 @@ use Domain\Comments\Attributes\TakesComments;
 use Domain\Comments\Data\RecordCommentsData;
 use Domain\Comments\Data\TextCommentsData;
 use Domain\Comments\Events\CommentEvent;
-use Domain\Comments\Support\CommentAudienceReader;
 use Domain\Comments\Support\CommentPanelBuilder;
 use Override;
 
@@ -29,8 +27,6 @@ final readonly class CommentsReaderExtension implements ReaderExtension
     public function __construct(
         private RecordTypeRegistry $recordTypes,
         private CommentPanelBuilder $panels,
-        private CommentAudienceReader $audience,
-        private ActorNameReader $names,
     ) {}
 
     /**
@@ -44,9 +40,8 @@ final readonly class CommentsReaderExtension implements ReaderExtension
         }
 
         $taken = $this->commentsOf($record);
-        $comments = $taken->getOrElse(new TakesComments());
 
-        if ($comments->isOnText) {
+        if ($taken->getOrElse(new TakesComments())->isOnText) {
             return $reader->withTextPart(TextCommentsData::ofPanel($this->panels->panelOf($record)));
         }
 
@@ -57,7 +52,7 @@ final readonly class CommentsReaderExtension implements ReaderExtension
             return $reader;
         }
 
-        return $reader->withSectionPart(RecordCommentsData::ofPanel($panel, $this->readerNoteOf($record, $comments)));
+        return $reader->withSectionPart(RecordCommentsData::ofPanel($panel));
     }
 
     /**
@@ -71,18 +66,6 @@ final readonly class CommentsReaderExtension implements ReaderExtension
         }
 
         return [];
-    }
-
-    /**
-     * Which agent reads what is written on the record, or who does while none works on it.
-     */
-    private function readerNoteOf(RecordReference $record, TakesComments $comments): string
-    {
-        $agentId = Option::fromValue($this->audience->agentsOn($record)[0] ?? null);
-
-        return $agentId
-            ->map(fn (string $id): string => __($comments->readerNote, ['name' => $this->names->nameOf($id)]))
-            ->getOrCall(static fn (): string => __($comments->openNote));
     }
 
     /**

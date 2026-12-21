@@ -167,9 +167,7 @@ function reopen(talk: CommentTalk): void {
                     :placeholder="translate('comments.frontend.panel.write')"
                     :submit="translate('comments.frontend.panel.comment')"
                     is-lean
-                >
-                    <span class="mr-auto text-small text-text-3" data-reader-note>{{ part.readerNote }}</span>
-                </CommentField>
+                />
             </div>
         </TitledSection>
     </div>

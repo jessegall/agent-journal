@@ -217,7 +217,6 @@ it("gives someone who reads along no message box and no reactions", async () => 
     page.findComponent(ChatTurn).vm.$emit("react", page.findComponent(ChatTurn).props("turn").entry, "👍");
 
     expect(page.findComponent(ChatComposer).exists() || page.findComponent(COMPOSER).exists()).toBe(false);
-    expect(page.get("[data-chat-reads-along]").text()).toBe("You read along in this chat.");
     expect(post).not.toHaveBeenCalled();
 });
 
