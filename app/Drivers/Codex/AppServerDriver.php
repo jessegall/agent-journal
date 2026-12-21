@@ -131,7 +131,7 @@ final readonly class AppServerDriver implements Driver
     }
 
     /**
-     * The app server's arguments with the start's effort and instructions.
+     * The app server's arguments with the start's effort, compaction and instructions.
      *
      * @param  DriverStartOptions  $start
      * @return list<string>
@@ -141,6 +141,7 @@ final readonly class AppServerDriver implements Driver
         return [
             ...self::ARGUMENTS,
             ...HookProtocol::effortArguments($start),
+            ...HookProtocol::compactionArguments($start),
             ...HookProtocol::instructionArguments($start),
             ...HookProtocol::toolArguments($start),
         ];

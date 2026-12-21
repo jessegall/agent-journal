@@ -10,7 +10,6 @@ use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 
 /**
  * One JSON-RPC message the Codex app server wrote, read through its own methods.
@@ -269,13 +268,17 @@ final readonly class AppServerMessage
      */
     public function contextPercent(): Option
     {
-        $window = $this->line->number(...self::CONTEXT_WINDOW);
+        return $this->contextWindow()->map(fn (int $window): int => (int) round($this->lastTokens() / $window * 100));
+    }
 
-        if ($window === 0) {
-            return None::create();
-        }
-
-        return new Some((int) round($this->lastTokens() / $window * 100));
+    /**
+     * How many tokens the context of the thread's model holds; none when the message names no window.
+     *
+     * @return Option<int>
+     */
+    public function contextWindow(): Option
+    {
+        return Option::fromValue($this->line->number(...self::CONTEXT_WINDOW), 0);
     }
 
     /**

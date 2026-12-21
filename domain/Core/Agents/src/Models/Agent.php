@@ -87,6 +87,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property DriverEffort $effort
+ * @property int $compact_percent
  * @property ClearableOption<string> $parent_id
  * @property ClearableOption<SubagentType> $subagent_type
  * @property ClearableOption<string> $origin_subject
@@ -144,6 +145,13 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      * The words column.
      */
     protected const string WORDS_COLUMN = 'name';
+
+    /**
+     * The values an agent starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['compact_percent' => 0];
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
@@ -557,6 +565,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             $folder->mounts,
             $folder->hasDriverTools,
             $folder->key,
+            $this->compact_percent,
         );
     }
 

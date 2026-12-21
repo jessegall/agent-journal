@@ -198,6 +198,7 @@ readonly model: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly effort: string,
+readonly compactPercent: number,
 readonly subagentType: SubagentType | null,
 readonly originSubject: string | null,
 readonly nativeKey: string | null,
@@ -387,4 +388,5 @@ export type UpdateAgentData = {
 readonly name?: string,
 readonly model?: string,
 readonly effort?: string,
+readonly compactPercent?: number,
 };

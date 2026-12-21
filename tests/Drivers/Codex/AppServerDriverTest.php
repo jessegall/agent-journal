@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Codex;
 
-use App\Drivers\Codex;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\Effort;
+use App\Drivers\Codex\HookProtocol;
 use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\DriverStartOptions;
@@ -229,7 +229,7 @@ final class AppServerDriverTest extends EngineTestCase
     {
         $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', hasDriverTools: false);
 
-        $arguments = Codex\HookProtocol::toolArguments($start);
+        $arguments = HookProtocol::toolArguments($start);
 
         $this->assertContains('features.shell_tool=false', $arguments);
         $this->assertContains('features.unified_exec=false', $arguments);
@@ -268,5 +268,32 @@ final class AppServerDriverTest extends EngineTestCase
     public function test_its_agent_works_in_its_container(): void
     {
         $this->assertTrue(AppServerDriver::worksInAgentContainer());
+    }
+
+    public function test_codex_compacts_at_the_percent_of_its_window_once_the_window_is_known(): void
+    {
+        $launcher = $this->recordedCodex();
+        $events = new EventRecorder();
+        $driver = new AppServerDriver($launcher);
+        $actor = '01JACTORAAAAAAAAAAAAAAAAAA';
+
+        $driver
+            ->start(new DriverStartOptions($actor, Model::Luna, 'fake-cwd', 'unused', compactPercent: 60), $events)
+            ->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
+
+        $window = $events->contextWindows[0];
+
+        $sized = new DriverStartOptions(
+            $actor,
+            Model::Luna,
+            'fake-cwd',
+            'unused',
+            compactPercent: 60,
+            contextWindow: new Some(200_000),
+        );
+
+        $this->assertGreaterThan(100_000, $window);
+        $this->assertStringNotContainsString('compact', implode(' ', $launcher->starts[0]->arguments));
+        $this->assertSame(['--config', 'model_auto_compact_token_limit=120000'], HookProtocol::compactionArguments($sized));
     }
 }

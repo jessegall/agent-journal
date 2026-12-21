@@ -174,7 +174,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function contextPercentOf(array $actorIds): Option
     {
-        $run = DriverRun::query()->forActors($actorIds)->notEnded()->reportingContext()->newestFirst()->option();
+        $run = DriverRun::query()->forActors($actorIds)->holdingContext()->reportingContext()->newestFirst()->option();
 
         return $run->flatMap(static fn (DriverRun $found): Option => $found->context_percent);
     }

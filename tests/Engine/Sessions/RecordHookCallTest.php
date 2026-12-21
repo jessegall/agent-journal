@@ -15,6 +15,7 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\DriverRunStore;
@@ -25,6 +26,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Shell\Models\Process;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -104,6 +106,21 @@ final class RecordHookCallTest extends EngineTestCase
         $this->record($runId, 'Stop', ['journal_context_percent' => 57]);
 
         $this->assertSame(57, $runs->contextPercentOf([$actorId])->get());
+    }
+
+    #[TestWith([DriverRunType::Turn, 1])]
+    #[TestWith([DriverRunType::Terminal, 0])]
+    public function test_the_context_of_a_turn_that_ended_counts_and_that_of_a_closed_terminal_does_not(
+        DriverRunType $type,
+        int $known,
+    ): void {
+        $runId = $this->startRun($type);
+        $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
+
+        $this->record($runId, 'UserPromptSubmit', ['journal_context_percent' => 42]);
+        $this->dispatch(new EndDriverRunCommand($runId));
+
+        $this->assertCount($known, [...$this->app->make(DriverRunStore::class)->contextPercentOf([$actorId])]);
     }
 
     public function test_a_call_about_a_sensitive_journal_tool_keeps_nothing_of_what_it_carried(): void

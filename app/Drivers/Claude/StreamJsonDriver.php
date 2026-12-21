@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\FolderScanWatcher;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
@@ -40,6 +41,11 @@ final readonly class StreamJsonDriver implements Driver
         '--replay-user-messages',
     ];
 
+    /**
+     * The environment variable that names the percent at which Claude compacts; it only ever compacts sooner by it.
+     */
+    private const string COMPACT_VARIABLE = 'CLAUDE_AUTOCOMPACT_PCT_OVERRIDE';
+
     public function __construct(private DriverLauncher $launcher) {}
 
     /**
@@ -48,7 +54,7 @@ final readonly class StreamJsonDriver implements Driver
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
-        $process = $start->processStart(ClaudeAccountProvider::KEY, self::argumentsFor($start));
+        $process = self::compactingStartOf($start)->processStart(ClaudeAccountProvider::KEY, self::argumentsFor($start));
 
         $connection = $this->launcher->start($process);
         $run = new StreamJsonRun($connection, $events);
@@ -57,6 +63,20 @@ final readonly class StreamJsonDriver implements Driver
         $run->initialize($sessionId);
 
         return $run;
+    }
+
+    /**
+     * The start with how full the context gets before Claude compacts it, when the start names that.
+     */
+    private static function compactingStartOf(DriverStartOptions $start): DriverStartOptions
+    {
+        if ($start->compactPercent === 0) {
+            return $start;
+        }
+
+        return $start->withEnvironment(
+            new EnvironmentVariableBag()->with(self::COMPACT_VARIABLE, (string) $start->compactPercent),
+        );
     }
 
     /**

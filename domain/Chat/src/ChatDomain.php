@@ -38,6 +38,7 @@ use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Data\ComposerPropsData;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
+use Domain\Chat\Http\AgentCompactionSetting;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
@@ -136,6 +137,7 @@ use Override;
         ChatFileEditsPage::class,
     ],
     extensions: [
+        AgentCompactionSetting::class,
         CommandCard::class,
         ChatMenu::class,
         MessageMenu::class,

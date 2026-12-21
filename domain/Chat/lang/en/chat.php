@@ -26,6 +26,12 @@ return [
     'agent_bar.waiting_label' => 'Waiting',
     'agent_bar.working_label' => 'Working',
 
+    // ----------[ Agent Compaction ]----------
+
+    'agent_compaction.at' => ':percent% full',
+    'agent_compaction.by_itself' => 'By itself',
+    'agent_compaction.title' => 'Compacts when',
+
     // ----------[ Agent Chat ]----------
 
     'agent_chat.open_chat' => 'Open chat',

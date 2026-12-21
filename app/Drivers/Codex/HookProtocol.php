@@ -73,6 +73,25 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
+     * The options that set after how many tokens Codex compacts its context; none when the start leaves it to the driver
+     * or no turn on the model said yet how many it holds.
+     *
+     * @param  DriverStartOptions  $start
+     * @return list<string>
+     */
+    public static function compactionArguments(DriverStartOptions $start): array
+    {
+        if ($start->compactPercent === 0) {
+            return [];
+        }
+
+        return $start->contextWindow->map(static fn (int $window): array => [
+            '--config',
+            'model_auto_compact_token_limit='.intdiv($window * $start->compactPercent, 100),
+        ])->getOrElse([]);
+    }
+
+    /**
      * The options that leave the project's own instruction files unread when the journal brings its instructions; none
      * when it brings none.
      *

@@ -115,8 +115,8 @@ interface DriverRunStore
     public function openRunOfActor(string $actorId): Option;
 
     /**
-     * How full the context is of the newest running run of these actors that reported it, in whole percent; none while
-     * none of them runs or reported it.
+     * How full the context of these actors is, in whole percent, as their newest run reported it; none when none did, or
+     * when it was a terminal that is closed.
      *
      * @param  list<string>  $actorIds
      * @return Option<int>

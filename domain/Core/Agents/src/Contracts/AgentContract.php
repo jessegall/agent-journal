@@ -58,6 +58,11 @@ interface AgentContract extends Actor, ApiRecord
     public DriverEffort $effort { get; }
 
     /**
+     * How full its context gets before it is compacted, in percent; 0 leaves it to its driver.
+     */
+    public int $compactPercent { get; }
+
+    /**
      * Whether its driver started it as a subagent of its own, outside the journal.
      */
     public bool $isNative { get; }

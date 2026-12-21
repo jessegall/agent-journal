@@ -167,6 +167,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             resumedSessionId: $resumedSessionId,
             mounts: $settings->mounts,
             hasDriverTools: $settings->hasDriverTools,
+            compactPercent: $settings->compactPercent,
+            contextWindow: $this->windows->windowFor($settings),
         );
     }
 

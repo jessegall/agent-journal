@@ -1308,6 +1308,20 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Limits the runs to those whose context the agent still holds: every turn, whose session the next one goes on with,
+     * and a terminal that is open.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingContext(Builder $query): void
+    {
+        $query->where(static fn (Builder $held): Builder => $held
+            ->where('is_ended', false)
+            ->orWhere('type', DriverRunType::Turn));
+    }
+
+    /**
      * Limits the runs to those whose agent reported how full its context is.
      *
      * @param  Builder<self>  $query
