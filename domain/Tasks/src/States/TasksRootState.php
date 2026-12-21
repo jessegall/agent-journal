@@ -246,6 +246,7 @@ final class TasksRootState extends ActorState
      * Whether the holder a task has is this agent.
      *
      * @param  Option<string>  $holderId
+     * @return bool
      */
     private function isOwn(Option $holderId): bool
     {
@@ -262,6 +263,9 @@ final class TasksRootState extends ActorState
         return Task::query()->heldBy($this->actorId)->startedLowestNumberFirst()->get()->values()->all();
     }
 
+    /**
+     * @return int
+     */
     private function editsBeforeLog(): int
     {
         return $this->settings->numberOf(self::EDITS_BEFORE_LOG);

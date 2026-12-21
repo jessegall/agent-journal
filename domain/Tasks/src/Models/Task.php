@@ -111,12 +111,12 @@ use Override;
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskEvent::class)]
 #[Dialog(GiveTaskDialog::class, MoveTaskDialog::class)]
-#[TakesComments(readerNote: 'tasks.comments.read_by', openNote: 'tasks.comments.read_by_none')]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
 #[Mentionable(['task'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
+#[TakesComments(readerNote: 'tasks.comments.read_by', openNote: 'tasks.comments.read_by_none')]
 final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, HasWorkers, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;

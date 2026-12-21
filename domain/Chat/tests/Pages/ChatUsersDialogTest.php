@@ -54,6 +54,7 @@ final class ChatUsersDialogTest extends EngineTestCase
     /**
      * Which of the choices of the only other user stands now.
      *
+     * @param  string  $chatId
      * @return list<bool>
      */
     private function chosen(string $chatId): array
@@ -61,6 +62,9 @@ final class ChatUsersDialogTest extends EngineTestCase
         return array_column($this->choicesOf($chatId), 'isCurrent');
     }
 
+    /**
+     * @return void
+     */
     private function choose(string $chatId, int $choice): void
     {
         $this->from('/chats')->post($this->choicesOf($chatId)[$choice]['action']['href'])->assertRedirect('/chats');
@@ -69,6 +73,7 @@ final class ChatUsersDialogTest extends EngineTestCase
     /**
      * The choices of the only other user, as the dialog gives them.
      *
+     * @param  string  $chatId
      * @return list<array<string, mixed>>
      */
     private function choicesOf(string $chatId): array

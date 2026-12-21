@@ -116,6 +116,25 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertSame($model, Agent::query()->forActorIds([$agent->actorId()])->sole()->model->key());
     }
 
+    public function test_the_git_branch_an_agent_works_on_is_kept_as_its_driver_tells_it(): void
+    {
+        $actor = $this->agentActor();
+
+        foreach (['version-6', 'version-6', 'local/lamps'] as $branch) {
+            $call = new HookCall(
+                'PostToolUse',
+                ['tool_name' => 'Bash', 'journal_branch' => $branch],
+                ToolType::Other,
+                shellCall: None::create(),
+                toolSummary: None::create(),
+            );
+
+            $this->dispatch(new ListenHookCommand($actor->actorId(), $call));
+
+            $this->assertTrue(Agent::query()->forActorIds([$actor->actorId()])->sole()->isOnBranch($branch));
+        }
+    }
+
     public function test_an_agent_is_told_when_a_process_it_started_ends_or_is_stopped(): void
     {
         Queue::fake([ReplyToNotice::class]);

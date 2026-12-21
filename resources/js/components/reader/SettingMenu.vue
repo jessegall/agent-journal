@@ -4,6 +4,7 @@ import LevelMark from "@components/display/LevelMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
+import { chosenAmong } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
 import type { PanelListSize } from "@shared/usePanelListView";
@@ -37,7 +38,7 @@ const { choose } = useHostedActions();
 
 // ----------[ Computed ]----------
 
-const current = computed(() => props.setting.choices.find((choice) => choice.isCurrent));
+const current = computed(() => chosenAmong(props.setting.choices));
 const value = computed(() => current.value?.label ?? translate("core.frontend.reader.setting_menu.not_set"));
 
 const label = computed(() =>
@@ -79,7 +80,7 @@ const label = computed(() =>
             v-for="choice in setting.choices"
             :key="choice.label"
             radio
-            :checked="choice.isCurrent"
+            :checked="choice === current"
             @click="choose(choice.action)"
         >
             <template v-if="setting.mark" #leading>

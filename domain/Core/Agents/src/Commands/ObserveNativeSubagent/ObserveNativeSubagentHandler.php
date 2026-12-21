@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Commands\ObserveNativeSubagent;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Data\NativeSubagentData;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\FamilyLink;
@@ -82,13 +83,17 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
     }
 
     /**
-     * The child's name, the type of child its driver reported, and the driver, model and effort of its host, whose
-     * driver started it.
+     * The child's name, the model it was asked to run on when its driver has that, and else the model, with the driver and
+     * effort of its host, whose driver started it.
      */
     private function settingsOf(Agent $host, NativeSubagentData $report): CreateAgentData
     {
         $name = $report->name->getOrElse(Optional::create());
 
-        return CreateAgentData::new($host->driver, $host->model->key(), $host->effort->key(), $name);
+        $model = $report->model
+            ->flatMap(static fn (string $key): Option => Option::fromValue($host->model::tryFrom($key)))
+            ->getOrElse($host->model);
+
+        return CreateAgentData::new($host->driver, $model->key(), $host->effort->key(), $name);
     }
 }

@@ -5,6 +5,7 @@ import BaseButton from "@components/button/BaseButton.vue";
 import ListGroup from "@components/list/ListGroup.vue";
 import PanelListItem from "@components/list/PanelListItem.vue";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
+import { isBeingDeleted } from "@shared/askedActions";
 import { keepStored, readStored } from "@shared/browserStorage";
 import { keepListPosition, takeListPosition, type ListPosition } from "@shared/listPositions";
 import { translate } from "@shared/translate";
@@ -49,7 +50,7 @@ const isResizing = ref(false);
 
 const ADDRESS = usePage().url.split("?")[0];
 const PANEL = ADDRESS.split("/").pop();
-const settled = useSettledItems(() => props.items);
+const settled = useSettledItems(() => props.items.filter((item) => !isBeingDeleted(item.key)));
 const { size, parts, options } = usePanelListView(PANEL ?? "", () => props.items);
 
 showPanelViewOptions(() => options.value);

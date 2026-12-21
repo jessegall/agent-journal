@@ -22,6 +22,7 @@ trait SeedsChatPins
     /**
      * The words of the pins of the chat, the first first.
      *
+     * @param  string  $inboxId
      * @return list<string>
      */
     private function pinnedTextsIn(string $inboxId): array

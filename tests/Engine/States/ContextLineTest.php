@@ -14,7 +14,7 @@ use Tests\Support\EngineTestCase;
  * What the journal adds to an agent's context stays short: every line costs the agent room, with each tool it uses.
  */
 #[EngineTest(ContextLine::class)]
-final class PromptLengthTest extends EngineTestCase
+final class ContextLineTest extends EngineTestCase
 {
     /**
      * The most characters a line may have before its values are filled in.

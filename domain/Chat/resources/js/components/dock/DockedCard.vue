@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import PageActionIconButton from "@components/button/PageActionIconButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import { isAsked } from "@shared/askedActions";
 import { provideMenuCapability } from "@shared/menuActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import type { DockItemData } from "@generated/types/chat";
@@ -28,10 +29,11 @@ const emit = defineEmits<{
     opened: [];
 }>();
 
+const IS_OPEN = props.startsFolded ? ref(false) : useDockCardOpen(() => props.item.key);
+
 // ----------[ Composables ]----------
 
 const { undock } = useFloatingDockItems();
-const isOpen = props.startsFolded ? ref(false) : useDockCardOpen(() => props.item.key);
 
 const cardTarget = useMenuTarget(() => ({
     key: "chat.dock-card",
@@ -39,14 +41,18 @@ const cardTarget = useMenuTarget(() => ({
     capabilities: [provideMenuCapability(dockedCard, { showInWindow: () => undock(props.item.key) })],
 }));
 
+// ----------[ Computed ]----------
+
+const isPinned = computed(() => props.item.isPinned !== isAsked(props.item.pin));
+
 // ----------[ Watchers ]----------
 
 watch(
     () => waitsForViewer(props.item),
-    (isWaiting) => (isOpen.value = isWaiting),
+    (isWaiting) => (IS_OPEN.value = isWaiting),
 );
 
-watch(isOpen, tellOpened);
+watch(IS_OPEN, tellOpened);
 
 // ----------[ Methods ]----------
 
@@ -57,9 +63,9 @@ function tellOpened(isOpened: boolean): void {
 
 <template>
     <div :data-context-menu="cardTarget.mark" data-dock-card-frame>
-        <CollapsibleRecordCard v-model:open="isOpen" :card="item.card" :data-dock-key="item.key" data-docked-card>
+        <CollapsibleRecordCard v-model:open="IS_OPEN" :card="item.card" :data-dock-key="item.key" data-docked-card>
             <template #controls>
-                <template v-if="item.isPinned">
+                <template v-if="isPinned">
                     <PageActionIconButton
                         class="text-text! @max-[480px]:size-10"
                         :action="item.pin"

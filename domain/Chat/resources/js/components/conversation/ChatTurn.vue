@@ -8,11 +8,12 @@ import ChatBoundary from "./ChatBoundary.vue";
 import ChatMarkGroup from "../list/ChatMarkGroup.vue";
 import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
-import type { AgentMessageStateData, ChatEntryData, ChatShowPage } from "@generated/types/chat";
+import type { AgentMessageStateData, ChatEntryData, ChatShowPage, SubagentStateData } from "@generated/types/chat";
 import AgentMessageBoxes from "../list/AgentMessageBoxes.vue";
+import SubagentBoxes from "../subagent/SubagentBoxes.vue";
 
 /**
- * What one turn of a conversation shows: a card, boxes of messages between agents, marks, a compaction as a line across the chat, or a message of the viewer, with
+ * What one turn of a conversation shows: a card, boxes of messages between agents or with subagents, marks, a compaction as a line across the chat, or a message of the viewer, with
  * what it waits for under it while it waits, or of somebody else. A pressed mark is named by its id.
  */
 
@@ -28,7 +29,11 @@ const props = defineProps<{
     };
     conversation: NonNullable<ChatShowPage["conversation"]>;
     agentMessageStates?: AgentMessageStateData[];
+    subagentStates?: SubagentStateData[];
+    newestSubagentIds?: ReadonlySet<string>;
 }>();
+
+const NONE_NEWEST: ReadonlySet<string> = new Set();
 
 const emit = defineEmits<{
     readAgain: [entry: ChatEntryData];
@@ -46,6 +51,7 @@ const entry = computed(() => props.turn.entry);
 const shape = computed(() => {
     if (entry.value.card !== null) return "card";
     if (entry.value.type === "agent-message") return "agentMessages";
+    if (entry.value.type === "subagent-message") return "subagentMessages";
     if (entry.value.isBoundary) return "boundary";
     if (entry.value.type === "mark") return props.turn.marks.length > 1 ? "marks" : "mark";
 
@@ -62,6 +68,13 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
         </template>
         <template #agentMessages>
             <AgentMessageBoxes :entries="turn.marks" :states="agentMessageStates" />
+        </template>
+        <template #subagentMessages>
+            <SubagentBoxes
+                :entries="turn.marks"
+                :states="subagentStates ?? []"
+                :newest-ids="newestSubagentIds ?? NONE_NEWEST"
+            />
         </template>
         <template #marks>
             <ChatMarkGroup :marks="turn.marks" @open="emit('openMark', $event.id)" />

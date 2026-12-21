@@ -296,6 +296,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
     /**
      * What the agent's driver is answered for each of that many shell lines.
      *
+     * @param  int  $count
      * @return list<HookDecision>
      */
     private function decisionsOfToolUses(int $count): array

@@ -95,7 +95,7 @@ final class ImageBlockDataBuilding extends ValueBuilding
      * @param  (ReaderStateData | Optional)  $mark
      * @return self
      */
-    public function mark(ReaderStateData|Optional $mark): self
+    public function mark(ReaderStateData | Optional $mark): self
     {
         return $this->with('mark', $mark);
     }
@@ -106,7 +106,7 @@ final class ImageBlockDataBuilding extends ValueBuilding
      * @param  (int | Optional)  $newerVersion
      * @return self
      */
-    public function newerVersion(int|Optional $newerVersion): self
+    public function newerVersion(int | Optional $newerVersion): self
     {
         return $this->with('newerVersion', $newerVersion);
     }

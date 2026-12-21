@@ -58,6 +58,7 @@ final readonly class TaskHolderReader
     /**
      * The actors the agents are.
      *
+     * @param  AgentFilters  $filters
      * @return list<string>
      */
     private function actorIdsOf(AgentFilters $filters): array

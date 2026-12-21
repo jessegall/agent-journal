@@ -35,6 +35,9 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
 {
     use CommentsOnTask;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

@@ -125,18 +125,20 @@ run_in_own_group() {
 # The session the turn ran in, as the driver itself names it, or else the one before.
 read_turn_session() {
     local session
-    session=$(jq -rR 'fromjson? | objects | .session_id // .thread_id // empty' "$1/turn.jsonl" 2> /dev/null | head -n 1)
+    session=$(tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -rR 'fromjson? | objects | .session_id // empty' | tail -n 1)
+    # Codex names its conversation only in the first line of a turn.
+    [ -n "$session" ] || session=$(head -n 5 "$1/turn.jsonl" 2> /dev/null | jq -rR 'fromjson? | objects | .thread_id // empty' | head -n 1)
     printf '%s' "${session:-$2}"
 }
 
 # Why the driver ended its turn with an error, in its own words.
 read_turn_failure() {
     local reason
-    reason=$(jq -rR 'fromjson? | objects
+    reason=$(tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -rR 'fromjson? | objects
         | if .type == "result" and .is_error then .result
           elif .type == "turn.failed" then .error.message
           elif .type == "error" then .message
-          else empty end | strings' "$1/turn.jsonl" 2> /dev/null | tail -n 1)
+          else empty end | strings' | tail -n 1)
     [ -n "$reason" ] || reason=$(grep . "$1/turn.errors" 2> /dev/null | tail -n 1)
     printf '%s' "${reason:-$(print_text launcher.turn_failed)}" | cut -c1-1000
 }

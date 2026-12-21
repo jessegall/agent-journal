@@ -51,6 +51,7 @@ main() {
     add_context_usage "$folder/payload"
     add_known_window "$folder/payload"
     add_reported_window "$folder/payload"
+    add_branch "$folder/payload"
     keep_session "$folder/payload"
     ! is_journal_tool "$folder/payload" || failure=0
     status=$(relay_until_answered "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
@@ -256,6 +257,19 @@ add_reported_window() {
             }
             | with_entries(select(.value != null)))' "$1" > "$1.windowed" \
         && mv "$1.windowed" "$1"
+}
+
+# The Git branch of the folder the agent works in, or the short commit of a copy on none, when a tool may have switched it
+# and at the start of a turn. The folder may belong to another user, as in a container.
+add_branch() {
+    local folder branch
+    folder=$(jq -r 'select((.hook_event_name == "PostToolUse" or .hook_event_name == "UserPromptSubmit") and (.agent_id | not))
+        | .cwd // empty' "$1" 2> /dev/null) || return 0
+    [ -n "$folder" ] && command -v git > /dev/null 2>&1 || return 0
+    branch=$(git -c safe.directory='*' -C "$folder" symbolic-ref --quiet --short HEAD 2> /dev/null ||
+        git -c safe.directory='*' -C "$folder" rev-parse --short HEAD 2> /dev/null) || return 0
+    [ -n "$branch" ] || return 0
+    jq --arg branch "$branch" '. + {journal_branch: $branch}' "$1" > "$1.placed" && mv "$1.placed" "$1"
 }
 
 # A driver that is woken by queueing a line for its conversation, such as Codex, keeps its conversation's id in a file.

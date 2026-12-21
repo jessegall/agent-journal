@@ -193,6 +193,11 @@ interface InboxesApi extends ResourceApi
     public function sendWritten(string $inboxId, string $body, Option $writtenAt): MessageHeader;
 
     /**
+     * Gives a message the acting actor wrote other words.
+     */
+    public function changeMessage(string $inboxId, string $messageId, string $body): MessageHeader;
+
+    /**
      * Gives a message the acting actor's reaction.
      */
     public function addReaction(string $inboxId, string $messageId, Reaction $reaction): MessageHeader;

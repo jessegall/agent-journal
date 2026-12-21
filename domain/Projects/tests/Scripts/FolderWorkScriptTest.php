@@ -73,7 +73,7 @@ final class FolderWorkScriptTest extends EngineTestCase
 
         $this->workOn('true');
 
-        $run = $this->dockerCalls()->first(static fn (string $call): bool => str_starts_with($call, 'run '));
+        $run = $this->dockerCalls()->first(str_starts_with(?, 'run '));
         $project = "{$this->home}/project";
 
         foreach ([

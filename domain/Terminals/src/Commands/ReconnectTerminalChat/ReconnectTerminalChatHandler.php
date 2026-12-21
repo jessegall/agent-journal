@@ -24,6 +24,9 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
      * Makes the new run and binds the chat to it in one transaction, and gives back the run; the agent gets its
      * instructions as they are now, as an update of the journal may have changed them.
      *
+     * @param  ReconnectTerminalChatCommand  $command
+     * @param  TerminalChat  $terminalChat
+     * @param  ProjectContract  $project
      * @return Generator<int, PublishAgentFilesCommand, mixed, DriverRun>
      */
     public function handle(

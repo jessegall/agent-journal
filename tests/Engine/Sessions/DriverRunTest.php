@@ -15,8 +15,11 @@ use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(DriverRun::class)]
-final class DriverRunAnswerTest extends EngineTestCase
+final class DriverRunTest extends EngineTestCase
 {
+    /**
+     * The inbox id.
+     */
     private const string INBOX_ID = '01jbbbbbbbbbbbbbbbbbbbbbbb';
 
     public function test_a_run_has_just_answered_until_it_works_on(): void

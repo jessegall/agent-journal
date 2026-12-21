@@ -26,6 +26,11 @@ final class StartConversationTest extends EngineTestCase
 {
     use SeedsAccounts;
 
+    /**
+     * A name chosen from the two lists of names.
+     */
+    private const string FIRST_AND_LAST_NAME = '/^\w+ \w+$/';
+
     public function test_a_conversation_is_a_new_agent_and_an_inbox_of_the_two(): void
     {
         $user = $this->actor();
@@ -64,13 +69,9 @@ final class StartConversationTest extends EngineTestCase
         $localAgent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($local->agentActorId))->sole();
         $heldAgent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($held->agentActorId))->sole();
 
-        $this->assertSame(
-            [
-                __('agents.model.agent.default_local_name', ['number' => $localAgent->number]),
-                __('agents.model.agent.default_name', ['number' => $heldAgent->number]),
-            ],
-            [$localAgent->name, $heldAgent->name],
-        );
+        $this->assertMatchesRegularExpression(self::FIRST_AND_LAST_NAME, $localAgent->name);
+        $this->assertMatchesRegularExpression(self::FIRST_AND_LAST_NAME, $heldAgent->name);
+        $this->assertNotSame($localAgent->name, $heldAgent->name);
 
         $this->assertTrue(Agent::query()->findOrFail($localAgent->id)->isLocal());
         $this->assertFalse(Agent::query()->findOrFail($heldAgent->id)->isLocal());

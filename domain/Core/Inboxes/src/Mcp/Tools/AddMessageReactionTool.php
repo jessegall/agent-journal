@@ -10,8 +10,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('message_reactions_add')]
-#[Description('inboxes.mcp.tools.add_message_reaction.description')]
 #[UseWords('inboxes.mcp.tools.add_message_reaction.done')]
+#[Description('inboxes.mcp.tools.add_message_reaction.description')]
 final class AddMessageReactionTool extends MessageReactionTool
 {
     protected string $command = AddMessageReactionCommand::class;

@@ -32,6 +32,7 @@ final class ChatConversationData extends JournalData
      * @param  string  $composerPlaceholder
      * @param  string  $sendLabel
      * @param  DialogReferenceData  $markDialog  opens one mark of the chat
+     * @param  bool  $mayWrite
      */
     public function __construct(
         #[Ulid]

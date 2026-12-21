@@ -26,7 +26,6 @@ const props = defineProps<{
     text: HTMLElement | null;
 }>();
 
-/** How many talks show at first; one more than these shows as well, as a line for it would take its place. */
 const SHOWN_TALKS = 3;
 
 // ----------[ State ]----------
@@ -44,6 +43,21 @@ const form = useForm({});
 
 const showQuote = useLitQuote(() => props.text);
 
+// ----------[ Computed ]----------
+
+const talks = computed(() => talksOf(props.part.comments.comments));
+const openCount = computed(() => talks.value.filter(isOpen).length);
+const listed = computed(() => talks.value.filter((talk) => isOpen(talk) || isJustResolved(talk)));
+const settled = computed(() => talks.value.filter((talk) => talk.start.isResolved && !isJustResolved(talk)));
+
+const olderCount = computed(() =>
+    areAllShown.value || listed.value.length <= SHOWN_TALKS + 1 ? 0 : listed.value.length - SHOWN_TALKS,
+);
+
+const shownTalks = computed(() => listed.value.slice(olderCount.value));
+
+// ----------[ Lifecycle ]----------
+
 usePartAsked(place, ({ isWriting }) => {
     const target = isWriting ? field.value?.$el : place.value;
 
@@ -54,22 +68,6 @@ usePartAsked(place, ({ isWriting }) => {
 
     if (isWriting) field.value?.focus();
 });
-
-// ----------[ Computed ]----------
-
-const talks = computed(() => talksOf(props.part.comments.comments));
-const openCount = computed(() => talks.value.filter(isOpen).length);
-
-/** The open talks, with those resolved during this visit in the place they had. */
-const listed = computed(() => talks.value.filter((talk) => isOpen(talk) || isJustResolved(talk)));
-
-const settled = computed(() => talks.value.filter((talk) => talk.start.isResolved && !isJustResolved(talk)));
-
-const olderCount = computed(() =>
-    areAllShown.value || listed.value.length <= SHOWN_TALKS + 1 ? 0 : listed.value.length - SHOWN_TALKS,
-);
-
-const shownTalks = computed(() => listed.value.slice(olderCount.value));
 
 // ----------[ Methods ]----------
 

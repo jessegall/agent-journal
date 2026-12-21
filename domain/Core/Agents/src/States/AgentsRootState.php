@@ -20,6 +20,7 @@ use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Data\UpdateAgentData;
@@ -115,15 +116,27 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Keeps the model a driver in a terminal runs on, as the user chooses it there.
+     * Keeps the model a driver in a terminal runs on, as the user chooses it there, and the Git branch it starts on.
      *
      * @param  HookCall  $call
-     * @return list<UpdateAgentCommand>
+     * @return list<UpdateAgentCommand|RecordAgentBranchCommand>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): array
     {
-        return $this->modelChangeOf($call);
+        return [...$this->modelChangeOf($call), ...$this->branchChangeOf($call)];
+    }
+
+    /**
+     * Keeps the Git branch the agent works on once a tool finished, as that tool may have switched it.
+     *
+     * @param  HookCall  $call
+     * @return list<RecordAgentBranchCommand>
+     */
+    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    public function onToolFinished(HookCall $call): array
+    {
+        return $this->branchChangeOf($call);
     }
 
     // ----------[ Events ]----------
@@ -247,6 +260,23 @@ final class AgentsRootState extends ActorState
                 $agent->id,
                 UpdateAgentData::new(model: $model->key()),
             )));
+
+        return [...$command];
+    }
+
+    /**
+     * The change to the Git branch the agent works on, when it tells another one than the journal knows.
+     *
+     * @param  HookCall  $call
+     * @return list<RecordAgentBranchCommand>
+     */
+    private function branchChangeOf(HookCall $call): array
+    {
+        $command = $call->workingBranch()->flatMap(fn (string $branch): Option => Agent::query()
+            ->forActorIds([$this->actorId])
+            ->option()
+            ->filterNot(static fn (Agent $agent): bool => $agent->isOnBranch($branch))
+            ->map(static fn (Agent $agent): RecordAgentBranchCommand => new RecordAgentBranchCommand($agent->id, $branch)));
 
         return [...$command];
     }

@@ -386,6 +386,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
      * A local cluster whose kubectl gives these answers to the calls that end so, and the recorded ones to every other.
      *
      * @param  array<string, string>  $answers
+     * @return RecordedDocker
      */
     private function clusterAnswering(array $answers): RecordedDocker
     {

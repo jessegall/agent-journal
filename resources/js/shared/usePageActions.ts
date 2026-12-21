@@ -2,6 +2,7 @@ import { router } from "@inertiajs/vue3";
 import { inject, provide, shallowRef, type InjectionKey } from "vue";
 import type { CreationFormData, PageActionData } from "@/generated/types/core";
 import type { MenuPageActions } from "@shared/menuActions";
+import { rememberAsked } from "@shared/askedActions";
 import { useDialog } from "@shared/useDialog";
 
 /** A part of the page that holds forms. */
@@ -69,6 +70,7 @@ export function usePageActions() {
             only: chosen.action.only,
             preserveScroll: keepsPage,
             preserveState: keepsPage,
+            ...(keepsPage ? rememberAsked(chosen.action) : {}),
         });
     }
 

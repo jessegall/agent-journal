@@ -28,12 +28,9 @@ const props = withDefaults(
 const list = useTemplateRef<HTMLElement>("list");
 const pane = shallowRef<HTMLElement | null>(null);
 
-// ----------[ Composables ]----------
-
-useFollowBottom(pane, () => props.edits.at(-1)?.key);
-
 // ----------[ Lifecycle ]----------
 
+useFollowBottom(pane, () => props.edits.at(-1)?.key);
 onMounted(() => (pane.value = list.value?.closest<HTMLElement>("[scroll-region]") ?? null));
 </script>
 

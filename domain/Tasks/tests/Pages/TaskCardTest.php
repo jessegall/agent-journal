@@ -81,6 +81,9 @@ final class TaskCardTest extends EngineTestCase
         return $card;
     }
 
+    /**
+     * @return RecordReference
+     */
     private function reference(string $title): RecordReference
     {
         return RecordReference::to(

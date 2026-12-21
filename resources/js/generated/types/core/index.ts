@@ -1430,10 +1430,21 @@ readonly occurrence: string,
 readonly sequence: number,
 readonly isStarted: boolean,
 readonly name: string | null,
+readonly model: string | null,
 };
 export type NativeSubagentIdentity = {
 readonly occurrence: string,
 readonly session: string,
+};
+export type NativeSubagentMessage = {
+readonly child: NativeSubagentIdentity,
+readonly isByChild: boolean,
+readonly words: string,
+};
+export type NativeSubagentMessageData = {
+readonly key: string,
+readonly isByChild: boolean,
+readonly words: string,
 };
 export type NativeSubagentReport = {
 readonly title: string | null,
@@ -1580,6 +1591,7 @@ readonly note: string | null,
 readonly settings: ReaderSettingData[],
 readonly number: number | null,
 readonly badge: BadgeData | null,
+readonly facts: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,

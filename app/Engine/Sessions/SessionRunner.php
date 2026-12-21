@@ -118,7 +118,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $this->recordUsageLimits($settings, $collector);
 
-        $collector->contextWindow->forAll(fn (int $window) => $this->windows->keep($settings, $window));
+        $collector->contextWindow->forAll($this->windows->keep($settings, ?));
 
         return $collector->turnReply();
     }

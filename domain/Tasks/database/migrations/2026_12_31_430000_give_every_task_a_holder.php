@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /**
+     * @return void
+     */
     public function up(): void
     {
         Schema::table('tasks', static function (Blueprint $table): void {
@@ -28,6 +31,9 @@ return new class extends Migration
         DB::table('tasks')->whereNull('holder_actor_id')->update(['needs_holder' => true]);
     }
 
+    /**
+     * @return void
+     */
     public function down(): void
     {
         Schema::table('tasks', static function (Blueprint $table): void {

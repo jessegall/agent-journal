@@ -34,7 +34,7 @@ use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
 #[PageTest(ProjectShowPage::class)]
-final class ProjectSectionsTest extends EngineTestCase
+final class ProjectShowPageProjectSectionsTest extends EngineTestCase
 {
     use AllowsFolderAgents;
     use SeedsDockerWriters;

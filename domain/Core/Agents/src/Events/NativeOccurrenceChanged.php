@@ -19,6 +19,8 @@ final readonly class NativeOccurrenceChanged implements AgentEvent
         public string $runId,
         public string $occurrence,
         public NativeStatus $status,
+        public bool $isFirst,
+        public string $subject,
     ) {}
 
     /**

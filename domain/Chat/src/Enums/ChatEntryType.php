@@ -17,4 +17,5 @@ enum ChatEntryType: string
     case Mark = 'mark';
     case Card = 'card';
     case AgentMessage = 'agent-message';
+    case SubagentMessage = 'subagent-message';
 }

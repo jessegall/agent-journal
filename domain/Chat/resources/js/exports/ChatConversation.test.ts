@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 import type { ChatAgentMenuData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
@@ -138,6 +138,7 @@ it("keeps a refused message in its place with why, and sends it again on Try aga
     await composer.vm.$emit("send");
     await composer.vm.$emit("update:modelValue", "Meanwhile");
     submit.mock.calls[0][1].onError({ body: "Too long" });
+    submit.mock.calls[0][1].onFinish();
     await nextTick();
 
     const refusedMessage = page.findComponent(ChatRefusedMessage);
@@ -686,6 +687,7 @@ it("sends again, with the same key, what was still on its way when the page was 
     expect(page.findComponent(ChatPendingMessage).props("text")).toBe("On its way");
 
     submit.mock.calls[0][1].onSuccess();
+    submit.mock.calls[0][1].onFinish();
 
     expect(window.localStorage.getItem(`private:chat-outbox:${conversation.key}`)).toBeNull();
 });
@@ -720,4 +722,169 @@ it("takes the last message sent back into the box, saves the change and gives ba
     await nextTick();
 
     expect(page.findAllComponents(ChatTurn)[0].props("turn").entry.text).toBe("Helo");
+});
+
+describe("arrow up while the newest message has no answer yet", () => {
+    beforeEach(() => {
+        submit.mockClear();
+        transformed.length = 0;
+    });
+
+    function opened(entries: ChatEntryData[] = []) {
+        const page = shallowMount(ChatConversation, {
+            props: { conversation, entries: list(entries) },
+            global: {
+                renderStubDefaultSlot: true,
+                stubs: { InfiniteScroll: false, ChatComposer: { ...COMPOSER, props: ["modelValue", "isEditing"] } },
+            },
+        });
+        const composer = page.findComponent(ChatComposer);
+
+        async function write(body: string): Promise<void> {
+            composer.vm.$emit("update:modelValue", body);
+            composer.vm.$emit("send");
+            await nextTick();
+        }
+
+        async function change(body: string): Promise<unknown> {
+            composer.vm.$emit("editLast");
+            await nextTick();
+            const taken = composer.props("modelValue");
+
+            await write(body);
+
+            return taken;
+        }
+
+        return { page, composer, write, change };
+    }
+
+    function answer(call: number): void {
+        submit.mock.calls[call][1].onSuccess();
+        submit.mock.calls[call][1].onFinish();
+    }
+
+    function shownPending(page: ReturnType<typeof opened>["page"]): unknown[] {
+        return page.findAllComponents(ChatPendingMessage).map((message) => message.props("text"));
+    }
+
+    function kept(): { key: string; body: string }[] {
+        return JSON.parse(window.localStorage.getItem(`private:chat-outbox:${conversation.key}`) ?? "[]");
+    }
+
+    it("changes a message that waits its turn in its place, so its first words are never sent", async () => {
+        const { page, write, change } = opened([entry("old", "message", { isByViewer: true })]);
+
+        await write("First");
+        await write("Secnd");
+
+        expect(await change("Second")).toBe("Secnd");
+        expect(shownPending(page)).toEqual(["First", "Second"]);
+        expect(kept().map(({ body }) => body)).toEqual(["First", "Second"]);
+
+        answer(0);
+
+        expect(submit).toHaveBeenCalledTimes(2);
+        expect(transformed[1]()).toMatchObject({ body: "Second" });
+    });
+
+    it("holds a message back while it is being changed, and sends it once that is left", async () => {
+        const { composer, write } = opened();
+
+        await write("First");
+        await write("Second");
+        composer.vm.$emit("editLast");
+        answer(0);
+
+        expect(submit).toHaveBeenCalledTimes(1);
+
+        composer.vm.$emit("cancelEdit");
+
+        expect(submit).toHaveBeenCalledTimes(2);
+        expect(transformed[1]()).toMatchObject({ body: "Second" });
+    });
+
+    it("sends the new words of a message on its way after it, with the same key", async () => {
+        const { page, write, change } = opened([entry("old", "message", { isByViewer: true })]);
+
+        await write("Helo");
+
+        expect(await change("Hello")).toBe("Helo");
+        expect(shownPending(page)).toEqual(["Hello"]);
+        expect(submit).toHaveBeenCalledTimes(1);
+
+        answer(0);
+
+        expect(transformed[1]()).toEqual({ ...(transformed[0]() as object), body: "Hello" });
+        expect(kept()).toHaveLength(1);
+
+        answer(1);
+
+        expect(kept()).toHaveLength(0);
+        expect(submit).toHaveBeenCalledTimes(2);
+    });
+
+    it("shows the new words in the chat when the message stands there before its answer came", async () => {
+        const { page, write, change } = opened();
+
+        await write("Helo");
+        await change("Hello");
+        await page.setProps({ entries: list([entry("new", "message", { isByViewer: true, text: "Helo" })]) });
+
+        expect(shownPending(page)).toEqual([]);
+        expect(page.findComponent(ChatTurn).props("turn").entry.text).toBe("Hello");
+
+        answer(0);
+        await nextTick();
+
+        expect(shownPending(page)).toEqual([]);
+        expect(transformed[1]()).toMatchObject({ body: "Hello" });
+    });
+
+    it("waits with the next try while the words change, and then sends the new ones", async () => {
+        vi.useFakeTimers();
+        const { composer, write } = opened();
+
+        await write("Helo");
+        composer.vm.$emit("editLast");
+        submit.mock.calls[0][1].onFinish();
+        vi.advanceTimersByTime(5000);
+
+        expect(submit).toHaveBeenCalledTimes(1);
+
+        await write("Hello");
+        vi.advanceTimersByTime(1000);
+        vi.useRealTimers();
+
+        expect(submit).toHaveBeenCalledTimes(2);
+        expect(transformed[1]()).toMatchObject({ body: "Hello" });
+    });
+
+    it("does not call a message changed that is only sent again while the chat shows it", async () => {
+        vi.useFakeTimers();
+        const { page, write } = opened();
+
+        await write("Hello");
+        await page.setProps({ entries: list([entry("new", "message", { isByViewer: true, text: "Hello" })]) });
+        submit.mock.calls[0][1].onFinish();
+        vi.advanceTimersByTime(1000);
+        vi.useRealTimers();
+        await nextTick();
+
+        expect(submit).toHaveBeenCalledTimes(2);
+        expect(shownPending(page)).toEqual([]);
+        expect(page.findComponent(ChatTurn).props("turn").entry.isEdited).toBeFalsy();
+    });
+
+    it("sends a message that was refused again with its new words", async () => {
+        const { page, write, change } = opened([entry("old", "message", { isByViewer: true })]);
+
+        await write("Helo");
+        submit.mock.calls[0][1].onError({ body: "Too long" });
+        submit.mock.calls[0][1].onFinish();
+
+        expect(await change("Hello")).toBe("Helo");
+        expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
+        expect(transformed[1]()).toEqual({ ...(transformed[0]() as object), body: "Hello" });
+    });
 });

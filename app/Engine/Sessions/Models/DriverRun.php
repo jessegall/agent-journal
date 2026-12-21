@@ -13,8 +13,10 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Data\NativeSubagentData;
+use App\Engine\Drivers\Data\NativeSubagentMessageData;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Dto\NativeSubagentIdentity;
+use App\Engine\Drivers\Dto\NativeSubagentMessage;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\ToolType;
@@ -131,6 +133,11 @@ final class DriverRun extends RootModel
      * The most requests, and the most finishes, read of one tool call id: two show a reused id against a single one.
      */
     private const int DRIVER_CALL_LIMIT = 2;
+
+    /**
+     * The most characters of a job a native child is named after.
+     */
+    private const int SUBAGENT_NAME_LIMIT = 120;
 
     /**
      * The hook calls that keep a turn open, beside a stop the journal refused; isTurnOpen and the inTurn scope both read
@@ -539,6 +546,19 @@ final class DriverRun extends RootModel
         return $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
     }
 
+    /**
+     * Whether the agent answered in what the run works for with its tool, and did no other work since.
+     */
+    public function hasJustAnswered(): bool
+    {
+        $answer = $this->hookCalls()->forJournalTool(self::MESSAGE_TOOL)->unrefused()->latest('number')->option()
+            ->filter(fn (DriverRunHookCall $call): bool => $call->isMessageTo($this->subject));
+
+        return $answer
+            ->filterNot(fn (DriverRunHookCall $call): bool => $this->hookCallsAfter($call->number)->forToolTypes(self::WORK_TYPES)->exists())
+            ->isDefined();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -681,19 +701,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether the agent answered in what the run works for with its tool, and did no other work since.
-     */
-    public function hasJustAnswered(): bool
-    {
-        $answer = $this->hookCalls()->forJournalTool(self::MESSAGE_TOOL)->unrefused()->latest('number')->option()
-            ->filter(fn (DriverRunHookCall $call): bool => $call->isMessageTo($this->subject));
-
-        return $answer
-            ->filterNot(fn (DriverRunHookCall $call): bool => $this->hookCallsAfter($call->number)->forToolTypes(self::WORK_TYPES)->exists())
-            ->isDefined();
-    }
-
-    /**
      * What the agent wrote each time it wanted to stop and the journal kept it working, in order; a stop without words
      * gives none.
      *
@@ -804,11 +811,41 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The message between the run's agent and a native child of it that the payload brought; none for any other payload.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return Option<NativeSubagentMessageData>
+     */
+    public function subagentMessageOf(array $payload): Option
+    {
+        return $this->hooks()->subagentMessageOf($payload)->map(
+            fn (NativeSubagentMessage $sent): NativeSubagentMessageData => new NativeSubagentMessageData(
+                $this->nativeSubagentKeyOf($sent->child),
+                $sent->isByChild,
+                $sent->words,
+            ),
+        );
+    }
+
+    /**
      * The hash a run's token is stored as.
      */
     public static function hashOf(string $token): string
     {
         return hash('sha256', $token);
+    }
+
+    /**
+     * The key of the native child that asked for the tool call; none for a call of the agent itself.
+     *
+     * @param  string  $driverCallId
+     * @return Option<string>
+     */
+    public function callingSubagentKeyOf(string $driverCallId): Option
+    {
+        $call = $this->toolCallsWithDriverIds([$driverCallId])->option();
+
+        return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_subagent_key);
     }
 
     // ----------[ Asserts ]----------
@@ -1115,19 +1152,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The key of the native child that asked for the tool call; none for a call of the agent itself.
-     *
-     * @param  string  $driverCallId
-     * @return Option<string>
-     */
-    public function callingSubagentKeyOf(string $driverCallId): Option
-    {
-        $call = Option::fromValue($this->toolCallsWithDriverIds([$driverCallId])->first());
-
-        return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_subagent_key);
-    }
-
-    /**
      * The key of a native child: the same for all its hook calls, and distinct for every driver, session and child.
      */
     private function nativeSubagentKeyOf(NativeSubagentIdentity $child): string
@@ -1144,12 +1168,39 @@ final class DriverRun extends RootModel
     {
         return NativeSubagentData::from([
             'key' => $this->nativeSubagentKeyOf($seen->identity()),
-            'name' => $seen->name,
+            'name' => $this->nameOf($seen),
+            'model' => $this->requestOf($seen)->flatMap(static fn (DriverRunHookCall $request): Option => $request->askedModel()),
             'sessionDigest' => $seen->sessionDigest(),
             'occurrence' => $seen->occurrence,
             'sequence' => $hookCall->number,
             'isStarted' => $seen->isStarted,
         ]);
+    }
+
+    /**
+     * The name of the native child: what the tool that asked for it says of its job, else the kind of child its driver
+     * named.
+     *
+     * @param  NativeSubagentSighting  $seen
+     * @return Option<string>
+     */
+    private function nameOf(NativeSubagentSighting $seen): Option
+    {
+        return $this->requestOf($seen)
+            ->flatMap(static fn (DriverRunHookCall $request): Option => $request->detail)
+            ->map(Str::limit(?, self::SUBAGENT_NAME_LIMIT, ''))
+            ->orElse($seen->name);
+    }
+
+    /**
+     * The call of the tool that asked for the native child that starts.
+     *
+     * @param  NativeSubagentSighting  $seen
+     * @return Option<DriverRunHookCall>
+     */
+    private function requestOf(NativeSubagentSighting $seen): Option
+    {
+        return $seen->isStarted ? $this->firstAwaitingSubagentRequest() : new None();
     }
 
     /**

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAutoAnimate } from "@formkit/auto-animate/vue";
+import { isBeingDeleted } from "@shared/askedActions";
 import { LIST_MOTION } from "@shared/listMotion";
 import { itemsBySection } from "@shared/listSections";
 import { useSectionMotion } from "@shared/useSectionMotion";
@@ -35,8 +36,10 @@ const [list, setMotion] = useAutoAnimate<HTMLElement>(LIST_MOTION);
 
 // ----------[ Computed ]----------
 
+const remaining = computed(() => props.results.items.filter((item) => !isBeingDeleted(item.key)));
+
 const lines = computed(() =>
-    itemsBySection(props.results.items, props.results.sections).flatMap(({ key, heading, items }, index): Line[] => {
+    itemsBySection(remaining.value, props.results.sections).flatMap(({ key, heading, items }, index): Line[] => {
         const itemLines = items.map((item) => ({ key: item.key, item }));
 
         return heading ? [{ key: `section-${key}`, heading, hasLine: index > 0 }, ...itemLines] : itemLines;

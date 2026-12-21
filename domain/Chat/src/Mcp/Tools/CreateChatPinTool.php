@@ -18,8 +18,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('chat_pins_create')]
-#[Description('chat.mcp.tools.create_pin.description')]
 #[UseWords('chat.mcp.tools.create_pin.done')]
+#[Description('chat.mcp.tools.create_pin.description')]
 final class CreateChatPinTool extends CommandTool
 {
     protected string $command = CreateChatPinCommand::class;

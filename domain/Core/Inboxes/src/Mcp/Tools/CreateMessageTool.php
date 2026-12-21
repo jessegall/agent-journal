@@ -23,8 +23,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('messages_create')]
-#[Description('inboxes.mcp.tools.create_message.description')]
 #[UseWords('inboxes.mcp.tools.create_message.done')]
+#[Description('inboxes.mcp.tools.create_message.description')]
 final class CreateMessageTool extends CommandTool
 {
     protected string $command = CreateMessageCommand::class;
@@ -35,6 +35,9 @@ final class CreateMessageTool extends CommandTool
         private readonly CurrentActor $current,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function schema(JsonSchema $schema): array
     {
@@ -51,6 +54,9 @@ final class CreateMessageTool extends CommandTool
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function commandFor(Request $request): Command
     {
@@ -77,6 +83,7 @@ final class CreateMessageTool extends CommandTool
     /**
      * The message the writer answers in the inbox without naming it, such as a subagent its brief.
      *
+     * @param  string  $inboxId
      * @return Option<string>
      */
     private function answeredIn(string $inboxId): Option

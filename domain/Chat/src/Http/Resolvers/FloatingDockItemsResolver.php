@@ -43,7 +43,7 @@ final readonly class FloatingDockItemsResolver implements PageResolver
         $named = array_slice($namedIds, 0, DockItem::OPEN_CARD_LIMIT);
         $items = DockItem::query()->whereKey($named)->open()->oldest('id')->get()->filter($this->isOpenToViewer(...));
 
-        return $this->itemCards->itemsOf(array_values($items->all()));
+        return $this->itemCards->itemsOf($items->values()->all());
     }
 
     /**

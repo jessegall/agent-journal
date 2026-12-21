@@ -14,12 +14,18 @@ use Override;
  */
 final readonly class RuleOverviewSection implements OverviewSection
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function heading(): string
     {
         return __('rules.overview.heading');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function linesFor(Actor $actor): array
     {

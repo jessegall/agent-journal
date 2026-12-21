@@ -13,14 +13,17 @@ use Illuminate\Support\Facades\Context;
 use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Attributes\PageTest;
 
-#[Tests(UsersPage::class)]
+#[PageTest(UsersPage::class)]
 final class UsersPageTest extends EngineTestCase
 {
     private User $owner;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -51,7 +54,7 @@ final class UsersPageTest extends EngineTestCase
 
         $this->get($link)->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Password')
-            ->where('createHref', fn (string $address): bool => $this->joins($address)));
+            ->where('createHref', $this->joins(?)));
 
         $this->assertAuthenticatedAs($grace->refresh());
         $this->assertTrue($grace->hasJoined());
@@ -131,6 +134,9 @@ final class UsersPageTest extends EngineTestCase
         $this->assertNull(User::query()->find($other->id));
     }
 
+    /**
+     * @return void
+     */
     private function signOut(): void
     {
         Auth::logout();
@@ -138,6 +144,9 @@ final class UsersPageTest extends EngineTestCase
         Inertia::flushShared();
     }
 
+    /**
+     * @return bool
+     */
     private function joins(string $address): bool
     {
         $this->post($address, ['password' => 'My-own-words-1'])->assertRedirect('/');

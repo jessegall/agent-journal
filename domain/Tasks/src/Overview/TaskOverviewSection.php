@@ -32,12 +32,18 @@ final readonly class TaskOverviewSection implements OverviewSection
 
     public function __construct(private TaskHolderReader $holders, private WorkingProjectReader $projects) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function heading(): string
     {
         return __('tasks.overview.heading');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function linesFor(Actor $actor): array
     {

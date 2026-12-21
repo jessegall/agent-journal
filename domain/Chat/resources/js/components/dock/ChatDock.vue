@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from "vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
+import { isAsked } from "@shared/askedActions";
 import type { ChatDockData, DockItemData } from "@generated/types/chat";
 import { useDockFolds } from "../../composables/useDockFolds";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
@@ -38,8 +39,9 @@ const { isFloating } = useFloatingDockItems();
 
 // ----------[ Computed ]----------
 
-const itemKeys = computed(() => props.dock.items.map((item) => item.key));
-const dockedItems = computed(() => props.dock.items.filter((item) => !isFloating(item.key)));
+const openItems = computed(() => props.dock.items.filter((item) => !isClosing(item)));
+const itemKeys = computed(() => openItems.value.map((item) => item.key));
+const dockedItems = computed(() => openItems.value.filter((item) => !isFloating(item.key)));
 const waitingCount = computed(() => dockedItems.value.filter(waitsForViewer).length);
 const finishedItems = computed(() => dockedItems.value.filter((item) => item.isFinished));
 const hasFinishedLine = computed(() => finishedItems.value.length > 1);
@@ -48,6 +50,10 @@ const hasTopLine = computed(() => dockedItems.value.length > 1);
 const isOpen = computed(() => !hasTopLine.value || !folds.isDockCollapsed(props.dock.chatKey, itemKeys.value));
 
 // ----------[ Methods ]----------
+
+function isClosing(item: DockItemData): boolean {
+    return isAsked(item.close) || (item.isFinished && isAsked(props.dock.closeFinished));
+}
 
 function isLive(item: DockItemData): boolean {
     return !item.isFinished;

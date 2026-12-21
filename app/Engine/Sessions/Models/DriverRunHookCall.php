@@ -136,6 +136,7 @@ final class DriverRunHookCall extends ChildModel
             isSubagentTool: $call->isSubagentTool(),
             panicReason: $call->panicReason(),
             loadedSkill: $call->loadedSkill(),
+            subagentMessage: $run->subagentMessageOf($call->payload),
         ));
 
         return $hookCall;
@@ -226,6 +227,16 @@ final class DriverRunHookCall extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The model the call asks a subagent to run on; none when it names none.
+     *
+     * @return Option<string>
+     */
+    public function askedModel(): Option
+    {
+        return Option::fromValue($this->payload['tool_input']['model'] ?? null)->filter(is_string(...));
+    }
 
     /**
      * The shell command the call starts: one the agent itself requested to run and the states let through; none for any

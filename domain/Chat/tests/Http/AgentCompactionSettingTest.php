@@ -33,6 +33,7 @@ final class AgentCompactionSettingTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $actorId
      * @return list<ReaderChoiceData>
      */
     private function choicesOf(string $actorId): array

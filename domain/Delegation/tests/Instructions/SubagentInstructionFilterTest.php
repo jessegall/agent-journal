@@ -21,6 +21,33 @@ final class SubagentInstructionFilterTest extends EngineTestCase
      */
     private const string DISPATCH_PIECE = '=== dispatch ===';
 
+    /**
+     * The line over the piece that says how to choose the model of a subagent.
+     */
+    private const string MODEL_PIECE = '=== choosing-a-model ===';
+
+    public function test_a_main_agent_reads_how_to_choose_the_model_of_a_subagent(): void
+    {
+        $this->assertStringContainsString(self::MODEL_PIECE, $this->instructionsOnProfile(true));
+    }
+
+    public function test_an_agent_that_starts_no_subagents_reads_nothing_of_choosing_their_model(): void
+    {
+        $this->assertStringNotContainsString(self::MODEL_PIECE, $this->instructionsOnProfile(false));
+    }
+
+    public function test_a_subagent_reads_how_to_dispatch_but_not_how_to_choose_a_model(): void
+    {
+        $this->actor();
+
+        $host = $this->host();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+        $text = $this->app->make(InstructionComposer::class)->textFor($child);
+
+        $this->assertStringContainsString(self::DISPATCH_PIECE, $text);
+        $this->assertStringNotContainsString(self::MODEL_PIECE, $text);
+    }
+
     public function test_an_agent_whose_profile_allows_subagents_reads_how_to_dispatch(): void
     {
         $this->assertStringContainsString(self::DISPATCH_PIECE, $this->instructionsOnProfile(true));

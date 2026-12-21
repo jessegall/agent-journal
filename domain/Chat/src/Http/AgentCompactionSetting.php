@@ -36,7 +36,7 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
             return None::create();
         }
 
-        $choices = array_map(static fn (int $percent): ReaderChoiceData => self::choiceOf($agent, $percent), self::PERCENTS);
+        $choices = array_map(self::choiceOf($agent, ?), self::PERCENTS);
 
         return new Some(ReaderSettingData::from([
             'title' => __('chat.agent_compaction.title'),

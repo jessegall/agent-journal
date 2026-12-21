@@ -47,6 +47,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  Option<SubagentType>  $subagentType
      * @param  Option<string>  $originSubject
      * @param  Option<string>  $nativeKey
+     * @param  Option<string>  $branch  the Git branch it works on; none outside Git
      * @param  Option<Collection<int, AgentResource>>  $children
      * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
      * @param  Option<AgentResource>  $parent
@@ -70,6 +71,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly Option $subagentType,
         public readonly Option $originSubject,
         public readonly Option $nativeKey,
+        public readonly Option $branch,
         #[RelatedResourceOf(Agent::class)]
         public readonly Option $children,
         #[RelatedResourceOf(NativeOccurrence::class)]

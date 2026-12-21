@@ -20,8 +20,8 @@ use Override;
 
 #[Name('folder_write')]
 #[ToolUse(ToolType::Write)]
-#[Description('projects.mcp.tools.folder_write.description')]
 #[UseWords('projects.mcp.tools.folder_write.done')]
+#[Description('projects.mcp.tools.folder_write.description')]
 final class FolderWriteTool extends FolderTool
 {
     /**

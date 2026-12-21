@@ -54,6 +54,7 @@ trait CommentsOnTask
     /**
      * The ids of the actors that were told of the comment.
      *
+     * @param  CommentResource  $comment
      * @return list<string>
      */
     private function toldOf(CommentResource $comment): array
@@ -64,6 +65,7 @@ trait CommentsOnTask
     /**
      * What came of the comment at each agent.
      *
+     * @param  CommentResource  $comment
      * @return Collection<int, CommentReceipt>
      */
     private function receiptsOf(CommentResource $comment): Collection

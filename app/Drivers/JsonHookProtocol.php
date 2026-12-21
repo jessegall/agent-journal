@@ -152,6 +152,15 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * {@inheritDoc}
      */
     #[Override]
+    public function subagentMessageOf(array $payload): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function pathInSubagentWorktree(string $path): string
     {
         return $path;
@@ -164,7 +173,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * @param  Option<string>  $agentId
      * @return Option<NativeSubagentIdentity>
      */
-    private static function identityOf(HookPayload $hook, Option $agentId = new None()): Option
+    protected static function identityOf(HookPayload $hook, Option $agentId = new None()): Option
     {
         foreach ($agentId as $id) {
             return $hook->sessionId()->map(

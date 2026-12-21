@@ -218,6 +218,7 @@ readonly compactPercent: number,
 readonly subagentType: SubagentType | null,
 readonly originSubject: string | null,
 readonly nativeKey: string | null,
+readonly branch: string | null,
 readonly children: AgentResource[] | null,
 readonly nativeOccurrence: NativeOccurrenceResource | null,
 readonly parent: AgentResource | null,
@@ -425,6 +426,28 @@ export type SubagentActivity = {
 readonly toolCalls: DriverRunToolCall[],
 readonly fileChanges: DriverRunFileChangeResource[],
 };
+export type SubagentMessageContent = {
+readonly agentId: string,
+readonly type: SubagentMessageType,
+readonly isBySubagent: boolean,
+readonly title: string | null,
+readonly text: string | null,
+readonly minutes: number,
+};
+export type SubagentMessageResource = {
+readonly id: string,
+readonly agentId: string,
+readonly messageId: string | null,
+readonly type: SubagentMessageType,
+readonly isBySubagent: boolean,
+readonly minutes: number,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly title: string | null,
+readonly body: string | null,
+readonly agent: AgentResource | null,
+};
+export type SubagentMessageType = 'job' | 'message' | 'report' | 'end';
 export type SubagentProgress = {
 readonly status: SubagentStatus,
 readonly title: string | null,
@@ -443,6 +466,13 @@ readonly isWriter: boolean,
 };
 export type SubagentStatus = 'running' | 'waiting' | 'interrupted' | 'finished';
 export type SubagentType = 'journal' | 'native';
+export type SubagentWords = {
+readonly type: SubagentMessageType,
+readonly isBySubagent: boolean,
+readonly body: string | null,
+readonly title: string | null,
+readonly messageId: string | null,
+};
 export type SwitchAgentAccountData = {
 readonly model: string,
 readonly effort: string,

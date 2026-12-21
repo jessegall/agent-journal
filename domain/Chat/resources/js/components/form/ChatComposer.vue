@@ -180,7 +180,6 @@ function pressEscape(): void {
     hintTimer = window.setTimeout(hideHint, STOP_HINT_MS);
 }
 
-/** Arrow up in an empty box takes the last message sent back to change it. */
 function pressUp(event: KeyboardEvent): void {
     if (body.value !== "" || files.value.length > 0 || props.isEditing) return;
 

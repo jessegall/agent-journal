@@ -173,7 +173,7 @@ final class MoveTaskTest extends EngineTestCase
     {
         $task = $this->taskOf($this->actor());
 
-        $migration = require base_path('domain/Tasks/database/migrations/2026_12_31_450000_give_tasks_a_project.php');
+        $migration = require base_path('domain/Tasks/database/migrations/2026_12_31_470000_give_tasks_a_project.php');
 
         $migration->down();
         $migration->up();

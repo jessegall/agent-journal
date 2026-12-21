@@ -12,14 +12,18 @@ use Closure;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use App\Engine\Data\Attributes\Buildable;
+use Domain\Projects\Data\Builders\ProjectPageDataBuilder;
 
 /**
  * What the page of a project shows: its state in one line, what is wrong or under way, its sections, and what
  * happened in it lately. A project without files has the ways to give it some instead of the sections about them.
  */
 #[TypeScript]
+#[Buildable]
 final class ProjectPageData extends JournalData
 {
+    use ProjectPageDataBuilder;
     /**
      * The most moments shown.
      */

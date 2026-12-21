@@ -14,7 +14,7 @@ final readonly class AffectedTestPicker
     /**
      * The most test methods an affected run takes; nearer rings are taken first.
      */
-    public const int MOST_TEST_METHODS = 200;
+    public const int MOST_TEST_METHODS = 50;
 
     /**
      * The most steps out from the changed classes the reach goes.

@@ -41,6 +41,8 @@ final class PinMenuExtensionTest extends EngineTestCase
     /**
      * What the menu of the record offers to pin on the page at the address.
      *
+     * @param  string  $address
+     * @param  string  $record
      * @return list<array<string, mixed>>
      */
     private function pinItemsAt(string $address, string $record): array

@@ -25,9 +25,9 @@ use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ShareAccountController::class)]
 #[Tests(AccountSettingsDialog::class)]
-final class ShareAccountControllerTest extends EngineTestCase
+#[Tests(ShareAccountController::class)]
+final class AccountSettingsDialogTest extends EngineTestCase
 {
     use SeedsAccounts;
 
@@ -37,6 +37,9 @@ final class ShareAccountControllerTest extends EngineTestCase
 
     private string $accountId;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -172,6 +175,9 @@ final class ShareAccountControllerTest extends EngineTestCase
         $this->assertSame([], Account::query()->findOrFail($this->accountId)->user_ids);
     }
 
+    /**
+     * @return void
+     */
     private function share(bool $isAllowed, User|null $user = null): void
     {
         $values = ['isAllowed' => (int) $isAllowed, ...($user === null ? [] : ['user' => $user->id])];
@@ -179,6 +185,9 @@ final class ShareAccountControllerTest extends EngineTestCase
         $this->actingAs($this->ada)->from('/accounts')->post($this->address(), $values)->assertRedirect('/accounts');
     }
 
+    /**
+     * @return DialogReferenceData
+     */
     private function dialogReference(): DialogReferenceData
     {
         return DialogReferenceData::forRecord(AccountSettingsDialog::class, $this->accountId);
@@ -200,11 +209,17 @@ final class ShareAccountControllerTest extends EngineTestCase
         return $content;
     }
 
+    /**
+     * @return string
+     */
     private function address(): string
     {
         return ReaderActionAddress::of(ShareAccountCommand::class, $this->accountId);
     }
 
+    /**
+     * @return bool
+     */
     private function mayUse(User $user): bool
     {
         $listed = Account::query()->held()->allowedFor($user->id)->whereKey($this->accountId)->exists();
@@ -215,6 +230,7 @@ final class ShareAccountControllerTest extends EngineTestCase
     }
 
     /**
+     * @param  User  $user
      * @return list<array<string, mixed>>
      */
     private function cardsOf(User $user): array
@@ -225,6 +241,9 @@ final class ShareAccountControllerTest extends EngineTestCase
         return $this->get(route('accounts.index'))->assertOk()->viewData('page')['props']['accounts'];
     }
 
+    /**
+     * @return object
+     */
     private function startChatOf(Actor $user): object
     {
         return $this->asActor($user, fn () => $this->domain(AgentsApi::class)->startConversation(

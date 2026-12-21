@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { chosenAmong } from "@shared/askedActions";
 import { useHostedActions } from "@shared/usePageActions";
 import LevelMark from "@components/display/LevelMark.vue";
 import QuietSelect from "@components/form/QuietSelect.vue";
@@ -24,7 +25,7 @@ const { choose: run } = useHostedActions();
 // ----------[ Computed ]----------
 
 const options = computed(() => props.setting.choices.map((choice) => ({ value: choice.label, label: choice.label })));
-const chosen = computed(() => props.setting.choices.find((choice) => choice.isCurrent));
+const chosen = computed(() => chosenAmong(props.setting.choices));
 
 // ----------[ Methods ]----------
 

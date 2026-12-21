@@ -39,6 +39,7 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         settings: [],
         number: null,
         badge: null,
+        facts: null,
     };
 }
 

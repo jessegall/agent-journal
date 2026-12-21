@@ -205,16 +205,6 @@ final class Account extends RootModel
     }
 
     /**
-     * Whether the actor may run agents on the account: it is for everyone, is theirs, or was shared with them.
-     */
-    public function isAllowedFor(string $actorId): bool
-    {
-        return $this->is_for_everyone
-            || $this->owner_actor_id === $actorId
-            || in_array($actorId, $this->user_ids, true);
-    }
-
-    /**
      * Adds the tokens a turn used to this week's; a new week starts again from them.
      */
     public function recordUsage(RecordAccountUsageData $data): void
@@ -276,6 +266,16 @@ final class Account extends RootModel
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the actor may run agents on the account: it is for everyone, is theirs, or was shared with them.
+     */
+    public function isAllowedFor(string $actorId): bool
+    {
+        return $this->is_for_everyone
+            || $this->owner_actor_id === $actorId
+            || in_array($actorId, $this->user_ids, true);
+    }
 
     /**
      * Whether the actor manages the account, and so may change and remove it.
@@ -501,6 +501,7 @@ final class Account extends RootModel
      * Limits the accounts to those every one of the actors may run agents on; only those for everyone when there are none.
      *
      * @param  Builder<self>  $query
+     * @param  string  ...$actorIds
      */
     #[Scope]
     protected function allowedFor(Builder $query, string ...$actorIds): void

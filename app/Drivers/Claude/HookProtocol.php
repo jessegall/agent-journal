@@ -6,10 +6,14 @@ namespace App\Drivers\Claude;
 
 use App\Drivers\HookPayload;
 use App\Drivers\JsonHookProtocol;
+use App\Engine\Drivers\Dto\NativeSubagentIdentity;
+use App\Engine\Drivers\Dto\NativeSubagentMessage;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 use Override;
 
@@ -23,6 +27,26 @@ final readonly class HookProtocol extends JsonHookProtocol
      * when it ends.
      */
     private const int FOREGROUND_MILLISECONDS = 30_000;
+
+    /**
+     * The tool that sends a message to another agent, and the inputs that say to whom and what.
+     */
+    private const string MESSAGE_TOOL = 'SendMessage';
+
+    /**
+     * The input of the message tool that names the agent it is for: the id of a native child, or its parent.
+     */
+    private const string RECIPIENT = 'to';
+
+    /**
+     * The input of the message tool that holds the words.
+     */
+    private const string WORDS = 'message';
+
+    /**
+     * What a native child calls the agent that started it.
+     */
+    private const string PARENT = 'main';
 
     /**
      * What a prompt holds when Claude put a notice of its own in it.
@@ -79,6 +103,7 @@ final readonly class HookProtocol extends JsonHookProtocol
         'Task' => 'description',
         'Agent' => 'description',
         'Skill' => 'skill',
+        'SendMessage' => 'summary',
     ];
 
     /**
@@ -111,6 +136,32 @@ final readonly class HookProtocol extends JsonHookProtocol
         }
 
         return $match['path'];
+    }
+
+    /**
+     * A native child writes to its agent with the message tool, and so does the agent to the child, by its id.
+     */
+    #[Override]
+    public function subagentMessageOf(array $payload): Option
+    {
+        $hook = HookPayload::fromArray($payload);
+
+        if ($hook->toolName()->select(self::MESSAGE_TOOL)->isEmpty() || ! $hook->isToolSuccess()) {
+            return new None();
+        }
+
+        $recipient = $hook->toolInputText(self::RECIPIENT)->getOrElse(self::PARENT);
+        $words = $hook->toolInputText(self::WORDS)->getOrElse('');
+        $isByChild = $hook->agentId()->isDefined();
+
+        // What one child writes to another is nothing between an agent and its child.
+        if ($isByChild !== ($recipient === self::PARENT)) {
+            return new None();
+        }
+
+        return $this->identityOf($hook, new Some($hook->agentId()->getOrElse($recipient)))->map(
+            static fn (NativeSubagentIdentity $child): NativeSubagentMessage => new NativeSubagentMessage($child, $isByChild, $words),
+        );
     }
 
     /**

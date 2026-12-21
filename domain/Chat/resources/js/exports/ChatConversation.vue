@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { isBeingDeleted } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -11,6 +12,7 @@ import { useKeptPlace } from "@shared/useKeptPlace";
 import { useGlidingTurns } from "../composables/useGlidingTurns";
 import { useAgentText } from "../composables/useAgentText";
 import { isReactionGiven, pressReaction } from "../chatReactions";
+import { turnToJoin } from "../components/conversation/turnEntries";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
 import { useShownMessage } from "../composables/useShownMessage";
@@ -50,7 +52,6 @@ type SentMessage = {
     body: string;
     files: File[];
     replyTo: ChatReplyData | null;
-    /** Kept by the browser from before the page was loaded. */
     isKept?: boolean;
 };
 
@@ -68,6 +69,12 @@ type MessageValues = {
 type RefusedMessage = {
     sent: SentMessage;
     reason: string | null;
+};
+
+type EditedMessage = {
+    key: string | null;
+    draft: string;
+    save: (body: string) => void;
 };
 
 type Turn = {
@@ -95,26 +102,23 @@ const props = defineProps<
                 | "agentStarts"
                 | "dock"
                 | "agentMessageStates"
+                | "subagentStates"
             >
         >
 >();
+
+defineOptions({
+    inheritAttrs: false,
+});
 
 const emit = defineEmits<{
     arrive: [entries: ChatEntryData[]];
     send: [];
 }>();
 
-defineOptions({
-    inheritAttrs: false,
-});
-
 const SCROLL_BUFFER = 600;
-/** From this status on the fault is the server's, such as while it starts. */
 const SERVER_FAULT = 500;
-
-/** How long each next try to send a message waits, in milliseconds. */
 const RETRY_DELAYS = [1000, 3000, 8000];
-
 const TOO_LARGE = 413;
 const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large");
 const REPLY_TEXT_LENGTH = 140;
@@ -125,8 +129,11 @@ const replyingTo = ref<ChatReplyData | null>(null);
 const pending = ref<PendingMessage | null>(null);
 const refused = ref<RefusedMessage | null>(null);
 const waiting = shallowRef<SentMessage[]>([]);
-const editing = ref<{ entry: ChatEntryData; draft: string } | null>(null);
-let sendingKey: string | null = null;
+const editing = shallowRef<EditedMessage | null>(null);
+let sending: SentMessage | null = null;
+let givenBody = "";
+let sentEntryId: string | null = null;
+let isAwaited = false;
 let retryTimer: number | null = null;
 let toldIds: ReadonlySet<string> = new Set();
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
@@ -142,8 +149,10 @@ const form = useForm({
 
 // ----------[ Composables ]----------
 
-const { entries: shownEntries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
+const { entries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
+const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
+
 const {
     shown: shownStarts,
     keptHeight,
@@ -155,21 +164,11 @@ const {
     entriesBox,
     startsBlock,
 );
+
 const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownTextOf);
-
-useKeptPlace(messageLog, {
-    rows: "[data-turn]",
-    content: () => shownEntries.value,
-    firstKey: () => shownEntries.value[0]?.id,
-    isFollowing,
-});
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
-useDraft(() => props.conversation.key, toRef(form, "body"));
-
 const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(() => props.conversation.key, scrollToMessage);
-
 const { isFileAbove, dropEvents } = useFileDrop(addFiles);
-
 const dialog = useDialog();
 
 // ----------[ Computed ]----------
@@ -184,10 +183,10 @@ const turns = computed(() => {
     const hasSeveralOthers = others.size > 1;
 
     for (const entry of shownEntries.value) {
-        const last = folded.at(-1);
+        const joined = turnToJoin(folded, entry);
 
-        if (last !== undefined && isGroupedWith(last.entry, entry)) {
-            last.marks.push(entry);
+        if (joined !== undefined) {
+            joined.marks.push(entry);
         } else {
             const timeLine = timeLineOf(entry.at, previous?.at, now);
 
@@ -208,6 +207,16 @@ const turns = computed(() => {
     }
 
     return folded;
+});
+
+const newestSubagentIds = computed(() => {
+    if (!isAtEnd.value) return new Set<string>();
+
+    const newest = shownEntries.value.flatMap(({ id, subagentMessage }): [string, string][] =>
+        subagentMessage ? [[subagentMessage.agentId, id]] : [],
+    );
+
+    return new Set(new Map(newest).values());
 });
 
 const pendingTimeLine = computed(() => {
@@ -236,15 +245,20 @@ watch(
 );
 
 watch(newestViewerMessageId, forgetPending);
-
-// Told once no message is being sent, as a page opened meanwhile would end the sending.
 watch([arrivedIds, () => form.processing], tellOfArrivals);
 
 // ----------[ Lifecycle ]----------
 
+useKeptPlace(messageLog, {
+    rows: "[data-turn]",
+    content: () => shownEntries.value,
+    firstKey: () => shownEntries.value[0]?.id,
+    isFollowing,
+});
+
+useDraft(() => props.conversation.key, toRef(form, "body"));
 onMounted(openChat);
 
-/** A message that waits for its next try is kept in the browser, and goes once the chat opens again. */
 onBeforeUnmount(() => {
     if (retryTimer !== null) window.clearTimeout(retryTimer);
 });
@@ -277,7 +291,7 @@ function addFiles(files: File[]): void {
 }
 
 function writeMessage(): void {
-    if (editing.value !== null) return saveEdit(editing.value.entry);
+    if (editing.value !== null) return saveChange(editing.value);
 
     const sent: SentMessage = {
         key: newMessageKey(),
@@ -294,29 +308,53 @@ function writeMessage(): void {
     void followAgain();
 }
 
-/** Puts the text of the message in the box; what was being written there waits until the change is saved or left. */
 function startEdit(entry: ChatEntryData): void {
-    editing.value = { entry, draft: editing.value?.draft ?? form.body };
-    form.body = entry.text;
+    if (isAwaited && sending !== null && entry.id === sentEntryId) return startChange(sending);
+
+    fillBox(entry.text, null, (body) => saveEdit(entry, body));
+}
+
+function startChange({ key, body }: SentMessage): void {
+    fillBox(body, key, (changed) => changeUnsent(key, changed));
+}
+
+function fillBox(text: string, key: string | null, save: (body: string) => void): void {
+    editing.value = { key, save, draft: editing.value?.draft ?? form.body };
+    form.body = text;
     void nextTick(() => composer.value?.focus());
 }
 
 function editLast(): void {
-    const last = shownEntries.value.findLast(isOwnMessage);
+    const unsent = waitingHere.value.at(-1) ?? messageOnItsWay() ?? refused.value?.sent;
+
+    if (unsent !== undefined) return startChange(unsent);
+
+    const last = shownEntries.value.findLast(isViewerMessage);
 
     if (last !== undefined) startEdit(last);
+}
+
+function messageOnItsWay(): SentMessage | undefined {
+    const isHere = sending?.chat === props.conversation.key;
+
+    return sending !== null && isHere && (isAwaited || pending.value !== null) ? sending : undefined;
+}
+
+function saveChange({ save }: EditedMessage): void {
+    save(form.body);
+    endEdit();
 }
 
 function endEdit(): void {
     form.body = editing.value?.draft ?? "";
     editing.value = null;
+
+    if (!isAwaited) sendNext();
 }
 
-function saveEdit(entry: ChatEntryData): void {
-    const body = form.body;
+function saveEdit(entry: ChatEntryData, body: string): void {
     const restore = (): void => changeEntry(entry.id, { text: entry.text, isEdited: entry.isEdited });
 
-    endEdit();
     changeEntry(entry.id, { text: body, isEdited: true });
     useForm({ body }).submit(updateMessage({ inbox: props.conversation.key, message: entry.id }), {
         preserveScroll: true,
@@ -325,6 +363,45 @@ function saveEdit(entry: ChatEntryData): void {
         onHttpException: restore,
         onNetworkError: restore,
     });
+}
+
+function changeUnsent(key: string, body: string): void {
+    const change = (message: SentMessage): SentMessage => (message.key === key ? { ...message, body } : message);
+    const refusedMessage = refused.value?.sent;
+
+    if (waiting.value.some((message) => message.key === key)) {
+        waiting.value = waiting.value.map(change);
+        waiting.value.filter((message) => message.key === key).forEach(keep);
+    } else if (refusedMessage?.key === key) {
+        refused.value = null;
+        queueMessage(change(refusedMessage));
+    } else if (sending !== null) {
+        sending = change(sending);
+        keep(sending);
+        showOnItsWay(sending);
+
+        if (!isAwaited) sendChanged(sending);
+    }
+}
+
+function showOnItsWay({ body }: SentMessage): void {
+    if (pending.value !== null) {
+        pending.value = { ...pending.value, body };
+
+        return;
+    }
+
+    const entry = shownEntries.value.find(({ id }) => id === sentEntryId);
+
+    if (entry !== undefined && entry.text.trim() !== body.trim()) changeEntry(entry.id, { text: body, isEdited: true });
+}
+
+function sendChanged(sent: SentMessage): void {
+    sendMessage({ ...sent, files: [] });
+}
+
+function keep(sent: SentMessage): void {
+    if (sent.files.length === 0) keepUnsent(sent);
 }
 
 function sendAgain(): void {
@@ -336,20 +413,17 @@ function sendAgain(): void {
     queueMessage(message.sent);
 }
 
-/** Sends the message, or has it wait for the one that is being sent, so they arrive in the order they were written. */
 function queueMessage(sent: SentMessage): void {
     emit("send");
 
-    // A file cannot be kept, so a message with one is only sent now.
-    if (sent.files.length === 0) keepUnsent(sent);
+    keep(sent);
 
-    if (form.processing || retryTimer !== null) waiting.value = [...waiting.value, sent];
+    if (isAwaited) waiting.value = [...waiting.value, sent];
     else sendMessage(sent);
 }
 
-/** Sends what this browser did not hear back about before the page was loaded; the journal takes each only once. */
 function sendUnsent(): void {
-    const known = new Set([sendingKey, ...waiting.value.map(({ key }) => key)]);
+    const known = new Set([sending?.key, ...waiting.value.map(({ key }) => key)]);
 
     for (const message of unsentMessages(props.conversation.key)) {
         if (!known.has(message.key)) queueMessage({ ...message, files: [], isKept: true });
@@ -359,69 +433,87 @@ function sendUnsent(): void {
 function sendNext(): void {
     const [next, ...others] = waiting.value;
 
-    if (next === undefined) return;
+    if (next === undefined || next.key === editing.value?.key) return;
 
     waiting.value = others;
     sendMessage(next);
 }
 
-/**
- * Sends the message. When no answer comes, such as while the journal updates or the connection drops, it is sent again by
- * itself a few times first: it may have arrived, and the journal takes it only once.
- */
 function sendMessage(sent: SentMessage, attempt = 0): void {
     let isSettled = false;
-    retryTimer = null;
-    sendingKey = sent.key;
+    let hasArrived = false;
 
-    // A message sent again may stand in the chat already, where a second one would stay for good.
-    if (attempt === 0 && !isShownAlready(sent)) {
-        pending.value = {
-            chat: sent.chat,
-            body: sent.body,
-            replyTo: sent.replyTo,
-            isUnderReply: reply.value.length > 0,
-        };
-    }
-
+    takeOnItsWay(sent);
     form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
         preserveScroll: true,
         onSuccess: () => {
             isSettled = true;
-            forgetUnsent(sent);
+            hasArrived = true;
         },
         onError: (errors: Record<string, string>) => {
             isSettled = true;
-            refuse(sent, Object.values(errors)[0] ?? null);
+            refuse(lastWordsOf(sent), Object.values(errors)[0] ?? null);
         },
-        // The page of the web server itself would lie over the chat otherwise.
         onHttpException: (response: { status: number }) => {
             if (response.status < SERVER_FAULT) {
                 isSettled = true;
-                refuse(sent, response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
+                refuse(lastWordsOf(sent), response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
             }
 
             return false;
         },
         onFinish: () => {
-            if (!isSettled && attempt < RETRY_DELAYS.length) {
-                retryTimer = window.setTimeout(() => sendMessage(sent, attempt + 1), RETRY_DELAYS[attempt]);
+            if (!isSettled && attempt < RETRY_DELAYS.length) return sendLater(sent, attempt);
 
-                return;
-            }
+            const last = lastWordsOf(sent);
 
-            if (!isSettled) refuse(sent, null);
+            isAwaited = false;
+
+            if (hasArrived && last.body !== sent.body) return sendChanged(last);
+            if (hasArrived) forgetUnsent(sent);
+            if (!isSettled) refuse(last, null);
+
             sendNext();
         },
     });
 }
 
-/** Whether a message this browser kept from before the page was loaded is the last one the viewer wrote in the chat. */
-function isShownAlready({ isKept, body }: SentMessage): boolean {
-    return isKept === true && shownEntries.value.findLast(isOwnMessage)?.text.trim() === body.trim();
+function takeOnItsWay(sent: SentMessage): void {
+    if (sending?.key !== sent.key) sentEntryId = shownIdOf(sent);
+
+    sending = sent;
+    givenBody = sent.body;
+    isAwaited = true;
+    retryTimer = null;
+
+    if (sentEntryId !== null) return showOnItsWay(sent);
+
+    pending.value = {
+        chat: sent.chat,
+        body: sent.body,
+        replyTo: sent.replyTo,
+        isUnderReply: reply.value.length > 0,
+    };
 }
 
-function isOwnMessage(entry: ChatEntryData): boolean {
+function sendLater(sent: SentMessage, attempt: number): void {
+    retryTimer = window.setTimeout(() => {
+        if (editing.value?.key === sent.key) sendLater(sent, attempt);
+        else sendMessage(lastWordsOf(sent), attempt + 1);
+    }, RETRY_DELAYS[attempt]);
+}
+
+function lastWordsOf(sent: SentMessage): SentMessage {
+    return sending?.key === sent.key ? sending : sent;
+}
+
+function shownIdOf({ isKept, body }: SentMessage): string | null {
+    const last = shownEntries.value.findLast(isViewerMessage);
+
+    return isKept === true && last?.text.trim() === body.trim() ? last.id : null;
+}
+
+function isViewerMessage(entry: ChatEntryData): boolean {
     return entry.isByViewer && entry.type === "message";
 }
 
@@ -438,7 +530,6 @@ function refuse(sent: SentMessage, reason: string | null): void {
     refused.value = { sent: before === undefined ? sent : joinedMessage(before, sent), reason };
 }
 
-/** Two messages that both were not sent, as one to send again. */
 function joinedMessage(first: SentMessage, second: SentMessage): SentMessage {
     return {
         ...first,
@@ -459,7 +550,12 @@ function tellOfArrivals(): void {
 }
 
 function forgetPending(): void {
+    if (pending.value === null) return;
+
     pending.value = null;
+    sentEntryId = newestViewerMessageId.value ?? null;
+
+    if (sending !== null && sending.body !== givenBody) showOnItsWay(sending);
 }
 
 function putBackRefused(): void {
@@ -529,22 +625,10 @@ function quote(entry: ChatEntryData): void {
     void nextTick(() => composer.value?.focus());
 }
 
-function isGroupedWith(previous: ChatEntryData, entry: ChatEntryData): boolean {
-    if (previous.type === "agent-message") return entry.type === "agent-message";
-    if (previous.groupLine !== null) return previous.groupLine === entry.groupLine;
-
-    return isStep(previous) && isStep(entry);
-}
-
-function isStep(entry: ChatEntryData): boolean {
-    return entry.type === "mark" && !entry.isBoundary && !entry.isInline;
-}
-
 function isOthersMessage(entry: ChatEntryData): boolean {
     return entry.type === "message" && !entry.isByViewer;
 }
 
-/** Whether another than the last one speaks; the first one only counts in a chat of several others. */
 function isNewSpeaker(
     previousSpeaker: ChatEntryData | undefined,
     entry: ChatEntryData,
@@ -610,7 +694,6 @@ function spaceBelow(index: number): string {
     return turns.value[index + 1]?.continuesRun === true ? "mb-0" : "mb-2";
 }
 
-/** Opens at the message the address names, or else at the newest; only a chat whose first unread one is so far back that the newest is not read yet opens there. */
 async function openAtNewest(): Promise<void> {
     await nextTick();
 
@@ -624,7 +707,6 @@ async function openAtNewest(): Promise<void> {
     );
 }
 
-/** A reply line goes to its message, also when that stands further back than what was read. */
 function followReplyLine(event: MouseEvent): void {
     const line = (event.target as HTMLElement).closest<HTMLAnchorElement>("[data-chat-reply-to]");
 
@@ -637,7 +719,6 @@ function followReplyLine(event: MouseEvent): void {
     showMessage(id);
 }
 
-/** To the newest message; when the reader stands around an older one, the end of the chat is read first. */
 function goToNewest(): void {
     forgetNamed(() => {
         if (isAtEnd.value) return void followAgain();
@@ -651,7 +732,6 @@ function goToNewest(): void {
     });
 }
 
-/** Puts the message in the middle and stays there, also as the chat grows. */
 function scrollToMessage(id: string): boolean {
     const message = document.getElementById(`message-${id}`);
 
@@ -685,7 +765,9 @@ function focusMessageBox(): void {
 
 // ----------[ Exports ]----------
 
-defineExpose({ focusMessageBox });
+defineExpose({
+    focusMessageBox,
+});
 </script>
 
 <template>
@@ -718,7 +800,6 @@ defineExpose({ focusMessageBox });
                 :class="{ 'min-h-full': isBlank }"
                 :style="keptHeight > 0 ? { minHeight: `${keptHeight}px` } : undefined"
             >
-                <!-- One box without a size of its own, so Inertia finds no row to hold: useKeptPlace holds the place. -->
                 <div ref="entriesBox" class="contents" data-chat-entries>
                     <template v-if="isBlank">
                         <div class="m-auto flex flex-col items-center gap-1 text-center">
@@ -742,6 +823,8 @@ defineExpose({ focusMessageBox });
                                 :turn="turn"
                                 :conversation="conversation"
                                 :agent-message-states="agentMessageStates"
+                                :subagent-states="subagentStates"
+                                :newest-subagent-ids="newestSubagentIds"
                                 @read-again="readAgain"
                                 @reply-to="replyTo"
                                 @quote="quote"

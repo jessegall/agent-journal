@@ -19,6 +19,7 @@ final class AgentPlaceBadgeTest extends EngineTestCase
 {
     /**
      * @param  class-string<Driver>  $driver
+     * @param  bool  $isLocal
      */
     #[TestWith([TerminalDriver::class, true])]
     #[TestWith([AppServerDriver::class, false])]

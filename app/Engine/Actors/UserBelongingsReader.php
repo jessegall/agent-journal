@@ -33,6 +33,6 @@ final readonly class UserBelongingsReader
             }
         }
 
-        return array_map(static fn (array $parts): string => implode(', ', $parts), $lines);
+        return array_map(implode(', ', ?), $lines);
     }
 }

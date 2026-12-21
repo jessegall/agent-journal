@@ -17,6 +17,9 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(ReadDocumentTool::class)]
 final class ReadDocumentToolTest extends EngineTestCase
 {
+    /**
+     * The body.
+     */
     private const string BODY = <<<'MARKDOWN'
         # Harbour
         Intro.

@@ -235,6 +235,19 @@ final class ChatMark extends RootModel
         return $box->saveAsNew();
     }
 
+    /**
+     * What the agent of the chat and its subagent wrote each other.
+     */
+    public static function createSubagentMark(Actor $agent, InboxContract $chat, string $subagentMessageId): self
+    {
+        $mark = self::linkedTo($agent, $chat);
+
+        $mark->type = ChatMarkType::SubagentMessage;
+        $mark->subject = $subagentMessageId;
+
+        return $mark->saveAsNew();
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -298,16 +311,6 @@ final class ChatMark extends RootModel
         }
 
         return new Some(RecordReference::fromText($this->subject));
-    }
-
-    /**
-     * The record the line opens; none for a line that opens its dialog.
-     *
-     * @return Option<RecordReference>
-     */
-    public function openedRecord(): Option
-    {
-        return $this->opened_record->map(RecordReference::fromText(...));
     }
 
     /**
@@ -402,7 +405,25 @@ final class ChatMark extends RootModel
         return $this->owner->select($owner)->isDefined() && $this->mark_key->select($key)->isDefined();
     }
 
+    /**
+     * Whether the mark is the box of messages between agents.
+     */
+    public function isMessageBox(): bool
+    {
+        return $this->type->is(ChatMarkType::AgentMessages);
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The record the line opens; none for a line that opens its dialog.
+     *
+     * @return Option<RecordReference>
+     */
+    public function openedRecord(): Option
+    {
+        return $this->opened_record->map(RecordReference::fromText(...));
+    }
 
     /**
      * {@inheritDoc}
@@ -422,11 +443,11 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * Whether the mark is the box of messages between agents.
+     * Whether the mark is something the agent and its subagent wrote each other.
      */
-    public function isMessageBox(): bool
+    public function isSubagentMessage(): bool
     {
-        return $this->type->is(ChatMarkType::AgentMessages);
+        return $this->type->is(ChatMarkType::SubagentMessage);
     }
 
     /**
@@ -729,6 +750,17 @@ final class ChatMark extends RootModel
     protected function messageBoxesOf(Builder $query, string|array ...$inboxIds): void
     {
         $query->messageBoxes()->whereIn('subject', Arr::flatten($inboxIds));
+    }
+
+    /**
+     * Limits the query to what agents and their subagents wrote each other.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function subagentMessages(Builder $query): void
+    {
+        $query->where('type', ChatMarkType::SubagentMessage);
     }
 
     /**

@@ -43,6 +43,7 @@ use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\AgentStartsReader;
+use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Support\UserChatReader;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -73,6 +74,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         private PresenceReader $presence,
         private Dispatcher $jobs,
         private AgentStartsReader $starts,
+        private SubagentMessageReader $subagentMessages,
     ) {}
 
     // ----------[ Agents ]----------
@@ -286,6 +288,24 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         $agents = Agent::query()->findMany($agentIds);
 
         return $this->subagents->progressOf($agents);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function subagentMessagesOf(array $ids): array
+    {
+        return $this->subagentMessages->contentsOf($ids);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isInboxOfWork(string $inboxId): bool
+    {
+        return AgentAssignment::query()->forInbox($inboxId)->exists();
     }
 
     /**

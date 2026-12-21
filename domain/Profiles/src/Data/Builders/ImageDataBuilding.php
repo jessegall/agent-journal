@@ -74,7 +74,7 @@ final class ImageDataBuilding extends ValueBuilding
      * @param  (ImageStepsData | Optional)  $steps
      * @return self
      */
-    public function steps(ImageStepsData|Optional $steps): self
+    public function steps(ImageStepsData | Optional $steps): self
     {
         return $this->with('steps', $steps);
     }
@@ -85,7 +85,7 @@ final class ImageDataBuilding extends ValueBuilding
      * @param  (ImageRepairData | Optional)  $repair
      * @return self
      */
-    public function repair(ImageRepairData|Optional $repair): self
+    public function repair(ImageRepairData | Optional $repair): self
     {
         return $this->with('repair', $repair);
     }

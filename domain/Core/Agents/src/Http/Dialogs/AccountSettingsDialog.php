@@ -81,7 +81,7 @@ final readonly class AccountSettingsDialog implements PageDialog
     {
         $others = User::query()->whereKeyNot($account->owner_actor_id)->orderBy('name')->get();
 
-        return array_values($others->map(
+        return $others->map(
             static fn (User $user): ReaderSettingData => self::settingOf(
                 $account,
                 $user->name,
@@ -90,7 +90,7 @@ final readonly class AccountSettingsDialog implements PageDialog
                 $account->isAllowedFor($user->id),
                 ['user' => $user->id],
             ),
-        )->all());
+        )->values()->all();
     }
 
     /**

@@ -27,8 +27,8 @@ const barPoll = usePoll(POLL_INTERVAL, { only: ["updateBar"] }, { autoStart: fal
 
 const bar = computed(() => page.props.updateBar ?? null);
 // The headline names the version, and this bar stays for as long as its page is not loaded anew.
-const headlineAtLoad = bar.value?.headline;
-const isPageOlder = computed(() => bar.value?.headline !== headlineAtLoad);
+const HEADLINE_AT_LOAD = bar.value?.headline;
+const isPageOlder = computed(() => bar.value?.headline !== HEADLINE_AT_LOAD);
 const isReloadWaiting = computed(() => versionReloader.isWaiting.value);
 
 // ----------[ Watchers ]----------

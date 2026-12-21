@@ -26,9 +26,9 @@ withDefaults(
     },
 );
 
-const HEIGHTS = { compact: "h-7", normal: "h-8", large: "h-9" };
-
 const isOpen = defineModel<boolean>("open", { default: true });
+
+const HEIGHTS = { compact: "h-7", normal: "h-8", large: "h-9" };
 </script>
 
 <template>

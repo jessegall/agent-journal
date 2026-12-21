@@ -30,6 +30,9 @@ final class BoxAgentMessageTest extends EngineTestCase
 {
     use SeedsAccounts;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -109,6 +112,7 @@ final class BoxAgentMessageTest extends EngineTestCase
     /**
      * A chat of the user with a new agent, and that agent.
      *
+     * @param  string  $name
      * @return array{string, Actor}
      */
     private function chatWithAgent(string $name): array
@@ -128,6 +132,9 @@ final class BoxAgentMessageTest extends EngineTestCase
         ];
     }
 
+    /**
+     * @return void
+     */
     private function write(Actor $writer, string $inboxId, string $text): void
     {
         $this->travel(1)->seconds();
@@ -138,6 +145,7 @@ final class BoxAgentMessageTest extends EngineTestCase
     /**
      * The boxes the user sees in the chat, the first first.
      *
+     * @param  string  $chatId
      * @return list<ChatEntryData>
      */
     private function boxesIn(string $chatId): array
@@ -156,6 +164,9 @@ final class BoxAgentMessageTest extends EngineTestCase
         ));
     }
 
+    /**
+     * @return AgentMessageData
+     */
     private static function heldBy(ChatEntryData $box): AgentMessageData
     {
         return $box->agentMessage->get();

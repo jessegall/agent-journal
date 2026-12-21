@@ -54,7 +54,7 @@ final class ProjectLettersTest extends EngineTestCase
             $this->dispatch(new CreateProjectCommand(CreateProjectData::new($name)));
         }
 
-        $file = '2026_12_31_440000_give_every_project_letters.php';
+        $file = '2026_12_31_460000_give_every_project_letters.php';
         $migration = require base_path("domain/Projects/database/migrations/{$file}");
 
         $migration->down();

@@ -1,4 +1,5 @@
-import { usePage } from "@inertiajs/vue3";
+import { router, usePage } from "@inertiajs/vue3";
+import { toRaw } from "vue";
 import type { Page, PendingVisit } from "@inertiajs/core";
 import { reloadAutomatically } from "@shared/automaticRequests";
 import type { KeptPropsData } from "@generated/types/core";
@@ -24,13 +25,21 @@ export class KeptPropsMiddleware implements RouterMiddleware {
      */
     private staleNames: string[] = [];
 
+    /**
+     * The address whose page must bring every prop, as the browser could not put back what was left out of it.
+     */
+    private wholeAddress: string | null = null;
+
     constructor(private readonly isLive: () => boolean) {}
 
     handlers(): RouterHandlers {
         return {
             before: ({ visit }) => this.nameShownPage(visit),
             start: ({ visit }) => this.noteReload(visit),
-            finish: ({ visit }) => void this.readNames.delete(visit.id),
+            finish: ({ visit }) => {
+                this.readNames.delete(visit.id);
+                this.askWholeAgain();
+            },
             beforeUpdate: ({ page }) => this.putBack(page),
             success: () => this.readStaleAgain(),
         };
@@ -41,7 +50,10 @@ export class KeptPropsMiddleware implements RouterMiddleware {
         const isPartial = visit.only.length > 0 || visit.except.length > 0 || visit.reset.length > 0;
         const leavesPage = addressOf(visit.url) !== shown;
 
-        const opensPage = visit.method === "get" && !isPartial && leavesPage;
+        const isWhole = addressOf(visit.url) === this.wholeAddress;
+        const opensPage = visit.method === "get" && !isPartial && !isWhole && leavesPage;
+
+        if (isWhole) this.wholeAddress = null;
 
         if (opensPage && this.isLive()) {
             visit.headers = { ...visit.headers, [SHOWN_PAGE_HEADER]: shown };
@@ -63,7 +75,7 @@ export class KeptPropsMiddleware implements RouterMiddleware {
         delete page.props.keptProps;
 
         if (kept.from !== shownAddress() || !hasAll) {
-            openWhole(page);
+            this.openWhole(page);
 
             return;
         }
@@ -76,6 +88,21 @@ export class KeptPropsMiddleware implements RouterMiddleware {
 
         const beingRead = new Set([...this.readNames.values()].flat());
         this.staleNames = kept.names.filter((name) => beingRead.has(name));
+    }
+
+    /**
+     * Has the shown page stay until the server gave the new one with every prop, which is asked for once the visit under
+     * way ended.
+     */
+    private openWhole(page: Page): void {
+        const { component, props, url, liveProps, scrollProps } = usePage();
+
+        this.wholeAddress = page.url;
+        Object.assign(page, { component, props, url, liveProps: toRaw(liveProps), scrollProps: toRaw(scrollProps) });
+    }
+
+    private askWholeAgain(): void {
+        if (this.wholeAddress !== null) router.visit(this.wholeAddress);
     }
 
     private readStaleAgain(): void {
@@ -98,17 +125,6 @@ function keepEntry<Entry>(
     const entry = entries?.[name];
 
     if (entry !== undefined) keep({ [name]: entry });
-}
-
-/**
- * Loads the page from the server without what the browser shows, which no longer fits it; the shown page stays until then.
- */
-function openWhole(page: Page): void {
-    const { component, props, url } = usePage();
-    const address = page.url;
-
-    Object.assign(page, { component, props, url });
-    window.location.assign(address);
 }
 
 function shownAddress(): string {
