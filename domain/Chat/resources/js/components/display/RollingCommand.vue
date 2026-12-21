@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { commandPartsOf } from "../../commandParts";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * A command whose program stays where it is while its arguments change: an argument that differs from the one before at
@@ -14,9 +15,13 @@ const props = defineProps<{
     subject: string;
 }>();
 
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
+
 // ----------[ Computed ]----------
 
-const parts = computed(() => commandPartsOf(props.subject));
+const parts = computed(() => commandPartsOf(shown(props.subject)));
 
 // ----------[ Methods ]----------
 

@@ -8,6 +8,7 @@ import FoldRegion from "@components/layout/FoldRegion.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import type { RecordCardData } from "@generated/types/chat";
 import type { StateTone } from "@generated/types/core";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * A record's card that folds to one line with its icon, state, kind, title and one value; open, a long title shows whole and its
@@ -41,6 +42,8 @@ const WASH_TONES: Record<StateTone, string> = {
 const washes = ref(0);
 
 // ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 
 const bodyId = useId();
 
@@ -94,7 +97,7 @@ function wash(): void {
                     :class="isOpen ? 'text-pretty [overflow-wrap:anywhere]' : 'truncate'"
                     data-record-card-line-title
                 >
-                    {{ card.title }}
+                    {{ shown(card.title) }}
                 </span>
                 <template v-if="card.value">
                     <RecordCardValue :value="card.value" />

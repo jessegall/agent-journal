@@ -5,6 +5,7 @@ import FactList from "@components/list/FactList.vue";
 import WebPageList from "./WebPageList.vue";
 import { translate } from "@shared/translate";
 import type { MarkDialogData } from "@generated/types/chat";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * What a chat mark without content of its own says: its facts, the pages its tool found, and what the
@@ -16,12 +17,16 @@ import type { MarkDialogData } from "@generated/types/chat";
 defineProps<{
     content: MarkDialogData;
 }>();
+
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 </script>
 
 <template>
     <FactList compact class="px-4 py-3">
         <template v-for="(fact, index) in content.facts" :key="index">
-            <FactItem :term="fact.label" data-chat-mark-detail>{{ fact.value }}</FactItem>
+            <FactItem :term="fact.label" data-chat-mark-detail>{{ shown(fact.value) }}</FactItem>
         </template>
     </FactList>
     <template v-if="content.webPages.length > 0">

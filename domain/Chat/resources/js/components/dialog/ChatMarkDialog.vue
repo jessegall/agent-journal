@@ -11,6 +11,7 @@ import { pageComponent } from "@layouts/pageComponents";
 import { translate } from "@shared/translate";
 import type { ChatEntryData, MarkDialogData } from "@generated/types/chat";
 import type { DialogHeight } from "@generated/types/core";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * A chat mark opened: its line as the title, when it happened and who did it, and what it stands for as the domain
@@ -26,6 +27,10 @@ const props = defineProps<{
 
 const WIDTHS: Record<DialogHeight, DialogSize> = { short: "sm", middle: "md", tall: "lg" };
 const CLOSE = translate("chat.frontend.dialog.mark.close");
+
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 
 // ----------[ Computed ]----------
 
@@ -48,7 +53,7 @@ function componentOf(shown: MarkDialogData | undefined): Component | null {
                 </template>
                 <DialogTitle>{{ mark.text }}</DialogTitle>
                 <template v-if="mark.details.length > 0">
-                    <span class="min-w-0 truncate text-small text-text-3">{{ mark.details[0].value }}</span>
+                    <span class="min-w-0 truncate text-small text-text-3">{{ shown(mark.details[0].value) }}</span>
                 </template>
             </div>
         </template>

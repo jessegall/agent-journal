@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { RecordCardData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 

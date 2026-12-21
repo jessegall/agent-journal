@@ -4,6 +4,7 @@ import { Link } from "@inertiajs/vue3";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import UsageBar from "@components/feedback/UsageBar.vue";
 import type { ReaderLineData } from "@/generated/types/core";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * The lines of a reader's section, one under the other: each its text with a line under it, and at its right end a
@@ -17,6 +18,10 @@ defineProps<{
     lines: readonly ReaderLineData[];
     isInset?: boolean;
 }>();
+
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 </script>
 
 <template>
@@ -28,13 +33,17 @@ defineProps<{
             >
                 <div class="min-w-0 flex-1">
                     <template v-if="line.href">
-                        <Link :href="line.href" class="text-text after:absolute after:inset-0" v-text="line.text" />
+                        <Link
+                            :href="line.href"
+                            class="text-text after:absolute after:inset-0"
+                            v-text="shown(line.text)"
+                        />
                     </template>
                     <template v-else>
-                        <p class="whitespace-pre-wrap text-text" v-text="line.text" />
+                        <p class="whitespace-pre-wrap text-text" v-text="shown(line.text)" />
                     </template>
                     <template v-if="line.line">
-                        <p class="text-small text-text-3" data-line-under v-text="line.line" />
+                        <p class="text-small text-text-3" data-line-under v-text="shown(line.line)" />
                     </template>
                     <template v-if="line.time">
                         <p class="text-small text-text-3" data-line-under>{{ dateTime(line.time) }}</p>

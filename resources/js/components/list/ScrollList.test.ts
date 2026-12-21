@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import ScrollList from "@components/list/ScrollList.vue";
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     InfiniteScroll: { props: ["data"], template: "<div class='infinite' :data-prop='data'><slot /></div>" },
 }));
 

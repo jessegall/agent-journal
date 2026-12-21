@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import InboxReader from "./InboxReader.vue";
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     router: { on: () => () => undefined },
     InfiniteScroll: { template: "<div><slot /></div>" },
 }));

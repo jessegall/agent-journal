@@ -4,6 +4,7 @@ import RecordBack from "@components/reader/RecordBack.vue";
 import RecordClose from "@components/reader/RecordClose.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import type { IconStatus, MenuData, MenuReferenceData } from "@/generated/types/core";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * A record's header on one line, as high as the header of the list beside it: its icon showing its state, its kind and
@@ -22,6 +23,10 @@ defineProps<{
     menu?: MenuData | null;
     titleOnPage?: "none" | "seen" | "passed";
 }>();
+
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 </script>
 
 <template>
@@ -54,7 +59,7 @@ defineProps<{
                     aria-hidden="true"
                     data-record-passed-title
                 >
-                    {{ title }}
+                    {{ shown(title) }}
                 </span>
             </Transition>
         </template>
@@ -66,7 +71,7 @@ defineProps<{
                 :is="titleOnPage === 'none' ? 'h2' : 'span'"
                 class="min-w-0 truncate text-empty font-semibold text-text"
             >
-                {{ title }}
+                {{ shown(title) }}
             </component>
         </template>
         <template v-if="contextMenu">

@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import { translate } from "@shared/translate";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * A text as it was written, of which a long one shows its first lines until a user opens the rest.
@@ -20,6 +21,10 @@ const SHORT_LINES = 4;
 
 const isOpen = ref(false);
 
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
+
 // ----------[ Computed ]----------
 
 const isLong = computed(() => props.text.length > SHORT_LENGTH || props.text.split("\n").length > SHORT_LINES);
@@ -31,7 +36,7 @@ const isLong = computed(() => props.text.length > SHORT_LENGTH || props.text.spl
             class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]"
             :class="{ 'line-clamp-4': isLong && !isOpen }"
             data-folded-text
-            v-text="text"
+            v-text="shown(text)"
         />
         <template v-if="isLong">
             <BaseButton

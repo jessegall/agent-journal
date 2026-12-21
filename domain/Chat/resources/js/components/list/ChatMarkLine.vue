@@ -2,6 +2,7 @@
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import QuietLine from "@components/list/QuietLine.vue";
 import type { ChatEntryData } from "@generated/types/chat";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * A mark in the chat as the design draws it: one quiet line of an icon and what the agent is doing or did, which
@@ -17,6 +18,10 @@ defineProps<{
 const emit = defineEmits<{
     open: [];
 }>();
+
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 </script>
 
 <template>
@@ -33,7 +38,7 @@ const emit = defineEmits<{
                     class="max-w-72 min-w-0 self-center truncate text-[10px] leading-4 text-text-4 opacity-80"
                     data-chat-mark-detail
                 >
-                    {{ mark.details[0].value }}
+                    {{ shown(mark.details[0].value) }}
                 </span>
             </template>
         </QuietLine>
