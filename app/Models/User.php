@@ -288,6 +288,17 @@ final class User extends Auth\User implements Actor, EventRaiser
     // ----------[ Scopes ]----------
 
     /**
+     * The owner who was there first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function firstOwner(Builder $query): void
+    {
+        $query->where('is_owner', true)->oldest()->oldest('id')->limit(1);
+    }
+
+    /**
      * The user who signs in with the email.
      *
      * @param  Builder<self>  $query

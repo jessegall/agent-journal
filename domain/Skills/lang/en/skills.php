@@ -74,6 +74,7 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.shipped' => ':name comes with the journal and cannot be deleted. Make it optional when agents do not have to read it.',
     'refused.folder_taken' => ':name would use the folder :folder, which :other uses already. Give it another name.',
 
     // ----------[ Requirement ]----------

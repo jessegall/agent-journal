@@ -31,6 +31,7 @@ use Domain\Comments\Attributes\TakesComments;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\ShippedSkillData;
 use Domain\Skills\Data\SkillActionsData;
 use Domain\Skills\Data\SkillListItemData;
 use Domain\Skills\Data\SkillReaderData;
@@ -76,6 +77,8 @@ use Override;
  * @property string $folder_name
  * @property ClearableOption<string> $drafter_id
  * @property int $text_version
+ * @property string|null $shipped_key
+ * @property string|null $shipped_digest
  * @property-read Collection<int, SkillRevision> $revisions
  * @property-read int|null $revisions_count
  * @property-read Models\Actor|null $textActor
@@ -207,7 +210,45 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
         return $draft;
     }
 
+    /**
+     * A new skill the journal ships.
+     */
+    public static function createShipped(Actor $actor, ShippedSkillData $data): self
+    {
+        $skill = self::create($actor, $data->skill);
+
+        $skill->shipped_key = $data->key;
+        $skill->shipped_digest = $skill->text_digest;
+
+        $skill->save();
+
+        return $skill;
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * Gives a skill the journal ships its new text; whether agents must read it stays as the user chose.
+     */
+    public function updateShipped(Actor $actor, ShippedSkillData $data): void
+    {
+        if (! $this->awaitsShipped($data)) {
+            return;
+        }
+
+        $this->name = $data->skill->name;
+        $this->description = $data->skill->description;
+        $this->body = $data->skill->body;
+
+        $this->setFolder();
+        $this->trackText();
+
+        $this->shipped_digest = $this->text_digest;
+
+        $this->saveText($actor, isNewRevision: true);
+
+        $this->raise(new SkillUpdated($this->id, $this->number));
+    }
 
     /**
      * Ends the draft, so everybody finds the skill and agents can get it; refused without a name.
@@ -282,6 +323,8 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     #[Override]
     public function delete(): bool
     {
+        $this->assertNotShipped();
+
         $deleted = (bool) parent::delete();
 
         $this->raise(new SkillDeleted($this->id, $this->number));
@@ -358,7 +401,36 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
         return SkillActionsData::from($this);
     }
 
+    /**
+     * Whether the journal has a newer text for the skill and no user changed the one it has.
+     */
+    public function awaitsShipped(ShippedSkillData $data): bool
+    {
+        $isUnchanged = $this->text_digest === $this->shipped_digest;
+        $shipped = self::textOf($data->skill->name, $data->skill->description, $data->skill->body);
+
+        return $isUnchanged && $this->trackedText() !== $shipped;
+    }
+
+    /**
+     * Whether no skill has the folder of the name.
+     */
+    public static function isFolderFree(string $name): bool
+    {
+        return self::query()->inFolders([SkillFolderName::of($name)])->doesntExist();
+    }
+
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to delete a skill the journal ships, which would be back after the next update.
+     */
+    private function assertNotShipped(): void
+    {
+        if ($this->shipped_key !== null) {
+            throw SkillRefused::shipped($this->name);
+        }
+    }
 
     /**
      * Refuses a folder another skill has.
@@ -392,10 +464,30 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     #[Override]
     protected function trackedText(): string
     {
-        return implode("\n", [$this->name, $this->description, $this->body]);
+        return self::textOf($this->name, $this->description, $this->body);
+    }
+
+    /**
+     * The text an agent reads of a skill with these values.
+     */
+    private static function textOf(string $name, string $description, string $body): string
+    {
+        return implode("\n", [$name, $description, $body]);
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the skill the journal ships under the key.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $key
+     */
+    #[Scope]
+    protected function shippedAs(Builder $query, string $key): void
+    {
+        $query->where('shipped_key', $key);
+    }
 
     /**
      * Limits the query to the skills every agent must read.

@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Skills\Tests\Jobs;
+
+use App\Models\User;
+use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
+use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
+use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\ShippedSkillData;
+use Domain\Skills\Data\UpdateSkillData;
+use Domain\Skills\Exceptions\SkillRefused;
+use Domain\Skills\Jobs\WriteShippedSkills;
+use Domain\Skills\Models\Skill;
+use Domain\Skills\Shipping\ShippedSkillWriter;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(WriteShippedSkills::class)]
+final class WriteShippedSkillsTest extends EngineTestCase
+{
+    public function test_every_agent_must_read_the_memory_skill_the_journal_ships(): void
+    {
+        $this->owner();
+        $this->write();
+        $this->write();
+
+        $skill = Skill::query()->sole();
+
+        $this->assertSame(['Memory', 'memory', true], [$skill->name, $skill->folder_name, $skill->is_required]);
+        $this->assertStringStartsWith('# Memory', $skill->body);
+    }
+
+    public function test_nothing_is_written_before_the_journal_has_an_owner(): void
+    {
+        $this->write();
+
+        $this->assertDatabaseCount('skills', 0);
+    }
+
+    public function test_a_new_text_replaces_the_old_one_and_leaves_the_choice_and_the_text_of_a_user(): void
+    {
+        $this->owner();
+        $this->ship('First.');
+
+        $skill = Skill::query()->sole();
+
+        $this->dispatch(new UpdateSkillCommand($skill->id, UpdateSkillData::new(isRequired: false)));
+        $this->ship('Second.');
+
+        $this->assertSame(['Second.', false], [$skill->refresh()->body, $skill->is_required]);
+
+        $this->dispatch(new UpdateSkillCommand($skill->id, UpdateSkillData::new(body: 'Mine.')));
+        $this->ship('Third.');
+
+        $this->assertSame('Mine.', $skill->refresh()->body);
+    }
+
+    public function test_a_skill_the_journal_ships_cannot_be_deleted(): void
+    {
+        $this->owner();
+        $this->ship('First.');
+
+        $delete = new DeleteSkillCommand(Skill::query()->sole()->id);
+
+        $this->assertThrows(fn () => $this->dispatch($delete), SkillRefused::class);
+    }
+
+    /**
+     * Signs in an owner of the journal.
+     */
+    private function owner(): void
+    {
+        User::query()->whereKey($this->actor()->actorId())->update(['is_owner' => true]);
+    }
+
+    /**
+     * Writes a shipped skill with the body.
+     */
+    private function ship(string $body): void
+    {
+        $skill = CreateSkillData::new(name: 'Trial', description: 'Read first.', body: $body, isRequired: true);
+
+        $this->dispatch(new WriteShippedSkillCommand(ShippedSkillData::new('trial', $skill)));
+    }
+
+    /**
+     * Runs the job.
+     */
+    private function write(): void
+    {
+        new WriteShippedSkills()->handle($this->app->make(ShippedSkillWriter::class));
+    }
+}

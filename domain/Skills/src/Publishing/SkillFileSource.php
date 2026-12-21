@@ -82,6 +82,14 @@ final readonly class SkillFileSource implements AgentFileSource
     }
 
     /**
+     * What stands in the front matter of a SKILL.md, as YAML.
+     */
+    public static function frontMatterIn(string $text): string
+    {
+        return explode(self::FRONT_MATTER_MARK, $text, 3)[1];
+    }
+
+    /**
      * The body of a SKILL.md this source wrote: the text below its front matter.
      */
     public static function bodyIn(string $text): string

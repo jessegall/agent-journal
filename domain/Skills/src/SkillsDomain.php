@@ -14,6 +14,7 @@ use App\Engine\Publishing\Attributes\Publishes;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use App\Events\UserCreated;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -26,6 +27,7 @@ use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
 use Domain\Skills\Commands\RestoreSkill\RestoreSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
+use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillPublished;
@@ -39,7 +41,10 @@ use Domain\Skills\Http\Pages\SkillRevisionPage;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Instructions\ReplacedSkillPreviewExtension;
+use Domain\Skills\Jobs\WriteShippedSkills;
+use Domain\Skills\Listeners\AddShippedSkills;
 use Domain\Skills\Listeners\MarkLoadedSkill;
+use Domain\Skills\Listeners\ReadLoadedSkill;
 use Domain\Skills\Marks\LoadedSkillMark;
 use Domain\Skills\Marks\ReadSkillMark;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
@@ -73,6 +78,7 @@ use Override;
         PublishSkillCommand::class,
         RestoreSkillCommand::class,
         ReadSkillCommand::class,
+        WriteShippedSkillCommand::class,
         RecordSkillReadingCommand::class,
         UpdateSkillCommand::class,
         DeleteSkillCommand::class,
@@ -93,7 +99,7 @@ use Override;
         SkillDetailsPage::class,
         SkillRevisionPage::class,
     ],
-    extensions: [SkillOverviewSection::class, ReadSkillMark::class, LoadedSkillMark::class, SkillFileSource::class, ReplacedSkillPreviewExtension::class],
+    extensions: [SkillOverviewSection::class, ReadSkillMark::class, LoadedSkillMark::class, SkillFileSource::class, WriteShippedSkills::class, ReplacedSkillPreviewExtension::class],
 )]
 final readonly class SkillsDomain implements Domain
 {
@@ -121,7 +127,7 @@ final readonly class SkillsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [HookCalled::class => [MarkLoadedSkill::class]];
+        return [HookCalled::class => [MarkLoadedSkill::class, ReadLoadedSkill::class], UserCreated::class => [AddShippedSkills::class]];
     }
 
     #[Override]

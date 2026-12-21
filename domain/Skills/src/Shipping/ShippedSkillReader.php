@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Skills\Shipping;
+
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\DomainFolder;
+use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\ShippedSkillData;
+use Domain\Skills\Publishing\SkillFileSource;
+use Illuminate\Filesystem\Filesystem;
+use Symfony\Component\Yaml\Yaml;
+
+/**
+ * Reads the skills the journal's domains ship: resources/skills/<key>/SKILL.md, with the name, the description and whether
+ * every agent must read it above the text.
+ */
+final readonly class ShippedSkillReader
+{
+    /**
+     * The folder of a domain that holds its skills.
+     */
+    private const string DOMAIN_FOLDER = 'resources/skills';
+
+    public function __construct(private Journal $journal, private Filesystem $files) {}
+
+    /**
+     * Every shipped skill, in the order of the domains.
+     *
+     * @return list<ShippedSkillData>
+     */
+    public function all(): array
+    {
+        $skills = array_map($this->skillsOf(...), $this->journal->domains()->make());
+
+        return array_merge(...$skills);
+    }
+
+    /**
+     * The skills the domain ships.
+     *
+     * @param  Domain  $domain
+     * @return list<ShippedSkillData>
+     */
+    private function skillsOf(Domain $domain): array
+    {
+        $folder = DomainFolder::pathOf($domain).'/'.self::DOMAIN_FOLDER;
+
+        return array_map($this->skillIn(...), $this->files->glob("{$folder}/*/".SkillFileSource::FILE_NAME));
+    }
+
+    /**
+     * The skill the file holds, under the name of its folder.
+     */
+    private function skillIn(string $path): ShippedSkillData
+    {
+        $text = $this->files->get($path);
+        $facts = Yaml::parse(SkillFileSource::frontMatterIn($text));
+
+        return ShippedSkillData::new(basename(dirname($path)), CreateSkillData::new(
+            $facts['name'],
+            $facts['description'],
+            SkillFileSource::bodyIn($text),
+            $facts['required'],
+        ));
+    }
+}
