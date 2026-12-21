@@ -412,6 +412,15 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
         return new Some($this->getMessage($messageId));
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->withMember($viewer);
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -508,6 +517,14 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
         return $this->hasMembershipsOf($actor);
     }
 
+    /**
+     * Whether the actor takes part in the inbox and does not only read along.
+     */
+    public function mayWrite(string $actorId): bool
+    {
+        return $this->members()->where('actor_id', $actorId)->where('access', InboxAccess::Full)->exists();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -517,23 +534,6 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'inboxes.show', $this->label);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        $query->withMember($viewer);
-    }
-
-    /**
-     * Whether the actor takes part in the inbox and does not only read along.
-     */
-    public function mayWrite(string $actorId): bool
-    {
-        return $this->members()->where('actor_id', $actorId)->where('access', InboxAccess::Full)->exists();
     }
 
     /**

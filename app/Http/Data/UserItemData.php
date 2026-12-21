@@ -7,13 +7,17 @@ namespace App\Http\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use App\Engine\Data\Attributes\Buildable;
+use App\Http\Data\Builders\UserItemDataBuilder;
 
 /**
  * A user on the Users page: who they are, what they are, and what an owner can do with them.
  */
 #[TypeScript]
+#[Buildable]
 final class UserItemData extends JournalData
 {
+    use UserItemDataBuilder;
     /**
      * @param  string  $id
      * @param  string  $name

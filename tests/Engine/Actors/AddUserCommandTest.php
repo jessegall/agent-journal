@@ -22,7 +22,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(JoinAsUserCommand::class)]
 #[CommandTest(DeleteUserCommand::class)]
 #[CommandTest(ChangeUserRoleCommand::class)]
-final class ManageUsersTest extends EngineTestCase
+final class AddUserCommandTest extends EngineTestCase
 {
     private User $owner;
 

@@ -181,6 +181,8 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         return $deleted;
     }
 
+    // ----------[ Getters ]----------
+
     /**
      * Takes one weight from each of the actor's active memories and fades the ones already at weight 0; gives them all.
      *
@@ -204,8 +206,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
 
         return $memories;
     }
-
-    // ----------[ Getters ]----------
 
     /**
      * {@inheritDoc}

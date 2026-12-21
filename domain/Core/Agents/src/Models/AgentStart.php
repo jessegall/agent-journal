@@ -140,17 +140,8 @@ final class AgentStart extends RootModel
         return $this->belongsTo(Inbox::class);
     }
 
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the agent began to answer.
-     */
-    private static function isFinished(self $start): bool
-    {
-        return $start->status->is(AgentStartStatus::Finished);
-    }
-
     // ----------[ Getters ]----------
+
     /**
      * The steps that are this far.
      *
@@ -176,6 +167,14 @@ final class AgentStart extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent began to answer.
+     */
+    private static function isFinished(self $start): bool
+    {
+        return $start->status->is(AgentStartStatus::Finished);
+    }
 
     /**
      * Has the start go on with what was seen; seeing the same again changes nothing.

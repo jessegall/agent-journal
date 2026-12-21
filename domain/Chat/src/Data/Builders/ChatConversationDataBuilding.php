@@ -111,6 +111,9 @@ final class ChatConversationDataBuilding extends ValueBuilding
 
     /**
      * The builder with the may write set.
+     *
+     * @param  bool  $mayWrite
+     * @return self
      */
     public function mayWrite(bool $mayWrite): self
     {

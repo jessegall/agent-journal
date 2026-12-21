@@ -546,6 +546,19 @@ final class DriverRun extends RootModel
         return $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
     }
 
+    /**
+     * Whether the agent answered in what the run works for with its tool, and did no other work since.
+     */
+    public function hasJustAnswered(): bool
+    {
+        $answer = $this->hookCalls()->forJournalTool(self::MESSAGE_TOOL)->unrefused()->latest('number')->option()
+            ->filter(fn (DriverRunHookCall $call): bool => $call->isMessageTo($this->subject));
+
+        return $answer
+            ->filterNot(fn (DriverRunHookCall $call): bool => $this->hookCallsAfter($call->number)->forToolTypes(self::WORK_TYPES)->exists())
+            ->isDefined();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -688,19 +701,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether the agent answered in what the run works for with its tool, and did no other work since.
-     */
-    public function hasJustAnswered(): bool
-    {
-        $answer = $this->hookCalls()->forJournalTool(self::MESSAGE_TOOL)->unrefused()->latest('number')->option()
-            ->filter(fn (DriverRunHookCall $call): bool => $call->isMessageTo($this->subject));
-
-        return $answer
-            ->filterNot(fn (DriverRunHookCall $call): bool => $this->hookCallsAfter($call->number)->forToolTypes(self::WORK_TYPES)->exists())
-            ->isDefined();
-    }
-
-    /**
      * What the agent wrote each time it wanted to stop and the journal kept it working, in order; a stop without words
      * gives none.
      *
@@ -833,6 +833,19 @@ final class DriverRun extends RootModel
     public static function hashOf(string $token): string
     {
         return hash('sha256', $token);
+    }
+
+    /**
+     * The key of the native child that asked for the tool call; none for a call of the agent itself.
+     *
+     * @param  string  $driverCallId
+     * @return Option<string>
+     */
+    public function callingSubagentKeyOf(string $driverCallId): Option
+    {
+        $call = $this->toolCallsWithDriverIds([$driverCallId])->option();
+
+        return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_subagent_key);
     }
 
     // ----------[ Asserts ]----------
@@ -1136,19 +1149,6 @@ final class DriverRun extends RootModel
         $presence->from('actor_presences')
             ->whereColumn('actor_presences.actor_id', 'driver_runs.actor_id')
             ->where('is_online', true);
-    }
-
-    /**
-     * The key of the native child that asked for the tool call; none for a call of the agent itself.
-     *
-     * @param  string  $driverCallId
-     * @return Option<string>
-     */
-    public function callingSubagentKeyOf(string $driverCallId): Option
-    {
-        $call = $this->toolCallsWithDriverIds([$driverCallId])->option();
-
-        return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_subagent_key);
     }
 
     /**
