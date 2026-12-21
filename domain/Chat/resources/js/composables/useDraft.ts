@@ -1,6 +1,7 @@
 import { watch, type Ref } from "vue";
+import { PRIVATE } from "@shared/privateStorage";
 
-const KEY = "chat-draft:";
+const KEY = `${PRIVATE}chat-draft:`;
 
 /**
  * Keeps what is written but not sent in each chat in this browser: it stands in the box again after a reload, and once

@@ -1,6 +1,7 @@
 import type { ChatReplyData } from "@generated/types/chat";
+import { PRIVATE } from "@shared/privateStorage";
 
-const KEY = "chat-outbox:";
+const KEY = `${PRIVATE}chat-outbox:`;
 
 /** A message on its way: its key has the journal take it once, however often it is sent. */
 export interface UnsentMessage {

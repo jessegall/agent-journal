@@ -8,6 +8,7 @@ import { MissingReloadMiddleware } from "@/framework/missingPages";
 import { OpenDialogMiddleware } from "@/framework/openDialog";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { markLiveReloadsAutomatic } from "@shared/automaticRequests";
+import { forgetPrivateAtSignOut } from "@shared/privateStorage";
 import { RequestBurstMiddleware } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
 import { pressedControlRegistry } from "@/framework/pressedControls";
@@ -25,6 +26,7 @@ import.meta.hot?.dispose(browserErrors.stop);
 markLiveReloadsAutomatic();
 pressedControlRegistry.watchPresses();
 versionReloader.watchTyping();
+forgetPrivateAtSignOut();
 
 const developmentMiddleware = import.meta.env.DEV ? [new RequestBurstMiddleware()] : [];
 

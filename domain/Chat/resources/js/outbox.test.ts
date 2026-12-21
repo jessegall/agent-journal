@@ -21,7 +21,7 @@ it("keeps the messages of each chat in their order, each once, until they are se
 });
 
 it("starts over when what the browser kept cannot be read", () => {
-    window.localStorage.setItem("chat-outbox:a", "{");
+    window.localStorage.setItem("private:chat-outbox:a", "{");
 
     expect(unsentMessages("a")).toEqual([]);
 });

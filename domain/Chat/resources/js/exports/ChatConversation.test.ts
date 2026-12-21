@@ -604,7 +604,7 @@ it("sends again, with the same key, what was still on its way when the page was 
     submit.mockClear();
     transformed.length = 0;
     window.localStorage.setItem(
-        `chat-outbox:${conversation.key}`,
+        `private:chat-outbox:${conversation.key}`,
         JSON.stringify([{ key: "k1", chat: conversation.key, body: "On its way", replyTo: null }]),
     );
 
@@ -621,7 +621,7 @@ it("sends again, with the same key, what was still on its way when the page was 
 
     submit.mock.calls[0][1].onSuccess();
 
-    expect(window.localStorage.getItem(`chat-outbox:${conversation.key}`)).toBeNull();
+    expect(window.localStorage.getItem(`private:chat-outbox:${conversation.key}`)).toBeNull();
 });
 
 it("takes the last message sent back into the box, saves the change and gives back what was being written", async () => {
