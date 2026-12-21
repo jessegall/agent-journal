@@ -20,6 +20,11 @@ final class ChatReplyData extends JournalData
      */
     private const int SHOWN_CHARACTERS = 140;
 
+    /**
+     * The characters of the message the shown ones are taken from, so a long message is not read whole.
+     */
+    private const int READ_CHARACTERS = 600;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -28,11 +33,13 @@ final class ChatReplyData extends JournalData
     ) {}
 
     /**
-     * The reply line of an answered message, its text cut to the start.
+     * The reply line of an answered message: the start of its text on one line, without the marks of its markdown.
      */
     public static function ofMessage(string $id, string $authorName, string $body): self
     {
-        $start = Str::limit($body, self::SHOWN_CHARACTERS);
+        $html = Str::markdown(Str::substr($body, 0, self::READ_CHARACTERS));
+        $text = html_entity_decode(strip_tags($html));
+        $start = Str::limit(Str::squish($text), self::SHOWN_CHARACTERS);
 
         return new self($id, $authorName, $start);
     }

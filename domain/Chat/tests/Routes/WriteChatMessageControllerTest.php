@@ -87,7 +87,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'First']);
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => "**First**, with `code`:\n\n- one\n- two"]);
 
         $actorId = $this->app->make(CurrentActor::class)->actor()->actorId();
 
@@ -103,7 +103,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.1.replyTo.id', $firstId)
-            ->where('entries.items.1.replyTo.text', 'First'));
+            ->where('entries.items.1.replyTo.text', 'First, with code: one two'));
     }
 
     private function chat(): InboxContract
