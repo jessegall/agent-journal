@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
+use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
@@ -14,6 +15,7 @@ use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Sleep;
 
 /**
  * Gives the waiter beside a driver in a terminal the line that starts a turn of the driver, an interrupt when the
@@ -31,12 +33,57 @@ final readonly class WakeTerminalDriverController
      */
     public const string INTERRUPT_WAY = 'interrupt';
 
-    public function __construct(private CommandBus $commands, private SettingsMenuReader $settings) {}
+    /**
+     * The longest time an idle waiter waits for work in one request.
+     */
+    private const int WAIT_SECONDS = 25;
+
+    public function __construct(
+        private CommandBus $commands,
+        private SettingsMenuReader $settings,
+        private TerminalProcessQueue $processes,
+    ) {}
 
     /**
-     * The line for the driver, or no content.
+     * Waits for a wake line, a new turn or pending process work.
      */
     public function __invoke(Request $request): Response
+    {
+        $run = ActAsDriverRun::runOf($request);
+
+        for ($second = 0; $second <= self::WAIT_SECONDS; $second++) {
+            if ($run->is_ended) {
+                return new Response(status: Response::HTTP_UNAUTHORIZED);
+            }
+
+            if ($run->isWorkingOnTurn() || $this->processes->hasWork($run->actor_id)) {
+                return new Response(
+                    status: Response::HTTP_NO_CONTENT,
+                    headers: [TakeTerminalProcessWorkController::POLL_HEADER => 'yes'],
+                );
+            }
+
+            $reply = $this->lineFor($run);
+
+            if ($reply->getStatusCode() === Response::HTTP_OK) {
+                return $reply;
+            }
+
+            if ($second < self::WAIT_SECONDS) {
+                Sleep::for(1)->second();
+                $run->refresh();
+            }
+        }
+
+        return self::noLine();
+    }
+
+    /**
+     * The immediate wake answer for an older terminal bundle.
+     *
+     * @deprecated New terminal bundles use the long poll.
+     */
+    public function once(Request $request): Response
     {
         $run = ActAsDriverRun::runOf($request);
 
@@ -44,6 +91,14 @@ final readonly class WakeTerminalDriverController
             return self::noLine();
         }
 
+        return $this->lineFor($run);
+    }
+
+    /**
+     * The wake line or interrupt that can be delivered now.
+     */
+    private function lineFor(DriverRun $run): Response
+    {
         $call = HookCall::ofHookType(HookType::WakeRequested);
         $reply = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
 

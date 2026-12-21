@@ -28,6 +28,12 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
 
     public function __construct(private CacheManager $cache) {}
 
+    #[Override]
+    public function hasWork(string $actorId): bool
+    {
+        return $this->cache->has($this->workKey($actorId));
+    }
+
     /**
      * {@inheritDoc}
      */

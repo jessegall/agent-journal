@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Claude\TerminalDriver;
+use App\Drivers\TerminalProcessLauncher;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -15,11 +16,15 @@ use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\ProcessStartOptions;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
 use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Support\Sleep;
+use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -33,6 +38,15 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
      * The token.
      */
     private const string TOKEN = 'a-token-the-waiter-beside-the-driver-has';
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Sleep::fake();
+        $this->beforeApplicationDestroyed(static fn () => Sleep::fake(false));
+    }
 
     public function test_the_waiter_gets_the_wake_line_once_work_waits_and_nothing_before(): void
     {
@@ -49,6 +63,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         );
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
+        Sleep::assertSleptTimes(25);
 
         $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
 
@@ -83,7 +98,14 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
             new HoldAgentNoticeCommand($run->actorId, HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.')),
         );
 
-        $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
+        $this->withToken(self::TOKEN)->post(route('terminals.wake'))
+            ->assertNoContent()
+            ->assertHeader(TakeTerminalProcessWorkController::POLL_HEADER, 'yes');
+        Sleep::assertNeverSlept();
+
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))
+            ->assertNoContent()
+            ->assertHeader(TakeTerminalProcessWorkController::POLL_HEADER, 'yes');
 
         $this->travel(4)->minutes();
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertOk();
@@ -132,6 +154,45 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
     public function test_a_waiter_without_a_live_run_is_refused(): void
     {
         $this->withToken('no-such-run')->post(route('terminals.wake'))->assertUnauthorized();
+    }
+
+    public function test_the_idle_request_returns_when_work_arrives_during_the_long_poll(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
+
+        Sleep::whenFakingSleep(fn () => $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data)));
+
+        $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertOk();
+        Sleep::assertSleptTimes(1);
+    }
+
+    public function test_an_idle_waiter_switches_to_process_polling_to_pick_up_a_start(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $start = new ProcessStartOptions('process-1', $run->actorId, 'npm test', 'process-token');
+        $launcher = $this->domain(TerminalProcessLauncher::class);
+
+        Sleep::whenFakingSleep(fn () => $launcher->start($start));
+
+        $this->withToken(self::TOKEN)->post(route('terminals.wake'))
+            ->assertNoContent()
+            ->assertHeader(TakeTerminalProcessWorkController::POLL_HEADER, 'yes');
+        Sleep::assertSleptTimes(1);
+
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))
+            ->assertOk()
+            ->assertHeaderMissing(TakeTerminalProcessWorkController::POLL_HEADER)
+            ->assertJsonPath('starts.0.process', 'process-1');
+    }
+
+    public function test_an_old_bundle_can_still_poll_both_original_addresses(): void
+    {
+        $this->startedChat(self::TOKEN);
+
+        $this->withToken(self::TOKEN)->post('/hooks/journal/terminal-wake')->assertNoContent();
+        $this->withToken(self::TOKEN)->post('/hooks/journal/terminal-processes')->assertNoContent();
+        Sleep::assertNeverSlept();
     }
 
     /**

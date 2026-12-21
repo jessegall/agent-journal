@@ -57,7 +57,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
 
-        $requests = $this->requestsTo($report, '/hooks/journal/terminal-processes');
+        $requests = $this->requestsTo($report, '/hooks/journal/processes');
         $signals = $this->requestsTo($report, '/shell-segments/process-1');
         $output = $this->requestsTo($report, '/shell-segments/process-1/output')->last();
 
@@ -65,6 +65,14 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertSame(['Bearer key-of-process-1'], $signals->pluck('authorization')->unique()->values()->all());
         $this->assertSame("from-the-process\n", $output['body'] ?? '');
         $this->assertSame(0, json_decode((string) $signals->pluck('body')->last(), true)['exitCode']);
+
+        $polls = $this->requestsIn($report)->pluck('path')
+            ->filter(static fn (string $path): bool => in_array($path, ['/hooks/journal/wake', '/hooks/journal/processes'], true));
+
+        $this->assertSame(
+            ['/hooks/journal/wake', '/hooks/journal/processes', '/hooks/journal/processes', '/hooks/journal/wake'],
+            $polls->take(4)->values()->all(),
+        );
     }
 
     public function test_a_chat_the_journal_ended_is_marked_disconnected_for_the_command_and_the_display(): void
@@ -97,6 +105,8 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertFileExists("{$folder}/chat/disconnected");
         $this->assertFileExists("{$folder}/display/disconnected");
+        $this->assertCount(1, $this->requestsTo("{$folder}/report.jsonl", '/hooks/journal/wake'));
+        $this->assertCount(0, $this->requestsTo("{$folder}/report.jsonl", '/hooks/journal/processes'));
     }
 
     public function test_it_ends_when_the_folder_of_its_chat_is_gone_while_the_driver_runs(): void
