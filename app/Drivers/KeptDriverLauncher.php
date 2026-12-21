@@ -91,6 +91,9 @@ final readonly class KeptDriverLauncher
 
                 $this->waitUntilGone($start->actorId, $driver);
             }
+
+            // The container's user empties the folder and cannot remove it.
+            File::deleteDirectory($this->folderOf($start->actorId, $driver));
         }
 
         return $this->startNew($start, $containerId, $digest);
@@ -120,15 +123,15 @@ final readonly class KeptDriverLauncher
     }
 
     /**
-     * Waits until a driver that was closed has ended, which removes its folder: two of them at once would hold the same
+     * Waits until a driver that was closed has ended, which empties its folder: two of them at once would hold the same
      * session, and the second one is refused.
      */
     private function waitUntilGone(string $actorId, KeptDriverData $driver): void
     {
-        $folder = $this->folderOf($actorId, $driver);
+        $group = $this->folderOf($actorId, $driver).'/provider.group';
         $tries = 0;
 
-        while (File::isDirectory($folder) && $tries < self::GONE_TRIES) {
+        while (File::exists($group) && $tries < self::GONE_TRIES) {
             clearstatcache();
             Sleep::for(self::GONE_MILLISECONDS)->milliseconds();
 
