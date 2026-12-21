@@ -166,6 +166,28 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
     }
 
+    public function test_of_several_messages_only_the_newest_holds_the_stop_and_one_reaction_to_it_covers_them_all(): void
+    {
+        $this->startTurn();
+
+        $this->write();
+
+        $newestId = $this->write();
+
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+
+        $refusal = $this->listen(HookType::StopRequested, ToolType::Other)->reason->getOrElse('');
+
+        $this->assertStringContainsString($newestId, $refusal);
+
+        $this->asActor(
+            $this->agent,
+            fn (): mixed => $this->inboxes()->addReaction($this->inboxId, $newestId, Reaction::ThumbsUp),
+        );
+
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
     public function test_an_answer_to_an_earlier_message_leaves_the_newest_one_owed(): void
     {
         $this->startTurn();

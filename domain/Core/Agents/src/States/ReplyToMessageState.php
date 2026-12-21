@@ -157,7 +157,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     }
 
     /**
-     * Keeps the agent working while a user's message it got during its turn has no answer.
+     * Keeps the agent working while a user's message it got during its turn has no answer; of several only the newest.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse>
@@ -165,7 +165,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        if ($this->isCounting()) {
+        if ($this->isCounting() && ! $this->isFollowed) {
             yield StateResponse::deny(__('agents.prompts.reply_before_stop', [
                 'number' => $this->number,
                 'message' => $this->messageId,
@@ -193,14 +193,14 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     }
 
     /**
-     * Ends the debt once the agent reacted to the message.
+     * Ends the debt once the agent reacted to the message, or to a later one after it took this one.
      *
      * @param  MessageReactionAdded  $event
      * @return list<never>
      */
     public function onMessageReactionAdded(MessageReactionAdded $event): array
     {
-        if ($event->actorId === $this->actorId && $event->messageId === $this->messageId) {
+        if ($event->actorId === $this->actorId && $event->inboxId === $this->inboxId && $this->isAnsweredWith($event->messageId)) {
             $this->isDone = true;
         }
 
