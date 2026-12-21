@@ -51,7 +51,7 @@ final class TaskSettings
         $choices = [];
 
         foreach (range(1, self::HARDEST) as $complexity) {
-            $label = __('tasks.complexity.label', ['complexity' => $complexity, 'hardest' => self::HARDEST]);
+            $label = __("tasks.complexity.label.{$complexity}");
             $isCurrent = $task->complexity->select($complexity)->isDefined();
             $choice = self::choiceOf($task, 'complexity', $complexity, $label, $isCurrent);
 

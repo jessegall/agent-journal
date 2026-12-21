@@ -66,6 +66,20 @@ spec:
     - from: [{ipBlock: {cidr: 0.0.0.0/0}}]
       ports: [{protocol: TCP, port: 54708}]
 {{- end }}
+{{- if .Values.ingress.host }}
+---
+# cert-manager proves that the domain is this cluster's with a pod of its own beside the journal, which the certificate
+# authority reaches through the Ingress controller; it is there only while a certificate is fetched.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: journal-certificate-proof-in}
+spec:
+  podSelector: {matchLabels: {acme.cert-manager.io/http01-solver: "true"}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ipBlock: {cidr: 0.0.0.0/0}}, {namespaceSelector: {}}]
+      ports: [{protocol: TCP, port: 8089}]
+{{- end }}
 ---
 # The journal's pod and its agents reach public HTTPS only, never a private, cluster or metadata address.
 apiVersion: networking.k8s.io/v1

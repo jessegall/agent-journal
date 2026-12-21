@@ -31,7 +31,11 @@ return [
 
     // ----------[ Complexity ]----------
 
-    'complexity.label' => ':complexity of :hardest',
+    'complexity.label.1' => 'Very simple',
+    'complexity.label.2' => 'Simple',
+    'complexity.label.3' => 'Normal',
+    'complexity.label.4' => 'Complex',
+    'complexity.label.5' => 'Very complex',
     'complexity.line.1' => 'A line or two, nothing to decide',
     'complexity.line.2' => 'One file, the way is clear',
     'complexity.line.3' => 'A few files in one part',
