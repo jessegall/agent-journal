@@ -45,7 +45,7 @@ return [
     // ----------[ Inbox Actions ]----------
 
     'inbox_actions.delete_question' => 'Delete this inbox?',
-    'inbox_actions.deleted' => 'Inbox deleted.',
+    'inbox_actions.deleted' => 'Inbox deleted',
     'inbox_actions.rename' => 'Rename',
 
     // ----------[ Inbox Members ]----------
@@ -66,7 +66,7 @@ return [
 
     // ----------[ Inbox Resource ]----------
 
-    'inbox_resource.action_notice' => ':label saved.',
+    'inbox_resource.action_notice' => ':label saved',
 
     // ----------[ Mcp ]----------
 
@@ -124,7 +124,7 @@ return [
 
     // ----------[ Message Resource ]----------
 
-    'message_resource.action_notice' => 'Message :number sent.',
+    'message_resource.action_notice' => 'Message :number sent',
 
     // ----------[ Shared Inbox Resolver ]----------
 
