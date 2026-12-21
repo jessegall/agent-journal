@@ -184,7 +184,7 @@ return [
 
     // ----------[ Model ]----------
 
-    'model.agent.family_label' => ':name #:number',
+    'model.agent.family_label' => ':name · :role',
 
     // ----------[ Navigation ]----------
 

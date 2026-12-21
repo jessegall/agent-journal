@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 
 /**
- * What a subagent starts on: its driver's provider, its model and effort, its name, and whether it changes files.
+ * What a subagent starts on: its driver's provider, its model and effort, its role, and whether it changes files.
  */
 final class SubagentStartOptions extends JournalDto
 {
@@ -16,7 +16,7 @@ final class SubagentStartOptions extends JournalDto
         public readonly AccountProvider $provider,
         public readonly string $model,
         public readonly string $effort,
-        public readonly string $name,
+        public readonly string $role,
         public readonly bool $isWriter,
     ) {}
 }

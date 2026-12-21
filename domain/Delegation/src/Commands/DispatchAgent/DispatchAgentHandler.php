@@ -99,7 +99,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
                     $profile->driver,
                     $profile->model,
                     $profile->effort,
-                    $data->name,
+                    $data->role,
                     $mode->is(DispatchMode::Worktree),
                 ),
             ))
@@ -139,11 +139,11 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         return $this->agents->startConversation(
             $account->id,
-            label: $data->name,
+            label: $data->role,
             driver: $profile->driver->agentDriver(),
             model: $profile->model,
             effort: $profile->effort,
-            name: $data->name,
+            role: $data->role,
         );
     }
 

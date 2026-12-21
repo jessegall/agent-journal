@@ -499,7 +499,6 @@ return [
     'pages.subagents.deleted_agent' => 'Deleted agent',
     'pages.subagents.empty_notice.text' => 'Agents that work in this chat show here.',
     'pages.subagents.empty_notice.title' => 'No agents yet',
-    'pages.subagents.facts' => ':driver · :model · :effort',
     'pages.subagents.interrupted_reason' => 'The session that started this agent ended first. No report was sent.',
     'pages.subagents.interrupted_title' => 'Reason',
     'pages.subagents.label' => 'Agents',

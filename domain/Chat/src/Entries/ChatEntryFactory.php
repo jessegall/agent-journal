@@ -222,7 +222,7 @@ final readonly class ChatEntryFactory
                 AgentPlaceBadge::of($talk->subagent),
                 $content->type,
                 $content->isBySubagent,
-                $content->title,
+                $content->title->orElse($talk->subagent->role),
             ),
         );
     }

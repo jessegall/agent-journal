@@ -37,7 +37,7 @@ interface AgentContract extends Actor, ApiRecord
     public string $name { get; }
 
     /**
-     * The name in a list, where the number keeps subagents of one name apart.
+     * The name in a list, with its role behind it.
      */
     public string $familyLabel { get; }
 
@@ -69,6 +69,13 @@ interface AgentContract extends Actor, ApiRecord
      * @var Option<string>
      */
     public Option $branch { get; }
+
+    /**
+     * What it is there for, such as Code reviewer; none for an agent nobody gave a job as it started.
+     *
+     * @var Option<string>
+     */
+    public Option $role { get; }
 
     /**
      * Whether its driver started it as a subagent of its own, outside the journal.

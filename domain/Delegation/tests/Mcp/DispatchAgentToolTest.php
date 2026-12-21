@@ -62,12 +62,12 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $this->mountedRunOf($host, 'claude'), [
             'profile' => $this->readerProfile(),
-            'name' => '  Ada  ',
+            'role' => '  Ada  ',
             'work' => self::WORK,
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('agents', [
-            'name' => 'Ada',
+            'role' => 'Ada',
             'parent_id' => $host->id,
             'subagent_type' => SubagentType::Journal->value,
         ]);
@@ -94,7 +94,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $arguments = [
             'profile' => $this->readerProfile(),
-            'name' => 'Ada',
+            'role' => 'Ada',
             'work' => self::WORK,
             'requestKey' => 'review',
         ];
@@ -121,7 +121,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $runId, [
             'profile' => $writer,
-            'name' => 'Ada',
+            'role' => 'Ada',
             'work' => self::WORK,
         ])->assertHasNoErrors();
 
@@ -149,7 +149,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $arguments = [
             'profile' => $writer,
-            'name' => 'Ada',
+            'role' => 'Ada',
             'work' => self::WORK,
             'workspaceMode' => 'direct',
         ];
@@ -169,7 +169,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $arguments = [
             'profile' => $this->readerProfile(),
-            'name' => 'Ada',
+            'role' => 'Ada',
             'work' => self::WORK,
             'requestKey' => 'review',
         ];
@@ -205,7 +205,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $runId, [
             'profile' => $writer,
-            'name' => 'Ada',
+            'role' => 'Ada',
             'work' => self::WORK,
         ])->assertHasErrors();
 
@@ -220,7 +220,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $this->mountedRunOf($host, 'claude'), [
             'profile' => $this->readerProfile(),
-            'name' => 'Ada',
+            'role' => 'Ada',
             'work' => self::WORK,
             'project' => '7',
         ])
@@ -244,7 +244,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $runId, [
             'profile' => $this->readerProfile(),
-            'name' => 'Ada',
+            'role' => 'Ada',
             'work' => self::WORK,
         ])
             ->assertHasErrors([__('profiles.prompts.dispatch_off')]);
@@ -259,14 +259,14 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $runId, [
             'profile' => $this->profile(['driver' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id,
-            'name' => 'Ada',
+            'role' => 'Ada',
             'work' => self::WORK,
         ])
             ->assertHasNoErrors();
 
         $this->dispatchAs($host, $runId, [
             'profile' => $this->readerProfile(),
-            'name' => 'Grace',
+            'role' => 'Grace',
             'work' => self::WORK,
             'workspaceMode' => DispatchMode::Worktree->value,
         ])
@@ -283,13 +283,13 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $runId, [
             'profile' => $profile,
-            'name' => str_repeat('a', 120),
+            'role' => str_repeat('a', 120),
             'work' => self::WORK,
         ])->assertHasNoErrors();
 
         $this->dispatchAs($host, $runId, [
             'profile' => $profile,
-            'name' => str_repeat('a', 121),
+            'role' => str_repeat('a', 121),
             'work' => self::WORK,
         ])->assertHasErrors();
 
@@ -305,7 +305,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $arguments = [
             'profile' => $this->readerProfile(),
-            'name' => 'Ada',
+            'role' => 'Ada',
             'work' => self::WORK,
         ];
 
@@ -340,7 +340,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $this->mountedRunOf($host, 'claude'), [
             'profile' => $this->readerProfile(),
-            'name' => 'Ada',
+            'role' => 'Ada',
             'work' => self::WORK,
             'task' => $task->id,
         ])->assertHasErrors(["Task {$task->number} is of Tester. You can read it; write to Tester to change it."]);

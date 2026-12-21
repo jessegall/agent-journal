@@ -1,6 +1,6 @@
 #!/bin/sh
 # Finds the files that changed in an agent's working folder since its last scan and reports them to the journal.
-#   journal-file-scan <folder> <first-scan cutoff in epoch seconds>   (JOURNAL_TOKEN in the environment)
+#   journal-file-scan <folder> <first-scan cutoff in epoch seconds> [<id of the tool call>]   (JOURNAL_TOKEN in the environment)
 set -eu
 
 # A scan sends at most this many changed files at once and the rest in further batches; a larger file keeps no text.
@@ -13,6 +13,7 @@ main() {
     local folder cutoff state
     folder=$1
     cutoff=${2:-0}
+    CALL=${3:-}
     state=$(find_state_folder "$folder")
     mkdir -p "$state/text"
     acquire_lock "$state" || return 0
@@ -147,7 +148,8 @@ send_changes() {
         [ -n "$path" ] && describe_change "$folder" "$state" "$path" >> "$report"
     done < "$batch"
     [ -s "$report" ] || return 0
-    jq -s --arg folder "$folder" '{folder: $folder, changes: .}' "$report" > "$state/report.json"
+    jq -s --arg folder "$folder" --arg call "$CALL" \
+        '{folder: $folder, changes: .} + if $call == "" then {} else {call: $call} end' "$report" > "$state/report.json"
     post_report "$state/report.json"
 }
 

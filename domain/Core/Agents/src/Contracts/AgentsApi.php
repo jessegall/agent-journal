@@ -70,6 +70,7 @@ interface AgentsApi extends ResourceApi
      * @param  string  $model
      * @param  string  $effort
      * @param  string|Option<string>|null  $name  the agent's name, which follows from its number when left out
+     * @param  string|Option<string>|null  $role  what the agent is there for
      * @return StartedConversationData
      */
     public function startConversation(
@@ -79,6 +80,7 @@ interface AgentsApi extends ResourceApi
         string $model,
         string $effort,
         string|Option|null $name = null,
+        string|Option|null $role = null,
     ): StartedConversationData;
 
     /**

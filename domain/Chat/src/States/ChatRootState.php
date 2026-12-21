@@ -16,13 +16,25 @@ use Domain\Core\Agents\AgentActorType;
 use Generator;
 
 /**
- * Keeps the subagents of an agent's own program from starting chats: only the agent itself does.
+ * Keeps the subagents of an agent's own program from starting chats and from writing messages, which would stand under the
+ * name of the agent: only the agent itself does.
  */
 #[State(AgentActorType::class, 'chat.root', isRoot: true)]
 final class ChatRootState extends ActorState
 {
     /**
-     * Refuses a subagent the tool that starts a chat.
+     * The tools that write under the name of the agent.
+     */
+    private const array TOOLS_THAT_WRITE = [
+        'messages_create',
+        'messages_update',
+        'messages_delete',
+        'message_reactions_add',
+        'message_reactions_remove',
+    ];
+
+    /**
+     * Refuses a subagent the tools that start a chat or write in one.
      *
      * @param  HookCall  $call
      * @return Generator<int, StateResponse>
@@ -32,8 +44,16 @@ final class ChatRootState extends ActorState
     {
         $tool = $call->toolName->filter(JournalTool::isNamed(...))->map(JournalTool::nameOf(...));
 
-        if ($call->isSubagentTool() && $tool->select(StartChatTool::NAME)->isDefined()) {
+        if (! $call->isSubagentTool()) {
+            return;
+        }
+
+        if ($tool->select(StartChatTool::NAME)->isDefined()) {
             yield StateResponse::deny(__('chat.prompts.subagent_starts_no_chat'));
+        }
+
+        if ($tool->filter(static fn (string $name): bool => in_array($name, self::TOOLS_THAT_WRITE, true))->isDefined()) {
+            yield StateResponse::deny(__('chat.prompts.subagent_writes_no_message'));
         }
     }
 }

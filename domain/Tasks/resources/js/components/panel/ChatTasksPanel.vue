@@ -8,8 +8,8 @@ import type { ChatTasksPage } from "@generated/types/tasks";
 import CurrentTaskCard from "./CurrentTaskCard.vue";
 
 /**
- * The panel beside a chat with its tasks: the one its agent works on now as a card on top, and the others in the groups
- * of their status. A task on the card is not repeated below it.
+ * The panel beside a chat with its tasks: the one its agent works on now as a card on top, and all of them in the groups
+ * of their status. The one on the card stands in its group too, so a group always holds all its tasks.
  */
 
 // ----------[ Setup ]----------
@@ -26,18 +26,12 @@ defineOptions({
 
 // ----------[ Computed ]----------
 
-const shownAbove = computed(() => {
-    const { currentTask } = props;
-
-    return currentTask ? [currentTask.key, ...currentTask.others.map(({ key }) => key)] : [];
-});
-
-const items = computed(() => props.items?.filter(({ key }) => !shownAbove.value.includes(key)));
-const isAlone = computed(() => Boolean(props.currentTask) && items.value?.length === 0);
+/** Whether the card is all there is, so the list needs not say that it is empty. */
+const isAlone = computed(() => Boolean(props.currentTask) && props.items?.length === 0);
 
 /** The notice above the list once every task has ended. */
 const endedNotice = computed(() => {
-    const hasAllEnded = items.value?.every(({ group }) => group?.isFolded === true);
+    const hasAllEnded = props.items?.every(({ group }) => group?.isFolded === true);
 
     return hasAllEnded && !props.currentTask ? props.panel.endedNotice : null;
 });

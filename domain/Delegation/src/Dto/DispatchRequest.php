@@ -42,7 +42,7 @@ final class DispatchRequest extends JournalDto
             throw DelegationRefused::byProfile($reason);
         }
 
-        $inputDigest = self::digestOf([$profileId, $data->name, $data->work, $data->modeKey(), ...$data->taskName()]);
+        $inputDigest = self::digestOf([$profileId, $data->role, $data->work, $data->modeKey(), ...$data->taskName()]);
         $token = self::tokenOf($data->key(), $inputDigest);
 
         return new self($origin->subject, self::digestOf([$origin->subject, $token]), $inputDigest);

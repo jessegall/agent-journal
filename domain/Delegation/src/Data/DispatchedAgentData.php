@@ -28,6 +28,7 @@ final class DispatchedAgentData extends JournalData
     public function __construct(
         #[Ulid]
         public readonly string $agentId,
+        public readonly string $name,
         #[Ulid]
         public readonly string $parentId,
         #[Ulid]
@@ -56,6 +57,7 @@ final class DispatchedAgentData extends JournalData
     ): self {
         return new self(
             $child->id,
+            $child->name,
             $parent->id,
             $inboxId,
             $mode,

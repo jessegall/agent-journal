@@ -51,11 +51,11 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
 
         $conversation = $this->agents->startConversation(
             $this->localAccountIdOf($parentChat->owner_id, $options->provider),
-            label: $options->name,
+            label: $options->role,
             driver: $options->provider->terminalDriver(),
             model: $options->model,
             effort: $options->effort,
-            name: $options->name,
+            role: $options->role,
         );
 
         $agentActorId = $conversation->agentActorId;
@@ -71,7 +71,7 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
                 strtolower((string) Str::ulid()),
                 skipsPermissions: $parentChat->skips_permissions,
                 parentActorId: $command->parentActorId,
-                copyBranch: $options->isWriter ? LocalSubagentLauncher::branchFor($options->name, $agentActorId) : null,
+                copyBranch: $options->isWriter ? LocalSubagentLauncher::branchFor($options->role, $agentActorId) : null,
             ),
         );
 

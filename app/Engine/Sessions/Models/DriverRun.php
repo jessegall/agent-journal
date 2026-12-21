@@ -12,6 +12,7 @@ use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\Data\NativeSubagentMessageData;
 use App\Engine\Drivers\Dto\HookToolUse;
@@ -253,7 +254,11 @@ final class DriverRun extends RootModel
 
         $this->current_turn_id = Some::create($turnId)->filterNot($observed->isAcceptedStop(...));
         $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
-        $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
+
+        // What a native child reports is about its own context, never about that of the agent.
+        if ($nativeSubagentKey->isEmpty()) {
+            $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
+        }
 
         $this->save();
 
@@ -833,6 +838,37 @@ final class DriverRun extends RootModel
     public static function hashOf(string $token): string
     {
         return hash('sha256', $token);
+    }
+
+    /**
+     * The changes a look at the folder found, without the files somebody else of the run was recorded changing while the
+     * command ran: a native child that works beside the agent, or the agent beside a child.
+     *
+     * @param  RecordFileChangesData  $data
+     * @param  Option<string>  $nativeSubagentKey
+     * @return RecordFileChangesData
+     */
+    public function withoutChangesOfOthers(RecordFileChangesData $data, Option $nativeSubagentKey): RecordFileChangesData
+    {
+        $request = $data->call->flatMap(fn (string $id): Option => $this->toolCallsWithDriverIds([$id])->option());
+
+        foreach ($request as $call) {
+            $others = $this->fileChanges()
+                ->where('created_at', '>=', $call->created_at)
+                ->whereRaw("coalesce(native_subagent_key, '') <> ?", [$nativeSubagentKey->getOrElse('')])
+                ->pluck('path')
+                ->map($this->pathInProject(...))
+                ->all();
+
+            $changes = array_filter(
+                $data->changes,
+                fn (FileChangeData $change): bool => ! in_array($this->pathInProject($change->path), $others, true),
+            );
+
+            return new RecordFileChangesData(array_values($changes), $data->call);
+        }
+
+        return $data;
     }
 
     /**

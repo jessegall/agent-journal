@@ -219,6 +219,7 @@ readonly subagentType: SubagentType | null,
 readonly originSubject: string | null,
 readonly nativeKey: string | null,
 readonly branch: string | null,
+readonly role: string | null,
 readonly children: AgentResource[] | null,
 readonly nativeOccurrence: NativeOccurrenceResource | null,
 readonly parent: AgentResource | null,
@@ -334,6 +335,7 @@ readonly name?: string,
 readonly driver: string,
 readonly model: string,
 readonly effort: string,
+readonly role?: string,
 };
 export type DeleteAgentData = {
 readonly isForced: boolean,
@@ -461,7 +463,7 @@ export type SubagentStartOptions = {
 readonly provider: string,
 readonly model: string,
 readonly effort: string,
-readonly name: string,
+readonly role: string,
 readonly isWriter: boolean,
 };
 export type SubagentStatus = 'running' | 'waiting' | 'interrupted' | 'finished';

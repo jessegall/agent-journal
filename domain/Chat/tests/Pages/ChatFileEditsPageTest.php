@@ -95,6 +95,44 @@ final class ChatFileEditsPageTest extends EngineTestCase
                 ->where('items.2.change.copy', 'menus'));
     }
 
+    public function test_a_file_a_subagent_changed_while_a_command_of_the_agent_ran_is_not_the_agents(): void
+    {
+        $actor = $this->actor();
+        $host = $this->host();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $host]);
+        $runId = $this->startChatRun($host, $chat->id, driver: TerminalDriver::class);
+
+        $this->play($runId, 'claude', 'subagent start');
+        $this->play($runId, 'claude', 'shell command');
+        $this->writeFile($runId, self::RUN_FOLDER.'/subagent.md');
+
+        $found = [
+            new FileChangeData('subagent.md', FileChangeType::Update, 1, 0, []),
+            new FileChangeData('command.md', FileChangeType::Update, 2, 0, []),
+        ];
+
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new($found, 'toolu-redacted')));
+
+        $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('items', 1)
+                ->where('items.0.change.path', 'command.md'));
+    }
+
+    public function test_the_context_a_subagent_reports_is_not_that_of_the_agent(): void
+    {
+        $actor = $this->actor();
+        $host = $this->host();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $host]);
+        $runId = $this->startChatRun($host, $chat->id, driver: TerminalDriver::class);
+
+        $this->play($runId, 'claude', 'shell command', changes: ['journal_context_percent' => 20]);
+        $this->play($runId, 'claude', 'subagent start');
+        $this->play($runId, 'claude', 'subagent tool call', changes: ['journal_context_percent' => 90]);
+
+        $this->assertDatabaseHas('driver_runs', ['id' => $runId, 'context_percent' => 20]);
+    }
+
     public function test_what_a_native_subagent_changed_shows_only_at_the_subagent(): void
     {
         $actor = $this->actor();

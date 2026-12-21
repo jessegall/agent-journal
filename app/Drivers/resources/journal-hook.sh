@@ -283,13 +283,14 @@ keep_session() {
 
 # After a tool finishes, the working folder is scanned for the files that changed, detached so the hook never waits.
 start_file_scan() {
-    local scanner working_folder cutoff
+    local scanner working_folder cutoff call
     scanner=${JOURNAL_FILE_SCAN:-/usr/local/bin/journal-file-scan}
     [ "$1" = PostToolUse ] && [ -x "$scanner" ] || return 0
     working_folder=$(jq -r '.cwd // empty' "$2" 2> /dev/null) || return 0
     [ -n "$working_folder" ] && [ -d "$working_folder" ] || return 0
+    call=$(jq -r '.tool_use_id // empty' "$2" 2> /dev/null) || call=
     cutoff=$(( $(date +%s) - 30 ))
-    nohup "$scanner" "$working_folder" "$cutoff" > /dev/null 2>&1 &
+    nohup "$scanner" "$working_folder" "$cutoff" "$call" > /dev/null 2>&1 &
 }
 
 # In a terminal nothing scans the folder of the user's own machine: its state is kept before a shell command that may run,
