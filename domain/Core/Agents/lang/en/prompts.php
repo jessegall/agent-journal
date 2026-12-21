@@ -25,8 +25,8 @@ return [
     'reply_within' => 'Answer message :number within :limit tool uses: messages_create, repliesToMessage :message, or a reaction.',
     'secret_in_process' => 'Run a command with a secret through processes_start, the token in quotes: there the program gets the value.',
     'start_as_process' => 'Run a test, a check or a build with processes_start, in a line of its own, so the user can follow it. It tells you when it ends.',
-    'subagent_answer' => "Your subagent :name answered in its inbox [inbox=:inbox, message=:message]:\n\n:body",
+    'subagent_answer' => "This is the answer of your subagent :name; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
     'subagent_brief' => 'You work as a subagent. Your work is in inbox :inbox, its newest part in message :message. When it is done, answer there with what you found or changed.',
     'turn_stopped' => 'Your turn was stopped. Stop working now and wait for the next message.',
-    'unnamed_subagent_answer' => "Your subagent answered in its inbox [inbox=:inbox, message=:message]:\n\n:body",
+    'unnamed_subagent_answer' => "This is the answer of your subagent; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
 ];
