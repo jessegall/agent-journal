@@ -20,6 +20,8 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 
 /**
@@ -37,6 +39,13 @@ final readonly class KeptDriverLauncher
      * The image's own script that holds a driver open.
      */
     private const string KEEP_COMMAND = '/usr/local/bin/journal-provider-keep';
+
+    /**
+     * How often to look whether a closed driver is gone, and how long to wait between.
+     */
+    private const int GONE_TRIES = 60;
+
+    private const int GONE_MILLISECONDS = 100;
 
     public function __construct(
         private DockerService $docker,
@@ -79,6 +88,8 @@ final readonly class KeptDriverLauncher
                 }
 
                 $connection->close();
+
+                $this->waitUntilGone($start->actorId, $driver);
             }
         }
 
@@ -106,6 +117,23 @@ final readonly class KeptDriverLauncher
         $connection = new SocketConnection($this->socketOf($start->actorId, $driver));
 
         return new KeptConnection($connection, $this->kept, $start->actorId, $driver, hasSaidOpen: false);
+    }
+
+    /**
+     * Waits until a driver that was closed has ended, which removes its folder: two of them at once would hold the same
+     * session, and the second one is refused.
+     */
+    private function waitUntilGone(string $actorId, KeptDriverData $driver): void
+    {
+        $folder = $this->folderOf($actorId, $driver);
+        $tries = 0;
+
+        while (File::isDirectory($folder) && $tries < self::GONE_TRIES) {
+            clearstatcache();
+            Sleep::for(self::GONE_MILLISECONDS)->milliseconds();
+
+            $tries++;
+        }
     }
 
     /**

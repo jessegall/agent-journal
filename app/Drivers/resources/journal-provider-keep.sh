@@ -5,6 +5,8 @@
 set -euo pipefail
 
 LOOK_SECONDS=2
+# How often the provider itself is looked at, so its folder goes soon after it ended and the next one can start.
+PAUSE_SECONDS=0.2
 
 main() {
     local folder=$1 idle_seconds=$2 provider listener
@@ -26,11 +28,17 @@ main() {
 
 # Waits until the provider ended, or no turn came for that many seconds.
 wait_until_unused() {
-    local folder=$1 provider=$2 idle_seconds=$3 last_used=$SECONDS
+    local folder=$1 provider=$2 idle_seconds=$3 last_used=$SECONDS next_look=$SECONDS
+    # Nothing is ever written here: reading it with a time limit pauses without starting a program for each pause.
+    mkfifo "$folder/pause"
+    exec 5<> "$folder/pause"
     while kill -0 "$provider" 2> /dev/null; do
-        ! has_turn "$folder" || last_used=$SECONDS
-        [ "$((SECONDS - last_used))" -lt "$idle_seconds" ] || return 0
-        sleep "$LOOK_SECONDS"
+        if [ "$SECONDS" -ge "$next_look" ]; then
+            ! has_turn "$folder" || last_used=$SECONDS
+            [ "$((SECONDS - last_used))" -lt "$idle_seconds" ] || return 0
+            next_look=$((SECONDS + LOOK_SECONDS))
+        fi
+        read -r -t "$PAUSE_SECONDS" -u 5 || :
     done
 }
 
