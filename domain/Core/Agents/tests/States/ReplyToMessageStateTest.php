@@ -4,13 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Settings;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -90,6 +102,163 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->dispatch(new RemoveInboxMemberCommand($this->inboxId, $this->agent->actorId()));
 
         $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_message_during_the_turn_is_answered_within_the_allowed_tool_uses(): void
+    {
+        $this->startTurn();
+
+        $messageId = $this->write();
+
+        $announced = $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $again = $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $decisions = $this->decisionsOfToolUses($this->limit() + 1);
+
+        $this->assertStringContainsString($messageId, $announced->context->getOrElse(''));
+        $this->assertStringContainsString("next {$this->limit()} tool uses", $announced->context->getOrElse(''));
+        $this->assertStringNotContainsString('tool uses', $again->context->getOrElse(''));
+        $this->assertNotContains(HookDecision::Deny, array_slice($decisions, 0, $this->limit()));
+        $this->assertSame(HookDecision::Deny, $decisions[$this->limit()]);
+    }
+
+    public function test_reading_and_the_tools_of_the_journal_pass_while_an_answer_is_due(): void
+    {
+        $this->startTurn();
+        $this->write();
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $this->decisionsOfToolUses($this->limit());
+
+        $this->assertSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Read)->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Journal)->decision);
+    }
+
+    public function test_one_answer_to_the_newest_message_releases_the_tools(): void
+    {
+        $this->startTurn();
+        $this->write();
+
+        $newestId = $this->write();
+
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $this->decisionsOfToolUses($this->limit());
+        $this->answer($newestId);
+
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
+    }
+
+    public function test_an_answer_to_an_earlier_message_leaves_the_newest_one_owed(): void
+    {
+        $this->startTurn();
+
+        $firstId = $this->write();
+
+        $this->write();
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $this->answer($firstId);
+
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+    }
+
+    public function test_the_agent_stops_only_after_it_answered(): void
+    {
+        $this->startTurn();
+
+        $messageId = $this->write();
+
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+
+        $refused = $this->listen(HookType::StopRequested, ToolType::Other);
+
+        $this->answer($messageId);
+
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+        $this->assertStringContainsString($messageId, $refused->reason->get());
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
+    }
+
+    public function test_a_message_that_starts_a_turn_is_answered_by_the_end_of_it(): void
+    {
+        $messageId = $this->write();
+
+        $this->startTurn();
+        $this->asActor($this->agent, fn () => $this->dispatch(new ReadMessagesCommand([$this->inboxId], [$messageId => 1])));
+
+        $this->assertNotContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit() + 1));
+    }
+
+    public function test_a_message_of_another_agent_holds_no_tools(): void
+    {
+        $other = $this->agentActor();
+
+        $this->dispatch(new AddInboxMemberCommand($this->inboxId, $other->actorId()));
+        $this->startTurn();
+        $this->asActor($other, fn (): mixed => $this->inboxes()->send($this->inboxId, 'Which one?'));
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+
+        $this->assertNotContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit() + 1));
+    }
+
+    /**
+     * Starts a turn of the agent in the inbox.
+     */
+    private function startTurn(): void
+    {
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $this->agent->actorId(),
+                $this->inboxId,
+                DriverRun::hashOf('token'),
+                StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
+    }
+
+    /**
+     * Answers the message on purpose, as the agent.
+     */
+    private function answer(string $messageId): void
+    {
+        $this->asActor(
+            $this->agent,
+            fn (): mixed => $this->inboxes()->send($this->inboxId, 'The blue one.', $messageId),
+        );
+    }
+
+    /**
+     * What the agent's driver is answered for each of that many shell lines.
+     *
+     * @return list<HookDecision>
+     */
+    private function decisionsOfToolUses(int $count): array
+    {
+        return array_map(
+            fn (): HookDecision => $this->listen(HookType::ToolRequested, ToolType::Shell)->decision,
+            range(1, $count),
+        );
+    }
+
+    /**
+     * The answer to the agent's driver at the moment.
+     */
+    private function listen(HookType $moment, ToolType $toolType): HookResponse
+    {
+        $call = new HookCall($moment->value, [], $toolType);
+
+        return $this->asActor(
+            $this->agent,
+            fn (): mixed => $this->dispatch(new ListenHookCommand($this->agent->actorId(), $call)),
+        );
+    }
+
+    /**
+     * How many tools the agent may use before it answers.
+     */
+    private function limit(): int
+    {
+        return $this->app->make(Settings::class)->numberOf(ReplyToMessageState::TOOL_USES_BEFORE_REPLYING);
     }
 
     /**

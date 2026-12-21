@@ -44,7 +44,15 @@ final readonly class ReplyTriggerResolver
 
         return $assignment
             ->map($this->isActive(...))
-            ->getOrCall(static fn (): bool => Agent::query()->forActorIds([$actorId])->doesntExist());
+            ->getOrCall(fn (): bool => $this->isUser($actorId));
+    }
+
+    /**
+     * Whether the actor is a user and no agent.
+     */
+    public function isUser(string $actorId): bool
+    {
+        return Agent::query()->forActorIds([$actorId])->doesntExist();
     }
 
     /**

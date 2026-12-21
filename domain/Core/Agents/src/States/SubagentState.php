@@ -157,4 +157,12 @@ final class SubagentState extends ActorState implements ReplyOwingState
     {
         return $this->owedMessageId;
     }
+
+    /**
+     * Whether an answer on purpose to that message is the answer the agent owes: only one to the newest message is.
+     */
+    private function isAnsweredWith(string $messageId): bool
+    {
+        return $this->isOwedMessage($messageId);
+    }
 }

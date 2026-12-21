@@ -36,6 +36,11 @@ trait EndsWhenReplied
     abstract private function owedMessageId(): string;
 
     /**
+     * Whether an answer on purpose to that message of the inbox is the answer the agent owes.
+     */
+    abstract private function isAnsweredWith(string $messageId): bool;
+
+    /**
      * Ends the state once the agent ended a turn with a reply in the inbox after it took the owed message.
      *
      * @param  TurnReplyWritten  $event
@@ -68,9 +73,10 @@ trait EndsWhenReplied
      */
     public function onMessageCreated(MessageCreated $event): array
     {
-        $isOwedReply = $event->repliesToMessageId->filter($this->isOwedMessage(...))->isDefined();
+        $isOwedReply = $event->repliesToMessageId->filter($this->isAnsweredWith(...))->isDefined();
+        $isAgents = $event->writerId === $this->actorId && $event->inboxId === $this->inboxId;
 
-        if ($event->writerId === $this->actorId && $isOwedReply) {
+        if ($isAgents && $isOwedReply) {
             $this->isDone = true;
         }
 

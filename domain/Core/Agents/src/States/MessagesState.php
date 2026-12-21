@@ -180,6 +180,7 @@ final class MessagesState extends ActorState
             'inboxId' => $event->inboxId,
             'messageId' => $event->messageId,
             'number' => $event->number,
+            'isUrgent' => $this->isUrgent($event),
         ], $this->actorId);
     }
 
@@ -237,6 +238,21 @@ final class MessagesState extends ActorState
     private function assignmentBriefedBy(MessageCreated $event): Option
     {
         return $this->assignments->activeBetween($event->inboxId, $event->writerId, $this->actorId);
+    }
+
+    /**
+     * Whether a user wrote the message in the chat while the agent works there. One the agent has read already is the
+     * prompt the user typed in the agent's terminal, which the end of the turn answers.
+     */
+    private function isUrgent(MessageCreated $event): bool
+    {
+        if (! $this->worksIn($event->inboxId) || ! $this->triggers->isUser($event->writerId)) {
+            return false;
+        }
+
+        $unread = MessageFilters::inInbox($event->inboxId)->unreadBy($this->actors->actorOf($this->actorId));
+
+        return $this->inboxes->messageHeaders($unread->only($event->messageId))->isNotEmpty();
     }
 
     /**

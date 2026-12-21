@@ -17,6 +17,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Message;
@@ -151,7 +152,10 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $sent = $this->asActor($chat->owner_id, fn () => $inboxes->send($chat->inbox_id, 'Call it notes.'));
 
-        $this->asActor($chat->agent_actor_id, fn () => $inboxes->findMessageById($sent->id));
+        $this->asActor($chat->agent_actor_id, function () use ($inboxes, $chat, $sent): void {
+            $inboxes->findMessageById($sent->id);
+            $inboxes->addReaction($chat->inbox_id, $sent->id, Reaction::ThumbsUp);
+        });
 
         $texts->add($origin, RunTextPieceData::new('last', 1, 'Now it is called notes.'));
 

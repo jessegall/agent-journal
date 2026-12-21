@@ -5,23 +5,41 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Models\Actor;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Behaviours\ToolUseCountdown;
+use App\Engine\States\Concerns\CountsToolUses;
+use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\ToolUseCounter;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
+use Generator;
 use Override;
 
 /**
  * The answer an agent owes to one message, from its arrival until a reply covers it, the agent answers it on purpose or
- * reacts to it, or the message or the agent's place in its inbox is gone.
+ * reacts to it, or the message or the agent's place in its inbox is gone. A user's message that comes while the agent
+ * works has to be answered within a few tool uses and before the agent stops; its tools and its stop are refused until
+ * it is.
  */
 #[State(Actor::class, 'agents.reply_to_message', uniqueBy: new Some(['inboxId', 'messageId']))]
-final class ReplyToMessageState extends ActorState implements ReplyOwingState
+final class ReplyToMessageState extends ActorState implements ReplyOwingState, ToolUseCounter
 {
+    use CountsToolUses;
     use EndsWhenReplied;
+
+    /**
+     * The tool uses before replying.
+     */
+    public const string TOOL_USES_BEFORE_REPLYING = 'agents.tool_uses_before_replying';
 
     /**
      * The inbox of the message.
@@ -44,12 +62,86 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState
     public bool $isDone = false;
 
     /**
+     * Whether a user wrote the message in the chat while the agent worked, so it is not left for the end of the turn.
+     */
+    public bool $isUrgent = false;
+
+    /**
+     * Whether the agent was given the number of tool uses it has left.
+     */
+    public bool $isAnnounced = false;
+
+    public function __construct(private readonly Settings $settings) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function behaviours(): array
+    {
+        $refusal = __('agents.prompts.reply_first', [
+            'number' => $this->number,
+            'message' => $this->messageId,
+        ]);
+
+        return [new ToolUseCountdown($this, $this->limit(), $refusal)];
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     public function isFinished(): bool
     {
         return $this->isDone;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isCounting(): bool
+    {
+        return $this->isUrgent && $this->isTaken && ! $this->isDone;
+    }
+
+    // ----------[ Hooks ]----------
+
+    /**
+     * Gives the agent, once, the number of tool uses within which it has to answer.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, ContextLine>
+     */
+    #[Hook(HookType::ToolFinished)]
+    public function onToolFinished(HookCall $call): Generator
+    {
+        if ($this->isUrgent && ! $this->isAnnounced) {
+            $this->isAnnounced = true;
+
+            yield new ContextLine(__('agents.prompts.reply_within', [
+                'number' => $this->number,
+                'message' => $this->messageId,
+                'limit' => $this->limit(),
+            ]));
+        }
+    }
+
+    /**
+     * Keeps the agent working while a user's message it got during its turn has no answer.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, StateResponse>
+     */
+    #[Hook(HookType::StopRequested)]
+    public function onStopRequested(HookCall $call): Generator
+    {
+        if ($this->isCounting()) {
+            yield StateResponse::deny(__('agents.prompts.reply_before_stop', [
+                'number' => $this->number,
+                'message' => $this->messageId,
+            ]));
+        }
     }
 
     // ----------[ Events ]----------
@@ -92,5 +184,22 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState
     private function owedMessageId(): string
     {
         return $this->messageId;
+    }
+
+    /**
+     * Whether an answer on purpose to that message is the answer the agent owes: one to this message, or to a later one
+     * once the agent took this one, so one answer can cover several messages.
+     */
+    private function isAnsweredWith(string $messageId): bool
+    {
+        return $this->isOwedMessage($messageId) || ($this->isTaken && $messageId > $this->messageId);
+    }
+
+    /**
+     * How many tools the agent may use before it has to answer.
+     */
+    private function limit(): int
+    {
+        return $this->settings->numberOf(self::TOOL_USES_BEFORE_REPLYING);
     }
 }

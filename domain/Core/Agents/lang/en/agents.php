@@ -241,6 +241,9 @@ return [
     'settings.offline_after.description' => 'An agent that does nothing for this long shows as offline, and the container it worked in stops, if it has one.',
     'settings.offline_after.label' => 'Offline after',
     'settings.offline_after.unit' => 'minutes',
+    'settings.reply_within.description' => 'When you write to an agent while it works, it must answer within this many steps. After that its commands and changes wait until it has answered.',
+    'settings.reply_within.label' => 'Answer your message within',
+    'settings.reply_within.unit' => 'steps',
     'settings.unit' => 'steps',
 
     // ----------[ Title ]----------

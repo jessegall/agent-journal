@@ -206,6 +206,13 @@ final readonly class AgentsDomain implements Domain
                 5,
                 __('agents.settings.unit'),
             ),
+            SettingDeclaration::number(
+                ReplyToMessageState::TOOL_USES_BEFORE_REPLYING,
+                __('agents.settings.reply_within.label'),
+                __('agents.settings.reply_within.description'),
+                10,
+                __('agents.settings.reply_within.unit'),
+            ),
             ...DisposableAgentSettings::declarations(),
         ];
     }
