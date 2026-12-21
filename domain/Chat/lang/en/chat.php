@@ -266,7 +266,7 @@ return [
 
     'command_card.failed_after' => 'Failed after :time',
     'command_card.label' => 'Command',
-    'command_card.nothing_printed' => 'No output yet',
+    'command_card.nothing_printed' => 'No output',
     'command_card.output_when_ended' => 'Output available when finished',
     'command_card.stop' => 'Stop',
     'command_card.stopped_after' => 'Stopped after :time',
@@ -407,7 +407,7 @@ return [
     // ----------[ Layout Of ]----------
 
     'layout_of.input_label' => 'Input',
-    'layout_of.no_output_text' => 'No output yet',
+    'layout_of.no_output_text' => 'No output',
     'layout_of.offline_command' => 'journal chat :chat',
     'layout_of.offline_notice' => 'This chat\'s terminal is offline. Run this in the project\'s folder to continue it:',
     'layout_of.output_label' => 'Output',
