@@ -32,6 +32,9 @@ return [
     'actions.folder_unlinked' => 'The folder is unlinked.',
     'actions.keep_files' => 'Keep files',
     'actions.label' => 'New project',
+    'actions.letters' => 'Change letters',
+    'actions.letters_label' => 'Letters before the number of its tasks',
+    'actions.letters_submit' => 'Save letters',
     'actions.link' => 'Link folder',
     'actions.make_place' => 'Create folder',
     'actions.making_place' => 'Creating folder…',
@@ -284,6 +287,7 @@ return [
     'mcp.tools.update.folder.description' => 'The full path of its folder on the host.',
     'mcp.tools.update.name.description' => 'The project\'s name.',
     'mcp.tools.update.project.description' => 'The id of the project.',
+    'mcp.tools.update.short_name.description' => 'The 2 to 5 capitals or digits that stand before the number of its tasks, such as AJ.',
 
     // ----------[ Menus ]----------
 
@@ -410,6 +414,7 @@ return [
     'project_delete_dialog.backups' => '{0} No backup.|{1} 1 backup is kept.|[2,*] :count backups are kept.',
     'project_delete_dialog.line' => 'The agents below stop working in it, and everything listed below is deleted. Backups and folders on your machine stay.',
     'project_delete_dialog.no_agent' => 'No agents in this project.',
+    'project_delete_dialog.no_project' => 'No project',
     'project_delete_dialog.volume' => 'Only in “:files”',
 
     // ----------[ Reader ]----------
@@ -485,6 +490,7 @@ return [
     'refused.folder_locked_by' => ':name is working in this folder. Use a separate copy, or wait until it is done.',
     'refused.folder_preparing' => 'The folder is still being prepared. The agent starts when it is ready.',
     'refused.host_folders_unavailable' => 'Folders on this server cannot be used here. Clone, import or transfer the project instead.',
+    'refused.letters_taken' => 'Another project has the letters :letters already. Choose others.',
     'refused.link_code_refused' => 'This link has expired or was already used. Create a new one on the project page.',
     'refused.loss_needs_user' => 'This project has unsaved work that would be lost. Review and confirm the delete on the project page.',
     'refused.machine_offline' => 'The computer with this folder is offline. Turn it on and try again.',
@@ -714,6 +720,7 @@ return [
 
     'page.about.added' => 'Added',
     'page.about.added_by' => 'Added by',
+    'page.about.letters' => 'Letters',
     'page.about.number' => 'Number',
     'page.about.title' => 'About',
     'page.agents.none' => 'No agent works in this project. Start a chat, and choose who works in it.',

@@ -7,14 +7,15 @@ import { translate } from "@shared/translate";
 
 /**
  * A field in which any number of options can be chosen, each a chip that is pressed while it is chosen. While none is,
- * the placeholder says what that means. Many options come with a search and scroll in a box of their own.
+ * the placeholder says what that means. Many options come with a search and scroll in a box of their own; those with a
+ * group stand under its name.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     label: string;
-    options: readonly { value: string; label: string }[];
+    options: readonly { value: string; label: string; group?: string }[];
     placeholder?: string;
     hint?: string | null;
     error?: string;
@@ -36,6 +37,15 @@ const shown = computed(() =>
     props.options.filter((option) => option.label.toLowerCase().includes(words.value.trim().toLowerCase())),
 );
 
+const groups = computed(() =>
+    [...new Set(shown.value.map((option) => option.group))].map((name) => ({
+        name,
+        options: shown.value.filter((option) => option.group === name),
+    })),
+);
+
+const isGrouped = computed(() => props.options.some((option) => option.group));
+
 // ----------[ Methods ]----------
 
 function toggle(value: string): void {
@@ -55,16 +65,30 @@ function toggle(value: string): void {
                     :label="translate('core.frontend.form.choice_field.search', { value: label.toLowerCase() })"
                 />
             </template>
-            <div class="flex flex-wrap gap-1.5" :class="{ 'max-h-36 overflow-y-auto': isSearched }">
-                <template v-for="option in shown" :key="option.value">
-                    <ChipButton
-                        size="md"
-                        :pressed="chosen.includes(option.value)"
-                        :data-choice="option.value"
-                        @click="toggle(option.value)"
-                    >
-                        {{ option.label }}
-                    </ChipButton>
+            <div
+                class="flex flex-col gap-3"
+                :class="{ 'overflow-y-auto': isSearched, 'max-h-36': isSearched && !isGrouped, 'max-h-64': isGrouped }"
+            >
+                <template v-for="group in groups" :key="group.name ?? ''">
+                    <div class="flex flex-wrap gap-1.5">
+                        <template v-if="group.name">
+                            <p class="w-full text-small text-text-3" data-choice-group>
+                                {{ group.name }}
+                                <span class="tabular-nums">{{ group.options.length }}</span>
+                            </p>
+                        </template>
+                        <template v-for="option in group.options" :key="option.value">
+                            <ChipButton
+                                size="md"
+                                class="max-w-full"
+                                :pressed="chosen.includes(option.value)"
+                                :data-choice="option.value"
+                                @click="toggle(option.value)"
+                            >
+                                <span class="truncate">{{ option.label }}</span>
+                            </ChipButton>
+                        </template>
+                    </div>
                 </template>
             </div>
             <template v-if="chosen.length === 0 && placeholder">

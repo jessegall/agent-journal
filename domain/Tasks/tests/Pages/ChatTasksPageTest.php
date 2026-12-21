@@ -148,7 +148,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->assertSame([false, false, false, false, true, true], array_column($groups, 'isFolded'));
         $this->assertStringContainsString('Half way.', $items[0]['line']);
-        $this->assertNull($items[3]['line']);
+        $this->assertSame('Tester', $items[3]['line']);
 
         $page->assertInertia(fn (AssertableInertia $inertia) => $inertia
             ->has('layout.openPanel.endedNotice.title')

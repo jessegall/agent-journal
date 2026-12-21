@@ -587,4 +587,24 @@ final class TerminalChat extends RootModel
     {
         $query->where('start_code', $startCode);
     }
+
+    /**
+     * Limits the query to the chat the run was in the terminal of: its last run, or an earlier one in the same folder.
+     *
+     * @param  Builder<self>  $query
+     * @param  DriverRun  $run
+     */
+    #[Scope]
+    protected function ofRunInTerminal(Builder $query, DriverRun $run): void
+    {
+        $query->where(static function (Builder $matching) use ($run): void {
+            $matching->where('driver_run_id', $run->id);
+
+            foreach ($run->working_folder as $folder) {
+                $matching->orWhere(static fn (Builder $earlier) => $earlier
+                    ->where('agent_actor_id', $run->actor_id)
+                    ->whereHas('driverRun', static fn (Builder $last) => $last->where('working_folder', $folder)));
+            }
+        });
+    }
 }

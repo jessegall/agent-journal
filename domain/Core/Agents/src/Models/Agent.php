@@ -116,6 +116,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> main()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> nativeChildOf(Agent $parent, string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -772,6 +773,17 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     protected function forActorIds(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
+    }
+
+    /**
+     * Limits the query to the agents no other agent started.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function main(Builder $query): void
+    {
+        $query->whereNull('parent_id');
     }
 
     /**

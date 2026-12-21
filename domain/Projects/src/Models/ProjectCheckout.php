@@ -35,6 +35,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -450,6 +451,20 @@ final class ProjectCheckout extends RootModel
     protected function withStatus(Builder $query, ProjectCheckoutStatus $status): void
     {
         $query->where('status', $status);
+    }
+
+    /**
+     * Limits the query to the checkout the run mounted, also when the run or the checkout ended since.
+     *
+     * @param  Builder<self>  $query
+     * @param  DriverRun  $run
+     */
+    #[Scope]
+    protected function mountedBy(Builder $query, DriverRun $run): void
+    {
+        $query->whereKey([...$run->folder_key->map(
+            static fn (string $key): string => Str::before($key, self::GENERATION_MARK),
+        )]);
     }
 
     /**

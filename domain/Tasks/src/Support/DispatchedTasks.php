@@ -36,6 +36,8 @@ final readonly class DispatchedTasks implements DispatchedTaskSource
 
         $this->access->assertMayHandOver($parent, $task);
 
+        $this->access->assertWorksInProjectOf($parent, $task);
+
         $task->assertNotEnded();
 
         return $task->id;

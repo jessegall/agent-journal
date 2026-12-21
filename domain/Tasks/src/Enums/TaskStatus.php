@@ -87,6 +87,14 @@ enum TaskStatus: string
     }
 
     /**
+     * Whether somebody works on the task now, or tries what was done.
+     */
+    public function isWorkedOn(): bool
+    {
+        return $this === self::Started || $this === self::Testing;
+    }
+
+    /**
      * Whether somebody works on the task or waits to go on with it, so it needs a holder.
      */
     public function isInHand(): bool

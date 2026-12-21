@@ -460,6 +460,7 @@ readonly note: string | null,
 readonly isUnavailable: boolean,
 readonly icon: Icon | null,
 readonly dialog: DialogReferenceData | null,
+readonly group?: string,
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
 export type CursorPaginator<TKey, TValue> = {
@@ -502,6 +503,7 @@ readonly title: string,
 readonly line: string,
 readonly sections: ReaderSectionData[],
 readonly deleteAction: PageActionData,
+readonly choice: CreationFieldData | null,
 };
 export type DeliveryMethod = 'typing' | 'channel' | 'background_hook' | 'queue';
 export type DeveloperSettingsPage = {
@@ -1102,6 +1104,10 @@ readonly targetType: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
+export type ListFilterGroupData = {
+readonly title: string,
+readonly choices: PageLinkData[],
+};
 export type ListFiltersData = {
 readonly listHref: string,
 readonly choices: PageLinkData[],
@@ -1109,6 +1115,8 @@ readonly search: ListSearchData | null,
 readonly noneHere: PageNoticeData | null,
 readonly filterLabel: string,
 readonly removeLabel: string,
+readonly clearHref: string,
+readonly groups: ListFilterGroupData[],
 };
 export type ListFrameData = {
 readonly title: string,
@@ -1706,6 +1714,7 @@ readonly label: string,
 readonly value: string,
 readonly isCopyable: boolean,
 readonly isTime: boolean,
+readonly href?: string,
 };
 export type ReaderLineData = {
 readonly text: string,

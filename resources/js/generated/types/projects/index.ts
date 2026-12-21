@@ -96,6 +96,7 @@ readonly reservedBytes: number,
 };
 export type DeleteProjectData = {
 readonly agreedDigest: string | null,
+readonly destination: string | null,
 };
 export type DeleteProjectStorageData = {
 readonly agreedDigest: string,
@@ -591,6 +592,7 @@ readonly actorId: string,
 readonly joinedProjectId: string | null,
 readonly number: number,
 readonly name: string,
+readonly shortName: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly isDockerAllowed: boolean,
@@ -926,6 +928,7 @@ export type UpdateProjectData = {
 readonly name?: string,
 readonly folder?: string,
 readonly remote?: string,
+readonly shortName?: string,
 };
 export type UpdateProjectLinkData = {
 readonly choice: ProjectLinkChoice,

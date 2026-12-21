@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Http\Enums\StateTone;
 use Domain\Chat\Enums\ChatAgentStatus;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Http\Support\ProjectDeletionReader;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
@@ -49,6 +50,10 @@ final class TerminalProjectAgentsTest extends EngineTestCase
                 __('projects.page.moments.started', ['name' => $name]),
             )));
 
+        $working = $this->app->make(WorkingProjectReader::class);
+
+        $this->assertSame($chat->project_id, $working->projectOf($chat->agent_actor_id)->get());
+
         $project = Project::query()->findOrFail($chat->project_id);
 
         $this->assertStringContainsString(
@@ -75,6 +80,8 @@ final class TerminalProjectAgentsTest extends EngineTestCase
             ->where('sections.facts', [])
             ->missing('sections.agents')
             ->missing('sections.chats'));
+
+        $this->assertTrue($working->projectOf($chat->agent_actor_id)->isEmpty());
     }
 
     public function test_a_terminal_that_waits_to_go_on_with_a_chat_can_be_allowed_on_the_page_of_its_project(): void

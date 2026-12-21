@@ -23,29 +23,42 @@ use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Delegation\DelegationDomain;
+use Domain\Projects\Events\ProjectFolderLinked;
+use Domain\Projects\ProjectsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
+use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\GiveTaskToSubagent\GiveTaskToSubagentCommand;
+use Domain\Tasks\Commands\JoinTasksOfProject\JoinTasksOfProjectCommand;
+use Domain\Tasks\Commands\MoveTask\MoveTaskCommand;
+use Domain\Tasks\Commands\MoveTasksOfProject\MoveTasksOfProjectCommand;
 use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
+use Domain\Tasks\Commands\UndoTaskProjects\UndoTaskProjectsCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Http\ChatTaskSource;
+use Domain\Tasks\Http\Extensions\ProjectTasksPart;
+use Domain\Tasks\Http\Extensions\TaskPlaceReaderExtension;
 use Domain\Tasks\Http\Menus\AgentTasksMenuExtension;
+use Domain\Tasks\Http\Menus\ProjectTasksMenuExtension;
+use Domain\Tasks\Http\Menus\TaskReferenceMenuExtension;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
 use Domain\Tasks\Http\Pages\ChatTaskPage;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
+use Domain\Tasks\Http\Pages\ProjectTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\TaskPanelItemSource;
+use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
 use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedWork;
 use Domain\Tasks\Listeners\TellWorkerOfComments;
@@ -56,20 +69,23 @@ use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
+use Domain\Tasks\Mcp\Tools\MoveTaskTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Scripting\StatusEnum;
 use Domain\Tasks\Scripting\TaskCreatedTrigger;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\DispatchedTasks;
+use Domain\Tasks\Support\ProjectTasks;
 use Override;
 
 /**
  * The Tasks domain: units of work and their logs.
  */
 #[Registers(
-    models: ['task' => Task::class],
+    models: ['task' => Task::class, 'task_project_choice' => TaskProjectChoice::class],
     commands: [
         CreateTaskCommand::class,
         UpdateTaskCommand::class,
@@ -79,6 +95,11 @@ use Override;
         AssignTaskCommand::class,
         GiveTaskToSubagentCommand::class,
         ReturnTasksCommand::class,
+        MoveTaskCommand::class,
+        MoveTasksOfProjectCommand::class,
+        ChooseTaskProjectsCommand::class,
+        UndoTaskProjectsCommand::class,
+        JoinTasksOfProjectCommand::class,
         CreateTaskLogCommand::class,
     ],
     tools: [
@@ -86,6 +107,7 @@ use Override;
         CreateTaskTool::class,
         UpdateTaskTool::class,
         AssignTaskTool::class,
+        MoveTaskTool::class,
         DeleteTaskTool::class,
         CreateTaskLogTool::class,
     ],
@@ -94,6 +116,7 @@ use Override;
         TasksIndexPage::class,
         TaskShowPage::class,
         ActorTasksPage::class,
+        ProjectTasksPage::class,
         ChatTasksPage::class,
         ChatTaskPage::class,
     ],
@@ -107,6 +130,11 @@ use Override;
         TaskPanelItemSource::class,
         AgentTasksMenuExtension::class,
         DispatchedTasks::class,
+        ProjectTasks::class,
+        ProjectTasksMenuExtension::class,
+        ProjectTasksPart::class,
+        TaskPlaceReaderExtension::class,
+        TaskReferenceMenuExtension::class,
     ],
 )]
 final readonly class TasksDomain implements Domain
@@ -136,7 +164,7 @@ final readonly class TasksDomain implements Domain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [InboxesDomain::class, AgentsDomain::class],
+            required: [InboxesDomain::class, AgentsDomain::class, ProjectsDomain::class],
             optional: [ChatDomain::class, CommentsDomain::class, DelegationDomain::class, ScriptsDomain::class],
         );
     }
@@ -152,9 +180,10 @@ final readonly class TasksDomain implements Domain
             InboxArchived::class => [ReturnTasksOfEndedWork::class],
             InboxDeleted::class => [ReturnTasksOfEndedWork::class],
             InboxMemberRemoved::class => [ReturnTasksOfEndedWork::class],
+            ProjectFolderLinked::class => [JoinTasksOfLinkedProject::class],
             TaskDeleted::class => [WithdrawTaskNotice::class],
             TaskEnded::class => [WithdrawTaskNotice::class],
-            TaskHolderChanged::class => [WithdrawTaskNotice::class],
+            TaskHolderChanged::class => [WithdrawTaskNotice::class, TellWorkerOfComments::class],
             TaskLogCreated::class => [TellWorkerOfComments::class],
             UserDeleted::class => [ReleaseTasksOfDeletedHolder::class],
         ];

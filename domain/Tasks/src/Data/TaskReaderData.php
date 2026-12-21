@@ -45,7 +45,7 @@ final class TaskReaderData extends RecordReaderData
      */
     private static function metaOf(Task $task): string
     {
-        return __('tasks.from_task.with_meta', ['number' => $task->number]);
+        return __('tasks.from_task.with_meta', ['number' => $task->label()]);
     }
 
     /**

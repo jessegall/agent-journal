@@ -14,10 +14,12 @@ use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -29,6 +31,7 @@ use Domain\Comments\Attributes\TakesComments;
 use Domain\Comments\Contracts\HasWorkers;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
+use Domain\Projects\Models\Project;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\TaskActionsData;
@@ -45,6 +48,9 @@ use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
+use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
+use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
 use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -66,6 +72,9 @@ use Override;
  * @property string $actor_id
  * @property ClearableOption<string> $holder_actor_id
  * @property bool $needs_holder
+ * @property ClearableOption<string> $project_id
+ * @property bool $is_project_known
+ * @property int $project_changes
  * @property int $number
  * @property string $title
  * @property ClearableOption<string> $brief
@@ -104,6 +113,7 @@ use Override;
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskEvent::class)]
+#[Dialog(GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
 #[Mentionable(['task'], [
     'number' => ColumnMatch::Number,
@@ -114,7 +124,10 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
 {
     use BelongsToOneActor;
     use MatchesNumber;
-    use MatchesWords;
+    use MatchesWords {
+        holdingWordsIn as protected partsHoldingWords;
+        namedFirst as protected titledFirst;
+    }
     use TaskRelationApi;
 
     /**
@@ -131,6 +144,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         'status' => TaskStatus::Open,
         'priority' => TaskPriority::Normal->value,
         'needs_holder' => false,
+        'is_project_known' => true,
+        'project_changes' => 0,
     ];
 
     /**
@@ -147,6 +162,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             'holder_actor_id' => ClearableOption::class,
             'needs_holder' => 'boolean',
             'started_at' => ClearableOption::class,
+            'project_id' => ClearableOption::class,
+            'is_project_known' => 'boolean',
         ];
     }
 
@@ -157,14 +174,17 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      *
      * @param  Actor  $actor  who makes it
      * @param  Option<Actor>  $holder  who has it; none for anyone
+     * @param  Option<string>  $projectId  the project it is for; none for a task outside every project
      * @param  CreateTaskData  $data
      */
-    public static function create(Actor $actor, Option $holder, CreateTaskData $data): self
+    public static function create(Actor $actor, Option $holder, Option $projectId, CreateTaskData $data): self
     {
         $task = new self();
 
         $task->setActor($actor);
         $task->setHolder($holder);
+
+        $task->project_id = $projectId->getOrElse(null);
         $task->fillFromData($data);
 
         $task->save();
@@ -206,9 +226,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
 
         $previousHolderId = $this->holder_actor_id;
 
-        if ($this->status === TaskStatus::Started || $this->status === TaskStatus::Testing) {
-            $this->status = TaskStatus::Open;
-        }
+        $this->stopWork();
 
         $this->needs_holder = false;
 
@@ -217,6 +235,60 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->saveChange();
 
         $this->raise(new TaskHolderChanged($this->id, $previousHolderId));
+    }
+
+    /**
+     * Moves the task to the project, or outside every project. One that was worked on is open again, as the work would go on
+     * in the wrong folder; moving it to where it is changes nothing.
+     *
+     * @param  Option<string>  $projectId
+     */
+    public function moveTo(Option $projectId): void
+    {
+        $isThere = $this->project_id->isSameAs($projectId);
+
+        if ($isThere && $this->is_project_known) {
+            return;
+        }
+
+        if (! $isThere) {
+            $this->stopWork();
+        }
+
+        $this->putIn($projectId);
+    }
+
+    /**
+     * Puts the task in the project that holds the folder of its own, where the work goes on as it was.
+     */
+    public function joinProject(string $holdingProjectId): void
+    {
+        $this->putIn(new Some($holdingProjectId));
+    }
+
+    /**
+     * Writes down the project a user chose for a task from before tasks had one; work on it goes on as it was.
+     *
+     * @param  Option<string>  $projectId  none for a task outside every project
+     */
+    public function chooseProject(Option $projectId): void
+    {
+        $this->putIn($projectId);
+    }
+
+    /**
+     * Leaves the task without a chosen project again, as before the user chose one.
+     */
+    public function forgetProject(): void
+    {
+        $this->project_id->clear();
+
+        $this->is_project_known = false;
+        $this->project_changes += 1;
+
+        $this->unsetRelation('project');
+
+        $this->saveChange();
     }
 
     /**
@@ -253,6 +325,16 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The project the task is for.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
 
     /**
      * The actor that has the task.
@@ -313,6 +395,14 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     public function isWith(Option $holder): bool
     {
         return $holder->map($this->isHeldBy(...))->getOrElse($this->holder_actor_id->isEmpty() && ! $this->needs_holder);
+    }
+
+    /**
+     * Whether nobody works on the task yet, though it has a holder that may.
+     */
+    public function waitsToBegin(): bool
+    {
+        return $this->status->is(TaskStatus::Open) && $this->holder_actor_id->isDefined();
     }
 
     /**
@@ -377,6 +467,30 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
+     * The number of the task, behind the letters of its project when it has one: AJ-164.
+     */
+    public function label(): string
+    {
+        return Option::fromValue($this->project)
+            ->map(fn (Project $project): string => "{$project->short_name}-{$this->number}")
+            ->getOrElse((string) $this->number);
+    }
+
+    /**
+     * The name of the project the task is for, that it has none, or that nobody chose it yet.
+     */
+    public function projectName(): string
+    {
+        if (! $this->is_project_known) {
+            return __('tasks.project.unknown');
+        }
+
+        return Option::fromValue($this->project)
+            ->map(static fn (Project $project): string => $project->name)
+            ->getOrElse(__('tasks.project.none'));
+    }
+
+    /**
      * The task as an agent reads it: its number, its title and its id.
      */
     public function nameForAgents(): string
@@ -408,7 +522,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'tasks.show', "#{$this->number} {$this->title}")->withLine($this->status->value);
+        return SearchHit::of($this, 'tasks.show', "{$this->label()} {$this->title}")->withLine($this->status->value);
     }
 
     /**
@@ -502,6 +616,32 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Internals ]----------
 
     /**
+     * Puts a task somebody works on back to open.
+     */
+    private function stopWork(): void
+    {
+        if ($this->status->isWorkedOn()) {
+            $this->status = TaskStatus::Open;
+        }
+    }
+
+    /**
+     * Writes down the project of the task, which is known from then on.
+     *
+     * @param  Option<string>  $projectId
+     */
+    private function putIn(Option $projectId): void
+    {
+        $this->project_id = $projectId->getOrElse(null);
+        $this->is_project_known = true;
+        $this->project_changes += 1;
+
+        $this->unsetRelation('project');
+
+        $this->saveChange();
+    }
+
+    /**
      * Saves the task and says that it changed.
      */
     private function saveChange(): void
@@ -580,6 +720,162 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $query->where(static fn (Builder $tasks): Builder => $tasks
             ->whereNotIn('holder_actor_id', $actorIds)
             ->orWhereNull('holder_actor_id'));
+    }
+
+    /**
+     * Keeps the unfinished tasks whose holder is gone, which only a user gives to somebody.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function needingHolder(Builder $query): void
+    {
+        $query->where('needs_holder', true)->whereNotIn('status', TaskStatus::endedCases());
+    }
+
+    /**
+     * Keeps the tasks left to anyone, which still wait for somebody to start them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forAnyone(Builder $query): void
+    {
+        $query->whereNull('holder_actor_id')->where('needs_holder', false);
+    }
+
+    /**
+     * Keeps the tasks of the project.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function ofProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Keeps the tasks an agent that works in the project can go on with there: those of the project, and those put outside
+     * every project on purpose.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $projectId  the project the agent works in; none while it works in none
+     */
+    #[Scope]
+    protected function workableIn(Builder $query, Option $projectId): void
+    {
+        $query->where('is_project_known', true)->where(static fn (Builder $tasks): Builder => $tasks
+            ->whereNull('project_id')
+            ->orWhereIn('project_id', [...$projectId]));
+    }
+
+    /**
+     * Keeps the tasks of another project than the one the agent works in.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $projectId  the project the agent works in; none while it works in none
+     */
+    #[Scope]
+    protected function ofOtherProjects(Builder $query, Option $projectId): void
+    {
+        $query->whereNotNull('project_id')->whereNotIn('project_id', [...$projectId]);
+    }
+
+    /**
+     * Leaves out the tasks of another project than the one the agent works in.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $projectId  the project the agent works in; none while it works in none
+     */
+    #[Scope]
+    protected function notOfOtherProjects(Builder $query, Option $projectId): void
+    {
+        $query->where(static fn (Builder $tasks): Builder => $tasks
+            ->whereNull('project_id')
+            ->orWhereIn('project_id', [...$projectId]));
+    }
+
+    /**
+     * Keeps the tasks whose title holds the words, and the one whose number they name.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $words
+     */
+    #[Scope]
+    protected function containingWords(Builder $query, string $words): void
+    {
+        $query->holdingWordsIn([self::WORDS_COLUMN], $words);
+    }
+
+    /**
+     * Keeps the tasks that hold the words in one of the attributes, and the one whose number they name.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $attributes
+     * @param  string  $words
+     */
+    #[Scope]
+    protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
+    {
+        $query->where(static function (Builder $matching) use ($attributes, $words): void {
+            $matching->where(static fn (Builder $holding) => $holding->scopes(['partsHoldingWords' => [$attributes, $words]]));
+
+            foreach (self::numberNamedBy($words) as $number) {
+                $matching->orWhere('number', $number);
+            }
+        });
+    }
+
+    /**
+     * Puts the task whose number the words name first, then those whose title holds them.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $words
+     */
+    #[Scope]
+    protected function namedFirst(Builder $query, string $words): void
+    {
+        foreach (self::numberNamedBy($words) as $number) {
+            $query->orderByRaw('case when number = ? then 0 else 1 end', [$number]);
+        }
+
+        $query->scopes(['titledFirst' => [$words]]);
+    }
+
+    /**
+     * The number the words name a task by: 164, #164 or task 164.
+     *
+     * @return Option<int>
+     */
+    private static function numberNamedBy(string $words): Option
+    {
+        $isNumber = preg_match('/^(?:task\s+)?#?(\d{1,9})$/i', trim($words), $found) === 1;
+
+        return Option::fromValue($isNumber ? (int) $found[1] : null);
+    }
+
+    /**
+     * Keeps the tasks put outside every project on purpose.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofNoProject(Builder $query): void
+    {
+        $query->whereNull('project_id')->where('is_project_known', true);
+    }
+
+    /**
+     * Keeps the tasks nobody said the project of yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofUnknownProject(Builder $query): void
+    {
+        $query->where('is_project_known', false);
     }
 
     /**

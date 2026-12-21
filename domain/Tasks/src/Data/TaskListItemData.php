@@ -21,11 +21,11 @@ final class TaskListItemData extends ListPageItemData
         $href = route('tasks.show', $task->id);
 
         $label = __('tasks.list_item.from_task.label', [
-            'number' => $task->number,
+            'number' => $task->label(),
             'title' => $task->title,
         ]);
 
-        $standing = $task->standing();
+        $standing = implode(' · ', [$task->standing(), $task->holderName()]);
 
         $item = self::of($task->id, $label, Icon::Todos, $href)->withLine($standing);
 

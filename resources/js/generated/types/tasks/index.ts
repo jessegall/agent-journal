@@ -56,6 +56,11 @@ conversation?: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ChooseTaskProjectsData = {
+readonly proposed: string[],
+readonly project: string,
+readonly others: string[],
+};
 export type CreateTaskData = {
 readonly title: string,
 readonly brief: string | null,
@@ -63,6 +68,7 @@ readonly priority: number,
 readonly complexity: string | null,
 readonly messages: string[],
 readonly holder: string | null,
+readonly project: string | null,
 };
 export type CreateTaskLogData = {
 readonly text: string,
@@ -85,7 +91,20 @@ readonly number: number,
 readonly title: string,
 readonly href: string,
 };
-export type HandoverReason = 'given' | 'work_over';
+export type MoveTaskData = {
+readonly project: string,
+};
+export type ProjectTasksPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type TaskActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -142,6 +161,7 @@ export type TaskLogView = {
 readonly lineCount: number,
 readonly isImportantOnly: boolean,
 };
+export type TaskNews = 'given' | 'work_over' | 'moved';
 export type TaskNotice = {
 readonly agentActorId: string,
 readonly taskId: string,
@@ -168,6 +188,13 @@ readonly lineType: string | null,
 readonly section: string | null,
 };
 export type TaskPriority = 10 | 20 | 30 | 40;
+export type TaskProjectChoiceResource = {
+readonly id: string,
+readonly actorId: string,
+readonly taskChanges: Record<string, number>,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type TaskReaderData = {
 readonly title: string,
 readonly icon?: Icon,
@@ -200,7 +227,10 @@ export type TaskResource = {
 readonly id: string,
 readonly actorId: string,
 readonly holderActorId: string | null,
+readonly projectId: string | null,
 readonly needsHolder: boolean,
+readonly isProjectKnown: boolean,
+readonly projectChanges: number,
 readonly number: number,
 readonly title: string,
 readonly brief: string | null,
@@ -278,4 +308,4 @@ readonly outcome?: string,
 readonly priority?: number,
 readonly complexity?: number,
 };
-export type WhoseTasks = 'own' | 'subagents' | 'others';
+export type WhoseTasks = 'own' | 'subagents' | 'project' | 'others';

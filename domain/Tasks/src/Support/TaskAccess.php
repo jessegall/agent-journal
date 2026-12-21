@@ -10,6 +10,7 @@ use App\Engine\Actors\UserActorType;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
@@ -24,6 +25,7 @@ final readonly class TaskAccess
         private UserActorType $users,
         private AgentsApi $agents,
         private ActorNameReader $names,
+        private WorkingProjectReader $projects,
     ) {}
 
     /**
@@ -40,7 +42,7 @@ final readonly class TaskAccess
         $holderId = $task->holder_actor_id->getOrThrow(TaskRefused::untaken($task));
 
         if ($holderId !== $actor->actorId() && ! $this->isAbove($actor, $holderId)) {
-            throw TaskRefused::heldByAnother($task->number, $this->names->nameOf($holderId));
+            throw TaskRefused::heldByAnother($task->label(), $this->names->nameOf($holderId));
         }
     }
 
@@ -57,7 +59,8 @@ final readonly class TaskAccess
     }
 
     /**
-     * Refuses an agent a task it may not take: one that is no longer open, or that lost who had it.
+     * Refuses an agent a task it may not take: one that is no longer open, that lost who had it, or of a project it does not
+     * work in.
      */
     public function assertMayTake(Actor $actor, Task $task): void
     {
@@ -73,6 +76,24 @@ final readonly class TaskAccess
 
         if ($task->status->isNot(TaskStatus::Open)) {
             throw TaskRefused::notOpen($task->number, $task->status->label());
+        }
+
+        if (! $task->is_project_known) {
+            throw TaskRefused::projectUnknown($task->number);
+        }
+
+        $this->assertWorksInProjectOf($actor, $task);
+    }
+
+    /**
+     * Refuses a task of another project than the one the actor works in; a task outside every project is done anywhere.
+     */
+    public function assertWorksInProjectOf(Actor $actor, Task $task): void
+    {
+        $workingProjectId = $this->projects->projectOf($actor->actorId());
+
+        if ($task->project_id->isDefined() && ! $task->project_id->isSameAs($workingProjectId)) {
+            throw TaskRefused::otherProject($task);
         }
     }
 
@@ -101,5 +122,15 @@ final readonly class TaskAccess
     private function isSubagent(Actor $actor): bool
     {
         return $this->agents->findMany(AgentFilters::above($actor->actorId()))->isNotEmpty();
+    }
+
+    /**
+     * Refuses everyone but a user.
+     */
+    public function assertIsUser(Actor $actor): void
+    {
+        if (! $this->users->includes($actor)) {
+            throw TaskRefused::onlyUsers();
+        }
     }
 }

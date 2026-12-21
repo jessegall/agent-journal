@@ -5,7 +5,10 @@ import { dateTime } from "@shared/format";
 import { shell } from "@shared/testing/shellTesting";
 import type { ReaderFieldData } from "@/generated/types/core";
 
-vi.mock("@inertiajs/vue3", () => ({ usePage: () => ({ props: { shell } }) }));
+vi.mock("@inertiajs/vue3", () => ({
+    Link: { props: ["href"], template: '<a :href="href"><slot /></a>' },
+    usePage: () => ({ props: { shell } }),
+}));
 
 const { default: ReaderField } = await import("./ReaderField.vue");
 
@@ -25,6 +28,13 @@ describe("ReaderField", () => {
         expect(copyable.get("dt").text()).toBe("Run");
         expect(copyable.get("code").text()).toBe("journal");
         expect(copyable.find("button").exists()).toBe(true);
+    });
+
+    it("links a value to the page it names", () => {
+        const link = fieldWith("Ada", { label: "Who has it", href: "/agents/1" }).get("a");
+
+        expect(link.text()).toBe("Ada");
+        expect(link.attributes("href")).toBe("/agents/1");
     });
 
     it("shows a time in the viewer's own time zone", () => {

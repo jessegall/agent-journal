@@ -25,6 +25,7 @@ final class CreateTaskData extends CommandData
      * @param  Option  $complexity
      * @param  list<string>  $messages  the ids of the messages the task comes from
      * @param  Option<string>  $holder  who has it, or anyone; none for whoever makes it
+     * @param  Option<string>  $project  the project it is for, or no project; none for the one its maker works in
      */
     public function __construct(
         #[Trimmed]
@@ -41,6 +42,9 @@ final class CreateTaskData extends CommandData
         #[ChildValue]
         #[Max(191)]
         public readonly Option $holder = new None(),
+        #[ChildValue]
+        #[Max(191)]
+        public readonly Option $project = new None(),
     ) {}
 
     /**
@@ -52,6 +56,7 @@ final class CreateTaskData extends CommandData
      * @param  int|Option|null  $complexity
      * @param  list<string>  $messages
      * @param  string|Option<string>|null  $holder
+     * @param  string|Option<string>|null  $project
      * @return static
      */
     public static function new(
@@ -61,6 +66,7 @@ final class CreateTaskData extends CommandData
         int|Option|null $complexity = null,
         array $messages = [],
         string|Option|null $holder = null,
+        string|Option|null $project = null,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

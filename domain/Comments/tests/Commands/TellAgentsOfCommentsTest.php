@@ -19,9 +19,9 @@ use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
-use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Data\CreateTaskLogData;
+use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -69,7 +69,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $agent = $this->agentActor();
         $record = $this->taskOf($user);
 
-        Task::query()->sole()->assignActor($agent);
+        $this->dispatch(new AssignTaskCommand(Task::query()->sole()->id, AssignTaskData::new($agent->actorId())));
 
         $this->assertSame([$agent->actorId()], $this->toldOf($this->commentOf($user, $record)));
     }
@@ -142,7 +142,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $this->assertSame([$agent->actorId()], $this->toldOf($answer));
     }
 
-    public function test_the_agent_that_begins_on_a_task_of_a_user_is_told_of_the_comments_on_it(): void
+    public function test_the_agent_that_gets_a_task_of_a_user_is_told_of_the_comments_on_it(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
@@ -151,9 +151,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
 
         $this->assertSame([], $this->toldOf($comment));
 
-        $log = new CreateTaskLogCommand(Task::query()->sole()->id, CreateTaskLogData::new('I begin.'));
-
-        $this->asActor($agent, fn (): mixed => $this->dispatch($log));
+        $this->dispatch(new AssignTaskCommand(Task::query()->sole()->id, AssignTaskData::new($agent->actorId())));
 
         $this->assertSame([$agent->actorId()], $this->toldOf($comment));
     }

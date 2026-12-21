@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Layouts;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
@@ -19,15 +21,26 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
+use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UndoTaskProjects\UndoTaskProjectsCommand;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
 use Domain\Tasks\Http\Filters\TaskListFilter;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
+use Domain\Tasks\Models\TaskProjectChoice;
+use Domain\Tasks\Support\TaskChoices;
+use Domain\Tasks\Support\TaskReceivers;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Override;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every task, newest number first: the list every task page shows.
@@ -40,6 +53,27 @@ abstract class TasksPageLayout extends ListPageLayout
      * The most tasks a section of the landing page lists.
      */
     private const int LANDING_MAXIMUM = 5;
+
+    /**
+     * The value of the filter that shows the tasks whose holder is gone.
+     */
+    private const string NEEDS_HOLDER = 'needed';
+
+    /**
+     * The value of the filter that shows the tasks nobody chose a project for yet.
+     */
+    private const string PROJECT_NOT_CHOSEN = 'unknown';
+
+    /**
+     * The value of a filter that leaves nothing out.
+     */
+    private const string ALL = 'all';
+
+    #[Hidden, FromContainer(TaskChoices::class)]
+    public TaskChoices $choices;
+
+    #[Hidden, FromContainer(ActorNameReader::class)]
+    public ActorNameReader $names;
 
     /**
      * The heading of the tasks page.
@@ -56,16 +90,130 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Task::query()->newestNumberFirst());
+        return new ListQuery(Task::query()->with(['holder', 'project'])->newestNumberFirst());
     }
 
     /**
-     * The notice shown while there are no tasks.
+     * {@inheritDoc}
      */
     #[Override]
     final protected function filterType(): Option
     {
         return new Some(TaskListFilter::class);
+    }
+
+    /**
+     * Who has a task and the project it is for, each left out on a page that shows one of them.
+     */
+    #[Override]
+    final protected function filterGroups(): array
+    {
+        $groups = [];
+
+        if ($this->shownHolder()->isEmpty()) {
+            $title = __('tasks.creation_forms.label.holder');
+            $groups[] = new ListFilterGroup('holder', $title, $this->holderChoices(), self::narrowToHolder(...));
+        }
+
+        if ($this->shownProject()->isEmpty()) {
+            $title = __('tasks.creation_forms.label.project');
+            $groups[] = new ListFilterGroup('project', $title, $this->projectChoices(), self::narrowToProject(...));
+        }
+
+        return $groups;
+    }
+
+    /**
+     * The one actor whose tasks the page shows; none for a page with the tasks of all.
+     *
+     * @return Option<string>
+     */
+    protected function shownHolder(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * The one project whose tasks the page shows; none for a page with those of all.
+     *
+     * @return Option<string>
+     */
+    protected function shownProject(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * All, the user, anyone, those that need somebody, and each other that has a task.
+     *
+     * @return array<string, string>
+     */
+    private function holderChoices(): array
+    {
+        $holderIds = $this->scoped(Task::query())->holderIds()->toBase()->pluck('holder_actor_id')->all();
+        $names = $this->names->namesOf(array_values(array_diff($holderIds, [$this->choices->viewerId()])));
+
+        asort($names);
+
+        return [
+            self::ALL => __('tasks.filters.groups.all'),
+            $this->choices->viewerId() => __('tasks.holder.me'),
+            TaskReceivers::ANYONE => __('tasks.holder.anyone'),
+            self::NEEDS_HOLDER => __('tasks.holder.needed'),
+            ...$names,
+        ];
+    }
+
+    /**
+     * All, no project, each project, and not chosen yet while there are such tasks.
+     *
+     * @return array<string, string>
+     */
+    private function projectChoices(): array
+    {
+        $choices = [
+            self::ALL => __('tasks.filters.groups.all'),
+            ...array_column($this->choices->projects(), 'label', 'value'),
+        ];
+
+        if (! $this->scoped(Task::query())->ofUnknownProject()->exists()) {
+            return $choices;
+        }
+
+        return [
+            ...$choices,
+            self::PROJECT_NOT_CHOSEN => __('tasks.project.unknown'),
+        ];
+    }
+
+    /**
+     * Keeps the tasks of the chosen holder.
+     *
+     * @param  Builder<covariant Model>  $query
+     * @param  string  $holder
+     */
+    private static function narrowToHolder(Builder $query, string $holder): void
+    {
+        match ($holder) {
+            TaskReceivers::ANYONE => $query->scopes(['forAnyone', 'notEnded']),
+            self::NEEDS_HOLDER => $query->scopes(['needingHolder']),
+            default => $query->scopes(['heldBy' => [$holder]]),
+        };
+    }
+
+    /**
+     * Keeps the tasks of the chosen project, those without one, or those nobody chose one for yet.
+     *
+     * @param  Builder<covariant Model>  $query
+     * @param  string  $project
+     */
+    private static function narrowToProject(Builder $query, string $project): void
+    {
+        match ($project) {
+            ProjectRecords::NO_PROJECT => $query->scopes(['ofNoProject']),
+            self::PROJECT_NOT_CHOSEN => $query->scopes(['ofUnknownProject']),
+            default => $query->scopes(['ofProject' => [$project]]),
+        };
     }
 
     /**
@@ -89,7 +237,11 @@ abstract class TasksPageLayout extends ListPageLayout
     {
         $primary = PageActionData::draft(__('tasks.actions.label'), DialogReferenceData::to(CreateTaskCommand::class));
 
-        return PageActionSetData::withPrimary($primary);
+        $menuActions = $this->oldTaskActions();
+
+        return $menuActions === []
+            ? PageActionSetData::withPrimary($primary)
+            : PageActionSetData::withMenu($primary, $menuActions);
     }
 
     /**
@@ -122,7 +274,7 @@ abstract class TasksPageLayout extends ListPageLayout
     }
 
     /**
-     * What waits for you, what is worked on now, what comes next and what was finished last.
+     * What needs somebody, what waits for you, what is worked on now, what comes next and what was finished last.
      */
     #[Override]
     final protected function landingSections(): array
@@ -138,7 +290,19 @@ abstract class TasksPageLayout extends ListPageLayout
 
         $finished = $finishedTasks->map(self::resultLineOf(...));
 
+        $needing = $this->scoped(Task::query())
+            ->needingHolder()
+            ->nextFirst()
+            ->limit(self::LANDING_MAXIMUM)
+            ->get()
+            ->map(self::stateLineOf(...));
+
         return [
+            ReaderSectionData::from([
+                'title' => __('tasks.old_tasks.section'),
+                'lines' => $this->oldTaskLines(),
+            ]),
+            ReaderSectionData::counted(__('tasks.landing.needs_holder'), $needing->values()->all()),
             ReaderSectionData::counted(__('tasks.landing.waiting'), $waiting->values()->all()),
             ReaderSectionData::counted(__('tasks.landing.working'), $working->values()->all()),
             ReaderSectionData::counted(__('tasks.landing.next'), $next->values()->all()),
@@ -180,6 +344,18 @@ abstract class TasksPageLayout extends ListPageLayout
                 __('tasks.reader.priority'),
                 array_map(self::optionOf(...), array_reverse(TaskPriority::cases())),
                 new Some((string) TaskPriority::Normal->value),
+            ),
+            CreationFieldData::choice(
+                'holder',
+                __('tasks.creation_forms.label.holder'),
+                $this->choices->holders(),
+                $this->shownHolder()->orElse(new Some($this->choices->viewerId())),
+            ),
+            CreationFieldData::choice(
+                'project',
+                __('tasks.creation_forms.label.project'),
+                $this->choices->projects(),
+                $this->shownProject()->orElse(new Some(ProjectRecords::NO_PROJECT)),
             ),
         ];
 
@@ -248,7 +424,7 @@ abstract class TasksPageLayout extends ListPageLayout
         $open = PageActionData::visit(__('tasks.landing.open'), route('tasks.show', $task->id));
 
         $line = __('tasks.landing.task_line', [
-            'number' => $task->number,
+            'number' => $task->label(),
             'detail' => $detail,
         ]);
 
@@ -265,6 +441,7 @@ abstract class TasksPageLayout extends ListPageLayout
     {
         return $this->scoped(Task::query())
             ->withStatuses(...$statuses)
+            ->where('needs_holder', false)
             ->nextFirst()
             ->limit(self::LANDING_MAXIMUM)
             ->get();
@@ -279,5 +456,92 @@ abstract class TasksPageLayout extends ListPageLayout
             'value' => (string) $priority->value,
             'label' => $priority->label(),
         ]);
+    }
+
+    /**
+     * Choosing the projects of older tasks while some have none, and undoing each choice of the last days.
+     *
+     * @return list<PageActionData>
+     */
+    private function oldTaskActions(): array
+    {
+        if (! $this->showsAll()) {
+            return [];
+        }
+
+        $choose = Task::query()->ofUnknownProject()->exists() ? [self::chooseProjectsAction()] : [];
+
+        $undo = TaskProjectChoice::query()->undoable()->latest('id')->get()->map(
+            static fn (TaskProjectChoice $choice): PageActionData => self::undoOf(
+                $choice,
+                trans_choice('tasks.old_tasks.undo_of', $choice->taskCount()),
+            ),
+        );
+
+        return [...$choose, ...array_values($undo->all())];
+    }
+
+    /**
+     * Takes back the projects of one choice.
+     */
+    private static function undoOf(TaskProjectChoice $choice, string $label): PageActionData
+    {
+        return PageActionData::ofCommand($label, UndoTaskProjectsCommand::class, $choice->id, []);
+    }
+
+    /**
+     * Whether the page shows the tasks of every holder and every project.
+     */
+    private function showsAll(): bool
+    {
+        return $this->shownHolder()->isEmpty() && $this->shownProject()->isEmpty();
+    }
+
+    /**
+     * Opens the dialog that chooses the projects of older tasks.
+     */
+    private static function chooseProjectsAction(): PageActionData
+    {
+        return PageActionData::dialog(
+            __('tasks.old_tasks.choose'),
+            DialogReferenceData::to(ChooseTaskProjectsDialog::class),
+        );
+    }
+
+    /**
+     * How many older tasks can get a project, and what was chosen in the last days with the way to undo it.
+     *
+     * @return list<ReaderLineData>
+     */
+    private function oldTaskLines(): array
+    {
+        if (! $this->showsAll()) {
+            return [];
+        }
+
+        $count = Task::query()->ofUnknownProject()->count();
+        $choices = TaskProjectChoice::query()->undoable()->latest('id')->get();
+
+        $waiting = $count === 0 ? [] : [ReaderLineData::withLineAndAction(
+            trans_choice('tasks.old_tasks.waiting', $count),
+            __('tasks.old_tasks.waiting_line'),
+            self::chooseProjectsAction(),
+        )];
+
+        return [...$waiting, ...array_values($choices->map($this->choiceLineOf(...))->all())];
+    }
+
+    /**
+     * How many tasks got a project at once, when and by whom, with Undo.
+     */
+    private function choiceLineOf(TaskProjectChoice $choice): ReaderLineData
+    {
+        $line = implode(' · ', [$this->names->nameOf($choice->actor_id), $choice->created_at?->ago()]);
+
+        return ReaderLineData::withLineAndAction(
+            trans_choice('tasks.old_tasks.chosen', $choice->taskCount()),
+            $line,
+            self::undoOf($choice, __('tasks.old_tasks.undo')),
+        );
     }
 }

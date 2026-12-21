@@ -145,6 +145,16 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function holdingIdOf(string $projectId): Option
+    {
+        return Project::query()->whereKey($projectId)->option()
+            ->map(static fn (Project $project): string => $project->holdingProject()->id);
+    }
+
+    /**
      * Every project.
      *
      * @return ModelQuery<Project>

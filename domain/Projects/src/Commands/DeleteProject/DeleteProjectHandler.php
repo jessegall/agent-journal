@@ -7,6 +7,8 @@ namespace Domain\Projects\Commands\DeleteProject;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Domains\Contracts\Journal;
+use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Jobs\RemoveProjectDocker;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
@@ -19,10 +21,10 @@ use Generator;
 #[Handles(DeleteProjectCommand::class)]
 final readonly class DeleteProjectHandler extends CommandHandler
 {
-    public function __construct(private StorageContentsReader $storageContents) {}
+    public function __construct(private StorageContentsReader $storageContents, private Journal $journal) {}
 
     /**
-     * Deletes the project and writes down what is left of it in the same transaction; its cleanup and the removal of its
+     * Deletes the project, once what stays of it found another place, and writes down what is left of it in the same transaction; its cleanup and the removal of its
      * folders' Docker run after the commit.
      *
      * @param  DeleteProjectCommand  $command
@@ -37,6 +39,10 @@ final readonly class DeleteProjectHandler extends CommandHandler
         Project $project,
         DeleteProjectData $data,
     ): Generator {
+        foreach ($this->journal->extensions()->implementing(ProjectRecords::class)->make() as $records) {
+            $records->leave($project->id, $data->destination, $actor);
+        }
+
         $contents = $this->storageContents->contentsOfEach($project->allVolumeStorages());
         $deleted = ProjectLeftover::create($actor, $project, $project->leftovers($contents));
         $folders = $project->dockerFolders();

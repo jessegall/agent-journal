@@ -217,6 +217,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of letters another project has.
+     */
+    public static function lettersTaken(string $letters): self
+    {
+        return new self('project.letters_taken', __('projects.refused.letters_taken', ['letters' => $letters]));
+    }
+
+    /**
      * The refusal of a subagent whose agent has no project folder in this turn.
      */
     public static function noCheckout(): self

@@ -2123,6 +2123,64 @@ RenderPageController68b5ec8ec5f522e3420ee277c189a25a.head = (args: { actor: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tasks/projects/{project}'
+*/
+const RenderPageControllerfc1620142065b10232ef4d0c74326693 = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerfc1620142065b10232ef4d0c74326693.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllerfc1620142065b10232ef4d0c74326693.definition = {
+    methods: ["get","head"],
+    url: '/tasks/projects/{project}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tasks/projects/{project}'
+*/
+RenderPageControllerfc1620142065b10232ef4d0c74326693.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { project: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            project: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        project: args.project,
+    }
+
+    return RenderPageControllerfc1620142065b10232ef4d0c74326693.definition.url
+            .replace('{project}', parsedArgs.project.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tasks/projects/{project}'
+*/
+RenderPageControllerfc1620142065b10232ef4d0c74326693.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerfc1620142065b10232ef4d0c74326693.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tasks/projects/{project}'
+*/
+RenderPageControllerfc1620142065b10232ef4d0c74326693.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerfc1620142065b10232ef4d0c74326693.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/chats/{inbox}/tasks'
 */
 const RenderPageController1b2ba3a76f21f682e46677d1b4979b19 = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -6593,6 +6651,7 @@ const RenderPageController = {
     '/tasks': RenderPageControlleraefb1b9af2c8d8e723708dc6f7e19610,
     '/tasks/{task}': RenderPageControllera9210b42b2fb5ac9933186a51e3242ee,
     '/tasks/actors/{actor}': RenderPageController68b5ec8ec5f522e3420ee277c189a25a,
+    '/tasks/projects/{project}': RenderPageControllerfc1620142065b10232ef4d0c74326693,
     '/chats/{inbox}/tasks': RenderPageController1b2ba3a76f21f682e46677d1b4979b19,
     '/chats/{inbox}/tasks/{record}': RenderPageControllera2083e8a7ef88727e520803b38f6a932,
     '/plans': RenderPageController83d848119eb8adb7b24b034fc479d558,

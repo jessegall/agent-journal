@@ -338,7 +338,7 @@ final readonly class ProjectPageReader
     }
 
     /**
-     * The number of the project, when it was added and by whom.
+     * The number of the project, the letters of its tasks, when it was added and by whom.
      *
      * @param  Project  $project
      * @return list<ReaderFieldData>
@@ -347,6 +347,7 @@ final readonly class ProjectPageReader
     {
         return [
             new ReaderFieldData(__('projects.page.about.number'), (string) $project->number, false, false),
+            new ReaderFieldData(__('projects.page.about.letters'), $project->short_name, false, false),
             ...Option::fromValue($project->created_at)->map(static fn ($time): ReaderFieldData => new ReaderFieldData(
                 __('projects.page.about.added'),
                 $time->toIso8601String(),

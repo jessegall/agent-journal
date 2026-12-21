@@ -4,27 +4,32 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Enums;
 
+use Domain\Tasks\Models\Task;
+
 /**
- * Why an agent gets a task: somebody gave it, or the work of its subagent is over.
+ * What an agent hears of a task it has: somebody gave it, the work of its subagent is over, or it went to another project.
  */
-enum HandoverReason: string
+enum TaskNews: string
 {
     case Given = 'given';
     case WorkOver = 'work_over';
+    case Moved = 'moved';
 
     /**
      * What the agent reads about the task.
      */
-    public function lineFor(string $task, string $from): string
+    public function lineFor(Task $task, string $from): string
     {
         $values = [
-            'task' => $task,
+            'task' => $task->nameForAgents(),
             'from' => $from,
+            'project' => $task->projectName(),
         ];
 
         return match ($this) {
             self::Given => __('tasks.prompts.given', $values),
             self::WorkOver => __('tasks.prompts.given_back', $values),
+            self::Moved => __('tasks.prompts.moved', $values),
         };
     }
 }

@@ -5,9 +5,12 @@ declare(strict_types=1);
 return [
     // ----------[ Actions ]----------
 
+    'actions.copy_reference' => 'Copy reference',
     'actions.delete_question' => 'Delete this task?',
     'actions.deleted' => 'Task deleted.',
+    'actions.give' => 'Give to…',
     'actions.label' => 'New task',
+    'actions.move' => 'Move to…',
 
     // ----------[ Addressed Record ]----------
 
@@ -52,6 +55,8 @@ return [
     // ----------[ Creation Forms ]----------
 
     'creation_forms.label.brief' => 'Brief',
+    'creation_forms.label.holder' => 'Who has it',
+    'creation_forms.label.project' => 'Project',
     'creation_forms.label.title' => 'Title',
     'creation_forms.placeholder.what_done_looks' => 'What done looks like',
     'creation_forms.placeholder.what_needs_doing' => 'What needs doing',
@@ -70,6 +75,7 @@ return [
 
     // ----------[ Filters ]----------
 
+    'filters.groups.all' => 'All',
     'filters.list.label.all' => 'All',
     'filters.list.label.done' => 'Done',
     'filters.list.label.open' => 'Open',
@@ -78,10 +84,17 @@ return [
 
     'from_task.with_meta' => 'Task :number',
 
+    // ----------[ Give Dialog ]----------
+
+    'give_dialog.submit' => 'Give',
+    'give_dialog.title' => 'Give task :task to',
+
     // ----------[ Holder ]----------
 
     'holder.anyone' => 'Anyone',
+    'holder.me' => 'Me',
     'holder.needed' => 'Needs somebody',
+    'holder.waits_for_terminal' => 'Waits until its terminal is opened',
 
     // ----------[ Landing ]----------
 
@@ -90,6 +103,7 @@ return [
     'landing.line.open' => ':count open',
     'landing.line.testing' => ':count testing',
     'landing.line.working' => ':count working',
+    'landing.needs_holder' => 'Needs somebody',
     'landing.next' => 'Next',
     'landing.open' => 'Open',
     'landing.task_line' => 'Task :number · :detail',
@@ -119,6 +133,7 @@ return [
     'mcp.tools.create.holder.description' => 'Who is to do it: the id of an agent or a user, or anyone to leave it to whoever starts it. Leave it out for a task of your own.',
     'mcp.tools.create.messages.description' => 'The ids of the messages the task comes from, such as the one that asks for it: each then shows a link to the task.',
     'mcp.tools.create.priority.description' => 'How soon it is to be done, from 0 to 50: 10 is low, 20 normal, 30 high and 40 critical; a number between two puts it just above or below the others.',
+    'mcp.tools.create.project.description' => 'The id of the project it is for, or none for a task outside every project. Leave it out for the project you work in.',
     'mcp.tools.create.title.description' => 'What the task is, in one line.',
     'mcp.tools.create_log.description' => 'Writes a log line on a task of yours or of your subagents.',
     'mcp.tools.create_log.done' => 'Wrote in the log of a task',
@@ -127,8 +142,12 @@ return [
     'mcp.tools.create_log.text.description' => 'Where the work stands.',
     'mcp.tools.delete.description' => 'Deletes a task of yours or of your subagents with its log.',
     'mcp.tools.delete.task.description' => 'The id of the task.',
-    'mcp.tools.index.description' => 'Lists your tasks a page at a time, newest first, with their id, number, title, status, who has it, priority and complexity. With a number it gives that one task, whoever has it, with its brief and outcome.',
-    'mcp.tools.index.whose.description' => 'Whose tasks: own for yours, which is what you get when you leave it out, subagents for those of your subagents, or others for all other tasks, also those nobody has.',
+    'mcp.tools.index.description' => 'Lists your tasks a page at a time, newest first, with their id, number, title, status, who has it, project, priority and complexity. With a number it gives that one task, whoever has it, with its brief and outcome.',
+    'mcp.tools.index.whose.description' => 'Whose tasks: own for yours, which is what you get when you leave it out, subagents for those of your subagents, project for all of the project you work in, or others for all other tasks, also those nobody has.',
+    'mcp.tools.move.description' => 'Moves a task of yours or of your subagents to another project. One that was started becomes open again.',
+    'mcp.tools.move.done' => 'Moved a task',
+    'mcp.tools.move.project.description' => 'The id of the project from projects_index, or none for no project.',
+    'mcp.tools.move.task.description' => 'The id of the task.',
     'mcp.tools.update.brief.description' => 'The new brief.',
     'mcp.tools.update.description' => 'Changes the title, brief, status, outcome, priority or complexity of a task of yours or of your subagents; what is left out stays. Starting an open task nobody has makes it yours.',
     'mcp.tools.update.outcome.description' => 'What was done, when the status ends the task.',
@@ -136,9 +155,32 @@ return [
     'mcp.tools.update.task.description' => 'The id of the task.',
     'mcp.tools.update.title.description' => 'The new title.',
 
+    // ----------[ Move Dialog ]----------
+
+    'move_dialog.submit' => 'Move',
+    'move_dialog.title' => 'Move task :task to',
+
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Tasks',
+
+    // ----------[ Old Tasks ]----------
+
+    'old_tasks.choose' => 'Choose projects',
+    'old_tasks.chosen' => '{1} :count task got its project|[2,*] :count tasks got their project',
+    'old_tasks.later' => 'Choose later',
+    'old_tasks.none_chosen' => 'No task chosen.',
+    'old_tasks.others' => 'Which of the other tasks',
+    'old_tasks.project' => 'Project of the other tasks',
+    'old_tasks.proposed' => 'Tasks that get the project they were made in',
+    'old_tasks.proposed_hint' => 'The agent worked in this project when it made the task. Take out what is wrong.',
+    'old_tasks.section' => 'Projects of older tasks',
+    'old_tasks.submit' => 'Save projects',
+    'old_tasks.title' => 'Choose the projects of older tasks',
+    'old_tasks.undo' => 'Undo',
+    'old_tasks.undo_of' => '{1} Undo the project of :count task|[2,*] Undo the projects of :count tasks',
+    'old_tasks.waiting' => '{1} :count task can get a project|[2,*] :count tasks can get a project',
+    'old_tasks.waiting_line' => 'Until then, the journal starts none of them by itself.',
 
     // ----------[ Priority ]----------
 
@@ -147,9 +189,24 @@ return [
     'priority.label.low' => 'Low',
     'priority.label.normal' => 'Normal',
 
+    // ----------[ Project ]----------
+
+    'project.none' => 'No project',
+    'project.unknown' => 'Not chosen yet',
+
+    // ----------[ Project Part ]----------
+
+    'project_part.count' => ':open to do, :total in all',
+    'project_part.label' => 'Tasks',
+
+    // ----------[ Project Records ]----------
+
+    'project_records.question' => '{1} Where its unfinished task goes|[2,*] Where its :count unfinished tasks go',
+
     // ----------[ Overview ]----------
 
     'overview.heading' => 'Your tasks',
+    'overview.in_other_projects' => '{1} - You have one more task in another project: read it with tasks_index.|[2,*] - You have :count more tasks in other projects: read them with tasks_index.',
     'overview.left_out' => '- And :count more with status :status: read them with tasks_index.',
     'overview.of_nobody' => '{1} - Nobody has one open task: read it with tasks_index and whose:others, and start it to take it.|[2,*] - Nobody has :count open tasks: read them with tasks_index and whose:others, and start one to take it.',
     'overview.of_parent' => '- The agent that started you works on task :number: :title',
@@ -186,10 +243,15 @@ return [
     'refused.blocked' => 'Task :number is blocked, so somebody has to have it. Clear what blocks it first, or give it to an agent or a user.',
     'refused.ended' => 'Task :number is finished and cannot be changed to :status.',
     'refused.given_to_subagent' => 'Task :number was given to you, so you cannot hand it on or delete it. Ask the agent that started you.',
-    'refused.held_by_another' => 'Task :number is of :holder. You can read it; write to :holder to change it.',
+    'refused.held_by_another' => 'Task :task is of :holder. You can read it; write to :holder to change it.',
     'refused.native_receiver' => ':name is a subagent of the program of :parent and ends with one answer, so it cannot have a task. Give it to :parent.',
     'refused.needs_holder' => 'Whoever had task :number is gone. Only the user can give it to somebody.',
     'refused.not_open' => 'Task :number is :status. Only an open task can be taken.',
+    'refused.only_users' => 'Only a user can choose the projects of older tasks.',
+    'refused.other_project' => 'Task :task is for :project, and you do not work there now. An agent that works there can do it.',
+    'refused.project_gone' => 'There is no such project. Find the id of a project with projects_index, or give none.',
+    'refused.project_in_use' => '{1} This project still has an unfinished task. Only a user can delete it, and chooses where the task goes.|[2,*] This project still has :count unfinished tasks. Only a user can delete it, and chooses where they go.',
+    'refused.project_unknown' => 'The user has not chosen the project of task :number yet, so nobody can take it.',
     'refused.receiver_done' => 'The work of :name is over, so it cannot get a task. Give it to another agent.',
     'refused.receiver_gone' => 'There is no such agent or user. Find the id of an agent with agents_index.',
     'refused.start_first' => 'Nobody has task :number. Start it first, then it is yours to change.',

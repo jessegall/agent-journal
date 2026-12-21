@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Http\Data\ReaderFieldData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\WayData;
 use Closure;
+use Domain\Projects\Data\Builders\ProjectPageDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Engine\Data\Attributes\Buildable;
-use Domain\Projects\Data\Builders\ProjectPageDataBuilder;
 
 /**
  * What the page of a project shows: its state in one line, what is wrong or under way, its sections, and what
@@ -24,6 +24,7 @@ use Domain\Projects\Data\Builders\ProjectPageDataBuilder;
 final class ProjectPageData extends JournalData
 {
     use ProjectPageDataBuilder;
+
     /**
      * The most moments shown.
      */
@@ -81,6 +82,14 @@ final class ProjectPageData extends JournalData
             'notices' => [$notice, ...$this->notices],
             'ways' => [],
         ]);
+    }
+
+    /**
+     * The page with one more fact about the project.
+     */
+    public function withField(ReaderFieldData $field): self
+    {
+        return clone ($this, ['fields' => [...$this->fields, $field]]);
     }
 
     /**

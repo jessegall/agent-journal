@@ -63,6 +63,8 @@ export function listPageLayout(given: ListPageGiven = {}): {
         filters: {
             listHref: given.listHref ?? "/rows",
             choices: given.filters ?? [],
+            groups: [],
+            clearHref: given.filters?.[0]?.href ?? "",
             search: given.search ?? null,
             noneHere: null,
             filterLabel: "Filter",

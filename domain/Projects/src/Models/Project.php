@@ -92,6 +92,7 @@ use Domain\Projects\Http\Dialogs\ProjectDockerDialog;
 use Domain\Projects\Http\Dialogs\SendFilesDialog;
 use Domain\Projects\Models\Concerns\Api\ProjectRelationApi;
 use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Support\ProjectLetters;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -112,6 +113,7 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $name
+ * @property string $short_name
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_docker_allowed
@@ -180,6 +182,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withAssignment(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> withCheckout(string $checkoutId)
  * @method static \App\Engine\Domains\ModelQuery<static> withFolderAt(string $location)
+ * @method static \App\Engine\Domains\ModelQuery<static> withFolderAgent(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> withStorage(string $storageId)
@@ -212,6 +215,11 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * The lock every project takes, one at a time, to reserve capacity on the installation's disk.
      */
     public const string DISK_CAPACITY_LOCK = 'projects-disk-capacity';
+
+    /**
+     * The name of the lock under which a project chooses its letters.
+     */
+    private const string LETTERS_LOCK = 'project-letters';
 
     /**
      * The words column.
@@ -252,6 +260,9 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $project->setActor($actor);
         $project->fillFromData($data);
+
+        $project->short_name = $project->freeLetters();
+
         $project->save();
 
         $project->raise(new ProjectCreated($project->id, $project->number));
@@ -288,6 +299,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         }
 
         $this->fillFromData($data);
+        $this->assertLettersFree();
 
         $this->save();
 
@@ -358,6 +370,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $storage = $this->createStorage(CreateProjectStorageData::ofFolder($data->folder));
 
         $this->name = basename($storage->location);
+        $this->short_name = $this->freeLetters();
 
         $this->save();
 
@@ -2008,6 +2021,36 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * The letters made from the project's name that no other project has.
+     */
+    private function freeLetters(): string
+    {
+        return ProjectLetters::of($this->name, $this->takenLetters());
+    }
+
+    /**
+     * Refuses letters another project has already.
+     */
+    private function assertLettersFree(): void
+    {
+        if ($this->isDirty('short_name') && in_array($this->short_name, $this->takenLetters(), true)) {
+            throw ProjectRefused::lettersTaken($this->short_name);
+        }
+    }
+
+    /**
+     * The letters of all other projects, read while no other project chooses its own.
+     *
+     * @return list<string>
+     */
+    private function takenLetters(): array
+    {
+        TransactionLock::named(self::query()->getConnection(), self::LETTERS_LOCK)->acquire();
+
+        return self::query()->whereKeyNot($this->id)->pluck('short_name')->values()->all();
+    }
+
+    /**
      * Waits until no other project reserves disk capacity, and keeps that turn until this command's work is written down.
      */
     private static function holdDiskCapacity(): void
@@ -2271,6 +2314,18 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $query->whereHas('link', static function (Builder $link) use ($digest): void {
             $link->where('key_digest', $digest);
         });
+    }
+
+    /**
+     * Limits the projects to those with an agent of the actor in their linked folder.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function withFolderAgent(Builder $query, string $actorId): void
+    {
+        $query->whereHas('folderAgents', static fn (Builder $agents): Builder => $agents->where('actor_id', $actorId));
     }
 
     /**

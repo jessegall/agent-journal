@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Http\Extensions;
+
+use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ReaderExtension;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Projects\Events\ProjectEvent;
+use Domain\Projects\Models\Project;
+use Domain\Tasks\Models\Task;
+use Override;
+
+/**
+ * Shows on a task who has it and which project it is for, each a link to its page.
+ */
+final readonly class TaskPlaceReaderExtension implements ReaderExtension
+{
+    public function __construct(private AgentsApi $agents) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
+    {
+        if (! $record->isOf(Task::class)) {
+            return $reader;
+        }
+
+        foreach (Task::query()->with(['holder', 'project'])->whereKey($record->id)->option() as $task) {
+            return self::withProjectOf($this->withHolderOf($reader, $task), $task);
+        }
+
+        return $reader;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reloadSignals(RecordReference $record): array
+    {
+        return $record->isOf(Task::class) ? [AgentEvent::class, ProjectEvent::class] : [];
+    }
+
+    /**
+     * The reader with who has the task: an agent as a link to its page, and that it waits when its terminal is closed.
+     */
+    private function withHolderOf(RecordReaderData $reader, Task $task): RecordReaderData
+    {
+        $label = __('tasks.creation_forms.label.holder');
+
+        foreach ($task->holder_actor_id as $holderId) {
+            foreach ($this->agents->findMany(AgentFilters::forActors($holderId)) as $agent) {
+                $linked = $reader->withLinkedField($label, $agent->name, route('agents.show', $agent->id));
+                $isWaiting = $task->waitsToBegin() && $this->agents->isAway($holderId);
+
+                return $isWaiting ? $linked->withSubtitle(__('tasks.holder.waits_for_terminal')) : $linked;
+            }
+        }
+
+        return $reader->withField($label, $task->holderName());
+    }
+
+    /**
+     * The reader with the project the task is for, that it has none, or that nobody chose one yet.
+     */
+    private static function withProjectOf(RecordReaderData $reader, Task $task): RecordReaderData
+    {
+        $label = __('tasks.creation_forms.label.project');
+
+        return Option::fromValue($task->project)
+            ->map(static fn (Project $project): RecordReaderData => $reader->withLinkedField(
+                $label,
+                $project->name,
+                route('projects.show', $project->id),
+            ))
+            ->getOrCall(static fn (): RecordReaderData => $reader->withField($label, $task->projectName()));
+    }
+}

@@ -48,11 +48,12 @@ final class ListPageRequest extends FormRequest
     /**
      * The filter, the search and the page the address names, by their names; a value left out is not there.
      *
+     * @param  list<string>  $groupNames  the values that hold what else the list is narrowed by
      * @return array<string, mixed>
      */
-    public function listValues(): array
+    public function listValues(array $groupNames = []): array
     {
-        $values = $this->only([self::FILTER, self::SEARCH, self::PAGE]);
+        $values = $this->only([self::FILTER, self::SEARCH, self::PAGE, ...$groupNames]);
 
         return array_filter($values);
     }

@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -28,6 +29,9 @@ final class UpdateProjectData extends CommandData
         public readonly string|Optional $folder = new Optional(),
         #[Max(1000)]
         public readonly string|Optional $remote = new Optional(),
+        #[Trimmed]
+        #[Regex('/^[A-Z0-9]{2,5}$/')]
+        public readonly string|Optional $shortName = new Optional(),
     ) {}
 
     /**
@@ -37,6 +41,7 @@ final class UpdateProjectData extends CommandData
         string|Optional $name = new Optional(),
         string|Optional $folder = new Optional(),
         string|Optional $remote = new Optional(),
+        string|Optional $shortName = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

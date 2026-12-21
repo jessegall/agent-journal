@@ -59,7 +59,7 @@ final class TaskCardData extends RecordCardData
         ]);
 
         $card = new self(
-            __('tasks.card.from_task.label', ['number' => $task->number]),
+            __('tasks.card.from_task.label', ['number' => $task->label()]),
             $task->title,
             $badge,
             self::cardStatusOf($task->status),

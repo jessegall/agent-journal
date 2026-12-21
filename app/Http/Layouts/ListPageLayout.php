@@ -15,6 +15,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Scoped;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogDraftData;
+use App\Http\Data\ListFilterGroupData;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListFrameData;
 use App\Http\Data\ListLandingData;
@@ -32,6 +33,7 @@ use App\Http\Data\PhoneTabsData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
 use App\Http\Filters\Contracts\ListFilter;
+use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\Exceptions\ListItemMissing;
 use App\Http\Layouts\Exceptions\WayLineMissing;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
@@ -115,6 +117,13 @@ abstract class ListPageLayout extends PageObject implements Screen
      * @var ListSource<TRecord>
      */
     private ListSource $fetchedQuery;
+
+    /**
+     * What else the list is narrowed by, as the page first gave it; none before.
+     *
+     * @var list<ListFilterGroup>
+     */
+    private array $fetchedFilterGroups;
 
     /**
      * One page of the list's items, with its pager, read again after each event that changes the records.
@@ -392,6 +401,16 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
+     * What else the list is narrowed by beside its filter, such as who has a task; none for most lists.
+     *
+     * @return list<ListFilterGroup>
+     */
+    protected function filterGroups(): array
+    {
+        return [];
+    }
+
+    /**
      * A line the list shows above its rows, such as how its rows are ordered; none unless the page declares it.
      *
      * @return Option<string>
@@ -596,7 +615,8 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $narrowingFilter = $this->chosenFilter()->filterNot(self::isFirstCase(...));
 
-        return Option::fromValue($this->searchWords())->isDefined() || $narrowingFilter->isDefined();
+        return Option::fromValue($this->searchWords())->isDefined() || $narrowingFilter->isDefined()
+            || $this->narrowingGroups() !== [];
     }
 
     /**
@@ -640,6 +660,10 @@ abstract class ListPageLayout extends PageObject implements Screen
 
         foreach ($this->chosenFilter() as $filter) {
             $filter->filter($query);
+        }
+
+        foreach ($this->narrowingGroups() as $group) {
+            ($group->narrow)($query, $this->chosenIn($group));
         }
     }
 
@@ -794,27 +818,102 @@ abstract class ListPageLayout extends PageObject implements Screen
         $listState = $this->listState();
         $listHref = rtrim("{$this->listHref()}?{$listState}", '?');
         $choices = $this->filterChoices();
+        $groups = array_map($this->groupDataOf(...), $this->readFilterGroups());
         $search = $this->listSearch();
+        $noneHere = $this->noneHereNotice([$choices, ...array_column($groups, 'choices')]);
+        $offValues = array_fill_keys([ListPageRequest::FILTER, ListPageRequest::PAGE, ...$this->filterGroupNames()], null);
 
-        return ListFiltersData::ofChoices($listHref, $choices, $search, $this->noneHereNotice($choices));
+        return ListFiltersData::ofChoices(
+            $listHref,
+            $choices,
+            $search,
+            $noneHere,
+            $this->layoutRequest->linkWith($offValues),
+            $groups,
+        );
+    }
+
+    /**
+     * The groups the list is narrowed by, read from the page once.
+     *
+     * @return list<ListFilterGroup>
+     */
+    private function readFilterGroups(): array
+    {
+        return $this->fetchedFilterGroups ??= $this->filterGroups();
+    }
+
+    /**
+     * The group with a link per choice, the chosen one marked current; the first choice leaves the address.
+     */
+    private function groupDataOf(ListFilterGroup $group): ListFilterGroupData
+    {
+        $chosen = $this->chosenIn($group);
+        $first = array_key_first($group->choices);
+        $links = [];
+
+        foreach ($group->choices as $value => $label) {
+            $href = $this->layoutRequest->linkWith([
+                $group->name => $value === $first ? null : $value,
+                ListPageRequest::PAGE => null,
+            ]);
+
+            $links[] = PageLinkData::of($label, $href, $value === $chosen);
+        }
+
+        return new ListFilterGroupData($group->title, $links);
+    }
+
+    /**
+     * The value of the choice that is on in the group; the first one when none or no known one is chosen.
+     */
+    private function chosenIn(ListFilterGroup $group): string
+    {
+        $value = $this->layoutRequest->string($group->name)->toString();
+
+        return array_key_exists($value, $group->choices) ? $value : (string) array_key_first($group->choices);
+    }
+
+    /**
+     * The groups in which another choice than the first is on.
+     *
+     * @return list<ListFilterGroup>
+     */
+    private function narrowingGroups(): array
+    {
+        return array_values(array_filter(
+            $this->readFilterGroups(),
+            fn (ListFilterGroup $group): bool => $this->chosenIn($group) !== (string) array_key_first($group->choices),
+        ));
+    }
+
+    /**
+     * The values of the address that hold the choices of the groups.
+     *
+     * @return list<string>
+     */
+    private function filterGroupNames(): array
+    {
+        return array_column($this->readFilterGroups(), 'name');
     }
 
     /**
      * What the list shows when the filter that is on leaves nothing; none while the first one, which is no filter, is on.
      *
-     * @param  list<PageLinkData>  $choices
+     * @param  list<list<PageLinkData>>  $groups  the choices of the filter, then those of each group
      * @return Option<PageNoticeData>
      */
-    private function noneHereNotice(array $choices): Option
+    private function noneHereNotice(array $groups): Option
     {
-        $filters = array_slice($choices, 1);
-        $chosen = Option::fromValue(array_find($filters, static fn (PageLinkData $choice): bool => $choice->isCurrent));
+        $filters = array_merge(...array_map(static fn (array $choices): array => array_slice($choices, 1), $groups));
+        $chosen = array_filter($filters, static fn (PageLinkData $choice): bool => $choice->isCurrent);
+        $label = Option::fromValue(implode(' · ', array_column($chosen, 'label')));
 
-        return $chosen->map(
-            fn (PageLinkData $choice): PageNoticeData => PageNoticeData::of(
+        return $label->map(
+            fn (string $filter): PageNoticeData => PageNoticeData::of(
                 $this->emptyNotice()->icon,
                 __('core.list.filter_menu.none_here', ['lower_title' => $this->lowerTitle()]),
-                __('core.list.filter_menu.is_on', ['filter' => $choice->label]),
+                __('core.list.filter_menu.is_on', ['filter' => $filter]),
             ),
         );
     }
@@ -896,7 +995,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function listState(): string
     {
-        return http_build_query($this->layoutRequest->listValues());
+        return http_build_query($this->layoutRequest->listValues($this->filterGroupNames()));
     }
 
     /**

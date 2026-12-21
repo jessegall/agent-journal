@@ -46,16 +46,18 @@ final class IndexTasksTool extends IndexTool
             ? Task::query()
             : $this->holders->tasksFor($this->current->actor()->actorId(), $whose);
 
-        return $tasks->with('holder')->newestNumberFirst();
+        return $tasks->with(['holder', 'project'])->newestNumberFirst();
     }
 
     #[Override]
     protected function itemOf(Model $record): array
     {
         return [
+            'label' => $record->label(),
             'title' => $record->title,
             'status' => $record->status->value,
             'holder' => $record->holderName(),
+            'project' => $record->projectName(),
             'priority' => $record->priority,
             'complexity' => $record->complexity->getOrElse(null),
         ];

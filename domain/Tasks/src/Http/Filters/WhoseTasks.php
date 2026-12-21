@@ -11,5 +11,6 @@ enum WhoseTasks: string
 {
     case Own = 'own';
     case Subagents = 'subagents';
+    case Project = 'project';
     case Others = 'others';
 }

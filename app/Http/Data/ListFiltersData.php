@@ -23,6 +23,8 @@ final class ListFiltersData extends JournalData
      * @param  Option<PageNoticeData>  $noneHere  what the list shows when the filter that is on leaves nothing
      * @param  string  $filterLabel
      * @param  string  $removeLabel
+     * @param  string  $clearHref  the list with no filter on
+     * @param  list<ListFilterGroupData>  $groups  what else the list is narrowed by, each with one choice on
      */
     public function __construct(
         public readonly string $listHref,
@@ -32,6 +34,9 @@ final class ListFiltersData extends JournalData
         public readonly Option $noneHere,
         public readonly string $filterLabel,
         public readonly string $removeLabel,
+        public readonly string $clearHref,
+        #[DataCollectionOf(ListFilterGroupData::class)]
+        public readonly array $groups = [],
     ) {}
 
     /**
@@ -41,6 +46,8 @@ final class ListFiltersData extends JournalData
      * @param  list<PageLinkData>  $choices
      * @param  ListSearchData|Option<ListSearchData>  $search
      * @param  Option<PageNoticeData>  $noneHere
+     * @param  string|null  $clearHref  the list with no filter on; the first choice when nothing else narrows it
+     * @param  list<ListFilterGroupData>  $groups
      * @return self
      */
     public static function ofChoices(
@@ -48,6 +55,8 @@ final class ListFiltersData extends JournalData
         array $choices,
         ListSearchData|Option $search,
         Option $noneHere = new None(),
+        string|null $clearHref = null,
+        array $groups = [],
     ): self {
         return self::from([
             'listHref' => $listHref,
@@ -56,6 +65,8 @@ final class ListFiltersData extends JournalData
             'noneHere' => $noneHere,
             'filterLabel' => __('core.list.filter_menu.filter'),
             'removeLabel' => __('core.list.filter_menu.remove'),
+            'clearHref' => $clearHref ?? $choices[0]->href ?? $listHref,
+            'groups' => $groups,
         ]);
     }
 }
