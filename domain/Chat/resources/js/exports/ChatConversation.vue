@@ -115,7 +115,7 @@ const turns = computed(() => {
                 entry,
                 marks: [entry],
                 continuesRun: timeLine === null && isSameAuthorMessage(previous, entry),
-                showsReplyTo: !isReplyTo(previousMessage, entry),
+                showsReplyTo: !isOthersMessage(entry) || !isReplyTo(previousMessage, entry),
                 isNewest: entry.id === newestMessageId.value,
                 showsName: isNewSpeaker(previousSpeaker, entry),
                 timeLine,

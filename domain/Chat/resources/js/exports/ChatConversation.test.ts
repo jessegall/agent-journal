@@ -161,7 +161,18 @@ it("puts a refused message back after what was typed since", async () => {
     expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
 });
 
-it("shows the reply line of a message only when it replies to another than the message before it", () => {
+it("shows the reply line of the viewer's own message always", () => {
+    const own = { isByViewer: true } as Partial<ChatEntryData>;
+    const entries = [entry("m1", "message"), entry("m2", "message", { ...replyingTo("m1"), ...own })];
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list(entries) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    expect(page.findAllComponents(ChatTurn).at(1)?.props("turn").showsReplyTo).toBe(true);
+});
+
+it("shows the reply line of another's message only when it replies to another than the message before it", () => {
     const entries = [
         entry("m1", "message"),
         entry("m2", "message", replyingTo("m1")),
