@@ -52,7 +52,7 @@ final readonly class ChatUsersDialog implements PageDialog
             ->filter(fn (User $user): bool => $user->actorId() !== $this->current->actor()->actorId())
             ->map(fn (User $user): ReaderSettingData => $this->settingOf($chatId, $user));
 
-        return new ChatUsersData(array_values($others->all()));
+        return new ChatUsersData($others->values()->all());
     }
 
     /**

@@ -36,10 +36,10 @@ final readonly class UsersDataResolver implements PageResolver
         $belongings = $this->belongings->linesOf(array_values($users->modelKeys()));
 
         return UsersData::from([
-            'users' => array_values($users->map(fn (User $user): UserItemData => $this->itemOf(
+            'users' => $users->map(fn (User $user): UserItemData => $this->itemOf(
                 $user,
                 Option::fromArraysValue($belongings, $user->id),
-            ))->all()),
+            ))->values()->all(),
             'addHref' => route('users.store'),
         ]);
     }

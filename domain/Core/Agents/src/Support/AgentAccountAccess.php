@@ -109,7 +109,7 @@ final readonly class AgentAccountAccess
         foreach ($this->userChats->chatOf($agent->actor_id) as $inboxId) {
             $memberIds = $this->inboxes->memberActorIds($inboxId);
 
-            return array_values(User::query()->whereKey($memberIds)->pluck('id')->all());
+            return User::query()->whereKey($memberIds)->pluck('id')->values()->all();
         }
 
         foreach ($agent->parent_id as $parentId) {
