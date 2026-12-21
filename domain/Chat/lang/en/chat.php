@@ -211,6 +211,10 @@ return [
 
     'dock_item.created_notice' => 'Shown in the chat.',
 
+    // ----------[ Chat Start Refused ]----------
+
+    'chat_start_refused.without_user' => 'Only an agent that works in a chat with a user starts a new chat. Tell the agent you work for that one is needed.',
+
     // ----------[ Dock Item Refused ]----------
 
     'dock_item_refused.gone' => 'This cannot be shown in this chat.',
@@ -345,6 +349,13 @@ return [
     'mcp.tools.create_mark.type.description' => 'What you are doing.',
     'mcp.tools.delete_mark.description' => 'Takes a mark away from its chat.',
     'mcp.tools.delete_mark.mark.description' => 'The id of the mark.',
+    'mcp.tools.start_chat.description' => 'Starts a new chat between your user and a new agent, with your first message in it. Use it when the user asks for one, or for separate work they will follow themselves. You take no part in it: the new agent answers the user.',
+    'mcp.tools.start_chat.done' => 'Started a chat',
+    'mcp.tools.start_chat.effort.description' => 'How hard the new agent thinks, such as medium; as hard as you when left out.',
+    'mcp.tools.start_chat.message.description' => 'What the new agent is to do. It knows only what you write here.',
+    'mcp.tools.start_chat.model.description' => 'The model of the new agent; yours when left out.',
+    'mcp.tools.start_chat.project.description' => 'The id of the project it works in, from projects_index; none when left out.',
+    'mcp.tools.start_chat.title.description' => 'The title of the chat, in a few words.',
 
     // ----------[ Message Delivery ]----------
 

@@ -126,12 +126,11 @@ readonly inboxId: string | null,
 readonly number: number,
 readonly title: string,
 readonly context: string,
-readonly choices: QuestionChoiceData[],
-readonly takesSeveral: boolean,
 readonly answer: string | null,
 readonly status: QuestionStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly takesSeveral: boolean,
 };
 export type QuestionShowPage = {
 reader?: RecordReaderData,

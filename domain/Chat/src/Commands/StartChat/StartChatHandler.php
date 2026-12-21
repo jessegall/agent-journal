@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Commands\StartChat;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\UserActorType;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
+use Domain\Chat\Commands\CreateChat\CreateChatCommand;
+use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\StartChatData;
+use Domain\Chat\Exceptions\ChatStartRefused;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+
+#[Handles(StartChatCommand::class)]
+final readonly class StartChatHandler extends CommandHandler
+{
+    public function __construct(
+        private AgentsApi $agents,
+        private InboxesApi $inboxes,
+        private ActorResolver $actors,
+        private CurrentActor $current,
+        private CommandBus $commands,
+    ) {}
+
+    /**
+     * Creates the chat as the user, and leaves it once the first message is in it, so what the user writes there reaches
+     * only the new agent.
+     */
+    public function handle(StartChatCommand $command, Actor $actor, StartChatData $data): StartedConversationData
+    {
+        $user = $this->userOf($command->inboxId)->getOrThrow(ChatStartRefused::withoutUser());
+        $agent = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))->sole();
+        $create = $this->createCommandOf($agent, $data);
+
+        $conversation = $this->current->actingAs(
+            $user->actorId(),
+            fn (): StartedConversationData => $this->commands->dispatch($create),
+        );
+
+        $inboxId = $conversation->inbox->id;
+
+        $this->commands->dispatch(new AddInboxMemberCommand($inboxId, $actor->actorId()));
+        $this->inboxes->send($inboxId, $data->message);
+        $this->commands->dispatch(new RemoveInboxMemberCommand($inboxId, $actor->actorId()));
+
+        return $conversation;
+    }
+
+    private function createCommandOf(AgentContract $agent, StartChatData $data): CreateChatCommand
+    {
+        $chat = CreateChatData::new(
+            $data->title,
+            is_string($data->model) ? $data->model : $agent->model->value,
+            is_string($data->effort) ? $data->effort : $agent->effort->value,
+        );
+
+        return new CreateChatCommand($agent->accountId, $chat, Option::when(is_string($data->project), $data->project));
+    }
+
+    /**
+     * The user the agent works for in the chat; none in a chat of agents alone, such as that of a subagent.
+     *
+     * @param  string  $inboxId
+     * @return Option<Actor>
+     */
+    private function userOf(string $inboxId): Option
+    {
+        $members = array_map($this->actors->actorOf(...), $this->inboxes->memberActorIds($inboxId));
+
+        return Option::fromValue(array_find($members, new UserActorType()->includes(...)));
+    }
+}

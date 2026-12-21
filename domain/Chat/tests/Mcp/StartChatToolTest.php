@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Mcp;
+
+use App\Drivers\Codex\CodexAccountProvider;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Mcp\JournalServer;
+use Domain\Chat\Mcp\Tools\StartChatTool;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
+
+#[ToolTest(StartChatTool::class)]
+final class StartChatToolTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    private const array CHAT = ['title' => 'Fix the login', 'message' => 'The login page answers 500. Find out why.'];
+
+    public function test_an_agent_starts_a_chat_between_its_user_and_a_new_agent_and_is_not_in_it(): void
+    {
+        $user = $this->actor();
+        $first = $this->conversation();
+        $agent = $this->agentIn($first);
+
+        $this->asActor($agent, function () use ($agent, $first): void {
+            $this->workInRun($agent, $first->inbox->id);
+
+            JournalServer::tool(StartChatTool::class, self::CHAT)->assertHasNoErrors();
+        });
+
+        $started = Agent::query()->where('actor_id', '!=', $agent->actorId())->sole();
+        $inboxes = $this->domain(InboxesApi::class);
+        $message = $inboxes->findMessages(MessageFilters::acrossInboxes()->last(5))->values()->firstOrFail();
+
+        $this->assertEqualsCanonicalizing(
+            [$user->actorId(), $started->actor_id],
+            $inboxes->memberActorIds($message->inboxId),
+        );
+        $this->assertSame(self::CHAT['message'], $message->body);
+        $this->assertSame($agent->actorId(), $message->actorId);
+        $this->assertSame('gpt-6-luna', $started->model->value);
+    }
+
+    public function test_an_agent_in_a_chat_without_a_user_such_as_a_subagent_is_refused(): void
+    {
+        $this->actor();
+
+        $parent = $this->agentIn($this->conversation());
+        $child = $this->agentIn($this->conversation());
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Route review', members: [$parent, $child]);
+
+        $this->asActor($child, function () use ($child, $inbox): void {
+            $this->workInRun($child, $inbox->id);
+
+            JournalServer::tool(StartChatTool::class, self::CHAT)->assertHasErrors([
+                __('chat.chat_start_refused.without_user'),
+            ]);
+        });
+
+        $this->assertSame(2, Agent::query()->count());
+    }
+
+    /**
+     * A chat of the user with an agent of its own.
+     */
+    private function conversation(): StartedConversationData
+    {
+        return $this->domain(AgentsApi::class)->startConversation(
+            $this->codexAccount('Work'),
+            label: 'Talk',
+            driver: new CodexAccountProvider()->agentDriver(),
+            model: 'gpt-6-luna',
+            effort: 'high',
+        );
+    }
+
+    private function agentIn(StartedConversationData $conversation): Actor
+    {
+        return $this->app->make(ActorResolver::class)->actorOf($conversation->agentActorId);
+    }
+}

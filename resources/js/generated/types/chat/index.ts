@@ -261,6 +261,8 @@ readonly markKey: string | null,
 readonly version: number,
 readonly occurrence: string | null,
 readonly preview: string | null,
+readonly isInline: boolean,
+readonly openedRecord: string | null,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record';
 export type ChatNameReply = {
@@ -776,6 +778,13 @@ export type SetExpandedMenuActionData = {
 readonly subject: string,
 readonly isExpanded: boolean,
 type: string,
+};
+export type StartChatData = {
+readonly title: string,
+readonly message: string,
+readonly model?: string,
+readonly effort?: string,
+readonly project?: string,
 };
 export type SubagentFileData = {
 readonly path: string,

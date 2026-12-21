@@ -29,6 +29,7 @@ use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
+use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
@@ -76,7 +77,9 @@ use Domain\Chat\Marks\SearchMark;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
+use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
+use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
@@ -93,6 +96,7 @@ use Override;
     models: ['command' => Process::class],
     commands: [
         CreateChatCommand::class,
+        StartChatCommand::class,
         CreateChatMarkCommand::class,
         DeleteChatMarkCommand::class,
         UpdateChatMarkCommand::class,
@@ -105,7 +109,14 @@ use Override;
         ReplyToChatMarkCommand::class,
         WriteChatMarkCommand::class,
     ],
-    tools: [CreateDockItemTool::class, UndockItemTool::class, CreateChatMarkTool::class, DeleteChatMarkTool::class],
+    tools: [
+        StartChatTool::class,
+        CreateDockItemTool::class,
+        UndockItemTool::class,
+        CreateChatMarkTool::class,
+        DeleteChatMarkTool::class,
+    ],
+    states: [ChatRootState::class],
     pages: [
         ChatsIndexPage::class,
         FilesIndexPage::class,
