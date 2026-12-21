@@ -52,7 +52,7 @@ return [
 
     // ----------[ Data ]----------
 
-    'data.script_compilation.scope_notice' => 'This script runs for nobody yet. Add GLOBAL SCOPE Journal.Actors.Scope.Agent to run it for every agent.',
+    'data.script_compilation.scope_notice' => 'No agents selected · Add GLOBAL SCOPE Journal.Actors.Scope.Agent to run for every agent',
 
     // ----------[ Domain ]----------
 
@@ -97,7 +97,7 @@ return [
     'frontend.reader.empty.no_script_yet' => 'No script yet',
     'frontend.reader.empty.start_from_an_example' => 'Start from an example',
     'frontend.reader.flow_panel.flow_of_the_script' => 'Flow',
-    'frontend.reader.flow_panel.from_before_the_problem' => 'Showing the last working version. It updates when the problems are fixed.',
+    'frontend.reader.flow_panel.from_before_the_problem' => 'Last working version · Updates after fixes',
     'frontend.reader.flow_panel.show_beside_the_script' => 'Show side by side',
     'frontend.reader.flow_panel.show_large' => 'Show large',
     'frontend.reader.flow_panel.the_flow_shows_once_the_problems' => 'Fix problems to see the flow',
@@ -119,7 +119,7 @@ return [
     'frontend.reader.test_cases.got' => 'Got',
     'frontend.reader.test_cases.line' => 'Line :line',
     'frontend.reader.test_cases.noted_not_run' => 'Not run: :commands',
-    'frontend.reader.test_panel.no_test_run_yet' => 'No test runs yet. Ask an agent to test this script.',
+    'frontend.reader.test_panel.no_test_run_yet' => 'No test runs yet · Ask an agent to test',
     'frontend.reader.test_panel.test_run' => 'Test run',
     'frontend.reader.this_script_was_changed' => 'Changed elsewhere',
     'frontend.reader.undo' => 'Undo',
@@ -307,8 +307,8 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => ':name saved.',
-    'resource.created_notice' => 'Script created.',
+    'resource.action_notice' => ':name saved',
+    'resource.created_notice' => 'Script created',
 
     // ----------[ Script Editor Profile ]----------
 
