@@ -5,22 +5,40 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
+use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Contracts\ProcessReader;
+use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessQueue;
+use App\Engine\Shell\Resources\ProcessResource;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\CommandTest;
 
 #[CommandTest(CreateBackgroundProcessCommand::class)]
 final class CreateBackgroundProcessTest extends AgentContainerTestCase
 {
+    use SeedsAccounts;
+
     private const string COMMAND = 'npm test';
 
     public function test_the_agent_gets_a_running_process_for_its_command(): void
@@ -52,6 +70,72 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $started = $this->startProcess();
 
         $this->assertSame($askingRun->id, Process::query()->findOrFail($started->id)->run_id);
+    }
+
+    public function test_one_shared_slot_runs_three_actors_processes_in_order(): void
+    {
+        Queue::fake([ReplyToNotice::class]);
+
+        $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        $first = $this->startProcess();
+        $second = $this->startTerminalProcess('second');
+        $third = $this->startTerminalProcess('third');
+
+        $read = $this->domain(ProcessReader::class);
+        $terminalWork = $this->domain(TerminalProcessQueue::class);
+
+        $this->assertSame(ProcessStatus::Running, $first->status);
+        $this->assertSame(ProcessStatus::Queued, $second->status);
+        $this->assertSame(ProcessStatus::Queued, $third->status);
+        $this->assertSame(1, $read->read($second->id, 10)->queuePosition);
+        $this->assertSame(2, $read->read($third->id, 10)->queuePosition);
+        $this->assertTrue($terminalWork->take($second->actorId)->isEmpty());
+        $this->assertTrue($terminalWork->take($third->actorId)->isEmpty());
+
+        $this->travelTo(now()->addMinutes(5)->startOfSecond());
+        $this->dispatch(new FinishProcessCommand($first->id, FinishProcessData::new(0, 'passed')));
+
+        $running = $read->read($second->id, 10);
+
+        $this->assertSame(ProcessStatus::Running, $running->process->status);
+        $this->assertTrue($running->process->startedAt->isEmpty());
+        $this->assertSame($second->id, $terminalWork->take($second->actorId)->starts[0]->process);
+        $this->assertSame(1, $read->read($third->id, 10)->queuePosition);
+        $this->assertTrue($terminalWork->take($third->actorId)->isEmpty());
+
+        $this->travel(10)->seconds();
+        $signal = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp());
+        $this->dispatch(new RecordShellSegmentSignalCommand($second->id, $signal));
+        $this->travel(1)->minute();
+        $this->dispatch(new RecordShellSegmentSignalCommand($second->id, $signal));
+
+        $this->assertSame(60_000, $read->read($second->id, 10)->elapsedMs(now()));
+
+        $this->dispatch(new StopProcessCommand($second->id));
+
+        $this->assertSame(ProcessStatus::Running, $read->read($third->id, 10)->process->status);
+        $this->assertSame($third->id, $terminalWork->take($third->actorId)->starts[0]->process);
+    }
+
+    /**
+     * Starts a process from a separate agent's terminal run.
+     */
+    private function startTerminalProcess(string $token): ProcessResource
+    {
+        $agent = $this->agentActor();
+        $run = $this->dispatch(new CreateDriverRunCommand(
+            $agent->actorId(),
+            'chat',
+            DriverRun::hashOf($token),
+            TerminalDriver::class,
+            workingFolder: None::create(),
+        ));
+
+        $this->domain(CurrentRun::class)->enter($run);
+
+        return $this->asActor($agent, $this->startProcess(...));
     }
 
     public function test_an_agent_whose_run_is_stopping_gets_no_process(): void

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessQueue;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadProcessTool;
 use Tests\Drivers\AgentContainerTestCase;
@@ -58,5 +60,28 @@ final class ReadProcessToolTest extends AgentContainerTestCase
             ->assertHasNoErrors()
             ->assertSee(ProcessStatus::Finished->value)
             ->assertSee('one-failed');
+    }
+
+    public function test_it_reads_queue_place_and_running_time(): void
+    {
+        $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        $running = $this->startProcess();
+        $signal = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp());
+        $this->dispatch(new RecordShellSegmentSignalCommand($running->id, $signal));
+        $this->startProcess();
+        $queued = $this->startProcess();
+        $this->travel(1)->minute();
+
+        JournalServer::tool(ReadProcessTool::class, ['process' => $queued->id])
+            ->assertHasNoErrors()
+            ->assertSee(__('core.engine.shell.process_observation.queued', ['place' => '2nd']));
+
+        $time = __('core.engine.shell.process_observation.minutes', ['minutes' => 1]);
+
+        JournalServer::tool(ReadProcessTool::class, ['process' => $running->id])
+            ->assertHasNoErrors()
+            ->assertSee(__('core.engine.shell.process_observation.running', ['time' => $time]));
     }
 }

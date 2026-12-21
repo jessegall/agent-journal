@@ -52,9 +52,9 @@ final class RecordCardValueData extends JournalData
     /**
      * How long the record ran so far, counted on by the page while it runs.
      */
-    public static function running(int $elapsedMs): self
+    public static function running(int $elapsedMs, string $phrase): self
     {
-        return new self(new None(), new Some($elapsedMs), true);
+        return new self(new None(), new Some($elapsedMs), true, new Some($phrase));
     }
 
     /**

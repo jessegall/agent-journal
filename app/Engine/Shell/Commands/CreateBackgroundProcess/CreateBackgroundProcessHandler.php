@@ -15,6 +15,7 @@ use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessQueue;
 use Generator;
 
 #[Handles(CreateBackgroundProcessCommand::class)]
@@ -24,6 +25,7 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
         private DriverRegistry $drivers,
         private DriverRunStore $runs,
         private CurrentRun $currentRun,
+        private ProcessQueue $queue,
     ) {}
 
     /**
@@ -43,8 +45,8 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
 
         $process = Process::createInBackground($actor, $run, $readiness, $data);
 
-        yield new StartProcess($process->id);
+        yield from $this->queue->fill();
 
-        return $process;
+        return $process->refresh();
     }
 }

@@ -43,7 +43,12 @@ final class TerminalProcessWorkData extends JournalData
      */
     public function followedBy(self $other): self
     {
-        return new self([...$this->starts, ...$other->starts], [...$this->stops, ...$other->stops]);
+        $starts = array_filter(
+            [...$this->starts, ...$other->starts],
+            static fn (TerminalProcessStartData $start): bool => ! in_array($start->process, $other->stops, true),
+        );
+
+        return new self(array_values($starts), [...$this->stops, ...$other->stops]);
     }
 
     /**

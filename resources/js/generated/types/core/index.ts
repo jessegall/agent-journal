@@ -1657,8 +1657,9 @@ readonly name: string | null,
 readonly exitCode: number | null,
 readonly workingFolder: string | null,
 readonly driver: string,
+readonly startedAt: string | null,
 };
-export type ProcessStatus = 'running' | 'finished' | 'stopped';
+export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
 export type ProgramRuleSet = {
 readonly spellings: string[],
 readonly rules: ClassificationRule[],

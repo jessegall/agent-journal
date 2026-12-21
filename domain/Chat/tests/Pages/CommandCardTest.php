@@ -115,6 +115,17 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(IconStatus::Cancelled, $stopped->iconStatus->get());
     }
 
+    public function test_a_queued_command_stays_open_with_its_place_and_can_be_stopped(): void
+    {
+        $queued = $this->process(ProcessStatus::Queued, new Some('tests'));
+        $card = CommandCardData::ofObservation($queued, '/chats', CarbonImmutable::now());
+
+        $this->assertSame(RecordCardStatus::Open, $card->status);
+        $this->assertSame($queued->queuedLabel(), $card->value?->text->get());
+        $this->assertFalse($card->value?->isCounting);
+        $this->assertTrue($card->action->isDefined());
+    }
+
     /**
      * A process in the given state, as a reader observes it, started a minute ago.
      *
@@ -136,13 +147,12 @@ final class CommandCardTest extends EngineTestCase
             'exit_code' => null,
             'working_folder' => null,
             'driver' => StreamJsonDriver::class,
-            'created_at' => now(),
+            'created_at' => now()->subMinutes(5),
+            'started_at' => $status->is(ProcessStatus::Queued) ? null : now()->subMinute()->toDateTimeString(),
             'updated_at' => now(),
         ]);
 
-        $started = CarbonImmutable::now()->subMinute();
-
-        return new ProcessObservation($process, $started, $started, 'call-1');
+        return new ProcessObservation($process, 'call-1', 2);
     }
 
     /**

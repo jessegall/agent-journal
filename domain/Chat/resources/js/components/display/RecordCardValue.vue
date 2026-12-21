@@ -30,7 +30,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
 
 // ----------[ Computed ]----------
 
-const shown = computed(() => props.value.text ?? wordedTime(runTime(elapsedMs())));
+const shown = computed(() => props.value.text ?? wordedTime(runTime(elapsedMs(), !props.value.isCounting)));
 
 // ----------[ Watchers ]----------
 

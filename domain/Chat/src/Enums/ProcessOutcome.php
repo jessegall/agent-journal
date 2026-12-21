@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
+use Carbon\CarbonInterface;
 use Domain\Chat\Data\RecordCardValueData;
 
 /**
@@ -19,6 +21,7 @@ enum ProcessOutcome: string
 {
     use ComparesSelf;
 
+    case Queued = 'queued';
     case Running = 'running';
     case Stopped = 'stopped';
     case Finished = 'finished';
@@ -31,6 +34,7 @@ enum ProcessOutcome: string
     public static function of(ProcessResource $process): self
     {
         return match (true) {
+            $process->status->is(ProcessStatus::Queued) => self::Queued,
             $process->status->is(ProcessStatus::Running) => self::Running,
             $process->status->is(ProcessStatus::Stopped) => self::Stopped,
             $process->exitCode->isEmpty() => self::Finished,
@@ -45,6 +49,7 @@ enum ProcessOutcome: string
     public function label(): string
     {
         return match ($this) {
+            self::Queued => __('chat.process_outcome.queued'),
             self::Running => __('chat.process_outcome.running'),
             self::Stopped => __('chat.process_outcome.stopped'),
             self::Finished => __('chat.process_outcome.finished'),
@@ -59,6 +64,7 @@ enum ProcessOutcome: string
     public function iconStatus(): IconStatus
     {
         return match ($this) {
+            self::Queued => IconStatus::Open,
             self::Running => IconStatus::Working,
             self::Stopped => IconStatus::Cancelled,
             self::Finished, self::Success => IconStatus::Done,
@@ -72,6 +78,7 @@ enum ProcessOutcome: string
     public function tone(): StateTone
     {
         return match ($this) {
+            self::Queued => StateTone::Waiting,
             self::Running => StateTone::Busy,
             self::Success => StateTone::Good,
             self::Stopped, self::Finished, self::Failed => StateTone::Warn,
@@ -81,10 +88,17 @@ enum ProcessOutcome: string
     /**
      * How long the process ran, as its card shows it: counted on while it runs, and red once it failed.
      */
-    public function valueOf(int $elapsedMs): RecordCardValueData
+    public function valueOf(ProcessObservation $observation, CarbonInterface $now): RecordCardValueData
     {
+        if ($this->isNot(self::Queued) && $observation->process->startedAt->isEmpty()) {
+            return RecordCardValueData::text($this->label());
+        }
+
+        $elapsedMs = $observation->elapsedMs($now);
+
         return match ($this) {
-            self::Running => RecordCardValueData::running($elapsedMs),
+            self::Queued => RecordCardValueData::text($observation->queuedLabel()),
+            self::Running => RecordCardValueData::running($elapsedMs, __('chat.command_card.running')),
             self::Success, self::Finished => RecordCardValueData::ended($elapsedMs, __('chat.command_card.took')),
             self::Stopped => RecordCardValueData::ended($elapsedMs, __('chat.command_card.stopped_after')),
             self::Failed => RecordCardValueData::ended(

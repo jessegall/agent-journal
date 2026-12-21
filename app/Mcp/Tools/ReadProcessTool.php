@@ -35,9 +35,12 @@ final class ReadProcessTool extends JournalTool
     public function handle(Request $request, ProcessReader $processes): Response
     {
         $lines = min($request->integer('lines', self::DEFAULT_LINES), self::LINES_LIMIT);
-        $process = $processes->read($request->string('process')->toString(), $lines);
+        $observation = $processes->read($request->string('process')->toString(), $lines);
 
-        return Response::json($process);
+        return Response::json([
+            ...$observation->process->toArray(),
+            'statusLabel' => $observation->statusLabel(now()),
+        ]);
     }
 
     /**

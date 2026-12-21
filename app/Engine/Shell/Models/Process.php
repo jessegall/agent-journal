@@ -22,6 +22,7 @@ use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
+use App\Engine\Shell\Events\ProcessStarted;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
@@ -50,6 +51,8 @@ use Override;
  * @property ClearableOption<int> $exit_code
  * @property ClearableOption<string> $working_folder
  * @property class-string<Driver> $driver
+ * @property ClearableOption<string> $started_at
+ * @property int $queue_order
  * @property-read DriverRun $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
@@ -59,7 +62,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
@@ -79,7 +84,17 @@ final class Process extends RootModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['status' => ProcessStatus::Running];
+    protected $attributes = [
+        'status' => ProcessStatus::Running,
+        'queue_order' => 0,
+    ];
+
+    /**
+     * The queue order is used only to calculate a process's current place.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['queue_order'];
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
@@ -91,6 +106,7 @@ final class Process extends RootModel
     {
         return [
             'status' => ProcessStatus::class,
+            'started_at' => ClearableOption::class,
             'output' => ClearableOption::class,
             'name' => ClearableOption::class,
             'exit_code' => ClearableOption::class,
@@ -109,8 +125,9 @@ final class Process extends RootModel
         $process = new self();
 
         $process->fillFromData($data);
+        $process->started_at = now();
 
-        $process->startIn($actor, $run);
+        $process->saveIn($actor, $run);
 
         return $process;
     }
@@ -132,8 +149,10 @@ final class Process extends RootModel
 
         $process->id = $process->newUniqueId();
         $process->tool_call_id = $process->id;
+        $process->status = ProcessStatus::Queued;
+        $process->queue_order = (int) self::query()->queuedInBackground()->max('queue_order') + 1;
 
-        $process->startIn($actor, $run);
+        $process->saveIn($actor, $run);
 
         $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id));
 
@@ -143,10 +162,31 @@ final class Process extends RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * Reserves a running slot for the queued process.
+     */
+    public function reserve(): void
+    {
+        $this->status = ProcessStatus::Running;
+        $this->save();
+    }
+
+    /**
+     * Records when the background runner first reported the command starting.
+     */
+    public function recordStart(): void
+    {
+        $this->started_at = now();
+        $this->save();
+
+        $this->raise(new ProcessStarted($this->id, $this->actor_id));
+    }
+
+    /**
      * Finishes the process with its output and the code it ended with.
      */
     public function finish(FinishProcessData $data): void
     {
+        $this->assertRunning();
         $this->fillFromData($data);
 
         $this->endAs(ProcessStatus::Finished);
@@ -157,6 +197,10 @@ final class Process extends RootModel
      */
     public function stop(StopProcessData $data): void
     {
+        if (! $this->status->isPending()) {
+            throw ProcessRefused::finished($this->id);
+        }
+
         $this->fillFromData($data);
 
         $this->endAs(ProcessStatus::Stopped);
@@ -193,6 +237,18 @@ final class Process extends RootModel
     public function asResource(): ProcessResource
     {
         return ProcessResource::from($this);
+    }
+
+    /**
+     * The place in the shared queue, or zero once the process leaves it.
+     */
+    public function queuePosition(): int
+    {
+        if ($this->status->isNot(ProcessStatus::Queued)) {
+            return 0;
+        }
+
+        return self::query()->queuedInBackground()->where('queue_order', '<', $this->queue_order)->count() + 1;
     }
 
     // ----------[ Asserts ]----------
@@ -234,8 +290,6 @@ final class Process extends RootModel
      */
     private function endAs(ProcessStatus $status): void
     {
-        $this->assertRunning();
-
         $this->status = $status;
 
         $this->save();
@@ -256,7 +310,7 @@ final class Process extends RootModel
     /**
      * Saves the new process as one of the actor's run, on its driver and in its working folder.
      */
-    private function startIn(Actor $actor, DriverRun $run): void
+    private function saveIn(Actor $actor, DriverRun $run): void
     {
         $this->setActor($actor);
 
@@ -299,6 +353,8 @@ final class Process extends RootModel
             'tool_call_id',
             'command',
             'status',
+            'started_at',
+            'queue_order',
             'name',
             'exit_code',
             'working_folder',
@@ -321,7 +377,29 @@ final class Process extends RootModel
     }
 
     /**
-     * Limits the processes to those that still run in one of the folders.
+     * Limits the processes to those waiting for a running slot.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function queuedInBackground(Builder $query): void
+    {
+        $query->where('status', ProcessStatus::Queued);
+    }
+
+    /**
+     * Limits the processes to background work that can still run.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function pendingInBackground(Builder $query): void
+    {
+        $query->whereNotNull('name')->whereIn('status', ProcessStatus::pending());
+    }
+
+    /**
+     * Limits the processes to those running or queued in one of the folders.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $folders
@@ -329,7 +407,7 @@ final class Process extends RootModel
     #[Scope]
     protected function runningInFolders(Builder $query, array $folders): void
     {
-        $query->whereIn('working_folder', $folders)->where('status', ProcessStatus::Running);
+        $query->whereIn('working_folder', $folders)->whereIn('status', ProcessStatus::pending());
     }
 
     /**

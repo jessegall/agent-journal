@@ -46,15 +46,18 @@ export function duration(milliseconds: number): string {
 /**
  * How long something ran in whole seconds, so a counting time never flickers: 41 s or 3 min 5 s.
  */
-export function runTime(milliseconds: number): string {
+export function runTime(milliseconds: number, showSecondsWithMinutes = true): string {
     const seconds = Math.floor(milliseconds / 1000);
 
     if (seconds < 60) {
         return `${seconds} s`;
     }
 
+    const minutes = Math.floor(seconds / 60);
+    if (!showSecondsWithMinutes) return translate("core.frontend.shared.format.minutes_short", { minutes });
+
     return translate("core.frontend.shared.format.minutes", {
-        minutes: Math.floor(seconds / 60),
+        minutes,
         seconds: seconds % 60,
     });
 }
