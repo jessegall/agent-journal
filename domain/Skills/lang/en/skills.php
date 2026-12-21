@@ -16,7 +16,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A skill tells an agent how to do one kind of work.',
+    'empty_notice.text' => 'Instructions for agent work',
     'empty_notice.title' => 'No skills yet',
 
     // ----------[ Filters ]----------

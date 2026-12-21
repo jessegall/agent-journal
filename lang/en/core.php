@@ -441,7 +441,7 @@ return [
     'frontend.page_components.the_page_names_a' => 'The page names a component that does not exist: :path',
     'frontend.pages.settings.search_results.match_many' => ':count settings match “:words”',
     'frontend.pages.settings.search_results.match_one' => '1 setting matches “:words”',
-    'frontend.pages.settings.search_results.no_match' => 'No settings match “:words”.',
+    'frontend.pages.settings.search_results.no_match' => 'No matches for “:words”',
     'frontend.publishing.publication_review_dialog.close' => 'Close',
     'frontend.publishing.publication_review_dialog.title' => 'Review changes',
     'frontend.reader.fact_row.details' => 'Details',

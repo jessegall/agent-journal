@@ -169,7 +169,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A project is a folder your agents work in.',
+    'empty_notice.text' => 'Folders for agent work',
     'empty_notice.title' => 'No projects yet',
 
     // ----------[ Filters ]----------
@@ -334,7 +334,7 @@ return [
     'pages.add_project.another_label' => 'Add another project',
     'pages.add_project.done_label' => 'Done',
     'pages.deleted_projects.backups' => '{0} No backups|{1} 1 backup, :time|[2,*] :count backups, latest :time',
-    'pages.deleted_projects.empty_notice.text' => 'Backups of deleted projects show here.',
+    'pages.deleted_projects.empty_notice.text' => 'Backups of deleted projects',
     'pages.deleted_projects.empty_notice.title' => 'No backups',
     'pages.deleted_projects.item' => ':name (project :number)',
     'pages.deleted_projects.restore' => 'Restore',

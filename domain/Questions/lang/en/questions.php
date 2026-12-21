@@ -27,7 +27,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Questions from your agents show here until you answer them.',
+    'empty_notice.text' => 'Questions from agents',
     'empty_notice.title' => 'No questions yet',
 
     // ----------[ From Question ]----------
@@ -36,7 +36,7 @@ return [
 
     // ----------[ Panel ]----------
 
-    'panel.empty_notice.text' => 'Questions asked in this chat show here.',
+    'panel.empty_notice.text' => 'Questions in this chat',
     'panel.empty_notice.title' => 'No questions yet',
     'panel.label' => 'Questions',
 
@@ -48,7 +48,7 @@ return [
 
     'frontend.exports.card_body.answer' => 'Answer',
     'frontend.exports.card_body.own_words' => 'Or answer in your own words',
-    'frontend.exports.card_body.several' => 'You can choose more than one.',
+    'frontend.exports.card_body.several' => 'Select multiple',
     'frontend.exports.card_body.write_your_answer' => 'Write your answer',
 
     // ----------[ Landing ]----------

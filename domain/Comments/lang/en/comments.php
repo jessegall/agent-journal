@@ -23,7 +23,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Comments on tasks, documents and more show here.',
+    'empty_notice.text' => 'Comments on tasks, documents and more',
     'empty_notice.title' => 'No comments yet',
 
     // ----------[ From Comment ]----------
@@ -118,17 +118,17 @@ return [
     'frontend.section.more_answers' => '{1} Show 1 more answer|[2,*] Show :count more answers',
     'frontend.section.older' => 'Show :count older',
     'frontend.section.open_again' => 'Open again',
-    'frontend.section.read' => ':name read it, :time',
+    'frontend.section.read' => 'Read by :name · :time',
     'frontend.section.resolved_count' => ':count resolved',
     'frontend.section.title' => 'Comments',
-    'frontend.section.waiting' => ':name reads it when it works again',
+    'frontend.section.waiting' => 'Unread',
     'frontend.text.answer' => 'Answer',
     'frontend.text.answer_count' => '{1} 1 answer|[2,*] :count answers',
     'frontend.text.before' => 'Comment before',
     'frontend.text.close' => 'Close',
     'frontend.text.count' => '{1} 1 comment|[2,*] :count comments',
-    'frontend.text.gone' => 'These words are no longer in the document.',
-    'frontend.text.list_gone' => 'On words that are gone',
+    'frontend.text.gone' => 'Text no longer in document',
+    'frontend.text.list_gone' => 'Removed text',
     'frontend.text.list_text' => 'On the text',
     'frontend.text.list_whole' => 'On the whole document',
     'frontend.text.new' => 'Comment on these words',

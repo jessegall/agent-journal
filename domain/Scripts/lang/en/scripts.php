@@ -67,7 +67,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Scripts change how your agents behave. A script reacts to what an agent does and tells it what to do next.',
+    'empty_notice.text' => 'Scripts for agent behavior',
     'empty_notice.title' => 'No scripts yet',
 
     // ----------[ Enums ]----------

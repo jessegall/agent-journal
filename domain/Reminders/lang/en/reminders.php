@@ -30,7 +30,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Reminders notify you at the time you set.',
+    'empty_notice.text' => 'Scheduled reminders',
     'empty_notice.title' => 'No reminders yet',
 
     // ----------[ From Reminder ]----------
