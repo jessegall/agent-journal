@@ -2507,18 +2507,6 @@ readonly key: string,
 export type TerminalProcessWorkData = {
 readonly starts: TerminalProcessStartData[],
 readonly stops: string[],
-readonly subagents: TerminalSubagentStartData[],
-};
-export type TerminalSubagentStartData = {
-readonly session: string,
-readonly token: string,
-readonly driver: string,
-readonly driverLabel: string,
-readonly model: string,
-readonly effort: string,
-readonly skipFlag: string,
-readonly branch: string,
-readonly previousRun: string,
 };
 export type TextBlockData = {
 readonly html: string | null,

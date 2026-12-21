@@ -136,9 +136,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
 
         $calls = $this->calls();
 
-        $this->assertStringContainsString('stage=update', $calls);
-        $this->assertLessThan(strpos($calls, 'stage=update'), strpos($calls, 'php artisan down'));
-        $this->assertGreaterThan(strpos($calls, 'stage=update'), strpos($calls, 'php artisan up'));
+        $this->assertStringContainsString('stage=beside', $calls);
+        $this->assertGreaterThan(strpos($calls, 'stage=beside'), strpos($calls, 'stage=update'));
+        $this->assertStringNotContainsString('php artisan down', $calls);
         $this->assertStringNotContainsString('helm rollback', $calls);
     }
 
