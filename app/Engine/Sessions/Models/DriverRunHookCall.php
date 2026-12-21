@@ -12,6 +12,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Data\ToolRefusalData;
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -46,6 +48,7 @@ use Override;
  * @property HookDecision|null $decision
  * @property ClearableOption<string> $turn_id
  * @property ClearableOption<string> $native_subagent_key
+ * @property ClearableOption<string> $dispatched_subagent_key
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
@@ -88,6 +91,7 @@ final class DriverRunHookCall extends ChildModel
             'refusal' => ClearableOption::class,
             'turn_id' => ClearableOption::class,
             'native_subagent_key' => ClearableOption::class,
+            'dispatched_subagent_key' => ClearableOption::class,
             'driver_call_id' => ClearableOption::class,
             'decision' => HookDecision::class,
         ];
@@ -148,6 +152,18 @@ final class DriverRunHookCall extends ChildModel
         $this->save();
     }
 
+    /**
+     * Keeps which native child the tool of the call started; none when it turns out to be the child of another call.
+     *
+     * @param  Option<string>  $key
+     */
+    public function linkDispatchedSubagent(Option $key = new None()): void
+    {
+        $this->dispatched_subagent_key = $key;
+
+        $this->save();
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -180,6 +196,14 @@ final class DriverRunHookCall extends ChildModel
         $isOfTool = $this->tool_name->select($toolName)->isDefined();
 
         return $isOfTool && $this->driver_call_id->select($driverCallId)->isDefined();
+    }
+
+    /**
+     * Whether the tool of the call started the native child.
+     */
+    public function hasDispatched(string $subagentKey): bool
+    {
+        return $this->dispatched_subagent_key->select($subagentKey)->isDefined();
     }
 
     /**
@@ -223,6 +247,17 @@ final class DriverRunHookCall extends ChildModel
     private static function isRefusal(HookDecision $decision): bool
     {
         return $decision->isRefusal();
+    }
+
+    /**
+     * Limits the finishes to the one of the tool call the query is about.
+     */
+    private static function finishOfSameCall(Query\Builder $finishes): void
+    {
+        $finishes->from('driver_run_hook_calls as finishes')
+            ->whereColumn('finishes.driver_run_id', 'driver_run_hook_calls.driver_run_id')
+            ->whereColumn('finishes.driver_call_id', 'driver_run_hook_calls.driver_call_id')
+            ->where('finishes.event', HookType::ToolFinished->value);
     }
 
     // ----------[ Scopes ]----------
@@ -354,5 +389,64 @@ final class DriverRunHookCall extends ChildModel
     protected function unrefused(Builder $query): void
     {
         $query->whereNull('refusal');
+    }
+
+    /**
+     * Limits the query to the calls native children made, or that report their start or stop.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function bySubagents(Builder $query, array $keys): void
+    {
+        $query->whereIn('native_subagent_key', $keys);
+    }
+
+    /**
+     * Limits the query to the newest call of the event each of the native children made.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     * @param  HookType  $event
+     */
+    #[Scope]
+    protected function newestOfSubagents(Builder $query, array $keys, HookType $event): void
+    {
+        $query->bySubagents($keys)
+            ->where('event', $event->value)
+            ->distinct('native_subagent_key')
+            ->orderBy('native_subagent_key')
+            ->orderByDesc('created_at')
+            ->orderByDesc('number');
+    }
+
+    /**
+     * Limits the query to the calls whose tool started one of the native children.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function dispatchingSubagents(Builder $query, array $keys): void
+    {
+        $query->whereIn('dispatched_subagent_key', $keys);
+    }
+
+    /**
+     * Limits the query to the requests to start a native child that is not known yet, the oldest first: let through, and
+     * not finished.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function awaitingSubagent(Builder $query): void
+    {
+        $query->where('event', HookType::ToolRequested->value)
+            ->where('tool_type', ToolType::Subagent)
+            ->whereNull('dispatched_subagent_key')
+            ->whereIn('decision', [HookDecision::Allow, HookDecision::Neutral])
+            ->whereNotExists(self::finishOfSameCall(...))
+            ->orderBy('number');
     }
 }

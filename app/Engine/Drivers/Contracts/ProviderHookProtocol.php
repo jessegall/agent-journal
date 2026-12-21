@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\Dto\HookToolUse;
+use App\Engine\Drivers\Dto\NativeSubagentIdentity;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -47,6 +48,29 @@ interface ProviderHookProtocol
      * @return Option<NativeSubagentSighting>
      */
     public function nativeSubagentOf(array $payload): Option;
+
+    /**
+     * The native child that made the hook call, or that the call reports starting or stopping; none for a call of the
+     * agent itself.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return Option<NativeSubagentIdentity>
+     */
+    public function callingSubagentOf(array $payload): Option;
+
+    /**
+     * The native child the finished tool of the payload says it started; none for any other payload.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return Option<NativeSubagentIdentity>
+     */
+    public function dispatchedSubagentOf(array $payload): Option;
+
+    /**
+     * The path of a file that lies in the worktree the driver made for a native child, from that worktree; any other path
+     * as it is.
+     */
+    public function pathInSubagentWorktree(string $path): string;
 
     /**
      * What the hook script prints and exits with to give the driver the answer; a stream it prints nothing on is left

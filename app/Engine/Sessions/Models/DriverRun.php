@@ -10,9 +10,11 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\Dto\HookToolUse;
+use App\Engine\Drivers\Dto\NativeSubagentIdentity;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\ToolType;
@@ -24,6 +26,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\CreateDriverRunData;
+use App\Engine\Sessions\Dto\CreateDriverRunFileChangeData;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCallData;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\ObservedHookCall;
@@ -42,6 +45,7 @@ use App\Engine\Sessions\ToolCallMatcher;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -200,18 +204,19 @@ final class DriverRun extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Records the files the run's file watcher found changed.
+     * Records the files the run's file watcher found changed, by the native child that changed them when it is known.
      *
      * @param  RecordFileChangesData  $data
+     * @param  Option<string>  $nativeSubagentKey
      */
-    public function recordFileChanges(RecordFileChangesData $data): void
+    public function recordFileChanges(RecordFileChangesData $data, Option $nativeSubagentKey = new None()): void
     {
         if ($data->changes === []) {
             return;
         }
 
         foreach ($data->changes as $change) {
-            $this->createFileChange($change);
+            $this->createFileChange(CreateDriverRunFileChangeData::of($change, $nativeSubagentKey));
         }
 
         $this->raise(new FileChangesRecorded($this->id, $this->actor_id, $this->subject));
@@ -219,13 +224,13 @@ final class DriverRun extends RootModel
 
     /**
      * Records one hook call of the run, after the ones it has, and keeps the context fill it reports; a terminal's next
-     * prompt lets go of a stop of the turn before.
+     * prompt lets go of a stop of the turn before. A call that shows which tool call started a native child links the two.
      */
     public function listen(ObservedHookCall $observed): DriverRunHookCall
     {
         $call = $observed->call;
         $turnId = $this->turnIdFor($call);
-        $nativeSubagentKey = $this->nativeSubagentOf($call->payload)->map($this->nativeSubagentKeyOf(...));
+        $nativeSubagentKey = $this->hooks()->callingSubagentOf($call->payload)->map($this->nativeSubagentKeyOf(...));
 
         $this->current_turn_id = Some::create($turnId)->filterNot($observed->isAcceptedStop(...));
         $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
@@ -233,10 +238,15 @@ final class DriverRun extends RootModel
 
         $this->save();
 
-        return $this->createHookCall(
+        $hookCall = $this->createHookCall(
             $observed,
             CreateDriverRunHookCallData::of($observed, $turnId, $nativeSubagentKey),
         );
+
+        $this->linkStartedSubagent($call);
+        $this->linkDispatchedSubagent($hookCall, $call);
+
+        return $hookCall;
     }
 
     /**
@@ -308,14 +318,15 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The newest files the run changed, at most the limit, the newest first.
+     * The newest files the agent of the run changed itself, without what its native children changed, at most the limit,
+     * the newest first.
      *
      * @param  int  $limit
      * @return HasMany<DriverRunFileChange, $this>
      */
-    public function newestFileChanges(int $limit): HasMany
+    public function newestFileChangesByAgent(int $limit): HasMany
     {
-        return $this->fileChanges()->newestFirst()->limit($limit);
+        return $this->fileChanges()->byAgentItself()->newestFirst()->limit($limit);
     }
 
     /**
@@ -424,6 +435,27 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The requests whose tool started the native child.
+     *
+     * @param  string  $key
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function subagentDispatches(string $key): HasMany
+    {
+        return $this->hookCalls()->dispatchingSubagents([$key]);
+    }
+
+    /**
+     * The requests to start a native child that is not known yet, the oldest first.
+     *
+     * @return HasMany<DriverRunHookCall, $this>
+     */
+    public function awaitingSubagentRequests(): HasMany
+    {
+        return $this->hookCalls()->awaitingSubagent();
+    }
+
+    /**
      * The stops the journal refused, in their order.
      *
      * @return HasMany<DriverRunHookCall, $this>
@@ -467,6 +499,7 @@ final class DriverRun extends RootModel
     public function isWorkingOnTurn(): bool
     {
         $silentSince = CarbonImmutable::now()->subMinutes(self::SILENT_TURN_MINUTES);
+
         $newest = $this->firstNewestHookCall()->filter(
             static fn (DriverRunHookCall $call): bool => $silentSince->isBefore($call->created_at),
         );
@@ -571,22 +604,18 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The tool of each request, with the hook call made when it finished.
+     * The tool of each request a native child made, as toolCallsOf() gives them, with a file named by its path from the
+     * child's own worktree or the run's working folder.
      *
      * @param  Collection<int, DriverRunHookCall>  $requests
      * @return list<DriverRunToolCall>
      */
-    private function toolCallsOf(Collection $requests): array
+    public function toolCallsOfSubagent(Collection $requests): array
     {
-        $callIds = $requests->flatMap(self::driverCallIdsOf(...))->unique()->values()->all();
-        $matcher = new ToolCallMatcher($this->getToolCallsWithDriverIds($callIds)->values()->all());
-        $calls = [];
-
-        foreach ($requests as $request) {
-            $calls[] = $this->toolCallOf($request, $matcher);
-        }
-
-        return $calls;
+        return array_map(
+            fn (DriverRunToolCall $call): DriverRunToolCall => $call->withFilePath($this->pathOfSubagent(...)),
+            $this->toolCallsOf($requests),
+        );
     }
 
     /**
@@ -660,7 +689,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The newest changes of files in the run's working folder, the newest first, each named by its path from that folder:
+     * The newest changes the agent itself made to files in the run's working folder, the newest first, each named by its path from that folder:
      * without what the agent wrote elsewhere, such as in a temporary folder, or in the journal's own folder. A run without
      * a working folder gives them all.
      *
@@ -669,19 +698,19 @@ final class DriverRun extends RootModel
      */
     public function newestProjectFileChanges(int $limit): array
     {
-        $folder = $this->working_folder->map(self::folderPrefixOf(...));
+        return $this->projectFileChangesOf($this->getNewestFileChangesByAgent($limit), $this->pathInProject(...));
+    }
 
-        $changes = $this->getNewestFileChanges($limit)
-            ->toBase()
-            ->map(static fn (DriverRunFileChange $change): DriverRunFileChangeResource => $change->asResource()->withPath(
-                self::pathWithin($change->path, $folder),
-            ));
-
-        if ($folder->isEmpty()) {
-            return $changes->all();
-        }
-
-        return $changes->reject(self::isOutsideProject(...))->values()->all();
+    /**
+     * The changes a native child made to files in the run's working folder, each named by its path from the child's own
+     * worktree or from that folder.
+     *
+     * @param  Collection<int, DriverRunFileChange>  $fileChanges
+     * @return list<DriverRunFileChangeResource>
+     */
+    public function projectFileChangesOfSubagent(Collection $fileChanges): array
+    {
+        return $this->projectFileChangesOf($fileChanges, $this->pathOfSubagent(...));
     }
 
     /**
@@ -711,9 +740,7 @@ final class DriverRun extends RootModel
      */
     public function toolUseOf(array $payload): HookToolUse
     {
-        $hooks = Container::getInstance()->make(AccountProviderRegistry::class)->hooksOfDriver($this->driver);
-
-        return $hooks->toolUseOf($payload);
+        return $this->hooks()->toolUseOf($payload);
     }
 
     /**
@@ -724,9 +751,7 @@ final class DriverRun extends RootModel
      */
     public function nativeSubagentOf(array $payload): Option
     {
-        $hooks = Container::getInstance()->make(AccountProviderRegistry::class)->hooksOfDriver($this->driver);
-
-        return $hooks->nativeSubagentOf($payload);
+        return $this->hooks()->nativeSubagentOf($payload);
     }
 
     /**
@@ -764,6 +789,94 @@ final class DriverRun extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Links a native child that starts to the oldest request for one that waits, as its driver does not say which request
+     * started it; nothing for a child that started before.
+     */
+    private function linkStartedSubagent(HookCall $call): void
+    {
+        $started = $this->nativeSubagentOf($call->payload)->filter(
+            static fn (NativeSubagentSighting $seen): bool => $seen->isStarted,
+        );
+
+        foreach ($started as $seen) {
+            $key = $this->nativeSubagentKeyOf($seen->identity());
+
+            if ($this->hasSubagentDispatches($key)) {
+                return;
+            }
+
+            foreach ($this->firstAwaitingSubagentRequest() as $request) {
+                $request->linkDispatchedSubagent(new Some($key));
+            }
+        }
+    }
+
+    /**
+     * Links the request of a finished tool to the native child its answer names. A child linked to another request until
+     * now changes places with it.
+     */
+    private function linkDispatchedSubagent(DriverRunHookCall $finish, HookCall $call): void
+    {
+        foreach ($this->hooks()->dispatchedSubagentOf($call->payload) as $child) {
+            $key = $this->nativeSubagentKeyOf($child);
+
+            foreach ($this->requestFinishedBy($finish) as $request) {
+                if ($request->hasDispatched($key)) {
+                    return;
+                }
+
+                foreach ($this->firstSubagentDispatch($key) as $other) {
+                    $other->linkDispatchedSubagent($request->dispatched_subagent_key);
+                }
+
+                $request->linkDispatchedSubagent(new Some($key));
+            }
+        }
+    }
+
+    /**
+     * The tool of each request, with the hook call made when it finished.
+     *
+     * @param  Collection<int, DriverRunHookCall>  $requests
+     * @return list<DriverRunToolCall>
+     */
+    private function toolCallsOf(Collection $requests): array
+    {
+        $callIds = $requests->flatMap(self::driverCallIdsOf(...))->unique()->values()->all();
+        $matcher = new ToolCallMatcher($this->getToolCallsWithDriverIds($callIds)->values()->all());
+        $calls = [];
+
+        foreach ($requests as $request) {
+            $calls[] = $this->toolCallOf($request, $matcher);
+        }
+
+        return $calls;
+    }
+
+    /**
+     * How the driver of the run writes its hook payloads.
+     */
+    private function hooks(): ProviderHookProtocol
+    {
+        return Container::getInstance()->make(AccountProviderRegistry::class)->hooksOfDriver($this->driver);
+    }
+
+    /**
+     * The request of the tool the hook call finished; none for one that names no tool or request.
+     *
+     * @param  DriverRunHookCall  $finish
+     * @return Option<DriverRunHookCall>
+     */
+    private function requestFinishedBy(DriverRunHookCall $finish): Option
+    {
+        foreach ($finish->tool_name as $toolName) {
+            return $finish->driver_call_id->flatMap($this->firstRequestsOfDriverCall($toolName, ?));
+        }
+
+        return None::create();
+    }
+
+    /**
      * Whether the call is a prompt to a terminal's driver, which starts a new turn.
      */
     private function isNewTerminalTurn(HookCall $call): bool
@@ -790,9 +903,50 @@ final class DriverRun extends RootModel
     /**
      * Whether the file, named by its path from the working folder, lies outside that folder or in the journal's own.
      */
-    private static function isOutsideProject(DriverRunFileChangeResource $change): bool
+    private static function isOutsideProject(string $path): bool
     {
-        return str_starts_with($change->path, '/') || str_starts_with($change->path, self::JOURNAL_FOLDER);
+        return str_starts_with($path, '/') || str_starts_with($path, self::JOURNAL_FOLDER);
+    }
+
+    /**
+     * The changes that are of files in the run's working folder, each named as the closure names its path.
+     *
+     * @param  Collection<int, DriverRunFileChange>  $fileChanges
+     * @param  Closure(string): string  $nameOf
+     * @return list<DriverRunFileChangeResource>
+     */
+    private function projectFileChangesOf(Collection $fileChanges, Closure $nameOf): array
+    {
+        $changes = $fileChanges
+            ->toBase()
+            ->map(static fn (DriverRunFileChange $change): DriverRunFileChangeResource => $change->asResource()->withPath(
+                $nameOf($change->path),
+            ));
+
+        if ($this->working_folder->isEmpty()) {
+            return $changes->all();
+        }
+
+        return $changes
+            ->reject(static fn (DriverRunFileChangeResource $change): bool => self::isOutsideProject($change->path))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The path from the run's working folder when the file lies inside it, else whole.
+     */
+    private function pathInProject(string $path): string
+    {
+        return self::pathWithin($path, $this->working_folder->map(self::folderPrefixOf(...)));
+    }
+
+    /**
+     * The path of a file a native child used, from its own worktree when the file lies in one, else from the run's folder.
+     */
+    private function pathOfSubagent(string $path): string
+    {
+        return $this->pathInProject($this->hooks()->pathInSubagentWorktree($path));
     }
 
     /**
@@ -924,13 +1078,13 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The key of a native child: the same for its start and its stop, and distinct for every driver, session and child.
+     * The key of a native child: the same for all its hook calls, and distinct for every driver, session and child.
      */
-    private function nativeSubagentKeyOf(NativeSubagentSighting $seen): string
+    private function nativeSubagentKeyOf(NativeSubagentIdentity $child): string
     {
         $driverKey = $this->driver::key();
 
-        return hash('sha256', "{$driverKey}|{$seen->session}|{$seen->occurrence}");
+        return hash('sha256', "{$driverKey}|{$child->session}|{$child->occurrence}");
     }
 
     /**
@@ -939,7 +1093,7 @@ final class DriverRun extends RootModel
     private function reportOf(NativeSubagentSighting $seen, DriverRunHookCall $hookCall): NativeSubagentData
     {
         return NativeSubagentData::from([
-            'key' => $this->nativeSubagentKeyOf($seen),
+            'key' => $this->nativeSubagentKeyOf($seen->identity()),
             'name' => $seen->name,
             'sessionDigest' => $seen->sessionDigest(),
             'occurrence' => $seen->occurrence,

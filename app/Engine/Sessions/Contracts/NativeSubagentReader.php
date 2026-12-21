@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions\Contracts;
+
+use App\Engine\Sessions\Dto\DriverRunToolCall;
+use App\Engine\Sessions\Dto\NativeSubagentReport;
+use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+
+/**
+ * What the native children of the agents did, each found by the key its driver's reports give it.
+ */
+interface NativeSubagentReader
+{
+    /**
+     * What the hook calls say about each of the native children, by its key.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, NativeSubagentReport>
+     */
+    public function reportsOf(array $keys): array;
+
+    /**
+     * The newest tools the native child used, the newest first, each with how it finished.
+     *
+     * @param  string  $key
+     * @return list<DriverRunToolCall>
+     */
+    public function toolCallsOf(string $key): array;
+
+    /**
+     * The newest changes the native child made to files of its project, the newest first.
+     *
+     * @param  string  $key
+     * @return list<DriverRunFileChangeResource>
+     */
+    public function fileChangesOf(string $key): array;
+}

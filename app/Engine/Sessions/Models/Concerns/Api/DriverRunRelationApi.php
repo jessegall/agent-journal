@@ -14,7 +14,7 @@ trait DriverRunRelationApi
 {
     use DriverRunFileChangesApi;
     use DriverRunFileChangesInOrderApi;
-    use DriverRunNewestFileChangesApi;
+    use DriverRunNewestFileChangesByAgentApi;
     use DriverRunHookCallsApi;
     use DriverRunHookCallsAfterApi;
     use DriverRunNewestHookCallsApi;
@@ -24,5 +24,7 @@ trait DriverRunRelationApi
     use DriverRunToolCallsWithDriverIdsApi;
     use DriverRunRequestsOfDriverCallApi;
     use DriverRunFinishesOfDriverCallApi;
+    use DriverRunSubagentDispatchesApi;
+    use DriverRunAwaitingSubagentRequestsApi;
     use DriverRunRefusedStopsApi;
 }

@@ -29,7 +29,7 @@ final class CreateDriverRunHookCallData extends JournalDto
      * @param  Option<string>  $driverCallId  the id the driver gave the tool call, to pair a request with its finish
      * @param  HookDecision  $decision
      * @param  string  $turnId  the turn of the run the call belongs to
-     * @param  Option<string>  $nativeSubagentKey  the key of the native child the call reports; none for any other call
+     * @param  Option<string>  $nativeSubagentKey  the key of the native child that made the call; none for the agent itself
      */
     public function __construct(
         #[Ulid]

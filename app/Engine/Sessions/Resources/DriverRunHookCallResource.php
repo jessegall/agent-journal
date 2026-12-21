@@ -10,6 +10,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -48,6 +49,7 @@ final class DriverRunHookCallResource extends JournalResource
      * @param  Option<string>  $refusal
      * @param  Option<HookDecision>  $decision
      * @param  Option<string>  $nativeSubagentKey
+     * @param  Option<string>  $dispatchedSubagentKey
      * @param  Option<DriverRunResource>  $root
      */
     public function __construct(
@@ -66,6 +68,7 @@ final class DriverRunHookCallResource extends JournalResource
         public readonly Option $refusal,
         public readonly Option $decision,
         public readonly Option $nativeSubagentKey,
+        public readonly Option $dispatchedSubagentKey,
         #[RelatedResourceOf(DriverRun::class)]
         public readonly Option $root,
     ) {}
@@ -88,6 +91,14 @@ final class DriverRunHookCallResource extends JournalResource
     public function providerSessionId(): Option
     {
         return $this->textAt(self::SESSION_ID_KEY);
+    }
+
+    /**
+     * The call with those words for what its tool does.
+     */
+    public function withDetail(string $detail): self
+    {
+        return clone ($this, ['detail' => new Some($detail)]);
     }
 
     /**
