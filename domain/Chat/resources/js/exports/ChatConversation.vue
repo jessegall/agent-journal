@@ -90,7 +90,7 @@ const form = useForm({
 
 const { entries: shownEntries, generation, arrivedIds } = useChatEntries(props);
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
-const { followAgain } = useFollowBottom(messageLog, shownTextOf);
+const { followAgain, standAt } = useFollowBottom(messageLog, shownTextOf);
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
 const dialog = useDialog();
 
@@ -147,7 +147,7 @@ const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) =>
 watch(() => props.conversation.key, openChat);
 watch(() => props.newestEntries, readOpenMark);
 watch(() => props.dock, readOpenMark);
-watch(generation, openAtFirstUnread);
+watch(generation, openAtNewest);
 
 watch(
     () => props.conversation.key,
@@ -354,23 +354,20 @@ function spaceBelow(index: number): string {
     return turns.value[index + 1]?.continuesRun === true ? "mb-0" : "mb-2";
 }
 
-async function openAtFirstUnread(): Promise<void> {
+/** Opens at the newest message; only a chat whose first unread one is so far back that the newest is not read yet opens there. */
+async function openAtNewest(): Promise<void> {
     await nextTick();
     const firstUnreadKey = props.entries.firstUnreadKey;
     const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
 
-    if (firstUnread !== null) {
-        messageLog.value?.scrollTo({ top: firstUnread.offsetTop, behavior: "instant" });
-
-        return;
-    }
-
-    messageLog.value?.scrollTo({ top: messageLog.value.scrollHeight, behavior: "instant" });
+    standAt(
+        firstUnread === null || props.entries.isAtEnd ? (messageLog.value?.scrollHeight ?? 0) : firstUnread.offsetTop,
+    );
 }
 
 async function openChat(): Promise<void> {
     hasSent.value = false;
-    await openAtFirstUnread();
+    await openAtNewest();
     useForm({}).post(openedChat(props.conversation.key).url, {
         async: true,
         preserveScroll: true,

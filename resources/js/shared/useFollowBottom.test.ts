@@ -7,11 +7,12 @@ import { useFollowBottom } from "@shared/useFollowBottom";
 const messages = ref(["first"]);
 let following: ReturnType<typeof useFollowBottom>["isFollowing"];
 let followAgain: ReturnType<typeof useFollowBottom>["followAgain"];
+let standAt: ReturnType<typeof useFollowBottom>["standAt"];
 
 const List = defineComponent({
     setup() {
         const list = shallowRef<HTMLElement | null>(null);
-        ({ isFollowing: following, followAgain } = useFollowBottom(list, () => messages.value.length));
+        ({ isFollowing: following, followAgain, standAt } = useFollowBottom(list, () => messages.value.length));
 
         return () => h("div", { ref: list, "data-list": "" }, messages.value.join(" "));
     },
@@ -92,6 +93,22 @@ describe("useFollowBottom", () => {
         scrollList(element, 800);
 
         expect(following.value).toBe(true);
+    });
+
+    it("does not glide on from a place above the bottom it was put at, such as the first unread message", async () => {
+        const view = await mountList();
+        const element = view.find("[data-list]").element as HTMLElement;
+        scrollList(element, 300);
+        element.scrollTo = vi.fn();
+
+        standAt(300);
+        messages.value = [...messages.value, "second"];
+        await nextTick();
+        await nextTick();
+
+        expect(following.value).toBe(false);
+        expect(element.scrollTo).toHaveBeenCalledOnce();
+        expect(element.scrollTo).toHaveBeenCalledWith({ top: 300, behavior: "instant" });
     });
 
     it("keeps following while it glides down to new content", async () => {

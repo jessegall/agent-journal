@@ -18,13 +18,16 @@ const GLIDE_LIMIT = 2;
 /**
  * Keeps a scrolling list at its bottom, from the moment it shows and as new content arrives, gliding down a short way and
  * jumping a long one, unless the reader scrolled up: scrolling up away from the bottom stops following, and scrolling back
- * down, or leaving the list with the pointer for thirty seconds, starts it again.
+ * down, or leaving the list with the pointer for thirty seconds, starts it again. What only grows, such as a text that is
+ * laid out later, is followed at once, without a glide.
  */
 export function useFollowBottom(
     list: Ref<HTMLElement | null>,
     content: () => unknown,
-): { isFollowing: Ref<boolean>; followAgain: () => Promise<void> } {
+): { isFollowing: Ref<boolean>; followAgain: () => Promise<void>; standAt: (top: number) => void } {
     const isFollowing = ref(true);
+    const observer = new ResizeObserver(followGrowth);
+    let isGliding = false;
     let awayTimer: number | undefined;
     let lastScrollTop = 0;
 
@@ -65,7 +68,7 @@ export function useFollowBottom(
 
         if (list.value === null) return;
 
-        list.value.scrollTo({ top: list.value.scrollHeight, behavior: scrollBehaviourTo(list.value) });
+        goToBottom(list.value);
     }
 
     async function followAgain(): Promise<void> {
@@ -73,15 +76,52 @@ export function useFollowBottom(
 
         await nextTick();
 
+        if (list.value !== null) goToBottom(list.value);
+    }
+
+    function goToBottom(element: HTMLElement): void {
+        const behavior = scrollBehaviourTo(element);
+
+        isGliding = behavior === "smooth" && !isAtBottom(element);
+        observeSizes(element);
+        element.scrollTo({ top: element.scrollHeight, behavior });
+    }
+
+    function endGlide(): void {
+        isGliding = false;
+        followGrowth();
+    }
+
+    function followGrowth(): void {
+        if (list.value === null || !isFollowing.value || isGliding) return;
+
+        list.value.scrollTo({ top: list.value.scrollHeight, behavior: "instant" });
+    }
+
+    function observeSizes(element: HTMLElement): void {
+        observer.observe(element);
+
+        for (const child of element.children) observer.observe(child);
+    }
+
+    /** Puts the list at a place at once, and follows from there only when that is the bottom. */
+    function standAt(top: number): void {
         if (list.value === null) return;
 
-        list.value.scrollTo({ top: list.value.scrollHeight, behavior: scrollBehaviourTo(list.value) });
+        isGliding = false;
+        list.value.scrollTo({ top, behavior: "instant" });
+        lastScrollTop = list.value.scrollTop;
+        isFollowing.value = isAtBottom(list.value);
+        observeSizes(list.value);
     }
 
     async function showBottom(): Promise<void> {
         await nextTick();
 
-        list.value?.scrollTo({ top: list.value.scrollHeight, behavior: "instant" });
+        if (list.value === null) return;
+
+        observeSizes(list.value);
+        followGrowth();
     }
 
     watch(
@@ -89,10 +129,13 @@ export function useFollowBottom(
         (element, previous) => {
             if (element !== null && !previous) void showBottom();
 
+            observer.disconnect();
             previous?.removeEventListener("scroll", noteScroll);
+            previous?.removeEventListener("scrollend", endGlide);
             previous?.removeEventListener("pointerleave", startAwayTimer);
             previous?.removeEventListener("pointerenter", stopAwayTimer);
             element?.addEventListener("scroll", noteScroll, { passive: true });
+            element?.addEventListener("scrollend", endGlide);
             element?.addEventListener("pointerleave", startAwayTimer);
             element?.addEventListener("pointerenter", stopAwayTimer);
         },
@@ -101,8 +144,10 @@ export function useFollowBottom(
     watch(content, followNewContent);
     onBeforeUnmount(() => {
         stopAwayTimer();
+        observer.disconnect();
         list.value?.removeEventListener("scroll", noteScroll);
+        list.value?.removeEventListener("scrollend", endGlide);
     });
 
-    return { isFollowing, followAgain };
+    return { isFollowing, followAgain, standAt };
 }
