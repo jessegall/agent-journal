@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Contracts;
+
+use App\Engine\Options\Option;
+use Domain\Projects;
+use Illuminate\Container\Attributes\Bind;
+
+/**
+ * Says in which project an agent works now, the same for every part of the journal that asks.
+ */
+#[Bind(Projects\Support\WorkingProjectReader::class)]
+interface WorkingProjectReader
+{
+    /**
+     * The id of the project the agent works in: that of its terminal, of the folder its run has open, or of the folder on
+     * a user's computer it is connected to; none while it works in none of them.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function projectOf(string $actorId): Option;
+}

@@ -10,8 +10,8 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Tasks\Enums\HandoverReason;
-use Domain\Tasks\Jobs\TellNewHolder;
+use Domain\Tasks\Enums\TaskNews;
+use Domain\Tasks\Jobs\TellHolder;
 use Domain\Tasks\Models\Task;
 use Generator;
 
@@ -24,7 +24,7 @@ final readonly class ReturnTasksHandler extends CommandHandler
      * Gives back each task the subagent still has; nothing when the agent above it is gone too.
      *
      * @param  ReturnTasksCommand  $command
-     * @return Generator<int, TellNewHolder>
+     * @return Generator<int, TellHolder>
      */
     public function handle(ReturnTasksCommand $command): Generator
     {
@@ -38,7 +38,7 @@ final readonly class ReturnTasksHandler extends CommandHandler
         foreach ($tasks as $task) {
             $task->handTo(new Some($parent));
 
-            yield new TellNewHolder($task->id, $parent->actorId(), $command->subagentId, HandoverReason::WorkOver);
+            yield new TellHolder($task->id, $parent->actorId(), $command->subagentId, TaskNews::WorkOver);
         }
     }
 }

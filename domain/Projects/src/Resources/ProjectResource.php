@@ -43,6 +43,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  Option<string>  $joinedProjectId
      * @param  int  $number
      * @param  string  $name
+     * @param  string  $shortName
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  bool  $isDockerAllowed
@@ -78,6 +79,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         public readonly Option $joinedProjectId,
         public readonly int $number,
         public readonly string $name,
+        public readonly string $shortName,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly bool $isDockerAllowed,

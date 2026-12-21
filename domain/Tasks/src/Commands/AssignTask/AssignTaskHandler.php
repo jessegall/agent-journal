@@ -8,8 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Tasks\Data\AssignTaskData;
-use Domain\Tasks\Enums\HandoverReason;
-use Domain\Tasks\Jobs\TellNewHolder;
+use Domain\Tasks\Enums\TaskNews;
+use Domain\Tasks\Jobs\TellHolder;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskReceivers;
@@ -26,7 +26,7 @@ final readonly class AssignTaskHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  AssignTaskData  $data
-     * @return Generator<int, TellNewHolder, mixed, Task>
+     * @return Generator<int, TellHolder, mixed, Task>
      */
     public function handle(Task $task, Actor $actor, AssignTaskData $data): Generator
     {
@@ -45,7 +45,7 @@ final readonly class AssignTaskHandler extends CommandHandler
         $task->handTo($receiver);
 
         foreach ($receiver as $holder) {
-            yield new TellNewHolder($task->id, $holder->actorId(), $actor->actorId(), HandoverReason::Given);
+            yield new TellHolder($task->id, $holder->actorId(), $actor->actorId(), TaskNews::Given);
         }
 
         return $task;

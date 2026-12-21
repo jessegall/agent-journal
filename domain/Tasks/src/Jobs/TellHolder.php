@@ -9,27 +9,27 @@ use App\Engine\Bus\Contracts\Job;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Tasks\Dto\TaskNotice;
-use Domain\Tasks\Enums\HandoverReason;
+use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Models\Task;
 
 /**
- * Tells an agent of a task it got, and starts the agent when it does nothing.
+ * Tells an agent what became of a task it has, and starts the agent when it does nothing.
  */
-final readonly class TellNewHolder implements Job
+final readonly class TellHolder implements Job
 {
     public function __construct(
         public string $taskId,
         public string $holderId,
-        public string $giverId,
-        public HandoverReason $reason,
+        public string $causerId,
+        public TaskNews $news,
     ) {}
 
     /**
-     * Tells it, unless it gave the task to itself, is a user, or has the task no longer to do.
+     * Tells it, unless it did so itself, is a user, or has the task no longer to do.
      */
     public function handle(AgentsApi $agents, ActorNameReader $names): void
     {
-        if ($this->holderId === $this->giverId) {
+        if ($this->holderId === $this->causerId) {
             return;
         }
 
@@ -37,7 +37,7 @@ final readonly class TellNewHolder implements Job
 
         foreach ($tasks as $task) {
             foreach ($agents->findMany(AgentFilters::forActors($this->holderId)) as $agent) {
-                $line = $this->reason->lineFor($task->nameForAgents(), $names->nameOf($this->giverId));
+                $line = $this->news->lineFor($task, $names->nameOf($this->causerId));
 
                 $agents->startWith(new TaskNotice($agent->actorId, $task->id, $line));
             }

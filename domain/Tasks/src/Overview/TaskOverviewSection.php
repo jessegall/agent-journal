@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Tasks\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\Overview\Contracts\OverviewSection;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Filters\WhoseTasks;
 use Domain\Tasks\Models\Task;
@@ -28,7 +30,7 @@ final readonly class TaskOverviewSection implements OverviewSection
      */
     private const int PARENT_TASKS_LIMIT = 5;
 
-    public function __construct(private TaskHolderReader $holders) {}
+    public function __construct(private TaskHolderReader $holders, private WorkingProjectReader $projects) {}
 
     #[Override]
     public function heading(): string
@@ -41,7 +43,8 @@ final readonly class TaskOverviewSection implements OverviewSection
     {
         $lines = [];
 
-        $owned = Task::query()->heldBy($actor->actorId());
+        $projectId = $this->projects->projectOf($actor->actorId());
+        $owned = Task::query()->heldBy($actor->actorId())->notOfOtherProjects($projectId);
 
         foreach ([TaskStatus::Started, TaskStatus::Blocked, TaskStatus::Testing, TaskStatus::Open] as $status) {
             $ofStatus = $owned->clone()->withStatuses($status);
@@ -57,15 +60,18 @@ final readonly class TaskOverviewSection implements OverviewSection
             }
         }
 
-        return [...$lines, ...$this->linesAround($actor)];
+        return [...$lines, ...$this->linesAround($actor, $projectId)];
     }
 
     /**
-     * What the agent that started the actor works on, and how many tasks its subagents still have to end and nobody has.
+     * What the agent that started the actor works on, and how many tasks its subagents still have to end, nobody has here
+     * and it has in other projects.
      *
+     * @param  Actor  $actor
+     * @param  Option<string>  $projectId  the project the actor works in
      * @return list<string>
      */
-    private function linesAround(Actor $actor): array
+    private function linesAround(Actor $actor, Option $projectId): array
     {
         $lines = [];
 
@@ -81,7 +87,12 @@ final readonly class TaskOverviewSection implements OverviewSection
                 ->tasksFor($actor->actorId(), WhoseTasks::Subagents)
                 ->notEnded()
                 ->count(),
-            'tasks.overview.of_nobody' => Task::query()->free()->count(),
+            'tasks.overview.of_nobody' => Task::query()->free()->workableIn($projectId)->count(),
+            'tasks.overview.in_other_projects' => Task::query()
+                ->heldBy($actor->actorId())
+                ->notEnded()
+                ->ofOtherProjects($projectId)
+                ->count(),
         ];
 
         foreach (array_filter($counts) as $line => $count) {

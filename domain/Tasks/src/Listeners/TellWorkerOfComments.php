@@ -9,11 +9,12 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Comments\Commands\TellAgentsOfComments\TellAgentsOfCommentsCommand;
 use Domain\Comments\CommentsDomain;
+use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Models\Task;
 
 /**
- * Tells an agent that begins to work on a task of the comments that were on it already.
+ * Tells an agent that gets a task, or begins to work on it, of the comments that were on it already.
  */
 #[RequiresOptionalDomain(CommentsDomain::class)]
 final readonly class TellWorkerOfComments
@@ -21,11 +22,11 @@ final readonly class TellWorkerOfComments
     public function __construct(private CommandBus $commands) {}
 
     /**
-     * Its first line in the log makes it one of those that work on the task.
+     * Having the task or a first line in its log makes it one of those that work on it.
      */
-    public function handle(TaskLogCreated $created): void
+    public function handle(TaskHolderChanged|TaskLogCreated $begun): void
     {
-        $record = RecordReference::to(Task::class, $created->taskId);
+        $record = RecordReference::to(Task::class, $begun->taskId);
 
         $this->commands->dispatch(new TellAgentsOfCommentsCommand($record->toText()));
     }

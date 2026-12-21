@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Commands\MoveTask;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\Tasks\Data\MoveTaskData;
+use Domain\Tasks\Enums\TaskNews;
+use Domain\Tasks\Jobs\TellHolder;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\TaskAccess;
+use Domain\Tasks\Support\TaskProjects;
+use Generator;
+
+#[Handles(MoveTaskCommand::class)]
+final readonly class MoveTaskHandler extends CommandHandler
+{
+    public function __construct(private TaskAccess $access, private TaskProjects $projects) {}
+
+    /**
+     * Moves the task, and tells its holder when it was working on it, as it would go on in the wrong folder.
+     *
+     * @param  Task  $task
+     * @param  Actor  $actor
+     * @param  MoveTaskData  $data
+     * @return Generator<int, TellHolder, mixed, Task>
+     */
+    public function handle(Task $task, Actor $actor, MoveTaskData $data): Generator
+    {
+        $this->access->assertMayHandOver($actor, $task);
+
+        $wasInHand = $task->status->isWorkedOn();
+
+        $task->moveTo($this->projects->named($data->project));
+
+        if (! $wasInHand || $task->status->isWorkedOn()) {
+            return $task;
+        }
+
+        foreach ($task->holder_actor_id as $holderId) {
+            yield new TellHolder($task->id, $holderId, $actor->actorId(), TaskNews::Moved);
+        }
+
+        return $task;
+    }
+}

@@ -26,10 +26,10 @@ final class TaskRefused extends DomainRefusal
     /**
      * The refusal for changing a task another actor has.
      */
-    public static function heldByAnother(int $number, string $holder): self
+    public static function heldByAnother(string $label, string $holder): self
     {
         return new self('task.held_by_another', __('tasks.refused.held_by_another', [
-            'number' => $number,
+            'task' => $label,
             'holder' => $holder,
         ]));
     }
@@ -109,6 +109,41 @@ final class TaskRefused extends DomainRefusal
             'name' => $name,
             'parent' => $parent,
         ]));
+    }
+
+    /**
+     * The refusal for a project that is not there.
+     */
+    public static function projectGone(): self
+    {
+        return new self('task.project_gone', __('tasks.refused.project_gone'));
+    }
+
+    /**
+     * The refusal for deleting a project while nobody said where its unfinished tasks go.
+     */
+    public static function projectInUse(int $count): self
+    {
+        return new self('task.project_in_use', trans_choice('tasks.refused.project_in_use', $count));
+    }
+
+    /**
+     * The refusal for an agent that takes a task of a project it does not work in, or hands one to a subagent there.
+     */
+    public static function otherProject(Task $task): self
+    {
+        return new self('task.other_project', __('tasks.refused.other_project', [
+            'task' => $task->label(),
+            'project' => $task->projectName(),
+        ]));
+    }
+
+    /**
+     * The refusal for taking a task nobody said the project of yet.
+     */
+    public static function projectUnknown(int $number): self
+    {
+        return new self('task.project_unknown', __('tasks.refused.project_unknown', ['number' => $number]));
     }
 
     /**

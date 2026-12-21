@@ -502,6 +502,7 @@ readonly title: string,
 readonly line: string,
 readonly sections: ReaderSectionData[],
 readonly deleteAction: PageActionData,
+readonly choice: CreationFieldData | null,
 };
 export type DeliveryMethod = 'typing' | 'channel' | 'background_hook' | 'queue';
 export type DeveloperSettingsPage = {

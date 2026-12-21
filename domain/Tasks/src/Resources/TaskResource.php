@@ -30,7 +30,9 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
      * @param  string  $id
      * @param  string  $actorId
      * @param  Option<string>  $holderActorId
+     * @param  Option<string>  $projectId
      * @param  bool  $needsHolder
+     * @param  bool  $isProjectKnown
      * @param  int  $number
      * @param  string  $title
      * @param  Option<string>  $brief
@@ -47,7 +49,9 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
         public readonly string $id,
         public readonly string $actorId,
         public readonly Option $holderActorId,
+        public readonly Option $projectId,
         public readonly bool $needsHolder,
+        public readonly bool $isProjectKnown,
         public readonly int $number,
         public readonly string $title,
         public readonly Option $brief,

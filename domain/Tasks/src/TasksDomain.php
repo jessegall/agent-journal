@@ -23,12 +23,17 @@ use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Delegation\DelegationDomain;
+use Domain\Projects\Events\ProjectFolderLinked;
+use Domain\Projects\ProjectsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\GiveTaskToSubagent\GiveTaskToSubagentCommand;
+use Domain\Tasks\Commands\JoinTasksOfProject\JoinTasksOfProjectCommand;
+use Domain\Tasks\Commands\MoveTask\MoveTaskCommand;
+use Domain\Tasks\Commands\MoveTasksOfProject\MoveTasksOfProjectCommand;
 use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
@@ -46,6 +51,7 @@ use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\TaskPanelItemSource;
+use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
 use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedWork;
 use Domain\Tasks\Listeners\TellWorkerOfComments;
@@ -56,6 +62,7 @@ use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
+use Domain\Tasks\Mcp\Tools\MoveTaskTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Overview\TaskOverviewSection;
@@ -63,6 +70,7 @@ use Domain\Tasks\Scripting\StatusEnum;
 use Domain\Tasks\Scripting\TaskCreatedTrigger;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\DispatchedTasks;
+use Domain\Tasks\Support\ProjectTasks;
 use Override;
 
 /**
@@ -79,6 +87,9 @@ use Override;
         AssignTaskCommand::class,
         GiveTaskToSubagentCommand::class,
         ReturnTasksCommand::class,
+        MoveTaskCommand::class,
+        MoveTasksOfProjectCommand::class,
+        JoinTasksOfProjectCommand::class,
         CreateTaskLogCommand::class,
     ],
     tools: [
@@ -86,6 +97,7 @@ use Override;
         CreateTaskTool::class,
         UpdateTaskTool::class,
         AssignTaskTool::class,
+        MoveTaskTool::class,
         DeleteTaskTool::class,
         CreateTaskLogTool::class,
     ],
@@ -107,6 +119,7 @@ use Override;
         TaskPanelItemSource::class,
         AgentTasksMenuExtension::class,
         DispatchedTasks::class,
+        ProjectTasks::class,
     ],
 )]
 final readonly class TasksDomain implements Domain
@@ -136,7 +149,7 @@ final readonly class TasksDomain implements Domain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [InboxesDomain::class, AgentsDomain::class],
+            required: [InboxesDomain::class, AgentsDomain::class, ProjectsDomain::class],
             optional: [ChatDomain::class, CommentsDomain::class, DelegationDomain::class, ScriptsDomain::class],
         );
     }
@@ -152,9 +165,10 @@ final readonly class TasksDomain implements Domain
             InboxArchived::class => [ReturnTasksOfEndedWork::class],
             InboxDeleted::class => [ReturnTasksOfEndedWork::class],
             InboxMemberRemoved::class => [ReturnTasksOfEndedWork::class],
+            ProjectFolderLinked::class => [JoinTasksOfLinkedProject::class],
             TaskDeleted::class => [WithdrawTaskNotice::class],
             TaskEnded::class => [WithdrawTaskNotice::class],
-            TaskHolderChanged::class => [WithdrawTaskNotice::class],
+            TaskHolderChanged::class => [WithdrawTaskNotice::class, TellWorkerOfComments::class],
             TaskLogCreated::class => [TellWorkerOfComments::class],
             UserDeleted::class => [ReleaseTasksOfDeletedHolder::class],
         ];

@@ -28,6 +28,7 @@ final class UpdateProjectTool extends CommandTool
                 ->description(__('projects.mcp.tools.update.project.description'))
                 ->required(),
             'name' => $schema->string()->description(__('projects.mcp.tools.update.name.description')),
+            'shortName' => $schema->string()->description(__('projects.mcp.tools.update.short_name.description')),
             'folder' => $schema->string()->description(__('projects.mcp.tools.update.folder.description')),
         ];
     }

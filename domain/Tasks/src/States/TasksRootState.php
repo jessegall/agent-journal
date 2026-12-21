@@ -16,7 +16,9 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Events\TaskUpdated;
@@ -56,7 +58,7 @@ final class TasksRootState extends ActorState
      */
     public bool $needsNextTask = false;
 
-    public function __construct(private readonly Settings $settings) {}
+    public function __construct(private readonly Settings $settings, private readonly WorkingProjectReader $projects) {}
 
     // ----------[ Hooks ]----------
 
@@ -198,7 +200,7 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Starts the agent's next open task, and gives back what tells the agent so; nothing when none was started.
+     * Starts the agent's next open task, and gives back what tells the agent so, or where its other tasks are.
      *
      * @return Generator<int, StartNextTaskCommand, Option<TaskResource>, ContextLine|null>
      */
@@ -213,7 +215,31 @@ final class TasksRootState extends ActorState
             ]));
         }
 
-        return null;
+        return $this->tasksElsewhere();
+    }
+
+    /**
+     * Tells the agent of the open tasks the journal does not start by itself: those of other projects, and those nobody said
+     * the project of; nothing while it works on a task or has none of them.
+     */
+    private function tasksElsewhere(): ContextLine|null
+    {
+        if ($this->startedTasks() !== []) {
+            return null;
+        }
+
+        $open = Task::query()->heldBy($this->actorId)->withStatuses(TaskStatus::Open);
+
+        $counts = [
+            'tasks.prompts.other_projects' => $open->clone()
+                ->ofOtherProjects($this->projects->projectOf($this->actorId))
+                ->count(),
+            'tasks.prompts.unknown_project' => $open->ofUnknownProject()->count(),
+        ];
+
+        $lines = array_map(trans_choice(...), array_keys(array_filter($counts)), array_filter($counts));
+
+        return $lines === [] ? null : new ContextLine(implode("\n", $lines));
     }
 
     /**

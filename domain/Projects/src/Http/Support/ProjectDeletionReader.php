@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Support;
 
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationOptionData;
 use App\Http\Data\DeletionData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
+use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\StorageEntryData;
@@ -28,7 +32,7 @@ use Illuminate\Support\Number;
  */
 final readonly class ProjectDeletionReader
 {
-    public function __construct(private StorageContentsReader $storageContents, private WorkingAgentReader $agents) {}
+    public function __construct(private StorageContentsReader $storageContents, private WorkingAgentReader $agents, private Journal $journal) {}
 
     /**
      * What would be lost with the copy, and the Delete that agrees to exactly that.
@@ -104,7 +108,45 @@ final readonly class ProjectDeletionReader
 
         $title = __('projects.actions.delete_question');
 
-        return DeletionData::of($project->id, $title, __('projects.project_delete_dialog.line'), $sections, $delete);
+        return DeletionData::of($project->id, $title, __('projects.project_delete_dialog.line'), $sections, $delete)
+            ->withChoiceWhenSet($this->destinationFieldOf($project));
+    }
+
+    /**
+     * The choice where the records go that stay, such as the unfinished tasks; none when the project has none.
+     *
+     * @param  Project  $project
+     * @return Option<CreationFieldData>
+     */
+    private function destinationFieldOf(Project $project): Option
+    {
+        $none = CreationOptionData::from([
+            'value' => ProjectRecords::NO_PROJECT,
+            'label' => __('projects.project_delete_dialog.no_project'),
+        ]);
+
+        $others = Project::query()->listable()->whereKeyNot($project->id)->orderBy('name')->get()->map(self::optionOf(...));
+
+        foreach ($this->journal->extensions()->implementing(ProjectRecords::class)->make() as $records) {
+            foreach ($records->questionFor($project->id) as $question) {
+                $options = [$none, ...$others->values()->all()];
+
+                return new Some(CreationFieldData::choice('destination', $question, $options, new Some($none->value)));
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * A project as a place for the records.
+     */
+    private static function optionOf(Project $project): CreationOptionData
+    {
+        return CreationOptionData::from([
+            'value' => $project->id,
+            'label' => $project->name,
+        ]);
     }
 
     /**

@@ -14,6 +14,7 @@ use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -29,6 +30,7 @@ use Domain\Comments\Attributes\TakesComments;
 use Domain\Comments\Contracts\HasWorkers;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
+use Domain\Projects\Models\Project;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\TaskActionsData;
@@ -66,6 +68,8 @@ use Override;
  * @property string $actor_id
  * @property ClearableOption<string> $holder_actor_id
  * @property bool $needs_holder
+ * @property ClearableOption<string> $project_id
+ * @property bool $is_project_known
  * @property int $number
  * @property string $title
  * @property ClearableOption<string> $brief
@@ -130,6 +134,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         'status' => TaskStatus::Open,
         'priority' => TaskPriority::Normal->value,
         'needs_holder' => false,
+        'is_project_known' => true,
     ];
 
     /**
@@ -145,6 +150,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             'complexity' => ClearableOption::class,
             'holder_actor_id' => ClearableOption::class,
             'needs_holder' => 'boolean',
+            'project_id' => ClearableOption::class,
+            'is_project_known' => 'boolean',
         ];
     }
 
@@ -155,14 +162,17 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      *
      * @param  Actor  $actor  who makes it
      * @param  Option<Actor>  $holder  who has it; none for anyone
+     * @param  Option<string>  $projectId  the project it is for; none for a task outside every project
      * @param  CreateTaskData  $data
      */
-    public static function create(Actor $actor, Option $holder, CreateTaskData $data): self
+    public static function create(Actor $actor, Option $holder, Option $projectId, CreateTaskData $data): self
     {
         $task = new self();
 
         $task->setActor($actor);
         $task->setHolder($holder);
+
+        $task->project_id = $projectId->getOrElse(null);
         $task->fillFromData($data);
 
         $task->save();
@@ -204,9 +214,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
 
         $previousHolderId = $this->holder_actor_id;
 
-        if ($this->status === TaskStatus::Started || $this->status === TaskStatus::Testing) {
-            $this->status = TaskStatus::Open;
-        }
+        $this->stopWork();
 
         $this->needs_holder = false;
 
@@ -215,6 +223,35 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->saveChange();
 
         $this->raise(new TaskHolderChanged($this->id, $previousHolderId));
+    }
+
+    /**
+     * Moves the task to the project, or outside every project. One that was worked on is open again, as the work would go on
+     * in the wrong folder; moving it to where it is changes nothing.
+     *
+     * @param  Option<string>  $projectId
+     */
+    public function moveTo(Option $projectId): void
+    {
+        $isThere = $this->project_id->isSameAs($projectId);
+
+        if ($isThere && $this->is_project_known) {
+            return;
+        }
+
+        if (! $isThere) {
+            $this->stopWork();
+        }
+
+        $this->putIn($projectId);
+    }
+
+    /**
+     * Puts the task in the project that holds the folder of its own, where the work goes on as it was.
+     */
+    public function joinProject(string $holdingProjectId): void
+    {
+        $this->putIn(new Some($holdingProjectId));
     }
 
     /**
@@ -251,6 +288,16 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The project the task is for.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
 
     /**
      * The actor that has the task.
@@ -372,6 +419,26 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         return Option::fromValue($this->holder)
             ->map(static fn (Models\Actor $holder): string => $holder->name())
             ->getOrElse(__('tasks.holder.anyone'));
+    }
+
+    /**
+     * The number of the task, behind the letters of its project when it has one: AJ-164.
+     */
+    public function label(): string
+    {
+        return Option::fromValue($this->project)
+            ->map(fn (Project $project): string => "{$project->short_name}-{$this->number}")
+            ->getOrElse((string) $this->number);
+    }
+
+    /**
+     * The name of the project the task is for, or that it has none.
+     */
+    public function projectName(): string
+    {
+        return Option::fromValue($this->project)
+            ->map(static fn (Project $project): string => $project->name)
+            ->getOrElse(__('tasks.project.none'));
     }
 
     /**
@@ -500,6 +567,31 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Internals ]----------
 
     /**
+     * Puts a task somebody works on back to open.
+     */
+    private function stopWork(): void
+    {
+        if ($this->status->isWorkedOn()) {
+            $this->status = TaskStatus::Open;
+        }
+    }
+
+    /**
+     * Writes down the project of the task, which is known from then on.
+     *
+     * @param  Option<string>  $projectId
+     */
+    private function putIn(Option $projectId): void
+    {
+        $this->project_id = $projectId->getOrElse(null);
+        $this->is_project_known = true;
+
+        $this->unsetRelation('project');
+
+        $this->saveChange();
+    }
+
+    /**
      * Saves the task and says that it changed.
      */
     private function saveChange(): void
@@ -574,6 +666,70 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $query->where(static fn (Builder $tasks): Builder => $tasks
             ->whereNotIn('holder_actor_id', $actorIds)
             ->orWhereNull('holder_actor_id'));
+    }
+
+    /**
+     * Keeps the tasks of the project.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function ofProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Keeps the tasks an agent that works in the project can go on with there: those of the project, and those put outside
+     * every project on purpose.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $projectId  the project the agent works in; none while it works in none
+     */
+    #[Scope]
+    protected function workableIn(Builder $query, Option $projectId): void
+    {
+        $query->where('is_project_known', true)->where(static fn (Builder $tasks): Builder => $tasks
+            ->whereNull('project_id')
+            ->orWhereIn('project_id', [...$projectId]));
+    }
+
+    /**
+     * Keeps the tasks of another project than the one the agent works in.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $projectId  the project the agent works in; none while it works in none
+     */
+    #[Scope]
+    protected function ofOtherProjects(Builder $query, Option $projectId): void
+    {
+        $query->whereNotNull('project_id')->whereNotIn('project_id', [...$projectId]);
+    }
+
+    /**
+     * Leaves out the tasks of another project than the one the agent works in.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $projectId  the project the agent works in; none while it works in none
+     */
+    #[Scope]
+    protected function notOfOtherProjects(Builder $query, Option $projectId): void
+    {
+        $query->where(static fn (Builder $tasks): Builder => $tasks
+            ->whereNull('project_id')
+            ->orWhereIn('project_id', [...$projectId]));
+    }
+
+    /**
+     * Keeps the tasks nobody said the project of yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofUnknownProject(Builder $query): void
+    {
+        $query->where('is_project_known', false);
     }
 
     /**

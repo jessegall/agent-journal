@@ -23,6 +23,11 @@ interface ProjectContract extends ApiRecord
     public string $name { get; }
 
     /**
+     * The few letters that stand before the number of its tasks.
+     */
+    public string $shortName { get; }
+
+    /**
      * The folder it works in; none while it has none.
      *
      * @var Option<string>

@@ -31,6 +31,7 @@ use Domain\Terminals\Http\Extensions\ContinuationPagePart;
 use Domain\Terminals\Http\Extensions\ContinuationReaderExtension;
 use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
 use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
+use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
 use Domain\Terminals\Menus\ConnectionMenu;
@@ -77,6 +78,7 @@ use Override;
         ContinuationReaderExtension::class,
         ContinuationPagePart::class,
         TerminalProjectAgents::class,
+        TerminalWorkingProject::class,
         DisconnectedMenu::class,
         JournalOfflineMenu::class,
         LeftoverLoginsMenu::class,
