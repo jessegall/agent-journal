@@ -76,6 +76,10 @@ final class RuleMatch
         $rule = $this->fit->get();
         $reading = $this->fitReading->get();
 
+        if ($rule->runsUnseenSource) {
+            return SegmentClassification::unknown($this->program, UnresolvedReason::InterpretedSource);
+        }
+
         if ($reading->isUncertain()) {
             return SegmentClassification::unknown($this->program, UnresolvedReason::UncertainOption);
         }

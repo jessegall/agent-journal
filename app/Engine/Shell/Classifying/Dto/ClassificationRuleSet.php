@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Classifying\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Shell\Parsing\Dto\Argument;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
- * The classification rules the journal ships, as its JSON file holds them: each program's rules by name, and the wrappers.
+ * The classification rules the journal ships, as its JSON file holds them: each program's rules by name, and
+ * the wrappers by their program and the subcommands that make it one, such as docker exec.
  */
 final class ClassificationRuleSet extends JournalDto
 {
@@ -50,13 +54,38 @@ final class ClassificationRuleSet extends JournalDto
     }
 
     /**
-     * The wrapper rule of a program, or none when it is no wrapper.
+     * The arguments of a program without the options it takes before its subcommand.
      *
      * @param  string  $program
+     * @param  list<Argument>  $arguments
+     * @return list<Argument>
+     */
+    public function withoutLeadingOptions(string $program, array $arguments): array
+    {
+        foreach ($this->rulesOf($program) as $programRules) {
+            return $programRules->withoutLeadingOptions($arguments);
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * The wrapper rule a call of a program follows, or none when it runs no other command.
+     *
+     * @param  string  $program
+     * @param  list<Argument>  $arguments
      * @return Option<WrapperRule>
      */
-    public function wrapperOf(string $program): Option
+    public function wrapperOf(string $program, array $arguments): Option
     {
-        return Option::fromValue($this->wrappers[$program] ?? null);
+        foreach ($this->wrappers as $name => $wrapper) {
+            $isOfProgram = explode(' ', $name)[0] === $program;
+
+            if ($isOfProgram && $wrapper->startsIn($arguments)) {
+                return new Some($wrapper);
+            }
+        }
+
+        return None::create();
     }
 }

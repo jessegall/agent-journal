@@ -27,6 +27,11 @@ final readonly class GitCallClassifier implements CallClassifier
     private const array FLAGS = ['--no-pager', '--no-optional-locks', '--bare', '--literal-pathspecs', '-P'];
 
     /**
+     * The settings -c may give without changing what the subcommand does.
+     */
+    private const string HARMLESS_SETTING = '/^(user\.(name|email)|core\.(quotepath|hooksPath|editor)=(true|false|\/dev\/null)|color\.|advice\.|commit\.gpgsign|tag\.gpgsign|gc\.auto|init\.defaultBranch|rebase\.autoStash)/i';
+
+    /**
      * The valued form.
      */
     private const string VALUED_FORM = '/^--(git-dir|work-tree|namespace)=/';
@@ -51,6 +56,18 @@ final readonly class GitCallClassifier implements CallClassifier
         $cursor = $call->cursor();
 
         while ($cursor->isAtOption()) {
+            if ($cursor->isAt('-c')) {
+                $cursor->advance();
+
+                if ($cursor->text()->filter(self::isHarmlessSetting(...))->isEmpty()) {
+                    return $call->unknown(UnresolvedReason::UncertainOption);
+                }
+
+                $cursor->advance();
+
+                continue;
+            }
+
             $width = $this->widthOf($cursor->text()->get());
 
             if ($width === 0) {
@@ -80,5 +97,14 @@ final readonly class GitCallClassifier implements CallClassifier
         }
 
         return 0;
+    }
+
+    /**
+     * Whether a setting given with -c leaves what the subcommand does as it is; one that names a program, such as a
+     * pager or an alias, does not.
+     */
+    private static function isHarmlessSetting(string $setting): bool
+    {
+        return preg_match(self::HARMLESS_SETTING, $setting) === 1;
     }
 }

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Classifying\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Parsing\Dto\Argument;
 
 /**
  * An option a program accepts, by its names, and whether it takes a value or must be given.
@@ -27,6 +29,33 @@ final class KnownOption extends JournalDto
         public readonly array $actions = [],
         public readonly bool $isUncertain = false,
     ) {}
+
+    /**
+     * The arguments after the options of this list they start with.
+     *
+     * @param  list<self>  $options
+     * @param  list<Argument>  $arguments
+     * @return list<Argument>
+     */
+    public static function passOver(array $options, array $arguments): array
+    {
+        $cursor = new ArgumentCursor($arguments);
+
+        while ($cursor->isAtOption()) {
+            $text = $cursor->text()->get();
+            $option = array_find($options, static fn (self $option): bool => $option->matches($text));
+
+            if ($option === null) {
+                break;
+            }
+
+            $count = $option->takesNextArgument($text) ? 2 : 1;
+
+            $cursor->advance($count);
+        }
+
+        return $cursor->rest();
+    }
 
     /**
      * Whether the argument is this option: one of its names, or for one that takes a value --name=value or -c1-80.

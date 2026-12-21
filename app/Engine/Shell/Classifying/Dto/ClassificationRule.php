@@ -38,6 +38,7 @@ final class ClassificationRule extends JournalDto
      * @param  bool  $acceptsNumericOptions
      * @param  list<string>  $tools
      * @param  bool  $acceptsUnlistedOptions
+     * @param  bool  $runsUnseenSource  whether the program runs a script or code the classifier does not read
      */
     public function __construct(
         public readonly array $subcommands,
@@ -49,6 +50,7 @@ final class ClassificationRule extends JournalDto
         public readonly bool $acceptsNumericOptions,
         public readonly array $tools = [],
         public readonly bool $acceptsUnlistedOptions = false,
+        public readonly bool $runsUnseenSource = false,
     ) {}
 
     /**

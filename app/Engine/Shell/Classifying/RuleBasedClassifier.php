@@ -112,8 +112,10 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
     {
         $name = basename($written);
         $isNamedByPath = $name !== $written;
+        $program = $this->rules->programNamed($name);
+        $ownArguments = $this->rules->withoutLeadingOptions($program, $arguments);
 
-        return new ProgramCall($this->rules->programNamed($name), $arguments, $isNamedByPath, $depth, $this);
+        return new ProgramCall($program, $ownArguments, $isNamedByPath, $depth, $this);
     }
 
     /**

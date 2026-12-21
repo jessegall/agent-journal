@@ -49,9 +49,9 @@ final class LearnedShapeClassifierTest extends EngineTestCase
 
     public function test_a_shape_the_rules_do_not_know_takes_what_an_agent_gave_for_it(): void
     {
-        $this->learn('pnpm audit --json', [Action::Read, Action::Network]);
+        $this->learn('pnpm frobnicate --json', [Action::Read, Action::Network]);
 
-        $classification = $this->classify('pnpm audit --json');
+        $classification = $this->classify('pnpm frobnicate --json');
 
         $this->assertTrue($classification->isKnown());
         $this->assertSame([Action::Read, Action::Network], $classification->actions());
@@ -59,7 +59,7 @@ final class LearnedShapeClassifierTest extends EngineTestCase
 
     public function test_a_shape_no_agent_gave_keeps_the_rules_reason(): void
     {
-        $classification = $this->classify('pnpm audit --json');
+        $classification = $this->classify('pnpm frobnicate --json');
 
         $this->assertFalse($classification->isKnown());
         $this->assertSame([UnresolvedReason::UnknownSubcommand], $classification->segments[0]->unresolved);
@@ -75,9 +75,9 @@ final class LearnedShapeClassifierTest extends EngineTestCase
 
     public function test_each_segment_is_looked_up_apart(): void
     {
-        $this->learn('pnpm audit --json', [Action::Read, Action::Network]);
+        $this->learn('pnpm frobnicate --json', [Action::Read, Action::Network]);
 
-        $classification = $this->classify('pnpm audit --json && rm -rf build');
+        $classification = $this->classify('pnpm frobnicate --json && rm -rf build');
 
         $this->assertTrue($classification->isKnown());
         $this->assertSame([Action::Read, Action::Network], $classification->segments[0]->actions);
@@ -86,9 +86,9 @@ final class LearnedShapeClassifierTest extends EngineTestCase
 
     public function test_redirects_of_a_line_still_count_when_a_segment_was_learned(): void
     {
-        $this->learn('pnpm audit --json', [Action::Read, Action::Network]);
+        $this->learn('pnpm frobnicate --json', [Action::Read, Action::Network]);
 
-        $classification = $this->classify('pnpm audit --json > report.json');
+        $classification = $this->classify('pnpm frobnicate --json > report.json');
 
         $this->assertContains(Action::Write, $classification->actions());
     }

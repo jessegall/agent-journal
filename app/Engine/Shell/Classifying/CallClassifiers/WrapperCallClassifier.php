@@ -44,7 +44,7 @@ final readonly class WrapperCallClassifier implements CallClassifier
     #[Override]
     public function classifies(ProgramCall $call): bool
     {
-        return $this->rules->wrapperOf($call->program)->isDefined();
+        return $this->rules->wrapperOf($call->program, $call->arguments)->isDefined();
     }
 
     /**
@@ -53,8 +53,11 @@ final readonly class WrapperCallClassifier implements CallClassifier
     #[Override]
     public function classify(ProgramCall $call): SegmentClassification
     {
-        $wrapper = $this->rules->wrapperOf($call->program)->get();
+        $wrapper = $this->rules->wrapperOf($call->program, $call->arguments)->get();
         $cursor = $call->cursor();
+
+        $cursor->advance(count($wrapper->subcommands));
+
         $unresolved = $this->readWrapperArguments($wrapper, $cursor);
 
         if ($unresolved->isEmpty()) {

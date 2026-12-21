@@ -6,7 +6,9 @@ namespace App\Engine\Shell\Classifying\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Parsing\Dto\Argument;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
@@ -21,6 +23,7 @@ final class WrapperRule extends JournalDto
      * @param  bool  $takesAssignments
      * @param  int  $leadingOperands
      * @param  bool  $runsEchoWithoutCommand
+     * @param  list<string>  $subcommands  the words after the program that make it a wrapper, such as exec for docker
      */
     public function __construct(
         public readonly array $actions,
@@ -29,7 +32,29 @@ final class WrapperRule extends JournalDto
         public readonly bool $takesAssignments = false,
         public readonly int $leadingOperands = 0,
         public readonly bool $runsEchoWithoutCommand = false,
+        public readonly array $subcommands = [],
     ) {}
+
+    /**
+     * Whether the arguments start with the wrapper's subcommands.
+     *
+     * @param  list<Argument>  $arguments
+     * @return bool
+     */
+    public function startsIn(array $arguments): bool
+    {
+        $cursor = new ArgumentCursor($arguments);
+
+        foreach ($this->subcommands as $subcommand) {
+            if (! $cursor->isAt($subcommand)) {
+                return false;
+            }
+
+            $cursor->advance();
+        }
+
+        return true;
+    }
 
     /**
      * The option of the wrapper the argument is, or none.

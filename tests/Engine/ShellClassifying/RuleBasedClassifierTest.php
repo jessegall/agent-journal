@@ -115,7 +115,9 @@ final class RuleBasedClassifierTest extends EngineTestCase
 
         yield 'vite build' => ['vite build', [Action::Read, Action::Write, Action::Build]];
 
-        yield 'npx vite build' => ['npx vite build', []];
+        yield 'npx takes the actions of its command' => ['npx vite build', [Action::Read, Action::Write, Action::Build]];
+
+        yield 'npx of a program without rules' => ['npx frobnicate', []];
 
         yield 'git status --short' => ['git status --short', [Action::Read, Action::VersionControl]];
 
@@ -130,6 +132,80 @@ final class RuleBasedClassifierTest extends EngineTestCase
         yield 'git diff --ext-diff' => ['git diff --ext-diff', []];
 
         yield 'git -c is unresolved' => ['git -c core.pager=less log', []];
+
+        yield 'git passes a setting that runs nothing' => [
+            'git -c core.hooksPath=/dev/null status',
+            [Action::Read, Action::VersionControl],
+        ];
+
+        yield 'git with an alias is unresolved' => ['git -c alias.x=!rm x', []];
+
+        yield 'an option git log does not list' => [
+            'git log --no-such-option --oneline',
+            [Action::Read, Action::VersionControl],
+        ];
+
+        yield 'git log writing its output' => [
+            'git log --output=log.txt',
+            [Action::Read, Action::Write, Action::VersionControl],
+        ];
+
+        yield 'git grep' => ['git grep -n needle -- src', [Action::Read, Action::VersionControl]];
+
+        yield 'git rebase running a command' => ['git rebase -x "rm -rf build" main', []];
+
+        yield 'git push --mirror' => [
+            'git push --mirror origin',
+            [Action::Read, Action::Write, Action::Delete, Action::Network, Action::VersionControl],
+        ];
+
+        yield 'git tag --list with a pattern' => ["git tag --list 'v1*'", [Action::Read, Action::VersionControl]];
+
+        yield 'git tag of a name' => ['git tag v1', [Action::Read, Action::Write, Action::VersionControl]];
+
+        yield 'git config of a value' => [
+            'git config user.name Ada',
+            [Action::Read, Action::Write, Action::VersionControl],
+        ];
+
+        yield 'docker exec takes the actions of its command' => [
+            'docker exec -it web rm -f old.log',
+            [Action::Delete, Action::ProcessControl],
+        ];
+
+        yield 'docker compose with a file' => ['docker compose -f dev.yml ps', [Action::Read]];
+
+        yield 'docker compose exec with a file' => [
+            'docker compose -f dev.yml exec -T web ls',
+            [Action::Read, Action::ProcessControl],
+        ];
+
+        yield 'docker compose down' => ['docker compose down -v', [Action::Delete, Action::ProcessControl]];
+
+        yield 'docker run with another entrypoint' => ['docker run --entrypoint rm alpine -rf /data', []];
+
+        yield 'python running a test module' => ['python3 -m pytest -x tests', [Action::Read, Action::Verification]];
+
+        yield 'nohup takes the actions of its command' => [
+            'nohup rm -rf build',
+            [Action::Delete, Action::ProcessControl],
+        ];
+
+        yield 'npm test' => ['npm test', [Action::Read, Action::Verification]];
+
+        yield 'npm with a folder before its subcommand' => [
+            'npm --prefix web run build',
+            [Action::Read, Action::Write, Action::Build],
+        ];
+
+        yield 'apt-get with an answer before its subcommand' => [
+            'apt-get -y install git',
+            [Action::Write, Action::Network, Action::PackageInstall],
+        ];
+
+        yield 'sort writing its output' => ['sort -o sorted.txt names.txt', [Action::Read, Action::Write]];
+
+        yield 'tar unpacking' => ['tar -xzf build.tgz', [Action::Write]];
 
         yield 'git fetch' => [
             'git fetch --all --prune',
@@ -216,6 +292,36 @@ final class RuleBasedClassifierTest extends EngineTestCase
         foreach (['php script.php', 'python run.py', 'node index.js', 'less file.txt', 'vim file.txt'] as $source) {
             $this->assertFalse($this->classify($source)->isKnown(), $source);
         }
+    }
+
+    /**
+     * Commands that run a script or code the classifier does not read.
+     *
+     * @return Generator<string, array{string}>
+     */
+    public static function unseenSources(): Generator
+    {
+        yield 'a python script' => ['python3 -I build.py --all'];
+
+        yield 'python code' => ["python3 -c 'print(1)'"];
+
+        yield 'a node script' => ['node shot.cjs'];
+
+        yield 'a php script' => ['php seed.php'];
+
+        yield 'a package script' => ['npm run deploy'];
+
+        yield 'keys typed in tmux' => ['tmux send-keys -t dev Enter'];
+
+        yield 'a command on another machine' => ["ssh server 'rm -rf build'"];
+    }
+
+    #[DataProvider('unseenSources')]
+    public function test_a_command_that_runs_unseen_source_is_left_unknown_for_that_reason(string $source): void
+    {
+        $segment = $this->classify($source)->segments[0];
+
+        $this->assertSame([UnresolvedReason::InterpretedSource], $segment->unresolved);
     }
 
     public function test_a_shell_running_a_line_takes_the_actions_of_that_line(): void
