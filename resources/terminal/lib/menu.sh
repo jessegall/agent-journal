@@ -5,7 +5,9 @@
 . "$JOURNAL_BUNDLE/lib/texts.sh"
 # The script that holds the screen: the first one that loads this library; the steps it runs share its screen.
 JOURNAL_MENU_OWNER=${JOURNAL_MENU_OWNER:-$$}
-export JOURNAL_MENU_OWNER
+# The folder of the files its steps share about the screen: it stays the same when a step keeps a work folder of its own.
+JOURNAL_MENU_FOLDER=${JOURNAL_MENU_FOLDER:-${TMPDIR:-/tmp}}
+export JOURNAL_MENU_OWNER JOURNAL_MENU_FOLDER
 
 has_menu_terminal() (
     [ -t 0 ] && [ -t 2 ] && (stty -g < /dev/tty) > /dev/null 2>&1
@@ -83,7 +85,7 @@ release_menu() {
 
 # The file that says the screen is held, one for each script that shows menus and the steps it runs.
 print_held_file() {
-    printf '%s/journal-held.%s\n' "${TMPDIR:-/tmp}" "$JOURNAL_MENU_OWNER"
+    printf '%s/journal-held.%s\n' "$JOURNAL_MENU_FOLDER" "$JOURNAL_MENU_OWNER"
 }
 
 is_menu_held() {
@@ -93,7 +95,7 @@ is_menu_held() {
 # The file that holds the process id of the spinner on a chosen row, one for each script that shows menus and the steps
 # it runs, so a step that draws stops the spinner of the row that started it.
 print_spinner_file() {
-    printf '%s/journal-spinner.%s\n' "${TMPDIR:-/tmp}" "$JOURNAL_MENU_OWNER"
+    printf '%s/journal-spinner.%s\n' "$JOURNAL_MENU_FOLDER" "$JOURNAL_MENU_OWNER"
 }
 
 stop_spinner() {
@@ -103,9 +105,19 @@ stop_spinner() {
     pid=$(sed -n 1p "$file")
     folder=$(sed -n 2p "$file")
     kill "$pid" 2> /dev/null
+    wait_for_end "$pid"
     # A spinner stopped before its own clean-up trap was set leaves its folder to the one that stops it.
     [ -z "$folder" ] || rm -rf -- "$folder"
     rm -f -- "$file"
+}
+
+# Waits at most a second until the process ended, so a spinner draws no last frame over the next screen.
+wait_for_end() {
+    local tries=0
+    while [ "$tries" -lt 50 ] && kill -0 "$1" 2> /dev/null; do
+        sleep 0.02
+        tries=$((tries + 1))
+    done
 }
 
 # Draws the progress spinner in front of the chosen item, and on a held screen keeps it turning until the next screen;
@@ -124,7 +136,8 @@ spin_chosen() {
         # shellcheck disable=SC2064
         trap "rm -rf -- '$spin'" 0
         trap 'exit 143' TERM HUP INT
-        while :; do
+        # A script that ended without stopping its spinner takes it along.
+        while kill -0 "$JOURNAL_MENU_OWNER" 2> /dev/null; do
             tick=$((tick + 1))
             draw_changed_lines "$pending" "$2" "$3" "$4" "$spin" "$tick" || exit 0
             sleep 0.1

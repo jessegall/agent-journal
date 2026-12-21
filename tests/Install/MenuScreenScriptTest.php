@@ -82,6 +82,15 @@ final class MenuScreenScriptTest extends EngineTestCase
         $this->assertGreaterThan(strrpos($sent, self::ENTER), strrpos($sent, self::LEAVE));
     }
 
+    public function test_the_next_step_stops_the_spinner_also_when_it_keeps_a_work_folder_of_its_own(): void
+    {
+        $this->sentFor(['STEP' => 'handed']);
+
+        $result = trim((string) file_get_contents("{$this->docker?->home}/result"));
+
+        $this->assertSame('ended', $result);
+    }
+
     public function test_a_long_item_is_cut_within_its_column_before_its_detail(): void
     {
         $drawn = $this->drawnAt(80, 6, [self::item('a', str_repeat('label ', 20), 'Running')], 'a');

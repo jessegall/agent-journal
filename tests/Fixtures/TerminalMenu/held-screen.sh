@@ -19,6 +19,7 @@ main() {
         screens) run_two_screens ;;
         held) run_held_menu run_slow_screens ;;
         stopped) run_held_menu stop_between_screens ;;
+        handed) hand_over_a_spinner ;;
         chosen) draw_chosen_row ;;
         turns) is_spinner_turning "$STATE_JSON" > "$HOME/result" ;;
         details) printf '%s' "$LOG_TEXT" > "$HOME/steps.log"
@@ -71,6 +72,24 @@ stop_between_screens() {
     saved=$(stty -g < /dev/tty)
     enter_menu && restore_menu "$saved" "$(mktemp -d)"
     exit 3
+}
+
+# A chosen row whose spinner turns while the next step keeps a work folder of its own and opens its screen, as a renewed
+# journal command does; writes whether the spinner still runs then.
+hand_over_a_spinner() {
+    local saved drawn spinner state
+    saved=$(stty -g < /dev/tty)
+    drawn=$(mktemp -d)
+    : > "$drawn/drawn"
+    state='{"screen":{"waitingText":"Loading","sections":[{"type":"list","key":"l","items":[{"key":"a","label":"Alpha","line":null}]}]},"focus":"a","result":{"key":"a"}}'
+    hold_menu
+    spin_chosen "$state" "24 80" no dark "$drawn" 0
+    spinner=$(sed -n 1p "$(print_spinner_file)")
+    keep_work_folder
+    enter_menu && restore_menu "$saved" "$(mktemp -d)"
+    if kill -0 "$spinner" 2> /dev/null; then printf 'running\n'; else printf 'ended\n'; fi > "$HOME/result"
+    kill "$spinner" 2> /dev/null || :
+    release_menu
 }
 
 # A list whose first row was chosen, drawn without colour, so the row shows the spinner's first frame.
