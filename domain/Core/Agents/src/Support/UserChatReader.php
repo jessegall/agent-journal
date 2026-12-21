@@ -7,9 +7,9 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\UserActorType;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -47,24 +47,37 @@ final readonly class UserChatReader
     }
 
     /**
-     * The chat in which the user waits for what this message brings: it answers the agent and comes from another agent,
-     * so what the agent says next is for its user; none for any other message.
-     *
-     * @param  MessageContract  $message
-     * @param  Actor  $reader
-     * @return Option<string>
+     * Whether the message is another agent's answer to the reader, so what the reader says next is not for that agent.
      */
-    public function chatAwaiting(MessageContract $message, Actor $reader): Option
+    public function isAnswerOfAgent(MessageContract $message, Actor $reader): bool
     {
         $answersReader = $message->quotedMessage()
             ->filter(static fn (MessageContract $quoted): bool => $quoted->actorId === $reader->actorId())
             ->isDefined();
 
-        if (! $answersReader || ! Agent::query()->forActorId($message->actorId)->exists()) {
-            return None::create();
+        return $answersReader && Agent::query()->forActorId($message->actorId)->exists();
+    }
+
+    /**
+     * The inbox in which someone waits for what the agent makes of another agent's answer: its chat with its user, or
+     * that of the work it does itself as a subagent; none when nobody waits.
+     *
+     * @param  Actor  $agent
+     * @return Option<string>
+     */
+    public function inboxAwaiting(Actor $agent): Option
+    {
+        $chat = $this->chatOf($agent->actorId());
+
+        if ($chat->isDefined()) {
+            return $chat;
         }
 
-        return $this->chatOf($reader->actorId());
+        return AgentAssignment::query()
+            ->forChildActor($agent->actorId())
+            ->latest('id')
+            ->option()
+            ->map(static fn (AgentAssignment $work): string => $work->inbox_id);
     }
 
     /**

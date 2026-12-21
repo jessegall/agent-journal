@@ -60,6 +60,22 @@ final class SubagentStateTest extends EngineTestCase
         $this->assertStringNotContainsString($brief, $this->sessionStartOf($child)->context->getOrElse(''));
     }
 
+    public function test_a_question_of_the_subagent_wakes_its_parent_and_the_answer_wakes_the_subagent(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $workId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Write about my animal.'));
+        $question = $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $workId));
+        $answer = $this->asActor($parent, fn (): MessageContract => $this->reply($inboxId, $question->id));
+
+        foreach ([[$parent, $question], [$child, $answer]] as [$reader, $message]) {
+            Queue::assertPushed(
+                ReplyToMessage::class,
+                static fn (ReplyToMessage $reply): bool => $reply->actorId === $reader->actorId()
+                    && $reply->messageId === $message->id,
+            );
+        }
+    }
+
     public function test_a_reply_to_the_newest_message_ends_the_assignment_and_starts_a_turn_of_the_parent(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();

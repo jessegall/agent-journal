@@ -66,7 +66,8 @@ final readonly class MessageTextWriter
 
         $newest = Option::fromValue($messages->last());
 
-        if ($newest->flatMap($this->userChats->chatAwaiting(?, $reader))->isDefined()) {
+        if ($newest->filter($this->userChats->isAnswerOfAgent(?, $reader))->isDefined()
+            && $this->userChats->chatOf($reader->actorId())->isDefined()) {
             $texts->push(__('agents.messages.text.for_your_user'));
         }
 

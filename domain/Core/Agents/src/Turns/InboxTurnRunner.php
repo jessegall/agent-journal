@@ -106,8 +106,12 @@ final readonly class InboxTurnRunner
         $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
 
         foreach ($reply as $reply) {
-            foreach ($this->chatAwaiting($inboxId, $newestId, $actor) as $chatId) {
-                $this->inboxes->send($chatId, self::bodyOf($reply), None::create(), $reply->origin);
+            if ($this->isAfterAnswerOfAgent($inboxId, $newestId, $actor)) {
+                foreach ($this->userChats->inboxAwaiting($actor) as $awaitingId) {
+                    $answered = $newestId->filter(static fn (): bool => $awaitingId === $inboxId);
+
+                    $this->inboxes->send($awaitingId, self::bodyOf($reply), $answered, $reply->origin);
+                }
 
                 return;
             }
@@ -117,19 +121,20 @@ final readonly class InboxTurnRunner
     }
 
     /**
-     * The chat in which the user of the agent waits for what the message brings; none when the reply is for its writer.
+     * Whether the turn was about another agent's answer to this one, whose writer does not wait for more.
      *
      * @param  string  $inboxId
      * @param  Option<string>  $messageId
      * @param  Actor  $agent
-     * @return Option<string>
+     * @return bool
      */
-    private function chatAwaiting(string $inboxId, Option $messageId, Actor $agent): Option
+    private function isAfterAnswerOfAgent(string $inboxId, Option $messageId, Actor $agent): bool
     {
         return $messageId
             ->map(MessageFilters::inInbox($inboxId)->withQuoteAndFiles()->only(...))
             ->flatMap(fn (MessageFilters $filters): Option => Option::fromValue($this->inboxes->findMessages($filters)->first()))
-            ->flatMap($this->userChats->chatAwaiting(?, $agent));
+            ->filter($this->userChats->isAnswerOfAgent(?, $agent))
+            ->isDefined();
     }
 
     /**
