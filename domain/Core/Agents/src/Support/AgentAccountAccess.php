@@ -101,6 +101,7 @@ final readonly class AgentAccountAccess
      * The users the agent works for: those in its chat, or for a subagent those of the agent that started it; none when no
      * user takes part.
      *
+     * @param  Agent  $agent
      * @return list<string>
      */
     public function userIdsOf(Agent $agent): array

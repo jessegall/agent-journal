@@ -501,6 +501,7 @@ final class Account extends RootModel
      * Limits the accounts to those every one of the actors may run agents on; only those for everyone when there are none.
      *
      * @param  Builder<self>  $query
+     * @param  string  ...$actorIds
      */
     #[Scope]
     protected function allowedFor(Builder $query, string ...$actorIds): void

@@ -122,6 +122,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  MessageDelivery  $delivery
      * @param  list<ChatAttachmentData>  $attachments
      * @param  list<ChatReactionData>  $reactions
+     * @param  array  $records
      * @return self
      */
     public static function ofMessage(
@@ -238,6 +239,12 @@ final class ChatEntryData extends JournalData implements Contextual
     /**
      * The chat entry of a record, drawn as the card its domain makes.
      *
+     * @param  string  $id
+     * @param  string  $position
+     * @param  ChatAuthorData  $author
+     * @param  string  $actorId
+     * @param  string  $at
+     * @param  RecordCardData  $card
      * @param  Option<string>  $panelHref
      * @return self
      */

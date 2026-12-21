@@ -55,6 +55,7 @@ final readonly class TaskPanelItemSource implements PanelItemSource
     /**
      * Where the task stands in its group: an open one by its priority and then its number, any other by its last change.
      *
+     * @param  Task  $task
      * @return array{int, int}
      */
     private static function positionOf(Task $task): array

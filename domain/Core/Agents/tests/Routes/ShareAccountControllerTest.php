@@ -215,6 +215,7 @@ final class ShareAccountControllerTest extends EngineTestCase
     }
 
     /**
+     * @param  User  $user
      * @return list<array<string, mixed>>
      */
     private function cardsOf(User $user): array

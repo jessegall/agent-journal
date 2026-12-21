@@ -63,6 +63,7 @@ final readonly class TaskOverviewSection implements OverviewSection
     /**
      * What the agent that started the actor works on, and how many tasks its subagents still have to end and nobody has.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     private function linesAround(Actor $actor): array

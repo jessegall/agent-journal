@@ -160,6 +160,7 @@ final class ChatOfAnotherUserTest extends EngineTestCase
     /**
      * What the search box finds for the signed-in user.
      *
+     * @param  string  $words
      * @return list<array<string, mixed>>
      */
     private function found(string $words): array

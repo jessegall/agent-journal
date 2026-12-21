@@ -57,6 +57,7 @@ final class ToolListNoticeTest extends EngineTestCase
     /**
      * Sends the request as the run and gives the whole answer, whether it came as a stream or not.
      *
+     * @param  string  $method
      * @param  array<string, mixed>  $params
      * @return string
      */

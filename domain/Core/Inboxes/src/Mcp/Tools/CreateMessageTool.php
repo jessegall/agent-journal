@@ -77,6 +77,7 @@ final class CreateMessageTool extends CommandTool
     /**
      * The message the writer answers in the inbox without naming it, such as a subagent its brief.
      *
+     * @param  string  $inboxId
      * @return Option<string>
      */
     private function answeredIn(string $inboxId): Option

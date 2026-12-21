@@ -109,6 +109,7 @@ final class BoxAgentMessageTest extends EngineTestCase
     /**
      * A chat of the user with a new agent, and that agent.
      *
+     * @param  string  $name
      * @return array{string, Actor}
      */
     private function chatWithAgent(string $name): array
@@ -138,6 +139,7 @@ final class BoxAgentMessageTest extends EngineTestCase
     /**
      * The boxes the user sees in the chat, the first first.
      *
+     * @param  string  $chatId
      * @return list<ChatEntryData>
      */
     private function boxesIn(string $chatId): array

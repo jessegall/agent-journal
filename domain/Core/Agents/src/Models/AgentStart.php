@@ -151,10 +151,10 @@ final class AgentStart extends RootModel
     }
 
     // ----------[ Getters ]----------
-
     /**
      * The steps that are this far.
      *
+     * @param  StartStepStatus  $status
      * @return list<StartStep>
      */
     public function stepsThatAre(StartStepStatus $status): array

@@ -146,6 +146,7 @@ final class TaskAccessTest extends EngineTestCase
     /**
      * Each command that changes the task.
      *
+     * @param  string  $taskId
      * @return list<Command<*>>
      */
     private function changesOf(string $taskId): array

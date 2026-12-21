@@ -76,6 +76,7 @@ final readonly class UsersDataResolver implements PageResolver
     }
 
     /**
+     * @param  User  $user
      * @return Option<string>
      */
     private function joinHrefOf(User $user): Option

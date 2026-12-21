@@ -105,6 +105,8 @@ final readonly class BoxAgentMessage
     }
 
     /**
+     * @param  Actor  $agent
+     * @param  string  $inboxId
      * @return Option<string>
      */
     private function boxedChatOf(Actor $agent, string $inboxId): Option

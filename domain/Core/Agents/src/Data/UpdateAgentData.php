@@ -17,6 +17,9 @@ use Spatie\LaravelData\Optional;
 final class UpdateAgentData extends CommandData
 {
     /**
+     * @param  string|Optional  $name
+     * @param  string|Optional  $model
+     * @param  string|Optional  $effort
      * @param  int|Optional  $compactPercent  how full the context gets before it is compacted; 0 leaves it to the driver
      */
     public function __construct(
