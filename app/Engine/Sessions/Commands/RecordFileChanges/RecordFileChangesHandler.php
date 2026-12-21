@@ -17,7 +17,9 @@ final readonly class RecordFileChangesHandler extends CommandHandler
      */
     public function handle(DriverRun $run, RecordFileChangesData $data): DriverRun
     {
-        $run->recordFileChanges($data, $data->call->flatMap($run->callingSubagentKeyOf(...)));
+        $nativeSubagentKey = $data->call->flatMap($run->callingSubagentKeyOf(...));
+
+        $run->recordFileChanges($run->withoutChangesOfOthers($data, $nativeSubagentKey), $nativeSubagentKey);
 
         return $run;
     }

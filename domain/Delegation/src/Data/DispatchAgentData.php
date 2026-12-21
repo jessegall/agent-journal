@@ -19,7 +19,7 @@ use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Optional;
 
 /**
- * What a parent gives agents_dispatch: the subagent's name, its work, where it works, a key that finds the same
+ * What a parent gives agents_dispatch: the subagent's role, its work, where it works, a key that finds the same
  * dispatch again and the task it is for.
  */
 final class DispatchAgentData extends CommandData
@@ -27,12 +27,12 @@ final class DispatchAgentData extends CommandData
     /**
      * The arguments the tool takes; any other is refused, so a caller never names a parent, project or folder.
      */
-    private const array ARGUMENTS = ['profile', 'name', 'work', 'workspaceMode', 'requestKey', 'task'];
+    private const array ARGUMENTS = ['profile', 'role', 'work', 'workspaceMode', 'requestKey', 'task'];
 
     public function __construct(
         #[Trimmed]
         #[Filled, Max(120)]
-        public readonly string $name,
+        public readonly string $role,
         #[Filled, Max(20000), Regex('/\S/u')]
         public readonly string $work,
         public readonly DispatchMode|Optional $workspaceMode = new Optional(),
@@ -48,7 +48,7 @@ final class DispatchAgentData extends CommandData
      * The values, checked by their rules.
      */
     public static function new(
-        string $name,
+        string $role,
         string $work,
         DispatchMode|Optional $workspaceMode = new Optional(),
         string|Optional $requestKey = new Optional(),

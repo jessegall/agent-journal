@@ -12,14 +12,10 @@ use Domain\Core\Agents\Contracts\AgentContract;
 final class SubagentFacts
 {
     /**
-     * The driver, the model and how hard that thinks.
+     * The driver, the model and how hard that thinks, with what it is there for.
      */
     public static function of(AgentContract $agent, string $driver): string
     {
-        return __('chat.pages.subagents.facts', [
-            'driver' => $driver,
-            'model' => $agent->model->label(),
-            'effort' => $agent->effort->label(),
-        ]);
+        return implode(' · ', [$driver, $agent->model->label(), $agent->effort->label(), ...$agent->role]);
     }
 }

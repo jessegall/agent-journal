@@ -83,17 +83,17 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
     }
 
     /**
-     * The child's name, the model it was asked to run on when its driver has that, and else the model, with the driver and
+     * What the child is there for, the model it was asked to run on when its driver has that, and else the model, with the driver and
      * effort of its host, whose driver started it.
      */
     private function settingsOf(Agent $host, NativeSubagentData $report): CreateAgentData
     {
-        $name = $report->name->getOrElse(Optional::create());
+        $role = $report->name->getOrElse(Optional::create());
 
         $model = $report->model
             ->flatMap(static fn (string $key): Option => Option::fromValue($host->model::tryFrom($key)))
             ->getOrElse($host->model);
 
-        return CreateAgentData::new($host->driver, $model->key(), $host->effort->key(), $name);
+        return CreateAgentData::new($host->driver, $model->key(), $host->effort->key(), role: $role);
     }
 }

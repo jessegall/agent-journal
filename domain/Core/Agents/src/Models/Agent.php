@@ -96,6 +96,7 @@ use Override;
  * @property ClearableOption<string> $origin_subject
  * @property ClearableOption<string> $native_key
  * @property ClearableOption<string> $branch
+ * @property ClearableOption<string> $role
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read Collection<int, Agent> $children
@@ -180,6 +181,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             'origin_subject' => ClearableOption::class,
             'native_key' => ClearableOption::class,
             'branch' => ClearableOption::class,
+            'role' => ClearableOption::class,
         ];
     }
 
@@ -524,14 +526,9 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      */
     public function familyLabel(): string
     {
-        if ($this->subagent_type->isEmpty()) {
-            return $this->name;
-        }
-
-        return __('agents.model.agent.family_label', [
-            'name' => $this->name,
-            'number' => $this->number,
-        ]);
+        return $this->role
+            ->map(fn (string $role): string => __('agents.model.agent.family_label', ['name' => $this->name, 'role' => $role]))
+            ->getOrElse($this->name);
     }
 
     /**

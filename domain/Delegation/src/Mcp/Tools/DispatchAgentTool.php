@@ -30,7 +30,7 @@ final class DispatchAgentTool extends CommandTool
 
         return [
             'profile' => $schema->string()->description(__('delegation.mcp.tools.dispatch.profile'))->required(),
-            'name' => $schema->string()->description(__('delegation.mcp.tools.dispatch.name'))->required(),
+            'role' => $schema->string()->description(__('delegation.mcp.tools.dispatch.role'))->required(),
             'work' => $schema->string()->description(__('delegation.mcp.tools.dispatch.work'))->required(),
             'workspaceMode' => $schema->string()->enum($modes)->description(__('delegation.mcp.tools.dispatch.mode')),
             'requestKey' => $schema->string()->description(__('delegation.mcp.tools.dispatch.key')),

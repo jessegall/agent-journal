@@ -18,7 +18,7 @@ use Domain\Core\Agents\Dto\SubagentProgress;
 final class SubagentPanelItemData extends PanelItemData
 {
     /**
-     * The subagent in the group of its status, by the title of its work: with how long it works while it runs, and when it
+     * The subagent in the group of its status, by its name: with how long it works while it runs, and when it
      * last changed otherwise, and always what it runs on. It opens at the address.
      */
     public static function ofSubagent(
@@ -28,9 +28,8 @@ final class SubagentPanelItemData extends PanelItemData
         string $href,
     ): PanelItemData {
         $status = $progress->status;
-        $label = $progress->title->getOrElse($agent->familyLabel);
 
-        return self::of($agent->id, $label, Icon::Agents, $href)
+        return self::of($agent->id, $agent->name, Icon::Agents, $href)
             ->withIconStatus($status->iconStatus(), $status->label())
             ->inGroup($status->group())
             ->withNote(self::noteOf($progress))

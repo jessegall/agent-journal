@@ -144,9 +144,11 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         string $model,
         string $effort,
         string|Option|null $name = null,
+        string|Option|null $role = null,
     ): StartedConversationData {
         $agentName = Option::ensure($name)->getOrElse(Optional::create());
-        $agent = CreateAgentData::new($driver, $model, $effort, $agentName);
+        $agentRole = Option::ensure($role)->getOrElse(Optional::create());
+        $agent = CreateAgentData::new($driver, $model, $effort, $agentName, $agentRole);
         $data = StartConversationData::new($label, $agent);
 
         return $this->commands->dispatch(new StartConversationCommand($accountId, $data));

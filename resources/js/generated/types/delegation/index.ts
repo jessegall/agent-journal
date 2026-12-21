@@ -1,6 +1,6 @@
 import { DispatchMode } from '../projects';
 export type DispatchAgentData = {
-readonly name: string,
+readonly role: string,
 readonly work: string,
 readonly workspaceMode?: DispatchMode,
 readonly requestKey?: string,
@@ -13,6 +13,7 @@ readonly inputDigest: string,
 };
 export type DispatchedAgentData = {
 readonly agentId: string,
+readonly name: string,
 readonly parentId: string,
 readonly inboxId: string,
 readonly workspaceMode: DispatchMode,

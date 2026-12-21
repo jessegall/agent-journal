@@ -23,6 +23,7 @@ final class CreateAgentData extends CommandData
      * @param  class-string<Driver>  $driver
      * @param  string  $model
      * @param  string  $effort
+     * @param  string|Optional  $role  what it is there for, such as Code reviewer
      */
     public function __construct(
         #[Trimmed]
@@ -35,6 +36,9 @@ final class CreateAgentData extends CommandData
         public readonly string $model,
         #[Max(16)]
         public readonly string $effort,
+        #[Trimmed]
+        #[Filled, Max(120)]
+        public readonly string|Optional $role = new Optional(),
     ) {}
 
     /**
@@ -44,6 +48,7 @@ final class CreateAgentData extends CommandData
      * @param  string  $model
      * @param  string  $effort
      * @param  string|Optional  $name
+     * @param  string|Optional  $role
      * @return static
      */
     public static function new(
@@ -51,6 +56,7 @@ final class CreateAgentData extends CommandData
         string $model,
         string $effort,
         string|Optional $name = new Optional(),
+        string|Optional $role = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

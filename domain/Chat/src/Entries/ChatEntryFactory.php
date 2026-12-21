@@ -220,7 +220,7 @@ final readonly class ChatEntryFactory
                 AgentPlaceBadge::of($talk->subagent),
                 $content->type,
                 $content->isBySubagent,
-                $content->title,
+                $content->title->orElse($talk->subagent->role),
                 $this->authorOf($talk->subagent->actorId)->mark,
                 Option::when($changedFiles > 0, static fn (): string => trans_choice('chat.subagent_message.files', $changedFiles)),
                 $talk->state,

@@ -40,18 +40,23 @@ function draw(items: string[], task: CurrentTaskData | null) {
     });
 }
 
-it("shows the current task and that of a subagent once, above the others", () => {
+it("shows the current task and that of a subagent above the list, which holds them too", () => {
     const shown = draw(["one", "two", "three"], currentTask);
 
     expect(shown.get("[data-current-task]").text()).toContain("Current task");
     expect(shown.get("[data-current-task-title]").text()).toContain("Build the card");
     expect(shown.get("[data-current-task-other]").text()).toContain("Finch");
-    expect(shown.get("[data-list]").text()).toBe("three");
+    expect(shown.get("[data-list]").text()).toBe("one,two,three");
 });
 
-it("shows only the card when there is no other task, and only the list without a current task", () => {
-    expect(draw(["one"], currentTask).find("[data-list]").exists()).toBe(false);
+it("keeps the current task in the list when it is the only one", () => {
+    const shown = draw(["one"], currentTask);
 
+    expect(shown.find("[data-current-task]").exists()).toBe(true);
+    expect(shown.get("[data-list]").text()).toBe("one");
+});
+
+it("shows only the list without a current task", () => {
     const listed = draw(["one"], null);
 
     expect(listed.find("[data-current-task]").exists()).toBe(false);

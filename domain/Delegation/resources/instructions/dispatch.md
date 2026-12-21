@@ -7,6 +7,6 @@ steps yourself, and ask the user first when the job needs an answer.
   writer works in a copy of the project on its own branch.
 - The subagent knows only the `work` you write: what to do, where to look and what to send back.
 - Give the job a `requestKey`, such as `route-review`. The same key gives the same subagent back; new work gets a new one.
-- Give it a proper `name` that fits its job, such as "Route reviewer". Do the same for a subagent of your own driver: its
-  description becomes its name.
+- Say in `role` what it is there for, such as "Route reviewer". For a subagent of your own driver, its description becomes
+  its role. The journal gives each a name of its own.
 - Its answer comes in your shared inbox. Correct or add to the work there. Check the answer before you pass it on.
