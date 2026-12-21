@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Actors\CurrentActor;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use Domain\Chat\Http\Requests\WriteChatMessageRequest;
-use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Illuminate\Cache\CacheManager;
 use Throwable;
 
@@ -18,7 +15,7 @@ use Throwable;
  * Writes what the actor sends in a chat. A message with a key is written once, however often the browser sends it; sent
  * again with other words, the written one gets those.
  */
-final readonly class OwnMessageSender
+final readonly class ChatMessageSender
 {
     /**
      * How long a message the browser sends again is known as sent.
@@ -34,7 +31,6 @@ final readonly class OwnMessageSender
         private CacheManager $cache,
         private CurrentActor $current,
         private InboxesApi $inboxes,
-        private CommandBus $commands,
     ) {}
 
     /**
@@ -95,9 +91,8 @@ final readonly class OwnMessageSender
         $messageId = Option::fromValue($this->cache->get(self::idKey($sentKey)));
 
         foreach ($messageId as $id) {
-            $data = UpdateMessageData::new($request->body());
+            $this->inboxes->changeMessage($request->inboxId(), $id, $request->body());
 
-            $this->commands->dispatch(new UpdateMessageCommand($request->inboxId(), $id, $data));
             $this->cache->put(self::wordsKey($sentKey), $request->body(), now()->addHours(self::HOURS_REMEMBERED));
         }
     }

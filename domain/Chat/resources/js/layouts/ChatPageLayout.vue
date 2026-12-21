@@ -12,7 +12,8 @@ import type { ChatLayoutData } from "@generated/types/chat";
 
 /**
  * The chat page's frame: the header with the chats you have open, what is pinned below it, the conversation in the
- * reading width, and the chat's child pages in the panel beside it, where a record linked in a text opens too. The list of chats opens from the open chat's tab.
+ * reading width, and the chat's child pages in the panel beside it. The list of chats opens from the open chat's tab.
+ * A record a text links to opens beside the chat too, in the tab its sort of record has there.
  */
 
 // ----------[ Setup ]----------
@@ -32,7 +33,6 @@ useChatSwitcherShortcut(openSwitcherFromKeyboard);
 
 // ----------[ Methods ]----------
 
-/** Opens a record a text links to beside the chat, in the tab its sort of record has there; any other link is left alone. */
 function openBesideChat(event: MouseEvent): void {
     const url = pressedJournalLink(event);
     const [, list, record, ...rest] = url?.pathname.split("/") ?? [];

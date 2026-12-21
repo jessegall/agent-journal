@@ -33,6 +33,7 @@ use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionComm
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\UnpinInboxMember\UnpinInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -44,6 +45,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageHeaderData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -317,6 +319,17 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     public function sendWritten(string $inboxId, string $body, Option $writtenAt): MessageHeader
     {
         $command = new CreateMessageCommand($inboxId, CreateMessageData::new($body), writtenAt: $writtenAt);
+
+        return MessageHeaderData::from($this->commands->dispatch($command));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function changeMessage(string $inboxId, string $messageId, string $body): MessageHeader
+    {
+        $command = new UpdateMessageCommand($inboxId, $messageId, UpdateMessageData::new($body));
 
         return MessageHeaderData::from($this->commands->dispatch($command));
     }

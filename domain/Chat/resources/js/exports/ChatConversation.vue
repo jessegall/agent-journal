@@ -68,7 +68,7 @@ type RefusedMessage = {
     reason: string | null;
 };
 
-/** The message whose text stands in the box to change; the key is the one of a message that was not heard back about. */
+/** The message whose text stands in the box to change; the key is the one of a message without an answer. */
 type EditedMessage = {
     key: string | null;
     draft: string;
@@ -297,7 +297,7 @@ function startEdit(entry: ChatEntryData): void {
     fillBox(entry.text, null, (body) => saveEdit(entry, body));
 }
 
-/** Changes a message the browser did not hear back about yet; until that ends it is not sent. */
+/** Changes a message that has no answer yet; until that ends it is not sent. */
 function startChange({ key, body }: SentMessage): void {
     fillBox(body, key, (changed) => changeUnsent(key, changed));
 }
@@ -315,7 +315,7 @@ function editLast(): void {
 
     if (unsent !== undefined) return startChange(unsent);
 
-    const last = shownEntries.value.findLast(isOwnMessage);
+    const last = shownEntries.value.findLast(isViewerMessage);
 
     if (last !== undefined) startEdit(last);
 }
@@ -416,7 +416,7 @@ function queueMessage(sent: SentMessage): void {
     else sendMessage(sent);
 }
 
-/** Sends what this browser did not hear back about before the page was loaded; the journal takes each only once. */
+/** Sends what got no answer before the page was loaded; the journal takes each only once. */
 function sendUnsent(): void {
     const known = new Set([sending?.key, ...waiting.value.map(({ key }) => key)]);
 
@@ -512,12 +512,12 @@ function lastWordsOf(sent: SentMessage): SentMessage {
 
 /** The entry of a message this browser kept from before the page was loaded, when it is the last one the viewer wrote. */
 function shownIdOf({ isKept, body }: SentMessage): string | null {
-    const last = shownEntries.value.findLast(isOwnMessage);
+    const last = shownEntries.value.findLast(isViewerMessage);
 
     return isKept === true && last?.text.trim() === body.trim() ? last.id : null;
 }
 
-function isOwnMessage(entry: ChatEntryData): boolean {
+function isViewerMessage(entry: ChatEntryData): boolean {
     return entry.isByViewer && entry.type === "message";
 }
 

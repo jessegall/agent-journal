@@ -1,4 +1,5 @@
 import { router, usePage } from "@inertiajs/vue3";
+import { toRaw } from "vue";
 import type { Page, PendingVisit } from "@inertiajs/core";
 import { reloadAutomatically } from "@shared/automaticRequests";
 import type { KeptPropsData } from "@generated/types/core";
@@ -35,7 +36,10 @@ export class KeptPropsMiddleware implements RouterMiddleware {
         return {
             before: ({ visit }) => this.nameShownPage(visit),
             start: ({ visit }) => this.noteReload(visit),
-            finish: ({ visit }) => void this.readNames.delete(visit.id),
+            finish: ({ visit }) => {
+                this.readNames.delete(visit.id);
+                this.askWholeAgain();
+            },
             beforeUpdate: ({ page }) => this.putBack(page),
             success: () => this.readStaleAgain(),
         };
@@ -49,7 +53,7 @@ export class KeptPropsMiddleware implements RouterMiddleware {
         const isWhole = addressOf(visit.url) === this.wholeAddress;
         const opensPage = visit.method === "get" && !isPartial && !isWhole && leavesPage;
 
-        this.wholeAddress = null;
+        if (isWhole) this.wholeAddress = null;
 
         if (opensPage && this.isLive()) {
             visit.headers = { ...visit.headers, [SHOWN_PAGE_HEADER]: shown };
@@ -87,19 +91,18 @@ export class KeptPropsMiddleware implements RouterMiddleware {
     }
 
     /**
-     * Asks the server for the page again with every prop; the shown page stays until then. The visit under way ends
-     * first, which would take along one made within it.
+     * Has the shown page stay until the server gave the new one with every prop, which is asked for once the visit under
+     * way ended.
      */
     private openWhole(page: Page): void {
-        const { component, props, url } = usePage();
-        const address = page.url;
+        const { component, props, url, liveProps, scrollProps } = usePage();
 
-        Object.assign(page, { component, props, url });
+        this.wholeAddress = page.url;
+        Object.assign(page, { component, props, url, liveProps: toRaw(liveProps), scrollProps: toRaw(scrollProps) });
+    }
 
-        window.setTimeout(() => {
-            this.wholeAddress = address;
-            router.visit(address);
-        });
+    private askWholeAgain(): void {
+        if (this.wholeAddress !== null) router.visit(this.wholeAddress);
     }
 
     private readStaleAgain(): void {

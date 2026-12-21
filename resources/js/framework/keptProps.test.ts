@@ -137,17 +137,16 @@ describe("the page that comes back", () => {
         ["another page is shown by now", () => (browser.page.url = "/lists")],
         ["a value is not there", () => (browser.page.props = { entries: undefined })],
     ])("is loaded whole when %s, and the page shown stays until then", (_, change) => {
-        vi.useFakeTimers();
         change();
 
         const page = show(answer(["entries"]));
 
-        vi.runAllTimers();
-        vi.useRealTimers();
+        middleware.handlers().finish?.({ visit: visitTo("/records/1/activity") as ActiveVisit });
 
         expect(browser.visit).toHaveBeenCalledExactlyOnceWith("/records/1/activity");
         expect(page.props).toEqual(browser.page.props);
         expect(page.url).toBe(browser.page.url);
+        expect(page.scrollProps).toEqual(browser.page.scrollProps);
 
         const visit = visitTo("/records/1/activity");
 

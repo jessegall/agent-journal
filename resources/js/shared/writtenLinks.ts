@@ -1,5 +1,5 @@
 import { router } from "@inertiajs/vue3";
-import { isDifferentSite } from "@shared/externalSite";
+import { isDifferentSite, openInBrowser } from "@shared/externalSite";
 
 /**
  * Opens each link in a written text, such as a message, a document or a comment, that goes to an address of the journal
@@ -38,7 +38,7 @@ export function pressedJournalLink(event: MouseEvent): URL | null {
 function visitLinked(url: URL): void {
     router.visit(url, {
         onHttpException: () => {
-            window.location.assign(url);
+            openInBrowser(url);
 
             return false;
         },

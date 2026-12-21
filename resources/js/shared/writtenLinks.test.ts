@@ -12,7 +12,7 @@ const browser = window as unknown as {
     happyDOM: { settings: { navigation: object } };
 };
 
-/** Presses a link in a text, and tells whether the browser was kept from following it itself. */
+/** Presses a link in a text and gives back whether the browser was kept from following it itself. */
 function press(attributes: string, given: MouseEventInit = {}): boolean {
     document.body.innerHTML = `<p><a ${attributes}><b>Read</b></a></p>`;
 
@@ -44,8 +44,8 @@ describe("followWrittenLinks", () => {
 
     it("opens an address of the journal in place, written in full or as a path", () => {
         expect(press('href="/documents/5"')).toBe(true);
-        expect(press(`href="${window.location.origin}/tasks/2?x=1"`)).toBe(true);
-        expect(visit.mock.calls.map(([url]) => url.pathname + url.search)).toEqual(["/documents/5", "/tasks/2?x=1"]);
+        expect(press(`href="${window.location.origin}/lists/2?x=1"`)).toBe(true);
+        expect(visit.mock.calls.map(([url]) => url.pathname + url.search)).toEqual(["/documents/5", "/lists/2?x=1"]);
     });
 
     it.each([
