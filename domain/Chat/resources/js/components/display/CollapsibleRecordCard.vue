@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from "@inertiajs/vue3";
 import { computed, ref, useId, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
@@ -13,7 +14,8 @@ import { useShownPaths } from "@shared/shownPath";
 
 /**
  * A record's card that folds to one line: its icon with its state, its kind, its title, one value, what can be done at
- * once and the controls given to it. Open, a long title wraps and its body, which brings its own padding, stands under it.
+ * once and the controls given to it. Its title opens the record, and the rest of the line folds it; open, its body, which
+ * brings its own padding, stands under it.
  * A changed state colours the card once; its parent draws the frame. In a window it fills the height it is given.
  */
 
@@ -88,36 +90,48 @@ function wash(): void {
         <div
             class="sticky top-0 z-1 flex min-h-9 items-start gap-0.5 bg-bg-2 pr-2 @max-[480px]:min-h-11 @max-[480px]:pr-1"
         >
-            <BaseButton
-                class="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5 pr-2 pl-3 text-left text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus @max-[480px]:min-h-11"
-                :aria-expanded="isOpen"
-                :aria-controls="bodyId"
-                :aria-label="toggleLabel"
-                data-record-card-toggle
-                @click="toggle"
+            <div
+                class="relative flex min-h-9 min-w-0 flex-1 items-center gap-2 py-1.5 pr-2 pl-3 text-small text-text-3 @max-[480px]:min-h-11"
             >
+                <BaseButton
+                    class="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                    :aria-expanded="isOpen"
+                    :aria-controls="bodyId"
+                    :aria-label="toggleLabel"
+                    data-record-card-toggle
+                    @click="toggle"
+                />
                 <Icon
                     name="chevron"
                     :size="12"
-                    class="shrink-0 transition-transform duration-(--duration-pop) ease-journal motion-reduce:transition-none"
+                    class="pointer-events-none shrink-0 transition-transform duration-(--duration-pop) ease-journal motion-reduce:transition-none"
                     :class="isOpen && 'rotate-90'"
                 />
-                <CardLineIcon :card="card" />
-                <span class="max-w-[40%] shrink-0 truncate @max-[480px]:hidden">{{ card.label }}</span>
-                <span class="flex min-w-0 flex-1 items-center gap-2">
-                    <span
-                        class="min-w-0 flex-1 truncate text-body"
+                <CardLineIcon class="pointer-events-none" :card="card" />
+                <span class="pointer-events-none max-w-[40%] shrink-0 truncate @max-[480px]:hidden">
+                    {{ card.label }}
+                </span>
+                <span class="pointer-events-none flex min-w-0 flex-1 text-body">
+                    <Link
+                        :href="card.href"
+                        class="pointer-events-auto relative min-w-0 truncate rounded-field hover:underline focus-visible:outline-2 focus-visible:outline-focus"
                         :class="isDone ? 'text-text-2' : 'font-medium text-text'"
                         :title="shown(card.title)"
+                        preserve-scroll
+                        preserve-state
                         data-record-card-line-title
                     >
                         {{ shown(card.title) }}
-                    </span>
-                    <template v-if="card.value">
-                        <RecordCardValue :value="card.value" :class="isWaiting && '@max-[480px]:hidden'" />
-                    </template>
+                    </Link>
                 </span>
-            </BaseButton>
+                <template v-if="card.value">
+                    <RecordCardValue
+                        class="pointer-events-none"
+                        :value="card.value"
+                        :class="isWaiting && '@max-[480px]:hidden'"
+                    />
+                </template>
+            </div>
             <span class="flex h-9 flex-none items-center gap-0.5 @max-[480px]:h-11">
                 <template v-if="card.action">
                     <PageActionButton class="mr-1 @max-[480px]:h-8" :action="card.action" data-record-card-action />

@@ -37,6 +37,17 @@ describe("CollapsibleRecordCard", () => {
         expect(shown.get("[data-fold-region] > div").attributes("inert")).toBeDefined();
     });
 
+    it("opens the record by its title without folding", async () => {
+        const shown = mount(CollapsibleRecordCard, { props: { card, open: true } });
+        const title = shown.get("[data-record-card-line-title]");
+
+        await title.trigger("click");
+
+        expect(title.attributes("href")).toBe(card.href);
+        expect(shown.emitted("update:open")).toBeUndefined();
+        expect(shown.get("[data-record-card-toggle]").find("a").exists()).toBe(false);
+    });
+
     it("says in words how long a record that ended ran, in the colour of how it ended", () => {
         const value = { text: null, elapsedMs: 8000, isCounting: false, phrase: "Failed after :time", tone: "danger" };
         const shown = mount(CollapsibleRecordCard, {
