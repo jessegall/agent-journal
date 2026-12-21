@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import uploads from './uploads'
 import messages from './messages'
 import agent from './agent'
-import uploads from './uploads'
 import subagents338ad0 from './subagents'
 import agentMessages from './agent-messages'
 import tasks4ff2c7 from './tasks'
@@ -1290,9 +1290,7 @@ memories.head = (args: { inbox: string | number } | [inbox: string | number ] | 
 
 const chats = {
     store: Object.assign(store, store),
-    messages: Object.assign(messages, messages),
     open: Object.assign(open, open),
-    agent: Object.assign(agent, agent),
     move: Object.assign(move, move),
     close: Object.assign(close, close),
     closeOthers: Object.assign(closeOthers, closeOthers),
@@ -1300,11 +1298,13 @@ const chats = {
     unpin: Object.assign(unpin, unpin),
     favorite: Object.assign(favorite, favorite),
     unfavorite: Object.assign(unfavorite, unfavorite),
+    uploads: Object.assign(uploads, uploads),
+    messages: Object.assign(messages, messages),
+    agent: Object.assign(agent, agent),
     rename: Object.assign(rename, rename),
     archive: Object.assign(archive, archive),
     unarchive: Object.assign(unarchive, unarchive),
     delete: Object.assign(deleteMethod, deleteMethod),
-    uploads: Object.assign(uploads, uploads),
     index: Object.assign(index, index),
     new: Object.assign(newMethod, newMethod),
     show: Object.assign(show, show),

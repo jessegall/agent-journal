@@ -44,5 +44,6 @@ final class ChatConversationData extends JournalData
         public readonly string $composerPlaceholder,
         public readonly string $sendLabel,
         public readonly DialogReferenceData $markDialog,
+        public readonly bool $mayWrite = true,
     ) {}
 }

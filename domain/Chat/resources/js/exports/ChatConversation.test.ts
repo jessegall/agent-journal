@@ -69,6 +69,7 @@ const conversation = {
     emptyText: "No messages yet",
     composerPlaceholder: "Write a message",
     sendLabel: "Send",
+    mayWrite: true,
 };
 
 function list(items: ChatEntryData[] = []): ChatEntryListData {
@@ -200,6 +201,23 @@ it("shows the reply line of another's message only when it replies to another th
     const shown = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn").showsReplyTo);
 
     expect(shown).toEqual([true, false, true, false, true]);
+});
+
+it("gives someone who reads along no message box and no reactions", async () => {
+    const page = shallowMount(ChatConversation, {
+        props: {
+            conversation: { ...conversation, mayWrite: false },
+            entries: list([entry("m1", "message", { reactions: [] })]),
+        },
+        global,
+    });
+
+    post.mockClear();
+    page.findComponent(ChatTurn).vm.$emit("react", page.findComponent(ChatTurn).props("turn").entry, "👍");
+
+    expect(page.findComponent(ChatComposer).exists() || page.findComponent(COMPOSER).exists()).toBe(false);
+    expect(page.get("[data-chat-reads-along]").text()).toBe("You read along in this chat.");
+    expect(post).not.toHaveBeenCalled();
 });
 
 it("opens at the message the address names", async () => {

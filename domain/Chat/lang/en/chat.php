@@ -107,6 +107,7 @@ return [
     'frontend.dock.resize' => 'Resize',
     'frontend.dock.undock' => 'Undock',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
+    'frontend.exports.conversation.reads_along' => 'You read along in this chat.',
     'frontend.exports.conversation.to_newest' => 'Newest message',
     'frontend.exports.conversation.too_large' => 'The files are too large to send together.',
     'frontend.exports.process_mark.exit' => 'Exit :code',

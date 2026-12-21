@@ -67,7 +67,10 @@ final class ChatOfAnotherUserTest extends EngineTestCase
 
         $this->withExceptionHandling()->actingAs($guest);
 
-        $this->get("/chats/{$chat->id}")->assertOk();
+        $this->get("/chats/{$chat->id}")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('conversation.mayWrite', false)
+            ->has('conversation.messageControls', 1));
+
         $this->post("/chats/{$chat->id}/pin")->assertRedirect();
 
         foreach (['messages', 'agent', 'rename', 'archive', 'delete', "messages/{$message->id}/reactions"] as $change) {

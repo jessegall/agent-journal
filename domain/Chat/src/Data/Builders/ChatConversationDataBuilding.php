@@ -110,6 +110,14 @@ final class ChatConversationDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the may write set.
+     */
+    public function mayWrite(bool $mayWrite): self
+    {
+        return $this->with('mayWrite', $mayWrite);
+    }
+
+    /**
      * The ChatConversationData of the values set; refused while a required value is missing.
      *
      * @return ChatConversationData

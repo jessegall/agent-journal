@@ -227,6 +227,8 @@ function newestOthersIdOf(): string | undefined {
 }
 
 function addFiles(files: File[]): void {
+    if (!props.conversation.mayWrite) return;
+
     form.files = [...form.files, ...files];
     composer.value?.focus();
 }
@@ -402,6 +404,8 @@ function stopTurn(): void {
 }
 
 function react(entry: ChatEntryData, reaction: string): void {
+    if (!props.conversation.mayWrite) return;
+
     const message = { inbox: props.conversation.key, message: entry.id };
     const { reactions } = entry;
     const isGiven = isReactionGiven(reactions, reaction);
@@ -727,22 +731,29 @@ async function openChat(): Promise<void> {
             <template v-if="dock">
                 <ChatDock :dock="dock" @emptied="composer?.focus()" />
             </template>
-            <ChatComposer
-                ref="composer"
-                v-model="form.body"
-                v-model:files="form.files"
-                :placeholder="conversation.composerPlaceholder"
-                :send-label="conversation.sendLabel"
-                :is-sending="false"
-                :reply-to="replyingTo"
-                :stop="agentBar?.stop ?? null"
-                @send="writeMessage"
-                :is-editing="editing !== null"
-                @cancel-reply="replyingTo = null"
-                @cancel-edit="endEdit"
-                @edit-last="editLast"
-                @stop="stopTurn"
-            />
+            <template v-if="conversation.mayWrite">
+                <ChatComposer
+                    ref="composer"
+                    v-model="form.body"
+                    v-model:files="form.files"
+                    :placeholder="conversation.composerPlaceholder"
+                    :send-label="conversation.sendLabel"
+                    :is-sending="false"
+                    :reply-to="replyingTo"
+                    :stop="agentBar?.stop ?? null"
+                    @send="writeMessage"
+                    :is-editing="editing !== null"
+                    @cancel-reply="replyingTo = null"
+                    @cancel-edit="endEdit"
+                    @edit-last="editLast"
+                    @stop="stopTurn"
+                />
+            </template>
+            <template v-else>
+                <p class="py-3 text-center text-small text-text-3" data-chat-reads-along>
+                    {{ translate("chat.frontend.exports.conversation.reads_along") }}
+                </p>
+            </template>
             <template v-if="agentBar || agentMenu">
                 <ChatAgentLine :bar="agentBar" :activity="agentActivity" :menu="agentMenu" />
             </template>

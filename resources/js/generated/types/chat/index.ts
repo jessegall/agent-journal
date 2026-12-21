@@ -162,6 +162,7 @@ readonly emptyText: string,
 readonly composerPlaceholder: string,
 readonly sendLabel: string,
 readonly markDialog: DialogReferenceData,
+readonly mayWrite: boolean,
 };
 export type ChatDockData = {
 readonly chatKey: string,

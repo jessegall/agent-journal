@@ -46,6 +46,7 @@ export const texts = {
     "chat.frontend.dock.resize": "Resize",
     "chat.frontend.dock.undock": "Undock",
     "chat.frontend.exports.conversation.drop_files": "Drop the files here",
+    "chat.frontend.exports.conversation.reads_along": "You read along in this chat.",
     "chat.frontend.exports.conversation.to_newest": "Newest message",
     "chat.frontend.exports.conversation.too_large": "The files are too large to send together.",
     "chat.frontend.exports.process_mark.exit": "Exit :code",

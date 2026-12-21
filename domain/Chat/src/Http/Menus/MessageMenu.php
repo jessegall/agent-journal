@@ -19,6 +19,7 @@ use Domain\Chat\Http\Menus\Actions\EditMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\QuoteMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReactToMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReplyToMessageMenuActionData;
+use Domain\Chat\Support\ChatAccess;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -47,7 +48,11 @@ final readonly class MessageMenu implements LazyMenu
      */
     private const string CLIPBOARD_GROUP = 'clipboard';
 
-    public function __construct(private InboxesApi $inboxes, private CurrentActor $current) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private CurrentActor $current,
+        private ChatAccess $access,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -57,17 +62,26 @@ final readonly class MessageMenu implements LazyMenu
     {
         $named = $this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($request->subject));
 
-        return Option::fromValue($named->first())->map($this->ofMessage(...));
+        return Option::fromValue($named->first())
+            ->filter(fn (MessageHeader $message): bool => $this->access->isOpenTo(
+                $this->inboxes->memberActorIds($message->inboxId),
+            ))
+            ->map($this->ofMessage(...));
     }
 
     /**
      * The controls of the toolbar of every message: the same items as the menu, with the same actions, for the message the
-     * toolbar belongs to.
+     * toolbar belongs to. Someone who reads along can only copy it.
      *
+     * @param  bool  $mayWrite
      * @return list<MenuItemData>
      */
-    public static function controls(): array
+    public static function controls(bool $mayWrite): array
     {
+        if (! $mayWrite) {
+            return [self::copy()];
+        }
+
         return [self::reply(), self::quote(), self::copy(), self::react()];
     }
 
@@ -76,6 +90,12 @@ final readonly class MessageMenu implements LazyMenu
      */
     private function ofMessage(MessageHeader $message): MenuData
     {
+        if (! $this->access->mayWrite($message->inboxId)) {
+            $copy = MenuGroupData::items(self::CLIPBOARD_GROUP, [self::copy()]);
+
+            return MenuData::forSubject(self::KEY, $message->id, [$copy])->withTime($message->createdAt);
+        }
+
         $isOwn = $message->actorId === $this->current->actor()->actorId();
 
         $menu = MenuData::forSubject(self::KEY, $message->id, [

@@ -35,6 +35,7 @@ use Domain\Chat\Http\Resolvers\ChatAgentTextResolver;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
+use Domain\Chat\Support\ChatAccess;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentWaitEvent;
@@ -63,6 +64,9 @@ trait HasConversation
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
+
+    #[Hidden, FromContainer(ChatAccess::class)]
+    public ChatAccess $access;
 
     #[Hidden, FromContainer(ChatRequest::class)]
     public ChatRequest $chatRequest;
@@ -187,7 +191,9 @@ trait HasConversation
      */
     private function agentMenuOf(): Option
     {
+        // Someone who reads along has nothing to choose for the agent.
         return $this->agentBars->agent()
+            ->filter(fn (): bool => $this->access->mayWrite($this->chatRequest->recordId()))
             ->map(static fn (ChatAgentData $agent): ChatAgentMenuData => ChatAgentMenuData::from(['agent' => $agent]));
     }
 
@@ -197,16 +203,18 @@ trait HasConversation
     private function conversationOf(): ChatConversationData
     {
         $inbox = $this->chatRequest->record();
+        $mayWrite = $this->access->mayWrite($inbox->id);
 
         return ChatConversationData::builder()
             ->key($inbox->id)
             ->title($inbox->label)
             ->reactions(array_column(Reaction::cases(), 'value'))
-            ->messageControls(MessageMenu::controls())
+            ->messageControls(MessageMenu::controls($mayWrite))
             ->emptyText(__('chat.has_conversation.conversation_of.empty_text'))
             ->composerPlaceholder(__('chat.has_conversation.conversation_of.composer_placeholder'))
             ->sendLabel(__('chat.has_conversation.conversation_of.send_label'))
             ->markDialog(DialogReferenceData::to(MarkDialog::class))
+            ->mayWrite($mayWrite)
             ->build();
     }
 }
