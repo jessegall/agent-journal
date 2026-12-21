@@ -347,7 +347,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A chat is a conversation with an agent.',
+    'empty_notice.text' => 'Conversations with agents',
     'empty_notice.title' => 'No chats yet',
 
     // ----------[ File Actions ]----------
@@ -378,7 +378,7 @@ return [
 
     // ----------[ Files ]----------
 
-    'files.empty_notice.text' => 'Files shared in a chat appear here.',
+    'files.empty_notice.text' => 'Files shared in chats',
     'files.empty_notice.title' => 'No files yet',
     'files.grid_view' => 'Grid',
     'files.list_view' => 'List',
@@ -506,10 +506,10 @@ return [
 
     // ----------[ Pages ]----------
 
-    'pages.activity.empty_notice.text' => 'Journal tools the agent uses appear here, with their input and output.',
+    'pages.activity.empty_notice.text' => 'Agent tool activity',
     'pages.activity.empty_notice.title' => 'No activity yet',
     'pages.activity.label' => 'Activity',
-    'pages.file_edits.empty_notice.text' => 'Each file the agent changes shows here with the lines it added and removed.',
+    'pages.file_edits.empty_notice.text' => 'Files changed by the agent',
     'pages.file_edits.empty_notice.title' => 'No file edits yet',
     'pages.file_edits.label' => 'File edits',
     'pages.new.title' => 'New chat',
@@ -518,7 +518,7 @@ return [
     'pages.subagents.did.read' => '{1} Read :name|[2,*] Read :count files',
     'pages.subagents.did.refused' => 'Refused',
     'pages.subagents.did.write' => '{1} Changed :name|[2,*] Changed :count files',
-    'pages.subagents.empty_notice.text' => 'Agents that work in this chat show here.',
+    'pages.subagents.empty_notice.text' => 'Agents in this chat',
     'pages.subagents.empty_notice.title' => 'No agents yet',
     'pages.subagents.interrupted_reason' => 'Parent session ended · No report',
     'pages.subagents.label' => 'Agents',
@@ -532,7 +532,7 @@ return [
     'pages.subagents.open_agent' => 'Open agent',
     'pages.subagents.started_by' => 'Started by :parent',
     'pages.subagents.stop' => 'Stop',
-    'pages.terminal.empty_notice.text' => 'Commands the agent runs appear here with their output.',
+    'pages.terminal.empty_notice.text' => 'Agent commands and output',
     'pages.terminal.empty_notice.title' => 'No commands yet',
     'pages.terminal.label' => 'Terminal',
 
