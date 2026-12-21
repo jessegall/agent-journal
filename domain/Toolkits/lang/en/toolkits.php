@@ -288,7 +288,7 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.created_notice' => ':name is created.',
+    'resource.created_notice' => ':name created',
 
     // ----------[ Running Work ]----------
 
