@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
@@ -40,6 +41,22 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $this->assertSame(['Ada', 'Grace'], array_column($items, 'label'));
         $this->assertSame($openChat->id, $items[0]['key']);
         $this->assertSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['detail']);
+    }
+
+    public function test_a_conversation_whose_chat_was_deleted_leaves_the_others_on_the_list(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->startChat($key, 'first-token', 'Grace', 'a1b2c3');
+        $this->startChat($key, 'second-token', 'Ada', 'd4e5f6');
+
+        $deleted = TerminalChat::query()->withStartCode('a1b2c3')->firstOrFail();
+
+        $this->domain(InboxesApi::class)->delete($deleted->inbox_id);
+
+        $items = $this->withToken($key)->getJson(self::CHATS_ADDRESS)->assertOk()->json('sections.1.items');
+
+        $this->assertSame(['Ada'], array_column($items, 'label'));
     }
 
     public function test_a_conversation_whose_terminal_went_quiet_is_no_longer_open_elsewhere(): void

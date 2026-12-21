@@ -54,7 +54,7 @@ final readonly class TerminalChatsMenuReader
     }
 
     /**
-     * The items of the conversations on the driver requested; their agents and accounts are read once.
+     * The items of the conversations on the driver requested, without those whose inbox was deleted; their agents and accounts are read once.
      *
      * @param  list<TerminalChat>  $chats
      * @param  string  $timeZone
@@ -72,8 +72,12 @@ final readonly class TerminalChatsMenuReader
         foreach ($chats as $chat) {
             $selection = $selections[$chat->agent_actor_id];
 
-            if (self::isShownFor($driver, $selection)) {
-                $items[] = self::itemOf($chat, $inboxes[$chat->inbox_id], $timeZone);
+            if (! self::isShownFor($driver, $selection)) {
+                continue;
+            }
+
+            foreach (Option::fromValue($inboxes->get($chat->inbox_id)) as $inbox) {
+                $items[] = self::itemOf($chat, $inbox, $timeZone);
             }
         }
 
