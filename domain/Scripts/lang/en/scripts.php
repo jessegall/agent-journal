@@ -89,7 +89,7 @@ return [
     'frontend.reader.colours_of_the_editor' => 'Editor colours',
     'frontend.reader.compilation_panel.check' => 'Check',
     'frontend.reader.compilation_panel.no_problems_found' => 'No problems found',
-    'frontend.reader.compilation_panel.what_runs_is_what' => 'The saved version is the one that runs.',
+    'frontend.reader.compilation_panel.what_runs_is_what' => 'Running saved version',
     'frontend.reader.compilation_panel.your_text_is_kept' => 'Select a problem to jump to its line.',
     'frontend.reader.ctrl_space_completes' => 'Ctrl Space completes',
     'frontend.reader.editor' => 'Editor',
@@ -121,7 +121,7 @@ return [
     'frontend.reader.test_cases.noted_not_run' => 'Not run: :commands',
     'frontend.reader.test_panel.no_test_run_yet' => 'No test runs yet. Ask an agent to test this script.',
     'frontend.reader.test_panel.test_run' => 'Test run',
-    'frontend.reader.this_script_was_changed' => 'This script was changed elsewhere.',
+    'frontend.reader.this_script_was_changed' => 'Changed elsewhere',
     'frontend.reader.undo' => 'Undo',
     'frontend.versions_panel.version' => 'Version :number',
 
