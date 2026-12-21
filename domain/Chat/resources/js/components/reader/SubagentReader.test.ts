@@ -49,13 +49,11 @@ const EDIT: ChatFileEditData = {
         copy: null,
         added: 1,
         removed: 0,
-        entries: [{ type: "add", text: "const isOpen = true;" }],
+        entries: [
+            { type: "context", text: "const defaults = {};" },
+            { type: "add", text: "const isOpen = true;" },
+        ],
     },
-    isLong: false,
-    shownLines: 5,
-    showAllLabel: "",
-    showFewerLabel: "",
-    contextMenu: null,
 };
 
 const SUBAGENT: ChatSubagentData = {
@@ -85,7 +83,7 @@ const SUBAGENT: ChatSubagentData = {
     log: [],
     messages: [],
     activity: [COMMAND, FILES],
-    files: [{ path: "domain/Chat/x.vue", added: 3, removed: 1, edits: [EDIT] }],
+    files: [{ path: "domain/Chat/x.vue", added: 3, removed: 1, edits: [EDIT], contextMenu: null }],
 };
 
 const TAB_KEY = "chat-subagent-tab";
@@ -177,9 +175,24 @@ it("names the files it changed with their lines, each opening to its changes", a
     expect(files.text()).toContain("+3");
     expect(files.text()).toContain("−1");
 
-    await files.get("[data-subagent-file] button").trigger("click");
+    await files.get("[data-chat-edited-file] button").trigger("click");
 
     expect(files.text()).toContain("const isOpen = true;");
+    expect(files.text()).not.toContain("const defaults = {};");
+});
+
+it("applies the subagent's saved file view options", async () => {
+    localStorage.setItem("chat-file-edits:subagent:opening", "open");
+    localStorage.setItem("chat-file-edits:subagent:lines", "whole");
+    localStorage.setItem(TAB_KEY, "files");
+
+    const view = draw();
+    await view.vm.$nextTick();
+
+    const files = view.get("[data-subagent-files]");
+    expect(files.find("[data-view-menu]").exists()).toBe(true);
+    expect(files.findAll("[data-chat-diff-row]")).toHaveLength(2);
+    expect(files.text()).toContain("const defaults = {};");
 });
 
 it("opens on the tab used last", async () => {
