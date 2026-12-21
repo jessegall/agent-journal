@@ -6,6 +6,10 @@ readonly description: string,
 readonly body: string,
 readonly isRequired: boolean,
 };
+export type ShippedSkillData = {
+readonly key: string,
+readonly skill: CreateSkillData,
+};
 export type SkillActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -127,6 +131,8 @@ readonly isRequired: boolean,
 readonly textDigest: string | null,
 readonly folderName: string,
 readonly textVersion: number,
+readonly shippedKey: string | null,
+readonly shippedDigest: string | null,
 readonly revisions: SkillRevisionResource[],
 };
 export type SkillRevisionPage = {

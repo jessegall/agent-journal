@@ -41,6 +41,8 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
      * @param  Option<string>  $textDigest
      * @param  string  $folderName
      * @param  int  $textVersion
+     * @param  Option<string>  $shippedKey
+     * @param  Option<string>  $shippedDigest
      * @param  Collection<int, SkillRevisionResource>  $revisions
      */
     public function __construct(
@@ -58,6 +60,8 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
         public readonly Option $textDigest,
         public readonly string $folderName,
         public readonly int $textVersion,
+        public readonly Option $shippedKey,
+        public readonly Option $shippedDigest,
         #[RelatedResourceOf(SkillRevision::class)]
         #[DataCollectionOf(SkillRevisionResource::class)]
         public readonly Collection $revisions,

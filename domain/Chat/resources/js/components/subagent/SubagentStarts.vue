@@ -89,14 +89,13 @@ function waitOf(place: number): Record<string, string> {
         :href="only.entry.href!"
         preserve-scroll
         preserve-state
-        class="subagent-frame subagent-badge group/start relative flex w-full max-w-120 items-center gap-1.5 overflow-hidden rounded-[14px] border py-2.5 pr-2.5 pl-1.5 @min-[520px]:gap-2 @min-[520px]:pr-3.5 @min-[520px]:pl-2"
+        class="subagent-frame subagent-badge group/start flex w-full max-w-120 items-center gap-1.5 overflow-hidden rounded-[14px] border bg-bg py-2.5 pr-2.5 pl-1.5 @min-[520px]:gap-2 @min-[520px]:pr-3.5 @min-[520px]:pl-2"
         :style="frameInk"
         :aria-label="only.spoken"
         :data-status="only.state?.status"
         :data-new="isFrameNew || undefined"
         data-subagent-start
     >
-        <span class="subagent-sheen" aria-hidden="true" />
         <SubagentCube
             class="-my-1 w-24 flex-none @min-[520px]:w-31"
             :mark="only.mark"
@@ -124,10 +123,7 @@ function waitOf(place: number): Record<string, string> {
         :data-new="isFrameNew || undefined"
         data-subagent-team
     >
-        <div
-            v-if="starts.length <= CUBES_LIMIT"
-            class="subagent-stage flex justify-center border-b border-line px-2.5 pt-2 pb-0.5"
-        >
+        <div v-if="starts.length <= CUBES_LIMIT" class="flex justify-center border-b border-line px-2.5 pt-2 pb-0.5">
             <SubagentCube
                 v-for="({ entry, mark, state }, place) in starts"
                 :key="entry.id"
@@ -171,20 +167,7 @@ function waitOf(place: number): Record<string, string> {
 
 <style>
 .subagent-frame {
-    --soft: color-mix(in srgb, var(--ink) 9%, var(--bg));
-
     border-color: color-mix(in srgb, var(--ink) 34%, var(--border-2));
-    box-shadow:
-        0 1px 2px rgb(20 22 30 / 0.05),
-        0 6px 18px -8px color-mix(in srgb, var(--ink) 30%, transparent);
-}
-
-.dark .subagent-frame {
-    --soft: color-mix(in srgb, var(--ink) 13%, var(--bg));
-}
-
-.subagent-badge {
-    background: linear-gradient(100deg, var(--soft), var(--bg) 62%);
 }
 
 .subagent-badge:hover {
@@ -200,24 +183,8 @@ function waitOf(place: number): Record<string, string> {
     --ink: color-mix(in srgb, var(--text) 45%, var(--bg)) !important;
 }
 
-.subagent-stage {
-    background: radial-gradient(120% 130% at 50% 100%, var(--soft), var(--bg) 75%);
-}
-
-.subagent-sheen {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 38%;
-    background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--ink) 22%, transparent), transparent);
-    opacity: 0;
-}
-
 .subagent-frame[data-new] {
     animation: subagent-rise 260ms var(--ease-journal) both;
-}
-
-.subagent-frame[data-new] .subagent-sheen {
-    animation: subagent-sheen 900ms ease-out 520ms;
 }
 
 .subagent-badge[data-new] [data-start-words],
@@ -236,22 +203,6 @@ function waitOf(place: number): Record<string, string> {
     from {
         opacity: 0;
         transform: translateX(-6px);
-    }
-}
-
-@keyframes subagent-sheen {
-    0% {
-        opacity: 0;
-        transform: translateX(-100%);
-    }
-
-    25% {
-        opacity: 1;
-    }
-
-    100% {
-        opacity: 0;
-        transform: translateX(280%);
     }
 }
 
