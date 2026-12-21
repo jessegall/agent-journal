@@ -380,9 +380,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
             ->map(static fn (PhaseTask $place): Option => Option::fromValue($place->task))
             ->flatMap(static fn (Option $task): array => iterator_to_array($task, false));
 
-        return Option::fromValue(
-            $tasks->first(static fn (Task $task): bool => $task->status->isOneOf(...$statuses)),
-        );
+        return Option::fromValue($tasks->first(static fn (Task $task): bool => $task->status->isOneOf(...$statuses)));
     }
 
     /**
