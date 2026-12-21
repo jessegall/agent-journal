@@ -9,8 +9,11 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
+use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -35,6 +38,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private AgentsApi $agents,
         private ProfilesApi $profiles,
         private ProjectsApi $projects,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -76,7 +80,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         RunOrigin $origin,
         DispatchRequest $request,
     ): DispatchedAgentData {
-        $mode = $data->modeFor($profile->writesFiles());
+        $mode = $data->modeFor($profile->writesFiles() && $this->worksInProject($origin));
         $conversation = $this->startSubagent($profile, $data);
 
         $child = $this->agents->findMany(AgentFilters::forActors($conversation->agentActorId))->sole();
@@ -151,5 +155,16 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $child = Option::fromValue($found)->getOrThrow($gone);
 
         return DispatchedAgentData::ofAssignment($child, $parent, $checkout, $assignment->inboxId);
+    }
+
+    /**
+     * Whether the parent works in a project, so its subagent has files to change.
+     */
+    private function worksInProject(RunOrigin $origin): bool
+    {
+        return $this->runs->active($origin)
+            ->flatMap(static fn (DriverRun $run): Option => $run->working_folder)
+            ->reject(WorkingFolderReader::SCRATCH_FOLDER)
+            ->isDefined();
     }
 }

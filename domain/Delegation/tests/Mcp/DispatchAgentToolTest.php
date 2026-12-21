@@ -248,13 +248,13 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('agents', 1);
     }
 
-    public function test_a_subagent_that_only_reads_needs_no_project_and_one_that_writes_does(): void
+    public function test_a_subagent_of_an_agent_without_a_project_only_reads(): void
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->runOf($host->actorId, 'claude', new Some(WorkingFolderReader::SCRATCH_FOLDER));
 
         $this->dispatchAs($host, $runId, [
-            'profile' => $this->readerProfile(),
+            'profile' => $this->profile(['driver' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id,
             'name' => 'Ada',
             'work' => self::WORK,
         ])
