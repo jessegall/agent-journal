@@ -4,7 +4,7 @@ import { WINDOW_EDGE } from "@/composables/fixedPosition";
 
 /**
  * A short label on hover (after a delay) and on keyboard focus, on the page's top layer so no container clips it; it
- * hides on leaving and on Escape, and never past the window's edge. The slot's trigger gets its id as describedBy: it
+ * hides on leaving and on Escape, and never past the window's edge. A second line says more about it. The slot's trigger gets its id as describedBy: it
  * never holds a control's only name.
  */
 
@@ -13,11 +13,13 @@ import { WINDOW_EDGE } from "@/composables/fixedPosition";
 const props = withDefaults(
     defineProps<{
         text: string;
-        side?: "above" | "right" | "left";
+        line?: string;
+        side?: "above" | "right" | "left" | "below";
         delay?: number;
         disabled?: boolean;
     }>(),
     {
+        line: undefined,
         side: "above",
         delay: 300,
     },
@@ -96,6 +98,10 @@ function positionBy(box: DOMRect | undefined): CSSProperties {
         };
     }
 
+    if (props.side === "below") {
+        return { top: `${box.bottom + GAP}px`, left: `${box.left + GAP}px` };
+    }
+
     if (box.top < CAPACITY_ABOVE) {
         return { top: `${box.bottom + GAP}px`, left: `${box.left + box.width / 2}px`, transform: "translateX(-50%)" };
     }
@@ -126,10 +132,14 @@ function hide(): void {
                     :id="id"
                     ref="tip"
                     role="tooltip"
-                    class="pointer-events-none fixed z-(--z-menu) rounded-control border border-border-2 bg-raised px-2 py-[3px] text-small whitespace-nowrap text-text shadow-pop"
+                    class="pointer-events-none fixed z-(--z-menu) rounded-control border border-border-2 bg-raised px-2 py-[3px] text-small text-text shadow-pop"
+                    :class="line ? 'max-w-95 [overflow-wrap:anywhere]' : 'whitespace-nowrap'"
                     :style="coordinates"
                 >
-                    {{ text }}
+                    <span>{{ text }}</span>
+                    <template v-if="line">
+                        <span class="block text-text-3">{{ line }}</span>
+                    </template>
                 </span>
             </Teleport>
         </template>

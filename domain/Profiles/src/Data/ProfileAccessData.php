@@ -26,6 +26,8 @@ final class ProfileAccessData extends JournalData
      */
     private const array KEPT_JOURNAL_TOOLS = [
         'agents_await',
+        'chat_pins_create',
+        'chat_pins_delete',
         'dock_items_close',
         'dock_items_create',
         'message_reactions_add',

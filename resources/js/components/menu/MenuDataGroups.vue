@@ -6,8 +6,8 @@ import { dayTime } from "@shared/format";
 import type { MenuData, MenuItemData } from "@/generated/types/core";
 
 /**
- * The groups of a menu the server sends, inside a Menu: the moment of its subject first when it has one, in the viewer's
- * own time, then the groups in their order, a line between two groups and no heading, the labels lined up when an item
+ * The groups of a menu the server sends, inside a Menu: the full text of its subject first when it has one, with where it
+ * comes from and its moment, in the viewer's own time, then the groups in their order, a line between two groups and no heading, the labels lined up when an item
  * has an icon.
  */
 
@@ -32,12 +32,18 @@ const emit = defineEmits<{
 
 const shownGroups = computed(() => props.menu.groups.filter((group) => group.items.length > 0));
 const shownTime = computed(() => (props.menu.at ? dayTime(props.menu.at, new Date()) : null));
+const about = computed(() => [props.menu.source, shownTime.value].filter(Boolean).join(" · "));
 const hasIcons = computed(() => shownGroups.value.some((group) => group.items.some((item) => item.icon !== null)));
 </script>
 
 <template>
-    <template v-if="shownTime">
-        <p class="px-2.5 pt-1.5 pb-1 text-small text-text-3 tabular-nums" data-menu-time>{{ shownTime }}</p>
+    <template v-if="menu.heading">
+        <p class="px-2.5 pt-1.5 text-field text-text [overflow-wrap:anywhere]" data-menu-heading>{{ menu.heading }}</p>
+    </template>
+    <template v-if="about">
+        <p class="px-2.5 pb-1 text-small text-text-3 tabular-nums" :class="{ 'pt-1.5': !menu.heading }" data-menu-time>
+            {{ about }}
+        </p>
         <MenuSeparator />
     </template>
     <template v-for="(group, position) in shownGroups" :key="group.key">

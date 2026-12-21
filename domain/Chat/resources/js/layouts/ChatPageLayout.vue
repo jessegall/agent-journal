@@ -10,8 +10,8 @@ import { useChatSwitcherShortcut } from "../composables/useChatSwitcherShortcut"
 import type { ChatLayoutData } from "@generated/types/chat";
 
 /**
- * The chat page's frame: the header with the chats you have open, the conversation in the reading width, and the chat's
- * child pages in the panel beside it. The list of chats opens from the open chat's tab.
+ * The chat page's frame: the header with the chats you have open, what is pinned below it, the conversation in the
+ * reading width, and the chat's child pages in the panel beside it. The list of chats opens from the open chat's tab.
  */
 
 // ----------[ Setup ]----------
@@ -99,6 +99,7 @@ function moveTab(key: string, before: string | null): void {
                     <CopyableText v-if="layout.offlineCommand" :text="layout.offlineCommand" />
                 </NoticeBar>
             </template>
+            <slot name="pins" />
             <div class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-1 flex-col">
                 <slot />
             </div>

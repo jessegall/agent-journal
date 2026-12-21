@@ -26,6 +26,8 @@ final class MenuData extends JournalData
      * @param  list<MenuGroupData>  $groups
      * @param  list<CreationFormData>  $forms
      * @param  string|Optional  $at
+     * @param  string|Optional  $heading  what it is about, in full
+     * @param  string|Optional  $source  where that comes from, shown below it
      */
     public function __construct(
         public readonly string $key,
@@ -35,6 +37,8 @@ final class MenuData extends JournalData
         #[DataCollectionOf(CreationFormData::class)]
         public readonly array $forms,
         public readonly string|Optional $at = new Optional(),
+        public readonly string|Optional $heading = new Optional(),
+        public readonly string|Optional $source = new Optional(),
     ) {}
 
     /**
@@ -59,6 +63,30 @@ final class MenuData extends JournalData
         return clone ($this, [
             'key' => $key,
             'subject' => $subject,
+        ]);
+    }
+
+    /**
+     * The menu under the full text of what it is about, with where that comes from below it.
+     */
+    public function withHeading(string $heading, string $source): self
+    {
+        return clone ($this, [
+            'heading' => $heading,
+            'source' => $source,
+        ]);
+    }
+
+    /**
+     * The menu with the page's below it behind one item, above its delete, and the page's forms beside its own.
+     */
+    public function withPageMenu(self $page): self
+    {
+        $pageGroup = $page->asSubmenu(__('core.app_context.shell_menu.open_page'));
+
+        return clone ($this, [
+            'groups' => $this->groupsWith($pageGroup),
+            'forms' => [...$this->forms, ...$page->forms],
         ]);
     }
 

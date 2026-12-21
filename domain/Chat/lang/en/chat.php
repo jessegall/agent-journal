@@ -73,6 +73,11 @@ return [
     'frontend.list.agent_message.count' => ':count messages',
     'frontend.list.agent_message.to' => 'to',
     'frontend.dock.open' => 'Open',
+    'frontend.pins.close' => 'Close: :text',
+    'frontend.pins.label' => 'Pinned at the top',
+    'frontend.pins.more' => ':count more pinned',
+    'frontend.pins.new_tab' => 'opens in a new tab',
+    'frontend.pins.pinned' => 'Pinned: :text',
     'frontend.dialog.mark.close' => 'Close',
     'frontend.menu.chat_switcher.all_chats' => 'All chats',
     'frontend.menu.chat_switcher.find' => 'Find a chat',
@@ -267,6 +272,31 @@ return [
     'domain.description' => 'Talk with your agents in conversations, share files with them and follow their work as it happens.',
     'domain.title' => 'Chat',
 
+    // ----------[ Pin ]----------
+
+    'pin.close_label' => 'Close',
+    'pin.copy_link' => 'Copy link',
+    'pin.message' => 'Message',
+    'pin.open' => 'Open',
+    'pin.pin_label' => 'Pin at the top',
+    'pin.you' => 'You',
+
+    // ----------[ Pin Form ]----------
+
+    'pin_form.label' => 'Pin a link',
+    'pin_form.link_label' => 'Link',
+    'pin_form.submit' => 'Pin',
+    'pin_form.text_label' => 'Text',
+    'pin_form.text_placeholder' => 'A few words that say what is there',
+
+    // ----------[ Pin Refused ]----------
+
+    'pin_refused.full' => 'Agents have six things pinned in this chat already. Close one first: :pinned.',
+    'pin_refused.gone' => 'This cannot be pinned in this chat.',
+    'pin_refused.no_chat' => 'You are not working in a chat, so there is nowhere to pin this.',
+    'pin_refused.no_web_address' => 'Fill in a web address, such as https://example.com.',
+    'pin_refused.not_pinned' => 'This is not pinned in this chat.',
+
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'A chat is a conversation with an agent.',
@@ -382,12 +412,19 @@ return [
     'mcp.tools.create_dock_item.description' => 'Dock a record as a card above the message box of the chat you work in, so the user sees how it is now.',
     'mcp.tools.create_dock_item.done' => 'Docked a card',
     'mcp.tools.create_dock_item.record.description' => 'The record, such as memory:5 or task:12.',
+    'mcp.tools.create_pin.description' => 'Pin something that is ready at the top of the chat you work in, as one short line that opens it: a web page, a record or a message. Pinning the same again changes its words and puts it first.',
+    'mcp.tools.create_pin.destination.description' => 'What it opens: a web address that starts with https:// or http://, a record such as task:<id>, or a message of this chat as message:<id>.',
+    'mcp.tools.create_pin.done' => 'Pinned something',
+    'mcp.tools.create_pin.text.description' => 'A few words that say what is there, such as: The new booking page is ready. At most 120 characters.',
     'mcp.tools.create_mark.description' => 'Draws a mark in a chat about what you are doing.',
     'mcp.tools.create_mark.inbox.description' => 'The id of the chat\'s inbox.',
     'mcp.tools.create_mark.subject.description' => 'What it is about, such as a tool or a file.',
     'mcp.tools.create_mark.type.description' => 'What you are doing.',
     'mcp.tools.delete_mark.description' => 'Takes a mark away from its chat.',
     'mcp.tools.delete_mark.mark.description' => 'The id of the mark.',
+    'mcp.tools.delete_pin.description' => 'Close a pin at the top of the chat you work in, for everyone in it.',
+    'mcp.tools.delete_pin.destination.description' => 'What the pin opens, exactly as it was pinned.',
+    'mcp.tools.delete_pin.done' => 'Closed a pin',
     'mcp.tools.start_chat.description' => 'Starts a new chat between your user and a new agent, with your first message in it. Use it when the user asks for one, or for separate work they will follow themselves. You take no part in it: the new agent answers the user.',
     'mcp.tools.start_chat.done' => 'Started a chat',
     'mcp.tools.start_chat.effort.description' => 'How hard the new agent thinks, such as medium; as hard as you when left out.',

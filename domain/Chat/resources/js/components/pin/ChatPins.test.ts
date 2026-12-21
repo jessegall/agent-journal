@@ -1,0 +1,145 @@
+// @vitest-environment happy-dom
+import { flushPromises, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
+import type { ChatPinData } from "@generated/types/chat";
+import { hosted } from "@shared/testing/pageActionHost";
+
+const visit = vi.fn();
+
+vi.mock("@inertiajs/vue3", () => ({
+    Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+    useProp: () => ({ value: { value: null } }),
+    usePage: () => ({ props: {} }),
+    router: { visit: (...visited: unknown[]) => visit(...visited), on: () => () => undefined },
+}));
+
+const { default: ChatPins } = await import("./ChatPins.vue");
+
+let bandWidth = 1200;
+
+function pin(key: string, given: Partial<ChatPinData> = {}): ChatPinData {
+    return {
+        key,
+        text: `Pin ${key}`,
+        source: "example.com",
+        icon: "pop-out",
+        href: `https://example.com/${key}`,
+        authorName: "Juniper",
+        pinnedAt: "2026-12-11T09:12:00Z",
+        close: {
+            label: "Close",
+            icon: null,
+            href: `/close/${key}`,
+            dialog: null,
+            options: [],
+            isDrafted: false,
+            optionsLabel: null,
+            only: [],
+            method: "post",
+            confirm: null,
+            isDownload: false,
+            isDangerous: false,
+            disabledReason: null,
+            key: `close-${key}`,
+        },
+        ...given,
+    };
+}
+
+function show(pins: ChatPinData[]) {
+    return mount(hosted(ChatPins), { attachTo: document.body, props: { pins, chatKey: "chat-1" } });
+}
+
+async function shownWith(pins: ChatPinData[]) {
+    const view = show(pins);
+
+    await nextTick();
+
+    return view;
+}
+
+describe("the pins at the top of a chat", () => {
+    beforeEach(() => {
+        bandWidth = 1200;
+        vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => bandWidth);
+    });
+
+    afterEach(() => {
+        document.body.innerHTML = "";
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+        visit.mockReset();
+    });
+
+    it("shows what fits, and the rest behind a number that opens the list of all of them", async () => {
+        const view = await shownWith(["1", "2", "3", "4", "5"].map((key) => pin(key)));
+        const line = view.get("[data-chat-pins]");
+
+        expect(line.findAll("[data-pin]")).toHaveLength(3);
+        expect(line.get("[data-pins-number]").text()).toBe("+2");
+
+        await line.get("[data-pins-number]").trigger("click");
+        await flushPromises();
+
+        expect(document.querySelectorAll("[data-popover-panel] [data-pin]")).toHaveLength(5);
+    });
+
+    it("shows one on a phone and leaves the number out when all fit", async () => {
+        bandWidth = 390;
+
+        expect((await shownWith([pin("1"), pin("2")])).findAll("[data-pin]")).toHaveLength(1);
+
+        bandWidth = 1200;
+
+        expect((await shownWith([pin("3"), pin("4")])).find("[data-pins-number]").exists()).toBe(false);
+    });
+
+    it("opens another site in a new tab and a page of the journal in place", async () => {
+        const view = await shownWith([pin("1"), pin("2", { href: "/chats/1?message=2" })]);
+        const [outside, inside] = view.findAll("[data-pin-link]");
+
+        expect(outside.attributes("target")).toBe("_blank");
+        expect(outside.attributes("rel")).toContain("noopener");
+        expect(inside.attributes("target")).toBeUndefined();
+    });
+
+    it("says and washes only what arrives while the chat is open", async () => {
+        const view = await shownWith([pin("1")]);
+
+        expect(view.find("[data-pin-wash]").exists()).toBe(false);
+
+        await view.setProps({ pins: [pin("2"), pin("1")] });
+        await nextTick();
+
+        expect(view.findAll("[data-pin-wash]")).toHaveLength(1);
+        expect(view.get('[role="status"]').text()).toContain("Pin 2");
+    });
+
+    it("takes no press for a moment after a close and gives the focus to the next cross", async () => {
+        vi.useFakeTimers();
+
+        const view = await shownWith([pin("1"), pin("2")]);
+
+        await view.findAll("[data-pin-close]")[0].trigger("click");
+
+        expect(visit).toHaveBeenCalledWith("/close/1", expect.objectContaining({ method: "post" }));
+
+        await view.setProps({ pins: [pin("2")] });
+        await nextTick();
+        await nextTick();
+
+        expect(document.activeElement).toBe(view.get("[data-pin-close]").element);
+        expect(view.get("[data-chat-pins]").classes()).toContain("pointer-events-none");
+
+        await vi.advanceTimersByTimeAsync(300);
+
+        expect(view.get("[data-chat-pins]").classes()).not.toContain("pointer-events-none");
+    });
+
+    it("shows no cross to someone who reads along", async () => {
+        const view = await shownWith([pin("1", { close: null })]);
+
+        expect(view.find("[data-pin-close]").exists()).toBe(false);
+    });
+});

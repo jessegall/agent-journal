@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Http\Dialogs\ChatPeopleDialog;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Illuminate\Support\Str;
 
 /**
  * What can be done with a chat, the same in the list of chats and on its page.
@@ -25,15 +30,27 @@ final class ChatActionsData extends RecordActionsData
     }
 
     /**
-     * Adding the chat to the viewer's favorites or removing it, inviting others, renaming it and moving it in or out of
-     * the archive, and Delete last.
+     * Adding the chat to the viewer's favorites or removing it, inviting others, renaming it, pinning a link at its top
+     * and moving it in or out of the archive, and Delete last.
      */
     public static function fromChat(InboxContract $chat): self
     {
         return self::of([self::favoriteActionOf($chat), self::peopleActionOf($chat)])
             ->withForm(__('chat.chat_actions.rename'), self::renameFormOf($chat))
+            ->withForm(__('chat.pin_form.label'), self::pinFormOf($chat))
             ->withAction(self::archivingOf($chat))
             ->withDeleteAction(self::deleteOf($chat));
+    }
+
+    /**
+     * Pins a record or a message at the top of the chat, with the words that say what is there.
+     */
+    public static function pinOf(string $inboxId, string $destination, string $text): PageActionData
+    {
+        return PageActionData::ofCommand(__('chat.pin.pin_label'), CreateChatPinCommand::class, $inboxId, [
+            'destination' => $destination,
+            'text' => Str::limit($text, CreateChatPinData::TEXT_LIMIT - 1, '…'),
+        ])->withIcon(Icon::Pin);
     }
 
     /**
@@ -97,6 +114,25 @@ final class ChatActionsData extends RecordActionsData
         $address = route('chats.rename', $chat->id);
 
         return CreationFormData::rename(DialogReferenceData::to(self::class), $chat->label, 'label', $address);
+    }
+
+    /**
+     * The form that pins a web address at the top of the chat.
+     */
+    private static function pinFormOf(InboxContract $chat): CreationFormData
+    {
+        $url = ReaderActionAddress::of(CreateChatPinCommand::class, $chat->id);
+
+        return CreationFormData::of(
+            DialogReferenceData::to(CreateChatPinCommand::class),
+            __('chat.pin_form.label'),
+            [
+                CreationFieldData::text('destination', __('chat.pin_form.link_label'), 'https://example.com'),
+                CreationFieldData::text('text', __('chat.pin_form.text_label'), __('chat.pin_form.text_placeholder')),
+            ],
+            __('chat.pin_form.submit'),
+            $url,
+        );
     }
 
     /**

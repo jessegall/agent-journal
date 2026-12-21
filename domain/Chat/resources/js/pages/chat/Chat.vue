@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
+import ChatPins from "../../components/pin/ChatPins.vue";
 import ChatConversation from "../../exports/ChatConversation.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import { useArrivalPanel } from "../../composables/useArrivalPanel";
@@ -23,6 +25,7 @@ const props = defineProps<
                 | "agentActivity"
                 | "agentText"
                 | "dock"
+                | "pins"
                 | "agentMessageStates"
             >
         >
@@ -32,6 +35,10 @@ defineOptions({
     inheritAttrs: false,
 });
 
+// ----------[ State ]----------
+
+const conversationView = useTemplateRef<InstanceType<typeof ChatConversation>>("conversationView");
+
 // ----------[ Composables ]----------
 
 const { openArrival, allowOpening } = useArrivalPanel(() => props.layout);
@@ -39,7 +46,11 @@ const { openArrival, allowOpening } = useArrivalPanel(() => props.layout);
 
 <template>
     <ChatPageLayout :layout="layout">
+        <template #pins>
+            <ChatPins :pins="pins ?? []" :chat-key="conversation.key" @emptied="conversationView?.focusMessageBox()" />
+        </template>
         <ChatConversation
+            ref="conversationView"
             :conversation="conversation"
             :entries="entries"
             :newest-entries="newestEntries"

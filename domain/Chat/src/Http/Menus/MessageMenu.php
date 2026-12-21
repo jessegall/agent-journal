@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Attributes\ContextMenu;
@@ -14,6 +15,8 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
+use Domain\Chat\Data\ChatActionsData;
+use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Http\Menus\Actions\CopyMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\EditMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\QuoteMessageMenuActionData;
@@ -21,14 +24,17 @@ use Domain\Chat\Http\Menus\Actions\ReactToMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReplyToMessageMenuActionData;
 use Domain\Chat\Support\ChatAccess;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Models\Message;
+use Illuminate\Support\Str;
 use Override;
 
 /**
- * The menu of one chat message: Reply, Quote and React, then Copy message with its exact text; none for a message that
- * is gone.
+ * The menu of one chat message: Reply, Quote and React, then Copy message with its exact text and Pin at the top; none for
+ * a message that is gone.
  */
 #[ContextMenu(self::KEY)]
 final readonly class MessageMenu implements LazyMenu
@@ -42,6 +48,16 @@ final readonly class MessageMenu implements LazyMenu
      * The message group.
      */
     private const string MESSAGE_GROUP = 'message';
+
+    /**
+     * The start of a text up to the end of its first sentence.
+     */
+    private const string FIRST_SENTENCE = '/^.+?(?:[.!?…](?=\s|$)|$)/u';
+
+    /**
+     * The characters of a message its first sentence is looked for in.
+     */
+    private const int READ_CHARACTERS = 300;
 
     /**
      * The clipboard group.
@@ -101,10 +117,45 @@ final readonly class MessageMenu implements LazyMenu
         $menu = MenuData::forSubject(self::KEY, $message->id, [
             MenuGroupData::items(self::MESSAGE_GROUP, [self::reply(), self::quote(), self::react()]),
             MenuGroupData::items(self::CLIPBOARD_GROUP, [self::copy()]),
+            ...$this->pinGroupsOf($message),
             ...($isOwn ? self::ownGroups($message) : []),
         ]);
 
         return $menu->withTime($message->createdAt);
+    }
+
+    /**
+     * Pin at the top, with the first sentence of the message as its words; nothing for a message without words.
+     *
+     * @param  MessageHeader  $message
+     * @return list<MenuGroupData>
+     */
+    private function pinGroupsOf(MessageHeader $message): array
+    {
+        $words = $this->inboxes->findMessageById($message->id)->flatMap(self::firstSentenceOf(...));
+        $destination = RecordReference::to(Message::class, $message->id)->toText();
+        $groups = [];
+
+        foreach ($words as $text) {
+            $pin = ChatActionsData::pinOf($message->inboxId, $destination, $text);
+            $groups[] = MenuGroupData::ofActions('pin', [$pin]);
+        }
+
+        return $groups;
+    }
+
+    /**
+     * The first sentence of the message without the marks of its markdown; none for a message without words.
+     *
+     * @param  MessageContract  $message
+     * @return Option<string>
+     */
+    private static function firstSentenceOf(MessageContract $message): Option
+    {
+        $firstBlock = Str::before(trim($message->body), "\n\n");
+        $start = ChatReplyData::startOf($firstBlock, self::READ_CHARACTERS);
+
+        return Option::fromValue(Str::match(self::FIRST_SENTENCE, $start));
     }
 
     /**

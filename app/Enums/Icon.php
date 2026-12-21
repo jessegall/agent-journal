@@ -66,4 +66,6 @@ enum Icon: string
     case Wide = 'wide';
     case Branch = 'branch';
     case Lock = 'lock';
+    case OpenOutside = 'pop-out';
+    case Pin = 'pin';
 }

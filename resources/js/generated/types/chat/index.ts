@@ -33,6 +33,7 @@ readonly readOnlyLine: string,
 export type AgentMessagesPage = {
 agentMessages?: AgentMessagesData,
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -67,6 +68,7 @@ readonly refusal: string | null,
 export type ChatActivityPage = {
 items: ChatActivityData[],
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -232,6 +234,7 @@ readonly contextMenu: MenuReferenceData | null,
 export type ChatFileEditsPage = {
 items: ChatFileEditData[],
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -324,6 +327,7 @@ hasTopBar: boolean,
 };
 export type ChatPageLayout = {
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -344,6 +348,7 @@ readonly endedNotice: PageNoticeData | null,
 };
 export type ChatPanelPageLayout = {
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -363,6 +368,26 @@ line: string,
 closeLabel: string,
 readonly people: ReaderSettingData[],
 };
+export type ChatPinData = {
+readonly key: string,
+readonly text: string,
+readonly source: string,
+readonly icon: Icon,
+readonly href: string,
+readonly authorName: string,
+readonly pinnedAt: string,
+readonly close: PageActionData | null,
+};
+export type ChatPinResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly actorId: string,
+readonly text: string,
+readonly destination: string,
+readonly pinnedAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type ChatReactionData = {
 readonly reaction: string,
 readonly count: number,
@@ -371,6 +396,7 @@ readonly isViewers: boolean,
 export type ChatRecordPanelPageLayout = {
 record?: RecordReaderData,
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -387,6 +413,7 @@ hasTopBar: boolean,
 export type ChatRecordsPanelPageLayout = {
 items: PanelItemData[],
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -408,6 +435,7 @@ readonly text: string,
 export type ChatSection = 'favorites' | 'others';
 export type ChatShowPage = {
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -445,6 +473,7 @@ readonly agentHref: string,
 export type ChatSubagentPage = {
 subagent?: ChatSubagentData,
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -465,6 +494,7 @@ readonly pager: ListPagePagerData,
 export type ChatSubagentsPage = {
 items?: ChatSubagentsData,
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -509,6 +539,7 @@ readonly contextMenu: MenuReferenceData | null,
 export type ChatTerminalPage = {
 items: ChatTerminalLineData[],
 chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -585,6 +616,10 @@ readonly type: ChatMarkType,
 readonly subject: string,
 readonly icon?: Icon,
 readonly details?: Record<string, string>,
+};
+export type CreateChatPinData = {
+readonly text: string,
+readonly destination: string,
 };
 export type CreateDockItemData = {
 readonly record: string,
@@ -783,6 +818,17 @@ readonly effort: string | null,
 readonly profile: string | null,
 readonly project: string | null,
 };
+export type OpenPinMenuActionData = {
+type: string,
+};
+export type PinDestination = {
+readonly text: string,
+};
+export type PinSpace = {
+readonly isDestinationShown: boolean,
+readonly isPinnedByAgent: boolean,
+readonly agentDestinations: string[],
+};
 export type ProcessMarkData = {
 readonly command: string,
 readonly output: string | null,
@@ -851,6 +897,11 @@ export type SetExpandedMenuActionData = {
 readonly subject: string,
 readonly isExpanded: boolean,
 type: string,
+};
+export type ShownDestination = {
+readonly source: string,
+readonly icon: Icon,
+readonly href: string,
 };
 export type StartChatData = {
 readonly title: string,
