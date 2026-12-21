@@ -173,14 +173,14 @@ return [
     'old_tasks.others' => 'Which of the other tasks',
     'old_tasks.project' => 'Project of the other tasks',
     'old_tasks.proposed' => 'Tasks that get the project they were made in',
-    'old_tasks.proposed_hint' => 'The agent worked in this project when it made the task. Take out what is wrong.',
+    'old_tasks.proposed_hint' => 'Agent worked in this project when the task was created · Remove incorrect choices',
     'old_tasks.section' => 'Projects of older tasks',
     'old_tasks.submit' => 'Save projects',
     'old_tasks.title' => 'Choose the projects of older tasks',
     'old_tasks.undo' => 'Undo',
     'old_tasks.undo_of' => '{1} Undo the project of :count task|[2,*] Undo the projects of :count tasks',
     'old_tasks.waiting' => '{1} :count task can get a project|[2,*] :count tasks can get a project',
-    'old_tasks.waiting_line' => 'Until then, the journal starts none of them by itself.',
+    'old_tasks.waiting_line' => 'Automatic starts for these tasks paused until then',
 
     // ----------[ Priority ]----------
 
