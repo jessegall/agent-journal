@@ -8,6 +8,8 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\OldActivityCleaner;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Updates\UpdateFolder;
@@ -70,6 +72,15 @@ final readonly class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.clear_build_cache'),
                 __('core.engine.settings.declaration_registry.engine_settings.clear_build_cache_description'),
                 SettingGroup::System,
+            ),
+            new SettingDeclaration(
+                OldActivityCleaner::KEPT_DAYS,
+                __('core.engine.settings.declaration_registry.engine_settings.activity_kept'),
+                __('core.engine.settings.declaration_registry.engine_settings.activity_kept_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: OldActivityCleaner::KEPT_DAYS_DEFAULT,
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.days')),
             ),
             new SettingDeclaration(
                 UpdateFolder::HOT_RELOAD,

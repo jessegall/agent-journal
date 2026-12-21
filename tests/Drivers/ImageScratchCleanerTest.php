@@ -12,6 +12,25 @@ use Tests\Support\EngineTestCase;
 #[Tests(ImageScratchCleaner::class)]
 final class ImageScratchCleanerTest extends EngineTestCase
 {
+    public function test_the_build_folder_of_a_recipe_not_used_for_a_week_goes_and_one_in_use_stays(): void
+    {
+        foreach (['old' => 8, 'used' => 1] as $name => $days) {
+            $folder = storage_path("app/agent-images/claude/test-{$name}");
+
+            File::ensureDirectoryExists($folder);
+            File::put("{$folder}/Dockerfile", 'FROM scratch');
+
+            touch("{$folder}/Dockerfile", now()->subDays($days)->getTimestamp());
+        }
+
+        $this->app->make(ImageScratchCleaner::class)();
+
+        $this->assertDirectoryDoesNotExist(storage_path('app/agent-images/claude/test-old'));
+        $this->assertDirectoryExists(storage_path('app/agent-images/claude/test-used'));
+
+        File::deleteDirectory(storage_path('app/agent-images/claude/test-used'));
+    }
+
     public function test_a_scratch_folder_older_than_an_hour_is_removed_and_a_newer_one_stays(): void
     {
         $old = storage_path('app/agent-images/staging/old-build');

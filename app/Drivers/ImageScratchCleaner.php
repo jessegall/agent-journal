@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
 
@@ -23,7 +24,13 @@ final readonly class ImageScratchCleaner
      */
     private const array SCRATCH_FOLDERS = ['app/agent-images/staging', 'framework/docker-contexts'];
 
-    public function __construct(private Filesystem $files) {}
+    /**
+     * How many days the build folder of an agent image stays after its last use; its downloads are fetched again when it
+     * is used once more.
+     */
+    private const int BUILD_KEPT_DAYS = 7;
+
+    public function __construct(private Filesystem $files, private AccountProviderRegistry $providers) {}
 
     /**
      * Removes each scratch folder older than an hour.
@@ -35,6 +42,27 @@ final readonly class ImageScratchCleaner
         foreach (self::SCRATCH_FOLDERS as $scratch) {
             foreach ($this->foldersIn(storage_path($scratch)) as $folder) {
                 if ($this->files->lastModified($folder) < $oldest) {
+                    $this->files->deleteDirectory($folder);
+                }
+            }
+        }
+
+        $this->removeUnusedBuilds();
+    }
+
+    /**
+     * Removes the build folder of each recipe not used for a week. A recipe is written again at every use, so its time
+     * is that of the last one.
+     */
+    private function removeUnusedBuilds(): void
+    {
+        $oldest = CarbonImmutable::now()->subDays(self::BUILD_KEPT_DAYS)->getTimestamp();
+
+        foreach ($this->providers->all() as $provider) {
+            foreach ($this->foldersIn(storage_path("app/agent-images/{$provider->key()}")) as $folder) {
+                $recipe = "{$folder}/Dockerfile";
+
+                if ($this->files->exists($recipe) && $this->files->lastModified($recipe) < $oldest) {
                     $this->files->deleteDirectory($folder);
                 }
             }

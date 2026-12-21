@@ -54,6 +54,7 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
+use App\Engine\Sessions\OldActivityCleaner;
 use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
@@ -316,6 +317,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
         $schedule->call(EndedContainerCleaner::class)->everyMinute()->name('remove-ended-containers');
         $schedule->call(UnreportedProcessFinisher::class)->everyMinute()->name('finish-unreported-processes');
+        $schedule->call(OldActivityCleaner::class)->hourly()->name('delete-old-activity')->withoutOverlapping();
         $schedule->call(IdleImageCleaner::class)->hourly()->name('remove-idle-images')->withoutOverlapping();
         $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
 

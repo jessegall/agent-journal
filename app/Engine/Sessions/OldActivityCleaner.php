@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions;
+
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Shell\Models\Process;
+use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+
+/**
+ * Deletes what agents did longer ago than a user wants to keep: each step of their tools, the changes in files and the
+ * commands with their output. The runs themselves stay, as do all messages and records, and nothing goes of a run that
+ * still goes on.
+ */
+final readonly class OldActivityCleaner
+{
+    /**
+     * The key of the setting that says how many days it is kept.
+     */
+    public const string KEPT_DAYS = 'engine.activity_kept_days';
+
+    /**
+     * The days it is kept unless a user says otherwise.
+     */
+    public const int KEPT_DAYS_DEFAULT = 30;
+
+    /**
+     * How many rows go at once, so none of the tables is held for long.
+     */
+    private const int PART = 500;
+
+    /**
+     * The most runs cleaned in one time; the rest follows the next time.
+     */
+    private const int RUNS_LIMIT = 200;
+
+    public function __construct(private Settings $settings) {}
+
+    /**
+     * Deletes the outdated rows of each table.
+     */
+    public function __invoke(): void
+    {
+        $days = max(1, $this->settings->numberOf(self::KEPT_DAYS));
+        $oldest = CarbonImmutable::now()->subDays($days);
+
+        $isOld = static fn (Builder $query): Builder => $query->where('created_at', '<', $oldest);
+
+        $runs = DriverRun::query()
+            ->where('is_ended', true)
+            ->where(static fn (Builder $query): Builder => $query
+                ->whereHas('hookCalls', $isOld)
+                ->orWhereHas('fileChanges', $isOld))
+            ->oldest('id')
+            ->limit(self::RUNS_LIMIT)
+            ->get();
+
+        foreach ($runs as $run) {
+            self::deleteParts(static fn (): Builder|Relation => $run->hookCalls()->where('created_at', '<', $oldest));
+            self::deleteParts(static fn (): Builder|Relation => $run->fileChanges()->where('created_at', '<', $oldest));
+        }
+
+        self::deleteParts(static fn (): Builder => Process::query()
+            ->where('created_at', '<', $oldest)
+            ->whereIn('run_id', DriverRun::query()->where('is_ended', true)->select('id')));
+    }
+
+    /**
+     * Deletes the rows of the query a part at a time.
+     *
+     * @param  Closure(): (Builder<covariant Model>|Relation<covariant Model, covariant Model, mixed>)  $outdated
+     */
+    private static function deleteParts(Closure $outdated): void
+    {
+        do {
+            $ids = $outdated()->limit(self::PART)->pluck('id');
+
+            $outdated()->whereKey($ids)->delete();
+        } while ($ids->count() === self::PART);
+    }
+}
