@@ -27,8 +27,8 @@ export function withoutProjectFolders(text: string, folders: readonly string[]):
 
         return shown
             .replace(new RegExp(String.raw`^cd (["']?)${project}/?\1\s*(?:;|&&|\n)\s*(?=\S)`), "")
-            .replace(new RegExp(`${project}/(?=[^\\s"'\`;:&|)\\],])`, "g"), "")
-            .replace(new RegExp(`${project}/?${END}`, "g"), ".");
+            .replace(new RegExp(`${project}/?${END}`, "g"), ".")
+            .replace(new RegExp(`${project}/(?=[^\\s"'\`;:&|)\\],])`, "g"), "");
     }, text);
 }
 

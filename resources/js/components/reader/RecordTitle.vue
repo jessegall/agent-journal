@@ -51,7 +51,7 @@ onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-    <div class="px-6 pt-5 max-sm:px-4" data-record-title>
+    <div class="px-6 pt-5" data-record-title>
         <h2 ref="heading" class="text-reader font-semibold text-pretty text-text">{{ reader.title }}</h2>
         <template v-if="hasLine">
             <p class="mt-1 flex flex-wrap items-center gap-x-2 text-small text-text-3" data-reader-meta>

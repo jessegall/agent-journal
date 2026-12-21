@@ -74,7 +74,7 @@ function iconOf(index: number): IconName | undefined {
 <template>
     <template v-if="hasButtons">
         <div
-            class="flex flex-wrap gap-1.5 border-b border-line bg-bg px-6 @3xl:hidden max-sm:px-4"
+            class="flex flex-wrap gap-1.5 border-b border-line bg-bg px-6 @3xl:hidden"
             :class="reader.outline ? 'sticky top-0 z-2 py-2.5' : 'pt-3 pb-3.5'"
             data-reader-fact-row
         >
@@ -135,7 +135,7 @@ function iconOf(index: number): IconName | undefined {
         </div>
     </template>
     <template v-if="fields.length > 0 && !hasManyFields">
-        <div class="px-6 pt-4 @3xl:hidden max-sm:px-4" data-reader-few-fields>
+        <div class="px-6 pt-4 @3xl:hidden" data-reader-few-fields>
             <ReaderFieldList :fields="fields" is-wide />
         </div>
     </template>

@@ -16,6 +16,7 @@ describe("withoutProjectFolders", () => {
         ["cd /home/ada/board/.claude/worktrees/marks && npm test", "npm test"],
         ["cd /home/ada/board/app; ls", "cd app; ls"],
         ["cd /home/ada/board", "cd ."],
+        ["sh -c 'cd /home/ada/board/.claude/worktrees/marks && ls'", "sh -c 'cd . && ls'"],
         ["cat /projects/worktrees/01ab/a.txt", "cat a.txt"],
         ["ls /home/ada/board | head", "ls . | head"],
         ["/home/ada/board/app/User.php:12", "app/User.php:12"],
