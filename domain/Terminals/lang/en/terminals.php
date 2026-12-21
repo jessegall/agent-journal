@@ -162,6 +162,7 @@ return [
 
     // ----------[ Terminal Texts ]----------
 
+    'subagent.stopped' => 'I had to stop: :reason',
     'terminal_texts.connection.in_git' => 'journal: Git keeps the journal connection of this folder:',
     'terminal_texts.connection.leftover_logins' => 'journal: earlier chats left logins inside this project:',
     'terminal_texts.connection.logins_out_of_git' => 'Take those out of Git with git rm --cached, and sign in to the driver again to replace the login.',
@@ -183,6 +184,7 @@ return [
     'terminal_texts.launcher.panic' => 'For your next 10 tool uses the journal blocks nothing. Fix what locked you out.',
     'terminal_texts.launcher.plain_http' => 'journal: :address is plain HTTP, so the folder key travels unencrypted. A domain with HTTPS keeps it private.',
     'terminal_texts.launcher.driver_unknown' => 'journal: this version of the journal command cannot start that driver; link the folder again to update it.',
+    'terminal_texts.launcher.program_missing' => ':driver is not installed on this computer.',
     'terminal_texts.launcher.refused_title' => 'Cannot go on here',
     'terminal_texts.launcher.renewal_refused' => 'journal: the journal named a version of this command that is not a newer one. Nothing was changed.',
     'terminal_texts.launcher.screen_missing' => 'this version asks for a screen the journal does not have; update the journal',
@@ -190,6 +192,7 @@ return [
     'terminal_texts.launcher.screen_unsent' => 'the journal did not send its screen',
     'terminal_texts.launcher.session_missing' => 'journal: the earlier session is no longer in this folder on this machine. The driver was not started.',
     'terminal_texts.launcher.settings_elsewhere' => ':key cannot open the settings in this terminal. Open them with journal settings in another terminal.',
+    'terminal_texts.launcher.turn_failed' => 'The program ended with an error and did not say why.',
     'terminal_texts.launcher.unconfigured' => 'journal: the chat configuration could not be written. No driver was started.',
     'terminal_texts.launcher.unlinked' => 'this folder is no longer linked to the journal; link it again from its project page',
     'terminal_texts.launcher.unreached' => 'journal: the journal at :address could not be reached (:reason); nothing was started.',

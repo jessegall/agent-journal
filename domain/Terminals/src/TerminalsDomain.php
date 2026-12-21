@@ -21,6 +21,8 @@ use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatComma
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
+use Domain\Terminals\Commands\StartLocalSubagent\StartLocalSubagentCommand;
+use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Files\ClientFilesFile;
 use Domain\Terminals\Files\LoginFilesFile;
@@ -40,6 +42,7 @@ use Domain\Terminals\Menus\RenewClientMenu;
 use Domain\Terminals\Menus\RunningConversationsMenu;
 use Domain\Terminals\Menus\SwitchKeyMenu;
 use Domain\Terminals\Menus\WaitingForOwnerMenu;
+use Domain\Terminals\Runners\LocalSubagentRunner;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\States\TerminalChatState;
@@ -53,6 +56,8 @@ use Override;
 #[Registers(
     commands: [
         StartTerminalSessionCommand::class,
+        StartLocalSubagentCommand::class,
+        StartLocalSubagentAgainCommand::class,
         CreateTerminalMessageCommand::class,
         RenewTerminalChatConnectionCommand::class,
         DisconnectTerminalChatCommand::class,
@@ -65,6 +70,7 @@ use Override;
     pages: [ConnectionMenu::class, ProjectFilesMenu::class, ProfileMenu::class],
     extensions: [
         TerminalAgentRunner::class,
+        LocalSubagentRunner::class,
         TerminalAgentMenuExtension::class,
         ContinuationReaderExtension::class,
         DisconnectedMenu::class,

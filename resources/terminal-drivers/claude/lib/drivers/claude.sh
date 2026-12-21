@@ -42,6 +42,20 @@ run_provider() {
         --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
 }
 
+# One turn without a window, of the prompt on the standard input, which prints what happens as JSON lines. A driver that
+# may not skip its permission questions has nobody to ask, so it may read and use the journal, and is refused the rest:
+# run_turn <chat folder> <model> <effort> <session or nothing> [the driver's flags...]
+run_turn() {
+    local config=$1 model=$2 effort=$3 session=$4
+    shift 4
+    [ "$#" -gt 0 ] || set -- --allowedTools 'mcp__journal Read Glob Grep'
+    [ -z "$session" ] || set -- --resume "$session" "$@"
+    run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" claude --print --verbose \
+        --output-format stream-json \
+        --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
+        --effort "$effort" --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
+}
+
 is_session_resumed() {
     [ -s "$1/resumed" ]
 }

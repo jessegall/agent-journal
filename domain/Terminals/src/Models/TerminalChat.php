@@ -61,6 +61,7 @@ use Override;
  * @property bool $is_continue_allowed
  * @property bool $skips_permissions
  * @property bool $can_type
+ * @property ClearableOption<string> $parent_actor_id
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
@@ -130,6 +131,7 @@ final class TerminalChat extends RootModel
             'is_continue_allowed' => 'boolean',
             'skips_permissions' => 'boolean',
             'can_type' => 'boolean',
+            'parent_actor_id' => ClearableOption::class,
         ];
     }
 
@@ -251,6 +253,24 @@ final class TerminalChat extends RootModel
         );
 
         $this->is_continue_allowed = false;
+
+        $this->save();
+
+        $this->raise(new TerminalChatReconnected($this->id, $this->agent_actor_id, $run->id));
+    }
+
+    /**
+     * Binds the chat of a subagent, whose program ended, to the run it is started again with. Raises the event for it.
+     */
+    public function startAgain(DriverRun $run): void
+    {
+        $this->assertOffline();
+
+        $this->setDriverRun($run);
+
+        $this->is_connected = true;
+        $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
+        $this->version += 1;
 
         $this->save();
 
@@ -529,6 +549,17 @@ final class TerminalChat extends RootModel
     protected function forProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Keeps the chats a user started in a terminal, without those of the subagents beside them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function startedByUsers(Builder $query): void
+    {
+        $query->whereNull('parent_actor_id');
     }
 
     /**
