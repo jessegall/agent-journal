@@ -319,7 +319,7 @@ return [
     'engine.updates.console.build_cache_choice_writer.description' => 'Store whether updates clear the build cache: keep or clear.',
     'engine.updates.console.update_change_notifier.description' => 'Show every open page that the update started, moved to another step or ended.',
     'engine.updates.update_refused.already_running' => 'An update is running. Wait until it has finished.',
-    'engine.updates.update_state.label.failed' => 'The last update failed',
+    'engine.updates.update_state.label.failed' => 'Update failed',
     'engine.updates.update_state.label.newer_ready' => 'A newer version is ready',
     'engine.updates.update_state.label.up_to_date' => 'Up to date',
     'engine.updates.update_state.label.updating' => 'Updating',
@@ -991,7 +991,7 @@ return [
     // ----------[ List ]----------
 
     'list.filter_menu.filter' => 'Filter',
-    'list.filter_menu.is_on' => 'The filter :filter is on.',
+    'list.filter_menu.is_on' => ':filter active',
     'list.filter_menu.none_here' => 'No :lower_title here',
     'list.filter_menu.remove' => 'Remove filter',
     'list.list_search.clear_label' => 'Clear search',
