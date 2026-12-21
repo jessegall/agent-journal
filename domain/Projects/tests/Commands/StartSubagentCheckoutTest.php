@@ -172,6 +172,9 @@ final class StartSubagentCheckoutTest extends EngineTestCase
     public function test_a_subagent_of_a_terminal_gets_its_own_copy_of_the_project_of_the_chat(): void
     {
         $user = $this->actor();
+
+        $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Mentioned')));
+
         $project = $this->readyProject();
         $docker = $this->agentsDocker();
 
@@ -193,6 +196,9 @@ final class StartSubagentCheckoutTest extends EngineTestCase
     public function test_a_terminal_hears_who_can_share_a_folder_agents_cannot_reach(): void
     {
         $user = $this->actor();
+
+        $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Mentioned')));
+
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
         $project = Project::query()->findOrFail($created->id);
         $child = $this->childActor();
@@ -215,6 +221,12 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $inbox = RecordReference::to(Inbox::class, $chat->id);
 
         $this->dispatch(new CreateLinkCommand($inbox->toText(), RecordReference::to(Project::class, $project->id)->toText()));
+
+        $mentioned = Project::query()->where('name', 'Mentioned')->sole();
+
+        $this->dispatch(
+            new CreateLinkCommand(RecordReference::to(Project::class, $mentioned->id)->toText(), $inbox->toText()),
+        );
 
         return $this->dispatch(new CreateDriverRunCommand(
             $actor->actorId(),

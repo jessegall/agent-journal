@@ -124,11 +124,23 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
     {
         return InboxSubject::inboxIdOf($run->subject)
             ->filter(static fn (): bool => $run->type->is(DriverRunType::Terminal))
-            ->map(fn (string $inboxId): array => $this->links->idsLinkedTo(
-                RecordReference::to(Inbox::class, $inboxId),
-                Project::class,
-            ))
-            ->flatMap(static fn (array $projectIds): Option => Project::query()->whereKey($projectIds)->oldest('id')->option());
+            ->flatMap(fn (string $inboxId): Option => $this->projectAbout(RecordReference::to(Inbox::class, $inboxId)));
+    }
+
+    /**
+     * The project the chat is about; one it only mentions is left out.
+     *
+     * @param  RecordReference  $chat
+     * @return Option<Project>
+     */
+    private function projectAbout(RecordReference $chat): Option
+    {
+        $about = array_filter(
+            $this->links->subjectsOf($chat),
+            static fn (RecordReference $record): bool => $record->isOf(Project::class),
+        );
+
+        return Project::query()->whereKey(array_column($about, 'id'))->oldest('id')->option();
     }
 
     /**
