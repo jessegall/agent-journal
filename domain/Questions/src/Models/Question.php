@@ -6,6 +6,7 @@ namespace Domain\Questions\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -28,6 +29,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\QuestionActionsData;
+use Domain\Questions\Data\QuestionChoiceData;
 use Domain\Questions\Data\QuestionListItemData;
 use Domain\Questions\Data\QuestionReaderData;
 use Domain\Questions\Data\UpdateQuestionData;
@@ -104,7 +106,11 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['status' => QuestionStatus::Open];
+    protected $attributes = [
+        'status' => QuestionStatus::Open,
+        'choices' => '[]',
+        'takes_several' => false,
+    ];
 
     /**
      * {@inheritDoc}
@@ -116,6 +122,8 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
             'status' => QuestionStatus::class,
             'answer' => ClearableOption::class,
             'inbox_id' => ClearableOption::class,
+            'choices' => DataCollection::asCast(QuestionChoiceData::class),
+            'takes_several' => 'boolean',
         ];
     }
 

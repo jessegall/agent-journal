@@ -34,12 +34,12 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
      * @param  Option<string>  $brief
      * @param  TaskStatus  $status
      * @param  Option<string>  $outcome
-     * @param  int  $priority
-     * @param  Option<int>  $complexity
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<TaskLogResource>  $lastLog
      * @param  Option<Collection<int, TaskLogResource>>  $logs
+     * @param  int  $priority
+     * @param  Option<int>  $complexity
      */
     public function __construct(
         public readonly string $id,
@@ -49,14 +49,14 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
         public readonly Option $brief,
         public readonly TaskStatus $status,
         public readonly Option $outcome,
-        public readonly int $priority,
-        public readonly Option $complexity,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         #[RelatedResourceOf(TaskLog::class)]
         public readonly Option $lastLog,
         #[RelatedResourceOf(TaskLog::class)]
         public readonly Option $logs,
+        public readonly int $priority,
+        public readonly Option $complexity,
     ) {}
 
     /**

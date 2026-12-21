@@ -109,17 +109,21 @@ return [
     'navigation.label' => 'Tasks',
 
     // ----------[ Priority ]----------
+
     'priority.label.critical' => 'Critical',
     'priority.label.high' => 'High',
     'priority.label.low' => 'Low',
     'priority.label.normal' => 'Normal',
     'priority.numbered' => 'Priority :number',
 
-    // ----------[ Reader ]----------
+    // ----------[ Overview ]----------
 
     'overview.heading' => 'Your tasks',
     'overview.left_out' => '- And :count more with status :status: read them with tasks_index.',
     'overview.task' => '- Task :number (task::id), :status: :title',
+
+    // ----------[ Reader ]----------
+
     'reader.added' => 'Added',
     'reader.brief' => 'Brief',
     'reader.changed' => 'Last change',
@@ -160,6 +164,7 @@ return [
     'scripting.task_created_payload.title' => 'The title of the task.',
 
     // ----------[ Settings ]----------
+
     'settings.agents_choose.description' => 'Off: once an agent finished a task and works on no other, the journal starts its next one, the highest priority first. On: the agent picks one itself.',
     'settings.agents_choose.label' => 'Agents choose their next task themselves',
     'settings.edits_before_log.description' => 'An agent that edited this often without a log line on its task is asked for one, and held a little later.',

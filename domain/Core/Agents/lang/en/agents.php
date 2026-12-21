@@ -167,12 +167,15 @@ return [
     'navigation.label.accounts' => 'Accounts',
     'navigation.label.agents' => 'Agents',
 
-    // ----------[ Pages ]----------
+    // ----------[ Overview ]----------
 
     'overview.journal' => 'How to work with the journal',
     'overview.message' => '- Message :number (:message) in inbox :inbox',
     'overview.messages' => 'Messages you have not read',
     'overview.next' => "## What now\n\nAnswer the messages that wait, then go on with the task you started. With none started, take the next open one that is yours to do.",
+
+    // ----------[ Pages ]----------
+
     'pages.account_sign_in.failed_title' => 'Sign-in failed',
     'pages.account_sign_in.opening_text' => 'Opening the sign-in page…',
     'pages.account_sign_in.title' => 'Sign in',

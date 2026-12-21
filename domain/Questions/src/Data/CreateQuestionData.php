@@ -6,6 +6,7 @@ namespace Domain\Questions\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
 
@@ -14,19 +15,39 @@ use Spatie\LaravelData\Attributes\Validation\Present;
  */
 final class CreateQuestionData extends CommandData
 {
+    /**
+     * @param  string  $title
+     * @param  string  $context
+     * @param  list<QuestionChoiceData>  $choices  the answers offered beside one in own words
+     * @param  bool  $takesSeveral  whether more than one may be chosen
+     */
     public function __construct(
         #[Trimmed]
         #[Max(60)]
         public readonly string $title,
         #[Present]
         public readonly string $context,
+        #[Max(20)]
+        #[DataCollectionOf(QuestionChoiceData::class)]
+        public readonly array $choices = [],
+        public readonly bool $takesSeveral = false,
     ) {}
 
     /**
      * The values, checked by their rules.
+     *
+     * @param  string  $title
+     * @param  string  $context
+     * @param  list<array{label: string, note?: string}>  $choices
+     * @param  bool  $takesSeveral
+     * @return static
      */
-    public static function new(string $title, string $context): static
-    {
+    public static function new(
+        string $title,
+        string $context,
+        array $choices = [],
+        bool $takesSeveral = false,
+    ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 }

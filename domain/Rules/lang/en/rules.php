@@ -75,10 +75,13 @@ return [
 
     'navigation.label' => 'Rules',
 
-    // ----------[ Refused ]----------
+    // ----------[ Overview ]----------
 
     'overview.heading' => 'Rules that hold',
     'overview.rule' => '- Rule :number (rule::id): :text',
+
+    // ----------[ Refused ]----------
+
     'refused.ended' => 'Rule :number is closed and cannot be changed to :status.',
 
     // ----------[ Resource ]----------

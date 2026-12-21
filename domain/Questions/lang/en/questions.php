@@ -47,6 +47,8 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.exports.card_body.answer' => 'Answer',
+    'frontend.exports.card_body.own_words' => 'Or answer in your own words',
+    'frontend.exports.card_body.several' => 'You can choose more than one.',
     'frontend.exports.card_body.write_your_answer' => 'Write your answer',
 
     // ----------[ Landing ]----------
@@ -64,8 +66,12 @@ return [
     'mcp.tools.answer.description.answers_an_open' => 'Answers an open question, which ends it.',
     'mcp.tools.answer.description.the_answer' => 'The answer.',
     'mcp.tools.answer.question.description' => 'The id of the question.',
-    'mcp.tools.create.context.description' => 'What is decided, why it came up and what each option means.',
+    'mcp.tools.create.choices.description' => 'The answers the user can choose, the one you recommend first. They can always answer in their own words instead, so offer no choice such as Other.',
+    'mcp.tools.create.context.description' => 'What is decided and why it came up.',
     'mcp.tools.create.description' => 'Creates a question with the next question number.',
+    'mcp.tools.create.label.description' => 'The answer in a few words, which you get back when it is chosen.',
+    'mcp.tools.create.note.description' => 'What choosing it means, in one line.',
+    'mcp.tools.create.several.description' => 'Whether the user may choose more than one.',
     'mcp.tools.create.title.description' => 'The decision, in a short line.',
     'mcp.tools.delete.description' => 'Deletes a question.',
     'mcp.tools.delete.question.description' => 'The id of the question.',

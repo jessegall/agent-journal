@@ -25,6 +25,14 @@ final class CreateQuestionTool extends CommandTool
             'context' => $schema->string()
                 ->description(__('questions.mcp.tools.create.context.description'))
                 ->required(),
+            'choices' => $schema->array()
+                ->items($schema->object([
+                    'label' => $schema->string()->description(__('questions.mcp.tools.create.label.description'))->required(),
+                    'note' => $schema->string()->description(__('questions.mcp.tools.create.note.description')),
+                ]))
+                ->max(20)
+                ->description(__('questions.mcp.tools.create.choices.description')),
+            'takesSeveral' => $schema->boolean()->description(__('questions.mcp.tools.create.several.description')),
         ];
     }
 }

@@ -78,11 +78,14 @@ return [
     'mcp.tools.weigh_memories.memory.description' => 'The id of the memory.',
     'mcp.tools.weigh_memories.weight.description' => 'The new weight, from 0 to 9.',
 
-    // ----------[ Reader Status ]----------
+    // ----------[ Overview ]----------
 
     'overview.heading' => 'Your memories',
     'overview.left_out' => '- And :count lighter ones: read them with memories_index.',
     'overview.memory' => '- Memory :number (memory::id, weight :weight): :memory',
+
+    // ----------[ Reader Status ]----------
+
     'reader_status' => 'Status',
 
     // ----------[ Reader Weight ]----------

@@ -319,9 +319,12 @@ return [
 
     'operation.waiting_for_server' => 'Waiting for the server to release the folder.',
 
-    // ----------[ Pages ]----------
+    // ----------[ Overview ]----------
 
     'overview.heading' => 'Your projects',
+
+    // ----------[ Pages ]----------
+
     'pages.add_project.another_label' => 'Add another project',
     'pages.add_project.done_label' => 'Done',
     'pages.deleted_projects.backups' => '{0} No backups|{1} 1 backup, :time|[2,*] :count backups, latest :time',

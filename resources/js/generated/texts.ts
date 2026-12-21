@@ -284,6 +284,8 @@ export const texts = {
     "projects.frontend.transfer.transfer_dialog.close": "Close",
     "projects.frontend.transfer.transfer_dialog.unsupported": "Cannot be moved",
     "questions.frontend.exports.card_body.answer": "Answer",
+    "questions.frontend.exports.card_body.own_words": "Or answer in your own words",
+    "questions.frontend.exports.card_body.several": "You can choose more than one.",
     "questions.frontend.exports.card_body.write_your_answer": "Write your answer",
     "scripts.frontend.color_schemes.darcula": "Darcula",
     "scripts.frontend.color_schemes.islands_dark": "Islands Dark",

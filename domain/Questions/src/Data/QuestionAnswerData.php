@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Models\Question;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,12 +23,17 @@ final class QuestionAnswerData extends JournalData
      * @param  Option<string>  $answer
      * @param  string  $answerUrl
      * @param  bool  $isOpen
+     * @param  list<QuestionChoiceData>  $choices
+     * @param  bool  $takesSeveral  whether more than one choice may be chosen
      */
     public function __construct(
         public readonly string $context,
         public readonly Option $answer,
         public readonly string $answerUrl,
         public readonly bool $isOpen,
+        #[DataCollectionOf(QuestionChoiceData::class)]
+        public readonly array $choices = [],
+        public readonly bool $takesSeveral = false,
     ) {}
 
     /**
@@ -40,6 +46,8 @@ final class QuestionAnswerData extends JournalData
             $question->answer,
             ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id),
             ! $question->status->isEnded(),
+            array_values($question->choices->all()),
+            $question->takes_several,
         );
     }
 }

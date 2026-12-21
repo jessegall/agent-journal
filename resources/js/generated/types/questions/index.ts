@@ -22,6 +22,8 @@ hasTopBar: boolean,
 export type CreateQuestionData = {
 readonly title: string,
 readonly context: string,
+readonly choices: QuestionChoiceData[],
+readonly takesSeveral: boolean,
 };
 export type QuestionActionsData = {
 readonly actions: PageActionData[],
@@ -34,6 +36,8 @@ readonly context: string,
 readonly answer: string | null,
 readonly answerUrl: string,
 readonly isOpen: boolean,
+readonly choices: QuestionChoiceData[],
+readonly takesSeveral: boolean,
 };
 export type QuestionCardData = {
 readonly question: QuestionAnswerData,
@@ -47,6 +51,10 @@ readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
+};
+export type QuestionChoiceData = {
+readonly label: string,
+readonly note: string | null,
 };
 export type QuestionCreatedPayload = {
 readonly number: number,
@@ -118,6 +126,8 @@ readonly inboxId: string | null,
 readonly number: number,
 readonly title: string,
 readonly context: string,
+readonly choices: QuestionChoiceData[],
+readonly takesSeveral: boolean,
 readonly answer: string | null,
 readonly status: QuestionStatus,
 readonly createdAt: string,

@@ -30,6 +30,7 @@ final class QuestionResource extends JournalResource
      * @param  QuestionStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  bool  $takesSeveral
      */
     public function __construct(
         public readonly string $id,
@@ -42,5 +43,6 @@ final class QuestionResource extends JournalResource
         public readonly QuestionStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly bool $takesSeveral,
     ) {}
 }

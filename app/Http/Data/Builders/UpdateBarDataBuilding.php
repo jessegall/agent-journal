@@ -112,7 +112,7 @@ final class UpdateBarDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the done note set.
+     * The builder with the reload label set.
      *
      * @param  string  $reloadLabel
      * @return self

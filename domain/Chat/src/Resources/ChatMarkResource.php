@@ -40,6 +40,8 @@ final class ChatMarkResource extends JournalResource
      * @param  int  $version
      * @param  Option<string>  $occurrence
      * @param  Option<string>  $preview
+     * @param  bool  $isInline
+     * @param  Option<string>  $openedRecord
      */
     public function __construct(
         public readonly string $id,
@@ -61,5 +63,7 @@ final class ChatMarkResource extends JournalResource
         public readonly int $version,
         public readonly Option $occurrence,
         public readonly Option $preview,
+        public readonly bool $isInline,
+        public readonly Option $openedRecord,
     ) {}
 }
