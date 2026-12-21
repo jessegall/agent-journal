@@ -18,5 +18,5 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <QuestionAnswer :question="card.question" @changed="emit('changed')" />
+    <QuestionAnswer class="px-3 pb-3" :question="card.question" @changed="emit('changed')" />
 </template>

@@ -13,5 +13,5 @@ defineProps<{
 </script>
 
 <template>
-    <p class="text-small text-text-2" data-memory-card-text v-text="card.text" />
+    <p class="px-3 pb-3 text-small text-text-2" data-memory-card-text v-text="card.text" />
 </template>

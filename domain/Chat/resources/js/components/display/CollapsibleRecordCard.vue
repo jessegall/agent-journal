@@ -5,14 +5,14 @@ import RecordCardIcon from "./RecordCardIcon.vue";
 import RecordCardValue from "./RecordCardValue.vue";
 import Icon from "@components/icon/Icon.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
-import RecordCardTitle from "./RecordCardTitle.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import type { RecordCardData } from "@generated/types/chat";
 import type { StateTone } from "@generated/types/core";
 
 /**
- * A record's card that folds to one line with its icon, state, name and one value. The buttons given to it stand beside
- * them, `openControls` only while it is open. A changed state colours the card once; its parent draws the frame.
+ * A record's card that folds to one line with its icon, state, kind, title and one value; open, a long title shows whole and its
+ * body, which brings its own padding, stands under it. The buttons given to it stand beside them, `openControls` only
+ * while it is open. A changed state colours the card once; its parent draws the frame.
  */
 
 // ----------[ Setup ]----------
@@ -72,9 +72,9 @@ function wash(): void {
                 :class="WASH_TONES[card.badge.tone]"
             />
         </template>
-        <div class="flex h-[34px] items-center gap-1 pr-2">
+        <div class="flex min-h-[34px] items-start gap-1 pr-2 [&>*]:min-h-[34px]">
             <BaseButton
-                class="flex h-full min-w-0 flex-1 items-center gap-1.5 pr-1.5 pl-3 text-left text-small text-text-3 hover:text-text-2"
+                class="flex min-w-0 flex-1 items-center gap-1.5 py-1 pr-1.5 pl-3 text-left text-small text-text-3 hover:text-text-2"
                 :aria-expanded="isOpen"
                 :aria-controls="bodyId"
                 :aria-label="toggleLabel"
@@ -90,8 +90,8 @@ function wash(): void {
                 <RecordCardIcon :card="card" />
                 <span class="max-w-[40%] shrink-0 truncate @max-[480px]:hidden">{{ card.label }}</span>
                 <span
-                    class="min-w-0 flex-1 truncate text-body font-medium text-text transition-opacity duration-(--duration-hover) ease-journal motion-reduce:transition-none"
-                    :class="isOpen ? 'opacity-0' : 'opacity-100 delay-[60ms]'"
+                    class="min-w-0 flex-1 text-body font-medium text-text"
+                    :class="isOpen ? 'text-pretty [overflow-wrap:anywhere]' : 'truncate'"
                     data-record-card-line-title
                 >
                     {{ card.title }}
@@ -110,12 +110,9 @@ function wash(): void {
             <slot name="controls" />
         </div>
         <FoldRegion :id="bodyId" :is-open="isOpen">
-            <div class="flex flex-col gap-2 px-3 pb-3">
-                <RecordCardTitle :href="card.href" :title="card.title" />
-                <template v-if="card.body">
-                    <component :is="pageComponent(card.body)" :card="card" @changed="$emit('changed')" />
-                </template>
-            </div>
+            <template v-if="card.body">
+                <component :is="pageComponent(card.body)" :card="card" @changed="$emit('changed')" />
+            </template>
         </FoldRegion>
     </article>
 </template>

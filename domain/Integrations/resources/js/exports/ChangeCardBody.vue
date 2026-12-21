@@ -14,5 +14,5 @@ defineProps<{
 </script>
 
 <template>
-    <ChangeDecision :decision="card.decision" />
+    <ChangeDecision class="px-3 pb-3" :decision="card.decision" />
 </template>

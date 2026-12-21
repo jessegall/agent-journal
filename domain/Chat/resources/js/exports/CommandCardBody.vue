@@ -26,7 +26,7 @@ const { shown } = useShownPaths();
 </script>
 
 <template>
-    <TerminalScreen class="mx-3 mb-3 max-h-48 rounded-md" :content="card.output">
+    <TerminalScreen class="max-h-48" :content="card.output">
         <div class="flex flex-col gap-1 px-3 py-2 text-[11px] leading-[1.6]">
             <p class="flex min-w-0 gap-2 text-term-dim" :title="shown(card.command)">
                 <span class="select-none" aria-hidden="true">$</span>
@@ -41,6 +41,6 @@ const { shown } = useShownPaths();
         </div>
     </TerminalScreen>
     <template v-if="card.stop">
-        <ActionRow><PageActionButton :action="card.stop" data-command-stop /></ActionRow>
+        <ActionRow class="px-3 py-2"><PageActionButton :action="card.stop" data-command-stop /></ActionRow>
     </template>
 </template>

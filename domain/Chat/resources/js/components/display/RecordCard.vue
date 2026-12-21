@@ -10,7 +10,7 @@ import type { RecordCardData } from "@generated/types/chat";
 
 /**
  * The card of a record: its icon with its state as a mark, what it is called, its one value and its title, with the
- * part its domain draws under it. `changed` says that the part changed the record, so what shows the card reads it
+ * part its domain draws under it, which brings its own padding. `changed` says that the part changed the record, so what shows the card reads it
  * again. Its body and dots open its record's menu, which closes when the record changes.
  */
 
@@ -34,11 +34,11 @@ const cardTarget = useMenuTarget(() => ({
 
 <template>
     <article
-        class="flex max-w-full flex-col gap-2 self-start rounded-field border border-line bg-bg-2 p-3"
+        class="flex max-w-full flex-col self-start overflow-hidden rounded-field border border-line bg-bg-2"
         :data-context-menu="card.contextMenu ? cardTarget.mark : undefined"
         data-record-card
     >
-        <p class="flex items-center gap-1.5 text-small text-text-3">
+        <p class="flex items-center gap-1.5 px-3 pt-3 text-small text-text-3">
             <RecordCardIcon :card="card" />
             <Link :href="card.href" class="truncate hover:text-text-2" data-record-card-link>{{ card.label }}</Link>
             <span class="ml-auto pl-4" />
@@ -49,7 +49,7 @@ const cardTarget = useMenuTarget(() => ({
                 <ItemMenuButton :mark="cardTarget.mark" :subject="card.label" />
             </template>
         </p>
-        <RecordCardTitle :href="card.href" :title="card.title" />
+        <RecordCardTitle class="px-3 pt-2 pb-3" :href="card.href" :title="card.title" />
         <template v-if="card.body">
             <component :is="pageComponent(card.body)" :card="card" @changed="$emit('changed')" />
         </template>
