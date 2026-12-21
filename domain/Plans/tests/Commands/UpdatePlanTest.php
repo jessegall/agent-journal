@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalPrompt;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -25,13 +32,14 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdatePlanCommand::class)]
 final class UpdatePlanTest extends EngineTestCase
 {
-    use SeedsAccounts;
+    use SeedsAssignments;
     use StartsPlans;
 
     private const string SAMPLE_SHIP_IT = 'Ship it';
@@ -94,13 +102,80 @@ final class UpdatePlanTest extends EngineTestCase
         $this->assertDatabaseHas('plans', ['id' => $plan->id, 'status' => PlanStatus::Started->value]);
     }
 
-    private function plan(): PlanResource
+    public function test_approval_queues_a_turn_and_reaches_the_agents_next_tool_once(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inbox = $this->domain(InboxesApi::class)->create('Release', $user, $agent);
+        $plan = $this->planOf($agent);
+
+        Queue::fake([StartWithNotice::class]);
+
+        $this->approvePlan($plan->id);
+        $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::fromPlanStatus(PlanStatus::Approved)));
+
+        Queue::assertPushed(StartWithNotice::class, 1);
+        Queue::assertPushed(StartWithNotice::class, fn (StartWithNotice $job): bool => $job->inboxId === $inbox->id);
+
+        $line = __('plans.prompts.approved', ['number' => $plan->number]);
+
+        $this->assertStringContainsString($line, $this->toolRequestOf($agent)->context->getOrElse(''));
+        $this->assertStringNotContainsString($line, $this->toolRequestOf($agent)->context->getOrElse(''));
+    }
+
+    public function test_another_actor_starting_the_plan_signals_a_waiting_driver(): void
     {
         $this->actor();
+        $agent = $this->agentActor();
+        $plan = $this->planOf($agent);
+        $this->approvePlan($plan->id);
+        $this->toolRequestOf($agent);
 
-        return $this->dispatch(
-            new CreatePlanCommand(CreatePlanData::new(title: self::SAMPLE_SHIP_IT, brief: 'Release 6.')),
-        );
+        $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::fromPlanStatus(PlanStatus::Started)));
+
+        $call = HookCall::ofHookType(HookType::WakeRequested);
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+
+        $this->assertSame(JournalPrompt::of(__('agents.prompts.news_waiting')), $response->context->getOrElse(''));
+        $line = __('plans.prompts.started', ['number' => $plan->number]);
+        $this->assertStringContainsString($line, $this->toolRequestOf($agent)->context->getOrElse(''));
+    }
+
+    public function test_an_agent_starting_its_first_task_gets_no_start_notice_for_its_own_plan(): void
+    {
+        $this->actor();
+        $agent = $this->agentActor();
+        $plan = $this->planOf($agent);
+        $task = $this->asActor($agent, fn (): TaskResource => $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket')),
+        ));
+        $phase = $this->phaseOf($plan);
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+        $this->approvePlan($plan->id);
+        $this->toolRequestOf($agent);
+
+        $start = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started));
+        $this->asActor($agent, fn () => $this->dispatch($start));
+
+        $this->assertDatabaseHas('plans', ['id' => $plan->id, 'status' => PlanStatus::Started->value]);
+        $call = HookCall::ofHookType(HookType::WakeRequested);
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+        $this->assertTrue($response->context->isEmpty());
+    }
+
+    /**
+     * A draft plan owned by the given actor.
+     */
+    private function planOf(Actor $actor): PlanResource
+    {
+        $command = new CreatePlanCommand(CreatePlanData::new(title: self::SAMPLE_SHIP_IT, brief: 'Release 6.'));
+
+        return $this->asActor($actor, fn (): PlanResource => $this->dispatch($command));
+    }
+
+    private function plan(): PlanResource
+    {
+        return $this->planOf($this->actor());
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource

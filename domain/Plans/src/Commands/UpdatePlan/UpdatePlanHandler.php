@@ -11,6 +11,7 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanRefused;
+use Domain\Plans\Jobs\TellPlanOwner;
 use Domain\Plans\Jobs\UpdatePlanDock;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Enums\TaskStatus;
@@ -40,6 +41,10 @@ final readonly class UpdatePlanHandler extends CommandHandler
         }
 
         yield new UpdatePlanDock($command->planId, $previousStatus, $plan->status);
+
+        if ($plan->status->isNot($previousStatus) && $plan->status->isOneOf(PlanStatus::Approved, PlanStatus::Started)) {
+            yield new TellPlanOwner($command->planId, $plan->status);
+        }
 
         return $plan;
     }

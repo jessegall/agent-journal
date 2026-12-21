@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 #[PageTest(ChatFileEditsPage::class)]
 final class ChatFileEditsPageTest extends EngineTestCase
@@ -57,13 +58,13 @@ final class ChatFileEditsPageTest extends EngineTestCase
             ->where('layout.panel.menu.key', 'panel')
             ->where('layout.panel.menu.groups.0.items.0.action.page.href', route('chats.show', ['inbox' => $chat->id]))
             ->has('items', 1)
-            ->where('items.0.change.path', 'notes.md')
-            ->where('items.0.change.added', 1)
-            ->where('items.0.change.removed', 1)
-            ->where('items.0.change.entries.1.type', FileChangeEntryData::REMOVED));
+            ->where('items.0.path', 'notes.md')
+            ->where('items.0.added', 1)
+            ->where('items.0.removed', 1)
+            ->where('items.0.edits.0.change.entries.1.type', FileChangeEntryData::REMOVED));
     }
 
-    public function test_files_outside_the_project_are_left_out_and_the_newest_stands_last(): void
+    public function test_the_panel_groups_repeated_edits_and_orders_files_by_their_latest_change(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
@@ -75,12 +76,13 @@ final class ChatFileEditsPageTest extends EngineTestCase
             self::RUN_FOLDER.'/.journal/localhost/chats/memory.md',
             'second.md',
             self::RUN_FOLDER.'/.claude/worktrees/menus/src/third.md',
+            self::RUN_FOLDER.'/first.md',
         ];
 
         foreach ($paths as $path) {
             $this->travel(1)->seconds();
 
-            $change = new FileChangeData($path, FileChangeType::Update, 0, 0, []);
+            $change = new FileChangeData($path, FileChangeType::Update, 1, 0, []);
 
             $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$change])));
         }
@@ -88,11 +90,13 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->has('items', 3)
-                ->where('items.0.change.path', 'first.md')
-                ->where('items.0.change.copy', null)
-                ->where('items.1.change.path', 'second.md')
-                ->where('items.2.change.path', 'src/third.md')
-                ->where('items.2.change.copy', 'menus'));
+                ->where('items.0.path', 'second.md')
+                ->where('items.0.edits.0.change.copy', null)
+                ->where('items.1.edits.0.change.path', 'src/third.md')
+                ->where('items.1.edits.0.change.copy', 'menus')
+                ->where('items.2.path', 'first.md')
+                ->where('items.2.added', 2)
+                ->has('items.2.edits', 2));
     }
 
     public function test_a_file_a_subagent_changed_while_a_command_of_the_agent_ran_is_not_the_agents(): void
@@ -116,7 +120,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->has('items', 1)
-                ->where('items.0.change.path', 'command.md'));
+                ->where('items.0.path', 'command.md'));
     }
 
     public function test_the_context_a_subagent_reports_is_not_that_of_the_agent(): void
@@ -133,6 +137,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->assertDatabaseHas('driver_runs', ['id' => $runId, 'context_percent' => 20]);
     }
 
+    #[TimeLimit(seconds: 5, reason: 'Replays native subagent hooks and renders both file views.')]
     public function test_what_a_native_subagent_changed_shows_only_at_the_subagent(): void
     {
         $actor = $this->actor();
@@ -150,8 +155,8 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->has('items', 1)
-                ->where('items.0.change.path', 'shared.md')
-                ->where('items.0.change.added', 3));
+                ->where('items.0.path', 'shared.md')
+                ->where('items.0.added', 3));
 
         $uri = route('chats.subagents.show', [
             'inbox' => $chat->id,

@@ -16,8 +16,8 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\SafeMarkdown;
+use Domain\Chat\Data\ChatEditedFileData;
 use Domain\Chat\Data\ChatSubagentData;
-use Domain\Chat\Data\SubagentFileData;
 use Domain\Chat\Data\SubagentLineData;
 use Domain\Chat\Data\SubagentNowData;
 use Domain\Chat\Data\SubagentReaderData;
@@ -31,7 +31,6 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Dto\SubagentProgress;
-use Illuminate\Support\Collection;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -88,7 +87,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
             log: $this->work->logOf($inboxId, $agent->actorId),
             messages: self::linesOf($messages, $agent, $parent),
             activity: $this->activities->linesOf($activity->toolCalls),
-            files: self::filesOf($activity),
+            files: ChatEditedFileData::grouped($activity->fileChanges),
         );
     }
 
@@ -202,18 +201,5 @@ final readonly class ChatSubagentDataResolver implements PageResolver
     private static function deletedAgent(): string
     {
         return __('chat.pages.subagents.deleted_agent');
-    }
-
-    /**
-     * The files it changed, each once with all its lines together.
-     *
-     * @param  SubagentActivity  $activity
-     * @return list<SubagentFileData>
-     */
-    private static function filesOf(SubagentActivity $activity): array
-    {
-        $changes = new Collection($activity->fileChanges)->groupBy('path')->values()->all();
-
-        return array_values(SubagentFileData::collect($changes));
     }
 }

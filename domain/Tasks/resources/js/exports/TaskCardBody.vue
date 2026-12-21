@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CardParagraph from "@components/display/CardParagraph.vue";
 import type { TaskCardData } from "@generated/types/tasks";
 
 /**
@@ -14,6 +15,6 @@ defineProps<{
 
 <template>
     <template v-if="card.line">
-        <p class="px-3 pt-0.5 pb-3 text-body wrap-anywhere text-text-2" data-task-card-line v-text="card.line" />
+        <CardParagraph :text="card.line" data-task-card-line />
     </template>
 </template>

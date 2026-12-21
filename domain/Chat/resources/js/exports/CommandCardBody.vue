@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import TerminalScreen from "@components/terminal/TerminalScreen.vue";
+import CardTerminal from "@components/terminal/CardTerminal.vue";
 import { useShownPaths } from "@shared/shownPath";
 import { translate } from "@shared/translate";
 import type { CommandCardData } from "@generated/types/chat";
@@ -27,12 +27,10 @@ const { shown } = useShownPaths();
 </script>
 
 <template>
-    <TerminalScreen
-        class="max-h-[190px] border-t border-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus in-data-[card-window]:absolute in-data-[card-window]:inset-0 in-data-[card-window]:max-h-none"
+    <CardTerminal
+        class="in-data-[card-window]:absolute in-data-[card-window]:inset-0 in-data-[card-window]:max-h-none"
         :content="card.output"
-        tabindex="0"
-        role="region"
-        :aria-label="OUTPUT_LABEL"
+        :label="OUTPUT_LABEL"
     >
         <div class="px-3 pt-2 pb-2.5 text-[11.5px] leading-[1.6] wrap-anywhere whitespace-pre-wrap">
             <p class="text-term-dim" data-command-line>$ {{ shown(card.command) }}</p>
@@ -43,5 +41,5 @@ const { shown } = useShownPaths();
                 v-text="shown(card.output || card.emptyText)"
             />
         </div>
-    </TerminalScreen>
+    </CardTerminal>
 </template>

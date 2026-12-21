@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CopyButton from "@components/button/CopyButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import Spinner from "@components/feedback/Spinner.vue";
+import LoadingText from "@components/feedback/LoadingText.vue";
 import NumberedStep from "@components/list/NumberedStep.vue";
 import type { AddAccountDialogData } from "@generated/types/agents";
 
@@ -31,9 +31,6 @@ defineProps<{
                 {{ dialog.openLinkLabel }}
             </SecondaryButton>
         </template>
-        <div class="flex items-center gap-2 text-small text-text-3">
-            <Spinner />
-            {{ dialog.waitingText }}
-        </div>
+        <LoadingText :text="dialog.waitingText" />
     </NumberedStep>
 </template>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { translate } from "@shared/translate";
-import type { SubagentFileData } from "@generated/types/chat";
-import SubagentFile from "../list/SubagentFile.vue";
+import ViewMenu from "@components/menu/ViewMenu.vue";
+import type { ChatEditedFileData } from "@generated/types/chat";
+import ChatFileEditList from "../list/ChatFileEditList.vue";
+import { useFileEditViewOptions } from "../../composables/useFileEditViewOptions";
 
 /**
  * The files a subagent changed, each opening to its changes, under the lines it added and removed in all.
@@ -11,8 +13,12 @@ import SubagentFile from "../list/SubagentFile.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    files: SubagentFileData[];
+    files: ChatEditedFileData[];
 }>();
+
+// ----------[ Composables ]----------
+
+const { openByDefault, showsWholeFile, options } = useFileEditViewOptions("subagent");
 
 // ----------[ Computed ]----------
 
@@ -22,13 +28,12 @@ const removed = computed(() => props.files.reduce((sum, file) => sum + file.remo
 
 <template>
     <div data-subagent-files>
-        <p class="flex gap-2 px-6 pt-3 pb-2 text-small text-text-3 tabular-nums">
+        <div class="flex flex-wrap items-center gap-2 px-4 py-1 text-small text-text-3 tabular-nums">
             <span>{{ translate("chat.frontend.display.subagent_files.count", { count: files.length }) }}</span>
             <span class="text-tone-good">+{{ added }}</span>
             <span class="text-danger">−{{ removed }}</span>
-        </p>
-        <ul class="border-t border-line">
-            <template v-for="file in files" :key="file.path"><SubagentFile :file="file" /></template>
-        </ul>
+            <ViewMenu :label="translate('chat.frontend.display.file_edit_view.files')" :options="options" />
+        </div>
+        <ChatFileEditList :files="files" :open-by-default="openByDefault" :shows-whole-file="showsWholeFile" />
     </div>
 </template>

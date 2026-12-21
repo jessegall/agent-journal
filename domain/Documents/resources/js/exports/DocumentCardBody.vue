@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CardParagraph from "@components/display/CardParagraph.vue";
 import type { DocumentCardData } from "@generated/types/documents";
 
 /**
@@ -14,6 +15,6 @@ defineProps<{
 
 <template>
     <template v-if="card.start">
-        <p class="px-3 pt-0.5 pb-3 text-body wrap-anywhere text-text-2" data-document-card-start v-text="card.start" />
+        <CardParagraph :text="card.start" data-document-card-start />
     </template>
 </template>

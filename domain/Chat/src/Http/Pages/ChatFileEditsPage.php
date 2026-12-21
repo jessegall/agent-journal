@@ -9,7 +9,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
-use Domain\Chat\Data\ChatFileEditData;
+use Domain\Chat\Data\ChatEditedFileData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatFileEditsDataResolver;
@@ -29,9 +29,9 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     /**
      * The files of the project the chat's agents changed, the newest last.
      *
-     * @var list<ChatFileEditData>
+     * @var list<ChatEditedFileData>
      */
-    #[DataCollectionOf(ChatFileEditData::class)]
+    #[DataCollectionOf(ChatEditedFileData::class)]
     #[DataResolver(ChatFileEditsDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|array $items;
 }

@@ -391,6 +391,11 @@ readonly sequence: number,
 readonly status: NativeStatus,
 readonly sessionDigest: string,
 };
+export type RecordNotice = {
+readonly agentActorId: string,
+readonly record: undefined,
+readonly line: string,
+};
 export type RenameAccountMenuActionData = {
 type: string,
 };

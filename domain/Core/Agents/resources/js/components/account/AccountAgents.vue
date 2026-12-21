@@ -6,7 +6,7 @@ import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import { translate } from "@shared/translate";
 import type { AccountAgentsData, AccountCardData } from "@generated/types/agents";
-import AccountFact from "./AccountFact.vue";
+import CardFact from "@components/display/CardFact.vue";
 
 /**
  * How many agents are on an account, and the names of those at work now, each a link to its agent. With more than three
@@ -29,7 +29,7 @@ const others = computed(() => props.agents.working.slice(SHOWN));
 </script>
 
 <template>
-    <AccountFact :label="translate('agents.frontend.account_card.agents')">{{ agents.line }}</AccountFact>
+    <CardFact :label="translate('agents.frontend.account_card.agents')">{{ agents.line }}</CardFact>
     <template v-if="shown.length > 0">
         <div class="relative flex w-fit flex-wrap gap-1 py-1" data-account-agents>
             <template v-for="agent in shown" :key="agent.href">

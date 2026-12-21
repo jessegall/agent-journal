@@ -6,9 +6,10 @@ namespace Domain\Tasks\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Bus\Contracts\Job;
+use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Tasks\Dto\TaskNotice;
+use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Models\Task;
 
@@ -39,7 +40,8 @@ final readonly class TellHolder implements Job
             foreach ($agents->findMany(AgentFilters::forActors($this->holderId)) as $agent) {
                 $line = $this->news->lineFor($task, $names->nameOf($this->causerId));
 
-                $agents->startWith(new TaskNotice($agent->actorId, $task->id, $line));
+                $record = RecordReference::of($task);
+                $agents->startWith(new RecordNotice($agent->actorId, $record, $line));
             }
         }
     }
