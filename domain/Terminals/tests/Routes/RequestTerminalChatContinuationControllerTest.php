@@ -54,6 +54,16 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         return TerminalChat::query()->withStartCode('a1b2c3')->firstOrFail();
     }
 
+    public function test_a_chat_is_also_found_by_the_id_of_its_inbox(): void
+    {
+        $key = $this->folderWithClosedChat();
+        $continueAddress = route('terminals.chats.continue', self::closedChat()->inbox_id);
+
+        $this->withToken($key)->postJson($continueAddress, ['machine' => 'laptop'])->assertOk();
+
+        $this->assertTrue(self::closedChat()->continue_code->isDefined());
+    }
+
     public function test_a_closed_chat_of_the_folder_waits_for_its_owner_with_the_code_the_terminal_shows(): void
     {
         $key = $this->folderWithClosedChat();
@@ -68,6 +78,7 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->assertSame(hash('sha256', $response->json('secret')), $requested->continue_secret_digest->get());
         $this->assertSame(route('projects.show', $chat->project_id), $response->json('address'));
         $this->assertSame(1, $response->json('version'));
+        $this->assertSame($chat->driver_run_id, $response->json('values.previousRun'));
         $this->assertSame('codex', $response->json('values.driver'));
         $this->assertSame('high', $response->json('values.effort'));
         $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag()->get(), $response->json('values.skipFlag'));

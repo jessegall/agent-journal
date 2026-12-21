@@ -63,6 +63,7 @@ const layout: ChatLayoutData = {
     outputLabel: "Output",
     noOutputText: "No output yet.",
     offlineNotice: null,
+    offlineCommand: null,
 };
 
 const slots = { default: () => h("p", "Conversation") };
@@ -117,12 +118,13 @@ describe("ChatPageLayout", () => {
 
     it("shows the offline notice across the page only while the chat has one", () => {
         const offline = mount(menuHosted(ChatPageLayout), {
-            props: { layout: { ...layout, offlineNotice: "Offline" } },
+            props: { layout: { ...layout, offlineNotice: "Offline", offlineCommand: "journal chat a" } },
             slots,
         });
         const online = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
 
-        expect(offline.find("[data-notice-bar]").text()).toBe("Offline");
+        expect(offline.find("[data-notice-bar]").text()).toContain("Offline");
+        expect(offline.find("[data-notice-bar] [data-copyable-text] code").text()).toBe("journal chat a");
         expect(offline.html().indexOf("data-chat-bar")).toBeLessThan(offline.html().indexOf("data-notice-bar"));
         expect(online.find("[data-notice-bar]").exists()).toBe(false);
     });

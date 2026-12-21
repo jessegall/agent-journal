@@ -70,6 +70,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> latestUsed(int $count)
+ * @method static \App\Engine\Domains\ModelQuery<static> named(string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -423,6 +424,19 @@ final class TerminalChat extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the chats to the one with the id, or the one whose inbox has it.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $id
+     * @return void
+     */
+    #[Scope]
+    protected function named(Builder $query, string $id): void
+    {
+        $query->whereAny(['id', 'inbox_id'], $id);
+    }
 
     /**
      * Limits the chats to the one whose driver reports to the run.

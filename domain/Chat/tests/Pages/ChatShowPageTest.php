@@ -939,8 +939,12 @@ final class ChatShowPageTest extends EngineTestCase
         $headlessChat = $this->chatWithAgentOn(StreamJsonDriver::class);
         $notice = __('chat.layout_of.offline_notice');
 
+        $command = __('chat.layout_of.offline_command', ['chat' => $terminalChat['chat']]);
+
         $this->get("/chats/{$terminalChat['chat']}")
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('layout.offlineNotice', $notice));
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('layout.offlineNotice', $notice)
+                ->where('layout.offlineCommand', $command));
 
         $runId = $this->startChatRun($terminalChat['agent'], $terminalChat['chat']);
 

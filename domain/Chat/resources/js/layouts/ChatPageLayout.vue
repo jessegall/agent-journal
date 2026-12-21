@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CopyableText from "@components/display/CopyableText.vue";
 import NoticeBar from "@components/feedback/NoticeBar.vue";
 import { router, useForm } from "@inertiajs/vue3";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
@@ -94,7 +95,9 @@ function moveTab(key: string, before: string | null): void {
         <PagePanelLayout :panel="layout.panel">
             <ChatHeader :layout="layout" @close-tab="closeTab" @move-tab="moveTab" @open-switcher="openSwitcher" />
             <template v-if="layout.offlineNotice">
-                <NoticeBar :text="layout.offlineNotice" />
+                <NoticeBar :text="layout.offlineNotice">
+                    <CopyableText v-if="layout.offlineCommand" :text="layout.offlineCommand" />
+                </NoticeBar>
             </template>
             <div class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-1 flex-col">
                 <slot />

@@ -2,8 +2,9 @@
 # Loads the launcher's functions with the screen drawing and the journal's answers replaced by small mocks, runs the
 # part of the start screen that STEP names, and writes what happened to files in the home folder: stale_refresh (a read
 # overtaken by a choice), esc (the person leaves), refused (a start the journal refuses once), unreachable (a start
-# the journal cannot be reached for), reachable (a journal that answers lets the start go on quietly) and unreached_plain
-# (a journal that cannot be reached, without a person at the terminal, names the address and why).
+# the journal cannot be reached for), reachable (a journal that answers lets the start go on quietly), unreached_plain
+# (a journal that cannot be reached, without a person at the terminal, names the address and why) and named_chat (the
+# chat named on the command line goes on with the session of its last run).
 set -u
 
 SCREEN_JSON='{"key":"start","title":"Start","refreshAddress":"/terminal/menus/v1/start","sections":[],"values":{"model":"old","revision":"first"}}'
@@ -119,6 +120,29 @@ unreached_plain() {
         return 1
     }
     (wait_for_journal http://127.0.0.1:1) > "$HOME/stdout" 2> "$HOME/stderr"
+    printf '%s\n' "$?" > "$HOME/status"
+}
+
+named_chat() {
+    local sessions
+    printf 'http://127.0.0.1:1\n' > "$JOURNAL_SERVER_FOLDER/origin"
+    printf 'key\n' > "$JOURNAL_SERVER_FOLDER/key"
+    load_driver claude || exit 1
+    sessions=$(print_sessions_folder "$JOURNAL_SERVER_FOLDER/chats/lastrun" "$JOURNAL_PROJECT_ROOT")
+    mkdir -p "$sessions"
+    printf '{"type":"user"}\n' > "$sessions/lastsession.jsonl"
+    wait_for_journal() { :; }
+    renew_client() { :; }
+    go_on_with_chat() {
+        printf '%s\n' "$3" > "$HOME/continued-chat"
+        printf '{"session":"newrun","driver":"claude","previousRun":"lastrun"}\n'
+    }
+    run_driver() {
+        cp "$2/resumed" "$HOME/resumed"
+        cp "$(print_sessions_folder "$2" "$JOURNAL_PROJECT_ROOT")/lastsession.jsonl" "$HOME/session.jsonl"
+        exit 0
+    }
+    (main chat 01chat) > "$HOME/stdout" 2> "$HOME/stderr"
     printf '%s\n' "$?" > "$HOME/status"
 }
 

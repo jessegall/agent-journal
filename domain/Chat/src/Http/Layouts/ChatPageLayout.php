@@ -123,6 +123,14 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The command that opens the chat's terminal again.
+     */
+    private static function offlineCommandOf(InboxContract $inbox): string
+    {
+        return __('chat.layout_of.offline_command', ['chat' => $inbox->id]);
+    }
+
+    /**
      * Builds what the page shows around the conversation.
      */
     private function layoutOf(): ChatLayoutData
@@ -131,6 +139,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $viewer = $this->current->actor();
         $tabs = $this->tabs->tabsOf($viewer, $inbox->id);
         $listHref = route('chats.index');
+        $offlineNotice = $this->offlineNoticeOf($inbox);
 
         return ChatLayoutData::builder()
             ->title($inbox->label)
@@ -145,7 +154,8 @@ abstract class ChatPageLayout extends PageObject implements Screen
             ->inputLabel(__('chat.layout_of.input_label'))
             ->outputLabel(__('chat.layout_of.output_label'))
             ->noOutputText(__('chat.layout_of.no_output_text'))
-            ->offlineNotice($this->offlineNoticeOf($inbox))
+            ->offlineNotice($offlineNotice)
+            ->offlineCommand($offlineNotice->map(static fn (): string => self::offlineCommandOf($inbox)))
             ->build();
     }
 

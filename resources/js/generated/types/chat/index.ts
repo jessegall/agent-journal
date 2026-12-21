@@ -229,6 +229,7 @@ readonly inputLabel: string,
 readonly outputLabel: string,
 readonly noOutputText: string,
 readonly offlineNotice: string | null,
+readonly offlineCommand: string | null,
 };
 export type ChatListItemData = {
 readonly count: number,

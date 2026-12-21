@@ -336,6 +336,16 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertSame('newer', $arguments[(int) array_search('--resume', $arguments, true) + 1]);
     }
 
+    public function test_the_chat_named_on_the_command_line_goes_on_with_the_session_of_its_last_run(): void
+    {
+        $home = $this->runStartScreen('named_chat');
+
+        $this->assertSame('0', $this->written($home, 'status'), $this->written($home, 'stderr'));
+        $this->assertSame('01chat', $this->written($home, 'continued-chat'));
+        $this->assertSame('lastsession', $this->written($home, 'resumed'));
+        $this->assertFileExists("{$home}/session.jsonl");
+    }
+
     // ----------[ Runs ]----------
 
     /**

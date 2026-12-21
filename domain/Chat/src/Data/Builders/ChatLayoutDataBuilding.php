@@ -178,6 +178,17 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the offline command set.
+     *
+     * @param  Option<string>|string  $offlineCommand
+     * @return self
+     */
+    public function offlineCommand(mixed $offlineCommand): self
+    {
+        return $this->with('offlineCommand', $offlineCommand);
+    }
+
+    /**
      * The ChatLayoutData of the values set; refused while a required value is missing.
      *
      * @return ChatLayoutData

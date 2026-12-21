@@ -19,7 +19,8 @@ class TerminalChatRequest extends TerminalRequest
     protected const string PARAMETER = 'chat';
 
     /**
-     * The chat the address names, among those of the folder's project and owner; not found otherwise.
+     * The chat the address names by its own id or its inbox's, among those of the folder's project and owner; not found
+     * otherwise.
      */
     public function chat(): TerminalChat
     {
@@ -29,7 +30,7 @@ class TerminalChatRequest extends TerminalRequest
         return TerminalChat::query()
             ->forProject($project->id)
             ->forOwner($project->actorId)
-            ->whereKey($chatId)
+            ->named($chatId)
             ->option()
             ->getOrThrow(new NotFoundHttpException());
     }

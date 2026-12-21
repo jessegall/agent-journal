@@ -34,6 +34,8 @@ final readonly class RequestTerminalChatContinuationController
         $code = Str::upper(Str::random(6));
         $secret = bin2hex(random_bytes(32));
 
+        $values = $this->chatAgents->valuesOf($chat->asResource());
+
         $data = RequestTerminalChatContinuationData::new($code, hash('sha256', $secret), $request->machine());
 
         $command = new RequestTerminalChatContinuationCommand($chat->id, $data);
@@ -45,7 +47,10 @@ final readonly class RequestTerminalChatContinuationController
             'secret' => $secret,
             'address' => route('projects.show', $chat->project_id),
             'version' => $chat->version,
-            'values' => $this->chatAgents->valuesOf($chat->asResource()),
+            'values' => [
+                ...$values,
+                'previousRun' => $chat->driver_run_id,
+            ],
         ]);
     }
 }

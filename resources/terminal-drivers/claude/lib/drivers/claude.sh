@@ -71,6 +71,17 @@ copy_driver_session() {
     mkdir -p "$to" && cp "$from" "$to/$3.jsonl"
 }
 
+# Copies the session an earlier run of a chat was last in into the new chat folder, and prints its id:
+# copy_run_session <config> <earlier chat folder> <folder>
+copy_run_session() {
+    local from to
+    # shellcheck disable=SC2012
+    from=$(ls -t "$(print_sessions_folder "$2" "$3")"/*.jsonl 2> /dev/null | head -n 1)
+    [ -n "$from" ] || return 1
+    to=$(print_sessions_folder "$1" "$3")
+    mkdir -p "$to" && cp "$from" "$to/" && basename "$from" .jsonl
+}
+
 # Claude Code keeps a folder's sessions under its own folder, named after the path with every other sign than a letter
 # or a digit as -.
 print_sessions_folder() {
@@ -88,12 +99,12 @@ list_newest_transcripts() {
 # A chat carries on a copy of its session in its chat folder, so one session can stand in several places. The longest
 # copy went on the furthest, and is the only one listed: list_longest_transcripts <folder> <session id or *>
 list_longest_transcripts() {
-    local own chats transcript name seen=' '
-    own=$(print_sessions_folder "$HOME/.claude" "$1")
+    local sessions chats transcript name seen=' '
+    sessions=$(print_sessions_folder "$HOME/.claude" "$1")
     chats=$(print_sessions_folder "" "$1")
     # The id is left open for the shell to fill in, and ls puts the longest first.
     # shellcheck disable=SC2012,SC2086
-    ls -S "$own"/$2.jsonl "$JOURNAL_SERVER_FOLDER"/chats/*"$chats"/$2.jsonl 2> /dev/null | while IFS= read -r transcript; do
+    ls -S "$sessions"/$2.jsonl "$JOURNAL_SERVER_FOLDER"/chats/*"$chats"/$2.jsonl 2> /dev/null | while IFS= read -r transcript; do
         name=$(basename "$transcript")
         case $seen in *" $name "*) continue ;; esac
         seen="$seen$name "

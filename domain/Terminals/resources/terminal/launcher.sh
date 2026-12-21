@@ -48,6 +48,10 @@ main() {
     print_old_link_notice
     wait_for_journal "$origin"
     renew_client "$origin" "$key" "$@"
+    if [ "${1:-}" = chat ]; then
+        shift
+        continue_named_chat "$origin" "$key" "$@"
+    fi
     driver=
     case "${1:-}" in
         '' | -* | resume) ;;
@@ -283,6 +287,21 @@ go_on_with_chat() {
     jq -c --slurpfile run "$folder/run.json" --arg token "$(cat "$folder/token")" \
         '.values + {session: $run[0].session, driverLabel: $run[0].driverLabel,
             deliveryMethod: $run[0].deliveryMethod, token: $token}' "$folder/continue.json"
+}
+
+# journal chat <id>: the chat with that id, as its page names it, goes on at once without the start screen.
+continue_named_chat() {
+    local origin=$1 key=$2 chat=${3:-} folder chosen
+    case "$chat" in
+        '' | *[!0-9A-Za-z]*) print_text launcher.chat_unnamed >&2 && exit 1 ;;
+    esac
+    shift 3
+    folder=$(mktemp -d) || exit 1
+    chosen=$(go_on_with_chat "$origin" "$key" "$chat" "$folder") || chosen=
+    rm -rf -- "$folder"
+    [ -n "$chosen" ] || exit 1
+    refuse_shared_connection
+    start_driver "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
 }
 
 # journal --continue or journal resume --last, with either driver's spelling: the newest chat of this folder, on the
@@ -643,6 +662,7 @@ start_driver() {
     remember_run "$config" "$token" "$(start_value "$values" driverLabel)"
     start_value "$values" deliveryMethod > "$config/delivery-method"
     copy_resumed_session "$config" "$(start_value "$values" resume)"
+    copy_previous_session "$config" "$(start_value "$values" previousRun)"
     run_driver "$driver" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
         "$(start_value "$values" skipFlag)" "$@"
 }
@@ -690,6 +710,16 @@ copy_resumed_session() {
     [ -n "$2" ] || return 0
     copy_driver_session "$1" "$JOURNAL_PROJECT_ROOT" "$2" || stop_session_missing
     printf '%s\n' "$2" > "$1/resumed"
+}
+
+# A chat that goes on carries on the conversation of its last run, when that ran on this machine with a driver that
+# resumes sessions; it starts a new one otherwise: copy_previous_session <config> <run>
+copy_previous_session() {
+    local session
+    case "$2" in '' | *[!0-9A-Za-z]*) return 0 ;; esac
+    command -v copy_run_session > /dev/null || return 0
+    session=$(copy_run_session "$1" "$(print_chats_folder)/$2" "$JOURNAL_PROJECT_ROOT") || return 0
+    printf '%s\n' "$session" > "$1/resumed"
 }
 
 stop_session_missing() {
