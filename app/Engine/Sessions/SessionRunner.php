@@ -28,6 +28,7 @@ use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
+use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\AgentSession;
@@ -61,6 +62,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private AgentFileInstaller $installer,
         private AgentImageResolver $resolver,
         private Journal $journal,
+        private RunTextLog $texts,
     ) {}
 
     /**
@@ -207,7 +209,9 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $origin = new RunOrigin($runId, $driverRun->actorId, $driverRun->subject);
 
-        $collector->openRun($origin, $this->journal->extensions()->implementing(TurnTextReceiver::class)->make());
+        $receivers = $this->journal->extensions()->implementing(TurnTextReceiver::class)->make();
+
+        $collector->openRun($origin, [...$receivers, new RunTextKeeper($this->texts)]);
 
         try {
             $sessionId = $this->runDriver($tokenedStart, $settings->driver, $runId, $prompt, $delivery, $collector);
@@ -217,6 +221,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             }
 
             $collector->refusedStopTexts = $this->textsOfRefusedStops($runId);
+            $collector->lengthsInMessages = $this->texts->lengthsInMessagesOf($origin);
         } finally {
             $this->commands->dispatch(new EndDriverRunCommand($runId, $collector->contextPercent));
         }

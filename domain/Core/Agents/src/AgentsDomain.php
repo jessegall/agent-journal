@@ -30,6 +30,7 @@ use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Http\Pages\AccountSignInPage;
@@ -84,6 +85,7 @@ use Override;
         HoldAgentNoticeCommand::class,
         RecordTurnDeliveryCommand::class,
         ResumeTurnDeliveryCommand::class,
+        WriteShownTextCommand::class,
     ],
     tools: [
         IndexAgentsTool::class,

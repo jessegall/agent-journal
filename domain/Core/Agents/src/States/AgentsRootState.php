@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -15,11 +16,13 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
+use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Generator;
 use Override;
@@ -36,6 +39,7 @@ final class AgentsRootState extends ActorState
         private readonly CurrentInbox $inbox,
         private readonly TakeoverTextWriter $takeover,
         private readonly ActorResolver $actors,
+        private readonly ShownTextWriter $shownTexts,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -67,6 +71,22 @@ final class AgentsRootState extends ActorState
         foreach ($this->inbox->id()->flatMap($this->missedIn(...)) as $text) {
             yield new ContextLine($text);
         }
+    }
+
+    /**
+     * Writes what the agent showed since its last message before it uses the next tool, whether the tool goes on or not,
+     * so the text stands above that tool and above the messages that follow.
+     *
+     * @param  HookCall  $call
+     * @return list<OnDelivery>
+     */
+    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    public function onToolRequested(HookCall $call): array
+    {
+        $told = $call->writtenTexts();
+        $write = fn (): array => $this->shownTexts->batchesOf($told);
+
+        return [new OnDelivery($write, otherwise: new Some($write))];
     }
 
     // ----------[ Events ]----------

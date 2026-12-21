@@ -25,6 +25,22 @@ final readonly class TurnTextPiece
     ) {}
 
     /**
+     * The id of the text within its turn.
+     */
+    public function textId(): string
+    {
+        return self::idOfText($this->number);
+    }
+
+    /**
+     * The id of the text with the number.
+     */
+    public static function idOfText(int $number): string
+    {
+        return "text-{$number}";
+    }
+
+    /**
      * Whether the words open their text.
      */
     public function isFirst(): bool

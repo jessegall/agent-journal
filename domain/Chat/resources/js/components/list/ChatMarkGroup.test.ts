@@ -32,14 +32,12 @@ function listOf(view: VueWrapper): HTMLElement {
 }
 
 describe("ChatMarkGroup", () => {
-    it("folds marks of every kind into one line with their count and the newest, and lists each when opened", async () => {
-        const newest = mark("m3", "Ran", [{ label: "Command", value: "npm test" }]);
-        const view = mount(ChatMarkGroup, { props: { marks: [mark("m1"), mark("m2", "Read"), newest] } });
+    it("folds marks of every kind into one line with their count, and lists each when opened", async () => {
+        const ran = mark("m3", "Ran", [{ label: "Command", value: "npm test" }]);
+        const view = mount(ChatMarkGroup, { props: { marks: [mark("m1"), mark("m2", "Read"), ran] } });
         const toggle = view.get("[data-chat-mark-group-toggle]");
 
-        expect(toggle.text()).toContain(translate("chat.frontend.list.mark_group.steps", { count: 3 }));
-        expect(view.get("[data-chat-mark-group-newest]").text()).toContain("Ran");
-        expect(view.get("[data-chat-mark-group-newest]").text()).toContain("npm test");
+        expect(toggle.text()).toBe(translate("chat.frontend.list.mark_group.steps", { count: 3 }));
         expect(toggle.attributes("aria-expanded")).toBe("false");
         expect(listOf(view).hasAttribute("inert")).toBe(true);
 
@@ -50,7 +48,7 @@ describe("ChatMarkGroup", () => {
         expect(view.findAll("[data-chat-mark]")).toHaveLength(3);
     });
 
-    it("counts lines of one sort in their own words, with only what the newest is about", () => {
+    it("counts lines of one sort in their own words alone", () => {
         const task = (id: string, name: string) => ({
             ...mark(id, "Task created", [{ label: "About", value: name }]),
             groupLine: ":count tasks created",
@@ -59,8 +57,7 @@ describe("ChatMarkGroup", () => {
             props: { marks: [task("m1", "Sort the list"), task("m2", "Fix the link")] },
         });
 
-        expect(view.get("[data-chat-mark-group-toggle]").text()).toContain("2 tasks created");
-        expect(view.get("[data-chat-mark-group-newest]").text()).toBe("Fix the link");
+        expect(view.get("[data-chat-mark-group-toggle]").text()).toBe("2 tasks created");
     });
 
     it("opens the dialog of the mark chosen inside the group", async () => {

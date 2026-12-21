@@ -56,28 +56,6 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * Writes what the agent showed since its last message before it uses the next tool, so the text stands where it was
-     * written, above that tool and above the messages that follow.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, OnDelivery>
-     */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
-    public function onToolRequested(HookCall $call): Generator
-    {
-        $told = $call->writtenTexts();
-
-        foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
-            $write = fn (): array => $this->run->origin()
-                ->flatMap(fn (RunOrigin $origin): Option => $this->shownBatchOf($chat->inbox_id, $origin, $told))
-                ->map(static fn (AtomicCommandBatch $batch): array => [$batch])
-                ->getOrElse([]);
-
-            yield new OnDelivery($write, otherwise: new Some($write));
-        }
-    }
-
-    /**
      * Writes the texts of the agent's turn, the closing words last, in the chat as the agent's message, once: the reply
      * of its turn when the agent may stop.
      *
@@ -150,40 +128,6 @@ final class ClosingWordsState extends ActorState
     private function batchOf(string $inboxId, string $words, bool $isTurnReply): AtomicCommandBatch
     {
         return new AtomicCommandBatch($this->writeOf($inboxId, $words, $isTurnReply));
-    }
-
-    /**
-     * The write of the texts of the run that stand in no message yet; none when there are none, or when a message cannot
-     * hold them.
-     *
-     * @param  string  $inboxId
-     * @param  RunOrigin  $origin
-     * @param  array<string, string>  $told  the texts the driver told of with its tool
-     * @return Option<AtomicCommandBatch>
-     */
-    private function shownBatchOf(string $inboxId, RunOrigin $origin, array $told): Option
-    {
-        return Option::fromValue(implode("\n\n", $this->texts->textsWith($origin, $told)))
-            ->filter(static fn (string $body): bool => mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT)
-            ->map(fn (string $body): AtomicCommandBatch => new AtomicCommandBatch(
-                $this->writeShown($inboxId, $body, $origin, $told),
-            ));
-    }
-
-    /**
-     * The command that writes the shown texts as the agent, which then stand in a message.
-     *
-     * @param  string  $inboxId
-     * @param  string  $body
-     * @param  RunOrigin  $origin
-     * @param  array<string, string>  $told
-     * @return Generator<int, CreateTerminalMessageCommand>
-     */
-    private function writeShown(string $inboxId, string $body, RunOrigin $origin, array $told): Generator
-    {
-        yield new CreateTerminalMessageCommand($this->actorId, $inboxId, CreateMessageData::new($body), [], false);
-
-        $this->texts->markWritten($origin, $told);
     }
 
     /**

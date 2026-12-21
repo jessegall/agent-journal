@@ -19,6 +19,11 @@ interface RunTextLog
     public function add(RunOrigin $origin, RunTextPieceData $piece): void;
 
     /**
+     * Adds the next lines of a text of the run without passing them on, as those who show it have them already.
+     */
+    public function keep(RunOrigin $origin, RunTextPieceData $piece): void;
+
+    /**
      * What the run wrote that stands in no message yet, a text at a time in the order they were written, without one that
      * holds an access key.
      *
@@ -45,6 +50,14 @@ interface RunTextLog
      * @param  array<string, string>  $told  by the driver's id of each
      */
     public function markWritten(RunOrigin $origin, array $told = []): void;
+
+    /**
+     * How much of each text of the run stands in a message already, in bytes, by the id of the text.
+     *
+     * @param  RunOrigin  $origin
+     * @return array<string, int>
+     */
+    public function lengthsInMessagesOf(RunOrigin $origin): array;
 
     /**
      * The words the turn closes with, without the start of them that stands in a message already.

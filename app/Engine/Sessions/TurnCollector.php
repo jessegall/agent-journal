@@ -31,6 +31,13 @@ final class TurnCollector implements DriverListener
     public array $refusedStopTexts = [];
 
     /**
+     * How much of each text of the turn stands in a message already, in bytes, by the id of the text.
+     *
+     * @var array<string, int>
+     */
+    public array $lengthsInMessages = [];
+
+    /**
      * The tokens the driver reported for the turn.
      */
     public int $usedTokens = 0;
@@ -229,7 +236,7 @@ final class TurnCollector implements DriverListener
     }
 
     /**
-     * Each text the agent wrote, without blanks and repeats. A driver that does not pass its words on gives those it wrote
+     * Each text the agent wrote that stands in no message yet, without blanks and repeats. A driver that does not pass its words on gives those it wrote
      * at a stop.
      *
      * @return list<string>
@@ -237,9 +244,19 @@ final class TurnCollector implements DriverListener
     private function writtenTexts(): array
     {
         $streamed = $this->texts->map(static fn (TurnTextStream $stream): array => $stream->replies())->getOrElse([]);
-        $texts = array_map(trim(...), [...$streamed, ...$this->refusedStopTexts, ...$this->finalText]);
+        $known = array_map(trim(...), $streamed);
+        $others = array_diff(array_map(trim(...), [...$this->refusedStopTexts, ...$this->finalText]), $known);
+        $texts = [...array_map($this->unwrittenPartOf(...), array_keys($streamed), $streamed), ...$others];
         $filled = array_filter($texts, static fn (string $text): bool => Option::fromValue($text)->isDefined());
 
         return array_values(array_unique($filled));
+    }
+
+    /**
+     * What the text holds after the part that stands in a message.
+     */
+    private function unwrittenPartOf(string $textId, string $text): string
+    {
+        return trim(substr($text, $this->lengthsInMessages[$textId] ?? 0));
     }
 }

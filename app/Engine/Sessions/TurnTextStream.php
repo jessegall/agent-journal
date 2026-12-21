@@ -49,9 +49,9 @@ final class TurnTextStream
     private array $words = [];
 
     /**
-     * The pieces of each reply text of the turn, by the number of the text.
+     * The pieces of each reply text of the turn, by the id of the text.
      *
-     * @var array<int, list<string>>
+     * @var array<string, list<string>>
      */
     private array $replyPieces = [];
 
@@ -98,7 +98,7 @@ final class TurnTextStream
         $this->words[] = $words;
 
         if ($this->isReplying()) {
-            $this->replyPieces[$this->number][] = $words;
+            $this->replyPieces[TurnTextPiece::idOfText($this->number)][] = $words;
         }
 
         if ($this->passedAt->diffInMilliseconds() >= self::GATHERED_MILLISECONDS) {
@@ -107,13 +107,13 @@ final class TurnTextStream
     }
 
     /**
-     * Every reply text of the turn as it was written, the one in hand last.
+     * Every reply text of the turn as it was written, by its id, the one in hand last.
      *
-     * @return list<string>
+     * @return array<string, string>
      */
     public function replies(): array
     {
-        return array_map(implode(?), array_values($this->replyPieces));
+        return array_map(implode(?), $this->replyPieces);
     }
 
     /**

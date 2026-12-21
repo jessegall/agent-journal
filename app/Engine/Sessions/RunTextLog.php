@@ -32,17 +32,13 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function add(RunOrigin $origin, RunTextPieceData $piece): void
     {
+        $this->keep($origin, $piece);
+
         $texts = $this->writtenIn($origin);
+        $text = $texts[$piece->textId];
+        $isInMessage = ($this->lengthsInMessagesOf($origin)[$piece->textId] ?? 0) === strlen($text);
 
-        $text = Option::fromArraysValue($texts, $piece->textId)
-            ->map(static fn (string $before): string => $before.$piece->words)
-            ->getOrElse($piece->words);
-
-        $texts[$piece->textId] = $text;
-
-        $this->cache->put(self::keyOf($origin), $texts, self::KEPT_SECONDS_LIMIT);
-
-        if ($this->isTold($origin, $piece->textId, $text) || ! MessageKeyFilter::allows($text)) {
+        if ($isInMessage || ! MessageKeyFilter::allows($text)) {
             return;
         }
 
@@ -55,6 +51,21 @@ final readonly class RunTextLog implements Contracts\RunTextLog
                 $receiver->receive($origin, $next);
             }
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function keep(RunOrigin $origin, RunTextPieceData $piece): void
+    {
+        $texts = $this->writtenIn($origin);
+
+        $texts[$piece->textId] = ($texts[$piece->textId] ?? '').$piece->words;
+
+        $this->cache->put(self::keyOf($origin), $texts, self::KEPT_SECONDS_LIMIT);
+
+        $this->noteTold($origin, $piece->textId, $texts[$piece->textId]);
     }
 
     /**
@@ -100,6 +111,15 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         $this->cache->put(self::toldKeyOf($origin), $known, self::KEPT_SECONDS_LIMIT);
 
         $this->forgetShown($origin);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function lengthsInMessagesOf(RunOrigin $origin): array
+    {
+        return $this->cache->get(self::lengthsKeyOf($origin), []);
     }
 
     /**
@@ -159,10 +179,10 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     }
 
     /**
-     * Whether the added text is one the driver told of before, which stands in a message then; the whole text is awaited
-     * no longer.
+     * Counts the added text as one that stands in a message when it is one the driver told of before; the whole text is
+     * awaited no longer.
      */
-    private function isTold(RunOrigin $origin, string $textId, string $text): bool
+    private function noteTold(RunOrigin $origin, string $textId, string $text): void
     {
         $told = $this->toldOf($origin);
 
@@ -172,7 +192,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         );
 
         if ($id === null) {
-            return false;
+            return;
         }
 
         $lengths = [...$this->lengthsInMessagesOf($origin), $textId => strlen($text)];
@@ -182,8 +202,6 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         if ($told[$id] === trim($text)) {
             $this->cache->put(self::toldKeyOf($origin), [...$told, $id => ''], self::KEPT_SECONDS_LIMIT);
         }
-
-        return true;
     }
 
     /**
@@ -215,17 +233,6 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private function writtenIn(RunOrigin $origin): array
     {
         return $this->cache->get(self::keyOf($origin), []);
-    }
-
-    /**
-     * How much of each text stands in a message already, in bytes, by the driver's own id of the text.
-     *
-     * @param  RunOrigin  $origin
-     * @return array<string, int>
-     */
-    private function lengthsInMessagesOf(RunOrigin $origin): array
-    {
-        return $this->cache->get(self::lengthsKeyOf($origin), []);
     }
 
     /**

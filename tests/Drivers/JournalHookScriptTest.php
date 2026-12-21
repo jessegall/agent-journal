@@ -261,7 +261,7 @@ final class JournalHookScriptTest extends EngineTestCase
             ]),
             $line([
                 'type' => 'tool_use',
-                'id' => 'tool-1',
+                'id' => 'toolu_1',
             ]),
             '',
         ]));
@@ -270,7 +270,7 @@ final class JournalHookScriptTest extends EngineTestCase
 
         $payload = json_encode([
             'hook_event_name' => 'PreToolUse',
-            'tool_use_id' => 'tool-1',
+            'tool_use_id' => 'toolu_1',
             'transcript_path' => $transcript,
         ], JSON_THROW_ON_ERROR);
 

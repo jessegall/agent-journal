@@ -63,4 +63,32 @@ final class TurnCollectorTest extends EngineTestCase
 
         $this->assertSame(implode("\n\n", $texts), $collector->reply()->get());
     }
+
+    public function test_what_stands_in_a_message_already_is_left_out_of_the_reply(): void
+    {
+        $collector = new TurnCollector();
+
+        $collector->openRun(new RunOrigin('run', 'actor', 'inbox:chat'), []);
+
+        foreach (['I look.', 'It is there. I go on.'] as $text) {
+            $collector->startText(DriverTextType::Reply);
+            $collector->addWords($text);
+        }
+
+        $collector->output(new DriverOutput(DriverOutputType::TurnCompleted, new Some('It is there. I go on.')));
+
+        $collector->lengthsInMessages = [
+            'text-1' => 7,
+            'text-2' => 12,
+        ];
+
+        $this->assertSame('I go on.', $collector->reply()->get());
+
+        $collector->lengthsInMessages = [
+            'text-1' => 7,
+            'text-2' => 21,
+        ];
+
+        $this->assertTrue($collector->reply()->isEmpty());
+    }
 }

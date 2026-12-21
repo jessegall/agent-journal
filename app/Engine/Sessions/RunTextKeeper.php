@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions;
+
+use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Sessions\Contracts\RunTextLog;
+use App\Engine\Sessions\Contracts\TurnTextReceiver;
+use App\Engine\Sessions\Data\RunTextPieceData;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnTextPiece;
+use Override;
+
+/**
+ * Keeps what the agent replies in a turn the journal runs itself in the log of its run, so the hook of the next tool,
+ * which another process handles, can write it as a message.
+ */
+final readonly class RunTextKeeper implements TurnTextReceiver
+{
+    public function __construct(private RunTextLog $texts) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function receive(RunOrigin $origin, TurnTextPiece $piece): void
+    {
+        if ($piece->type->is(DriverTextType::Reply)) {
+            $this->texts->keep($origin, RunTextPieceData::new($piece->textId(), $piece->position - 1, $piece->words));
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function forget(RunOrigin $origin): void
+    {
+        $this->texts->clear($origin);
+    }
+}

@@ -113,16 +113,6 @@ final readonly class AppServerMessage
     private const array WORDS = ['params', 'delta'];
 
     /**
-     * What an agent message is for.
-     */
-    private const array ITEM_PHASE = ['params', 'item', 'phase'];
-
-    /**
-     * The phase of a message in which the agent says what it is doing, before its answer.
-     */
-    private const string COMMENTARY = 'commentary';
-
-    /**
      * The limits of the account's subscription changed.
      */
     private const string LIMITS_UPDATED = 'account/rateLimits/updated';
@@ -200,8 +190,8 @@ final readonly class AppServerMessage
     }
 
     /**
-     * The type of the text the agent starts writing: what it says it is doing counts as thinking; none when the message
-     * starts no text.
+     * The type of the text the agent starts writing, what it says it is doing included; none when the message starts no
+     * text.
      *
      * @return Option<DriverTextType>
      */
@@ -210,10 +200,7 @@ final readonly class AppServerMessage
         $startsText = $this->line->isTextAt(self::ITEM_STARTED, self::METHOD)
             && $this->line->isTextAt(self::AGENT_ITEM_TYPE, ...self::ITEM_TYPE);
 
-        $isCommentary = $this->line->isTextAt(self::COMMENTARY, ...self::ITEM_PHASE);
-        $type = $isCommentary ? DriverTextType::Thinking : DriverTextType::Reply;
-
-        return Option::when($startsText, $type);
+        return Option::when($startsText, DriverTextType::Reply);
     }
 
     /**
