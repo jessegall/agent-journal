@@ -12,12 +12,15 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\Accounts\ShareAccountController;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Requests\DialogRequest;
 use App\Models\User;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Http\Dialogs\AccountPeopleDialog;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -63,6 +66,33 @@ final class ShareAccountControllerTest extends EngineTestCase
         $this->share(isAllowed: true);
 
         $this->assertTrue($this->mayUse($this->grace));
+    }
+
+    public function test_the_choices_of_the_dialog_share_the_account(): void
+    {
+        $dialog = $this->dialog();
+
+        $this->assertFalse($dialog['isForEveryone']);
+        $this->assertSame([false, true], array_column($dialog['people'][0]['choices'], 'isCurrent'));
+
+        $this->post($dialog['people'][0]['choices'][0]['action']['href']);
+
+        $this->assertTrue($this->mayUse($this->grace));
+        $this->assertSame([true, false], array_column($this->dialog()['people'][0]['choices'], 'isCurrent'));
+
+        $this->post($dialog['everyone']['choices'][0]['action']['href']);
+
+        $this->assertTrue($this->dialog()['isForEveryone']);
+    }
+
+    public function test_only_its_owner_opens_the_dialog(): void
+    {
+        $this->share(isAllowed: true, user: $this->grace);
+
+        $this->withExceptionHandling()->actingAs($this->grace)->get('/accounts', [
+            DialogRequest::DIALOG => $this->dialogReference()->key,
+            DialogRequest::RECORD => $this->accountId,
+        ])->assertNotFound();
     }
 
     public function test_nobody_else_chooses_who_may_use_it(): void
@@ -142,6 +172,27 @@ final class ShareAccountControllerTest extends EngineTestCase
         $values = ['isAllowed' => (int) $isAllowed, ...($user === null ? [] : ['user' => $user->id])];
 
         $this->actingAs($this->ada)->from('/accounts')->post($this->address(), $values)->assertRedirect('/accounts');
+    }
+
+    private function dialogReference(): DialogReferenceData
+    {
+        return DialogReferenceData::forRecord(AccountPeopleDialog::class, $this->accountId);
+    }
+
+    /**
+     * What the dialog shows its owner.
+     *
+     * @return array<string, mixed>
+     */
+    private function dialog(): array
+    {
+        $content = [];
+
+        $this->assertDialog('/accounts', $this->dialogReference(), static function (AssertableInertia $page) use (&$content): void {
+            $content = $page->toArray()['props']['dialog'];
+        });
+
+        return $content;
     }
 
     private function address(): string

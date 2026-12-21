@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Attributes\ContextMenu;
@@ -27,6 +28,7 @@ use Override;
  * that is gone or that somebody else manages.
  */
 #[ContextMenu(self::KEY)]
+#[Dialog(AccountPeopleDialog::class)]
 final readonly class AccountMenu implements LazyMenu
 {
     /**
