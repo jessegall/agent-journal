@@ -10,6 +10,8 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
@@ -144,7 +146,21 @@ final readonly class TasksDomain implements Domain
     #[Override]
     public function settings(): array
     {
-        return [];
+        return [
+            SettingDeclaration::number(
+                TasksRootState::EDITS_BEFORE_LOG,
+                __('tasks.settings.edits_before_log.label'),
+                __('tasks.settings.edits_before_log.description'),
+                20,
+                __('tasks.settings.edits_before_log.unit'),
+            ),
+            SettingDeclaration::switch(
+                TasksRootState::AGENTS_CHOOSE,
+                __('tasks.settings.agents_choose.label'),
+                __('tasks.settings.agents_choose.description'),
+                SettingGroup::Domain,
+            ),
+        ];
     }
 
     /**

@@ -75,7 +75,7 @@ final class TaskLog extends ChildModel
 
         $log->save();
 
-        $log->raise(new TaskLogCreated($task->id, $log->id));
+        $log->raise(new TaskLogCreated($task->id, $task->actor_id, $log->id));
 
         return $log;
     }

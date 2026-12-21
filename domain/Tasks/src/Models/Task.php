@@ -162,7 +162,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $this->fillFromData($data, $this->changedValueOf(...));
         $this->save();
-        $this->raise(new TaskUpdated($this->id, $this->status, $this->hasEnded()));
+        $this->raise(new TaskUpdated($this->id, $this->actor_id, $this->status, $this->hasEnded()));
     }
 
     /**

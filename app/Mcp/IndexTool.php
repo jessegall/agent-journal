@@ -52,12 +52,16 @@ abstract class IndexTool extends JournalTool
 
         $this->filterOf($request->string('filter')->toString())->filter($query);
 
+        $itemOf = $this->identifiedItemOf(...);
+
         foreach ($this->numberIn($request) as $number) {
             $query->scopes([self::NUMBER_SCOPE => $number]);
+
+            $itemOf = fn (Model $record): array => [...$this->identifiedItemOf($record), ...$this->detailsOf($record)];
         }
 
         $records = $query->paginate(self::pageSizeOf($request), ['*'], 'page', $page);
-        $items = array_map($this->identifiedItemOf(...), $records->items());
+        $items = array_map($itemOf, $records->items());
 
         return Response::json([
             'items' => $items,
@@ -133,6 +137,17 @@ abstract class IndexTool extends JournalTool
      * @return array<string, mixed>
      */
     abstract protected function itemOf(Model $record): array;
+
+    /**
+     * What an agent reads besides of the one record it asked for by its number, such as the brief of a task.
+     *
+     * @param  TModel  $record
+     * @return array<string, mixed>
+     */
+    protected function detailsOf(Model $record): array
+    {
+        return [];
+    }
 
     /**
      * The filters the tool narrows by, the one it uses unless another is requested first.

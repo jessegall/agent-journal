@@ -11,5 +11,5 @@ use Domain\Tasks\Enums\TaskStatus;
  */
 final readonly class TaskUpdated implements TaskEvent
 {
-    public function __construct(public string $taskId, public TaskStatus $status, public bool $hasEnded) {}
+    public function __construct(public string $taskId, public string $actorId, public TaskStatus $status, public bool $hasEnded) {}
 }

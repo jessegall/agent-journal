@@ -35,6 +35,16 @@ final class IndexTasksToolTest extends EngineTestCase
             ->assertDontSee('"title":"Third"');
     }
 
+    public function test_a_task_asked_for_by_its_number_comes_with_its_brief(): void
+    {
+        $this->actor();
+
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix it', brief: 'It drops.')));
+
+        JournalServer::tool(IndexTasksTool::class, [])->assertDontSee('It drops.');
+        JournalServer::tool(IndexTasksTool::class, ['number' => $task->number])->assertSee('"brief":"It drops."');
+    }
+
     public function test_the_done_filter_lists_only_the_tasks_that_ended(): void
     {
         $this->actor();

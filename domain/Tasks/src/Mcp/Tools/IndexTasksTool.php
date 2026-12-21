@@ -39,6 +39,15 @@ final class IndexTasksTool extends IndexTool
     }
 
     #[Override]
+    protected function detailsOf(Model $record): array
+    {
+        return [
+            'brief' => $record->brief->getOrElse(null),
+            'outcome' => $record->outcome->getOrElse(null),
+        ];
+    }
+
+    #[Override]
     protected function filterType(): string
     {
         return TaskListFilter::class;

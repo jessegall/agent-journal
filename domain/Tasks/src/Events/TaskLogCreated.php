@@ -9,5 +9,5 @@ namespace Domain\Tasks\Events;
  */
 final readonly class TaskLogCreated implements TaskEvent
 {
-    public function __construct(public string $taskId, public string $logId) {}
+    public function __construct(public string $taskId, public string $actorId, public string $logId) {}
 }

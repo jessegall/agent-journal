@@ -45,6 +45,8 @@ hasTopBar: boolean,
 export type CreateTaskData = {
 readonly title: string,
 readonly brief: string | null,
+readonly priority: number,
+readonly complexity: string | null,
 };
 export type CreateTaskLogData = {
 readonly text: string,
@@ -120,6 +122,7 @@ readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
 };
+export type TaskPriority = 10 | 20 | 30 | 40;
 export type TaskReaderData = {
 readonly title: string,
 readonly icon?: Icon,
@@ -152,6 +155,8 @@ readonly title: string,
 readonly brief: string | null,
 readonly status: TaskStatus,
 readonly outcome: string | null,
+readonly priority: number,
+readonly complexity: number | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly lastLog: TaskLogResource | null,
@@ -216,4 +221,6 @@ readonly title?: string,
 readonly brief?: string,
 readonly status?: TaskStatus,
 readonly outcome?: string,
+readonly priority?: number,
+readonly complexity?: number,
 };

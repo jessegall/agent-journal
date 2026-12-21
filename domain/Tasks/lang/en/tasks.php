@@ -96,7 +96,7 @@ return [
     'mcp.tools.create_log.text.description' => 'Where the work stands.',
     'mcp.tools.delete.description' => 'Deletes a task with its log.',
     'mcp.tools.delete.task.description' => 'The id of the task.',
-    'mcp.tools.index.description' => 'Lists the tasks a page at a time, newest first, with their id, number, title, status, priority and complexity.',
+    'mcp.tools.index.description' => 'Lists the tasks a page at a time, newest first, with their id, number, title, status, priority and complexity. With a number it gives that one task with its brief and outcome.',
     'mcp.tools.update.brief.description' => 'The new brief.',
     'mcp.tools.update.description' => 'Changes a task\'s title, brief, status, outcome, priority or complexity; what is left out stays.',
     'mcp.tools.update.outcome.description' => 'What was done, when the status ends the task.',
@@ -157,6 +157,13 @@ return [
     'scripting.task_created_payload.number' => 'The number of the task.',
     'scripting.task_created_payload.status' => 'The status of the task, such as Journal.Tasks.Enums.Status.Open.',
     'scripting.task_created_payload.title' => 'The title of the task.',
+
+    // ----------[ Settings ]----------
+    'settings.agents_choose.description' => 'Off: once an agent finished a task and works on no other, the journal starts its next one, the highest priority first. On: the agent picks one itself.',
+    'settings.agents_choose.label' => 'Agents choose their next task themselves',
+    'settings.edits_before_log.description' => 'An agent that edited this often without a log line on its task is asked for one, and held a little later.',
+    'settings.edits_before_log.label' => 'Ask for a log line after',
+    'settings.edits_before_log.unit' => 'edits',
 
     // ----------[ Status ]----------
 
