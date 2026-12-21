@@ -54,6 +54,14 @@ abstract class ToolMark
     }
 
     /**
+     * Whether the line stands in the chat itself, such as Task created; any other is folded among the steps of its turn.
+     */
+    public function isInline(): bool
+    {
+        return false;
+    }
+
+    /**
      * The class that writes the mark; none for a line written at the request itself.
      *
      * @return Option<class-string>

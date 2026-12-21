@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Jobs;
 
 use App\Engine\Bus\CommandBus;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
+use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Models\DockItem;
@@ -15,6 +17,7 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Jobs\UndockTask;
+use Domain\Tasks\Models\Task;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -26,7 +29,7 @@ final class UndockTaskTest extends EngineTestCase
     public function test_deleted_tasks_leave_the_dock_also_when_their_cards_are_pinned(): void
     {
         $inboxId = $this->workingChat();
-        $taskIds = [$this->createTask(), $this->createTask()];
+        $taskIds = [$this->dockedTask($inboxId), $this->dockedTask($inboxId)];
         $pinned = DockItem::query()->openIn($inboxId)->firstOrFail();
 
         $data = UpdateDockItemData::new($pinned->version, DockItemPinData::from(['isPinned' => true]));
@@ -43,7 +46,7 @@ final class UndockTaskTest extends EngineTestCase
     public function test_without_chat_a_task_is_deleted_and_its_card_left_alone(): void
     {
         $chatId = $this->workingChat();
-        $taskId = $this->createTask();
+        $taskId = $this->dockedTask($chatId);
 
         $this->switchOff(ChatDomain::class);
 
@@ -54,11 +57,15 @@ final class UndockTaskTest extends EngineTestCase
     }
 
     /**
-     * Makes a task, which is docked in the chat the actor works in, and gives back its id.
+     * Makes a task, docks it in the chat, and gives back its id.
      */
-    private function createTask(): string
+    private function dockedTask(string $chatId): string
     {
-        return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix', brief: 'It drops.')))->id;
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix', brief: 'It drops.')));
+
+        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Task::class, $task->id));
+
+        return $task->id;
     }
 
     /**

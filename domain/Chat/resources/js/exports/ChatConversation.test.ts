@@ -75,7 +75,16 @@ function list(items: ChatEntryData[] = []): ChatEntryListData {
 }
 
 function entry(id: string, type: ChatEntryData["type"], given: Partial<ChatEntryData> = {}): ChatEntryData {
-    const base = { id, type, position: id, replyTo: null, card: null, at: "2026-12-12T10:00:00Z", text: id };
+    const base = {
+        id,
+        type,
+        position: id,
+        replyTo: null,
+        card: null,
+        href: null,
+        at: "2026-12-12T10:00:00Z",
+        text: id,
+    };
 
     return { ...base, ...given } as ChatEntryData;
 }
@@ -313,6 +322,36 @@ it("never folds a compaction into the marks around it", () => {
     const shown = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn").marks.length);
 
     expect(shown).toEqual([1, 1, 1]);
+});
+
+it("shows a line that stands in the chat itself between the steps, and never among them", () => {
+    const entries = [
+        entry("x1", "mark"),
+        entry("x2", "mark"),
+        entry("x3", "mark", { isInline: true }),
+        entry("x4", "mark", { isInline: true }),
+        entry("x5", "mark"),
+    ];
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list(entries) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    const shown = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn").marks.length);
+
+    expect(shown).toEqual([2, 1, 1, 1]);
+});
+
+it("opens the record of a line beside the chat in place of a dialog", async () => {
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([entry("x1", "mark", { isInline: true, href: "/chats/i1/tasks/t1" })]) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    await page.findComponent(ChatTurn).vm.$emit("openMark", "x1");
+
+    expect(visit).toHaveBeenCalledWith("/chats/i1/tasks/t1", { preserveScroll: true, preserveState: true });
+    expect(useDialog().opened.value).toBeFalsy();
 });
 
 it("opens the dialog of the mark that is chosen", async () => {

@@ -19,6 +19,7 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordNumberWriter;
+use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -44,6 +45,7 @@ final readonly class ChatEntryReader
         private InboxesApi $inboxes,
         private MarkRegistry $marks,
         private RecordNumberWriter $numbers,
+        private RecordPanelRegistry $panels,
     ) {}
 
     /**
@@ -126,7 +128,7 @@ final readonly class ChatEntryReader
             ->all();
 
         $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
-        $records = $marks->flatMap(static fn (ChatMark $mark): array => [...$mark->record()])->values()->all();
+        $records = $marks->flatMap(static fn (ChatMark $mark): array => [...$mark->record(), ...$mark->openedRecord()])->values()->all();
         $authorsByActorId = $this->authorsOf($actorIds);
         $viewerId = $viewer->actorId();
         $isAgentAway = $this->chatAgents->isAgentAway($inbox);
@@ -143,6 +145,7 @@ final readonly class ChatEntryReader
             $this->marks,
             $shownTexts,
             $isMember,
+            $this->panels,
         );
     }
 

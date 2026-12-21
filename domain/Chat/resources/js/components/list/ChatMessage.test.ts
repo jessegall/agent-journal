@@ -71,6 +71,8 @@ const agentMessage: ChatEntryData = {
     position: "2026-12-11T10:00:00.000000Z,01JAAAAAAAAAAAAAAAAAAAAAAA",
     reactions: [],
     isBoundary: false,
+    isInline: false,
+    href: null,
     textBlocks: [],
     dialogHeight: null,
 };

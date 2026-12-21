@@ -45,6 +45,12 @@ final class SavedMemoryMark extends ToolMark
     }
 
     #[Override]
+    public function isInline(): bool
+    {
+        return true;
+    }
+
+    #[Override]
     public function writer(): Option
     {
         return new Some(MarkMemory::class);

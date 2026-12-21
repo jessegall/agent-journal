@@ -77,6 +77,10 @@ return [
 
     'list_item.from_task.label' => 'Task :number · :title',
 
+    // ----------[ Mark ]----------
+
+    'mark.created' => 'Task created',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.brief.description' => 'What to do and when it is done.',

@@ -70,6 +70,8 @@ use Override;
  * @property ClearableOption<string> $process_id
  * @property ClearableOption<string> $preview
  * @property ClearableOption<string> $snapshot
+ * @property bool $is_inline
+ * @property ClearableOption<string> $opened_record
  * @property-read Inbox $inbox
  * @property-read Process|null $process
  * @property-read Message|null $replyMessage
@@ -140,6 +142,8 @@ final class ChatMark extends RootModel
             'process_id' => ClearableOption::class,
             'preview' => ClearableOption::class,
             'snapshot' => ClearableOption::class,
+            'is_inline' => 'boolean',
+            'opened_record' => ClearableOption::class,
         ];
     }
 
@@ -207,6 +211,8 @@ final class ChatMark extends RootModel
         $mark->process_id = $write->processId;
         $mark->preview = $write->preview;
         $mark->snapshot = $write->snapshot;
+        $mark->is_inline = $write->isInline;
+        $mark->opened_record = $write->openedRecord->map(self::textOf(...));
 
         return $mark->saveAsNew();
     }
@@ -274,6 +280,16 @@ final class ChatMark extends RootModel
         }
 
         return new Some(RecordReference::fromText($this->subject));
+    }
+
+    /**
+     * The record the line opens; none for a line that opens its dialog.
+     *
+     * @return Option<RecordReference>
+     */
+    public function openedRecord(): Option
+    {
+        return $this->opened_record->map(RecordReference::fromText(...));
     }
 
     /**
@@ -591,6 +607,14 @@ final class ChatMark extends RootModel
         };
     }
 
+    /**
+     * The reference as its column holds it.
+     */
+    private static function textOf(RecordReference $record): string
+    {
+        return $record->toText();
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -654,6 +678,8 @@ final class ChatMark extends RootModel
             'occurrence',
             'process_id',
             'preview',
+            'is_inline',
+            'opened_record',
             'created_at',
             'updated_at',
         ]);

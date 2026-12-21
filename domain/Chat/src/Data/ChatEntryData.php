@@ -67,6 +67,8 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  string  $at
      * @param  list<TextBlockData>  $textBlocks  the parts of a message's text when it holds a code block; none otherwise
      * @param  Option<DialogHeight>  $dialogHeight  how high the dialog of a mark opens; none for any other entry
+     * @param  bool  $isInline  whether a mark stands in the chat itself, outside the folded steps
+     * @param  Option<string>  $href  the address of the record a mark opens beside the chat; none for one with a dialog
      */
     public function __construct(
         #[Ulid]
@@ -94,6 +96,8 @@ final class ChatEntryData extends JournalData implements Contextual
         #[DataCollectionOf(TextBlockData::class)]
         public readonly array $textBlocks = [],
         public readonly Option $dialogHeight = new None(),
+        public readonly bool $isInline = false,
+        public readonly Option $href = new None(),
     ) {}
 
     /**
@@ -160,6 +164,8 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  list<ChatMarkDetailData>  $details
      * @param  bool  $isBoundary
      * @param  DialogHeight  $dialogHeight
+     * @param  bool  $isInline
+     * @param  Option<string>  $href
      * @return self
      */
     public static function ofMark(
@@ -174,6 +180,8 @@ final class ChatEntryData extends JournalData implements Contextual
         array $details,
         bool $isBoundary,
         DialogHeight $dialogHeight,
+        bool $isInline,
+        Option $href,
     ): self {
         $html = e($text);
         $shownIcon = new Some($icon);
@@ -202,6 +210,8 @@ final class ChatEntryData extends JournalData implements Contextual
             $isBoundary,
             [],
             new Some($dialogHeight),
+            $isInline,
+            $href,
         );
     }
 

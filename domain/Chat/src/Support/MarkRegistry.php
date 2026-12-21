@@ -188,6 +188,8 @@ final readonly class MarkRegistry
             $preview,
             self::processIdOf($source),
             $snapshot,
+            $content->openedRecord,
+            $toolMark->isInline(),
         );
     }
 

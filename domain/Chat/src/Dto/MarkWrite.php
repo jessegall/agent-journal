@@ -6,6 +6,7 @@ namespace Domain\Chat\Dto;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\MarkStep;
@@ -27,6 +28,8 @@ final readonly class MarkWrite
      * @param  Option<string>  $preview  the safe muted words beside the line; none for a bare line
      * @param  Option<string>  $processId  the process the mark shows; none for any other mark
      * @param  Option<string>  $snapshot  the sealed content; none for a mark of public facts only
+     * @param  Option<RecordReference>  $openedRecord  the record the line opens; none for a line that opens its dialog
+     * @param  bool  $isInline  whether the line stands in the chat itself, outside the folded steps
      */
     public function __construct(
         public RunOrigin $origin,
@@ -39,6 +42,8 @@ final readonly class MarkWrite
         public Option $preview = new None(),
         public Option $processId = new None(),
         public Option $snapshot = new None(),
+        public Option $openedRecord = new None(),
+        public bool $isInline = false,
     ) {}
 
     /**

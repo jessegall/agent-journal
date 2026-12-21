@@ -20,6 +20,8 @@ function ownMessage(state: ChatEntryData["delivery"]["state"], label: string): C
         type: "message",
         isByViewer: true,
         isBoundary: false,
+        isInline: false,
+        href: null,
         card: null,
         text: "Run the tests",
         delivery: { state, label, isRead: false },

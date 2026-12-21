@@ -226,6 +226,7 @@ readonly endsOptionsAtDoubleDash: boolean,
 readonly acceptsNumericOptions: boolean,
 readonly tools: string[],
 readonly acceptsUnlistedOptions: boolean,
+readonly runsUnseenSource: boolean,
 };
 export type ClassificationRuleSet = {
 readonly programs: Record<string, ProgramRuleSet>,
@@ -244,6 +245,10 @@ export type CodexLogin = {
 readonly tokens: Record<string, any>,
 };
 export type CommandData = object;
+export type CommandGroup = {
+readonly subcommand: string,
+readonly options: KnownOption[],
+};
 export type CommandListNode = {
 readonly items: NodeSequence,
 };
@@ -1565,6 +1570,8 @@ export type ProcessStatus = 'running' | 'finished' | 'stopped';
 export type ProgramRuleSet = {
 readonly spellings: string[],
 readonly rules: ClassificationRule[],
+readonly leadingOptions: KnownOption[],
+readonly groups: CommandGroup[],
 };
 export type PublicationDelivery = {
 readonly requestNumber: number,
@@ -2573,4 +2580,5 @@ readonly options: KnownOption[],
 readonly takesAssignments: boolean,
 readonly leadingOperands: number,
 readonly runsEchoWithoutCommand: boolean,
+readonly subcommands: string[],
 };

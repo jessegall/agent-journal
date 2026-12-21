@@ -5,6 +5,7 @@ import uploads from './uploads'
 import tasks4ff2c7 from './tasks'
 import plansDaef78 from './plans'
 import documentsC2fd24 from './documents'
+import questions21d3d2 from './questions'
 /**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
 * @route '/chats'
@@ -1153,7 +1154,7 @@ const chats = {
     tasks: Object.assign(tasks, tasks4ff2c7),
     plans: Object.assign(plans, plansDaef78),
     documents: Object.assign(documents, documentsC2fd24),
-    questions: Object.assign(questions, questions),
+    questions: Object.assign(questions, questions21d3d2),
 }
 
 export default chats

@@ -6,6 +6,7 @@ namespace Domain\Chat\Contracts;
 
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -33,6 +34,7 @@ interface ChatApi extends DomainApi
      * @param  string  $key
      * @param  string  $preview  what anyone in the chat reads of it
      * @param  array<string, mixed>  $payload
+     * @param  Option<RecordReference>  $openedRecord  the record the line opens in place of a dialog; none for a dialog
      * @return void
      */
     public function mark(
@@ -43,6 +45,7 @@ interface ChatApi extends DomainApi
         string $key,
         string $preview,
         array $payload = [],
+        Option $openedRecord = new None(),
     ): void;
 
     /**

@@ -18,6 +18,7 @@ use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
+use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -36,6 +37,7 @@ final readonly class ChatEntryFactory
      * @param  MarkRegistry  $marks
      * @param  array<string, string>  $shownTexts  the text each message shows, by its id
      * @param  bool  $isMember  whether the viewer is in the chat
+     * @param  RecordPanelRegistry  $panels
      */
     public function __construct(
         private array $authorsByActorId,
@@ -46,6 +48,7 @@ final readonly class ChatEntryFactory
         private MarkRegistry $marks,
         private array $shownTexts,
         private bool $isMember,
+        private RecordPanelRegistry $panels,
     ) {}
 
     /**
@@ -210,7 +213,22 @@ final readonly class ChatEntryFactory
             $details,
             $isBoundary,
             $dialogHeight,
+            $mark->is_inline,
+            $this->addressOf($mark),
         );
+    }
+
+    /**
+     * The address that opens the record of the mark beside the chat; none for a mark of no record or one that is gone.
+     *
+     * @param  ChatMark  $mark
+     * @return Option<string>
+     */
+    private function addressOf(ChatMark $mark): Option
+    {
+        return $mark->openedRecord()
+            ->filter(fn (RecordReference $record): bool => $this->cardOf($record)->isDefined())
+            ->flatMap($this->panels->addressOf($mark->inbox_id, ?));
     }
 
     /**

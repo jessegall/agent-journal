@@ -285,7 +285,11 @@ function quote(entry: ChatEntryData): void {
 }
 
 function isStepAfter(previous: ChatEntryData, entry: ChatEntryData): boolean {
-    return previous.type === "mark" && entry.type === "mark" && !previous.isBoundary && !entry.isBoundary;
+    return isStep(previous) && isStep(entry);
+}
+
+function isStep(entry: ChatEntryData): boolean {
+    return entry.type === "mark" && !entry.isBoundary && !entry.isInline;
 }
 
 function isOthersMessage(entry: ChatEntryData): boolean {
@@ -300,6 +304,12 @@ function openMark(id: string): void {
     const found = shownEntries.value.find((entry) => entry.id === id);
 
     if (!found) return;
+
+    if (found.href !== null) {
+        router.visit(found.href, { preserveScroll: true, preserveState: true });
+
+        return;
+    }
 
     const markOf = () => shownEntries.value.find((entry) => entry.id === id) ?? found;
 
