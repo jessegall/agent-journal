@@ -6,9 +6,7 @@ namespace App\Http\Pages\Users;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\UserBelongingsReader;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
 use App\Http\Data\UserItemData;
 use App\Http\Data\UsersData;
@@ -63,8 +61,8 @@ final readonly class UsersDataResolver implements PageResolver
             'joinedOn' => Option::fromValue($user->joined_at?->isoFormat('D MMMM YYYY')),
             'belongings' => $belongings,
             'joinHref' => $this->joinHrefOf($user),
-            'changeRole' => $isOther ? new Some($this->changeRole($user)) : new None(),
-            'delete' => $isOther ? new Some($this->delete($user, $belongings)) : new None(),
+            'changeRole' => Option::when($isOther, fn() => $this->changeRole($user)),
+            'delete' => Option::when($isOther, fn() => $this->delete($user, $belongings)),
         ]);
     }
 
@@ -84,7 +82,7 @@ final readonly class UsersDataResolver implements PageResolver
      */
     private function joinHrefOf(User $user): Option
     {
-        return $user->hasJoined() ? new None() : new Some($this->links->to($user));
+        return Option::when(!$user->hasJoined(), fn() => $this->links->to($user));
     }
 
     /**

@@ -14,7 +14,6 @@ use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
@@ -166,7 +165,7 @@ final readonly class KeptDriverLauncher
 
         $connection = new SocketConnection($socket);
 
-        return self::isOpen($connection) ? new Some($connection) : new None();
+        return Option::when(self::isOpen($connection), $connection);
     }
 
     /**
