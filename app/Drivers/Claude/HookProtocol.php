@@ -19,6 +19,12 @@ use Override;
 final readonly class HookProtocol extends JsonHookProtocol
 {
     /**
+     * How long Claude waits for a command: one that takes longer goes on in the background, and Claude goes on by itself
+     * when it ends.
+     */
+    private const int FOREGROUND_MILLISECONDS = 30_000;
+
+    /**
      * What a prompt holds when Claude put a notice of its own in it.
      */
     private const string NOTICE_MARK = '<system-reminder>';
@@ -187,6 +193,7 @@ final readonly class HookProtocol extends JsonHookProtocol
         $input = [
             ...$call->payload['tool_input'],
             'command' => $response->shellCommand->get(),
+            'timeout' => self::FOREGROUND_MILLISECONDS,
         ];
 
         return [

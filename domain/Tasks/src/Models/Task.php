@@ -240,7 +240,10 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             return $this->status->label();
         }
 
-        return implode(' · ', [$this->status->label(), TaskPriority::labelOf($this->priority)]);
+        $priority = TaskPriority::tryFrom($this->priority)?->label()
+            ?? __('tasks.priority.numbered', ['number' => $this->priority]);
+
+        return implode(' · ', [$this->status->label(), $priority]);
     }
 
     /**

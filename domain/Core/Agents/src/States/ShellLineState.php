@@ -28,6 +28,8 @@ use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\ShellLineRewrite;
 use App\Engine\States\StartWithHook;
+use App\Engine\States\StateResponse;
+use Domain\Core\Agents\Support\ShellLineRefusal;
 use Generator;
 
 /**
@@ -55,18 +57,25 @@ final class ShellLineState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Rewrites a requested shell line so each segment that runs a command runs inside the wrapper, keeps those
+     * Refuses a line that waits, or that belongs in a process. Any other line it rewrites so each segment that runs a command runs inside the wrapper, keeps those
      * segments, and gives the agent each segment without a rule to classify. A line of a subagent runs as it is, as its
      * commands do not show in the chat.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand|StartWithHook>
+     * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand|StartWithHook|StateResponse>
      */
     #[Hook(HookType::ToolRequested, includesSubagents: false)]
     public function onToolRequested(HookCall $call): Generator
     {
         foreach ($call->shellCall as $shell) {
             $line = $this->reader->read($shell->command, ShellDialect::Bash);
+            $refusal = ShellLineRefusal::reasonFor($line, $this->classifier->classify($line));
+
+            foreach ($refusal as $reason) {
+                yield StateResponse::deny($reason);
+
+                return;
+            }
 
             if ($this->runsRewrittenShellLines()) {
                 yield from $this->wrapped($shell, $line, $call->workingFolder());

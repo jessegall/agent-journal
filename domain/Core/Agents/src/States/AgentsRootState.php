@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
+use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -21,6 +22,8 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Overview\AgentOverview;
 use Domain\Core\Agents\Support\ShownTextWriter;
@@ -178,6 +181,32 @@ final class AgentsRootState extends ActorState
             'title' => $event->title,
             'inboxId' => $event->inboxId,
         ], $this->actorId);
+    }
+
+    /**
+     * Tells the agent that a process it started ended, and starts it again for that when it is idle.
+     *
+     * @param  BackgroundProcessEnded  $event
+     * @return Generator<mixed, ReplyToNotice>
+     */
+    public function onBackgroundProcessEnded(BackgroundProcessEnded $event): Generator
+    {
+        if ($event->actorId !== $this->actorId) {
+            return;
+        }
+
+        $values = [
+            'name' => $event->name,
+            'process' => $event->processId,
+        ];
+
+        $notice = $event->exitCode
+            ->map(static fn (int $code): string => __('agents.prompts.process_ended', [...$values, 'code' => $code]))
+            ->getOrElse(__('agents.prompts.process_stopped', $values));
+
+        foreach (InboxSubject::inboxIdOf($event->subject) as $inboxId) {
+            yield new ReplyToNotice($this->actorId, $inboxId, $notice);
+        }
     }
 
     // ----------[ Internals ]----------

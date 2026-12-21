@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Support;
+
+use App\Engine\Options\Option;
+use App\Engine\Shell\Classifying\Dto\LineClassification;
+use App\Engine\Shell\Classifying\Dto\SegmentClassification;
+use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Parsing\Dto\ShellLine;
+
+/**
+ * Why an agent may not run a line in its shell: it waits there, or it runs a test, a check or a build, which belong in a
+ * process the user can follow and that tells the agent when it ends.
+ */
+final readonly class ShellLineRefusal
+{
+    /**
+     * The seconds a line may pause, such as for a page to draw.
+     */
+    private const int PAUSE_SECONDS = 5;
+
+    /**
+     * A here document with its text, a text in quotes and a comment: what a line holds without running it.
+     */
+    private const string UNRUN_TEXT = '/<<-?\s*([\'"]?)(\w+)\1.*?^\s*\2$|\'[^\']*\'|"(?:\\\\.|[^"\\\\])*"|(?<=\s)#[^\n]*/ms';
+
+    /**
+     * A loop that sleeps between its rounds.
+     */
+    private const string SLEEP_LOOP = '/(?:^|[;&|({\n])\s*(?:while|until|for)\s.*?[;\n]\s*do\s(?:(?!\bdone\b).)*?\bsleep\s/s';
+
+    /**
+     * A pause of the line itself.
+     */
+    private const string SLEEP = '/(?:^|[;&|({\n]|\b(?:do|then|else)\s)\s*sleep\s+(\d+(?:\.\d+)?)([smhd]?)/';
+
+    /**
+     * The seconds in each unit sleep takes.
+     */
+    private const array UNIT_SECONDS = [
+        '' => 1,
+        's' => 1,
+        'm' => 60,
+        'h' => 3600,
+        'd' => 86400,
+    ];
+
+    /**
+     * What the agent reads when the line is refused; none for a line it may run.
+     *
+     * @param  ShellLine  $line
+     * @param  LineClassification  $classification
+     * @return Option<string>
+     */
+    public static function reasonFor(ShellLine $line, LineClassification $classification): Option
+    {
+        $runText = (string) preg_replace(self::UNRUN_TEXT, '_', $line->source);
+
+        if (preg_match(self::SLEEP_LOOP, $runText) === 1 || self::pausedSecondsIn($runText) > self::PAUSE_SECONDS) {
+            return Option::fromValue(__('agents.prompts.no_waiting'));
+        }
+
+        return Option::when(
+            array_any($classification->segments, self::isTestOrBuild(...)),
+            static fn (): string => __('agents.prompts.start_as_process'),
+        );
+    }
+
+    /**
+     * How long the line sleeps in all.
+     */
+    private static function pausedSecondsIn(string $text): float
+    {
+        preg_match_all(self::SLEEP, $text, $pauses, PREG_SET_ORDER);
+
+        return array_sum(array_map(
+            static fn (array $pause): float => (float) $pause[1] * self::UNIT_SECONDS[$pause[2]],
+            $pauses,
+        ));
+    }
+
+    /**
+     * Whether the segment runs a test, a check or a build; one that mends what it finds, such as a formatter, does not.
+     */
+    private static function isTestOrBuild(SegmentClassification $segment): bool
+    {
+        if (in_array(Action::Edit, $segment->actions, true)) {
+            return false;
+        }
+
+        return in_array(Action::Verification, $segment->actions, true) || in_array(Action::Build, $segment->actions, true);
+    }
+}

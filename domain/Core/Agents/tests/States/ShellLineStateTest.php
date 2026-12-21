@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -18,6 +19,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -29,7 +31,7 @@ final class ShellLineStateTest extends EngineTestCase
     /**
      * The sample wrapped pipeline.
      */
-    private const string SAMPLE_WRAPPED_PIPELINE = '/^cd src && journal-command-executor (\w+) npm test \| journal-command-executor (\w+) tee log\.txt$/';
+    private const string SAMPLE_WRAPPED_PIPELINE = '/^cd src && journal-command-executor (\w+) npm start \| journal-command-executor (\w+) tee log\.txt$/';
 
     /**
      * The sample npm ci.
@@ -37,9 +39,9 @@ final class ShellLineStateTest extends EngineTestCase
     private const string SAMPLE_NPM_CI = 'npm ci';
 
     /**
-     * The sample npm test.
+     * The sample npm start.
      */
-    private const string SAMPLE_NPM_TEST = 'npm test';
+    private const string SAMPLE_NPM_START = 'npm start';
 
     /**
      * The sample cat notes.
@@ -55,7 +57,7 @@ final class ShellLineStateTest extends EngineTestCase
     {
         $actorId = $this->claudeAgentId();
 
-        $reply = $this->shellRequestOf($actorId, 'toolu_1', 'cd src && npm test | tee log.txt');
+        $reply = $this->shellRequestOf($actorId, 'toolu_1', 'cd src && npm start | tee log.txt');
 
         $this->assertMatchesRegularExpression(
             self::SAMPLE_WRAPPED_PIPELINE,
@@ -63,11 +65,40 @@ final class ShellLineStateTest extends EngineTestCase
         );
     }
 
+    #[TestWith(['sleep 30'])]
+    #[TestWith(['sleep 4; cat log.txt; sleep 4'])]
+    #[TestWith(['sleep 1m && cat log.txt'])]
+    #[TestWith(['until [ -f done ]; do sleep 2; done; cat log.txt'])]
+    #[TestWith(["for i in 1 2 3; do\n  curl -s localhost && break\n  sleep 1\ndone"])]
+    #[TestWith(['npm test'])]
+    #[TestWith(['cd web && npm run build'])]
+    public function test_a_line_that_waits_or_runs_a_test_or_build_is_refused(string $command): void
+    {
+        $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_1', $command);
+
+        $this->assertSame(HookDecision::Deny, $reply->decision);
+        $this->assertTrue($reply->shellCommand->isEmpty());
+    }
+
+    #[TestWith(['sleep 2; cat log.txt'])]
+    #[TestWith(["echo 'while true; do sleep 60; done' > wait.sh"])]
+    #[TestWith(["cat > wait.sh <<'E'\nwhile true; do sleep 60; done\nE"])]
+    #[TestWith(['for i in 1 2 3; do echo $i; done; sleep 1'])]
+    #[TestWith(['grep -rn "sleep 30" src'])]
+    #[TestWith(['vendor/bin/pint'])]
+    #[TestWith(['npm --version'])]
+    public function test_a_short_pause_and_a_line_that_only_names_a_wait_run(string $command): void
+    {
+        $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_1', $command);
+
+        $this->assertNotSame(HookDecision::Deny, $reply->decision);
+    }
+
     public function test_a_shell_line_of_a_subagent_is_left_as_requested(): void
     {
         $actorId = $this->claudeAgentId();
 
-        $reply = $this->shellRequestOf($actorId, 'toolu_1', 'npm test', ['agent_id' => 'a63b']);
+        $reply = $this->shellRequestOf($actorId, 'toolu_1', 'npm start', ['agent_id' => 'a63b']);
 
         $this->assertTrue($reply->shellCommand->isEmpty());
     }
@@ -76,14 +107,14 @@ final class ShellLineStateTest extends EngineTestCase
     {
         $actorId = $this->claudeAgentId();
 
-        $reply = $this->shellRequestOf($actorId, 'toolu_2', 'npm ci && npm test');
+        $reply = $this->shellRequestOf($actorId, 'toolu_2', 'npm ci && npm start');
 
         $cache = $this->app->make(ShellSegmentCache::class);
 
         $this->startSegmentsOf($reply);
 
         $install = $cache->awaitableSegmentOf($actorId, self::SAMPLE_NPM_CI)->get();
-        $test = $cache->awaitableSegmentOf($actorId, self::SAMPLE_NPM_TEST)->get();
+        $test = $cache->awaitableSegmentOf($actorId, self::SAMPLE_NPM_START)->get();
         $wrapped = $reply->shellCommand->get();
 
         $this->assertLessThan(strpos($wrapped, $test->id), strpos($wrapped, $install->id));
@@ -149,19 +180,19 @@ final class ShellLineStateTest extends EngineTestCase
         $second = (string) Str::ulid();
 
         $this->startSegmentsOf($this->identifiedRequestOf($actorId, $first, self::SAMPLE_NPM_CI));
-        $this->startSegmentsOf($this->identifiedRequestOf($actorId, $second, self::SAMPLE_NPM_TEST));
+        $this->startSegmentsOf($this->identifiedRequestOf($actorId, $second, self::SAMPLE_NPM_START));
 
         $segments = $this->app->make(ShellSegmentCache::class);
 
         $this->assertSame($first, $segments->awaitableSegmentOf($actorId, self::SAMPLE_NPM_CI)->get()->callId);
-        $this->assertSame($second, $segments->awaitableSegmentOf($actorId, self::SAMPLE_NPM_TEST)->get()->callId);
+        $this->assertSame($second, $segments->awaitableSegmentOf($actorId, self::SAMPLE_NPM_START)->get()->callId);
     }
 
     public function test_a_shell_line_of_a_driver_that_cannot_run_a_rewritten_line_is_left_as_requested(): void
     {
         $actorId = $this->agentActor()->actorId();
 
-        $reply = $this->shellRequestOf($actorId, 'toolu_1', self::SAMPLE_NPM_TEST);
+        $reply = $this->shellRequestOf($actorId, 'toolu_1', self::SAMPLE_NPM_START);
 
         $this->assertTrue($reply->shellCommand->isEmpty());
     }

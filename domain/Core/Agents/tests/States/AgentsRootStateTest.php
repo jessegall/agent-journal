@@ -10,10 +10,17 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -79,6 +86,42 @@ final class AgentsRootStateTest extends EngineTestCase
         );
 
         $this->assertStringContainsString($notice, $this->toolRequestOf($actorId)->context->getOrElse(''));
+    }
+
+    public function test_an_agent_is_told_when_a_process_it_started_ends_or_is_stopped(): void
+    {
+        Queue::fake([ReplyToNotice::class]);
+
+        $this->actor();
+
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('start')->andReturnTrue();
+
+        $agent = $this->agentActor();
+
+        $this->toolRequestOf($agent->actorId());
+
+        $start = fn (string $name) => $this->asActor($agent, function () use ($agent, $name) {
+            $this->workInRun($agent, '01JBBBBBBBBBBBBBBBBBBBBBBB');
+
+            return $this->dispatch(new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new($name, 'npm test')));
+        });
+
+        $tests = $start('the tests');
+        $server = $start('the server');
+
+        $this->dispatch(new FinishProcessCommand($tests->id, FinishProcessData::new(exitCode: 3)));
+        $this->dispatch(new StopProcessCommand($server->id));
+
+        Queue::assertPushed(ReplyToNotice::class, static fn (ReplyToNotice $job): bool => $job->actorId === $agent->actorId()
+            && $job->inboxId === '01JBBBBBBBBBBBBBBBBBBBBBBB'
+            && $job->notice === __('agents.prompts.process_ended', ['name' => 'the tests', 'code' => 3, 'process' => $tests->id]));
+
+        Queue::assertPushed(ReplyToNotice::class, static fn (ReplyToNotice $job): bool => $job->notice
+            === __('agents.prompts.process_stopped', ['name' => 'the server', 'process' => $server->id]));
     }
 
     public function test_an_answer_with_the_reply_command_to_a_message_already_replied_to_is_noticed_at_the_next_tool(): void

@@ -98,6 +98,7 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertSame([
             'command' => self::SAMPLE_WRAPPED_LS,
             'description' => self::SAMPLE_LIST_FILES,
+            'timeout' => 30_000,
         ], $output['updatedInput']);
 
         $this->assertSame(self::SAMPLE_READ_THE_NOTE, $output['additionalContext']);

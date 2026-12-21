@@ -113,6 +113,7 @@ return [
     'priority.label.high' => 'High',
     'priority.label.low' => 'Low',
     'priority.label.normal' => 'Normal',
+    'priority.numbered' => 'Priority :number',
 
     // ----------[ Reader ]----------
 

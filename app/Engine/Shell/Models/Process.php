@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
@@ -18,6 +19,7 @@ use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
+use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Exceptions\ProcessRefused;
@@ -239,6 +241,16 @@ final class Process extends RootModel
         $this->save();
 
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
+
+        foreach ($this->name as $name) {
+            $this->raise(new BackgroundProcessEnded(
+                $this->id,
+                $this->actor_id,
+                $this->run->subject,
+                $name,
+                Option::fromValue($this->exit_code->getOrElse(null)),
+            ));
+        }
     }
 
     /**
