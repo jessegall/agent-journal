@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { isBeingDeleted } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -142,7 +143,8 @@ const form = useForm({
 
 // ----------[ Composables ]----------
 
-const { entries: shownEntries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
+const { entries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
+const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const {
     shown: shownStarts,

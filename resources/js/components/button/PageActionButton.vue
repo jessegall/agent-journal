@@ -7,11 +7,12 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
+import { isAsked } from "@shared/askedActions";
 import { useHostedActions } from "@shared/usePageActions";
 import type { PageActionData } from "@/generated/types/core";
 
 /**
- * An action of a page as a button, red when it cannot be undone, with a spinner while what it started still works; a
+ * An action of a page as a button, red when it cannot be undone, with a spinner from the moment it is chosen until what it started is done; a
  * plain link when all it does is go to its address. One that cannot be chosen now says why when it is pointed at. Among the content of a
  * page it is outlined, and a quiet one has no frame.
  */
@@ -67,7 +68,7 @@ function press(event: Event): void {
         :size="size"
         :href="href"
         :download="action.isDownload"
-        :pending="pending"
+        :pending="pending || isAsked(action)"
         :disabled="isDisabled"
         :title="action.disabledReason ?? undefined"
         @click="press"
