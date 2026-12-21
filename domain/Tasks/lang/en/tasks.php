@@ -58,8 +58,8 @@ return [
     'creation_forms.label.holder' => 'Who has it',
     'creation_forms.label.project' => 'Project',
     'creation_forms.label.title' => 'Title',
-    'creation_forms.placeholder.what_done_looks' => 'What done looks like',
-    'creation_forms.placeholder.what_needs_doing' => 'What needs doing',
+    'creation_forms.placeholder.what_done_looks' => 'Success criteria',
+    'creation_forms.placeholder.what_needs_doing' => 'Description',
     'creation_forms.submit' => 'Create task',
     'creation_forms.title' => 'New task',
 
@@ -301,7 +301,7 @@ return [
     'status_action.label.start' => 'Start',
     'status_action.outcome_label.reason' => 'Reason',
     'status_action.outcome_label.result' => 'Result',
-    'status_action.outcome_placeholder.what_was_done' => 'What was done',
+    'status_action.outcome_placeholder.what_was_done' => 'Outcome',
     'status_action.outcome_placeholder.why_it_is' => 'Reason for cancelling',
 
     // ----------[ Subagent ]----------
