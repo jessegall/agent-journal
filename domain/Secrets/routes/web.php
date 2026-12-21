@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\SensitiveRoute;
 use Domain\Secrets\Http\Controllers\CreateSecretController;
 use Domain\Secrets\Http\Controllers\OpenSecretController;
@@ -26,6 +25,5 @@ Route::post('/secrets/{secret}/replace', ReplaceSecretController::class)
 // The program that runs an agent's command asks for the value in the place of a token.
 Route::post('/secret-values/{secret}', OpenSecretController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware(ActAsDriverRun::class)
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('secrets.open');

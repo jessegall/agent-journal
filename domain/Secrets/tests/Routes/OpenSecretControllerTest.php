@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Secrets\Tests\Routes;
 
-use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\None;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Segments\ShellSegmentCache;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Secrets\Http\Controllers\OpenSecretController;
@@ -25,6 +22,8 @@ final class OpenSecretControllerTest extends EngineTestCase
     use SeedsSecrets;
 
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
+
+    private const string PROCESS_ID = '01jcccccccccccccccccccccccc';
 
     private const string VALUE = 'made-up-value';
 
@@ -47,6 +46,8 @@ final class OpenSecretControllerTest extends EngineTestCase
         $this->open($secret->id)->assertNotFound();
 
         $this->asActor($user, fn () => $inboxes->send($inbox->id, "Use {$token} for it."));
+
+        $this->open($secret->id, '01jddddddddddddddddddddddd')->assertNotFound();
 
         $response = $this->open($secret->id)->assertOk();
 
@@ -73,19 +74,13 @@ final class OpenSecretControllerTest extends EngineTestCase
     }
 
     /**
-     * An agent with a run the token opens.
+     * An agent with a process the token was made for.
      */
     private function runningAgent(): Actor
     {
         $agent = $this->agentActor();
 
-        $this->dispatch(new CreateDriverRunCommand(
-            $agent->actorId(),
-            '01JAAAAAAAAAAAAAAAAAAAAAAA',
-            DriverRun::hashOf(self::TOKEN),
-            driver: StreamJsonDriver::class,
-            workingFolder: None::create(),
-        ));
+        $this->app->make(ShellSegmentCache::class)->registerProcess($agent->actorId(), self::PROCESS_ID, 'deploy', self::TOKEN);
 
         return $agent;
     }
@@ -93,10 +88,13 @@ final class OpenSecretControllerTest extends EngineTestCase
     /**
      * Asks for the value as the program that runs the agent's command does, which no user is signed in to.
      */
-    private function open(string $secretId): TestResponse
+    private function open(string $secretId, string $processId = self::PROCESS_ID): TestResponse
     {
         Auth::logout();
 
-        return $this->post("/secret-values/{$secretId}", headers: ['Authorization' => 'Bearer '.self::TOKEN]);
+        return $this->post("/secret-values/{$secretId}", headers: [
+            'Authorization' => 'Bearer '.self::TOKEN,
+            'Journal-Segment' => $processId,
+        ]);
     }
 }

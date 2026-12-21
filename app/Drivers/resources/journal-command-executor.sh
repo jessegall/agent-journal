@@ -22,7 +22,7 @@ main() {
     if [ -n "$(printf '%s' "$secrets" | tr -d ' ')" ]; then
         trap 'rm -rf "$SECRETS_FOLDER"' EXIT
         trap 'exit 130' INT HUP TERM
-        if read_secrets "$secrets"; then
+        if read_secrets "$secrets" "$segment"; then
             for filled in "$@"; do
                 filled=$(fill_in "$filled"; printf x)
                 set -- "$@" "${filled%x}"
@@ -47,14 +47,14 @@ tokens_in() {
     esac
 }
 
-# Keeps the value of each secret in a folder only this user can read, with the edits that turn a value into its token.
+# Keeps the value of each secret the segment uses in a folder only this user can read, with the edits that turn a value into its token.
 read_secrets() {
     local id origin
     SECRETS_FOLDER=$(mktemp -d) || return 1
     read -r origin < "${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}" || return 1
     for id in $1; do
         [ ! -f "$SECRETS_FOLDER/$id" ] || continue
-        if ! (umask 077 && fetch_secret "$origin/secret-values/$id" > "$SECRETS_FOLDER/$id"); then
+        if ! (umask 077 && fetch_secret "$origin/secret-values/$id" "$2" > "$SECRETS_FOLDER/$id"); then
             echo "The secret [[secret:$id]] cannot be used here: its owner has to put it in a message of this chat." >&2
             return 1
         fi
@@ -63,10 +63,10 @@ read_secrets() {
     done
 }
 
-# The bearer reaches curl on its standard input.
+# The bearer reaches curl on its standard input; it counts for this segment or process only.
 fetch_secret() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --fail \
-        --max-time 20 --connect-timeout 5 --max-redirs 0 --request POST "$1"
+        --max-time 20 --connect-timeout 5 --max-redirs 0 --request POST --header "Journal-Segment: $2" "$1"
 }
 
 # The argument with the value in the place of each token.

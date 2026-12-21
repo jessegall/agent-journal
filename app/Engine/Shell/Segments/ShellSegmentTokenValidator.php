@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Segments;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Shell\Contracts\SegmentOwnerReader;
+use Override;
+use SensitiveParameter;
 
 /**
  * Checks whether a token may report about a shell segment.
  */
-final readonly class ShellSegmentTokenValidator
+final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
 {
     public function __construct(private ShellSegmentCache $segments, private DriverRunStore $runs) {}
 
@@ -19,6 +24,19 @@ final readonly class ShellSegmentTokenValidator
     public function accepts(string $segmentId, string $token): bool
     {
         return $this->segments->acceptsToken($segmentId, $token) || $this->isFromRunOfOwner($segmentId, $token);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function ownerOf(string $segmentId, #[SensitiveParameter] string $token): Option
+    {
+        if (! $this->accepts($segmentId, $token)) {
+            return new None();
+        }
+
+        return $this->segments->actorOf($segmentId);
     }
 
     /**
