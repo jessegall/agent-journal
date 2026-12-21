@@ -149,7 +149,7 @@ final class ReflectedParameter
     }
 
     /**
-     * The declared type's name when it is the given class or one of its subclasses; none for any other or no type.
+     * The declared type's name when it is the given class or one of its subclasses; none for any other, a union or no type.
      *
      * @template TClass of object
      *
@@ -158,7 +158,7 @@ final class ReflectedParameter
      */
     public function typeAssignableTo(string $class): Option
     {
-        foreach ($this->type() as $declared) {
+        foreach ($this->type()->filter(static fn (DeclaredType $type): bool => $type->isNamed()) as $declared) {
             return self::classNamed($declared->name(), $class);
         }
 
