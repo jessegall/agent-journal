@@ -563,3 +563,38 @@ it("offers the way back to the newest message only while the reader scrolled up"
 
     expect(page.find("[data-to-newest]").exists()).toBe(true);
 });
+
+it("sends messages written quickly after each other one by one, in their order, and shows them all", async () => {
+    submit.mockClear();
+    transformed.length = 0;
+    submit.mockImplementation(function (this: { processing: boolean }) {
+        this.processing = true;
+    });
+
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    for (const body of ["One", "Two", "Three"]) {
+        composer.vm.$emit("update:modelValue", body);
+        composer.vm.$emit("send");
+    }
+
+    await nextTick();
+
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(page.findAllComponents(ChatPendingMessage).map((one) => one.props("text"))).toEqual(["One", "Two", "Three"]);
+
+    for (const call of [0, 1]) {
+        const [, options] = submit.mock.calls[call];
+
+        options.onSuccess();
+        (submit.mock.contexts[call] as { processing: boolean }).processing = false;
+        options.onFinish();
+    }
+
+    expect(transformed.map((values) => (values() as { body: string }).body)).toEqual(["One", "Two", "Three"]);
+    submit.mockReset();
+});

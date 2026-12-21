@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, ref, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -11,6 +11,7 @@ import { useGlidingTurns } from "../composables/useGlidingTurns";
 import { useAgentText } from "../composables/useAgentText";
 import { isReactionGiven, pressReaction } from "../chatReactions";
 import { useChatEntries } from "../composables/useChatEntries";
+import { useDraft } from "../composables/useDraft";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
@@ -34,12 +35,13 @@ import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/type
 // ----------[ Types ]----------
 
 type SentMessage = {
+    chat: string;
     body: string;
     files: File[];
     replyTo: ChatReplyData | null;
 };
 
-type PendingMessage = Pick<SentMessage, "body" | "replyTo"> & {
+type PendingMessage = Pick<SentMessage, "chat" | "body" | "replyTo"> & {
     isUnderReply: boolean;
 };
 
@@ -94,6 +96,7 @@ const REPLY_TEXT_LENGTH = 140;
 const replyingTo = ref<ChatReplyData | null>(null);
 const pending = ref<PendingMessage | null>(null);
 const refused = ref<RefusedMessage | null>(null);
+const waiting = shallowRef<SentMessage[]>([]);
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
 
@@ -116,6 +119,8 @@ useKeptPlace(messageLog, {
     isFollowing,
 });
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
+useDraft(() => props.conversation.key, toRef(form, "body"));
+
 const dialog = useDialog();
 
 // ----------[ Computed ]----------
@@ -164,6 +169,7 @@ const pendingTimeLine = computed(() => {
     return timeLineOf(sentAt, shownEntries.value.at(-1)?.at, new Date());
 });
 
+const waitingHere = computed(() => waiting.value.filter((message) => message.chat === props.conversation.key));
 const isBlank = computed(() => shownEntries.value.length === 0 && pending.value === null && refused.value === null);
 const newestViewerMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
 const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) => type === "message")?.id);
@@ -206,9 +212,14 @@ function newestOthersIdOf(): string | undefined {
 }
 
 function writeMessage(): void {
-    const sent: SentMessage = { body: form.body, files: form.files, replyTo: replyingTo.value };
+    const sent: SentMessage = {
+        chat: props.conversation.key,
+        body: form.body,
+        files: form.files,
+        replyTo: replyingTo.value,
+    };
 
-    sendMessage(sent);
+    queueMessage(sent);
     form.body = "";
     form.files = [];
     replyingTo.value = null;
@@ -221,13 +232,33 @@ function sendAgain(): void {
     if (message === null) return;
 
     refused.value = null;
-    sendMessage(message.sent);
+    queueMessage(message.sent);
+}
+
+/** Sends the message, or has it wait for the one that is being sent, so they arrive in the order they were written. */
+function queueMessage(sent: SentMessage): void {
+    if (form.processing) waiting.value = [...waiting.value, sent];
+    else sendMessage(sent);
+}
+
+function sendNext(): void {
+    const [next, ...others] = waiting.value;
+
+    if (next === undefined) return;
+
+    waiting.value = others;
+    sendMessage(next);
 }
 
 function sendMessage(sent: SentMessage): void {
     let isSettled = false;
-    pending.value = { body: sent.body, replyTo: sent.replyTo, isUnderReply: reply.value.length > 0 };
-    form.transform(() => valuesOf(sent)).submit(writeChatMessage(props.conversation.key), {
+    pending.value = {
+        chat: sent.chat,
+        body: sent.body,
+        replyTo: sent.replyTo,
+        isUnderReply: reply.value.length > 0,
+    };
+    form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
         preserveScroll: true,
         onSuccess: () => {
             isSettled = true;
@@ -238,6 +269,7 @@ function sendMessage(sent: SentMessage): void {
         },
         onFinish: () => {
             if (!isSettled) refuse(sent, null);
+            sendNext();
         },
     });
 }
@@ -247,8 +279,20 @@ function valuesOf(sent: SentMessage): MessageValues {
 }
 
 function refuse(sent: SentMessage, reason: string | null): void {
+    const before = refused.value?.sent;
+
     pending.value = null;
-    refused.value = { sent, reason };
+    refused.value = { sent: before === undefined ? sent : joinedMessage(before, sent), reason };
+}
+
+/** Two messages that both were not sent, as one to send again. */
+function joinedMessage(first: SentMessage, second: SentMessage): SentMessage {
+    return {
+        ...first,
+        body: `${first.body}\n\n${second.body}`,
+        files: [...first.files, ...second.files],
+        replyTo: first.replyTo ?? second.replyTo,
+    };
 }
 
 function forgetPending(): void {
@@ -496,6 +540,14 @@ async function openChat(): Promise<void> {
                             :is-first="false"
                         />
                     </template>
+                    <template v-for="(message, index) in waitingHere" :key="`waiting-${index}`">
+                        <ChatPendingMessage
+                            :text="message.body"
+                            :reply-to="message.replyTo"
+                            :time-line="null"
+                            :is-first="false"
+                        />
+                    </template>
                     <template v-if="refused">
                         <div class="mb-6 flex flex-col" data-turn-refused>
                             <ChatRefusedMessage
@@ -539,7 +591,7 @@ async function openChat(): Promise<void> {
                 v-model:files="form.files"
                 :placeholder="conversation.composerPlaceholder"
                 :send-label="conversation.sendLabel"
-                :is-sending="form.processing"
+                :is-sending="false"
                 :reply-to="replyingTo"
                 :stop="agentBar?.stop ?? null"
                 @send="writeMessage"
