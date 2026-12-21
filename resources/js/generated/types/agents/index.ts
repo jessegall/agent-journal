@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, DriverRunToolCall, DriverRunFileChangeResource, DriverRunHookCallResource } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, DriverRunToolCall, DriverRunFileChangeResource, DriverRunHookCallResource } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -17,8 +17,17 @@ readonly accountLimits: AccountLimitsData | null,
 readonly agents: AccountAgentsData,
 readonly models: string,
 readonly weeklyTokens: string,
+readonly audience: string,
 readonly contextMenu: MenuReferenceData | null,
 readonly renameUrl: string,
+};
+export type AccountPeopleData = {
+title: string,
+line: string,
+closeLabel: string,
+readonly everyone: ReaderSettingData,
+readonly isForEveryone: boolean,
+readonly people: ReaderSettingData[],
 };
 export type AccountProviderChoiceData = {
 readonly value: string,

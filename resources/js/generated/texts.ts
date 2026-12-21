@@ -2,6 +2,7 @@
 export const texts = {
     "agents.frontend.account_agents.more": "More agents at work",
     "agents.frontend.account_card.agents": "Agents",
+    "agents.frontend.account_card.available_to": "Available to",
     "agents.frontend.account_card.models": "Models",
     "agents.frontend.account_card.no_limits": "No limits reported yet.",
     "agents.frontend.account_card.this_week": "This week",

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
@@ -19,7 +20,7 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ScriptChatStartDataResolver implements PageResolver
 {
-    public function __construct(private ScriptRequest $request) {}
+    public function __construct(private ScriptRequest $request, private CurrentActor $current) {}
 
     /**
      * The tab before there is a chat.
@@ -30,6 +31,7 @@ final readonly class ScriptChatStartDataResolver implements PageResolver
         $url = route('scripts.chat.store', $this->request->recordId());
 
         return ChatStartData::postingTo(
+            $this->current->actor(),
             $url,
             title: __('scripts.chat_start.title'),
             purpose: __('scripts.chat_start.purpose'),

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Contracts\AgentContract;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -13,8 +15,10 @@ use Illuminate\Support\Collection;
  */
 final readonly class AgentAccountReader
 {
+    public function __construct(private CurrentActor $current) {}
+
     /**
-     * The accounts of the agent's own driver, the newest first; none for an agent whose model is not changed here.
+     * The account the agent runs on and those of its driver the viewer may use, the newest first; none for an agent whose model is not changed here.
      *
      * @param  AgentContract  $agent
      * @return Collection<int, Account>
@@ -27,6 +31,13 @@ final readonly class AgentAccountReader
 
         $provider = new ($agent->driver::provider())();
 
-        return Account::query()->heldFor($provider)->newestFirst()->get();
+        $viewerId = $this->current->actor()->actorId();
+
+        return Account::query()->heldFor($provider)
+            ->where(static fn (Builder $offered) => $offered
+                ->where('id', $agent->accountId)
+                ->orWhere(static fn (Builder $usable) => $usable->allowedFor($viewerId)))
+            ->newestFirst()
+            ->get();
     }
 }

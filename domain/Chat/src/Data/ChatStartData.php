@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Enums\Icon;
@@ -30,9 +31,9 @@ final class ChatStartData extends JournalData
     /**
      * The start of a chat whose first message is posted to the address.
      */
-    public static function postingTo(string $url, string $title, string $purpose, string $placeholder): self
+    public static function postingTo(Actor $actor, string $url, string $title, string $purpose, string $placeholder): self
     {
-        $hasAccount = Account::query()->held()->exists();
+        $hasAccount = Account::query()->held()->allowedFor($actor->actorId())->exists();
 
         $noAccount = __('chat.chat_start.no_account');
         $text = $hasAccount ? $purpose : $noAccount;

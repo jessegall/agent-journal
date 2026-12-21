@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Controllers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Records\RecordReference;
@@ -23,16 +24,17 @@ final readonly class StartScriptChatController
     public function __construct(
         private ChatApi $chat,
         private Redirector $redirect,
+        private CurrentActor $current,
     ) {}
 
     /**
-     * Starts a chat about the script with its first message, on the newest account the journal holds, and goes to it beside the editor.
+     * Starts a chat about the script with its first message, on the newest account the user may use, and goes to it beside the editor.
      */
     public function __invoke(ScriptRequest $scriptRequest, StartScriptChatRequest $request): RedirectResponse
     {
         $script = $scriptRequest->record();
 
-        $account = Account::query()->held()->newestFirst()->firstOrFail();
+        $account = Account::query()->held()->allowedFor($this->current->actor()->actorId())->newestFirst()->firstOrFail();
 
         $conversation = $this->chat->createChat(
             $account->id,

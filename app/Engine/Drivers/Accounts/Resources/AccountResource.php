@@ -37,6 +37,8 @@ final class AccountResource extends JournalResource
      * @param  int  $usedTokens
      * @param  Option<string>  $subscription
      * @param  list<UsageLimitData>  $usageLimits
+     * @param  bool  $isForEveryone
+     * @param  list<string>  $userIds
      * @param  bool  $isLocal
      */
     public function __construct(
@@ -53,6 +55,8 @@ final class AccountResource extends JournalResource
         public readonly Option $subscription,
         #[DataCollectionOf(UsageLimitData::class)]
         public readonly array $usageLimits,
+        public readonly bool $isForEveryone,
+        public readonly array $userIds,
         public readonly bool $isLocal,
     ) {}
 

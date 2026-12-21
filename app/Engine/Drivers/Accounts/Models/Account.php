@@ -31,6 +31,7 @@ use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -54,8 +55,12 @@ use Override;
  * @property ClearableOption<string> $subscription
  * @property DataCollection<int, UsageLimitData> $usage_limits
  * @property string $owner_actor_id
+ * @property bool $is_for_everyone
+ * @property list<string> $user_ids
  * @property-read Models\Actor $ownerActor
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> allowedFor(string ...$actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> allowedForAllUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> held()
@@ -78,6 +83,8 @@ final class Account extends RootModel
     use BelongsToOneActor;
 
     protected $attributes = [
+        'is_for_everyone' => false,
+        'user_ids' => '[]',
         'used_tokens' => 0,
         'subscription' => Option::NONE,
         'usage_limits' => '[]',
@@ -97,6 +104,8 @@ final class Account extends RootModel
             'delivery_method' => ClearableOption::asCast(DeliveryMethod::class),
             'usage_week' => ClearableOption::class,
             'used_tokens' => 'integer',
+            'is_for_everyone' => 'boolean',
+            'user_ids' => 'array',
             'subscription' => ClearableOption::class,
             'usage_limits' => DataCollection::asCast(UsageLimitData::class),
         ];
@@ -166,6 +175,42 @@ final class Account extends RootModel
         $this->save();
 
         $this->raise(new AccountUpdated($this->id, $this->provider));
+    }
+
+    /**
+     * Lets everyone run agents on the account, or only its owner and the users chosen for it.
+     */
+    public function shareWithEveryone(bool $isForEveryone): void
+    {
+        $this->is_for_everyone = $isForEveryone;
+
+        $this->save();
+
+        $this->raise(new AccountUpdated($this->id, $this->provider));
+    }
+
+    /**
+     * Lets the user run agents on the account, or no longer.
+     */
+    public function shareWith(string $userId, bool $isAllowed): void
+    {
+        $others = array_values(array_diff($this->user_ids, [$userId]));
+
+        $this->user_ids = $isAllowed ? [...$others, $userId] : $others;
+
+        $this->save();
+
+        $this->raise(new AccountUpdated($this->id, $this->provider));
+    }
+
+    /**
+     * Whether the actor may run agents on the account: it is for everyone, is theirs, or was shared with them.
+     */
+    public function isAllowedFor(string $actorId): bool
+    {
+        return $this->is_for_everyone
+            || $this->owner_actor_id === $actorId
+            || in_array($actorId, $this->user_ids, true);
     }
 
     /**
@@ -437,8 +482,42 @@ final class Account extends RootModel
     protected function usableBy(Builder $query, string $actorId, AccountProvider $provider): void
     {
         $query->where('provider', $provider->key())->where(static function (Builder $owner) use ($actorId): void {
-            $owner->where('actor_id', $actorId)->orWhereNull('actor_id');
+            $owner->where('actor_id', $actorId)->orWhere(static fn (Builder $held) => $held->held()->allowedFor($actorId));
         });
+    }
+
+    /**
+     * Limits the accounts to those every one of the actors may run agents on; only those for everyone when there are none.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function allowedFor(Builder $query, string ...$actorIds): void
+    {
+        $query->where(static function (Builder $allowed) use ($actorIds): void {
+            $allowed->where('is_for_everyone', true);
+
+            if ($actorIds !== []) {
+                $allowed->orWhere(static function (Builder $shared) use ($actorIds): void {
+                    foreach ($actorIds as $actorId) {
+                        $shared->where(static fn (Builder $one) => $one
+                            ->where('owner_actor_id', $actorId)
+                            ->orWhereJsonContains('user_ids', $actorId));
+                    }
+                });
+            }
+        });
+    }
+
+    /**
+     * Limits the accounts to those every user of the journal may run agents on, for work the journal does by itself.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function allowedForAllUsers(Builder $query): void
+    {
+        $query->allowedFor(...User::query()->pluck('id')->all());
     }
 
     /**

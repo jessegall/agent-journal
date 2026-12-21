@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
@@ -18,6 +19,7 @@ use App\Http\Data\CreationOptionData;
 use App\Http\Data\DialogReferenceData;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Models\Agent;
+use Illuminate\Container\Container;
 use Illuminate\Support\Collection;
 
 /**
@@ -45,7 +47,10 @@ final readonly class AgentAccountForm
      */
     public static function of(Agent $agent): Option
     {
+        $viewerId = Container::getInstance()->make(CurrentActor::class)->actor()->actorId();
+
         $accounts = Account::query()->held()->newestFirst()->get()
+            ->filter(static fn (Account $account): bool => $account->id === $agent->account_id || $account->isAllowedFor($viewerId))
             ->filter(self::canMoveTo($agent, ?))
             ->values();
 

@@ -11,6 +11,7 @@ use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
@@ -50,8 +51,8 @@ final readonly class StartChatHandler extends CommandHandler
      */
     public function handle(StartChatCommand $command, Actor $actor, StartChatData $data): Generator
     {
-        $user = $this->userOf($command->inboxId)->getOrThrow(ChatStartRefused::withoutUser());
         $agent = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))->sole();
+        $user = $this->userOf($command->inboxId, $agent->accountId)->getOrThrow(ChatStartRefused::withoutUser());
         $create = $this->createCommandOf($agent, $data);
 
         $conversation = $this->current->actingAs(
@@ -82,15 +83,20 @@ final readonly class StartChatHandler extends CommandHandler
     }
 
     /**
-     * The user the agent works for in the chat; none in a chat of agents alone, such as that of a subagent.
+     * The user the agent works for in the chat, in a group the first who may use its account; none in a chat of agents alone, such as that of a subagent.
      *
      * @param  string  $inboxId
+     * @param  string  $accountId
      * @return Option<Actor>
      */
-    private function userOf(string $inboxId): Option
+    private function userOf(string $inboxId, string $accountId): Option
     {
         $members = array_map($this->actors->actorOf(...), $this->inboxes->memberActorIds($inboxId));
 
-        return Option::fromValue(array_find($members, new UserActorType()->includes(...)));
+        $users = array_values(array_filter($members, new UserActorType()->includes(...)));
+        $account = Account::query()->findOrFail($accountId);
+        $allowed = array_filter($users, static fn (Actor $user): bool => $account->isAllowedFor($user->actorId()));
+
+        return Option::fromArraysValue([...$allowed, ...$users], 0);
     }
 }

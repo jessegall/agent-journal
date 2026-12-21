@@ -18,13 +18,12 @@ final readonly class MoveAgentsWithoutAccount
     public function __construct(private CommandBus $commands) {}
 
     /**
-     * Moves the agents whose account is gone; nothing while the provider has no account left.
+     * Moves the agents whose account is gone, each to the newest account its users may use; one without such an account
+     * stays as it is.
      */
     public function handle(AccountEvent $event): void
     {
-        $account = Account::query()->heldFor($event->provider)->newestFirst()->option();
-
-        foreach ($account as $found) {
+        foreach (Account::query()->heldFor($event->provider)->newestFirst()->get() as $found) {
             $this->commands->dispatch(new MoveAgentsToAccountCommand($found->id));
         }
     }

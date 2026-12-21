@@ -130,13 +130,13 @@ final readonly class DisposableAgentSettings
     }
 
     /**
-     * Automatic and each account the journal holds a login of.
+     * Automatic and each account every user may use.
      *
      * @return list<SettingChoiceData>
      */
     private static function accounts(): array
     {
-        $accounts = Account::query()->held()->newestFirst()->get();
+        $accounts = Account::query()->held()->allowedForAllUsers()->newestFirst()->get();
 
         return [self::automatic(), ...$accounts->map(self::accountChoiceOf(...))];
     }

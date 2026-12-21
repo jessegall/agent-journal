@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Contracts;
 
 use App\Engine\Domains\Contracts\ResourceApi;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -15,6 +17,7 @@ use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Support\Collection;
 
 /**
  * The agents as other domains reach them.
@@ -36,6 +39,16 @@ interface AgentsApi extends ResourceApi
      * @return Option<string>
      */
     public function userChatOf(string $actorId): Option;
+
+    /**
+     * The accounts of the provider the actor may start an agent on, the newest first: for an agent its own account and
+     * those every user in its chat may use.
+     *
+     * @param  string  $actorId
+     * @param  AccountProvider  $provider
+     * @return Collection<int, Account>
+     */
+    public function accountsFor(string $actorId, AccountProvider $provider): Collection;
 
     /**
      * Starts a conversation of the acting actor with a new agent on the account.

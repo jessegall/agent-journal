@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Models\User;
 use Domain\Core\Agents\Data\AccountAgentsData;
 use Domain\Core\Agents\Data\AccountCardData;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\AccountAudienceLine;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -20,7 +23,7 @@ use Override;
  */
 final readonly class AccountCardsResolver implements PageResolver
 {
-    public function __construct(private DriverRegistry $drivers) {}
+    public function __construct(private DriverRegistry $drivers, private CurrentActor $current) {}
 
     /**
      * {@inheritDoc}
@@ -34,10 +37,14 @@ final readonly class AccountCardsResolver implements PageResolver
         $working = Agent::query()->working()->get()->groupBy('account_id');
         $cards = [];
 
-        foreach (Account::query()->newestFirst()->get()->reverse() as $account) {
+        $viewer = $this->current->actor();
+        $userNames = User::query()->pluck('name', 'id')->all();
+        $accounts = Account::query()->allowedFor($viewer->actorId())->newestFirst()->get();
+
+        foreach ($accounts->reverse() as $account) {
             $agents = AccountAgentsData::ofAgents((int) $agentCounts->get($account->id, 0), $working->get($account->id, new Collection()));
 
-            $cards[] = $this->cardOf($account, $agents);
+            $cards[] = $this->cardOf($account, $agents, AccountAudienceLine::of($account, $viewer, $userNames));
         }
 
         return $cards;
@@ -46,10 +53,10 @@ final readonly class AccountCardsResolver implements PageResolver
     /**
      * The card of the account with the agents on it, and the mark of its provider's driver.
      */
-    private function cardOf(Account $account, AccountAgentsData $agents): AccountCardData
+    private function cardOf(Account $account, AccountAgentsData $agents, string $audience): AccountCardData
     {
         $mark = $this->drivers->markOf($account->provider->agentDriver());
 
-        return AccountCardData::fromAccount($account, $mark, $agents);
+        return AccountCardData::fromAccount($account, $mark, $agents, $audience);
     }
 }

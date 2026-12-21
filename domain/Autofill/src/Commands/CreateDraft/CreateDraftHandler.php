@@ -49,7 +49,7 @@ final readonly class CreateDraftHandler extends CommandHandler
             return $last;
         }
 
-        return $this->newChat();
+        return $this->newChat($actor);
     }
 
     /**
@@ -70,13 +70,14 @@ final readonly class CreateDraftHandler extends CommandHandler
     }
 
     /**
-     * A new chat of the drafter on the newest account that holds a sign-in; none without one.
+     * A new chat of the drafter on the newest account the actor may use; none without one.
      *
+     * @param  Actor  $actor
      * @return Option<InboxContract>
      */
-    private function newChat(): Option
+    private function newChat(Actor $actor): Option
     {
-        $account = Account::query()->held()->newestFirst()->option();
+        $account = Account::query()->held()->allowedFor($actor->actorId())->newestFirst()->option();
 
         return $account->map($this->startChat(...));
     }

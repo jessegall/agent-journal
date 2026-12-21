@@ -5,9 +5,23 @@ declare(strict_types=1);
 return [
     // ----------[ Account ]----------
 
+    'account.audience.everyone' => 'Everyone',
+    'account.audience.shared_by' => 'You, by :name',
+    'account.audience.you' => 'You',
     'account.consequence_of' => 'Its agents will keep using :label.',
     'account.consequence_of.get_or_else' => 'Its agents wait until you connect another :label account.',
     'account.local' => 'On your own machine',
+    'account.people.allowed' => 'Can use it',
+    'account.people.available_to' => 'Available to',
+    'account.people.chosen' => 'Chosen people',
+    'account.people.close_label' => 'Close',
+    'account.people.everyone' => 'Everyone',
+    'account.people.label' => 'Who can use it',
+    'account.people.line_chosen' => 'You can always use it. Choose who else can.',
+    'account.people.line_everyone' => 'Everyone can run agents on this account, also people you add later.',
+    'account.people.nobody' => 'Nobody else uses this journal yet. You can add people in the settings, under Users.',
+    'account.people.not_allowed' => 'Cannot use it',
+    'account.people.title' => 'Who can use this account',
     'account.removal_of.with_confirm' => 'Delete :label? :consequence',
     'account.remove' => 'Delete',
     'account.removed' => 'Account deleted.',
@@ -98,6 +112,7 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.account_card.available_to' => 'Available to',
     'frontend.account_name.label' => 'Name',
     'frontend.account_card.models' => 'Models',
     'frontend.account_card.this_week' => 'This week',

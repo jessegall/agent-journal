@@ -176,6 +176,7 @@ return [
     'engine.actors.refused.last_owner' => 'The journal needs an owner. Make someone else an owner first.',
     'engine.actors.refused.not_an_owner' => 'Only an owner can manage the users.',
     'engine.drivers.accounts.belongings' => '{1} :count account|[2,*] :count accounts',
+    'engine.drivers.accounts.refused.not_allowed' => 'The account :label is not available to you. Choose another account.',
     'engine.settings.group.users.label' => 'Users',
     'engine.settings.group.users.line' => 'Who can sign in to this journal.',
     'engine.bus.command_value_missing.named' => ':short_name needs :name. Fill it in and try again.',

@@ -65,6 +65,9 @@ const cardMenu = useMenuTarget(() => ({
             <AccountFact :label="translate('agents.frontend.account_card.models')" :title="account.models">
                 {{ account.models }}
             </AccountFact>
+            <AccountFact :label="translate('agents.frontend.account_card.available_to')" :title="account.audience">
+                {{ account.audience }}
+            </AccountFact>
             <AccountFact :label="translate('agents.frontend.account_card.this_week')">
                 {{ account.weeklyTokens }}
             </AccountFact>

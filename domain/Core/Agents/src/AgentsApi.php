@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Contracts\LinkReader;
@@ -35,9 +36,11 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Agents\States\WaitingState;
+use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Support\UserChatReader;
+use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Optional;
 
@@ -59,6 +62,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         private LinkReader $links,
         private SubagentProgressReader $subagents,
         private UserChatReader $userChats,
+        private AgentAccountAccess $access,
     ) {}
 
     // ----------[ Agents ]----------
@@ -91,6 +95,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi
     public function userChatOf(string $actorId): Option
     {
         return $this->userChats->chatOf($actorId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function accountsFor(string $actorId, AccountProvider $provider): Collection
+    {
+        return $this->access->accountsFor($actorId, $provider);
     }
 
     /**

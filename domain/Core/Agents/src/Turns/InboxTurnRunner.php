@@ -22,6 +22,7 @@ use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\UserChatReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -38,6 +39,7 @@ final readonly class InboxTurnRunner
         private InboxesApi $inboxes,
         private CommandBus $commands,
         private UserChatReader $userChats,
+        private AgentAccountAccess $access,
     ) {}
 
     /**
@@ -155,6 +157,8 @@ final readonly class InboxTurnRunner
      */
     private function startableSettingsOf(Agent $agent, string $inboxId): SessionSettings
     {
+        $this->access->assertMayGoOn($agent);
+
         $folder = $this->folders->folderOf($agent);
         $settings = $agent->sessionSettingsFor($folder, $inboxId);
 

@@ -51,7 +51,7 @@ final readonly class ConnectionMenuReader
             __('terminals.menus.connection.folder'),
         );
 
-        $driverItems = array_map(self::driverItemOf(...), $this->providers->all());
+        $driverItems = array_map(static fn (AccountProvider $provider): TerminalMenuItemData => self::driverItemOf($provider, $project->actorId), $this->providers->all());
 
         foreach ($project->linkedFolder() as $location) {
             $folder = $folder->withLine($location);
@@ -63,9 +63,9 @@ final readonly class ConnectionMenuReader
     /**
      * A driver and how it signs in: with an account the journal holds, or as it is signed in on the machine.
      */
-    private static function driverItemOf(AccountProvider $provider): TerminalMenuItemData
+    private static function driverItemOf(AccountProvider $provider, string $actorId): TerminalMenuItemData
     {
-        $isHeld = Account::query()->heldFor($provider)->exists();
+        $isHeld = Account::query()->heldFor($provider)->allowedFor($actorId)->exists();
 
         $driverItem = TerminalMenuItemData::of(
             "driver-{$provider->key()}",

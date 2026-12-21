@@ -9,15 +9,16 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\AgentAccountAccess;
 use Illuminate\Support\Collection;
 
 #[Handles(MoveAgentsToAccountCommand::class)]
 final readonly class MoveAgentsToAccountHandler extends CommandHandler
 {
-    public function __construct(private LoginFileWriter $logins) {}
+    public function __construct(private LoginFileWriter $logins, private AgentAccountAccess $access) {}
 
     /**
-     * Moves each agent left without an account, with the sessions it resumes.
+     * Moves each agent left without an account whose users may all use this one, with the sessions it resumes.
      *
      * @param  MoveAgentsToAccountCommand  $command
      * @param  Account  $account
@@ -30,7 +31,7 @@ final readonly class MoveAgentsToAccountHandler extends CommandHandler
         $agents = Agent::query()
             ->outsideAccounts($accountIds)
             ->get()
-            ->filter(static fn (Agent $agent): bool => $agent->runsOn($account));
+            ->filter(fn (Agent $agent): bool => $agent->runsOn($account) && $this->isAllowed($agent, $account));
 
         foreach ($agents->pluck('account_id')->unique() as $previousId) {
             $this->logins->copySessions($previousId, $command->accountId);
@@ -41,5 +42,15 @@ final readonly class MoveAgentsToAccountHandler extends CommandHandler
         }
 
         return $agents->values();
+    }
+
+    /**
+     * Whether everyone the agent works for may use the account.
+     */
+    private function isAllowed(Agent $agent, Account $account): bool
+    {
+        $userIds = $this->access->userIdsOf($agent);
+
+        return $account->is_for_everyone || ($userIds !== [] && array_all($userIds, $account->isAllowedFor(...)));
     }
 }

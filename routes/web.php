@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Accounts\CancelAccountLoginController;
 use App\Http\Controllers\Accounts\DeleteAccountController;
+use App\Http\Controllers\Accounts\ShareAccountController;
 use App\Http\Controllers\Accounts\StartAccountLoginController;
 use App\Http\Controllers\Accounts\SubmitAccountLoginCodeController;
 use App\Http\Controllers\Accounts\UpdateAccountController;
@@ -104,6 +105,9 @@ Route::post('/accounts/logins/{login}/code', SubmitAccountLoginCodeController::c
     ->name('accounts.logins.code');
 Route::post('/accounts/logins/{login}/cancel', CancelAccountLoginController::class)->middleware('auth')->name('accounts.logins.cancel');
 Route::post('/actions/UpdateAccountCommand/{target}', UpdateAccountController::class)
+    ->middleware('auth')
+    ->missing(static fn () => throw new NotFoundHttpException());
+Route::post('/actions/ShareAccountCommand/{target}', ShareAccountController::class)
     ->middleware('auth')
     ->missing(static fn () => throw new NotFoundHttpException());
 Route::post('/actions/DeleteAccountCommand/{target}', DeleteAccountController::class)

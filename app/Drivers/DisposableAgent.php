@@ -79,7 +79,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
     {
         $preferredId = $this->settings->accountId();
 
-        return Account::query()->held()->newestFirst()->get()
+        return Account::query()->held()->allowedForAllUsers()->newestFirst()->get()
             ->filter(fn (Account $account): bool => $this->logins->hasLogin($account->id, $account->provider))
             ->sortByDesc(static fn (Account $account): bool => $account->id === $preferredId)
             ->take(self::ACCOUNTS_LIMIT);

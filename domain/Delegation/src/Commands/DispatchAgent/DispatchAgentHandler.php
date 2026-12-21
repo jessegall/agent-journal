@@ -81,7 +81,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         DispatchRequest $request,
     ): DispatchedAgentData {
         $mode = $data->modeFor($profile->writesFiles() && $this->worksInProject($origin));
-        $conversation = $this->startSubagent($profile, $data);
+        $conversation = $this->startSubagent($profile, $data, $parent);
 
         $child = $this->agents->findMany(AgentFilters::forActors($conversation->agentActorId))->sole();
 
@@ -98,14 +98,13 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * Creates the subagent on the newest account of the profile's driver, and puts it on the profile.
+     * Creates the subagent on the newest account of the profile's driver that the parent may use, and puts it on the profile.
      */
-    private function startSubagent(ProfileContract $profile, DispatchAgentData $data): StartedConversationData
+    private function startSubagent(ProfileContract $profile, DispatchAgentData $data, AgentContract $parent): StartedConversationData
     {
-        $account = Account::query()
-            ->heldFor($profile->driver)
-            ->newestFirst()
-            ->option()
+        $accounts = $this->agents->accountsFor($parent->actorId, $profile->driver);
+
+        $account = Option::fromValue($accounts->first())
             ->getOrThrow(DelegationRefused::noAccount());
 
         $conversation = $this->agents->startConversation(

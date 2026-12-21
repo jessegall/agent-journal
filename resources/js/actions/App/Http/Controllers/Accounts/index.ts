@@ -2,6 +2,7 @@ import StartAccountLoginController from './StartAccountLoginController'
 import SubmitAccountLoginCodeController from './SubmitAccountLoginCodeController'
 import CancelAccountLoginController from './CancelAccountLoginController'
 import UpdateAccountController from './UpdateAccountController'
+import ShareAccountController from './ShareAccountController'
 import DeleteAccountController from './DeleteAccountController'
 
 const Accounts = {
@@ -9,6 +10,7 @@ const Accounts = {
     SubmitAccountLoginCodeController: Object.assign(SubmitAccountLoginCodeController, SubmitAccountLoginCodeController),
     CancelAccountLoginController: Object.assign(CancelAccountLoginController, CancelAccountLoginController),
     UpdateAccountController: Object.assign(UpdateAccountController, UpdateAccountController),
+    ShareAccountController: Object.assign(ShareAccountController, ShareAccountController),
     DeleteAccountController: Object.assign(DeleteAccountController, DeleteAccountController),
 }
 

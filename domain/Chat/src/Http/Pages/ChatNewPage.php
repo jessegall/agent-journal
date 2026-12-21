@@ -247,7 +247,7 @@ final class ChatNewPage extends PageObject implements Screen
     {
         $profiles = $this->profiles->findMany(ProfileFilters::all()->limit(self::PROFILE_LIMIT))->values();
         $projects = $this->projectOptions();
-        $accounts = Account::query()->held()->newestFirst()->get();
+        $accounts = Account::query()->held()->allowedFor($this->current->actor()->actorId())->newestFirst()->get();
         $localStarts = $this->projectChoices->localStarts($this->request->session());
 
         return NewChatFormData::builder()

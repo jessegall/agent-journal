@@ -40,6 +40,7 @@ final class AccountCardData extends JournalData implements Contextual
      * @param  AccountAgentsData  $agents
      * @param  string  $models
      * @param  string  $weeklyTokens
+     * @param  string  $audience  who may use the account
      * @param  Option<MenuReferenceData>  $contextMenu
      * @param  string  $renameUrl
      */
@@ -54,6 +55,7 @@ final class AccountCardData extends JournalData implements Contextual
         public readonly AccountAgentsData $agents,
         public readonly string $models,
         public readonly string $weeklyTokens,
+        public readonly string $audience,
         public readonly Option $contextMenu,
         public readonly string $renameUrl,
     ) {}
@@ -61,8 +63,12 @@ final class AccountCardData extends JournalData implements Contextual
     /**
      * The card of the account, with the mark of its driver.
      */
-    public static function fromAccount(Account $account, DriverMarkData $mark, AccountAgentsData $agents): self
-    {
+    public static function fromAccount(
+        Account $account,
+        DriverMarkData $mark,
+        AccountAgentsData $agents,
+        string $audience,
+    ): self {
         return self::builder()
             ->id($account->id)
             ->name($account->label)
@@ -73,6 +79,7 @@ final class AccountCardData extends JournalData implements Contextual
             ->agents($agents)
             ->models($account->provider->modelLine())
             ->weeklyTokens(self::weeklyTokensOf($account))
+            ->audience($audience)
             ->contextMenu(MenuReferenceData::to(AccountMenu::class, $account->id))
             ->renameUrl(ReaderActionAddress::of(UpdateAccountCommand::class, $account->id))
             ->build();

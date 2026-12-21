@@ -7,6 +7,7 @@ namespace Domain\Terminals\Commands\DeleteTerminalChat;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
@@ -26,10 +27,7 @@ final readonly class DeleteTerminalChatHandler extends CommandHandler
         $agent = $this->agents->findMany(AgentFilters::forActors($terminalChat->agent_actor_id))->sole();
         $provider = Account::query()->findOrFail($agent->accountId)->provider;
 
-        $account = Account::query()
-            ->heldFor($provider)
-            ->newestFirst()
-            ->option()
+        $account = Option::fromValue($this->agents->accountsFor($agent->actorId, $provider)->first())
             ->getOrThrow(TerminalChatRefused::accountMissing($provider->label()));
 
         $terminalChat->delete();

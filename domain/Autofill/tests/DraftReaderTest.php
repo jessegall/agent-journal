@@ -16,11 +16,12 @@ final class DraftReaderTest extends EngineTestCase
 
     public function test_an_agent_can_draft_once_an_account_is_connected(): void
     {
+        $this->actor();
+
         $reader = $this->app->make(DraftReader::class);
 
         $this->assertFalse($reader->canDraft());
 
-        $this->actor();
         $this->codexAccount('Work');
 
         $this->assertTrue($reader->canDraft());

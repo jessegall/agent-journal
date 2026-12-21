@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App;
 
-use App\Http\Pages\Settings\UsersSettingsPage;
-use App\Http\Pages\Setups\Join\JoinPage;
 use App\Engine\Actors\Commands\AddUser\AddUserCommand;
 use App\Engine\Actors\Commands\ChangeUserRole\ChangeUserRoleCommand;
 use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
@@ -21,6 +19,7 @@ use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
+use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
@@ -88,6 +87,7 @@ use App\Http\Pages\Settings\ServicesSettingsPage;
 use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Pages\Settings\SystemLogEntryPage;
 use App\Http\Pages\Settings\SystemLogSettingsPage;
+use App\Http\Pages\Settings\UsersSettingsPage;
 use App\Http\Pages\Setups\FirstAccount\BackupCodesSetupPage;
 use App\Http\Pages\Setups\FirstAccount\DoneSetupPage;
 use App\Http\Pages\Setups\FirstAccount\EmailSetupPage;
@@ -96,6 +96,7 @@ use App\Http\Pages\Setups\FirstAccount\NameSetupPage;
 use App\Http\Pages\Setups\FirstAccount\PasswordSetupPage;
 use App\Http\Pages\Setups\FirstAccount\ScanSetupPage;
 use App\Http\Pages\Setups\FirstAccount\WelcomeSetupPage;
+use App\Http\Pages\Setups\Join\JoinPage;
 use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\DockerAccessMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
@@ -173,6 +174,7 @@ final class CoreClassRegistry
         StartFreshSessionCommand::class,
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,
+        ShareAccountCommand::class,
         UpdateAccountCommand::class,
         RecordAccountUsageCommand::class,
         RecordUsageLimitsCommand::class,

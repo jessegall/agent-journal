@@ -12,6 +12,14 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class AccountRefused extends DomainRefusal
 {
     /**
+     * Refuses an account that is not for the user, or for nobody in the agent's chat.
+     */
+    public static function notAllowed(string $label): self
+    {
+        return new self('account.not_allowed', __('core.engine.drivers.accounts.refused.not_allowed', ['label' => $label]));
+    }
+
+    /**
      * Refuses an account whose folder holds no login of the provider.
      */
     public static function loginMissing(string $accountId, string $provider): self

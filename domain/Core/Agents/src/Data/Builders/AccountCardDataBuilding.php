@@ -32,6 +32,7 @@ final class AccountCardDataBuilding extends ValueBuilding
         'agents',
         'models',
         'weeklyTokens',
+        'audience',
         'renameUrl',
     ];
 
@@ -132,6 +133,17 @@ final class AccountCardDataBuilding extends ValueBuilding
     public function weeklyTokens(string $weeklyTokens): self
     {
         return $this->with('weeklyTokens', $weeklyTokens);
+    }
+
+    /**
+     * The builder with the audience set.
+     *
+     * @param  string  $audience
+     * @return self
+     */
+    public function audience(string $audience): self
+    {
+        return $this->with('audience', $audience);
     }
 
     /**

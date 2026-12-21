@@ -11,18 +11,21 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[Handles(StartConversationCommand::class)]
 final readonly class StartConversationHandler extends CommandHandler
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private AgentAccountAccess $access) {}
 
     /**
      * Creates the agent on the account, and the inbox of the one who started it and the agent, and gives back both.
      */
     public function handle(Account $account, Actor $actor, StartConversationData $data): StartedConversationData
     {
+        $this->access->assertMayStart($account);
+
         $agent = Agent::create($account, $data->agent);
 
         return StartedConversationData::from([

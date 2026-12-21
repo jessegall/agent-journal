@@ -28,6 +28,8 @@ readonly usageWeek: string | null,
 readonly usedTokens: number,
 readonly subscription: string | null,
 readonly usageLimits: UsageLimitData[],
+readonly isForEveryone: boolean,
+readonly userIds: string[],
 readonly isLocal: boolean,
 };
 export type Action = 'read' | 'write' | 'edit' | 'delete' | 'network' | 'process_control' | 'elevate' | 'version_control' | 'package_install' | 'verification' | 'build';

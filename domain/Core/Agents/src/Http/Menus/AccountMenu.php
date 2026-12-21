@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
@@ -17,6 +18,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Http\Dialogs\AccountPeopleDialog;
 use Domain\Core\Agents\Http\Menus\Actions\RenameAccountMenuActionData;
 use Override;
 
@@ -55,7 +57,7 @@ final readonly class AccountMenu implements LazyMenu
     }
 
     /**
-     * Giving the account another name in its card, and signing in to it again for a login the journal holds.
+     * Giving the account another name in its card, choosing who may use it, and signing in to it again for a login the journal holds.
      *
      * @param  Account  $account
      * @return list<MenuItemData>
@@ -68,7 +70,12 @@ final readonly class AccountMenu implements LazyMenu
             return [$rename];
         }
 
-        return [$rename, MenuItemData::from(AddAccountDialogData::signInAgainAction($account->id))];
+        $people = PageActionData::dialog(
+            __('agents.account.people.label'),
+            DialogReferenceData::forRecord(AccountPeopleDialog::class, $account->id),
+        );
+
+        return [$rename, MenuItemData::from($people), MenuItemData::from(AddAccountDialogData::signInAgainAction($account->id))];
     }
 
     /**
@@ -95,7 +102,7 @@ final readonly class AccountMenu implements LazyMenu
      */
     private static function consequenceOf(Account $account): string
     {
-        $accounts = Account::query()->heldFor($account->provider)->newestFirst()->get();
+        $accounts = Account::query()->heldFor($account->provider)->allowedFor($account->owner_actor_id)->newestFirst()->get();
 
         return Option::fromValue($accounts->reject($account->is(...))->first())
             ->map(static fn (Account $next): string => __('agents.account.consequence_of', ['label' => $next->label]))

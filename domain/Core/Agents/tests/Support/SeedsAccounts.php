@@ -8,6 +8,7 @@ use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
@@ -50,6 +51,7 @@ trait SeedsAccounts
 
         $this->dispatch(new FinishAccountLoginCommand($login->id, true));
         $this->dispatch(new UpdateAccountCommand($login->id, UpdateAccountData::new(label: $label)));
+        $this->dispatch(new ShareAccountCommand($login->id, isAllowed: true));
 
         return $login->id;
     }
