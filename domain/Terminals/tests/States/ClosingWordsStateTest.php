@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -14,6 +16,7 @@ use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -23,6 +26,7 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Memory\States\MemoryRootState;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -293,6 +297,31 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(['How are you?', 'Fine.'], array_column($this->messagesOf($chat), 'body'));
     }
 
+    public function test_an_answer_to_another_agent_arrives_also_when_the_stop_is_refused(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $other = $this->newActor();
+        $shared = $inboxes->create(label: 'Tests', members: [$agent, $other]);
+        $question = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => '']);
+        $this->asActor($agent, static fn () => $inboxes->findMessageById($question->id));
+        $refused = $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'All of them.']);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => '']);
+
+        $answers = $inboxes->findMessages(MessageFilters::inInbox($shared->id)->first(5));
+
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+        $this->assertSame(['Do the tests pass?', 'All of them.'], $answers->pluck('body')->values()->all());
+    }
+
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void
     {
         $chat = $this->chat();
@@ -408,15 +437,15 @@ final class ClosingWordsStateTest extends EngineTestCase
      * @param  string  $event
      * @param  array<string, mixed>  $payload
      */
-    private function receivedHook(string $runId, TerminalChat $chat, string $event, array $payload): void
+    private function receivedHook(string $runId, TerminalChat $chat, string $event, array $payload): HookResponse
     {
         $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
-        $this->asActor($agent, function () use ($runId, $call): void {
+        return $this->asActor($agent, function () use ($runId, $call): HookResponse {
             $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
 
-            $this->dispatch(new ReceiveHookCallCommand($runId, $call));
+            return $this->dispatch(new ReceiveHookCallCommand($runId, $call));
         });
     }
 

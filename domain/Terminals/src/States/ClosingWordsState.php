@@ -12,8 +12,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\RunTextLog;
-use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -65,6 +65,7 @@ final class ClosingWordsState extends ActorState
         private readonly TypedPromptReader $prompts,
         private readonly InboxesApi $inboxes,
         private readonly ActorResolver $actors,
+        private readonly DriverRunStore $runs,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -113,7 +114,7 @@ final class ClosingWordsState extends ActorState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        $words = trim((string) $call->closingWords());
+        $words = $this->wordsOf($call);
 
         $isEmpty = Option::fromValue($words)->isEmpty();
         $isRepeated = $this->writtenWords->select($words)->isDefined();
@@ -148,6 +149,21 @@ final class ClosingWordsState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The words the agent closes its turn with: those of a stop the journal refused before, when it stops again without
+     * words, as it is told to after it kept a memory.
+     */
+    private function wordsOf(HookCall $call): string
+    {
+        $words = trim((string) $call->closingWords());
+
+        if ($words !== '') {
+            return $words;
+        }
+
+        return $this->run->origin()->flatMap($this->runs->wordsOfRefusedStop(...))->map(trim(...))->getOrElse('');
+    }
 
     /**
      * Whether the agent sent a message in this chat with its tool; one to another agent is none.

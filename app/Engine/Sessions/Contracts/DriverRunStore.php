@@ -171,6 +171,14 @@ interface DriverRunStore
     public function isRunOf(RunOrigin $origin): bool;
 
     /**
+     * What the agent wrote at the stop of its turn the journal refused last, when nothing came after it in the turn; none
+     * otherwise.
+     *
+     * @return Option<string>
+     */
+    public function wordsOfRefusedStop(RunOrigin $origin): Option;
+
+    /**
      * Whether the origin names a run of that actor in that subject that nobody requested to stop, ended or not.
      */
     public function isUnstoppedRun(RunOrigin $origin): bool;

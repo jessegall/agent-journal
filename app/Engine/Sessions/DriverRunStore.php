@@ -14,6 +14,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
+use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Shell\Models\Process;
@@ -232,6 +233,18 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     public function isRunOf(RunOrigin $origin): bool
     {
         return DriverRun::query()->whereKey($origin->runId)->forOrigin($origin->actorId, $origin->subject)->exists();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function wordsOfRefusedStop(RunOrigin $origin): Option
+    {
+        return DriverRun::query()->whereKey($origin->runId)->option()
+            ->flatMap(static fn (DriverRun $run): Option => $run->firstNewestTurnBound())
+            ->filter(static fn (DriverRunHookCall $bound): bool => $bound->refusal->isDefined())
+            ->flatMap(static fn (DriverRunHookCall $bound): Option => $bound->asResource()->closingWords());
     }
 
     /**
