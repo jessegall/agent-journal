@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Messages;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -44,6 +45,23 @@ final class MessageTextWriterTest extends EngineTestCase
         ]);
 
         $this->assertStringContainsString($heading, $text);
+    }
+
+    public function test_an_agent_that_gets_its_answer_of_another_agent_is_told_where_its_user_waits(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        [$asker, $other] = [$this->agentNamed('Ada'), $this->agentNamed('Grace')];
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$this->actor(), $asker]);
+        $shared = $inboxes->create(label: 'Tests', members: [$asker, $other]);
+        $question = $this->asActor($asker, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
+        $answer = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'All of them.', $question->id));
+        $line = __('agents.messages.text.tell_your_user', ['inbox' => $chat->id]);
+        $writer = $this->app->make(MessageTextWriter::class);
+
+        $this->assertStringEndsWith($line, $writer->textsOf($shared->id, [$answer->id], $asker)->text);
+        $this->assertStringNotContainsString($line, $writer->textsOf($shared->id, [$question->id], $other)->text);
     }
 
     public function test_messages_come_with_the_message_they_reply_to_and_their_files_read_at_once(): void
@@ -93,12 +111,7 @@ final class MessageTextWriterTest extends EngineTestCase
         Storage::fake('uploads');
         Queue::fake([ReplyToMessage::class]);
 
-        $agentActor = $this->dispatch(
-            new CreateAgentCommand(
-                $this->accountId(),
-                CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada'),
-            ),
-        );
+        $agentActor = $this->agentNamed('Ada', $driver);
 
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Team', members: [$this->actor(), $agentActor]);
@@ -117,5 +130,15 @@ final class MessageTextWriterTest extends EngineTestCase
             $this->app->make(MessageTextWriter::class)->textsOf($inbox->id, [$message->id], $agentActor)->text,
             $upload,
         ];
+    }
+
+    private function agentNamed(string $name, string $driver = StreamJsonDriver::class): Actor
+    {
+        return $this->dispatch(
+            new CreateAgentCommand(
+                $this->accountId(),
+                CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: $name),
+            ),
+        );
     }
 }

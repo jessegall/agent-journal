@@ -30,6 +30,14 @@ interface AgentsApi extends ResourceApi
     public function statusIn(string $actorId, string $inboxId): AgentStatus;
 
     /**
+     * The newest active chat of the agent with a user; none for one that only writes with agents, such as a subagent.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function userChatOf(string $actorId): Option;
+
+    /**
      * Starts a conversation of the acting actor with a new agent on the account.
      *
      * @param  string  $accountId

@@ -37,6 +37,7 @@ use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\SubagentProgressReader;
+use Domain\Core\Agents\Support\UserChatReader;
 use Override;
 use Spatie\LaravelData\Optional;
 
@@ -57,6 +58,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         private AgentRunnerResolver $runners,
         private LinkReader $links,
         private SubagentProgressReader $subagents,
+        private UserChatReader $userChats,
     ) {}
 
     // ----------[ Agents ]----------
@@ -80,6 +82,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         $runsElsewhere = $this->runners->claimingRunnerOf($actorId)->isDefined();
 
         return new AgentStatus($actorId, $owesReply, $runsElsewhere, $awaited);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function userChatOf(string $actorId): Option
+    {
+        return $this->userChats->chatOf($actorId);
     }
 
     /**

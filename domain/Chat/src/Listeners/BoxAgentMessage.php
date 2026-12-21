@@ -13,11 +13,10 @@ use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Domain\Chat\Commands\CreateMessageBox\CreateMessageBoxCommand;
 use Domain\Chat\Models\ChatMark;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -26,13 +25,9 @@ use Domain\Core\Inboxes\MessageFilters;
  */
 final readonly class BoxAgentMessage
 {
-    /**
-     * How many inboxes of an agent are looked through for its chat with a user.
-     */
-    private const int CHATS_READ = 20;
-
     public function __construct(
         private InboxesApi $inboxes,
+        private AgentsApi $agents,
         private ActorResolver $actors,
         private CurrentInbox $currentInbox,
         private CurrentActor $current,
@@ -106,7 +101,7 @@ final readonly class BoxAgentMessage
 
         $boxed = $this->boxedChatOf($agent, $created->inboxId);
 
-        return $boxed->isDefined() ? $boxed : $this->lastChatOf($agent);
+        return $boxed->isDefined() ? $boxed : $this->agents->userChatOf($agent->actorId());
     }
 
     /**
@@ -120,17 +115,6 @@ final readonly class BoxAgentMessage
             ->latest('id')
             ->option()
             ->map(static fn (ChatMark $box): string => $box->inbox_id);
-    }
-
-    /**
-     * @return Option<string>
-     */
-    private function lastChatOf(Actor $agent): Option
-    {
-        $chats = $this->inboxes->findMany(InboxFilters::forActor($agent)->withMembers()->limit(self::CHATS_READ));
-
-        return Option::fromValue($chats->first(fn (InboxContract $chat): bool => $this->hasUser($chat->memberActorIds())))
-            ->map(static fn (InboxContract $chat): string => $chat->id);
     }
 
     /**

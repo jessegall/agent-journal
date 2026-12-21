@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\UserChatReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\UploadContract;
@@ -33,10 +34,11 @@ final readonly class MessageTextWriter
         private InboxesApi $inboxes,
         private CurrentActor $current,
         private ActorNameReader $names,
+        private UserChatReader $userChats,
     ) {}
 
     /**
-     * The messages of the inbox as the reader reads them, one after another, each naming the record the inbox is about. Writing them opens nothing: the reader has read them once it was given the text.
+     * The messages of the inbox as the reader reads them, one after another, each naming the record the inbox is about, and where its user waits when another agent answers it. Writing them opens nothing: the reader has read them once it was given the text.
      *
      * @param  string  $inboxId
      * @param  list<string>  $messageIds
@@ -61,6 +63,13 @@ final readonly class MessageTextWriter
         $texts = $messages->map(static function (MessageContract $message) use ($names, $files, $subject): string {
             return self::textOf($message, $names[$message->actorId], $files, $subject);
         });
+
+        $isAnswer = $messages->contains(static fn (MessageContract $message): bool => in_array($message->actorId, $agentIds, true)
+            && $message->quotedMessage()->filter(self::isBy($reader, ?))->isDefined());
+
+        foreach ($isAnswer ? $this->userChats->chatOf($reader->actorId()) : [] as $chatId) {
+            $texts->push(__('agents.messages.text.tell_your_user', ['inbox' => $chatId]));
+        }
 
         return new MessageBatch($texts->implode("\n\n"), $messages->pluck('version', 'id')->all());
     }
@@ -182,6 +191,14 @@ final readonly class MessageTextWriter
         $agent = Agent::query()->forActor($reader)->option();
 
         return $agent->map(static fn (Agent $found): bool => $found->driver::worksInAgentContainer())->getOrElse(true);
+    }
+
+    /**
+     * Whether the reader wrote the message.
+     */
+    private static function isBy(Actor $reader, MessageContract $message): bool
+    {
+        return $message->actorId === $reader->actorId();
     }
 
     /**
