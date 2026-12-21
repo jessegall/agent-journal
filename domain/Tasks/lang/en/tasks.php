@@ -28,7 +28,7 @@ return [
 
     'chat_panel.empty_notice.text' => 'Tasks in this chat',
     'chat_panel.empty_notice.title' => 'No tasks here',
-    'chat_panel.ended_notice.text' => 'New tasks of this chat show here.',
+    'chat_panel.ended_notice.text' => 'New tasks in this chat',
     'chat_panel.ended_notice.title' => 'All tasks are completed',
     'chat_panel.label' => 'Tasks',
 
