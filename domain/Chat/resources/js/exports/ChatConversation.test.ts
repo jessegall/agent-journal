@@ -82,6 +82,7 @@ function entry(id: string, type: ChatEntryData["type"], given: Partial<ChatEntry
         replyTo: null,
         card: null,
         href: null,
+        groupLine: null,
         at: "2026-12-12T10:00:00Z",
         text: id,
     };
@@ -340,6 +341,28 @@ it("shows a line that stands in the chat itself between the steps, and never amo
     const shown = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn").marks.length);
 
     expect(shown).toEqual([2, 1, 1, 1]);
+});
+
+it("groups lines of one sort right after each other, and no others", () => {
+    const task = { isInline: true, groupLine: ":count tasks created" };
+    const skill = { isInline: true, groupLine: ":count skills loaded" };
+    const entries = [
+        entry("x1", "mark", task),
+        entry("x2", "mark", task),
+        entry("x3", "mark", skill),
+        entry("x4", "mark"),
+        entry("x5", "mark", task),
+        entry("m1", "message"),
+        entry("x6", "mark", task),
+    ];
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list(entries) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    const shown = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn").marks.length);
+
+    expect(shown).toEqual([2, 1, 1, 1, 1, 1]);
 });
 
 it("opens the record of a line beside the chat in place of a dialog", async () => {

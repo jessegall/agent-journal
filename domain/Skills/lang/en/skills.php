@@ -41,7 +41,8 @@ return [
     // ----------[ Mark ]----------
 
     'mark.inspect' => 'Inspect',
-    'mark.read' => 'Read a skill',
+    'mark.read' => 'Skill loaded',
+    'mark.read_group' => ':count skills loaded',
 
     // ----------[ Mcp ]----------
 

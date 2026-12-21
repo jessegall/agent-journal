@@ -21,6 +21,7 @@ function mark(id: string, text = "Searched", details: ChatEntryData["details"] =
         delivery: { state: "read", label: "Read", isRead: true },
         reactions: [],
         card: null,
+        groupLine: null,
         position: "2026-12-11T10:00:00.000000Z,01JAAAAAAAAAAAAAAAAAAAAAAA",
     } as unknown as ChatEntryData;
 }
@@ -47,6 +48,19 @@ describe("ChatMarkGroup", () => {
         expect(toggle.attributes("aria-expanded")).toBe("true");
         expect(listOf(view).hasAttribute("inert")).toBe(false);
         expect(view.findAll("[data-chat-mark]")).toHaveLength(3);
+    });
+
+    it("counts lines of one sort in their own words, with only what the newest is about", () => {
+        const task = (id: string, name: string) => ({
+            ...mark(id, "Task created", [{ label: "About", value: name }]),
+            groupLine: ":count tasks created",
+        });
+        const view = mount(ChatMarkGroup, {
+            props: { marks: [task("m1", "Sort the list"), task("m2", "Fix the link")] },
+        });
+
+        expect(view.get("[data-chat-mark-group-toggle]").text()).toContain("2 tasks created");
+        expect(view.get("[data-chat-mark-group-newest]").text()).toBe("Fix the link");
     });
 
     it("opens the dialog of the mark chosen inside the group", async () => {

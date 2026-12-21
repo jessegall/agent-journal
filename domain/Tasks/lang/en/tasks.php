@@ -80,6 +80,7 @@ return [
     // ----------[ Mark ]----------
 
     'mark.created' => 'Task created',
+    'mark.created_group' => ':count tasks created',
 
     // ----------[ Mcp ]----------
 

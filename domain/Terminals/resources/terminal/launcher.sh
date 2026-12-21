@@ -34,6 +34,10 @@ main() {
         shift
         exec sh "$JOURNAL_BUNDLE/agents.sh" "$@"
     fi
+    if [ "${1:-}" = panic ]; then
+        report_panic
+        exit $?
+    fi
     keep_work_folder
     if [ "${1:-}" = settings ]; then
         open_settings
@@ -85,6 +89,16 @@ main() {
     values=$(printf '%s\n' "$values" "$reply" | jq -sc '.[0] + .[1]') || stop_unregistered
     open_new_chat "$values"
     start_driver "$origin" "$values" "$token" "$@"
+}
+
+# The hook of the agent's shell line starts the panic, before the journal is asked anything; this only says whether it did.
+report_panic() {
+    if [ -n "$(find "$JOURNAL_SERVER_FOLDER/panics" -type f -mmin -1 2> /dev/null)" ]; then
+        print_text launcher.panic
+        return 0
+    fi
+    print_text launcher.no_panic >&2
+    return 2
 }
 
 # A folder linked before the client was installed runs the launcher the journal serves, which holds no repository file;

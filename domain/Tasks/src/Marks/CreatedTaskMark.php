@@ -56,6 +56,12 @@ final class CreatedTaskMark extends ToolMark
     }
 
     #[Override]
+    public function groupLine(): Option
+    {
+        return new Some(__('tasks.mark.created_group'));
+    }
+
+    #[Override]
     public function writer(): Option
     {
         return new Some(MarkNewTask::class);

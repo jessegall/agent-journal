@@ -54,6 +54,11 @@ final readonly class MarkRegistry
     public const string STOPPED = 'stopped';
 
     /**
+     * The panic.
+     */
+    public const string PANIC = 'chat.panic';
+
+    /**
      * The process.
      */
     public const string PROCESS = 'chat.process';
@@ -115,6 +120,19 @@ final readonly class MarkRegistry
     {
         return $mark->owner->select(ChatDomain::class)->isDefined()
             && $mark->markKey->select(self::COMPACT)->isDefined();
+    }
+
+    /**
+     * The words for several lines like the mark right after each other; none for a step, or a line that stands alone.
+     *
+     * @param  ChatMarkResource  $mark
+     * @return Option<string>
+     */
+    public function groupLineOf(ChatMarkResource $mark): Option
+    {
+        return $mark->markKey
+            ->flatMap($this->toolMarks->markWithKey(...))
+            ->flatMap(static fn (ToolMark $toolMark): Option => $toolMark->groupLine());
     }
 
     /**

@@ -9,6 +9,7 @@ use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Override;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -40,6 +41,27 @@ final class JournalHookScriptTest extends EngineTestCase
      * The context lines a reply gives.
      */
     private const string CONTEXT = 'Read the note.';
+
+    /**
+     * The folder of an agent that works on the journal itself.
+     */
+    private string $checkout;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->checkout = sys_get_temp_dir().'/journal-hook-'.Str::random(8);
+    }
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->checkout);
+
+        parent::tearDown();
+    }
 
     public function test_a_refusal_without_output_prints_only_its_reason_and_exits_with_its_code(): void
     {
@@ -129,6 +151,92 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame(900, $this->tokensIn($response(700)."\n".$long.$response(900)."\n")->getOrElse(0));
     }
 
+    public function test_a_panic_lets_ten_tool_uses_through_and_then_ends(): void
+    {
+        $this->assertSame(0, $this->relayInCheckout('PreToolUse', self::shellCall('journal panic "all is refused"'))->exitCode());
+
+        foreach (range(1, 10) as $use) {
+            $this->assertSame(0, $this->relayInCheckout('PreToolUse', self::shellCall('ls'))->exitCode(), "use {$use}");
+        }
+
+        $this->assertSame(2, $this->relayInCheckout('PreToolUse', self::shellCall('ls'))->exitCode());
+        $this->assertSame(2, $this->relayInCheckout('Stop', self::shellCall('ls'))->exitCode());
+    }
+
+    public function test_a_panic_is_started_only_by_the_agent_itself_with_a_reason_and_nothing_else_on_the_line(): void
+    {
+        $refused = [
+            self::shellCall('journal panic'),
+            self::shellCall('journal panic "why"; rm -rf /'),
+            self::shellCall('journal panic "$(id)"'),
+            self::shellCall('journal panic "why"', ['agent_id' => 'child']),
+        ];
+
+        foreach ($refused as $payload) {
+            $this->assertSame(2, $this->relayInCheckout('PreToolUse', $payload)->exitCode(), $payload);
+        }
+    }
+
+    public function test_a_subagent_is_held_during_a_panic_and_a_stop_still_stops(): void
+    {
+        $this->relayInCheckout('PreToolUse', self::shellCall("journal panic 'why'"));
+
+        $this->assertSame(2, $this->relayInCheckout('PreToolUse', self::shellCall('ls', ['agent_id' => 'child']))->exitCode());
+
+        $stop = json_encode(['continue' => false], JSON_THROW_ON_ERROR);
+
+        $result = $this->relayInCheckout('PreToolUse', self::shellCall('ls'), [
+            'stdout' => $stop,
+            'exitCode' => 0,
+        ]);
+
+        $this->assertSame($stop, $result->output());
+    }
+
+    public function test_a_journal_that_does_not_answer_holds_no_tool_in_a_panic(): void
+    {
+        $this->relayInCheckout('PreToolUse', self::shellCall('journal panic "why"'));
+
+        $this->assertSame(0, $this->relayInCheckout('PreToolUse', self::shellCall('ls'), ['stdout' => 5])->exitCode());
+    }
+
+    public function test_no_panic_starts_outside_the_journals_checkout(): void
+    {
+        $payload = self::shellCall('journal panic "why"');
+
+        $this->assertSame(2, $this->relay(['exitCode' => 2], 'PreToolUse', $payload)->exitCode());
+    }
+
+    /**
+     * The payload of a shell line the agent requests to run.
+     *
+     * @param  string  $command
+     * @param  array<string, string>  $values  what else the driver sends with it
+     * @return string
+     */
+    private static function shellCall(string $command, array $values = []): string
+    {
+        return json_encode([
+            'session_id' => 'session-1',
+            'tool_name' => 'Bash',
+            'tool_input' => ['command' => $command],
+            ...$values,
+        ], JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Runs the hook for an agent that works on the journal itself; every call of a test shares one folder.
+     *
+     * @param  string  $hookType
+     * @param  string  $payload
+     * @param  array<string, mixed>  $reply
+     * @return ProcessResult
+     */
+    private function relayInCheckout(string $hookType, string $payload, array $reply = ['exitCode' => 2]): ProcessResult
+    {
+        return $this->relay($reply, $hookType, $payload, checkout: $this->checkout);
+    }
+
     /**
      * The tokens the hook reports for the transcript; none when it found none.
      *
@@ -164,11 +272,12 @@ final class JournalHookScriptTest extends EngineTestCase
      * @param  string  $hookType
      * @param  string  $payload  the hook's JSON
      * @param  string|null  $received  the file the journal writes what it was sent to
+     * @param  string|null  $checkout  the folder kept between the calls of an agent that works on the journal itself
      * @return ProcessResult
      */
-    private function relay(array $reply, string $hookType, string $payload = '{}', string|null $received = null): ProcessResult
+    private function relay(array $reply, string $hookType, string $payload = '{}', string|null $received = null, string|null $checkout = null): ProcessResult
     {
-        $folder = sys_get_temp_dir().'/journal-hook-'.Str::random(8);
+        $folder = $checkout ?? sys_get_temp_dir().'/journal-hook-'.Str::random(8);
         $router = "{$folder}/router.php";
 
         File::ensureDirectoryExists($folder);
@@ -185,6 +294,7 @@ final class JournalHookScriptTest extends EngineTestCase
         File::put("{$folder}/origin", $journal->address()."\n");
 
         $result = Process::env([
+            'JOURNAL_PROJECT_ROOT' => $checkout === null ? $folder : base_path(),
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => 'token',
             'JOURNAL_CONTEXT_USAGE_READER' => base_path('app/Drivers/Claude/resources/context-usage.jq'),
@@ -194,7 +304,9 @@ final class JournalHookScriptTest extends EngineTestCase
 
         $journal->stop();
 
-        File::deleteDirectory($folder);
+        if ($checkout === null) {
+            File::deleteDirectory($folder);
+        }
 
         return $result;
     }

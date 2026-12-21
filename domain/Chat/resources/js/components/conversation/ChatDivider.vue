@@ -1,7 +1,6 @@
 <script setup lang="ts">
 /**
- * A quiet line of a few words between the entries of a chat, such as the time after a pause or where the chat was
- * compacted.
+ * A few quiet words between the entries of a chat, such as the time after a pause.
  */
 
 // ----------[ Setup ]----------

@@ -62,6 +62,17 @@ abstract class ToolMark
     }
 
     /**
+     * The words for several of these lines right after each other, with :count for how many, such as :count tasks
+     * created; none for a line that always stands alone.
+     *
+     * @return Option<string>
+     */
+    public function groupLine(): Option
+    {
+        return new None();
+    }
+
+    /**
      * The class that writes the mark; none for a line written at the request itself.
      *
      * @return Option<class-string>

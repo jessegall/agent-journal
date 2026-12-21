@@ -107,7 +107,7 @@ const turns = computed(() => {
     for (const entry of shownEntries.value) {
         const last = folded.at(-1);
 
-        if (last !== undefined && isStepAfter(last.entry, entry)) {
+        if (last !== undefined && isGroupedWith(last.entry, entry)) {
             last.marks.push(entry);
         } else {
             const timeLine = timeLineOf(entry.at, previous?.at, now);
@@ -284,7 +284,9 @@ function quote(entry: ChatEntryData): void {
     void nextTick(() => composer.value?.focus());
 }
 
-function isStepAfter(previous: ChatEntryData, entry: ChatEntryData): boolean {
+function isGroupedWith(previous: ChatEntryData, entry: ChatEntryData): boolean {
+    if (previous.groupLine !== null) return previous.groupLine === entry.groupLine;
+
     return isStep(previous) && isStep(entry);
 }
 

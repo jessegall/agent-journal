@@ -152,10 +152,12 @@ launcher.copy_failed	journal: a separate copy of this folder could not be made. 
 launcher.driver_unknown	journal: this version of the journal command cannot start that driver; link the folder again to update it.
 launcher.gone	this is no longer there
 launcher.no_driver	journal: there is no driver called :driver. Run journal to choose one.
+launcher.no_panic	journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"
 launcher.no_run	journal: no conversation runs in this folder; start one with journal.
 launcher.not_renewed	journal: the newer journal command could not be installed; this one goes on.
 launcher.nothing_to_continue	journal: no chat of this folder can be continued here, so a new one starts.
 launcher.old_link	This folder was linked with an older journal command: link it again from its project page to install the new one.
+launcher.panic	For your next 10 tool uses the journal blocks nothing. Fix what locked you out.
 launcher.plain_http	journal: :address is plain HTTP, so the folder key travels unencrypted. A domain with HTTPS keeps it private.
 launcher.refused_title	Cannot go on here
 launcher.renewal_refused	journal: the journal named a version of this command that is not a newer one. Nothing was changed.

@@ -51,6 +51,12 @@ final class EditedMemoryMark extends ToolMark
     }
 
     #[Override]
+    public function groupLine(): Option
+    {
+        return new Some(__('memory.mark.edited_group'));
+    }
+
+    #[Override]
     public function writer(): Option
     {
         return new Some(MarkMemory::class);

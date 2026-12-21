@@ -14,6 +14,11 @@ CONTEXT_MERGE='if ($usage | type) == "object"
     } | with_entries(select(.value)))
     else . + {journal_context_tokens: $usage} end'
 
+# A panic is what the agent of the journal's own checkout starts with journal panic "<why>" when the journal locks it
+# out: for this many of its tool uses nothing the journal answers holds it.
+PANIC_TOOL_USES=10
+IN_PANIC=no
+
 main() {
     local protocol hook_type failure limit origin folder status code
     protocol=$1
@@ -24,6 +29,11 @@ main() {
     folder=$(mktemp -d)
     trap 'rm -rf "$folder"' EXIT
     cat > "$folder/payload"
+    follow_panic "$hook_type" "$folder/payload"
+    if [ "$IN_PANIC" = yes ]; then
+        failure=0
+        limit=10
+    fi
     if [ "$hook_type" = MessageDisplay ]; then
         relay_shown_text "$folder"
         exit 0
@@ -38,9 +48,47 @@ main() {
     add_reported_window "$folder/payload"
     keep_session "$folder/payload"
     status=$(relay_hook "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
+    # A closed session stays closed, also in a panic.
+    [ "$status" != 401 ] || failure=$(choose_failure_code "$hook_type")
     verify_status "$status" "$failure"
     code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
     play_reply "$folder/reply" "$code"
+}
+
+# Starts the panic the agent asks for, or counts the tool use of the one that runs. Each use is a line of its own, so
+# tools used at the same moment are all counted.
+follow_panic() {
+    local session panic reason
+    is_journal_checkout || return 0
+    jq -e '(.agent_id // "") == ""' "$2" > /dev/null 2>&1 || return 0
+    session=$(jq -r '.session_id // "" | gsub("[^A-Za-z0-9_-]"; "")' "$2" 2> /dev/null) || return 0
+    [ -n "$session" ] || return 0
+    panic="$(dirname "$JOURNAL_ORIGIN_FILE")/panics/$session"
+    if [ "$1" = PreToolUse ] && reason=$(read_panic_reason "$2"); then
+        mkdir -p "$(dirname "$panic")" && : > "$panic" || return 0
+        IN_PANIC=yes
+        jq --arg reason "$reason" '. + {journal_panic: $reason}' "$2" > "$2.panic" && mv "$2.panic" "$2"
+        return 0
+    fi
+    [ -f "$panic" ] || return 0
+    [ "$1" != PreToolUse ] || printf 'used\n' >> "$panic"
+    if [ "$(wc -l < "$panic")" -le "$PANIC_TOOL_USES" ]; then
+        IN_PANIC=yes
+    else
+        rm -f -- "$panic"
+    fi
+}
+
+# Whether the agent works on the journal itself, the only place a panic exists.
+is_journal_checkout() {
+    [ -n "${JOURNAL_ORIGIN_FILE:-}" ] && [ -f "${JOURNAL_PROJECT_ROOT:-}/app/Drivers/resources/journal-hook.sh" ]
+}
+
+# The reason of a shell line that is journal panic "<why>" and nothing else; a longer line starts none.
+read_panic_reason() {
+    jq -er '.tool_input.command? | strings
+        | capture("^\\s*journal panic\\s+(\"(?<double>[^\"`$\\\\\n]+)\"|\u0027(?<single>[^\u0027\n]+)\u0027)\\s*$")
+        | .double // .single' "$1" 2> /dev/null
 }
 
 # Passes on the next lines of what the agent writes. The driver holds them back until this ends, so it takes three
@@ -197,6 +245,9 @@ read_exit_code() {
 }
 
 play_reply() {
+    if [ "$IN_PANIC" = yes ] && [ "$2" -ne 0 ]; then
+        exit 0
+    fi
     jq --join-output '.stdout // empty' "$1"
     jq --join-output '.stderr // empty' "$1" >&2
     exit "$2"

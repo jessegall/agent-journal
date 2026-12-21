@@ -129,6 +129,8 @@ final class DriverRunHookCall extends ChildModel
             nativeSubagent: $run->nativeReportOf($hookCall, $call->payload),
             usageReport: $call->usageReport(),
             isSubagentTool: $call->isSubagentTool(),
+            panicReason: $call->panicReason(),
+            loadedSkill: $call->loadedSkill(),
         ));
 
         return $hookCall;

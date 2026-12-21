@@ -21,6 +21,7 @@ function ownMessage(state: ChatEntryData["delivery"]["state"], label: string): C
         isByViewer: true,
         isBoundary: false,
         isInline: false,
+        groupLine: null,
         href: null,
         card: null,
         text: "Run the tests",
@@ -36,7 +37,7 @@ function draw(entry: ChatEntryData) {
             conversation: conversation as never,
             openMark: null,
         },
-        global: { stubs: { SwitchCase: false, ChatDivider: false, IconText: false } },
+        global: { stubs: { SwitchCase: false, ChatBoundary: false, IconText: false } },
     });
 }
 
@@ -49,7 +50,7 @@ describe("ChatTurn", () => {
         expect(delivered.find("[data-chat-waiting]").exists()).toBe(false);
     });
 
-    it("draws a compaction as the same quiet line as the time, with its menu", () => {
+    it("draws a compaction as a line across the chat, with its menu", () => {
         const compacted = {
             id: "x1",
             type: "mark",
@@ -59,7 +60,7 @@ describe("ChatTurn", () => {
             contextMenu: { mark: "chat.mark/x1" },
         } as ChatEntryData;
         const turn = draw(compacted);
-        const line = turn.get("[data-chat-divider]");
+        const line = turn.get("[data-chat-boundary]");
 
         expect(line.text()).toBe("Compacted");
         expect(line.attributes("data-context-menu")).toBe("chat.mark/x1");

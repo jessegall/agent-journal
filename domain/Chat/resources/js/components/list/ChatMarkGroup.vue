@@ -7,8 +7,8 @@ import type { ChatEntryData } from "@generated/types/chat";
 import ChatMarkLine from "./ChatMarkLine.vue";
 
 /**
- * The marks between two messages, folded into one quiet line with their count and the newest; opening it lists each
- * mark, and a mark opens its own dialog.
+ * The steps between two messages, or lines of one sort after each other, folded into one quiet line with their count and
+ * the newest; opening it lists each mark, and a mark opens its own dialog.
  */
 
 // ----------[ Setup ]----------
@@ -27,8 +27,21 @@ const isOpen = ref(false);
 
 // ----------[ Computed ]----------
 
-const count = computed(() => translate("chat.frontend.list.mark_group.steps", { count: props.marks.length }));
-const newest = computed(() => props.marks[props.marks.length - 1]);
+const count = computed(() => {
+    const total = props.marks.length;
+
+    return (
+        props.marks[0].groupLine?.replace(":count", String(total)) ??
+        translate("chat.frontend.list.mark_group.steps", { count: total })
+    );
+});
+
+const newestText = computed(() => {
+    const newest = props.marks[props.marks.length - 1];
+    const words = newest.groupLine === null ? [newest.text] : [];
+
+    return [...words, ...newest.details.slice(0, 1).map(({ value }) => value)].join(" · ");
+});
 </script>
 
 <template>
@@ -41,8 +54,7 @@ const newest = computed(() => props.marks[props.marks.length - 1]);
             @click="isOpen = !isOpen"
         >
             <span class="max-w-90 min-w-0 truncate text-text-4" data-chat-mark-group-newest>
-                {{ newest.text }}
-                <template v-if="newest.details.length > 0">· {{ newest.details[0].value }}</template>
+                {{ newestText }}
             </span>
         </QuietLine>
         <FoldRegion :is-open="isOpen">

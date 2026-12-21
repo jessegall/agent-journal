@@ -46,6 +46,11 @@ final readonly class HookCall
     private const string USAGE_LIMITS = 'journal_usage_limits';
 
     /**
+     * The payload key the hook relay adds with why an agent started a panic.
+     */
+    private const string PANIC = 'journal_panic';
+
+    /**
      * The payload key and value a session start carries when it follows a compaction.
      */
     private const string SESSION_SOURCE = 'source';
@@ -164,6 +169,28 @@ final readonly class HookCall
         $isTool = $this->isOf(HookType::ToolRequested) || $this->isOf(HookType::ToolFinished);
 
         return $isTool && self::driverId($this->payload[self::SUBAGENT_ID] ?? null)->isDefined();
+    }
+
+    /**
+     * Why the agent starts a panic with this call; none for any other call.
+     *
+     * @return Option<string>
+     */
+    public function panicReason(): Option
+    {
+        return Option::fromValue($this->payload[self::PANIC] ?? null)->filter(is_string(...));
+    }
+
+    /**
+     * The name of the skill the driver itself loads with this request; none for any other call.
+     *
+     * @return Option<string>
+     */
+    public function loadedSkill(): Option
+    {
+        $isLoading = $this->isOf(HookType::ToolRequested) && $this->toolType->is(ToolType::Skill);
+
+        return $this->toolSummary->filter(static fn (): bool => $isLoading);
     }
 
     /**

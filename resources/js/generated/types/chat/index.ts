@@ -158,6 +158,7 @@ readonly textBlocks: TextBlockData[],
 readonly dialogHeight: DialogHeight | null,
 readonly isInline: boolean,
 readonly href: string | null,
+readonly groupLine: string | null,
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {

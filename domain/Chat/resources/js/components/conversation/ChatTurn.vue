@@ -4,14 +4,14 @@ import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import RecordCard from "../display/RecordCard.vue";
-import ChatDivider from "./ChatDivider.vue";
+import ChatBoundary from "./ChatBoundary.vue";
 import ChatMarkGroup from "../list/ChatMarkGroup.vue";
 import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
 import type { ChatEntryData, ChatShowPage } from "@generated/types/chat";
 
 /**
- * What one turn of a conversation shows: a card, marks, a compaction as a quiet line, or a message of the viewer, with
+ * What one turn of a conversation shows: a card, marks, a compaction as a line across the chat, or a message of the viewer, with
  * what it waits for under it while it waits, or of somebody else. A pressed mark is named by its id.
  */
 
@@ -63,7 +63,7 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
             <ChatMarkLine :mark="entry" @open="emit('openMark', entry.id)" />
         </template>
         <template #boundary>
-            <ChatDivider :text="entry.text" :data-context-menu="entry.contextMenu?.mark" data-chat-boundary />
+            <ChatBoundary :text="entry.text" :data-context-menu="entry.contextMenu?.mark" />
         </template>
         <template #ownMessage>
             <div class="flex max-w-[78%] flex-col items-end gap-[3px] self-end">

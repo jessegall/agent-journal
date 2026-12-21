@@ -47,6 +47,7 @@ final readonly class HookProtocol extends JsonHookProtocol
         'Bash' => ToolType::Shell,
         'Task' => ToolType::Subagent,
         'Agent' => ToolType::Subagent,
+        'Skill' => ToolType::Skill,
     ];
 
     /**
@@ -66,6 +67,7 @@ final readonly class HookProtocol extends JsonHookProtocol
         'ToolSearch' => 'query',
         'Task' => 'description',
         'Agent' => 'description',
+        'Skill' => 'skill',
     ];
 
     /**

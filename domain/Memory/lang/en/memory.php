@@ -42,11 +42,16 @@ return [
     // ----------[ Mark ]----------
 
     'mark.count' => '{1} 1 memory|[2,*] :count memories',
-    'mark.edited' => 'Edited memory',
+    'mark.deleted' => 'Memory deleted',
+    'mark.deleted_group' => ':count memories deleted',
+    'mark.edited' => 'Memory edited',
+    'mark.edited_group' => ':count memories edited',
     'mark.number' => 'Memory :number',
-    'mark.saved' => 'Saved memory',
+    'mark.saved' => 'Memory saved',
+    'mark.saved_group' => ':count memories saved',
     'mark.text' => 'Memory',
-    'mark.weighed' => 'Weighed memories',
+    'mark.weighed' => 'Memories weighed',
+    'mark.weighed_group' => 'Memories weighed :count times',
 
     // ----------[ Mcp ]----------
 

@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Publishing\Attributes\Publishes;
+use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
@@ -38,6 +39,8 @@ use Domain\Skills\Http\Pages\SkillRevisionPage;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Instructions\ReplacedSkillPreviewExtension;
+use Domain\Skills\Listeners\MarkLoadedSkill;
+use Domain\Skills\Marks\LoadedSkillMark;
 use Domain\Skills\Marks\ReadSkillMark;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
 use Domain\Skills\Mcp\Tools\DeleteSkillTool;
@@ -89,7 +92,7 @@ use Override;
         SkillDetailsPage::class,
         SkillRevisionPage::class,
     ],
-    extensions: [ReadSkillMark::class, SkillFileSource::class, ReplacedSkillPreviewExtension::class],
+    extensions: [ReadSkillMark::class, LoadedSkillMark::class, SkillFileSource::class, ReplacedSkillPreviewExtension::class],
 )]
 final readonly class SkillsDomain implements Domain
 {
@@ -117,7 +120,7 @@ final readonly class SkillsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [HookCalled::class => [MarkLoadedSkill::class]];
     }
 
     #[Override]

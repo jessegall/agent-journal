@@ -215,6 +215,7 @@ return [
     'engine.drivers.tool_type.label.editing_files' => 'editing files',
     'engine.drivers.tool_type.label.other_tools' => 'other tools',
     'engine.drivers.tool_type.label.reading' => 'reading',
+    'engine.drivers.tool_type.label.skills' => 'skills',
     'engine.drivers.tool_type.label.subagents' => 'subagents',
     'engine.drivers.tool_type.label.the_journals_tools' => 'the journal\'s tools',
     'engine.drivers.tool_type.label.the_shell' => 'the shell',

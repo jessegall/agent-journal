@@ -69,6 +69,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  Option<DialogHeight>  $dialogHeight  how high the dialog of a mark opens; none for any other entry
      * @param  bool  $isInline  whether a mark stands in the chat itself, outside the folded steps
      * @param  Option<string>  $href  the address of the record a mark opens beside the chat; none for one with a dialog
+     * @param  Option<string>  $groupLine  the words for several of these lines after each other, with :count in them
      */
     public function __construct(
         #[Ulid]
@@ -98,6 +99,7 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly Option $dialogHeight = new None(),
         public readonly bool $isInline = false,
         public readonly Option $href = new None(),
+        public readonly Option $groupLine = new None(),
     ) {}
 
     /**
@@ -166,6 +168,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  DialogHeight  $dialogHeight
      * @param  bool  $isInline
      * @param  Option<string>  $href
+     * @param  Option<string>  $groupLine
      * @return self
      */
     public static function ofMark(
@@ -182,6 +185,7 @@ final class ChatEntryData extends JournalData implements Contextual
         DialogHeight $dialogHeight,
         bool $isInline,
         Option $href,
+        Option $groupLine,
     ): self {
         $html = e($text);
         $shownIcon = new Some($icon);
@@ -212,6 +216,7 @@ final class ChatEntryData extends JournalData implements Contextual
             new Some($dialogHeight),
             $isInline,
             $href,
+            $groupLine,
         );
     }
 

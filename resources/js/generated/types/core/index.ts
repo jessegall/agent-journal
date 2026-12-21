@@ -2437,7 +2437,7 @@ export type ToolRefusalData = {
 readonly toolName: string,
 readonly reason: string,
 };
-export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'subagent' | 'other';
+export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'subagent' | 'skill' | 'other';
 export type TypeShape = 'named' | 'union' | 'intersection';
 export type UnresolvedReason = 'unknown_program' | 'unknown_subcommand' | 'unknown_option' | 'unknown_wrapper_option' | 'interpreted_source' | 'dynamic_argument' | 'unresolved_executable' | 'unsupported_syntax' | 'uncertain_option';
 export type UnsupportedConstructNode = {

@@ -13,13 +13,14 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
+use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
 use Domain\Memory\Models\Memory;
 use Illuminate\Support\Str;
 
 /**
- * Marks a saved, edited or weighed memory in the chat of the run that did it: the memory's number or how many were
+ * Marks a saved, edited, weighed or deleted memory in the chat of the run that did it: the memory's number or how many were
  * weighed for anyone in the chat, and a memory's text for its own agent only.
  */
 #[DisplayOnly]
@@ -42,20 +43,32 @@ final readonly class MarkMemory implements Job
     public const string WEIGHED = 'memory.weighed';
 
     /**
+     * The deleted.
+     */
+    public const string DELETED = 'memory.deleted';
+
+    /**
      * The key of the action each memory tool marks.
      */
     private const array KEYS = [
         CreateMemoryTool::class => self::SAVED,
         UpdateMemoryTool::class => self::EDITED,
         WeighMemoriesTool::class => self::WEIGHED,
+        DeleteMemoryTool::class => self::DELETED,
     ];
 
     /**
      * @param  Option<RunOrigin>  $origin  the run behind the request; none outside a run
      * @param  class-string  $tool
      * @param  list<string>  $memoryIds
+     * @param  Option<int>  $deletedNumber  the number of a memory that is deleted, as nothing else keeps it
      */
-    public function __construct(public string $tool, public array $memoryIds, public Option $origin = new None()) {}
+    public function __construct(
+        public string $tool,
+        public array $memoryIds,
+        public Option $origin = new None(),
+        public Option $deletedNumber = new None(),
+    ) {}
 
     /**
      * Writes the mark in the chat of the run; a saved or edited memory of another actor gets none.
@@ -67,6 +80,10 @@ final readonly class MarkMemory implements Job
                 $this->mark($chat, $origin, $this->weighedPreview());
 
                 continue;
+            }
+
+            foreach ($this->deletedNumber as $number) {
+                $this->mark($chat, $origin, __('memory.mark.number', ['number' => $number]));
             }
 
             foreach ($this->memoryOf($origin) as $memory) {

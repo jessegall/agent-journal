@@ -45,6 +45,18 @@ final class WeighedMemoriesMark extends ToolMark
     }
 
     #[Override]
+    public function isInline(): bool
+    {
+        return true;
+    }
+
+    #[Override]
+    public function groupLine(): Option
+    {
+        return new Some(__('memory.mark.weighed_group'));
+    }
+
+    #[Override]
     public function writer(): Option
     {
         return new Some(MarkMemory::class);

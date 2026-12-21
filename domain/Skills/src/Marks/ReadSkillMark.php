@@ -45,6 +45,18 @@ final class ReadSkillMark extends ToolMark
     }
 
     #[Override]
+    public function isInline(): bool
+    {
+        return true;
+    }
+
+    #[Override]
+    public function groupLine(): Option
+    {
+        return new Some(__('skills.mark.read_group'));
+    }
+
+    #[Override]
     public function writer(): Option
     {
         return new Some(MarkSkillRead::class);

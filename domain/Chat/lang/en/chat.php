@@ -289,6 +289,7 @@ return [
 
     'mark.compact' => 'Compacted',
     'mark.done' => 'Done',
+    'mark.panic' => 'Panic: the journal blocks nothing for 10 tool uses',
     'mark.process' => 'Ran a command',
     'mark.detail_label' => 'Looked for',
     'mark.refusal_label' => 'Refused',

@@ -21,6 +21,7 @@ use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Http\MemoryCard;
 use Domain\Memory\Http\Pages\MemoryIndexPage;
 use Domain\Memory\Http\Pages\MemoryShowPage;
+use Domain\Memory\Marks\DeletedMemoryMark;
 use Domain\Memory\Marks\EditedMemoryMark;
 use Domain\Memory\Marks\SavedMemoryMark;
 use Domain\Memory\Marks\WeighedMemoriesMark;
@@ -57,7 +58,13 @@ use Override;
     ],
     states: [MemoryRootState::class, MemoryMarksState::class, MemoryWorkState::class, WeighMemoriesState::class],
     pages: [MemoryIndexPage::class, MemoryShowPage::class],
-    extensions: [EditedMemoryMark::class, SavedMemoryMark::class, WeighedMemoriesMark::class, MemoryCard::class],
+    extensions: [
+        EditedMemoryMark::class,
+        SavedMemoryMark::class,
+        WeighedMemoriesMark::class,
+        DeletedMemoryMark::class,
+        MemoryCard::class,
+    ],
 )]
 final readonly class MemoryDomain implements Domain
 {

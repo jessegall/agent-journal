@@ -10,6 +10,7 @@ use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
@@ -123,6 +124,21 @@ final class MarkMemoryTest extends EngineTestCase
         $this->assertCount(1, $marks);
         $this->assertSame(trans_choice('memory.mark.count', 3, ['count' => 3]), $marks[0]->preview->get());
         $this->assertCount(0, $this->marksOf(MarkMemory::EDITED));
+    }
+
+    public function test_a_deleted_memory_is_marked_with_its_number(): void
+    {
+        $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
+
+        $memory = $this->saveMemory(self::SAMPLE_TEXT);
+
+        $this->asActor($this->agent, fn () => $this->dispatch(new DeleteMemoryCommand($memory->id)));
+
+        $marks = $this->marksOf(MarkMemory::DELETED);
+
+        $this->assertCount(1, $marks);
+        $this->assertSame(__('memory.mark.number', ['number' => $memory->number]), $marks[0]->preview->get());
+        $this->assertTrue($marks[0]->is_inline);
     }
 
     public function test_a_refused_batch_marks_nothing(): void

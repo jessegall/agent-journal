@@ -60,6 +60,7 @@ use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
+use Domain\Chat\Listeners\MarkPanic;
 use Domain\Chat\Listeners\MarkProcessOfChat;
 use Domain\Chat\Listeners\MarkSessionCompaction;
 use Domain\Chat\Listeners\MarkSessionStart;
@@ -168,7 +169,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     public function listeners(): array
     {
         return [
-            HookCalled::class => [MarkToolUse::class, LogAgentToolCall::class],
+            HookCalled::class => [MarkToolUse::class, LogAgentToolCall::class, MarkPanic::class],
             DriverRunStarted::class => [ClearAgentActivity::class],
             ShellSegmentStarted::class => [LogAgentShellSegment::class],
             AgentWaitEvent::class => [],

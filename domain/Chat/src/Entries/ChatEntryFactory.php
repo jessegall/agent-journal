@@ -215,6 +215,7 @@ final readonly class ChatEntryFactory
             $dialogHeight,
             $mark->is_inline,
             $this->addressOf($mark),
+            $this->marks->groupLineOf($mark->asResource()),
         );
     }
 

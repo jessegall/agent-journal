@@ -171,6 +171,40 @@ final class ClosingWordsStateTest extends EngineTestCase
         ], array_column($this->messagesOf($chat), 'body'));
     }
 
+    public function test_what_the_agent_wrote_before_a_tool_stands_in_the_chat_at_that_moment_once(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $texts = $this->app->make(RunTextLog::class);
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+
+        $texts->add($origin, RunTextPieceData::new('first', 0, 'I look at the folder.'));
+
+        $this->receivedHook($run->id, $chat, 'PreToolUse', ['agent_id' => 'child']);
+
+        $this->assertCount(1, $this->messagesOf($chat));
+
+        $this->receivedHook($run->id, $chat, 'PreToolUse', []);
+
+        $this->asActor($chat->agent_actor_id, fn () => $inboxes->send($chat->inbox_id, 'It is there.'));
+
+        $this->receivedHook($run->id, $chat, 'PreToolUse', []);
+
+        $texts->add($origin, RunTextPieceData::new('last', 0, self::SAMPLE_CLOSING_WORDS));
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        $this->assertSame([
+            'Rename the folder.',
+            'I look at the folder.',
+            'It is there.',
+            self::SAMPLE_CLOSING_WORDS,
+        ], array_column($this->messagesOf($chat), 'body'));
+    }
+
     public function test_a_turn_whose_last_words_stand_in_a_message_already_writes_nothing_more(): void
     {
         $run = $this->startedChat();

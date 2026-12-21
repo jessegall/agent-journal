@@ -72,6 +72,7 @@ final readonly class ChatMarkFactory
                 MarkStep::Lifecycle,
                 writer: new Some(MarkStoppedRun::class),
             ),
+            new PanicMark(),
             new PlainMark(
                 MarkRegistry::PROCESS,
                 __('chat.mark.process'),
