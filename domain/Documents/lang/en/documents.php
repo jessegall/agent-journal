@@ -16,7 +16,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this document?',
-    'actions.deleted' => 'Document deleted.',
+    'actions.deleted' => 'Document deleted',
     'actions.label' => 'New document',
     'actions.download' => 'Download',
 
@@ -92,8 +92,8 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Document :number saved.',
-    'resource.created_notice' => 'Document created.',
+    'resource.action_notice' => 'Document :number saved',
+    'resource.created_notice' => 'Document created',
 
     // ----------[ Revision ]----------
 
