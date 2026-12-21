@@ -151,6 +151,25 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertStringContainsString('choose Update', $this->bodiesWrittenBy($receipt->inboxId, $child)[0]);
     }
 
+    public function test_a_parent_in_many_inboxes_with_its_subagents_still_runs_them_on_its_users_login(): void
+    {
+        $parent = $this->startedParent();
+        $login = (string) Str::ulid();
+        $this->asActor($parent->owner_id, fn (): mixed => $this->dispatch(
+            new CreateLocalAccountCommand($login, CreateLocalAccountData::new(new CodexAccountProvider())),
+        ));
+        $agent = Agent::query()->forActorId($parent->agent_actor_id)->firstOrFail();
+
+        foreach (range(1, 21) as $number) {
+            $this->travel(1)->seconds();
+            $this->domain(InboxesApi::class)->create(label: "Subagent {$number}", members: [$agent]);
+        }
+
+        $receipt = $this->dispatchedBy($parent);
+
+        $this->assertSame($login, Agent::query()->findOrFail($receipt->agentId)->account_id);
+    }
+
     /**
      * The chat of an agent that works in a terminal.
      */
