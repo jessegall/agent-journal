@@ -32,9 +32,11 @@ const props = withDefaults(
         message: ChatEntryData;
         showsName: boolean;
         controls: MenuItemData[];
+        showsReplyTo?: boolean;
         isNewest?: boolean;
     }>(),
     {
+        showsReplyTo: true,
         isNewest: false,
     },
 );
@@ -96,7 +98,7 @@ function run(item: MenuItemData): void {
                     <span class="font-medium text-text-2">{{ message.author.name }}</span>
                 </span>
             </template>
-            <template v-if="message.replyTo">
+            <template v-if="message.replyTo && showsReplyTo">
                 <MessageReplyLine :message="message.replyTo" />
             </template>
             <template v-if="message.attachments.length > 0">
