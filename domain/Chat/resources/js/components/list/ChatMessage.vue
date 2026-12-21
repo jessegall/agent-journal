@@ -12,6 +12,7 @@ import MessageFiles from "./MessageFiles.vue";
 import ChatBubble from "../display/ChatBubble.vue";
 import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
 import { provideMenuCapability, type MenuPageActions } from "@shared/menuActions";
+import { translate } from "@shared/translate";
 import { useMenuHost, useMenuTarget } from "@shared/useContextMenu";
 import { chatMessage } from "../../menuActions";
 
@@ -48,6 +49,7 @@ const emit = defineEmits<{
     react: [reaction: string];
 }>();
 
+const EDITED = translate("chat.frontend.list.message.edited");
 const NO_PAGE_ACTIONS: MenuPageActions = { choose: () => undefined };
 
 // ----------[ Composables ]----------
@@ -116,6 +118,11 @@ function run(item: MenuItemData): void {
             </template>
             <template v-else>
                 <RichText class="text-body" :html="message.html" />
+            </template>
+            <template v-if="message.isEdited">
+                <span class="text-meta text-text-3" :class="{ 'self-end': message.isByViewer }" data-chat-edited>
+                    {{ EDITED }}
+                </span>
             </template>
             <template v-if="message.reactions.length > 0">
                 <span class="mt-1 flex flex-wrap gap-1" data-chat-reactions>

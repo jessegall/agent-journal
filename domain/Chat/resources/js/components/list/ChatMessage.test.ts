@@ -81,6 +81,14 @@ const agentMessage: ChatEntryData = {
 };
 
 describe("ChatMessage", () => {
+    it("says quietly that its writer changed it", () => {
+        const plain = draw({ message: agentMessage, showsName: false });
+        const changed = draw({ message: { ...agentMessage, isByViewer: true, isEdited: true }, showsName: false });
+
+        expect(plain.find("[data-chat-edited]").exists()).toBe(false);
+        expect(changed.get("[data-chat-edited]").text()).toBe("Edited");
+    });
+
     it("draws another's message from its Markdown on the page, and your own as typed in its bubble", () => {
         const theirs = draw({ message: agentMessage, showsName: false });
         const yours = draw({ message: { ...agentMessage, isByViewer: true }, showsName: false });
