@@ -12,10 +12,12 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\StartChatData;
 use Domain\Chat\Exceptions\ChatStartRefused;
+use Domain\Chat\Jobs\MarkStartedChat;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -23,6 +25,7 @@ use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Generator;
 
 #[Handles(StartChatCommand::class)]
 final readonly class StartChatHandler extends CommandHandler
@@ -33,13 +36,19 @@ final readonly class StartChatHandler extends CommandHandler
         private ActorResolver $actors,
         private CurrentActor $current,
         private CommandBus $commands,
+        private CurrentRun $run,
     ) {}
 
     /**
      * Creates the chat as the user, and leaves it once the first message is in it, so what the user writes there reaches
      * only the new agent.
+     *
+     * @param  StartChatCommand  $command
+     * @param  Actor  $actor
+     * @param  StartChatData  $data
+     * @return Generator<int, MarkStartedChat, mixed, StartedConversationData>
      */
-    public function handle(StartChatCommand $command, Actor $actor, StartChatData $data): StartedConversationData
+    public function handle(StartChatCommand $command, Actor $actor, StartChatData $data): Generator
     {
         $user = $this->userOf($command->inboxId)->getOrThrow(ChatStartRefused::withoutUser());
         $agent = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))->sole();
@@ -55,6 +64,8 @@ final readonly class StartChatHandler extends CommandHandler
         $this->commands->dispatch(new AddInboxMemberCommand($inboxId, $actor->actorId()));
         $this->inboxes->send($inboxId, $data->message);
         $this->commands->dispatch(new RemoveInboxMemberCommand($inboxId, $actor->actorId()));
+
+        yield new MarkStartedChat($inboxId, $data->title, $this->run->origin());
 
         return $conversation;
     }

@@ -112,6 +112,8 @@ const turns = computed(() => {
     let previous: ChatEntryData | undefined;
     let previousMessage: ChatEntryData | undefined;
     let previousSpeaker: ChatEntryData | undefined;
+    const others = new Set(shownEntries.value.filter(isOthersMessage).map((entry) => entry.actorId));
+    const hasSeveralOthers = others.size > 1;
 
     for (const entry of shownEntries.value) {
         const last = folded.at(-1);
@@ -127,7 +129,7 @@ const turns = computed(() => {
                 continuesRun: timeLine === null && isSameAuthorMessage(previous, entry),
                 showsReplyTo: !isOthersMessage(entry) || !isReplyTo(previousMessage, entry),
                 isNewest: entry.id === newestMessageId.value,
-                showsName: isNewSpeaker(previousSpeaker, entry),
+                showsName: isNewSpeaker(previousSpeaker, entry, hasSeveralOthers),
                 timeLine,
             });
         }
@@ -318,8 +320,15 @@ function isOthersMessage(entry: ChatEntryData): boolean {
     return entry.type === "message" && !entry.isByViewer;
 }
 
-function isNewSpeaker(previousSpeaker: ChatEntryData | undefined, entry: ChatEntryData): boolean {
-    return isOthersMessage(entry) && previousSpeaker !== undefined && previousSpeaker.actorId !== entry.actorId;
+/** Whether another than the last one speaks; the first one only counts in a chat of several others. */
+function isNewSpeaker(
+    previousSpeaker: ChatEntryData | undefined,
+    entry: ChatEntryData,
+    hasSeveralOthers: boolean,
+): boolean {
+    if (!isOthersMessage(entry)) return false;
+
+    return previousSpeaker === undefined ? hasSeveralOthers : previousSpeaker.actorId !== entry.actorId;
 }
 
 function openMark(id: string): void {

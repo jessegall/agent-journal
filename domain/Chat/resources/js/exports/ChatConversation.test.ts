@@ -425,7 +425,7 @@ it("writes a quiet line of time before the first entry, after an hour's pause an
     expect(shown).toEqual([dayTime(times[0], now), clockTime(times[2]), dayTime(times[3], now)]);
 });
 
-it("names an author only where another than the last one speaks, and ends a run of one author at a line of time", () => {
+it("names the first of several authors and each that speaks after another, and ends a run of one author at a line of time", () => {
     const viewer = { actorId: "you", isByViewer: true } as Partial<ChatEntryData>;
     const ada = { actorId: "ada", isByViewer: false } as Partial<ChatEntryData>;
     const grace = { actorId: "grace", isByViewer: false } as Partial<ChatEntryData>;
@@ -446,7 +446,7 @@ it("names an author only where another than the last one speaks, and ends a run 
 
     const turns = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn"));
 
-    expect(turns.map((turn) => turn.showsName)).toEqual([false, false, false, false, true, true, false]);
+    expect(turns.map((turn) => turn.showsName)).toEqual([false, true, false, false, true, true, false]);
     expect(turns[6]).toMatchObject({ continuesRun: false });
 });
 

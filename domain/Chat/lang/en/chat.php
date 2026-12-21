@@ -311,6 +311,7 @@ return [
     'mark.refusal_label' => 'Refused',
     'mark.request' => 'Chat request',
     'mark.start' => 'Started',
+    'mark.started_chat' => 'Started a chat',
     'mark.stopped' => 'Stopped',
     'mark.text' => 'This :type was deleted.',
 
@@ -449,4 +450,8 @@ return [
     // ----------[ Unnamed ]----------
 
     'unnamed' => 'New chat',
+
+    // ----------[ Record Name ]----------
+
+    'record_name' => 'the chat',
 ];

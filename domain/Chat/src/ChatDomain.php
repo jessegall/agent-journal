@@ -74,6 +74,7 @@ use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Marks\SearchMark;
+use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
@@ -144,6 +145,7 @@ use Override;
         NewChatLandingWay::class,
         AgentTextFeed::class,
         SearchMark::class,
+        StartedChatMark::class,
     ],
 )]
 final readonly class ChatDomain implements Domain, SharedPropsProvider

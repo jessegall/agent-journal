@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\AddressedRecord;
+use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * Writes the records a text names by their id, as users see them: by their number, linked to its page.
@@ -110,7 +111,8 @@ final readonly class RecordNumberWriter
     }
 
     /**
-     * The record's type and number, linked to its page when it has one; none for a record without a number.
+     * The record's type and number, linked to its page when it has one, or a link to the chat; none for any other record
+     * without a number.
      *
      * @param  RecordReference  $reference
      * @param  RootModel  $record
@@ -118,6 +120,12 @@ final readonly class RecordNumberWriter
      */
     private static function nameOf(RecordReference $reference, RootModel $record): Option
     {
+        if ($record instanceof Inbox) {
+            $word = __('chat.record_name');
+
+            return new Some("[{$word}](".route('chats.show', $record->id).')');
+        }
+
         if (! SequenceNumber::numbers($record)) {
             return None::create();
         }

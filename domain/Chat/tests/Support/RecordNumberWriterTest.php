@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Support;
 
 use Domain\Chat\Support\RecordNumberWriter;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Tests\Support\Attributes\Tests;
@@ -35,5 +36,13 @@ final class RecordNumberWriterTest extends EngineTestCase
         $text = "task:01jaaaaaaaaaaaaaaaaaaaaaaa, inbox:01jaaaaaaaaaaaaaaaaaaaaaaa\n\n```\nread task:{$task->id}\n```";
 
         $this->assertSame($text, $this->app->make(RecordNumberWriter::class)->textOf($text));
+    }
+
+    public function test_a_chat_shows_as_a_link_to_it(): void
+    {
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$this->actor()]);
+        $shown = '[the chat]('.route('chats.show', $chat->id).')';
+
+        $this->assertSame("I started {$shown}.", $this->app->make(RecordNumberWriter::class)->textOf("I started inbox:{$chat->id}."));
     }
 }

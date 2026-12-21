@@ -8,7 +8,9 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Mcp\JournalServer;
+use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Mcp\Tools\StartChatTool;
+use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Models\Agent;
@@ -47,6 +49,9 @@ final class StartChatToolTest extends EngineTestCase
         );
         $this->assertSame(self::CHAT['message'], $message->body);
         $this->assertSame($agent->actorId(), $message->actorId);
+        $mark = ChatMark::query()->inInbox($first->inbox->id)->where('mark_key', StartedChatMark::KEY)->sole();
+
+        $this->assertSame($message->inboxId, $mark->openedRecord()->get()->id);
         $this->assertSame('gpt-6-luna', $started->model->value);
     }
 

@@ -22,6 +22,7 @@ use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * The authors of a chat's entries by their actor's id, and the viewer, so each entry is made with its author.
@@ -220,16 +221,28 @@ final readonly class ChatEntryFactory
     }
 
     /**
-     * The address that opens the record of the mark beside the chat; none for a mark of no record or one that is gone.
+     * The address that opens the record of the mark beside the chat, or the chat it names; none for a mark of no record or one that is gone.
      *
      * @param  ChatMark  $mark
      * @return Option<string>
      */
     private function addressOf(ChatMark $mark): Option
     {
+        foreach ($mark->openedRecord()->filter(self::isChat(...)) as $chat) {
+            return new Some(route('chats.show', $chat->id));
+        }
+
         return $mark->openedRecord()
             ->filter(fn (RecordReference $record): bool => $this->cardOf($record)->isDefined())
             ->flatMap($this->panels->addressOf($mark->inbox_id, ?));
+    }
+
+    /**
+     * Whether the record is a chat, which opens in the place of this one.
+     */
+    private static function isChat(RecordReference $record): bool
+    {
+        return $record->type === RecordReference::to(Inbox::class, $record->id)->type;
     }
 
     /**
