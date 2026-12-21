@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Settings;
+namespace App\Http\Pages\Users;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\UserBelongingsReader;
@@ -18,7 +18,7 @@ use App\Models\User;
 use Override;
 
 /**
- * Every user by name for the Users section, with what the owner who looks can do with each.
+ * Every user by name for the Users page, with what the owner who looks can do with each.
  *
  * @implements PageResolver<UsersData>
  */
@@ -37,7 +37,7 @@ final readonly class UsersDataResolver implements PageResolver
                 $user,
                 Option::fromArraysValue($belongings, $user->id),
             ))->all()),
-            'addHref' => route('settings.users.store'),
+            'addHref' => route('users.store'),
         ]);
     }
 
@@ -54,7 +54,11 @@ final readonly class UsersDataResolver implements PageResolver
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
-            'role' => $this->roleOf($user),
+            'firstName' => $user->first_name ?: $user->name,
+            'role' => self::roleOf($user),
+            'isYou' => ! $isOther,
+            'joinedOn' => Option::fromValue($user->joined_at?->isoFormat('D MMMM YYYY')),
+            'belongings' => $belongings,
             'joinHref' => $this->joinHrefOf($user),
             'changeRole' => $isOther ? new Some($this->changeRole($user)) : new None(),
             'delete' => $isOther ? new Some($this->delete($user, $belongings)) : new None(),
@@ -62,16 +66,13 @@ final readonly class UsersDataResolver implements PageResolver
     }
 
     /**
-     * What the user is, in a few words.
+     * What the user is.
      */
-    private function roleOf(User $user): string
+    private static function roleOf(User $user): string
     {
-        return match (true) {
-            $this->isViewer($user) => __('core.pages.settings.users.role.you'),
-            ! $user->hasJoined() => __('core.pages.settings.users.role.invited'),
-            $user->is_owner => __('core.pages.settings.users.role.owner'),
-            default => __('core.pages.settings.users.role.member'),
-        };
+        return $user->is_owner
+            ? __('core.pages.users.role.owner')
+            : __('core.pages.users.role.member');
     }
 
     /**
@@ -84,10 +85,10 @@ final readonly class UsersDataResolver implements PageResolver
 
     private function changeRole(User $user): PageActionData
     {
-        $href = route('settings.users.role', ['user' => $user->id, 'owner' => $user->is_owner ? 0 : 1]);
+        $href = route('users.role', ['user' => $user->id, 'owner' => $user->is_owner ? 0 : 1]);
         $label = $user->is_owner
-            ? __('core.pages.settings.users.actions.make_member')
-            : __('core.pages.settings.users.actions.make_owner');
+            ? __('core.pages.users.actions.make_member')
+            : __('core.pages.users.actions.make_owner');
 
         return PageActionData::post($label, $href);
     }
@@ -102,11 +103,11 @@ final readonly class UsersDataResolver implements PageResolver
     private function delete(User $user, Option $belongings): PageActionData
     {
         $line = $belongings
-            ->map(static fn (string $has): string => __('core.pages.settings.users.delete.line_with', ['has' => $has]))
-            ->getOrElse(__('core.pages.settings.users.delete.line'));
+            ->map(static fn (string $has): string => __('core.pages.users.delete.line_with', ['has' => $has]))
+            ->getOrElse(__('core.pages.users.delete.line'));
 
-        return PageActionData::post(__('core.page_action.delete'), route('settings.users.delete', $user->id))
-            ->withConfirm(__('core.pages.settings.users.delete.confirm', ['name' => $user->name]))
+        return PageActionData::post(__('core.page_action.delete'), route('users.delete', $user->id))
+            ->withConfirm(__('core.pages.users.delete.confirm', ['name' => $user->name]))
             ->withConfirmLine($line)
             ->asDangerous();
     }

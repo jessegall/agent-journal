@@ -6,6 +6,7 @@ import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { expandable, provideMenuCapability } from "@shared/menuActions";
 import { translate } from "@shared/translate";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * One command in the terminal beside a chat, opening to the whole command with what it printed; its menu does the same
@@ -24,6 +25,8 @@ const emit = defineEmits<{
 }>();
 
 // ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 
 const lineTarget = useMenuTarget(() => ({
     ...splitMark(props.line.contextMenu?.mark ?? ""),
@@ -48,7 +51,7 @@ const lineTarget = useMenuTarget(() => ({
                 class="min-w-0 flex-1"
                 :class="isOpen ? 'break-words whitespace-pre-wrap' : 'truncate'"
                 data-chat-terminal-text
-                v-text="line.text"
+                v-text="shown(line.text)"
             />
             <template v-if="line.refusal">
                 <span class="shrink-0" data-chat-terminal-refused>
@@ -60,7 +63,7 @@ const lineTarget = useMenuTarget(() => ({
             <span
                 class="absolute top-0 right-1 hidden group-focus-within/line:inline-flex group-hover/line:inline-flex"
             >
-                <ItemMenuButton :mark="lineTarget.mark" :subject="line.text" />
+                <ItemMenuButton :mark="lineTarget.mark" :subject="shown(line.text)" />
             </span>
         </template>
         <template v-if="isOpen && (line.refusal ?? line.output)">

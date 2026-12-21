@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\AppContext\Resolvers;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Projects\Contracts\ProjectFolderList;
 use App\Http\AppContext\ShellData;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Routing\UrlGenerator;
@@ -19,10 +21,10 @@ use Override;
  */
 final readonly class ShellDataResolver implements PageResolver
 {
-    public function __construct(private UrlGenerator $urls, private DomainRegistry $domains) {}
+    public function __construct(private UrlGenerator $urls, private DomainRegistry $domains, private Journal $journal) {}
 
     /**
-     * The frame's texts, with the sign-out address and the folder of every domain that runs.
+     * The frame's texts, with the sign-out address the folder of every domain that runs, and where the projects stand.
      */
     #[Override]
     public function resolve(): ShellData
@@ -34,6 +36,12 @@ final readonly class ShellDataResolver implements PageResolver
             $this->domains->domains(),
         );
 
-        return ShellData::withSignOut($signOut, $owners);
+        $folders = [];
+
+        foreach ($this->journal->extensions()->implementing(ProjectFolderList::class)->make() as $list) {
+            $folders = [...$folders, ...$list->folders()];
+        }
+
+        return ShellData::withSignOut($signOut, $owners, $folders);
     }
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import JsonNode from "@components/display/JsonNode.vue";
 import { computed } from "vue";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * A JSON text under its heading as a tree whose objects and lists fold open and shut, in a box that stops at 320 px
@@ -18,11 +19,15 @@ const props = defineProps<{
     text: string;
 }>();
 
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
+
 // ----------[ Computed ]----------
 
 const parsed = computed((): ParsedText => {
     try {
-        return { isJson: true, value: JSON.parse(props.text) };
+        return { isJson: true, value: JSON.parse(shown(props.text)) };
     } catch {
         return { isJson: false };
     }
@@ -40,7 +45,7 @@ const parsed = computed((): ParsedText => {
                 <JsonNode :value="parsed.value" :depth="0" />
             </template>
             <template v-else>
-                <div class="-ml-3.5 wrap-anywhere whitespace-pre-wrap" v-text="text" />
+                <div class="-ml-3.5 wrap-anywhere whitespace-pre-wrap" v-text="shown(text)" />
             </template>
         </div>
     </section>

@@ -102,4 +102,5 @@ export const shell: ShellData = {
         back: "Back",
     },
     menuOwners: [],
+    projectFolders: [],
 };

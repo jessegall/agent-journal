@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Http\Pages\Settings\UsersSettingsPage;
+use Illuminate\Support\Collection;
+use App\Http\Pages\Users\UsersPage;
 use App\Models\User;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Auth;
@@ -15,8 +16,8 @@ use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UsersSettingsPage::class)]
-final class UsersSettingsPageTest extends EngineTestCase
+#[Tests(UsersPage::class)]
+final class UsersPageTest extends EngineTestCase
 {
     private User $owner;
 
@@ -37,7 +38,7 @@ final class UsersSettingsPageTest extends EngineTestCase
 
     public function test_an_added_user_gets_a_link_chooses_a_password_and_is_signed_in(): void
     {
-        $this->post(route('settings.users.store'), [
+        $this->post(route('users.store'), [
             'firstName' => 'Grace',
             'lastName' => 'Hopper',
             'email' => 'Grace@Example.com',
@@ -62,7 +63,7 @@ final class UsersSettingsPageTest extends EngineTestCase
 
     public function test_a_link_that_was_changed_opens_nothing(): void
     {
-        $this->post(route('settings.users.store'), ['firstName' => 'Grace', 'email' => 'grace@example.com']);
+        $this->post(route('users.store'), ['firstName' => 'Grace', 'email' => 'grace@example.com']);
 
         $link = $this->linkOf(User::ofEmail('grace@example.com'));
 
@@ -74,7 +75,7 @@ final class UsersSettingsPageTest extends EngineTestCase
 
     public function test_an_email_address_in_use_is_refused_at_its_field(): void
     {
-        $this->post(route('settings.users.store'), ['firstName' => 'Ada', 'email' => $this->owner->email])
+        $this->post(route('users.store'), ['firstName' => 'Ada', 'email' => $this->owner->email])
             ->assertSessionHasErrors('email');
     }
 
@@ -85,8 +86,8 @@ final class UsersSettingsPageTest extends EngineTestCase
         $this->actingAs($member);
         $this->current()->actAs($member);
 
-        $this->get(route('settings.users'))->assertNotFound();
-        $this->post(route('settings.users.delete', $this->owner->id));
+        $this->get(route('users.index'))->assertNotFound();
+        $this->post(route('users.delete', $this->owner->id));
 
         $this->assertNotNull(User::query()->find($this->owner->id));
     }
@@ -99,7 +100,7 @@ final class UsersSettingsPageTest extends EngineTestCase
         $inboxes->create(label: 'Theirs', members: [$other]);
         $inboxes->create(label: 'Shared', members: [$other, $this->owner]);
 
-        $page = $this->get(route('settings.users'))->assertOk()->viewData('page');
+        $page = $this->get(route('users.index'))->assertOk()->viewData('page');
         $deletes = array_column($page['props']['users']['users'], 'delete', 'id');
 
         $this->assertStringContainsString(' 1 chat.', $deletes[$other->id]['confirmLine']);
@@ -111,19 +112,21 @@ final class UsersSettingsPageTest extends EngineTestCase
         $member = $this->newActor();
 
         $this->get(route('settings'))->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('viewer.type', 'owner'));
+            ->where('viewer.type', 'owner')
+            ->where('navigation.items', static fn (Collection $items): bool => $items->contains('label', 'Users')));
 
         $this->actingAs($member);
 
         $this->get(route('settings'))->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('viewer.type', 'member'));
+            ->where('viewer.type', 'member')
+            ->where('navigation.items', static fn (Collection $items): bool => ! $items->contains('label', 'Users')));
     }
 
     public function test_an_owner_deletes_another_user(): void
     {
         $other = $this->newActor();
 
-        $this->post(route('settings.users.delete', $other->id))->assertRedirect();
+        $this->post(route('users.delete', $other->id))->assertRedirect();
 
         $this->assertNull(User::query()->find($other->id));
     }
@@ -143,11 +146,11 @@ final class UsersSettingsPageTest extends EngineTestCase
     }
 
     /**
-     * The link the Users section gives for the user.
+     * The link the Users page gives for the user.
      */
     private function linkOf(User $user): string
     {
-        $page = $this->get(route('settings.users'))->assertOk()->viewData('page');
+        $page = $this->get(route('users.index'))->assertOk()->viewData('page');
         $links = array_column($page['props']['users']['users'], 'joinHref', 'id');
 
         return (string) $links[$user->id];

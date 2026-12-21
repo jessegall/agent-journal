@@ -39,6 +39,7 @@ final class ShellData extends JournalData
      * @param  MenuData  $accountMenu
      * @param  ShellMenuData  $menu
      * @param  list<string>  $menuOwners
+     * @param  list<string>  $projectFolders  where the projects stand; a * stands for any one name
      */
     public function __construct(
         public readonly string $actionsLabel,
@@ -64,6 +65,7 @@ final class ShellData extends JournalData
         public readonly MenuData $accountMenu,
         public readonly ShellMenuData $menu,
         public readonly array $menuOwners,
+        public readonly array $projectFolders,
     ) {}
 
     /**
@@ -71,9 +73,10 @@ final class ShellData extends JournalData
      *
      * @param  string  $signOutHref
      * @param  list<string>  $menuOwners
+     * @param  list<string>  $projectFolders
      * @return self
      */
-    public static function withSignOut(string $signOutHref, array $menuOwners): self
+    public static function withSignOut(string $signOutHref, array $menuOwners, array $projectFolders): self
     {
         return new self(
             actionsLabel: __('core.app_context.shell.with_sign_out.actions_label'),
@@ -99,6 +102,7 @@ final class ShellData extends JournalData
             accountMenu: AccountMenu::of($signOutHref),
             menu: ShellMenuData::texts(),
             menuOwners: $menuOwners,
+            projectFolders: $projectFolders,
         );
     }
 }

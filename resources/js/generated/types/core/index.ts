@@ -919,7 +919,7 @@ readonly GroupAdd?: string[],
 readonly MaskedPaths?: string[],
 readonly ReadonlyPaths?: string[],
 };
-export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide' | 'branch' | 'lock';
+export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide' | 'branch' | 'lock';
 export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
@@ -2108,7 +2108,7 @@ readonly unit: string | null,
 readonly isChanged: boolean,
 readonly choices: SettingChoiceData[],
 };
-export type SettingGroup = 'system' | 'system-log' | 'request-log' | 'services' | 'domain' | 'disposable-agents' | 'developer' | 'users';
+export type SettingGroup = 'system' | 'system-log' | 'request-log' | 'services' | 'domain' | 'disposable-agents' | 'developer';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
@@ -2266,6 +2266,7 @@ readonly retry: string,
 readonly accountMenu: MenuData,
 readonly menu: ShellMenuData,
 readonly menuOwners: string[],
+readonly projectFolders: string[],
 };
 export type ShellDialect = 'bash' | 'zsh' | 'sh';
 export type ShellLimit = 65536 | 1024 | 32;
@@ -2546,7 +2547,11 @@ export type UserItemData = {
 readonly id: string,
 readonly name: string,
 readonly email: string,
+readonly firstName: string,
 readonly role: string,
+readonly isYou: boolean,
+readonly joinedOn: string | null,
+readonly belongings: string | null,
 readonly joinHref: string | null,
 readonly changeRole: PageActionData | null,
 readonly delete: PageActionData | null,
@@ -2555,22 +2560,9 @@ export type UsersData = {
 readonly users: UserItemData[],
 readonly addHref: string,
 };
-export type UsersSettingsPage = {
+export type UsersPage = {
 users?: UsersData,
 title: string,
-section?: SettingGroupData,
-sectionGroups: SectionLinkGroupData[],
-sectionComponent?: PageComponentData | null,
-sectionFooterComponent?: PageComponentData | null,
-changedLabel: string,
-savingLabel: string,
-savedLabel: string,
-searchLabel: string,
-clearSearchLabel: string,
-openSectionLabel: string,
-searchSections: SettingSearchSectionData[],
-emptyText: string,
-panel?: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };

@@ -128,6 +128,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Overview\ProjectOverviewSection;
 use Domain\Projects\States\ProjectsRootState;
+use Domain\Projects\Support\KnownProjectFolders;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Support\RunningStorageWork;
@@ -219,6 +220,7 @@ use Override;
     extensions: [
         ProjectOverviewSection::class,
         RunningStorageWork::class,
+        KnownProjectFolders::class,
         ProjectCard::class,
         ProjectCheckoutCard::class,
         ProjectDockerRunner::class,

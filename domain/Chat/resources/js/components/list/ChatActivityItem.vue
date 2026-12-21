@@ -5,6 +5,7 @@ import Icon from "@components/icon/Icon.vue";
 import JsonTree from "@components/display/JsonTree.vue";
 import type { ChatActivityData, ChatLayoutData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * One use of a tool, opening to its whole input and output.
@@ -17,6 +18,10 @@ defineProps<{
     line: ChatActivityData;
     labels: Pick<ChatLayoutData, "inputLabel" | "outputLabel" | "noOutputText">;
 }>();
+
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 </script>
 
 <template>
@@ -32,7 +37,7 @@ defineProps<{
                 </template>
                 <template v-if="line.line">
                     <span class="min-w-0 truncate font-mono text-[11px] text-text-3" data-chat-activity-detail>
-                        {{ line.line }}
+                        {{ shown(line.line) }}
                     </span>
                 </template>
             </span>

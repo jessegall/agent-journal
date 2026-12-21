@@ -285,46 +285,6 @@ developer.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/users'
-*/
-export const users = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: users.url(options),
-    method: 'get',
-})
-
-users.definition = {
-    methods: ["get","head"],
-    url: '/settings/users',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/users'
-*/
-users.url = (options?: RouteQueryOptions) => {
-    return users.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/users'
-*/
-users.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: users.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/users'
-*/
-users.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: users.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/services'
 */
 export const services = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -425,7 +385,6 @@ const settings = {
     systemLog: Object.assign(systemLog, systemLog956ac2),
     requestLog: Object.assign(requestLog, requestLog127614),
     developer: Object.assign(developer, developer),
-    users: Object.assign(users, users),
     services: Object.assign(services, services11ad26),
     domains: Object.assign(domains, domains),
     store: Object.assign(store, store),

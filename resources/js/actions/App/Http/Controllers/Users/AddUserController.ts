@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Users\AddUserController::__invoke
-* @route '/settings/users'
+* @route '/users'
 */
 const AddUserController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: AddUserController.url(options),
@@ -10,12 +10,12 @@ const AddUserController = (options?: RouteQueryOptions): RouteDefinition<'post'>
 
 AddUserController.definition = {
     methods: ["post"],
-    url: '/settings/users',
+    url: '/users',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \App\Http\Controllers\Users\AddUserController::__invoke
-* @route '/settings/users'
+* @route '/users'
 */
 AddUserController.url = (options?: RouteQueryOptions) => {
     return AddUserController.definition.url + queryParams(options)
@@ -23,7 +23,7 @@ AddUserController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Users\AddUserController::__invoke
-* @route '/settings/users'
+* @route '/users'
 */
 AddUserController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: AddUserController.url(options),

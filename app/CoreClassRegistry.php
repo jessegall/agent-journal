@@ -87,7 +87,6 @@ use App\Http\Pages\Settings\ServicesSettingsPage;
 use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Pages\Settings\SystemLogEntryPage;
 use App\Http\Pages\Settings\SystemLogSettingsPage;
-use App\Http\Pages\Settings\UsersSettingsPage;
 use App\Http\Pages\Setups\FirstAccount\BackupCodesSetupPage;
 use App\Http\Pages\Setups\FirstAccount\DoneSetupPage;
 use App\Http\Pages\Setups\FirstAccount\EmailSetupPage;
@@ -97,6 +96,7 @@ use App\Http\Pages\Setups\FirstAccount\PasswordSetupPage;
 use App\Http\Pages\Setups\FirstAccount\ScanSetupPage;
 use App\Http\Pages\Setups\FirstAccount\WelcomeSetupPage;
 use App\Http\Pages\Setups\Join\JoinPage;
+use App\Http\Pages\Users\UsersPage;
 use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\DockerAccessMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
@@ -255,7 +255,7 @@ final class CoreClassRegistry
         RequestLogSettingsPage::class,
         RequestLogEntryPage::class,
         DeveloperSettingsPage::class,
-        UsersSettingsPage::class,
+        UsersPage::class,
         JoinPage::class,
         ServicesSettingsPage::class,
         ServiceLogPage::class,

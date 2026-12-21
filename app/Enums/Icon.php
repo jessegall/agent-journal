@@ -37,6 +37,7 @@ enum Icon: string
     case Clock = 'clock';
     case Settings = 'settings';
     case Agents = 'agents';
+    case User = 'user';
     case IdCard = 'id-card';
     case Book = 'book';
     case Project = 'folder';

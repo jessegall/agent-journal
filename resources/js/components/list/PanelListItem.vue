@@ -6,6 +6,7 @@ import ListItem from "@components/list/ListItem.vue";
 import PanelItemIcon from "@components/list/PanelItemIcon.vue";
 import type { PanelItemData } from "@/generated/types/core";
 import { isLargeItem } from "@shared/panelItems";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * An item of a list in a panel, with a line under it from edge to edge: large with its second line while something goes
@@ -19,6 +20,10 @@ const props = defineProps<{
     item: PanelItemData;
     selected?: boolean;
 }>();
+
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 
 // ----------[ Computed ]----------
 
@@ -47,12 +52,12 @@ const noteWhileMenuShows = computed(() =>
                     <PanelItemIcon :item="item" />
                 </template>
                 <template #title>
-                    <span :class="{ 'font-medium': isLarge }">{{ item.label }}</span>
+                    <span :class="{ 'font-medium': isLarge }">{{ shown(item.label) }}</span>
                     <template v-if="item.iconStatusLabel">
                         <span class="sr-only">{{ item.iconStatusLabel }}</span>
                     </template>
                 </template>
-                <template v-if="item.line" #subline>{{ item.line }}</template>
+                <template v-if="item.line" #subline>{{ shown(item.line) }}</template>
                 <template v-if="item.note" #trail>
                     <span
                         class="min-w-7 flex-none text-right text-small text-text-4 tabular-nums"
@@ -65,7 +70,7 @@ const noteWhileMenuShows = computed(() =>
             </ListItem>
         </component>
         <template v-if="item.contextMenu">
-            <HoverItemMenu class="right-3" :mark="item.contextMenu.mark" :subject="item.label" />
+            <HoverItemMenu class="right-3" :mark="item.contextMenu.mark" :subject="shown(item.label)" />
         </template>
     </div>
 </template>

@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A user in the Users section: who they are, what they are, and what an owner can do with them.
+ * A user on the Users page: who they are, what they are, and what an owner can do with them.
  */
 #[TypeScript]
 final class UserItemData extends JournalData
@@ -18,7 +18,11 @@ final class UserItemData extends JournalData
      * @param  string  $id
      * @param  string  $name
      * @param  string  $email
+     * @param  string  $firstName
      * @param  string  $role
+     * @param  bool  $isYou
+     * @param  Option<string>  $joinedOn  the day they joined, in words; none for someone who has not
+     * @param  Option<string>  $belongings  what only they have, such as "1 account, 2 chats"; none for nothing
      * @param  Option<string>  $joinHref  the link an added user joins with; none once they joined
      * @param  Option<PageActionData>  $changeRole  none for the owner who looks
      * @param  Option<PageActionData>  $delete  none for the owner who looks
@@ -27,7 +31,11 @@ final class UserItemData extends JournalData
         public readonly string $id,
         public readonly string $name,
         public readonly string $email,
+        public readonly string $firstName,
         public readonly string $role,
+        public readonly bool $isYou,
+        public readonly Option $joinedOn,
+        public readonly Option $belongings,
         public readonly Option $joinHref,
         public readonly Option $changeRole,
         public readonly Option $delete,

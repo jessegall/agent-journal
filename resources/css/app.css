@@ -395,6 +395,18 @@
         }
     }
 
+    /* What comes in softly when a page or a step opens; the ones after the first follow one by one. */
+    .rise-in {
+        animation: rise-in var(--duration-view) var(--ease-journal) calc(var(--rise-step, 0) * 30ms) both;
+    }
+
+    @keyframes rise-in {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+    }
+
     /* Words of work in progress: a soft light passes over quiet text; reduced motion keeps it still. */
     .text-shimmer {
         color: transparent;

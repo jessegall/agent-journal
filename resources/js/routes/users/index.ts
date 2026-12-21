@@ -1,7 +1,7 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Users\AddUserController::__invoke
-* @route '/settings/users'
+* @route '/users'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
@@ -10,12 +10,12 @@ export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
 store.definition = {
     methods: ["post"],
-    url: '/settings/users',
+    url: '/users',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \App\Http\Controllers\Users\AddUserController::__invoke
-* @route '/settings/users'
+* @route '/users'
 */
 store.url = (options?: RouteQueryOptions) => {
     return store.definition.url + queryParams(options)
@@ -23,7 +23,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Users\AddUserController::__invoke
-* @route '/settings/users'
+* @route '/users'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
@@ -32,7 +32,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
-* @route '/settings/users/{user}/role'
+* @route '/users/{user}/role'
 */
 export const role = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: role.url(args, options),
@@ -41,12 +41,12 @@ export const role = (args: { user: string | { id: string } } | [user: string | {
 
 role.definition = {
     methods: ["post"],
-    url: '/settings/users/{user}/role',
+    url: '/users/{user}/role',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
-* @route '/settings/users/{user}/role'
+* @route '/users/{user}/role'
 */
 role.url = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -78,7 +78,7 @@ role.url = (args: { user: string | { id: string } } | [user: string | { id: stri
 
 /**
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
-* @route '/settings/users/{user}/role'
+* @route '/users/{user}/role'
 */
 role.post = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: role.url(args, options),
@@ -87,7 +87,7 @@ role.post = (args: { user: string | { id: string } } | [user: string | { id: str
 
 /**
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
-* @route '/settings/users/{user}/delete'
+* @route '/users/{user}/delete'
 */
 export const deleteMethod = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: deleteMethod.url(args, options),
@@ -96,12 +96,12 @@ export const deleteMethod = (args: { user: string | { id: string } } | [user: st
 
 deleteMethod.definition = {
     methods: ["post"],
-    url: '/settings/users/{user}/delete',
+    url: '/users/{user}/delete',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
-* @route '/settings/users/{user}/delete'
+* @route '/users/{user}/delete'
 */
 deleteMethod.url = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -133,10 +133,58 @@ deleteMethod.url = (args: { user: string | { id: string } } | [user: string | { 
 
 /**
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
-* @route '/settings/users/{user}/delete'
+* @route '/users/{user}/delete'
 */
 deleteMethod.post = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: deleteMethod.url(args, options),
     method: 'post',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/users'
+*/
+export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
+    method: 'get',
+})
+
+index.definition = {
+    methods: ["get","head"],
+    url: '/users',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/users'
+*/
+index.url = (options?: RouteQueryOptions) => {
+    return index.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/users'
+*/
+index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/users'
+*/
+index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: index.url(options),
+    method: 'head',
+})
+
+const users = {
+    store: Object.assign(store, store),
+    role: Object.assign(role, role),
+    delete: Object.assign(deleteMethod, deleteMethod),
+    index: Object.assign(index, index),
+}
+
+export default users

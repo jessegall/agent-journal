@@ -19,7 +19,7 @@ return [
     'account.people.line_chosen' => 'You can always use it. Choose who else can.',
     'account.people.line_everyone' => 'Everyone can run agents on this account, also people you add later.',
     'account.people.line_local' => 'This is the login on your own machine, so only you can use it.',
-    'account.people.nobody' => 'Nobody else uses this journal yet. You can add people in the settings, under Users.',
+    'account.people.nobody' => 'Nobody else uses this journal yet. You can add people on the Users page.',
     'account.people.not_allowed' => 'Cannot use it',
     'account.removal_of.with_confirm' => 'Delete :label? :consequence',
     'account.remove' => 'Delete',

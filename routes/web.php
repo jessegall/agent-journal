@@ -72,9 +72,9 @@ Route::post('/settings/factory-reset', RequestFactoryResetController::class)->mi
     'auth',
     SignInThrottle::class.':password,password',
 ])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.factory-reset');
-Route::post('/settings/users', AddUserController::class)->middleware('auth')->name('settings.users.store');
-Route::post('/settings/users/{user}/role', ChangeUserRoleController::class)->middleware('auth')->name('settings.users.role');
-Route::post('/settings/users/{user}/delete', DeleteUserController::class)->middleware('auth')->name('settings.users.delete');
+Route::post('/users', AddUserController::class)->middleware('auth')->name('users.store');
+Route::post('/users/{user}/role', ChangeUserRoleController::class)->middleware('auth')->name('users.role');
+Route::post('/users/{user}/delete', DeleteUserController::class)->middleware('auth')->name('users.delete');
 Route::post('/join/{user}', JoinAsUserController::class)->middleware(['guest', 'signed:relative'])->defaults(SensitiveRoute::DEFAULT, true)->name('join.store');
 Route::post('/settings/{setting}', UpdateSettingController::class)->middleware('auth')->name('settings.update');
 Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware('auth')->name('settings.reset');

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
-* @route '/settings/users/{user}/role'
+* @route '/users/{user}/role'
 */
 const ChangeUserRoleController = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: ChangeUserRoleController.url(args, options),
@@ -10,12 +10,12 @@ const ChangeUserRoleController = (args: { user: string | { id: string } } | [use
 
 ChangeUserRoleController.definition = {
     methods: ["post"],
-    url: '/settings/users/{user}/role',
+    url: '/users/{user}/role',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
-* @route '/settings/users/{user}/role'
+* @route '/users/{user}/role'
 */
 ChangeUserRoleController.url = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -47,7 +47,7 @@ ChangeUserRoleController.url = (args: { user: string | { id: string } } | [user:
 
 /**
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
-* @route '/settings/users/{user}/role'
+* @route '/users/{user}/role'
 */
 ChangeUserRoleController.post = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: ChangeUserRoleController.url(args, options),

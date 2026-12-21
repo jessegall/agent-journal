@@ -29,6 +29,6 @@ const { linkOf, choose } = useHostedActions();
         </MenuItem>
     </template>
     <template v-else>
-        <MenuItem @click="choose(action)">{{ action.label }}</MenuItem>
+        <MenuItem :danger="action.isDangerous" @click="choose(action)">{{ action.label }}</MenuItem>
     </template>
 </template>

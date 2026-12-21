@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
-* @route '/settings/users/{user}/delete'
+* @route '/users/{user}/delete'
 */
 const DeleteUserController = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: DeleteUserController.url(args, options),
@@ -10,12 +10,12 @@ const DeleteUserController = (args: { user: string | { id: string } } | [user: s
 
 DeleteUserController.definition = {
     methods: ["post"],
-    url: '/settings/users/{user}/delete',
+    url: '/users/{user}/delete',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
-* @route '/settings/users/{user}/delete'
+* @route '/users/{user}/delete'
 */
 DeleteUserController.url = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -47,7 +47,7 @@ DeleteUserController.url = (args: { user: string | { id: string } } | [user: str
 
 /**
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
-* @route '/settings/users/{user}/delete'
+* @route '/users/{user}/delete'
 */
 DeleteUserController.post = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: DeleteUserController.url(args, options),

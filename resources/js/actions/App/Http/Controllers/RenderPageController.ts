@@ -397,41 +397,41 @@ RenderPageController667e529340f49280be65614c8308adf0.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/users'
+* @route '/users'
 */
-const RenderPageControllerd6032201be53d2a88446e06d93683be3 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllerd6032201be53d2a88446e06d93683be3.url(options),
+const RenderPageController6e8299a085c11017e62ab420951fb27c = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController6e8299a085c11017e62ab420951fb27c.url(options),
     method: 'get',
 })
 
-RenderPageControllerd6032201be53d2a88446e06d93683be3.definition = {
+RenderPageController6e8299a085c11017e62ab420951fb27c.definition = {
     methods: ["get","head"],
-    url: '/settings/users',
+    url: '/users',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/users'
+* @route '/users'
 */
-RenderPageControllerd6032201be53d2a88446e06d93683be3.url = (options?: RouteQueryOptions) => {
-    return RenderPageControllerd6032201be53d2a88446e06d93683be3.definition.url + queryParams(options)
+RenderPageController6e8299a085c11017e62ab420951fb27c.url = (options?: RouteQueryOptions) => {
+    return RenderPageController6e8299a085c11017e62ab420951fb27c.definition.url + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/users'
+* @route '/users'
 */
-RenderPageControllerd6032201be53d2a88446e06d93683be3.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllerd6032201be53d2a88446e06d93683be3.url(options),
+RenderPageController6e8299a085c11017e62ab420951fb27c.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController6e8299a085c11017e62ab420951fb27c.url(options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/users'
+* @route '/users'
 */
-RenderPageControllerd6032201be53d2a88446e06d93683be3.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageControllerd6032201be53d2a88446e06d93683be3.url(options),
+RenderPageController6e8299a085c11017e62ab420951fb27c.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController6e8299a085c11017e62ab420951fb27c.url(options),
     method: 'head',
 })
 
@@ -6517,7 +6517,7 @@ const RenderPageController = {
     '/settings/request-log': RenderPageController0b380b80ad0d3f1c79b61e65696d86b1,
     '/settings/request-log/{entry}': RenderPageController3fa30e93ad0a85c50e59bf564ea65607,
     '/settings/developer': RenderPageController667e529340f49280be65614c8308adf0,
-    '/settings/users': RenderPageControllerd6032201be53d2a88446e06d93683be3,
+    '/users': RenderPageController6e8299a085c11017e62ab420951fb27c,
     '/join/{user}': RenderPageControllerf88982a8edc1d8e3318ea3df571a4e04,
     '/settings/services': RenderPageController576b9eb552441ad33548067b8fe839f1,
     '/settings/services/{container}': RenderPageController9ee0978c9db311c9c9a8656f9b107ee0,

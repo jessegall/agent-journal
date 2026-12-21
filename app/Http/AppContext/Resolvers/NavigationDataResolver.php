@@ -14,6 +14,7 @@ use App\Http\AppContext\NavigationData;
 use App\Http\AppContext\NavigationGroupData;
 use App\Http\AppContext\NavigationItemData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Support\OwnerCheck;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Routing\UrlGenerator;
@@ -37,6 +38,7 @@ final readonly class NavigationDataResolver implements PageResolver
         private Router $router,
         private UrlGenerator $urls,
         private Request $request,
+        private OwnerCheck $owner,
     ) {}
 
     /**
@@ -62,7 +64,16 @@ final readonly class NavigationDataResolver implements PageResolver
 
         usort($entries, self::compareEntries(...));
 
-        $appPages = new NavigationItem('settings', __('core.app_context.navigation.navigation_of.label.settings'), Icon::Settings);
+        $appPages = [new NavigationItem('settings', __('core.app_context.navigation.navigation_of.label.settings'), Icon::Settings)];
+
+        if ($this->owner->passes()) {
+            array_unshift($appPages, new NavigationItem(
+                'users.index',
+                __('core.app_context.navigation.navigation_of.label.users'),
+                Icon::User,
+            ));
+        }
+
         $items = [];
 
         $groups = [NavigationGroupData::from([
@@ -70,7 +81,7 @@ final readonly class NavigationDataResolver implements PageResolver
             'label' => __('core.app_context.navigation.navigation_of.label.journal'),
         ])];
 
-        foreach ([...$entries, $appPages] as $entry) {
+        foreach ([...$entries, ...$appPages] as $entry) {
             if ($entry instanceof NavigationGroup) {
                 $groups[] = NavigationGroupData::from([
                     'key' => $entry->key,

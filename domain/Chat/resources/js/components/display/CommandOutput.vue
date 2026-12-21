@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, useTemplateRef, watch } from "vue";
+import { useShownPaths } from "@shared/shownPath";
 
 /**
  * What a command printed, as plain text: it follows the newest line while you are at the bottom and stays where you
@@ -14,6 +15,10 @@ const props = defineProps<{
 }>();
 
 const BOTTOM_SLACK = 8;
+
+// ----------[ Composables ]----------
+
+const { shown } = useShownPaths();
 
 // ----------[ State ]----------
 
@@ -45,7 +50,7 @@ function scrollToBottom(): void {
             ref="box"
             class="max-h-48 overflow-y-auto px-3 pb-1 break-words whitespace-pre-wrap"
             data-command-output
-            v-text="text"
+            v-text="shown(text)"
         />
     </template>
     <template v-else>
