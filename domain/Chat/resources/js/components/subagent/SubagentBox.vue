@@ -104,13 +104,15 @@ const footer = computed((): { icon: IconName; text: string; look: string } => {
     pointer-events: none;
 }
 
-.subagent-box-message::before {
+.subagent-box-message::before,
+.subagent-box-job::before {
     top: -14px;
     bottom: -14px;
     border-left-width: 1.5px;
 }
 
-.subagent-box-message::after {
+.subagent-box-message::after,
+.subagent-box-job::after {
     top: 17px;
     border-top-width: 1.5px;
 }

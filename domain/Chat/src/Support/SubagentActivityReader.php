@@ -54,7 +54,7 @@ final readonly class SubagentActivityReader
     }
 
     /**
-     * What a running subagent does now: the tool it uses, or the one it used last.
+     * The status of a tool call still running in the subagent's turn.
      *
      * @param  DriverRunToolCall  $newest
      * @param  Option<string>  $text  the last it wrote
@@ -62,11 +62,16 @@ final readonly class SubagentActivityReader
      */
     public function nowOf(DriverRunToolCall $newest, Option $text): SubagentNowData
     {
-        $isRunning = $newest->finishedAt->isEmpty() && $newest->request->refusal->isEmpty();
-        $since = Option::when($isRunning, static fn (): string => $newest->request->createdAt->toIso8601String());
-        $line = $isRunning ? $this->presentWordsOf($newest) : $this->pastWordsOf($newest);
+        $type = $newest->request->toolType;
+        $label = match ($type) {
+            ToolType::Read => __('chat.pages.subagents.now.reading'),
+            ToolType::Write => __('chat.pages.subagents.now.writing'),
+            default => __('chat.pages.subagents.now.running'),
+        };
+        $since = new Some($newest->request->createdAt->toIso8601String());
+        $line = $this->presentWordsOf($newest);
 
-        return new SubagentNowData(SubagentStatus::Running, self::iconOf($newest), $line, $text, $since);
+        return new SubagentNowData(SubagentStatus::Running, $label, $line, $text, $since);
     }
 
     /**
@@ -101,27 +106,31 @@ final readonly class SubagentActivityReader
     }
 
     /**
-     * What the tool does, in the present; a command is never named by its text.
+     * Names the running command or the subject of the tool.
+     *
+     * @param  DriverRunToolCall  $call
+     * @return Option<string>
      */
-    private function presentWordsOf(DriverRunToolCall $call): string
+    private function presentWordsOf(DriverRunToolCall $call): Option
     {
         if (self::isAboutFile($call)) {
-            $key = self::isChange($call) ? 'chat.pages.subagents.now.write' : 'chat.pages.subagents.now.read';
-
-            return __($key, ['name' => basename(self::fileOf($call))]);
+            return new Some(basename(self::fileOf($call)));
         }
 
         return match ($call->request->toolType) {
-            ToolType::Shell => $call->purpose->getOrElse(__('chat.pages.subagents.now.shell')),
-            ToolType::Subagent => __('chat.pages.subagents.now.subagent'),
-            default => $this->wordsOfOne($call),
+            ToolType::Shell => $call->request->detail->map(
+                static fn (string $command): string => __('chat.pages.subagents.now.command', ['command' => $command]),
+            )->orElse($call->purpose),
+            ToolType::Read, ToolType::Write => $call->request->detail,
+            ToolType::Subagent => new Some(__('chat.pages.subagents.now.subagent')),
+            default => new Some($this->wordsOfOne($call)),
         };
     }
 
     /**
      * What the tool did, in the past; a command is never named by its text.
      */
-    private function pastWordsOf(DriverRunToolCall $call): string
+    public function pastWordsOf(DriverRunToolCall $call): string
     {
         if (self::isAboutFile($call)) {
             return self::wordsOfFiles($call, [self::fileOf($call)]);
