@@ -70,7 +70,7 @@ final readonly class WriteQuestionAnswer implements Job
         $body = __('questions.jobs.write_question_answer.answer_of', [
             'name' => $current->actor()->name(),
             'number' => $this->number,
-            'answer' => $this->answer,
+            'answer' => self::belowWhenLong($this->answer),
         ]);
 
         $current->actingAs($userId, static function () use ($chat, $inboxId, $record, $body): void {
@@ -85,8 +85,16 @@ final readonly class WriteQuestionAnswer implements Job
     {
         return __('questions.jobs.write_question_answer.message_of', [
             'number' => $number,
-            'answer' => $answer,
+            'answer' => self::belowWhenLong($answer),
         ]);
+    }
+
+    /**
+     * An answer of more than one line starts on a line of its own, so its list stays a list.
+     */
+    private static function belowWhenLong(string $answer): string
+    {
+        return str_contains($answer, "\n") ? "\n\n{$answer}" : $answer;
     }
 
     /**
