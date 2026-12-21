@@ -18,7 +18,7 @@ return [
     'actions.save' => 'Save',
     'actions.saved' => 'Rule saved.',
     'actions.text_label' => 'Rule',
-    'actions.text_placeholder' => 'What agents should always do',
+    'actions.text_placeholder' => 'Rule',
 
     // ----------[ Addressed Record ]----------
 
@@ -27,7 +27,7 @@ return [
     // ----------[ Creation Forms ]----------
 
     'creation_forms.label' => 'Rule',
-    'creation_forms.placeholder' => 'What every agent must follow',
+    'creation_forms.placeholder' => 'Rule',
     'creation_forms.submit' => 'Create rule',
     'creation_forms.title' => 'New rule',
 
