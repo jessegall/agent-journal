@@ -5,41 +5,41 @@ declare(strict_types=1);
 return [
     // ----------[ Access ]----------
 
-    'access.checking' => 'Server access granted. Checking the folder…',
+    'access.checking' => 'Access granted · Checking folder…',
     'access.waiting_for_agents' => 'Waiting for running agents to finish',
 
     // ----------[ Actions ]----------
 
-    'actions.access_cancelled' => 'Request cancelled.',
-    'actions.agents_stopped' => 'Agents no longer work in the folder.',
+    'actions.access_cancelled' => 'Request cancelled',
+    'actions.agents_stopped' => 'Agents stopped using folder',
     'actions.back_up' => 'Back up',
-    'actions.backing_up' => 'Backing up. Agents wait until it finishes.',
+    'actions.backing_up' => 'Backing up · Agents waiting',
     'actions.cancel_access' => 'Cancel request',
     'actions.check_files' => 'Check files',
     'actions.checking_files' => 'Checking files…',
     'actions.connect' => 'Connect folder',
     'actions.connect_submit' => 'Connect',
     'actions.delete_question' => 'Delete this project?',
-    'actions.deleted' => 'Project deleted.',
-    'actions.docker_turned_off' => 'Docker is off for this project. Its images and data are kept.',
-    'actions.docker_turned_on' => 'Docker is on for this project from the next turn of its agents.',
-    'actions.files_kept' => 'The files stay on your machine.',
-    'actions.files_used' => 'Now using these files.',
-    'actions.folder_connected' => 'Folder connected. It is checked before agents use it.',
+    'actions.deleted' => 'Project deleted',
+    'actions.docker_turned_off' => 'Docker off · Images and data kept',
+    'actions.docker_turned_on' => 'Docker on from agents’ next turn',
+    'actions.files_kept' => 'Files kept on your machine',
+    'actions.files_used' => 'Using these files',
+    'actions.folder_connected' => 'Folder connected · Checking before use',
     'actions.folder_label' => 'Folder on the server',
     'actions.folder_placeholder' => '/srv/projects/atlas',
-    'actions.folder_reconnected' => 'Folder reconnected. It is checked before agents use it.',
-    'actions.folder_unlinked' => 'The folder is unlinked.',
+    'actions.folder_reconnected' => 'Folder reconnected · Checking before use',
+    'actions.folder_unlinked' => 'Folder unlinked',
     'actions.keep_files' => 'Keep files',
     'actions.label' => 'New project',
     'actions.letters' => 'Change letters',
-    'actions.letters_label' => 'Letters before the number of its tasks',
+    'actions.letters_label' => 'Task prefix',
     'actions.letters_submit' => 'Save letters',
     'actions.link' => 'Link folder',
     'actions.make_place' => 'Create folder',
     'actions.making_place' => 'Creating folder…',
     'actions.move' => 'Move to server',
-    'actions.moving' => 'Copying files. You can switch to the copy once it is ready.',
+    'actions.moving' => 'Copying files · Switch to the copy when ready',
     'actions.reconnect' => 'Reconnect',
     'actions.reconnect_submit' => 'Reconnect',
     'actions.restore' => 'Restore',
@@ -52,13 +52,13 @@ return [
     'actions.unlink' => 'Unlink :folder',
     'actions.unlink_folder' => 'Unlink folder',
     'actions.unlink_question' => 'Unlink this folder? Your files stay where they are; agents stop using it.',
-    'actions.unlinking' => 'Unlinking the folder. Your files stay where they are.',
+    'actions.unlinking' => 'Unlinking folder · Files stay in place',
     'actions.use_files' => 'Use “:files”',
     'actions.use_files_question' => 'Use these files from now on? Agents will start in them. The current files are kept until you delete them.',
 
     // ----------[ Add Project Dialog ]----------
 
-    'add_project_dialog.line' => 'You can add more later.',
+    'add_project_dialog.line' => 'More projects can be added later',
     'add_project_dialog.question' => 'Where is your project?',
     'add_project_dialog.title' => 'Add project',
 
@@ -70,7 +70,7 @@ return [
 
     'agent_projects.add' => 'Add',
     'agent_projects.add_copy' => 'Add a copy',
-    'agent_projects.added' => 'Project added. The agent works there from its next message.',
+    'agent_projects.added' => 'Project added · Agent works there from its next message',
     'agent_projects.beside' => 'Added · :folder',
     'agent_projects.close_label' => 'Close',
     'agent_projects.line' => 'The agent can read and write in every project it has.',
@@ -98,9 +98,9 @@ return [
 
     // ----------[ Backup Disk ]----------
 
-    'backup_disk.label.other' => 'Stored on another disk.',
-    'backup_disk.label.same' => 'Stored on the same disk, so it will not survive a disk failure.',
-    'backup_disk.label.unknown' => 'Disk unknown.',
+    'backup_disk.label.other' => 'Stored on another disk',
+    'backup_disk.label.same' => 'Same disk · Not protected from disk failure',
+    'backup_disk.label.unknown' => 'Disk unknown',
 
     // ----------[ Card ]----------
 
@@ -121,7 +121,7 @@ return [
 
     // ----------[ Checkout Menu ]----------
 
-    'checkout_menu.switched' => 'Folder changed. The agent will use it once it is ready.',
+    'checkout_menu.switched' => 'Folder changed · Agent will use it when ready',
     'checkout_menu.use_project_folder' => 'Use project folder',
     'checkout_menu.use_separate_copy' => 'Use separate copy',
 
@@ -139,7 +139,7 @@ return [
     'choices.local_start_label' => 'On your computer',
     'choices.local_start_line' => 'Run one command in your project\'s folder',
     'choices.preparing_line' => 'Preparing the files',
-    'choices.unready_line' => 'The files are not ready. Open the project to see why.',
+    'choices.unready_line' => 'Files not ready · Open project for details',
 
     // ----------[ Controllers ]----------
 
@@ -151,9 +151,9 @@ return [
     'docker.disk' => 'Disk',
     'docker.disk_space' => ':free free of :total',
     'docker.last_used' => 'Last used',
-    'docker.not_used' => 'Docker hasn’t run in this project yet. It starts when an agent uses it.',
-    'docker.note' => 'Agents in the main folder share databases. Separate copies start empty.',
-    'docker.off' => 'Docker is off. Turn it on in this project.',
+    'docker.not_used' => 'Docker unused · Starts when an agent needs it',
+    'docker.note' => 'Main folder shares databases · Separate copies start empty',
+    'docker.off' => 'Docker off · Turn it on for this project',
     'docker.refused' => 'Not started: the folder holds a journal key, such as in a .journal.bak folder. Delete it and start the agent again.',
     'docker.running' => 'Running',
     'docker.state' => 'Docker',
@@ -197,7 +197,7 @@ return [
 
     'folder_matches.count_line_of.1_folder_below' => '1 folder below :home',
     'folder_matches.count_line_of.folders_below' => ':count folders below :home',
-    'folder_matches.no_match_text' => 'No folder below :home matches ":words".',
+    'folder_matches.no_match_text' => 'No matches for ":words" in :home',
 
     // ----------[ Folder Mode ]----------
 
@@ -212,7 +212,7 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.checkout.checkout_changes_dialog.close' => 'Close',
-    'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'Nothing changed since the last commit.',
+    'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'No changes since last commit',
     'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
     'frontend.docker.project_docker_dialog.close' => 'Close',
     'frontend.docker.project_docker_dialog.title' => 'Docker',
@@ -291,29 +291,29 @@ return [
 
     // ----------[ Menus ]----------
 
-    'menus.allow_agents.after' => 'They can read and change every file in it and run commands there, in a container that holds only this folder. It may take a minute the first time.',
+    'menus.allow_agents.after' => 'Agents can read and change all files and run commands · Container limited to this folder · First start may take a minute',
     'menus.allow_agents.prompt' => 'Let agents on your server work in this folder?',
     'menus.allow_agents.title' => 'Allow agents',
     'menus.choose_server.title' => 'Which journal?',
-    'menus.confirm_get.consequence' => 'They replace the files in this folder. The ones they replace are kept outside it.',
+    'menus.confirm_get.consequence' => 'Replaces files in this folder · Previous files kept outside it',
     'menus.confirm_get.keep' => 'Keep mine',
     'menus.confirm_get.move' => 'Get the files',
     'menus.confirm_get.title' => 'Get the files?',
-    'menus.confirm_send.consequence' => 'They replace the files your journal has.',
+    'menus.confirm_send.consequence' => 'Replaces the journal’s files',
     'menus.confirm_send.keep' => 'Keep the journal\'s',
     'menus.confirm_send.move' => 'Send my files',
     'menus.confirm_send.title' => 'Send your files?',
     'menus.folder_not_connected.open_project' => 'Open its project on your journal\'s Projects page and choose Link folder.',
-    'menus.folder_not_connected.run_line' => 'Then paste the line it gives you here.',
-    'menus.folder_not_connected.title' => 'This folder is not connected',
-    'menus.link_confirm.after' => 'Agents of the journal then work in this folder, and the journal starts here.',
+    'menus.folder_not_connected.run_line' => 'Paste the line here',
+    'menus.folder_not_connected.title' => 'Folder not connected',
+    'menus.link_confirm.after' => 'Agents work in this folder · Journal starts here',
     'menus.link_confirm.prompt' => 'Link this folder to the journal?',
     'menus.link_confirm.title' => 'Link this folder',
     'menus.transfer_comparing.reading' => 'Reading this folder',
     'menus.transfer_comparing.title' => 'Comparing your files',
-    'menus.transfer_moving.line' => 'This can take a minute.',
+    'menus.transfer_moving.line' => 'This may take a minute',
     'menus.transfer_moving.title' => 'Moving your files',
-    'menus.unknown_folder.after' => 'Only go on when you linked this folder yourself. The journal at this address can start agents and run commands on your computer.',
+    'menus.unknown_folder.after' => 'Continue only if you linked this folder · This journal can start agents and run commands on your computer',
     'menus.unknown_folder.prompt' => 'Start the journal in this folder?',
     'menus.unknown_folder.title' => 'First start in this folder',
 
@@ -323,7 +323,7 @@ return [
 
     // ----------[ Operation ]----------
 
-    'operation.waiting_for_server' => 'Waiting for the server to release the folder.',
+    'operation.waiting_for_server' => 'Waiting for folder release',
 
     // ----------[ Overview ]----------
 
@@ -345,14 +345,14 @@ return [
     'pages.setups.connect.title.connect_a_project' => 'Connect a project',
     'pages.setups.connect.title.connect_another_project' => 'Connect another project',
     'pages.setups.connected.another_label' => 'Connect another project',
-    'pages.setups.connected.line' => 'Agents can now work on it.',
+    'pages.setups.connected.line' => 'Ready for agents',
     'pages.setups.connected.primary.label' => 'Continue',
     'pages.setups.connected.title' => 'Project connected',
     'pages.setups.folder' => 'Folders in :home_folder',
     'pages.setups.folder.bridge_note' => 'Turn on the system bridge in the installer to let the journal show your folders here.',
     'pages.setups.folder.cancel_label' => 'Cancel',
     'pages.setups.folder.empty_text' => 'No folders inside',
-    'pages.setups.folder.line' => 'Select the folder your project is in.',
+    'pages.setups.folder.line' => 'Select a project folder',
     'pages.setups.folder.loading_text' => 'Loading folders',
     'pages.setups.folder.no_chosen_text' => 'No folder chosen yet',
     'pages.setups.folder.options.line.pick_your_projects' => 'Pick your project\'s folder on this machine.',
@@ -368,39 +368,39 @@ return [
     'pages.setups.local.command_line' => 'Run this in your project\'s folder:',
     'pages.setups.local.continue_label' => 'Continue',
     'pages.setups.local.ended_text' => 'Make a new command and run it in your project\'s folder.',
-    'pages.setups.local.ended_title' => 'This command no longer works',
+    'pages.setups.local.ended_title' => 'Command expired',
     'pages.setups.local.expires_label' => 'Expires at',
-    'pages.setups.local.line' => 'Agents work directly in your folder. Nothing is copied.',
+    'pages.setups.local.line' => 'Agents work in your folder · No copy made',
     'pages.setups.local.new_command_label' => 'New command',
     'pages.setups.local.step_lines.agents_run_in' => 'Agents run in your project\'s folder.',
-    'pages.setups.local.step_lines.they_use_your' => 'They use the login of the driver on your machine.',
-    'pages.setups.local.step_lines.your_machine_must' => 'Your machine must be on while they work.',
+    'pages.setups.local.step_lines.they_use_your' => 'Uses the driver login on your machine',
+    'pages.setups.local.step_lines.your_machine_must' => 'Your machine must stay on',
     'pages.setups.local.title' => 'Local project',
-    'pages.setups.local.waiting_label' => 'Waiting for you to run the command',
+    'pages.setups.local.waiting_label' => 'Waiting for command',
     'pages.setups.new.create_label' => 'Create project',
     'pages.setups.new.creating_label' => 'Creating',
     'pages.setups.new.line' => 'The journal keeps its files in a new Git repository. You can publish it to GitHub later.',
-    'pages.setups.new.name_hint' => 'You can change it later.',
+    'pages.setups.new.name_hint' => 'Can be changed later',
     'pages.setups.new.name_label' => 'Name',
     'pages.setups.new.title' => 'Start a new project',
-    'pages.setups.ready.line' => 'You can add more projects anytime from Projects.',
+    'pages.setups.ready.line' => 'Add more projects from Projects',
     'pages.setups.ready.primary.label' => 'Finish setup',
     'pages.setups.ready.title' => 'You\'re ready',
     'pages.unused_files.check' => 'Check now',
     'pages.unused_files.checking' => 'Checking storage…',
     'pages.unused_files.delete_all' => 'Delete unused files',
     'pages.unused_files.delete_all_question' => 'Delete all unused files? What is in them is lost; the files of deleted agents stay.',
-    'pages.unused_files.deleted' => 'Unused files deleted.',
-    'pages.unused_files.empty_notice.text' => 'Files no project uses show here. Only files that can be recreated are deleted automatically.',
+    'pages.unused_files.deleted' => 'Unused files deleted',
+    'pages.unused_files.empty_notice.text' => 'Unused project files · Only files that can be recreated are deleted automatically',
     'pages.unused_files.empty_notice.title' => 'Nothing to review',
     'pages.unused_files.leftover' => ':name (project :number)',
-    'pages.unused_files.leftovers' => 'Still cleaning up: :projects.',
+    'pages.unused_files.leftovers' => 'Still cleaning up: :projects',
     'pages.unused_files.title' => 'Cleanup',
-    'pages.unused_files.way_line' => 'Look for project files that nothing uses any more.',
+    'pages.unused_files.way_line' => 'Find unused project files',
 
     // ----------[ Project Added Dialog ]----------
 
-    'project_added_dialog.line' => 'Agents can work in it now.',
+    'project_added_dialog.line' => 'Ready for agents',
     'project_added_dialog.title' => ':name is added',
 
     // ----------[ Project Backup Report ]----------
@@ -435,8 +435,8 @@ return [
     'reader.kept_on_machine' => 'The files stay on :machine. Agents work on them through a driver in your terminal there.',
     'reader.last_backup' => 'Last backup :time',
     'reader.no_files' => 'No files yet. Choose :create for a folder on the server, or :connect for one on your computer.',
-    'reader.notice.no_reason' => 'No reason was given.',
-    'reader.notice.reconnect' => 'Reconnect it, or choose another folder.',
+    'reader.notice.no_reason' => 'No reason provided',
+    'reader.notice.reconnect' => 'Reconnect or choose another folder',
     'reader.notice.storage' => ':storage: :status',
     'reader.on_machine' => 'On :machine',
     'reader.on_server' => 'On this server',
@@ -518,8 +518,8 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.created_notice' => 'Project :number created.',
-    'resource.link_line_notice' => 'Link for project :number is ready. Run it in your folder.',
+    'resource.created_notice' => 'Project :number created',
+    'resource.link_line_notice' => 'Link ready for project :number · Run it in your folder',
     'resource.no_copy' => 'No copy yet',
 
     // ----------[ Running Storage Work ]----------
@@ -538,10 +538,10 @@ return [
 
     // ----------[ Setups ]----------
 
-    'setups.folder_option.option.line' => 'Use a folder you already have.',
+    'setups.folder_option.option.line' => 'Use an existing folder',
     'setups.folder_option.option.title' => 'On your computer',
     'setups.new_option.new_chat_label' => 'New project',
-    'setups.new_option.option.line' => 'Start with an empty folder.',
+    'setups.new_option.option.line' => 'Start with an empty folder',
     'setups.new_option.option.title' => 'New project',
 
     // ----------[ Source ]----------
@@ -612,8 +612,8 @@ return [
 
     // ----------[ Storage Work Waiting ]----------
 
-    'storage_work_waiting.for_running_work' => 'Waiting for other work in this folder to finish.',
-    'storage_work_waiting.for_writer' => 'Waiting for :name to finish working in this folder.',
+    'storage_work_waiting.for_running_work' => 'Waiting for folder work to finish',
+    'storage_work_waiting.for_writer' => 'Waiting for :name to finish',
 
     // ----------[ Terminal Texts ]----------
 
@@ -710,9 +710,9 @@ return [
 
     // ----------[ Volume Fault ]----------
 
-    'volume_fault.label.agent_deleted' => 'This agent is deleted. Review its files before deleting.',
-    'volume_fault.label.left_after_work' => 'Left over from finished work. Deleted automatically later.',
-    'volume_fault.label.not_current' => 'Contains unsaved work. Review it on the project page before deleting.',
+    'volume_fault.label.agent_deleted' => 'Agent deleted · Review files before deleting',
+    'volume_fault.label.left_after_work' => 'Finished work · Deleted automatically later',
+    'volume_fault.label.not_current' => 'Unsaved work · Review on the project page before deleting',
     'volume_fault.label.not_recorded' => 'No project uses it',
     'volume_fault.label.other_labels' => 'Does not match its project',
 
@@ -745,8 +745,8 @@ return [
     'page.moments.moved' => 'Files copied to the storage of the server',
     'page.moments.restored' => 'Files restored from a backup',
     'page.moments.title' => 'Lately',
-    'page.notices.agents_go_on' => 'Sending and getting files waits until it is on. Agents go on with the files on this server.',
-    'page.notices.agents_wait' => 'Agents work in the folder on it, so they wait until it is on.',
+    'page.notices.agents_go_on' => 'File transfers wait for the computer · Agents continue with server files',
+    'page.notices.agents_wait' => 'Agents wait for the computer',
     'page.notices.offline' => ':computer is not connected',
     'page.places.agents_work_here' => 'Agents work with these files.',
     'page.places.checked' => ':state, checked :time',
@@ -771,12 +771,12 @@ return [
     'page.state.no_files' => 'No files yet',
     'page.state.no_server_files' => 'No files on this server yet',
     'page.state.ready' => 'Ready',
-    'page.ways.title' => 'This project has no files yet. Where are they?',
+    'page.ways.title' => 'Add project files',
     'page.ways.computer' => 'On your computer',
-    'page.ways.computer_line' => 'Run one command in your project’s folder',
+    'page.ways.computer_line' => 'Run a command in the project folder',
     'page.ways.folder' => 'In a folder on this server',
-    'page.ways.folder_line' => 'Choose the folder agents work in',
+    'page.ways.folder_line' => 'Choose a folder for agents',
     'page.ways.empty' => 'Nowhere yet',
-    'page.ways.empty_line' => 'Start with an empty folder on this server',
+    'page.ways.empty_line' => 'Create an empty server folder',
     'page.moments.started' => ':name started working here',
 ];

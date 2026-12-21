@@ -57,7 +57,7 @@ function item(key: string, isPinned = false): DockItemData {
             iconStatus: null,
             action: null,
         },
-        pin: action(isPinned ? "Stop keeping it here" : "Keep it here"),
+        pin: action(isPinned ? "Unpin" : "Pin"),
         close: action("Close"),
         fromLabel: "From: Talk",
     };
@@ -95,7 +95,7 @@ describe("ChatDock", () => {
         await shown.get("[data-dock-pin]").trigger("click");
         await flushPromises();
 
-        expect(visit.mock.calls[0][0]).toBe("/actions/Stop keeping it here");
+        expect(visit.mock.calls[0][0]).toBe("/actions/Unpin");
     });
 
     it("has a line on top of several cards that counts them and those that wait, and none on one card", () => {

@@ -12,7 +12,7 @@
             "type": "notice",
             "notice": {
                 "icon": "term",
-                "title": "The journal ended this chat, for example because its agent was deleted.",
+                "title": "Chat ended · The agent may have been deleted",
                 "text": null
             },
             "role": "danger"

@@ -11,8 +11,8 @@
         {
             "type": "text",
             "lines": [
-                "The key that opens the settings over a running driver.",
-                "Off leaves every key to the driver; open the settings with journal settings."
+                "Key to open settings over a running driver",
+                "Off · All keys go to the driver · Open settings with journal settings"
             ],
             "look": "lead"
         },

@@ -12,13 +12,13 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this rule?',
-    'actions.deleted' => 'Rule deleted.',
+    'actions.deleted' => 'Rule deleted',
     'actions.edit' => 'Edit rule',
     'actions.label' => 'New rule',
     'actions.save' => 'Save',
-    'actions.saved' => 'Rule saved.',
+    'actions.saved' => 'Rule saved',
     'actions.text_label' => 'Rule',
-    'actions.text_placeholder' => 'What agents should always do',
+    'actions.text_placeholder' => 'Rule',
 
     // ----------[ Addressed Record ]----------
 
@@ -27,7 +27,7 @@ return [
     // ----------[ Creation Forms ]----------
 
     'creation_forms.label' => 'Rule',
-    'creation_forms.placeholder' => 'What every agent must follow',
+    'creation_forms.placeholder' => 'Rule',
     'creation_forms.submit' => 'Create rule',
     'creation_forms.title' => 'New rule',
 
@@ -86,8 +86,8 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Rule :number updated.',
-    'resource.created_notice' => 'Rule :number created.',
+    'resource.action_notice' => 'Rule :number updated',
+    'resource.created_notice' => 'Rule :number created',
 
     // ----------[ Status ]----------
 

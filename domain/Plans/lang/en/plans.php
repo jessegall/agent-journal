@@ -17,7 +17,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this plan?',
-    'actions.deleted' => 'Plan deleted.',
+    'actions.deleted' => 'Plan deleted',
     'actions.label' => 'New plan',
     'actions.show_tasks' => 'Show tasks',
 
@@ -25,8 +25,8 @@ return [
 
     'creation_forms.label.brief' => 'Brief',
     'creation_forms.label.title' => 'Title',
-    'creation_forms.placeholder.brief' => 'The goal, and how you know it is reached',
-    'creation_forms.placeholder.title' => 'What the plan is for',
+    'creation_forms.placeholder.brief' => 'Goal and success criteria',
+    'creation_forms.placeholder.title' => 'Plan title',
     'creation_forms.submit' => 'Create plan',
     'creation_forms.title' => 'New plan',
 
@@ -49,7 +49,7 @@ return [
     'landing.plan_line' => 'Plan :number · :progress',
     'landing.started' => 'Started',
     'landing.write.label' => 'Write a plan',
-    'landing.write.line' => 'Put the tasks toward one goal in order, phase by phase.',
+    'landing.write.line' => 'Organize tasks into phases',
 
     // ----------[ Mark ]----------
 
@@ -127,8 +127,8 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Plan :number updated.',
-    'resource.created_notice' => 'Plan :number created.',
+    'resource.action_notice' => 'Plan :number updated',
+    'resource.created_notice' => 'Plan :number created',
 
     // ----------[ Status ]----------
 

@@ -14,8 +14,8 @@ return [
 
     // ----------[ Draft ]----------
 
-    'draft.no_account' => 'Add an account first so an agent can fill in the form.',
-    'draft.unfilled' => 'The agent could not fill in the form. Try rephrasing.',
+    'draft.no_account' => 'Add an account to fill the form',
+    'draft.unfilled' => 'Form not filled · Try rephrasing',
 
     // ----------[ Draft Refused ]----------
 
@@ -32,5 +32,5 @@ return [
     // ----------[ Way ]----------
 
     'way.label' => 'Ask an agent',
-    'way.line' => 'Say what you want; an agent fills in the form for you to check.',
+    'way.line' => 'Describe the form for an agent to fill',
 ];

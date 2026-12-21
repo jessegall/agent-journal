@@ -5,12 +5,12 @@ import Field from "@components/form/Field.vue";
 
 describe("Field", () => {
     it("shows its placeholder in the input or the textarea", () => {
-        const single = mount(Field, { props: { label: "Title", modelValue: "", placeholder: "What needs doing" } });
+        const single = mount(Field, { props: { label: "Title", modelValue: "", placeholder: "Description" } });
         const multiple = mount(Field, {
             props: { label: "Brief", modelValue: "", multiline: true, placeholder: "Done looks like" },
         });
 
-        expect(single.get("input").attributes("placeholder")).toBe("What needs doing");
+        expect(single.get("input").attributes("placeholder")).toBe("Description");
         expect(multiple.get("textarea").attributes("placeholder")).toBe("Done looks like");
     });
 

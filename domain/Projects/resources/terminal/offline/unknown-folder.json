@@ -25,7 +25,7 @@
         {
             "type": "text",
             "lines": [
-                "Only go on when you linked this folder yourself. The journal at this address can start agents and run commands on your computer."
+                "Continue only if you linked this folder · This journal can start agents and run commands on your computer"
             ],
             "look": "note"
         },

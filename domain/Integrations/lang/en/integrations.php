@@ -11,12 +11,12 @@ return [
     'account.from_integration_account.with_field_when_set.run_this_line' => 'Run this command to connect',
     'account.from_integration_account.with_meta' => 'Integration :number',
     'account.imports' => 'Imports',
-    'account.profiles_hint' => 'An agent uses an action once its profile allows it.',
+    'account.profiles_hint' => 'Actions require profile permission',
     'account.recipient' => 'For',
     'account.state' => 'State',
     'account.title' => ':service',
     'account.title_with_login' => ':service · :login',
-    'account.unavailable' => 'This service is not offered right now, so the journal does not use this account. You can still disconnect it.',
+    'account.unavailable' => 'Service unavailable · Account unused · Disconnect available',
 
     // ----------[ Account List Item ]----------
 
@@ -40,7 +40,7 @@ return [
 
     // ----------[ Account Resource ]----------
 
-    'account_resource.disconnected_notice' => ':label disconnected.',
+    'account_resource.disconnected_notice' => ':label disconnected',
 
     // ----------[ Account Status ]----------
 
@@ -74,7 +74,7 @@ return [
 
     // ----------[ Attributes ]----------
 
-    'attributes.repository_name.validate' => 'Enter the repository as owner/name.',
+    'attributes.repository_name.validate' => 'Enter repository as owner/name',
 
     // ----------[ Change ]----------
 
@@ -148,10 +148,10 @@ return [
 
     // ----------[ Grants ]----------
 
-    'grants.asks.hint' => 'Its agents prepare these. The owner of the integration allows each one.',
-    'grants.asks.label' => 'Integration actions it asks for',
+    'grants.asks.hint' => 'Agents prepare actions · Integration owner approves each one',
+    'grants.asks.label' => 'Actions requiring approval',
     'grants.empty' => 'None',
-    'grants.reads.hint' => 'Its agents read these without asking.',
+    'grants.reads.hint' => 'Agents read without asking',
     'grants.reads.label' => 'Integration reads',
 
     // ----------[ Installation Address Refused ]----------
@@ -239,32 +239,32 @@ return [
 
     // ----------[ Pages ]----------
 
-    'pages.add_integration.line' => 'Agents can use it once it is connected.',
+    'pages.add_integration.line' => 'Available to agents once connected',
     'pages.add_integration.question' => 'Which service do you want to connect?',
     'pages.add_project.github_accounts.account_line' => 'Connected',
     'pages.add_project.github_accounts.account_title' => 'GitHub account',
-    'pages.add_project.github_accounts.connect_line' => 'Sign in to a different GitHub account.',
+    'pages.add_project.github_accounts.connect_line' => 'Sign in to another GitHub account',
     'pages.add_project.github_accounts.connect_title' => 'Connect another account',
-    'pages.add_project.github_accounts.line' => 'Pick the account whose repository you want to add.',
+    'pages.add_project.github_accounts.line' => 'Choose an account for the repository',
     'pages.add_project.github_accounts.title' => 'Choose a GitHub account',
-    'pages.setups.github.line' => 'Choose how to connect.',
-    'pages.setups.github.options.line.paste_a_token' => 'Paste a token you create on GitHub.',
-    'pages.setups.github.options.line.run_one_command' => 'Run one command on your computer.',
+    'pages.setups.github.line' => 'Choose a connection method',
+    'pages.setups.github.options.line.paste_a_token' => 'Paste a GitHub token',
+    'pages.setups.github.options.line.run_one_command' => 'Run a command on your computer',
     'pages.setups.github.options.title.github_cli_on' => 'GitHub on your computer',
     'pages.setups.github.options.title.personal_access_token' => 'Personal access token',
     'pages.setups.github.title' => 'Connect to GitHub',
     'pages.setups.github_command.command_line' => 'Run this on your machine, where the GitHub CLI is signed in:',
     'pages.setups.github_command.continue_label' => 'Continue',
-    'pages.setups.github_command.ended_text' => 'Make a new one and run it within ten minutes.',
-    'pages.setups.github_command.ended_title' => 'This command no longer works',
+    'pages.setups.github_command.ended_text' => 'Create and run a new command within ten minutes',
+    'pages.setups.github_command.ended_title' => 'Command expired',
     'pages.setups.github_command.expires_label' => 'Expires at',
-    'pages.setups.github_command.line' => 'Run one command where the GitHub CLI is signed in.',
+    'pages.setups.github_command.line' => 'Run a command where GitHub CLI is signed in',
     'pages.setups.github_command.renew_label' => 'New command',
     'pages.setups.github_command.title' => 'GitHub on your computer',
-    'pages.setups.github_command.waiting_label' => 'Waiting for you to run the command',
+    'pages.setups.github_command.waiting_label' => 'Waiting for command',
     'pages.setups.github_connecting.clone_step' => 'Cloning :repository',
     'pages.setups.github_connecting.continue_label' => 'Continue',
-    'pages.setups.github_connecting.failed_text' => 'The repository could not be cloned.',
+    'pages.setups.github_connecting.failed_text' => 'Clone failed',
     'pages.setups.github_connecting.folder_step' => 'Preparing the folder',
     'pages.setups.github_connecting.title' => 'Connecting',
     'pages.setups.github_connecting.try_again_label' => 'Try again',
@@ -275,7 +275,7 @@ return [
     'pages.setups.github_repositories.title' => 'Choose a repository',
     'pages.setups.github_repositories.try_again_label' => 'Try again',
     'pages.setups.github_repository_preview.branch_label' => 'Branch',
-    'pages.setups.github_repository_preview.line' => 'The branch you choose is cloned into a new project.',
+    'pages.setups.github_repository_preview.line' => 'Selected branch cloned into a new project',
     'pages.setups.github_repository_preview.primary.label' => 'Clone',
     'pages.setups.github_repository_preview.search_label' => 'Search branches',
     'pages.setups.github_repository_preview.title' => 'Clone :repository?',
@@ -288,7 +288,7 @@ return [
 
     // ----------[ Provider ]----------
 
-    'provider.github.line' => 'Clone repositories into projects.',
+    'provider.github.line' => 'Clone repositories into projects',
     'provider.identity' => 'Signs in to see who you are',
     'provider.read_page_and_tool' => 'on a page and for agents',
     'provider.read_tool_only' => 'for agents',
@@ -351,7 +351,7 @@ return [
 
     // ----------[ Repository Import Resource ]----------
 
-    'repository_import_resource.action_notice' => 'Cloning :repository.',
+    'repository_import_resource.action_notice' => 'Cloning :repository',
 
     // ----------[ Repository Publication Refused ]----------
 
@@ -373,7 +373,7 @@ return [
     'review.found_more' => ':count actions, the first :shown are shown',
     'review.name' => 'Name',
     'review.none' => 'None',
-    'review.note' => 'No agent uses an action until you allow it on a profile.',
+    'review.note' => 'Actions require profile permission',
     'review.search' => 'Search actions',
     'review.submit' => 'Save',
 
@@ -402,7 +402,7 @@ return [
     // ----------[ Setups ]----------
 
     'setups.github_option.new_chat_label' => 'From GitHub',
-    'setups.github_option.option.line' => 'Copy one of your repositories.',
+    'setups.github_option.option.line' => 'Copy a repository',
     'setups.github_option.option.title' => 'On GitHub',
 
     // ----------[ Sign In Fields ]----------
@@ -476,13 +476,13 @@ return [
     // ----------[ Project Page ]----------
 
     'project_page.coming.title' => 'Getting the files from GitHub',
-    'project_page.coming.text' => ':repository, branch :branch. A chat you start now waits until they are here.',
-    'project_page.failed.title' => 'The files could not be fetched',
-    'project_page.failed.no_reason' => 'No reason was given.',
+    'project_page.coming.text' => ':repository · :branch · New chats wait for files',
+    'project_page.failed.title' => 'Fetch failed',
+    'project_page.failed.no_reason' => 'No reason provided',
     'project_page.fetched' => 'Fetched :time',
     'project_page.fetched_moment' => 'Fetched from GitHub, branch :branch',
-    'project_page.not_on_github' => 'Not on GitHub.',
-    'project_page.publishing' => 'Publishing to GitHub now.',
+    'project_page.not_on_github' => 'Not on GitHub',
+    'project_page.publishing' => 'Publishing to GitHub',
     'project_page.state.coming' => 'Getting its files',
     'project_page.state.failed' => 'No files',
     'project_page.way.title' => 'On GitHub',

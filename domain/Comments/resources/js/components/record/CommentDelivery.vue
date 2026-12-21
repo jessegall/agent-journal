@@ -25,7 +25,7 @@ const words = computed(() => {
     }
 
     return state === "waiting"
-        ? translate("comments.frontend.section.waiting", { name })
+        ? translate("comments.frontend.section.waiting")
         : translate("comments.frontend.section.delivered", { name });
 });
 </script>

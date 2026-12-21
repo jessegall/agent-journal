@@ -16,7 +16,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this notification?',
-    'actions.deleted' => 'Notification deleted.',
+    'actions.deleted' => 'Notification deleted',
     'actions.label' => 'Mark all as read',
 
     // ----------[ Bell ]----------
@@ -27,7 +27,7 @@ return [
 
     // ----------[ Controllers ]----------
 
-    'controllers.update_unread.invoke.back_with_notice' => ':count notifications marked read.',
+    'controllers.update_unread.invoke.back_with_notice' => ':count notifications marked read',
 
     // ----------[ Empty Notice ]----------
 
@@ -72,7 +72,7 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Notification :number: :label.',
+    'resource.action_notice' => 'Notification :number: :label',
 
     // ----------[ Status ]----------
 

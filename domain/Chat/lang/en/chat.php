@@ -139,7 +139,7 @@ return [
     'frontend.dock.output' => 'Output',
     'frontend.dock.docked' => ':count docked',
     'frontend.dock.finished' => ':count finished',
-    'frontend.dock.waiting' => ':count waiting',
+    'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
     'frontend.dock.resize' => 'Resize',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
     'frontend.exports.conversation.to_newest' => 'Newest message',
@@ -203,10 +203,10 @@ return [
     'frontend.agent_menu.profile' => 'Profile',
     'frontend.list.mark_facts.input' => 'Input',
     'frontend.list.mark_facts.output' => 'Output',
-    'frontend.new_chat.placeholder' => 'What do you want to work on?',
+    'frontend.new_chat.placeholder' => 'Start a chat',
     'frontend.new_chat.send' => 'Send',
-    'frontend.new_chat.no_account' => 'Add an account to start a chat.',
-    'frontend.new_chat.start_command' => 'Run this in the folder of the project. The chat opens in your terminal.',
+    'frontend.new_chat.no_account' => 'Add an account to start a chat',
+    'frontend.new_chat.start_command' => 'Run in the project folder · Opens chat in terminal',
     'frontend.project_menu.label' => 'Project',
     'frontend.project_menu.find' => 'Find a project',
     'frontend.project_menu.none' => 'No project',
@@ -262,7 +262,7 @@ return [
     // ----------[ Chat Start ]----------
 
     'chat_start.add_account_label' => 'Add an account',
-    'chat_start.no_account' => 'Add an account first to run an agent.',
+    'chat_start.no_account' => 'Add an account to run an agent',
     'chat_start.send_label' => 'Send',
 
     // ----------[ Card Value ]----------
@@ -273,7 +273,7 @@ return [
 
     'command_card.failed_after' => 'Failed after :time',
     'command_card.label' => 'Command',
-    'command_card.nothing_printed' => 'No output yet',
+    'command_card.nothing_printed' => 'No output',
     'command_card.output_when_ended' => 'Output available when finished',
     'command_card.stop' => 'Stop',
     'command_card.stopped_after' => 'Stopped after :time',
@@ -281,12 +281,12 @@ return [
 
     // ----------[ Controllers ]----------
 
-    'controllers.archive_chat.invoke.back_with_notice' => 'Chat archived.',
+    'controllers.archive_chat.invoke.back_with_notice' => 'Chat archived',
     'controllers.delete_chat.invoke.after_delete' => 'Chat deleted.',
     'controllers.delete_upload.invoke.after_delete' => 'File deleted.',
-    'controllers.rename_chat.invoke.back_with_notice' => 'Chat renamed.',
-    'controllers.share_upload.invoke.back_with_notice' => 'Moved to the shared folder.',
-    'controllers.unarchive_chat.invoke.back_with_notice' => 'Chat is active again.',
+    'controllers.rename_chat.invoke.back_with_notice' => 'Chat renamed',
+    'controllers.share_upload.invoke.back_with_notice' => 'Moved to shared folder',
+    'controllers.unarchive_chat.invoke.back_with_notice' => 'Chat unarchived',
 
     // ----------[ Dock ]----------
 
@@ -342,7 +342,7 @@ return [
     'pin_form.link_label' => 'Link',
     'pin_form.submit' => 'Pin',
     'pin_form.text_label' => 'Text',
-    'pin_form.text_placeholder' => 'A few words that say what is there',
+    'pin_form.text_placeholder' => 'Label',
 
     // ----------[ Pin Refused ]----------
 
@@ -370,12 +370,12 @@ return [
 
     // ----------[ File Preview ]----------
 
-    'file_preview.notice.missing_text' => 'Ask for the file to be uploaded again.',
-    'file_preview.notice.missing_title' => 'This file is no longer stored',
-    'file_preview.notice.none_text' => ':type, :size. Download it to open it on your machine.',
-    'file_preview.notice.none_title' => 'This kind of file has no preview',
-    'file_preview.notice.too_large_text' => ':name, :size. Download it to read it.',
-    'file_preview.notice.too_large_title' => 'This file is too large to preview',
+    'file_preview.notice.missing_text' => 'Request another upload',
+    'file_preview.notice.missing_title' => 'File unavailable',
+    'file_preview.notice.none_text' => ':type · :size · Download to open',
+    'file_preview.notice.none_title' => 'Preview unavailable',
+    'file_preview.notice.too_large_text' => ':name · :size · Download to open',
+    'file_preview.notice.too_large_title' => 'File too large to preview',
     'file_preview.type.image' => ':extension image',
     'file_preview.type.markdown' => 'Markdown',
     'file_preview.type.other' => ':extension file',
@@ -409,14 +409,14 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Start a conversation with an agent.',
+    'landing.way_line' => 'Start a conversation with an agent',
 
     // ----------[ Layout Of ]----------
 
     'layout_of.input_label' => 'Input',
-    'layout_of.no_output_text' => 'No output yet',
+    'layout_of.no_output_text' => 'No output',
     'layout_of.offline_command' => 'journal chat :chat',
-    'layout_of.offline_notice' => 'This chat\'s terminal is offline. Run this in the project\'s folder to continue it:',
+    'layout_of.offline_notice' => 'Terminal offline · Run in the project folder to continue:',
     'layout_of.output_label' => 'Output',
     'layout_of.tabs_label' => 'Open chats',
 
@@ -499,7 +499,7 @@ return [
     // ----------[ Message Menu ]----------
 
     'message_menu.copy_message' => 'Copy message',
-    'message_menu.delete_line' => 'The agent may have read it already.',
+    'message_menu.delete_line' => 'The agent may already have read this',
     'message_menu.delete_question' => 'Delete this message?',
     'message_menu.edit' => 'Edit',
     'message_menu.quote' => 'Quote',

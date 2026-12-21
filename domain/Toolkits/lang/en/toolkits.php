@@ -17,11 +17,11 @@ return [
 
     // ----------[ Archive ]----------
 
-    'archive.checked' => 'The SHA-256 matches, and :commands can be saved.',
+    'archive.checked' => 'SHA-256 verified · :commands ready to save',
     'archive.checking' => 'Downloading the archive and checking it',
     'archive.refused' => 'This archive cannot be used.',
     'archive.save' => 'Save',
-    'archive.saved' => '{1} Saved as a tool. Put it in a toolkit to use it.|[2,*] Saved as :count tools. Put them in a toolkit to use them.',
+    'archive.saved' => '{1} 1 tool saved · Add it to a toolkit|[2,*] :count tools saved · Add them to a toolkit',
 
     // ----------[ Archive Refused ]----------
 
@@ -41,17 +41,17 @@ return [
 
     // ----------[ Blocks ]----------
 
-    'blocks.clash' => ':command comes from :name too. Keep one of them.',
-    'blocks.includes' => 'Includes :names.',
+    'blocks.clash' => ':command also comes from :name · Keep one',
+    'blocks.includes' => 'Includes :names',
     'blocks.installed' => 'Installed',
     'blocks.installing' => 'Installing',
     'blocks.left_out' => ':commands left out',
-    'blocks.newer' => 'Version :version updates what it installs.',
-    'blocks.newer_adds' => 'Version :version adds :added.',
-    'blocks.newer_changes' => 'Version :version adds :added and takes away :removed.',
-    'blocks.newer_removes' => 'Version :version takes away :removed.',
+    'blocks.newer' => 'Version :version updates installed tools',
+    'blocks.newer_adds' => 'Version :version adds :added',
+    'blocks.newer_changes' => 'Version :version adds :added · Removes :removed',
+    'blocks.newer_removes' => 'Version :version removes :removed',
     'blocks.not_installed' => 'Not installed',
-    'blocks.shared' => '{1} :commands is in :name too, and installed once.|[2,*] :commands are in :name too, and installed once.',
+    'blocks.shared' => '{1} :commands also in :name · Installed once|[2,*] :commands also in :name · Installed once',
 
     // ----------[ Chooser ]----------
 
@@ -65,10 +65,10 @@ return [
 
     // ----------[ Editor ]----------
 
-    'editor.copy_note' => 'The copy is yours to change. It is not updated with the journal.',
+    'editor.copy_note' => 'Editable copy · Not updated with the journal',
     'editor.copy_of' => 'Copy of :name',
-    'editor.edit_note' => 'Images that have it keep the version they were saved with until you update them.',
-    'editor.saved' => 'Saved.',
+    'editor.edit_note' => 'Images keep their saved version until updated',
+    'editor.saved' => 'Saved',
 
     // ----------[ Empty Notice ]----------
 
@@ -89,7 +89,7 @@ return [
     'frontend.archive.cancel' => 'Cancel',
     'frontend.archive.command' => 'Command',
     'frontend.archive.command_placeholder' => 'duckdb',
-    'frontend.archive.line' => 'One download of ready-made programs. It is checked before anything is unpacked, and nothing in it is run.',
+    'frontend.archive.line' => 'Prebuilt programs · Checked before unpacking · Nothing is run',
     'frontend.archive.member' => 'File in the archive',
     'frontend.archive.member_placeholder' => 'duckdb',
     'frontend.archive.name' => 'Name',
@@ -136,7 +136,7 @@ return [
     'frontend.image.grip' => 'Move :name with the arrow keys',
     'frontend.image.held' => 'Chosen',
     'frontend.image.in_base' => 'Always there',
-    'frontend.image.leave_line' => 'The toolkits you chose are not saved. They are lost when you leave.',
+    'frontend.image.leave_line' => 'Unsaved toolkit choices will be lost',
     'frontend.image.leave_title' => 'Leave without saving?',
     'frontend.image.more' => 'More for :name',
     'frontend.image.not_added' => 'Not added',
@@ -152,40 +152,40 @@ return [
     'frontend.tool.back' => 'Back',
     'frontend.tool.back_label' => 'Back to the toolkit',
     'frontend.tool.cancel' => 'Cancel',
-    'frontend.tool.choose_step' => 'Choose how it is installed.',
+    'frontend.tool.choose_step' => 'Choose an install step',
     'frontend.tool.command' => 'Command',
-    'frontend.tool.command_needed' => 'Give it at least one command.',
+    'frontend.tool.command_needed' => 'At least one command required',
     'frontend.tool.commands' => 'Commands',
-    'frontend.tool.commands_hint' => 'What agents type, and the program of the step it runs.',
+    'frontend.tool.commands_hint' => 'Commands agents use and their programs',
     'frontend.tool.create' => 'Create',
-    'frontend.tool.fix' => 'Fix the marked fields.',
+    'frontend.tool.fix' => 'Fix marked fields',
     'frontend.tool.for' => 'For :name',
     'frontend.tool.for_new' => 'For the new toolkit',
     'frontend.tool.gives' => 'Gives :commands',
-    'frontend.tool.in_base' => ':name is in the base image already. Name the command differently.',
+    'frontend.tool.in_base' => ':name is in the base image · Choose another command',
     'frontend.tool.name' => 'Name',
-    'frontend.tool.name_needed' => 'Name the tool.',
+    'frontend.tool.name_needed' => 'Tool name required',
     'frontend.tool.name_placeholder' => 'ffmpeg',
-    'frontend.tool.name_taken' => 'A tool named :name exists. Choose another name.',
+    'frontend.tool.name_taken' => ':name already exists · Choose another name',
     'frontend.tool.probe' => 'Check',
-    'frontend.tool.probe_hint' => 'Run once after the install, to prove each command works.',
+    'frontend.tool.probe_hint' => 'Run after installation to check each command',
     'frontend.tool.remove_command' => 'Take out :name',
     'frontend.tool.runs' => 'runs',
     'frontend.tool.step' => 'Installed by',
-    'frontend.tool.step_hint' => 'The install step puts the programs on the image. Steps come with the journal or from an archive you imported.',
+    'frontend.tool.step_hint' => 'Install programs from the journal or an imported archive',
     'frontend.tool.step_placeholder' => 'Choose an install step',
-    'frontend.tool.taken' => ':name comes from another tool. Name the command differently.',
+    'frontend.tool.taken' => ':name belongs to another tool · Choose another command',
     'frontend.tool.title' => 'New tool',
-    'frontend.tool.twice' => ':name stands twice. Name the command differently.',
+    'frontend.tool.twice' => 'Duplicate command :name · Choose another command',
 
     // ----------[ Image ]----------
 
-    'image.building' => 'Building the image. New agents wait until it is done.',
-    'image.clash' => '{1} :commands comes from two toolkits. Take one of them out.|[2,*] :commands come from two toolkits. Take one of them out.',
+    'image.building' => 'Building image · New agents waiting',
+    'image.clash' => '{1} :commands in two toolkits · Remove one|[2,*] :commands in two toolkits · Remove one',
     'image.failed' => 'New agents can\'t start. The image couldn\'t be built.',
-    'image.installing' => 'Installing :name. New agents wait until it is done.',
+    'image.installing' => 'Installing :name · New agents waiting',
     'image.not_installed' => 'New agents can\'t start. :name couldn\'t be installed.',
-    'image.retried' => 'Building again.',
+    'image.retried' => 'Building again',
     'image.retry' => 'Retry',
 
     // ----------[ Images ]----------
@@ -195,8 +195,8 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.tab_line' => 'A toolkit is a set of commands you can add to an image.',
-    'landing.way_line' => 'Put tools together under one name.',
+    'landing.tab_line' => 'Commands for an image',
+    'landing.way_line' => 'Group tools in a toolkit',
 
     // ----------[ List ]----------
 
@@ -230,18 +230,18 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.about_base' => 'Everything in it is in the base image already.',
-    'reader.about_local' => 'Custom.',
-    'reader.about_shipped' => 'Comes with the journal and is updated with it.',
+    'reader.about_base' => 'Already in the base image',
+    'reader.about_local' => 'Custom',
+    'reader.about_shipped' => 'Included and updated with the journal',
     'reader.base' => 'the base image',
     'reader.check' => 'Check',
     'reader.details' => 'Details',
     'reader.downloads' => 'Downloads',
     'reader.folder' => 'Folder',
-    'reader.gives' => 'Gives agents :commands.',
+    'reader.gives' => 'Agent commands: :commands',
     'reader.images' => 'Used by',
-    'reader.images_base' => 'Every agent has these commands already.',
-    'reader.images_none' => 'Nothing uses it yet.',
+    'reader.images_base' => 'Available to all agents',
+    'reader.images_none' => 'Not used yet',
     'reader.in_kits' => 'Toolkits',
     'reader.includes' => 'Includes',
     'reader.installed_by' => 'Installed by',
@@ -288,7 +288,7 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.created_notice' => ':name is created.',
+    'resource.created_notice' => ':name created',
 
     // ----------[ Running Work ]----------
 
@@ -316,8 +316,8 @@ return [
 
     'tools.empty_notice.text' => 'Create a tool or import an archive',
     'tools.empty_notice.title' => 'No tools yet',
-    'tools.tab_line' => 'A tool is one command, and the install step that puts it on an image.',
-    'tools.way_line' => 'Give agents a command from an install step.',
+    'tools.tab_line' => 'A command and its install step',
+    'tools.way_line' => 'Add an agent command',
 
     // ----------[ Types ]----------
 

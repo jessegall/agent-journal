@@ -17,7 +17,7 @@ const { default: ScriptChatStart } = await import("./ChatStart.vue");
 
 const start = {
     notice: { icon: "speech", title: "Write it together", text: "Say what it must do." },
-    placeholder: "What must this script do?",
+    placeholder: "Describe the script",
     sendLabel: "Send",
     url: "/scripts/s1/chat",
     hasAccount: true,

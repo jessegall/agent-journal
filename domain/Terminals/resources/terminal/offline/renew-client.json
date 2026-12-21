@@ -12,7 +12,7 @@
             "type": "confirm",
             "key": "confirm",
             "prompt": "Update the journal command on this computer?",
-            "consequence": "Your journal runs a newer version of this command. Until you update, this one goes on.",
+            "consequence": "Newer command available · This version continues until updated",
             "items": [
                 {
                     "key": "later",

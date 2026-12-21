@@ -25,7 +25,7 @@
         {
             "type": "text",
             "lines": [
-                "They can read and change every file in it and run commands there, in a container that holds only this folder. It may take a minute the first time."
+                "Agents can read and change all files and run commands · Container limited to this folder · First start may take a minute"
             ],
             "look": "note"
         },

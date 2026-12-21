@@ -7,7 +7,7 @@ return [
 
     'actions.copy_reference' => 'Copy reference',
     'actions.delete_question' => 'Delete this task?',
-    'actions.deleted' => 'Task deleted.',
+    'actions.deleted' => 'Task deleted',
     'actions.give' => 'Give to…',
     'actions.label' => 'New task',
     'actions.move' => 'Move to…',
@@ -28,7 +28,7 @@ return [
 
     'chat_panel.empty_notice.text' => 'Tasks in this chat',
     'chat_panel.empty_notice.title' => 'No tasks here',
-    'chat_panel.ended_notice.text' => 'New tasks of this chat show here.',
+    'chat_panel.ended_notice.text' => 'New tasks in this chat',
     'chat_panel.ended_notice.title' => 'All tasks are completed',
     'chat_panel.label' => 'Tasks',
 
@@ -58,8 +58,8 @@ return [
     'creation_forms.label.holder' => 'Who has it',
     'creation_forms.label.project' => 'Project',
     'creation_forms.label.title' => 'Title',
-    'creation_forms.placeholder.what_done_looks' => 'What done looks like',
-    'creation_forms.placeholder.what_needs_doing' => 'What needs doing',
+    'creation_forms.placeholder.what_done_looks' => 'Success criteria',
+    'creation_forms.placeholder.what_needs_doing' => 'Description',
     'creation_forms.submit' => 'Create task',
     'creation_forms.title' => 'New task',
 
@@ -110,7 +110,7 @@ return [
     'landing.waiting' => 'Waiting for you',
     'landing.working' => 'Working now',
     'landing.write.label' => 'Write a task',
-    'landing.write.line' => 'Give it a title and say when it is done.',
+    'landing.write.line' => 'Add a title and success criteria',
 
     // ----------[ List Item ]----------
 
@@ -169,18 +169,18 @@ return [
     'old_tasks.choose' => 'Choose projects',
     'old_tasks.chosen' => '{1} :count task got its project|[2,*] :count tasks got their project',
     'old_tasks.later' => 'Choose later',
-    'old_tasks.none_chosen' => 'No task chosen.',
+    'old_tasks.none_chosen' => 'No task selected',
     'old_tasks.others' => 'Which of the other tasks',
     'old_tasks.project' => 'Project of the other tasks',
     'old_tasks.proposed' => 'Tasks that get the project they were made in',
-    'old_tasks.proposed_hint' => 'The agent worked in this project when it made the task. Take out what is wrong.',
+    'old_tasks.proposed_hint' => 'Agent worked in this project when the task was created · Remove incorrect choices',
     'old_tasks.section' => 'Projects of older tasks',
     'old_tasks.submit' => 'Save projects',
     'old_tasks.title' => 'Choose the projects of older tasks',
     'old_tasks.undo' => 'Undo',
     'old_tasks.undo_of' => '{1} Undo the project of :count task|[2,*] Undo the projects of :count tasks',
     'old_tasks.waiting' => '{1} :count task can get a project|[2,*] :count tasks can get a project',
-    'old_tasks.waiting_line' => 'Until then, the journal starts none of them by itself.',
+    'old_tasks.waiting_line' => 'Automatic starts for these tasks paused until then',
 
     // ----------[ Priority ]----------
 
@@ -219,7 +219,7 @@ return [
     'reader.brief' => 'Brief',
     'reader.changed' => 'Last change',
     'reader.complexity' => 'Complexity',
-    'reader.empty_log' => 'Nothing logged yet.',
+    'reader.empty_log' => 'No log entries yet',
     'reader.important' => 'Important',
     'reader.important_only' => 'Important only',
     'reader.messages' => 'Related messages',
@@ -260,8 +260,8 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Task :number updated.',
-    'resource.created_notice' => 'Task :number created.',
+    'resource.action_notice' => 'Task :number updated',
+    'resource.created_notice' => 'Task :number created',
 
     // ----------[ Scripting ]----------
 
@@ -273,7 +273,7 @@ return [
     // ----------[ Settings ]----------
 
     'settings.agents_choose.description' => 'Off: once an agent finished a task and works on no other, the journal starts its next one, the highest priority first. On: the agent picks one itself.',
-    'settings.agents_choose.label' => 'Agents choose their next task themselves',
+    'settings.agents_choose.label' => 'Let agents choose tasks',
     'settings.edits_before_log.description' => 'An agent that edited this often without a log line on its task is asked for one, and held a little later.',
     'settings.edits_before_log.label' => 'Ask for a log line after',
     'settings.edits_before_log.unit' => 'edits',
@@ -301,7 +301,7 @@ return [
     'status_action.label.start' => 'Start',
     'status_action.outcome_label.reason' => 'Reason',
     'status_action.outcome_label.result' => 'Result',
-    'status_action.outcome_placeholder.what_was_done' => 'What was done',
+    'status_action.outcome_placeholder.what_was_done' => 'Outcome',
     'status_action.outcome_placeholder.why_it_is' => 'Reason for cancelling',
 
     // ----------[ Subagent ]----------

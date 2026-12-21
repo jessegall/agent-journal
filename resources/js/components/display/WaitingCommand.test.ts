@@ -6,7 +6,7 @@ import WaitingCommand from "./WaitingCommand.vue";
 const COMMAND = {
     line: "Run this in your project's folder:",
     command: "curl -fsSL https://example.test/link.sh | sh",
-    waitingLabel: "Waiting for you to run the command",
+    waitingLabel: "Waiting for command",
     expiresLabel: "Expires at",
     expiresAt: "2026-12-12T10:44:00Z",
 };
@@ -20,7 +20,7 @@ it("shows the command's line, the waiting line and when it stops working", async
     await flushPromises();
 
     expect(part.text()).toContain("Run this in your project's folder:");
-    expect(part.find("[data-setup-waiting]").text()).toBe("Waiting for you to run the command");
+    expect(part.find("[data-setup-waiting]").text()).toBe("Waiting for command");
     expect(part.find("[data-setup-expires]").text()).toMatch(/^Expires at \S+/);
 });
 

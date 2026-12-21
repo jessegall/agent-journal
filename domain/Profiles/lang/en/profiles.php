@@ -7,9 +7,9 @@ return [
 
     'actions.choose_toolkits' => 'Choose toolkits',
     'actions.delete_question' => 'Delete this profile?',
-    'actions.deleted' => 'Profile deleted.',
+    'actions.deleted' => 'Profile deleted',
     'actions.duplicate' => 'Duplicate',
-    'actions.duplicated' => 'Profile duplicated.',
+    'actions.duplicated' => 'Profile duplicated',
     'actions.label' => 'New profile',
     'actions.show_agents' => 'Show agents',
 
@@ -21,8 +21,8 @@ return [
 
     // ----------[ Controllers ]----------
 
-    'controllers.create.invoke.back_with_notice' => 'Profile created.',
-    'controllers.update.done' => 'Profile saved.',
+    'controllers.create.invoke.back_with_notice' => 'Profile created',
+    'controllers.update.done' => 'Profile saved',
 
     // ----------[ Domain ]----------
 
@@ -54,29 +54,29 @@ return [
     'form.access_fields.label.tools' => 'Tools',
     'form.edit_label' => 'Edit',
     'form.every_folder' => "All folders. Or enter one per line, such as\ndocs",
-    'form.every_journal_tool' => 'None selected. All tools are allowed.',
-    'form.every_tool' => 'None selected. All tools are allowed.',
-    'form.folders_hint' => 'Shell commands can still write anywhere. Remove the shell tool to enforce folder limits.',
+    'form.every_journal_tool' => 'None selected · All tools allowed',
+    'form.every_tool' => 'None selected · All tools allowed',
+    'form.folders_hint' => 'Shell can write anywhere · Remove the shell tool to enforce folder limits',
     'form.for_edit.submit' => 'Save',
     'form.for_edit.title' => 'Edit profile :number',
     'form.for_new.submit' => 'Create profile',
     'form.for_new.title' => 'New profile',
     'form.journal_dispatch' => 'Journal subagents',
-    'form.journal_dispatch_hint' => 'Agents may start a subagent of the journal, on any profile offered. Even a reader can start a writer.',
-    'form.journal_tools_hint' => 'Reading and answering messages is always allowed.',
+    'form.journal_dispatch_hint' => 'Agents can start journal subagents on any offered profile · Readers can start writers',
+    'form.journal_tools_hint' => 'Reading and answering messages is always allowed',
     'form.native_dispatch' => 'Native subagents',
-    'form.native_dispatch_hint' => 'Agents may start a subagent of their own driver. It shares their files and needs Journal subagents on.',
-    'form.no_requirements' => 'None. The agent stops when it is done.',
+    'form.native_dispatch_hint' => 'Driver subagents share files · Journal subagents must be on',
+    'form.no_requirements' => 'None · Agent stops when done',
     'form.requirements_field.add_label' => 'Add a check',
     'form.requirements_field.label.checks_before_it' => 'Checks before stopping',
     'form.requirements_field.label.command' => 'Command',
     'form.requirements_field.label.name' => 'Name',
     'form.requirements_field.placeholder.composer_test' => 'composer test',
     'form.requirements_field.placeholder.tests' => 'Tests',
-    'form.requirements_hint' => 'After changing files, the agent runs each check and stops once all pass.',
+    'form.requirements_hint' => 'After file changes, agents stop once all checks pass',
     'form.start_fields.label.brief' => 'Brief',
     'form.start_fields.label.name' => 'Name',
-    'form.start_fields.placeholder.how_an_agent' => 'Describe how agents with this profile work',
+    'form.start_fields.placeholder.how_an_agent' => 'Agent instructions',
     'form.start_fields.placeholder.reviewer' => 'Reviewer',
     'form.switches.label' => 'Excluded instructions',
     'form.switches.placeholder' => 'None',
@@ -94,19 +94,19 @@ return [
     'frontend.image.details' => 'Details',
     'frontend.image.discard' => 'Discard',
     'frontend.image.drop' => 'Drop to add :name',
-    'frontend.image.drop_line' => 'It goes on top of the others.',
+    'frontend.image.drop_line' => 'Added on top',
     'frontend.image.earlier' => 'Go back to build :number',
     'frontend.image.empty' => 'Drag toolkits here',
-    'frontend.image.empty_line' => 'Or press Add on a toolkit beside this.',
+    'frontend.image.empty_line' => 'Or add a toolkit',
     'frontend.image.in_use' => 'in use',
     'frontend.image.on_image' => 'Toolkits',
     'frontend.image.one_command' => '1 command',
     'frontend.image.one_toolkit' => '1 toolkit',
-    'frontend.image.order' => 'Arrange them as you like. The order changes nothing for agents.',
+    'frontend.image.order' => 'Order does not affect agents',
     'frontend.image.put_back' => 'Put back',
     'frontend.image.restore' => 'Restore',
     'frontend.image.restore_named' => 'Restore build :number',
-    'frontend.image.same' => 'Agents keep the same commands.',
+    'frontend.image.same' => 'Commands unchanged',
     'frontend.image.save' => 'Save',
     'frontend.image.saves' => 'Builds',
     'frontend.image.slot' => 'Drag another toolkit here',
@@ -120,7 +120,7 @@ return [
     'image.base' => 'Always there',
     'image.keeping' => '{0} |{1} 1 running agent keeps what it started with.|[2,*] :count running agents keep what they started with.',
     'image.save' => 'Build :number · :toolkits',
-    'image.saved' => 'Saved. Building the image.',
+    'image.saved' => 'Saved · Building image',
     'image.step' => 'Step :step of :count',
 
     // ----------[ Instructions ]----------
@@ -129,7 +129,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Choose what an agent may use and do.',
+    'landing.way_line' => 'Choose agent permissions',
 
     // ----------[ Listeners ]----------
 
@@ -181,8 +181,8 @@ return [
     // ----------[ Notices ]----------
 
     'notices.failed_requirements.agent_name' => 'An agent',
-    'notices.failed_requirements.text' => 'Profile: :profile. Checks not passed: :requirements.',
-    'notices.failed_requirements.title' => ':agent_name stopped before its checks passed',
+    'notices.failed_requirements.text' => 'Profile: :profile · Failed checks: :requirements',
+    'notices.failed_requirements.title' => ':agent_name stopped before checks passed',
 
     // ----------[ Panel Of ]----------
 
@@ -190,7 +190,7 @@ return [
 
     // ----------[ Preview ]----------
 
-    'preview.template' => 'No agent uses this profile yet, so details about the agent and its project are left out.',
+    'preview.template' => 'No agent uses this profile · Agent and project details omitted',
 
     // ----------[ Reader ]----------
 
@@ -239,7 +239,7 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Profile :number saved.',
+    'resource.action_notice' => 'Profile :number saved',
 
     // ----------[ Start Field ]----------
 

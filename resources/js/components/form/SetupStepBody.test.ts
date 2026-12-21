@@ -26,7 +26,7 @@ const picker: SetupOptionData = {
 };
 const layout: SetupStepLayoutData = {
     title: "Choose a folder",
-    line: "Select the folder your project is in.",
+    line: "Select a project folder",
     back: { label: "Back", href: "/setup/connect", dialog: null },
     options: [command],
     isCentred: false,
