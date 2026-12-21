@@ -218,6 +218,7 @@ readonly hasNewer: boolean,
 export type ChatEntryType = 'message' | 'mark' | 'card' | 'agent-message';
 export type ChatFileChangeData = {
 readonly path: string,
+readonly copy: string | null,
 readonly added: number,
 readonly removed: number,
 readonly entries: FileChangeEntryData[],

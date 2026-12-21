@@ -25,6 +25,7 @@ const edit: ChatFileEditData = {
     key: "c1",
     change: {
         path: "/app/notes.md",
+        copy: "menus",
         added: 4,
         removed: 4,
         entries: rows,
@@ -42,6 +43,8 @@ describe("ChatFileEditList", () => {
 
         expect(view.get("[data-chat-file-edit-added]").text()).toBe("+4");
         expect(view.get("[data-chat-file-edit-removed]").text()).toBe("-4");
+        expect(view.get("[data-chat-file-edit-path]").text()).toBe("/app/notes.md");
+        expect(view.get("[data-chat-file-edit-copy]").text()).toContain("menus");
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(5);
 
         await view.get("[data-chat-file-edit-toggle]").trigger("click");

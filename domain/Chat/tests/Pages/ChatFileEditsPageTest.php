@@ -74,6 +74,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
             '/private/tmp/scratchpad/source.html',
             self::RUN_FOLDER.'/.journal/localhost/chats/memory.md',
             'second.md',
+            self::RUN_FOLDER.'/.claude/worktrees/menus/src/third.md',
         ];
 
         foreach ($paths as $path) {
@@ -86,9 +87,12 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->has('items', 2)
+                ->has('items', 3)
                 ->where('items.0.change.path', 'first.md')
-                ->where('items.1.change.path', 'second.md'));
+                ->where('items.0.change.copy', null)
+                ->where('items.1.change.path', 'second.md')
+                ->where('items.2.change.path', 'src/third.md')
+                ->where('items.2.change.copy', 'menus'));
     }
 
     public function test_what_a_native_subagent_changed_shows_only_at_the_subagent(): void
