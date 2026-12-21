@@ -19,6 +19,7 @@ defineProps<{
 
 <template>
     <article
+        :id="`user-${user.id}`"
         class="flex min-w-0 flex-col gap-3.5 rounded-card border border-border bg-bg p-3.5"
         :aria-label="user.name"
         data-user
