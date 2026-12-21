@@ -29,12 +29,14 @@ use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\AgentStatus;
+use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
+use Domain\Core\Agents\Support\SubagentProgressReader;
 use Override;
 use Spatie\LaravelData\Optional;
 
@@ -54,6 +56,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         private KnownFrameReader $frames,
         private AgentRunnerResolver $runners,
         private LinkReader $links,
+        private SubagentProgressReader $subagents,
     ) {}
 
     // ----------[ Agents ]----------
@@ -175,6 +178,28 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         $command = new AssignSubagentCommand($parentId, $childId, $inboxId, $work, $data);
 
         $this->commands->dispatch($command);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function subagentProgressOf(array $agentIds): array
+    {
+        $agents = Agent::query()->findMany($agentIds);
+
+        return $this->subagents->progressOf($agents);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function subagentActivityOf(string $agentId): SubagentActivity
+    {
+        $agent = Agent::query()->findOrFail($agentId)->asResource();
+
+        return $this->subagents->activityOf($agent);
     }
 
     // ----------[ Internals ]----------

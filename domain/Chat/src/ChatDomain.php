@@ -51,6 +51,7 @@ use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatNewPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
+use Domain\Chat\Http\Pages\ChatSubagentPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\FileShowPage;
@@ -111,6 +112,7 @@ use Override;
         ChatShowPage::class,
         ChatActivityPage::class,
         ChatSubagentsPage::class,
+        ChatSubagentPage::class,
         ChatTerminalPage::class,
         ChatFileEditsPage::class,
     ],

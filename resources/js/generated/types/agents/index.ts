@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, DriverRunToolCall, DriverRunFileChangeResource, DriverRunHookCallResource } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -345,6 +345,20 @@ export type StartedConversationData = {
 readonly agentActorId: string,
 readonly inbox: undefined,
 };
+export type SubagentActivity = {
+readonly toolCalls: DriverRunToolCall[],
+readonly fileChanges: DriverRunFileChangeResource[],
+};
+export type SubagentProgress = {
+readonly status: SubagentStatus,
+readonly title: string | null,
+readonly work: string | null,
+readonly newestTool: DriverRunHookCallResource | null,
+readonly result: string | null,
+readonly startedAt: string,
+readonly changedAt: string,
+};
+export type SubagentStatus = 'running' | 'waiting' | 'interrupted' | 'finished';
 export type SubagentType = 'journal' | 'native';
 export type SwitchAgentAccountData = {
 readonly model: string,

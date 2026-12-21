@@ -246,6 +246,13 @@ return [
     'settings.reply_within.unit' => 'steps',
     'settings.unit' => 'steps',
 
+    // ----------[ Subagent Status ]----------
+
+    'subagent_status.label.finished' => 'Finished',
+    'subagent_status.label.interrupted' => 'Interrupted',
+    'subagent_status.label.running' => 'Running',
+    'subagent_status.label.waiting' => 'Waiting',
+
     // ----------[ Title ]----------
 
     'title' => 'Agents',

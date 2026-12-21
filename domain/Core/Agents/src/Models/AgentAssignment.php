@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Models;
 
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -42,6 +44,7 @@ use Override;
  * @property-read Actor $childActor
  * @property-read Inbox $inbox
  * @property-read Message $message
+ * @property-read Message|null $newestMessage
  * @property-read Agent $parent
  * @property-read Actor $parentActor
  *
@@ -162,6 +165,16 @@ final class AgentAssignment extends RootModel
         return $this->belongsTo(Message::class);
     }
 
+    /**
+     * The newest message of the inbox the work is done in.
+     *
+     * @return HasOne<Message, $this>
+     */
+    public function newestMessage(): HasOne
+    {
+        return $this->hasOne(Message::class, 'inbox_id', 'inbox_id')->latestOfMany('number');
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -183,6 +196,18 @@ final class AgentAssignment extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * What the child wrote last; none while the newest message of the inbox is not its own.
+     *
+     * @return Option<string>
+     */
+    public function result(): Option
+    {
+        return Option::fromValue($this->newestMessage)
+            ->filter(fn (Message $newest): bool => $newest->actor_id === $this->child_actor_id)
+            ->map(static fn (Message $newest): string => $newest->body);
+    }
 
     /**
      * The receipt again for a repeated request, refused when its key now names other work.
@@ -239,6 +264,18 @@ final class AgentAssignment extends RootModel
     protected function forChildActor(Builder $query, string $actorId): void
     {
         $query->where('child_actor_id', $actorId);
+    }
+
+    /**
+     * Limits the query to the receipts of the children.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $childIds
+     */
+    #[Scope]
+    protected function forChildren(Builder $query, array $childIds): void
+    {
+        $query->whereIn('child_id', $childIds);
     }
 
     /**

@@ -164,6 +164,14 @@ final class NativeOccurrence extends ChildModel
         return $this->status->is(NativeStatus::Running);
     }
 
+    /**
+     * Whether the child reported its stop.
+     */
+    public function isFinished(): bool
+    {
+        return $this->status->is(NativeStatus::Finished);
+    }
+
     // ----------[ Getters ]----------
 
     /**

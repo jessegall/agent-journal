@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -13,6 +14,7 @@ use Domain\Chat\Data\ChatSubagentsData;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
 use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -28,6 +30,10 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
     /**
      * One page of the subagents started in the chat, the newest first.
      */
-    #[DataResolver(ChatSubagentsDataResolver::class, reloadSignals: [AgentEvent::class])]
+    #[DataResolver(ChatSubagentsDataResolver::class, reloadSignals: [
+        DriverRunEvent::class,
+        MessageEvent::class,
+        AgentEvent::class,
+    ])]
     public LiveProp|ChatSubagentsData $items;
 }

@@ -2,6 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 import messages from './messages'
 import agent from './agent'
 import uploads from './uploads'
+import subagents338ad0 from './subagents'
 import tasks4ff2c7 from './tasks'
 import plansDaef78 from './plans'
 import documentsC2fd24 from './documents'
@@ -1248,7 +1249,7 @@ const chats = {
     new: Object.assign(newMethod, newMethod),
     show: Object.assign(show, show),
     activity: Object.assign(activity, activity),
-    subagents: Object.assign(subagents, subagents),
+    subagents: Object.assign(subagents, subagents338ad0),
     terminal: Object.assign(terminal, terminal),
     fileEdits: Object.assign(fileEdits, fileEdits),
     tasks: Object.assign(tasks, tasks4ff2c7),
