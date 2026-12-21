@@ -110,23 +110,20 @@ final class ReplyToMessageStateTest extends EngineTestCase
 
         $messageId = $this->write();
 
-        $announced = $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $announced = $this->listen(HookType::ToolFinished, ToolType::Shell)->context->getOrElse('');
         $lines = [];
 
-        foreach (range(1, 2) as $use) {
-            $this->listen(HookType::ToolRequested, ToolType::Shell);
+        foreach (range($this->limit() - 1, 0) as $left) {
+            $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
 
-            $lines[$use] = $this->listen(HookType::ToolFinished, ToolType::Shell)->context->getOrElse('');
+            $lines[$left] = $this->listen(HookType::ToolFinished, ToolType::Shell)->context->getOrElse('');
         }
 
-        $decisions = $this->decisionsOfToolUses($this->limit() - 1);
-
-        $this->assertStringContainsString($messageId, $announced->context->getOrElse(''));
-        $this->assertStringContainsString("next {$this->limit()} tool uses", $announced->context->getOrElse(''));
-        $this->assertStringContainsString(($this->limit() - 1)." of {$this->limit()} tool uses left", $lines[1]);
-        $this->assertStringContainsString(($this->limit() - 2)." of {$this->limit()} tool uses left", $lines[2]);
-        $this->assertNotContains(HookDecision::Deny, array_slice($decisions, 0, -1));
-        $this->assertSame(HookDecision::Deny, array_last($decisions));
+        $this->assertStringContainsString($messageId, $announced);
+        $this->assertStringContainsString("within {$this->limit()} tool uses", $announced);
+        $this->assertSame([2, 1, 0], array_keys(array_filter($lines)));
+        $this->assertStringContainsString('1 tool uses left', $lines[1]);
+        $this->assertSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
     }
 
     public function test_reading_and_the_tools_of_the_journal_pass_while_an_answer_is_due(): void
@@ -139,6 +136,19 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
         $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Read)->decision);
         $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Journal)->decision);
+    }
+
+    public function test_only_the_newest_of_several_messages_is_told_of(): void
+    {
+        $this->startTurn();
+
+        $firstId = $this->write();
+        $newestId = $this->write();
+
+        $lines = $this->listen(HookType::ToolFinished, ToolType::Shell)->context->getOrElse('');
+
+        $this->assertStringContainsString("repliesToMessage {$newestId}", $lines);
+        $this->assertStringNotContainsString("repliesToMessage {$firstId}", $lines);
     }
 
     public function test_one_answer_to_the_newest_message_releases_the_tools(): void

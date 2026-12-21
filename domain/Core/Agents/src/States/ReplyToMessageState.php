@@ -19,6 +19,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Generator;
@@ -34,12 +35,19 @@ use Override;
 final class ReplyToMessageState extends ActorState implements ReplyOwingState, ToolUseCounter
 {
     use CountsToolUses;
-    use EndsWhenReplied;
+    use EndsWhenReplied {
+        onMessageCreated as private endWhenAnswered;
+    }
 
     /**
      * The tool uses before replying.
      */
     public const string TOOL_USES_BEFORE_REPLYING = 'agents.tool_uses_before_replying';
+
+    /**
+     * From how few tool uses left the agent is told of them again.
+     */
+    private const int USES_LEFT_TOLD = 2;
 
     /**
      * The inbox of the message.
@@ -70,6 +78,12 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
      * Whether the agent was told how to answer; after that it only sees the tool uses it has left.
      */
     public bool $isAnnounced = false;
+
+    /**
+     * Whether a later message came in the same inbox: an answer to that one covers this one too, so only that one is
+     * told of.
+     */
+    public bool $isFollowed = false;
 
     public function __construct(private readonly Settings $settings) {}
 
@@ -108,7 +122,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     // ----------[ Hooks ]----------
 
     /**
-     * Gives the agent after every tool the number of tool uses it has left to answer, the first time with how to do so.
+     * Tells the agent once how to answer, and then only when it has two tool uses or fewer left for it.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>
@@ -116,26 +130,30 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): Generator
     {
-        if (! $this->isUrgent) {
+        if (! $this->isUrgent || $this->isFollowed) {
             return;
         }
+
+        $usesLeft = max(0, $this->limit() - $this->toolUses);
 
         $values = [
             'number' => $this->number,
             'message' => $this->messageId,
             'limit' => $this->limit(),
-            'left' => max(0, $this->limit() - $this->toolUses),
+            'left' => $usesLeft,
         ];
 
-        if ($this->isAnnounced) {
-            yield new ContextLine(__('agents.prompts.reply_uses_left', $values));
+        if (! $this->isAnnounced) {
+            $this->isAnnounced = true;
+
+            yield new ContextLine(__('agents.prompts.reply_within', $values));
 
             return;
         }
 
-        $this->isAnnounced = true;
-
-        yield new ContextLine(__('agents.prompts.reply_within', $values));
+        if ($usesLeft <= self::USES_LEFT_TOLD) {
+            yield new ContextLine(__('agents.prompts.reply_uses_left', $values));
+        }
     }
 
     /**
@@ -156,6 +174,23 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     }
 
     // ----------[ Events ]----------
+
+    /**
+     * Ends the debt with the agent's answer, and leaves the telling to a later message of someone else in the same inbox.
+     *
+     * @param  MessageCreated  $event
+     * @return list<never>
+     */
+    public function onMessageCreated(MessageCreated $event): array
+    {
+        $isLaterMessage = $event->inboxId === $this->inboxId && $event->messageId > $this->messageId;
+
+        if ($isLaterMessage && $event->writerId !== $this->actorId) {
+            $this->isFollowed = true;
+        }
+
+        return $this->endWhenAnswered($event);
+    }
 
     /**
      * Ends the debt once the agent reacted to the message.

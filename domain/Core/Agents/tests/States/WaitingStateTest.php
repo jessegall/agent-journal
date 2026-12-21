@@ -72,7 +72,7 @@ final class WaitingStateTest extends EngineTestCase
     /**
      * The notice.
      */
-    private const string NOTICE = 'The command you waited for, the test suite (npm test), ended with exit code 3. Read its output and carry on.';
+    private const string NOTICE = 'The command you waited for, the test suite (npm test), ended with code 3. Read its output and go on.';
 
     public function test_a_waiting_agent_is_allowed_to_end_its_turn(): void
     {

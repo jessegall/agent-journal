@@ -491,7 +491,7 @@ final class MessagesStateTest extends EngineTestCase
         return [$agent, $inbox->id, [$first->id, $second->id]];
     }
 
-    public function test_an_agent_replying_a_reply_gets_the_replied_message_as_a_quote(): void
+    public function test_an_agent_replying_a_reply_is_pointed_to_the_replied_message(): void
     {
         $this->letRepliesRun();
 
@@ -512,14 +512,15 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->dispatch(new AddInboxMemberCommand($inbox->id, $agentActor->actorId()));
 
-        $quoted = '> Which fruit?'."\n\n".self::QUESTION;
+        $recorded = '> Which fruit?'."\n\n".self::QUESTION;
+        $quoted = "> In answer to message:{$replied->id}: Which fruit?\n\n".self::QUESTION;
 
         Queue::fake();
 
         $question = $inboxes->send($inbox->id, self::QUESTION, $replied->id);
         $prompt = self::presented($inbox->id, $question->id, $quoted);
 
-        $this->app->instance(DriverLauncher::class, $this->driverShowing(self::REPLY_RECORDING, $quoted, $prompt));
+        $this->app->instance(DriverLauncher::class, $this->driverShowing(self::REPLY_RECORDING, $recorded, $prompt));
 
         $this->letRepliesRun();
 

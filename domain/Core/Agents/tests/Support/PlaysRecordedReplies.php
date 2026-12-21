@@ -86,6 +86,7 @@ trait PlaysRecordedReplies
             'inbox' => $inboxId,
             'message' => $messageId,
             'writer' => __('agents.messages.text.user', ['name' => 'Tester']),
+            'about' => '',
         ]);
 
         return $origin."\n\n".$text;

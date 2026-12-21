@@ -16,12 +16,18 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Writes a message as an agent reads it: its text, what it replies to and its files.
  */
 final readonly class MessageTextWriter
 {
+    /**
+     * How much of a message that is answered stands above the answer, enough to know which one it is.
+     */
+    private const int QUOTE_LENGTH = 100;
+
     public function __construct(
         private LinkedRecordWriter $records,
         private InboxesApi $inboxes,
@@ -30,8 +36,7 @@ final readonly class MessageTextWriter
     ) {}
 
     /**
-     * The messages of the inbox as the reader reads them, one after another, after the line naming the record the inbox is
-     * about. Writing them opens nothing: the reader has read them once it was given the text.
+     * The messages of the inbox as the reader reads them, one after another, each naming the record the inbox is about. Writing them opens nothing: the reader has read them once it was given the text.
      *
      * @param  string  $inboxId
      * @param  list<string>  $messageIds
@@ -43,7 +48,7 @@ final readonly class MessageTextWriter
         $filters = MessageFilters::inInbox($inboxId)->only($messageIds)->withQuoteAndFiles();
         $messages = $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($filters));
 
-        $subject = $this->records->lineOf($inboxId);
+        $subject = $this->records->referencesOf($inboxId);
         $files = $this->filesOf($messages, $reader);
         $writerIds = $messages->pluck('actorId')->unique()->values()->all();
         $names = $this->names->namesOf($writerIds);
@@ -79,13 +84,13 @@ final readonly class MessageTextWriter
             'inbox' => $message->inboxId,
             'message' => $message->id,
             'writer' => $writerName,
+            'about' => $subject->map(static fn (string $records): string => ", about={$records}")->getOrElse(''),
         ]);
 
         $uploadIds = $message->attachedUploads()->pluck('id')->flip()->all();
 
         $texts = array_filter([
             $origin,
-            ...$subject,
             ...$message->quotedMessage()->map(self::quoteOf(...)),
             $message->body,
             ...array_values(array_intersect_key($files, $uploadIds)),
@@ -184,9 +189,9 @@ final readonly class MessageTextWriter
      */
     private static function quoteOf(MessageContract $replied): string
     {
-        $lines = explode("\n", $replied->body);
-        $quotedLines = array_map(static fn (string $line): string => "> {$line}", $lines);
-
-        return implode("\n", $quotedLines);
+        return __('agents.messages.text.quote', [
+            'message' => $replied->id,
+            'start' => Str::limit(Str::squish($replied->body), self::QUOTE_LENGTH),
+        ]);
     }
 }
