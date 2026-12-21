@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { onUnmounted, useTemplateRef } from "vue";
 import UsageLimits from "@components/feedback/UsageLimits.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import IconTile from "@components/icon/IconTile.vue";
@@ -8,6 +8,7 @@ import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { translate } from "@shared/translate";
 import { provideMenuCapability } from "@shared/menuActions";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
+import { useDialog } from "@shared/useDialog";
 import { useHostedActions } from "@shared/usePageActions";
 import { accountCard } from "../../menuActions";
 import AccountAgents from "./AccountAgents.vue";
@@ -35,11 +36,23 @@ const name = useTemplateRef<InstanceType<typeof AccountName>>("name");
 // ----------[ Composables ]----------
 
 const { choose } = useHostedActions();
+const { opened, close } = useDialog();
 
 const cardMenu = useMenuTarget(() => ({
     ...splitMark(props.account.contextMenu?.mark ?? ""),
     capabilities: [provideMenuCapability(accountCard, { rename: () => void name.value?.rename() })],
 }));
+
+// ----------[ Lifecycle ]----------
+
+onUnmounted(closeOwnDialog);
+
+// ----------[ Methods ]----------
+
+/** Closes the dialog about this account once the account is gone. */
+function closeOwnDialog(): void {
+    if (opened.value?.reference.recordId === props.account.id) close();
+}
 </script>
 
 <template>

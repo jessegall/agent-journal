@@ -22,7 +22,7 @@ defineProps<{
             <div class="flex flex-col gap-4 px-4 py-4" data-account-settings>
                 <AccountNameField :name="content.title" :href="content.renameUrl" />
                 <div class="flex flex-col gap-1">
-                    <template v-if="content.everyone">
+                    <div v-if="content.everyone" class="-mx-2 flex flex-col gap-1">
                         <ReaderSettingSelect :setting="content.everyone" data-account-everyone />
                         <template v-if="!content.isForEveryone">
                             <ReaderSettingSelect
@@ -32,7 +32,7 @@ defineProps<{
                                 data-account-person
                             />
                         </template>
-                    </template>
+                    </div>
                     <p class="m-0 text-small text-text-3">{{ content.line }}</p>
                 </div>
             </div>
