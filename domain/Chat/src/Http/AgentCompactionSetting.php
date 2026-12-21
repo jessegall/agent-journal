@@ -50,7 +50,7 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
     private static function choiceOf(AgentContract $agent, int $percent): ReaderChoiceData
     {
         $label = $percent === 0
-            ? __('chat.agent_compaction.by_itself')
+            ? __('chat.agent_compaction.almost_full')
             : __('chat.agent_compaction.at', ['percent' => $percent]);
 
         $action = PageActionData::ofCommand($label, UpdateAgentCommand::class, $agent->id, ['compactPercent' => $percent]);

@@ -29,7 +29,7 @@ return [
     // ----------[ Agent Compaction ]----------
 
     'agent_compaction.at' => ':percent% full',
-    'agent_compaction.by_itself' => 'By itself',
+    'agent_compaction.almost_full' => 'Almost full',
     'agent_compaction.title' => 'Compacts when',
 
     // ----------[ Agent Chat ]----------
