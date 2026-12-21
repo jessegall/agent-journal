@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Comments\Support;
+
+use App\Engine\Records\RecordReference;
+use Domain\Comments\Models\Comment;
+
+/**
+ * The comments on a record by the talk they belong to: a comment with its answers, the oldest first.
+ */
+final readonly class CommentTalks
+{
+    /**
+     * The most comments read for one record, the newest.
+     */
+    private const int COMMENT_LIMIT = 200;
+
+    /**
+     * @param  list<non-empty-list<Comment>>  $talks
+     */
+    private function __construct(private array $talks) {}
+
+    /**
+     * The talks on the record, the oldest first.
+     */
+    public static function onRecord(RecordReference $record): self
+    {
+        $comments = Comment::query()
+            ->onRecord($record->toText())
+            ->with('receipts')
+            ->lastNumbers(self::COMMENT_LIMIT)
+            ->get()
+            ->reverse();
+
+        $startIds = [];
+        $talks = [];
+
+        foreach ($comments as $comment) {
+            $startId = $comment->startIdAmong($startIds);
+
+            $startIds[$comment->id] = $startId;
+            $talks[$startId][] = $comment;
+        }
+
+        return new self(array_values($talks));
+    }
+
+    /**
+     * Every talk.
+     *
+     * @return list<non-empty-list<Comment>>
+     */
+    public function all(): array
+    {
+        return $this->talks;
+    }
+
+    /**
+     * The talks that are not dealt with yet.
+     *
+     * @return list<non-empty-list<Comment>>
+     */
+    public function open(): array
+    {
+        return array_values(array_filter($this->talks, static fn (array $talk): bool => ! $talk[0]->is_resolved));
+    }
+}

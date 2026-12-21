@@ -40,6 +40,11 @@ return [
 
     'from_memory.with_meta' => 'Memory :number',
 
+    // ----------[ Frontend ]----------
+
+    'frontend.faded_memories_mark.faded' => 'Faded',
+    'frontend.faded_memories_mark.removed' => 'Removed',
+
     // ----------[ List Item ]----------
 
     'list_item.from_memory.line' => 'Memory :number · :standing',
@@ -53,12 +58,12 @@ return [
     'mark.edited' => 'Memory edited',
     'mark.edited_group' => ':count memories edited',
     'mark.faded' => 'Memories faded',
-    'mark.faded_and_removed_count' => ':lowered lost a point, :removed removed',
-    'mark.faded_count' => ':lowered lost a point',
-    'mark.faded_lowered' => 'Weight :from → :to. :memory',
-    'mark.faded_removed' => 'Removed, it was at 0. :memory',
+    'mark.faded_and_removed_count' => '{1} 1 memory, :removed removed|[2,*] :lowered memories, :removed removed',
+    'mark.faded_count' => '{1} 1 memory|[2,*] :lowered memories',
+    'mark.faded_from' => 'Weight :to, was :from',
     'mark.number' => 'Memory :number',
     'mark.removed_count' => ':removed removed',
+    'mark.removed_from' => 'Its weight was 0',
     'mark.saved' => 'Memory saved',
     'mark.saved_group' => ':count memories saved',
     'mark.text' => 'Memory',

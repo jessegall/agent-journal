@@ -47,6 +47,7 @@ use App\Engine\Sessions\Commands\RecordDriverImage\RecordDriverImageCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
+use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
@@ -88,6 +89,7 @@ use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Pages\Settings\SystemLogEntryPage;
 use App\Http\Pages\Settings\SystemLogSettingsPage;
 use App\Http\Pages\Setups\FirstAccount\BackupCodesSetupPage;
+use App\Http\Pages\Setups\FirstAccount\CodeSetupPage;
 use App\Http\Pages\Setups\FirstAccount\DoneSetupPage;
 use App\Http\Pages\Setups\FirstAccount\EmailSetupPage;
 use App\Http\Pages\Setups\FirstAccount\ExtraSecuritySetupPage;
@@ -171,6 +173,7 @@ final class CoreClassRegistry
         DeleteLinkCommand::class,
         RecordAgentSessionCommand::class,
         RecordDriverImageCommand::class,
+        ReuseRunTokenCommand::class,
         StartFreshSessionCommand::class,
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,
@@ -261,6 +264,7 @@ final class CoreClassRegistry
         ServiceLogPage::class,
         DomainSettingsPage::class,
         WelcomeSetupPage::class,
+        CodeSetupPage::class,
         NameSetupPage::class,
         EmailSetupPage::class,
         PasswordSetupPage::class,

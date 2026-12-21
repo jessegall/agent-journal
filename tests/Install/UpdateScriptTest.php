@@ -383,7 +383,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString("APP_ENV=production\n", $updated);
         $this->assertStringNotContainsString('APP_ENV=local', $updated);
         $this->assertStringNotContainsString('APP_DEBUG=true', $updated);
-        $this->assertMatchesRegularExpression('/^JOURNAL_SETUP_CODE=[0-9a-f]{16}$/m', $updated);
+        $this->assertMatchesRegularExpression('/^JOURNAL_SETUP_CODE=[0-9a-f]{8}$/m', $updated);
     }
 
     public function test_an_update_makes_the_backups_folder_the_rootless_agent_daemon_writes_in(): void

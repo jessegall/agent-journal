@@ -25,6 +25,10 @@ return [
 
     'chat_menu_extension.open_chat' => 'Open chat',
 
+    // ----------[ Comments ]----------
+
+    'comments.read_by' => ':name, who asked this, reads it.',
+
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'Questions from your agents show here until you answer them.',

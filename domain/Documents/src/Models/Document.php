@@ -96,7 +96,7 @@ use Override;
  */
 #[Table('documents')]
 #[SequenceNumber('number')]
-#[TakesComments(isLeading: true, isOnText: true)]
+#[TakesComments(isOnText: true)]
 #[ReloadSignal(DocumentEvent::class)]
 #[Searchable('title', 'abstract', 'body')]
 #[TextColumns('title', 'body', 'abstract')]

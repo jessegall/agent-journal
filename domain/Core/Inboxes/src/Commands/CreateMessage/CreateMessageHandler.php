@@ -35,7 +35,7 @@ final readonly class CreateMessageHandler extends CommandHandler
         CreateMessageData $data,
         Option $repliesToMessage = new None(),
     ): Generator {
-        $message = $inbox->addMessage($actor, $repliesToMessage, $data);
+        $message = $inbox->addMessage($actor, $repliesToMessage, $data, $command->writtenAt);
 
         yield new MentionLinker($command->inboxId, $message->id);
 

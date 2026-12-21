@@ -91,6 +91,46 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/code'
+*/
+export const code = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: code.url(options),
+    method: 'get',
+})
+
+code.definition = {
+    methods: ["get","head"],
+    url: '/setup/code',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/code'
+*/
+code.url = (options?: RouteQueryOptions) => {
+    return code.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/code'
+*/
+code.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: code.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/code'
+*/
+code.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: code.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/setup/name'
 */
 export const name = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -530,6 +570,7 @@ ready.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 const setup = {
+    code: Object.assign(code, code),
     name: Object.assign(name, name),
     email: Object.assign(email, email),
     password: Object.assign(password, password),

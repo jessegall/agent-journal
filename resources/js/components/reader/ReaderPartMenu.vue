@@ -4,7 +4,7 @@ import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import Popover from "@components/menu/Popover.vue";
-import { useListAsked } from "@components/reader/readerPart";
+import { usePartAsked } from "@components/reader/readerPart";
 import type { ReaderTextPartData } from "@/generated/types/core";
 
 /**
@@ -29,7 +29,7 @@ const place = useTemplateRef<HTMLElement>("place");
 
 // ----------[ Composables ]----------
 
-useListAsked(place, () => {
+usePartAsked(place, () => {
     isAsked.value = true;
     isOpen.value = true;
 });

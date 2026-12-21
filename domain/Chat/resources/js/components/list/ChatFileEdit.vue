@@ -6,10 +6,11 @@ import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { expandable, provideMenuCapability } from "@shared/menuActions";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 import { useShownPaths } from "@shared/shownPath";
+import { translate } from "@shared/translate";
 
 /**
- * One file a chat's agent changed: its path, the lines it added and removed, and its first changed lines, which open to
- * all of them unless every line shows already.
+ * One file a chat's agent changed: its path, whose folders give way before its name does, the copy of the project it
+ * stands in, and the lines it added and removed. Its first changed lines open to all of them unless every line shows.
  */
 
 // ----------[ Setup ]----------
@@ -34,6 +35,9 @@ const editTarget = useMenuTarget(() => ({
 }));
 
 // ----------[ Computed ]----------
+
+const path = computed(() => shown(props.edit.change.path));
+const nameStart = computed(() => path.value.lastIndexOf("/") + 1);
 
 const shownEntries = computed(() => {
     const entries = props.edit.change.entries;
@@ -74,13 +78,21 @@ function itemSign(type: string): string {
             class="flex items-center gap-2 border-b border-line bg-bg-2 px-3 py-1.5 text-small"
             :data-context-menu="edit.contextMenu ? editTarget.mark : undefined"
         >
-            <span class="min-w-0 flex-1 truncate font-mono text-text-2" :title="edit.change.path">
-                {{ shown(edit.change.path) }}
+            <span class="flex min-w-0 flex-1 items-baseline gap-2" :title="edit.change.path">
+                <span class="flex min-w-0 font-mono" data-chat-file-edit-path>
+                    <span class="truncate text-text-3">{{ path.slice(0, nameStart) }}</span>
+                    <span class="max-w-full flex-none truncate text-text">{{ path.slice(nameStart) }}</span>
+                </span>
+                <template v-if="edit.change.copy">
+                    <span class="max-w-40 flex-none truncate text-badge text-text-3" data-chat-file-edit-copy>
+                        {{ translate("chat.frontend.list.file_edit.in_copy", { copy: edit.change.copy }) }}
+                    </span>
+                </template>
             </span>
             <span class="text-tone-good tabular-nums" data-chat-file-edit-added>+{{ edit.change.added }}</span>
             <span class="text-danger tabular-nums" data-chat-file-edit-removed>-{{ edit.change.removed }}</span>
             <template v-if="edit.contextMenu">
-                <ItemMenuButton :mark="editTarget.mark" :subject="shown(edit.change.path)" />
+                <ItemMenuButton :mark="editTarget.mark" :subject="path" />
             </template>
         </div>
         <pre class="overflow-x-auto py-1 font-mono text-[11.5px] leading-[1.6]"><template

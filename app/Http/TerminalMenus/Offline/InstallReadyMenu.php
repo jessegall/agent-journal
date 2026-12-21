@@ -41,6 +41,7 @@ final class InstallReadyMenu extends TerminalMenu
             Menu::doneHeader($this->title(), $this->text('line')),
             Menu::text([$this->text('open_it')]),
             Menu::strong('{state.setup_address}'),
+            Menu::text(['{state.setup_code}']),
             Menu::note(['{state.reach}', '{state.installed_in}', '{state.browser_note}']),
             Menu::listWithLinesBelow('build_cache', [$this->cacheChoice('keep'), $this->cacheChoice('clear')]),
             Menu::keys([MenuAction::choose(), MenuAction::openInBrowser('setup_address'), $close]),

@@ -18,6 +18,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Events\AgentNoticesShown;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
@@ -170,6 +171,16 @@ final class HeldNoticesState extends ActorState
         return [];
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the notice of the source still waits.
+     */
+    public function holds(string $source): bool
+    {
+        return array_key_exists($source, $this->heldNotices);
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -189,7 +200,7 @@ final class HeldNoticesState extends ActorState
     /**
      * Lets go of every held notice, with the read of each message one was about.
      *
-     * @return Generator<mixed, ReadMessagesCommand>
+     * @return Generator<mixed, AgentNoticesShown|ReadMessagesCommand>
      */
     private function release(): Generator
     {
@@ -199,6 +210,8 @@ final class HeldNoticesState extends ActorState
         foreach ($this->heldVersions as $source => $version) {
             $versions[RecordReference::fromText($source)->id] = $version;
         }
+
+        yield new AgentNoticesShown($this->actorId, array_keys($this->heldNotices));
 
         $this->heldNotices = [];
         $this->heldInboxIds = [];

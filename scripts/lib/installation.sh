@@ -84,12 +84,19 @@ write_where_it_runs() {
 # A server is open to anybody who finds it, so its first account is made with a code only the installer prints.
 write_setup_code() {
     [ "$(read_setting JOURNAL_ON_SERVER)" = yes ] && [ -z "$(read_setting JOURNAL_SETUP_CODE)" ] || return 0
-    set_setting JOURNAL_SETUP_CODE "$(random_hex 8)"
+    set_setting JOURNAL_SETUP_CODE "$(random_hex 4)"
 }
 
 # Prints where the first account is made of the journal at the address: with its code when it has one.
 print_setup_address() {
     printf '%s/setup%s\n' "$1" "${2:+/open/$2}"
+}
+
+# The code of the setup address, for who opens the journal without it; nothing for a journal without a code.
+print_setup_code_line() {
+    case "$1" in
+        */setup/open/*) print_text install.setup_code code "${1##*/}" ;;
+    esac
 }
 
 write_system_bridge() {

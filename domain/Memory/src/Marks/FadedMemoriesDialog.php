@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Domain\Memory\Marks;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
+use App\Http\Data\PageComponentData;
 use App\Http\Dialogs\Enums\DialogHeight;
 use Domain\Chat\Attributes\OpensAtHeight;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\MarkDialog;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Resources\ChatMarkResource;
+use Domain\Memory\Data\FadedMemoriesMarkData;
+use Domain\Memory\Dto\FadedMemory;
 use Override;
 
 /**
@@ -20,6 +24,11 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class FadedMemoriesDialog implements MarkDialog
 {
+    /**
+     * The component that draws the memories.
+     */
+    private const string COMPONENT = 'exports/FadedMemoriesMark';
+
     /**
      * {@inheritDoc}
      */
@@ -35,12 +44,22 @@ final readonly class FadedMemoriesDialog implements MarkDialog
     #[Override]
     public function read(ChatMarkResource $mark, array $payload): MarkDialogData
     {
-        $memories = $payload['memories'] ?? null;
+        // A mark written before the list was drawn keeps a line of text for each memory.
+        $lines = $payload['memories'] ?? null;
 
-        if (! is_array($memories)) {
+        if (is_array($lines)) {
+            return MarkDialogData::facts($mark, $lines);
+        }
+
+        $faded = $payload['faded'] ?? null;
+
+        if (! is_array($faded)) {
             return MarkDialogData::unavailable($mark);
         }
 
-        return MarkDialogData::facts($mark, $memories);
+        $component = PageComponentData::ofPage(self::class, self::COMPONENT);
+        $memories = FadedMemoriesMarkData::ofMemories(array_map(FadedMemory::fromMark(...), array_values($faded)));
+
+        return MarkDialogData::content($mark, $component, $memories, new None());
     }
 }

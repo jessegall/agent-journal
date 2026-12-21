@@ -32,6 +32,17 @@ final class CommentRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of dealing with a reply, which goes with the comment that starts its talk.
+     */
+    public static function replyResolved(int $number, string $parentId): self
+    {
+        return new self('comment.reply_resolved', __('comments.refused.reply_resolved', [
+            'number' => $number,
+            'parent' => $parentId,
+        ]));
+    }
+
+    /**
      * The refusal of moving a reply to another record than the comment it answers is on.
      */
     public static function replyMoved(int $number): self

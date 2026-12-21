@@ -1,4 +1,4 @@
-import { DriverMarkData, RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, DriverTextType } from '../core';
+import { DriverMarkData, RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, PanelItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -218,6 +218,7 @@ readonly hasNewer: boolean,
 export type ChatEntryType = 'message' | 'mark' | 'card' | 'agent-message';
 export type ChatFileChangeData = {
 readonly path: string,
+readonly copy: string | null,
 readonly added: number,
 readonly removed: number,
 readonly entries: FileChangeEntryData[],
@@ -958,6 +959,7 @@ readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
+readonly sectionPart?: ReaderSectionPartData,
 };
 export type UndockItemData = {
 readonly version?: number,

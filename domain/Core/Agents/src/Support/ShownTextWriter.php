@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Carbon\CarbonInterface;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -36,11 +38,14 @@ final readonly class ShownTextWriter
      * wait for the end of the turn.
      *
      * @param  array<string, string>  $told  the texts the driver told of with its tool, by the driver's id of each
+     * @param  Option<CarbonInterface>  $writtenAt  when the last of those was written, which is where the message stands
      * @return list<AtomicCommandBatch>
      */
-    public function batchesOf(array $told): array
+    public function batchesOf(array $told, Option $writtenAt = new None()): array
     {
-        return [...$this->run->origin()->flatMap(fn (RunOrigin $origin): Option => $this->batchOf($origin, $told))];
+        return [...$this->run->origin()->flatMap(
+            fn (RunOrigin $origin): Option => $this->batchOf($origin, $told, $writtenAt),
+        )];
     }
 
     /**
@@ -60,9 +65,10 @@ final readonly class ShownTextWriter
      *
      * @param  RunOrigin  $origin
      * @param  array<string, string>  $told
+     * @param  Option<CarbonInterface>  $writtenAt
      * @return Option<AtomicCommandBatch>
      */
-    private function batchOf(RunOrigin $origin, array $told): Option
+    private function batchOf(RunOrigin $origin, array $told, Option $writtenAt = new None()): Option
     {
         $text = Option::fromValue(implode("\n\n", $this->texts->textsWith($origin, $told)))
             ->filter(static fn (string $body): bool => mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT)
@@ -75,7 +81,7 @@ final readonly class ShownTextWriter
         return InboxSubject::inboxIdOf($origin->subject)
             ->filter(fn (string $inboxId): bool => $this->isWithoutOtherAgents($inboxId, $origin->actorId))
             ->map(fn (string $inboxId): AtomicCommandBatch => new AtomicCommandBatch(
-                $this->write($inboxId, $text->get(), $origin, $told),
+                $this->write($inboxId, $text->get(), $origin, $told, $writtenAt),
             ));
     }
 
@@ -86,11 +92,17 @@ final readonly class ShownTextWriter
      * @param  string  $text
      * @param  RunOrigin  $origin
      * @param  array<string, string>  $told
+     * @param  Option<CarbonInterface>  $writtenAt
      * @return Generator<int, WriteShownTextCommand>
      */
-    private function write(string $inboxId, string $text, RunOrigin $origin, array $told): Generator
-    {
-        yield new WriteShownTextCommand($origin->actorId, $inboxId, $text);
+    private function write(
+        string $inboxId,
+        string $text,
+        RunOrigin $origin,
+        array $told,
+        Option $writtenAt,
+    ): Generator {
+        yield new WriteShownTextCommand($origin->actorId, $inboxId, $text, $writtenAt);
 
         $this->texts->markWritten($origin, $told);
     }

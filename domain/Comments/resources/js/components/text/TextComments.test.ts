@@ -30,6 +30,8 @@ function comment(key: string, changes: Partial<PanelCommentData> = {}): PanelCom
         quoteBefore: null,
         quoteAfter: null,
         quoteStart: null,
+        isResolved: false,
+        delivery: null,
         replyHref: `/comments/${key}/replies`,
         resolveHref: `/comments/${key}/resolve`,
         reopenHref: `/comments/${key}/reopen`,

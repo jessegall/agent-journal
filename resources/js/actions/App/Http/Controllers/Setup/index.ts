@@ -1,4 +1,5 @@
 import OpenSetupController from './OpenSetupController'
+import SaveSetupCodeController from './SaveSetupCodeController'
 import SaveSetupNameController from './SaveSetupNameController'
 import SaveSetupEmailController from './SaveSetupEmailController'
 import CreateFirstUserController from './CreateFirstUserController'
@@ -8,6 +9,7 @@ import RecordSetupProgressController from './RecordSetupProgressController'
 
 const Setup = {
     OpenSetupController: Object.assign(OpenSetupController, OpenSetupController),
+    SaveSetupCodeController: Object.assign(SaveSetupCodeController, SaveSetupCodeController),
     SaveSetupNameController: Object.assign(SaveSetupNameController, SaveSetupNameController),
     SaveSetupEmailController: Object.assign(SaveSetupEmailController, SaveSetupEmailController),
     CreateFirstUserController: Object.assign(CreateFirstUserController, CreateFirstUserController),

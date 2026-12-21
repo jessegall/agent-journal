@@ -23,13 +23,17 @@ final class UpdateCommentData extends CommandData
         public readonly string|Optional $text = new Optional(),
         #[Max(64), RecordReferenceText, CommentableRecord]
         public readonly string|Optional $record = new Optional(),
+        public readonly bool|Optional $isResolved = new Optional(),
     ) {}
 
     /**
      * The values, checked by their rules.
      */
-    public static function new(string|Optional $text = new Optional(), string|Optional $record = new Optional()): static
-    {
+    public static function new(
+        string|Optional $text = new Optional(),
+        string|Optional $record = new Optional(),
+        bool|Optional $isResolved = new Optional(),
+    ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 }

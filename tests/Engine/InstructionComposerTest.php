@@ -34,14 +34,13 @@ final class InstructionComposerTest extends EngineTestCase
      */
     private const string PROJECT_TEXT = '# Rules for {{ agent.name }}';
 
-    public function test_the_journal_pieces_come_first_in_key_order_with_the_tools_filled_in(): void
+    public function test_the_journal_pieces_come_first_in_key_order_with_nothing_left_to_fill_in(): void
     {
         $text = $this->textFor();
 
         $this->assertStringStartsWith(self::heading('access'), $text);
         $this->assertLessThan(strpos($text, self::heading('processes')), strpos($text, self::heading('journal')));
         $this->assertStringNotContainsString('{{', $text);
-        $this->assertStringContainsString(implode(' ', ['-', $this->app->make(ToolIndex::class)->names()[0]]), $text);
     }
 
     public function test_every_tool_the_instructions_name_is_a_tool_of_the_journal(): void

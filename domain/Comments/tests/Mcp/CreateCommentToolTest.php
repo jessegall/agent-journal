@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
@@ -26,6 +28,21 @@ final class CreateCommentToolTest extends EngineTestCase
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('comments', ['text' => self::SAMPLE_CURRENT_NEEDS_A]);
+    }
+
+    public function test_an_agent_answers_a_comment_on_the_record_that_comment_is_on(): void
+    {
+        $this->actor();
+
+        $record = 'task:01JAAAAAAAAAAAAAAAAAAAAAAA';
+        $start = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Which one?', $record)));
+
+        JournalServer::tool(CreateCommentTool::class, [
+            'text' => self::SAMPLE_CURRENT_NEEDS_A,
+            'parentComment' => "comment:{$start->id}",
+        ])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('comments', ['parent_comment_id' => $start->id, 'record' => $record]);
     }
 
     public function test_words_that_stand_in_the_document_twice_are_refused_until_enough_of_them_are_quoted(): void

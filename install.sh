@@ -120,10 +120,11 @@ install_into_cluster() {
         run_cluster_steps
         keep_cluster_installation
         echo
+        cat "$INSTALL_WORK/certificate"
     fi
     print_warnings
     print_text install.running address "$address"
-    print_text install.open_setup address "$(print_setup_address "$address" "$(read_cluster_setup_code "$namespace")")"
+    print_setup "$(print_setup_address "$address" "$(read_cluster_setup_code "$namespace")")"
 }
 
 # The steps beside the progress screen, then the screen that says where the journal answers.
@@ -134,6 +135,7 @@ install_cluster_with_screens() {
     keep_cluster_installation
     clear_install_location
     [ "$JOURNAL_REACH" != proxy ] || reach=$(print_text menu.proxy_to_port port "${JOURNAL_NODE_PORT:-30700}")
+    [ ! -s "$INSTALL_WORK/certificate" ] || reach=$(cat "$INSTALL_WORK/certificate")
     show_ready "$release" "$(print_setup_address "$address" "$(read_cluster_setup_code "$namespace")")" "$reach" \
         "$(print_text menu.installed_in_cluster context "$context" namespace "$namespace")"
     (cd "$(print_cluster_folder)" && store_build_cache_choice) || :
@@ -494,8 +496,14 @@ print_address() {
     echo
     print_text install.running address "$1"
     remote_reach_line "$1"
-    print_text install.open_setup address "$(print_setup_address "$1" "$(read_setting JOURNAL_SETUP_CODE)")"
+    print_setup "$(print_setup_address "$1" "$(read_setting JOURNAL_SETUP_CODE)")"
     print_text install.folder_is folder "$2"
+}
+
+# The address that opens the setup, and the code in it.
+print_setup() {
+    print_text install.open_setup address "$1"
+    print_setup_code_line "$1"
 }
 
 fail() {

@@ -11,6 +11,7 @@ use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\Paginated;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxFilters;
@@ -180,6 +181,16 @@ interface InboxesApi extends ResourceApi
         RunOrigin|Option|null $origin = null,
         UploadedFile|array ...$files,
     ): MessageHeader;
+
+    /**
+     * Sends what an agent wrote a moment ago, which stands in the inbox where it was written.
+     *
+     * @param  string  $inboxId
+     * @param  string  $body
+     * @param  Option<CarbonInterface>  $writtenAt  none for right now
+     * @return MessageHeader
+     */
+    public function sendWritten(string $inboxId, string $body, Option $writtenAt): MessageHeader;
 
     /**
      * Gives a message the acting actor's reaction.

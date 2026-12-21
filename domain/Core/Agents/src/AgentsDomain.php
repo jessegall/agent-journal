@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
+use App\Drivers\KeptDriverLauncher;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -210,6 +211,13 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.offline_after.description'),
                 15,
                 __('agents.settings.offline_after.unit'),
+            ),
+            SettingDeclaration::number(
+                KeptDriverLauncher::OPEN_MINUTES,
+                __('agents.settings.open_minutes.label'),
+                __('agents.settings.open_minutes.description'),
+                15,
+                __('agents.settings.open_minutes.unit'),
             ),
             SettingDeclaration::number(
                 ShellLineState::TOOL_USES_BEFORE_CLASSIFYING,

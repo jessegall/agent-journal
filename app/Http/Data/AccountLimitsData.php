@@ -18,12 +18,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AccountLimitsData extends JournalData
 {
     /**
-     * @param  string  $title  names the account, for a place that shows more than its limits
      * @param  list<UsageData>  $limits
      * @param  CarbonImmutable  $reportedAt
      */
     public function __construct(
-        public readonly string $title,
         #[DataCollectionOf(UsageData::class)]
         public readonly array $limits,
         public readonly CarbonImmutable $reportedAt,
@@ -47,10 +45,7 @@ final class AccountLimitsData extends JournalData
      */
     private static function ofReport(Account $account, CarbonImmutable $reportedAt): self
     {
-        $title = __('core.usage.limits_of', ['label' => $account->label]);
-
         return self::from([
-            'title' => $title,
             'limits' => UsageData::collect($account->usage_limits->all()),
             'reportedAt' => $reportedAt,
         ]);

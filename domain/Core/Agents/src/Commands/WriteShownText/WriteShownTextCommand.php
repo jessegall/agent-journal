@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Commands\WriteShownText;
 
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Carbon\CarbonInterface;
 use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 
@@ -16,5 +19,16 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 #[Atomic]
 final readonly class WriteShownTextCommand extends AgentCommand
 {
-    public function __construct(public string $actorId, public string $inboxId, public string $text) {}
+    /**
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  string  $text
+     * @param  Option<CarbonInterface>  $writtenAt  none for a text that is written right now
+     */
+    public function __construct(
+        public string $actorId,
+        public string $inboxId,
+        public string $text,
+        public Option $writtenAt = new None(),
+    ) {}
 }

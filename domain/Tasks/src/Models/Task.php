@@ -24,6 +24,7 @@ use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Comments\Attributes\TakesComments;
+use Domain\Comments\Contracts\HasWorkers;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Tasks\Data\CreateTaskData;
@@ -92,13 +93,13 @@ use Override;
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskEvent::class)]
-#[TakesComments(isLeading: true)]
+#[TakesComments(readerNote: 'tasks.comments.read_by', openNote: 'tasks.comments.read_by_none')]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
 #[Mentionable(['task'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
+final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, HasWorkers, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -238,6 +239,19 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The task's owner, then those who wrote in its log.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function workerIds(): array
+    {
+        $writerIds = $this->logs()->distinct()->pluck('actor_id')->map(strval(...))->all();
+
+        return array_values(array_unique([$this->actor_id, ...$writerIds]));
+    }
 
     /**
      * Its status, with its priority when that is not the normal one.

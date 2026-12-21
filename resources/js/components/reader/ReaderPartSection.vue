@@ -2,7 +2,7 @@
 import { ref, useTemplateRef } from "vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
-import { useListAsked } from "@components/reader/readerPart";
+import { usePartAsked } from "@components/reader/readerPart";
 import type { ReaderTextPartData } from "@/generated/types/core";
 
 /**
@@ -23,7 +23,7 @@ const place = useTemplateRef<HTMLElement>("place");
 
 // ----------[ Composables ]----------
 
-useListAsked(place, () => {
+usePartAsked(place, () => {
     askedCount.value++;
     place.value?.scrollIntoView({ block: "nearest" });
 });

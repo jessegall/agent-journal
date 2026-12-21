@@ -19,7 +19,30 @@ run_cluster_steps() {
     start_cluster_stage schema
     show_step serve "$(print_text install.cluster_step_serve)"
     start_cluster_stage serve
+    await_certificate "$namespace" > "$INSTALL_WORK/certificate"
     show_step finished ""
+}
+
+# Waits up to three minutes for the certificate the cluster's cert-manager fetches for the domain, and prints why when it
+# does not come; nothing when it came, or when nothing here fetches one.
+await_certificate() {
+    local tries=0 reason
+    while [ "$tries" -lt 60 ]; do
+        case "$(kubectl --request-timeout=15s -n "$1" get certificate journal-tls -o json 2> /dev/null |
+            jq -r '[.status.conditions[]? | select(.type == "Ready") | .status] | first // "False"')" in
+            True | '') return 0 ;;
+        esac
+        reason=$(kubectl --request-timeout=15s -n "$1" get orders.acme.cert-manager.io -o json 2> /dev/null |
+            jq -r '[.items[] | select(.status.state == "errored" or .status.state == "invalid") | .status.reason // ""] | last // empty')
+        [ -z "$reason" ] || break
+        tries=$((tries + 1))
+        sleep 3
+    done
+    case "$reason" in
+        *rateLimited*) print_text install.certificate_limit time "$(echo "$reason" | sed -n 's/.*retry after \([0-9: -]* UTC\).*/\1/p')" ;;
+        ?*) print_text install.certificate_refused reason "$reason" ;;
+        *) print_text install.certificate_late ;;
+    esac
 }
 
 # One stage of the chart, waited for; a part of it that keeps stopping ends the wait, as it never gets ready.

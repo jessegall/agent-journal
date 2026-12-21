@@ -1,9 +1,15 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, PageComponentData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, PageComponentData } from '../core';
 export type CommentActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
+};
+export type CommentDelivery = 'waiting' | 'delivered' | 'read';
+export type CommentDeliveryData = {
+readonly state: CommentDelivery,
+readonly agentName: string,
+readonly readAt: string | null,
 };
 export type CommentListFilter = 'all' | 'threads' | 'replies';
 export type CommentListItemData = {
@@ -19,6 +25,11 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+};
+export type CommentNotice = {
+readonly agentActorId: string,
+readonly source: string,
+readonly line: string,
 };
 export type CommentPanelData = {
 readonly comments: PanelCommentData[],
@@ -49,6 +60,17 @@ readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
+readonly sectionPart?: ReaderSectionPartData,
+};
+export type CommentReceiptResource = {
+readonly id: string,
+readonly commentId: string,
+readonly actorId: string,
+readonly toldAt: string,
+readonly firstReadAt: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: CommentResource | null,
 };
 export type CommentResource = {
 readonly id: string,
@@ -66,6 +88,7 @@ readonly quoteStart: number | null,
 readonly isResolved: boolean,
 readonly parentComment: CommentResource | null,
 readonly replies: CommentResource[],
+readonly receipts: CommentReceiptResource[],
 };
 export type CommentShowPage = {
 reader?: RecordReaderData,
@@ -121,6 +144,15 @@ readonly quoteStart: number | null,
 readonly replyHref: string | null,
 readonly resolveHref: string | null,
 readonly reopenHref: string | null,
+readonly isResolved: boolean,
+readonly delivery: CommentDeliveryData | null,
+};
+export type RecordCommentsData = {
+readonly comments: CommentPanelData,
+readonly readerNote: string,
+readonly component: PageComponentData,
+readonly link: string | null,
+readonly actionKey: string,
 };
 export type TextCommentsData = {
 readonly comments: CommentPanelData,
@@ -133,4 +165,5 @@ readonly actionKey: string,
 export type UpdateCommentData = {
 readonly text?: string,
 readonly record?: string,
+readonly isResolved?: boolean,
 };

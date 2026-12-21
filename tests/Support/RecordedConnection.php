@@ -94,6 +94,15 @@ final class RecordedConnection implements DriverConnection
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function letGo(): void
+    {
+        $this->close();
+    }
+
+    /**
      * Closes the connection.
      */
     #[Override]

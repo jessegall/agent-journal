@@ -10,10 +10,16 @@ use App\Engine\Sessions\Events\HookCalled;
 use Domain\Core\Agents\Models\Agent;
 
 /**
- * Records how much of an account's subscription is used when an agent in a terminal reports it at the end of its turn.
+ * Records how much of an account's subscription is used when an agent in a terminal reports it while it works or at the
+ * end of its turn, at most once in a few minutes.
  */
 final readonly class RecordUsageReport
 {
+    /**
+     * How long a report stands before the next one is recorded, in minutes.
+     */
+    private const int REPORT_MINUTES = 5;
+
     public function __construct(private CommandBus $commands) {}
 
     /**
@@ -23,7 +29,9 @@ final readonly class RecordUsageReport
     {
         foreach ($event->usageReport as $report) {
             foreach (Agent::query()->forActorIds([$event->actorId])->option() as $agent) {
-                $this->commands->dispatch(new RecordUsageLimitsCommand($agent->account_id, $report));
+                if (! $agent->account->hasUsageReportSince(now()->subMinutes(self::REPORT_MINUTES))) {
+                    $this->commands->dispatch(new RecordUsageLimitsCommand($agent->account_id, $report));
+                }
             }
         }
     }

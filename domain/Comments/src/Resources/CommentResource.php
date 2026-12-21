@@ -10,6 +10,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Models\CommentReceipt;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -40,6 +41,7 @@ final class CommentResource extends JournalResource implements ActionNotice
      * @param  bool  $isResolved
      * @param  Option<CommentResource>  $parentComment
      * @param  Collection<int, CommentResource>  $replies
+     * @param  Collection<int, CommentReceiptResource>  $receipts
      */
     public function __construct(
         public readonly string $id,
@@ -60,6 +62,9 @@ final class CommentResource extends JournalResource implements ActionNotice
         #[RelatedResourceOf(Comment::class)]
         #[DataCollectionOf(CommentResource::class)]
         public readonly Collection $replies,
+        #[RelatedResourceOf(CommentReceipt::class)]
+        #[DataCollectionOf(CommentReceiptResource::class)]
+        public readonly Collection $receipts,
     ) {}
 
     /**

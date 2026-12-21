@@ -684,6 +684,11 @@ return [
     'pages.setups.first_account.backup_codes.line' => 'If you lose your phone, each code lets you sign in once.',
     'pages.setups.first_account.backup_codes.primary.label' => 'I\'ve saved them',
     'pages.setups.first_account.backup_codes.title' => 'Save your backup codes',
+    'pages.setups.first_account.code.code_hint' => 'You see it in the terminal where you installed the journal.',
+    'pages.setups.first_account.code.code_label' => 'Setup code',
+    'pages.setups.first_account.code.line' => 'Enter the setup code the installer showed at the end. It keeps strangers out until you have an account.',
+    'pages.setups.first_account.code.primary.label' => 'Continue',
+    'pages.setups.first_account.code.title' => 'Is this your journal?',
     'pages.setups.first_account.done.line' => 'Next, connect a project to start working.',
     'pages.setups.first_account.done.primary.label' => 'Connect a project',
     'pages.setups.first_account.done.title' => 'You\'re all set, :first_name',
@@ -820,6 +825,9 @@ return [
     'terminal_texts.existing.removing_unfinished' => 'Removing the unfinished install in :folder.',
     'terminal_texts.existing.returning' => 'The install did not finish. Starting the journal in :folder again.',
     'terminal_texts.existing.undeleted' => 'The old journal could not be deleted. Run docker compose down --volumes in :folder, then delete that folder.',
+    'terminal_texts.install.certificate_late' => 'The certificate of your domain is not there yet. Your browser warns until it is; look again in a few minutes.',
+    'terminal_texts.install.certificate_limit' => 'Let\'s Encrypt gives no more certificates for this domain until :time, as it had five in a week. Your browser warns until then.',
+    'terminal_texts.install.certificate_refused' => 'The certificate of your domain was refused, so your browser warns: :reason',
     'terminal_texts.install.cluster_images_unbuilt' => 'The journal\'s images could not be built.',
     'terminal_texts.install.cluster_images_unloaded' => 'The cluster cannot get the journal\'s images: name a registry it pulls from with JOURNAL_IMAGE_REGISTRY, or install on the machine of a single-node cluster.',
     'terminal_texts.install.cluster_named' => 'Installing in the cluster :context',
@@ -867,6 +875,7 @@ return [
     'terminal_texts.install.replace_question' => 'Delete all of it? Type yes:',
     'terminal_texts.install.replace_unasked' => 'Nothing was changed. Delete it too with JOURNAL_REPLACE_STORAGE=yes.',
     'terminal_texts.install.running' => 'Agent Journal is running at :address',
+    'terminal_texts.install.setup_code' => 'Your setup code is :code',
     'terminal_texts.install.step_database' => 'Starting',
     'terminal_texts.install.step_downloading' => 'Building',
     'terminal_texts.install.step_installing' => 'Installing',
@@ -1053,6 +1062,8 @@ return [
     'requests.setup.confirm_two_step.messages.code.required' => 'That code didn\'t work. Try the newest one from the app.',
     'requests.setup.save_email.messages.email.email' => 'That doesn\'t look like an email address.',
     'requests.setup.save_email.messages.email.required' => 'That doesn\'t look like an email address.',
+    'requests.setup.save_code.messages.code.required' => 'Enter the setup code.',
+    'requests.setup.save_code.wrong' => 'That is not the right code.',
     'requests.setup.save_name.messages.first_name.required' => 'Please enter your first name.',
     'requests.password_confirmation.wrong_password' => 'This is not your password.',
     'requests.uninstall_journal.wrong_name' => 'Type the journal\'s name as it is shown.',
@@ -1062,9 +1073,6 @@ return [
     'responses.not_found_responder.home_label' => 'Go to the home page',
     'responses.not_found_responder.page_text' => 'This page does not exist, or its domain is switched off.',
     'responses.not_found_responder.title' => 'Not found',
-    'responses.setup_locked_responder.home_label' => 'Try again',
-    'responses.setup_locked_responder.text' => 'Open the address the installer showed at its end. You also find its code as JOURNAL_SETUP_CODE in the file .env of the journal\'s folder: add /setup/open/ and the code to this address.',
-    'responses.setup_locked_responder.title' => 'This journal is not set up yet',
 
     // ----------[ Setups ]----------
 
@@ -1221,9 +1229,8 @@ return [
     // ----------[ Usage ]----------
 
     'usage.context' => 'Context',
-    'usage.days' => '{1} 1 day|[2,*] :count days',
-    'usage.hours' => '{1} 1 hour|[2,*] :count hours',
-    'usage.limits_of' => 'Limits of :label',
+    'usage.days' => '{1} Usage 1 day|[2,*] Usage :count days',
+    'usage.hours' => '{1} Usage 1 hour|[2,*] Usage :count hours',
 
     // ----------[ Filters ]----------
 

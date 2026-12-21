@@ -22,6 +22,10 @@ RUN mkdir -p /etc/journal && printf 'http://journal:54700\n' > /etc/journal/orig
 RUN install -d -o agent -g agent /run/journal-driver
 COPY journal-provider.sh /usr/local/bin/journal-provider
 RUN chmod 0755 /usr/local/bin/journal-provider
+
+COPY journal-provider-keep.sh /usr/local/bin/journal-provider-keep
+COPY journal-provider-attach.sh /usr/local/bin/journal-provider-attach
+RUN chmod 0755 /usr/local/bin/journal-provider-keep /usr/local/bin/journal-provider-attach
 # Every driver's hooks run this script, which relays them to the journal.
 COPY journal-hook.sh /usr/local/bin/journal-hook
 RUN chmod 0755 /usr/local/bin/journal-hook

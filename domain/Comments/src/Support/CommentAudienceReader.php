@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Comments\Support;
+
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\RecordReference;
+use Domain\Comments\Contracts\HasWorkers;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\ArchiveFilter;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Models\Inbox;
+
+/**
+ * Finds the agents that are told of the comments on a record.
+ */
+final readonly class CommentAudienceReader
+{
+    public function __construct(private RecordTypeRegistry $records, private AgentsApi $agents, private InboxesApi $inboxes, private LinkReader $links) {}
+
+    /**
+     * The actor ids of the agents a comment on the record is for: the one it belongs to first, then those that work on it
+     * and those of the chats it is linked to; none for a record of users alone.
+     *
+     * @param  RecordReference  $record
+     * @return list<string>
+     */
+    public function agentsOn(RecordReference $record): array
+    {
+        $workerIds = $this->records->findRecord($record)->map(self::workerIdsOf(...))->getOrElse([]);
+
+        return $this->agentsAmong([...$workerIds, ...$this->chatMemberIdsOf($record)]);
+    }
+
+    /**
+     * Those of the actors that are agents, each once and in the same order.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function agentsAmong(array $actorIds): array
+    {
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds))
+            ->map(static fn (AgentContract $agent): string => $agent->actorId)
+            ->all();
+
+        return array_values(array_unique(array_intersect($actorIds, $agentIds)));
+    }
+
+    /**
+     * The members of the active chats with a user that the record is linked to, as one made or named in a chat is.
+     *
+     * @param  RecordReference  $record
+     * @return list<string>
+     */
+    private function chatMemberIdsOf(RecordReference $record): array
+    {
+        $inboxIds = $this->links->idsLinkedTo($record, Inbox::class);
+
+        if ($inboxIds === []) {
+            return [];
+        }
+
+        $filters = InboxFilters::all()->only($inboxIds)->matching(ArchiveFilter::Active)->withMembers();
+
+        return $this->inboxes->findMany($filters)
+            ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
+            ->filter(fn (array $memberIds): bool => count($this->agentsAmong($memberIds)) < count($memberIds))
+            ->flatten()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The actors that work on the record: those it names itself, else the one it belongs to.
+     *
+     * @param  RootModel  $record
+     * @return list<string>
+     */
+    private static function workerIdsOf(RootModel $record): array
+    {
+        if ($record instanceof HasWorkers) {
+            return $record->workerIds();
+        }
+
+        return array_values(array_filter([$record->getAttributes()['actor_id'] ?? null]));
+    }
+}

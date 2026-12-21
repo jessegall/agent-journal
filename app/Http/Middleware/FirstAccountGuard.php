@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Http\Responses\SetupLockedResponder;
 use App\Http\Support\SetupCode;
 use App\Models\User;
 use Closure;
@@ -20,11 +19,10 @@ final readonly class FirstAccountGuard
     public function __construct(
         private Redirector $redirect,
         private SetupCode $setupCode,
-        private SetupLockedResponder $locked,
     ) {}
 
     /**
-     * Goes to sign-in once an account exists, and says where the code is found when the browser does not have it.
+     * Goes to sign-in once an account exists, and asks for the code first when the browser does not have it.
      */
     public function handle(Request $request, Closure $next): HttpFoundation\Response
     {
@@ -32,10 +30,12 @@ final readonly class FirstAccountGuard
             return $this->redirect->route('login');
         }
 
+        $isAtCode = $request->routeIs('setup.code', 'setup.code.store');
+
         if ($this->setupCode->allows($request)) {
-            return $next($request);
+            return $isAtCode ? $this->redirect->route('setup') : $next($request);
         }
 
-        return ($this->locked)($request);
+        return $isAtCode ? $next($request) : $this->redirect->route('setup.code');
     }
 }

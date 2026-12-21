@@ -119,6 +119,8 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         private Dispatcher $events,
         private ScratchVolumeResolver $scratchVolumeResolver,
         private ProcessReader $processes,
+        private DriverCommandWriter $writer,
+        private KeptDriverLauncher $keptDrivers,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
         #[Config('journal.docker.journal_address')]
@@ -126,7 +128,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     ) {}
 
     /**
-     * Starts the driver in a Docker container and gives the line connection to it.
+     * Connects to the driver in the agent's container: one that stays open between turns, or one started for this turn.
      */
     #[Override]
     public function start(DriverProcessOptions $start): DriverConnection
@@ -134,6 +136,10 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $containerId = $this->agentContainerFor($start);
 
         $this->prepareTurn($start, $containerId);
+
+        foreach ($start->lastingArguments->filter($this->keptDrivers->isOn(...)) as $lastingArguments) {
+            return $this->keptDrivers->start($start, $containerId, $lastingArguments);
+        }
 
         $socket = $this->startTurn($containerId, $start);
 
@@ -209,7 +215,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $startId = strtolower((string) Str::ulid());
         $source = "{$this->stdioRoot}/{$startId}";
 
-        $this->writeArgv($source, $start);
+        $this->writer->write($source, $start);
 
         $mounts = [
             Mount::writable($source, Mount::DRIVER_STDIO_FOLDER),
@@ -460,7 +466,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $source = new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot)."/{$turnId}";
         $inside = Mount::DRIVER_STDIO_FOLDER."/{$turnId}";
 
-        $this->writeArgv($source, $start);
+        $this->writer->write($source, $start);
 
         $command = [
             ...self::SOCAT,
@@ -474,21 +480,6 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $this->docker->runDetachedExec($execId);
 
         return new UnixSocket("{$source}/stdio.sock");
-    }
-
-    /**
-     * Writes the driver's command line into its stdio folder, where journal-provider reads it.
-     */
-    private function writeArgv(string $source, DriverProcessOptions $start): void
-    {
-        $executableName = $this->providers->of($start->driver)->executableName();
-        $argv = json_encode([$executableName, ...$start->arguments], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
-
-        $this->files->ensureDirectoryExists($source);
-        $this->files->put("{$source}/argv.json", $argv);
-        // The driver runs as the agent image's own user, which must be able to make its socket in the folder. It may write
-        // there only once the command line is written.
-        $this->files->chmod($source, self::SHARED_FOLDER_MODE);
     }
 
     /**

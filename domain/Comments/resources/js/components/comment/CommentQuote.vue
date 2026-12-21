@@ -18,7 +18,7 @@ const emit = defineEmits<{
     <span
         role="button"
         tabindex="0"
-        class="line-clamp-3 cursor-pointer border-l-2 border-border-3 pl-2 text-field text-text-2 hover:text-text"
+        class="my-0.5 line-clamp-2 cursor-pointer border-l-2 border-border-3 pl-2 text-field text-text-2 hover:text-text"
         @click="emit('show')"
         @keydown.enter="emit('show')"
     >

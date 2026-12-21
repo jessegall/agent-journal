@@ -1,5 +1,4 @@
 export type AccountLimitsData = {
-readonly title: string,
 readonly limits: UsageData[],
 readonly reportedAt: string,
 };
@@ -240,6 +239,15 @@ readonly code: string,
 readonly menu: MenuData,
 };
 export type CodeLanguage = 'php' | 'javascript' | 'typescript' | 'vue' | 'python' | 'shell' | 'ruby' | 'go' | 'rust' | 'java' | 'css' | 'html' | 'sql' | 'json' | 'yaml' | 'xml';
+export type CodeSetupPage = {
+codeLabel: string,
+codeHint: string,
+saveHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type CodexIdentity = {
 readonly email: string | null,
 };
@@ -1701,6 +1709,11 @@ readonly title: string,
 readonly lines: ReaderLineData[],
 readonly count?: number,
 };
+export type ReaderSectionPartData = {
+readonly component: PageComponentData,
+readonly link: string | null,
+readonly actionKey: string,
+};
 export type ReaderSettingData = {
 readonly title: string,
 readonly choices: ReaderChoiceData[],
@@ -1776,6 +1789,7 @@ readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
+readonly sectionPart?: ReaderSectionPartData,
 };
 export type RecordServedRequestData = {
 readonly method: string,

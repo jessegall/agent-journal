@@ -29,7 +29,7 @@ final class RuleShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.0.items.0.label', 'Approve')
             ->where('reader.menu.groups.0.items.1.label', 'Deny')
             ->whereNot('reader.menu.groups.0.items.1.action.page.confirm', null)
-            ->where('reader.menu.groups.3.items.0.label', 'Delete'));
+            ->where('reader.menu.groups.2.items.0.label', 'Delete'));
     }
 
     public function test_an_unknown_rule_is_not_found(): void

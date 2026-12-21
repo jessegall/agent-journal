@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\Attributes\ToolUse;
+use Carbon\CarbonInterface;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -210,6 +211,19 @@ final readonly class HookCall
     }
 
     /**
+     * When the last of those texts was written, by the clock of the journal; none when the driver did not tell.
+     *
+     * @return Option<CarbonInterface>
+     */
+    public function writtenAt(): Option
+    {
+        $reported = $this->payload[self::TEXTS] ?? [];
+        $ages = array_filter(array_column(is_array($reported) ? $reported : [], 'secondsAgo'), is_int(...));
+
+        return $ages === [] ? new None() : new Some(now()->subSeconds(max(0, min($ages))));
+    }
+
+    /**
      * The name of the skill the driver itself loads with this request; none for any other call.
      *
      * @return Option<string>
@@ -299,14 +313,14 @@ final readonly class HookCall
     }
 
     /**
-     * How much of the account's subscription is used, as the driver reported it when the agent stopped; none at any other
-     * moment, or without a report.
+     * How much of the account's subscription is used, as the driver reported it when the agent stopped or finished a tool;
+     * none at any other moment, or without a report.
      *
      * @return Option<RecordUsageLimitsData>
      */
     public function usageReport(): Option
     {
-        if (! $this->isOf(HookType::StopRequested)) {
+        if (! $this->isOf(HookType::StopRequested) && ! $this->isOf(HookType::ToolFinished)) {
             return new None();
         }
 
