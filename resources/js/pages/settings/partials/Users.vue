@@ -2,6 +2,7 @@
 import { useForm } from "@inertiajs/vue3";
 import CopyButton from "@components/button/CopyButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
+import PageActionIconButton from "@components/button/PageActionIconButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
 import Field from "@components/form/Field.vue";
@@ -54,7 +55,8 @@ function add(): void {
                         :text="user.joinHref"
                         :copy-label="translate('core.frontend.settings.users.copy_link')"
                     />
-                    <PageActionButton v-for="action in user.actions" :key="action.label" :action="action" />
+                    <PageActionButton v-if="user.changeRole" :action="user.changeRole" />
+                    <PageActionIconButton v-if="user.delete" :action="user.delete" icon="trash" />
                 </div>
             </li>
         </ul>

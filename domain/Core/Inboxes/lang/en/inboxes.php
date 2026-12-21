@@ -12,6 +12,10 @@ return [
 
     'attributes.uploaded_files.validate' => 'Only files can be attached to a message.',
 
+    // ----------[ Belongings ]----------
+
+    'belongings' => '{1} :count chat|[2,*] :count chats',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Where messages between you and your agents arrive and are read.',

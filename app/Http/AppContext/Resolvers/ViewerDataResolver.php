@@ -20,7 +20,12 @@ final readonly class ViewerDataResolver implements PageResolver
     /**
      * The role.
      */
-    private const string ROLE = 'owner';
+    private const string OWNER = 'owner';
+
+    /**
+     * The type of a signed-in user who does not manage the users.
+     */
+    private const string MEMBER = 'member';
 
     public function __construct(private Guard $guard) {}
 
@@ -36,7 +41,7 @@ final readonly class ViewerDataResolver implements PageResolver
         $user = $this->guard->user();
 
         return ViewerData::from([
-            'type' => self::ROLE,
+            'type' => $user->is_owner ? self::OWNER : self::MEMBER,
             'id' => $user->getKey(),
             'name' => $user->name,
         ]);

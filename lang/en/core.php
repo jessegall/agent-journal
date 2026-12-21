@@ -175,6 +175,7 @@ return [
     'engine.actors.refused.is_yourself' => 'You cannot delete yourself.',
     'engine.actors.refused.last_owner' => 'The journal needs an owner. Make someone else an owner first.',
     'engine.actors.refused.not_an_owner' => 'Only an owner can manage the users.',
+    'engine.drivers.accounts.belongings' => '{1} :count account|[2,*] :count accounts',
     'engine.settings.group.users.label' => 'Users',
     'engine.settings.group.users.line' => 'Who can sign in to this journal.',
     'engine.bus.command_value_missing.named' => ':short_name needs :name. Fill it in and try again.',
@@ -484,6 +485,7 @@ return [
 
     // ----------[ Pages ]----------
 
+    'pages.join.header_title' => 'Journal',
     'pages.join.joining_label' => 'Signing you in',
     'pages.join.line' => 'Choose a password. You\'ll sign in with it and your email address, :email.',
     'pages.join.primary.label' => 'Start',
@@ -491,7 +493,8 @@ return [
     'pages.settings.users.actions.make_member' => 'Make member',
     'pages.settings.users.actions.make_owner' => 'Make owner',
     'pages.settings.users.delete.confirm' => 'Delete :name?',
-    'pages.settings.users.delete.line' => 'They can no longer sign in. Their accounts, and the chats nobody else is in, go to you. What they wrote stays under their name.',
+    'pages.settings.users.delete.line' => 'They can no longer sign in. What they wrote stays under their name.',
+    'pages.settings.users.delete.line_with' => 'They can no longer sign in. What only they have goes to you: :has. What they wrote stays under their name.',
     'pages.settings.users.role.invited' => 'Has not joined yet',
     'pages.settings.users.role.member' => 'Member',
     'pages.settings.users.role.owner' => 'Owner',

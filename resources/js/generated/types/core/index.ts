@@ -2546,7 +2546,8 @@ readonly name: string,
 readonly email: string,
 readonly role: string,
 readonly joinHref: string | null,
-readonly actions: PageActionData[],
+readonly changeRole: PageActionData | null,
+readonly delete: PageActionData | null,
 };
 export type UsersData = {
 readonly users: UserItemData[],

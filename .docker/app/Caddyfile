@@ -33,7 +33,7 @@
 	}
 
 	# A sign-in, a handoff or a credential request carries a secret in its address or body: it never reaches the log.
-	@secret path /login /login/code /setup/open/* /settings/uninstall /settings/factory-reset /github/* /link/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /integrations/github/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/*
+	@secret path /login /login/code /setup/open/* /join/* /settings/uninstall /settings/factory-reset /github/* /link/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /integrations/github/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/*
 	log_skip @secret
 
 	# Compressing the Mercure stream costs memory per subscriber and enables BREACH-style attacks...

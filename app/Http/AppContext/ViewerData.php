@@ -9,7 +9,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Who looks at a page: a guest, or the signed-in owner with their id and name.
+ * Who looks at a page: a guest, or the signed-in owner or member with their id and name.
  */
 #[TypeScript]
 final class ViewerData extends JournalData

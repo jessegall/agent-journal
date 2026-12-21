@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Http\Pages\Settings\UsersSettingsPage;
 use App\Models\User;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Context;
 use Inertia\Inertia;
@@ -30,6 +31,8 @@ final class UsersSettingsPageTest extends EngineTestCase
         $this->owner->is_owner = true;
         $this->owner->joined_at = now()->toImmutable();
         $this->owner->save();
+
+        $this->actingAs($this->owner);
     }
 
     public function test_an_added_user_gets_a_link_chooses_a_password_and_is_signed_in(): void
@@ -86,6 +89,34 @@ final class UsersSettingsPageTest extends EngineTestCase
         $this->post(route('settings.users.delete', $this->owner->id));
 
         $this->assertNotNull(User::query()->find($this->owner->id));
+    }
+
+    public function test_deleting_names_what_only_that_user_has(): void
+    {
+        $other = $this->newActor();
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $inboxes->create(label: 'Theirs', members: [$other]);
+        $inboxes->create(label: 'Shared', members: [$other, $this->owner]);
+
+        $page = $this->get(route('settings.users'))->assertOk()->viewData('page');
+        $deletes = array_column($page['props']['users']['users'], 'delete', 'id');
+
+        $this->assertStringContainsString(' 1 chat.', $deletes[$other->id]['confirmLine']);
+        $this->assertNull($deletes[$this->owner->id] ?? null);
+    }
+
+    public function test_a_page_says_whether_its_viewer_is_an_owner(): void
+    {
+        $member = $this->newActor();
+
+        $this->get(route('settings'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('viewer.type', 'owner'));
+
+        $this->actingAs($member);
+
+        $this->get(route('settings'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('viewer.type', 'member'));
     }
 
     public function test_an_owner_deletes_another_user(): void

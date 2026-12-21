@@ -1,5 +1,6 @@
 import SignIn from './SignIn'
 import Settings from './Settings'
+import Users from './Users'
 import Publishing from './Publishing'
 import Setup from './Setup'
 import Accounts from './Accounts'
@@ -13,6 +14,7 @@ import RunReaderActionController from './RunReaderActionController'
 const Controllers = {
     SignIn: Object.assign(SignIn, SignIn),
     Settings: Object.assign(Settings, Settings),
+    Users: Object.assign(Users, Users),
     Publishing: Object.assign(Publishing, Publishing),
     Setup: Object.assign(Setup, Setup),
     Accounts: Object.assign(Accounts, Accounts),

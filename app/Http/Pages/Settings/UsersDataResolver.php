@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\UserBelongingsReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Data\UserItemData;
 use App\Http\Data\UsersData;
+use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\JoinLink;
 use App\Models\User;
 use Override;
@@ -23,28 +24,40 @@ use Override;
  */
 final readonly class UsersDataResolver implements PageResolver
 {
-    public function __construct(private CurrentActor $current, private JoinLink $links) {}
+    public function __construct(private CurrentActor $current, private JoinLink $links, private UserBelongingsReader $belongings) {}
 
     #[Override]
     public function resolve(): UsersData
     {
         $users = User::query()->orderBy('name')->orderBy('id')->get();
+        $belongings = $this->belongings->linesOf(array_values($users->modelKeys()));
 
         return UsersData::from([
-            'users' => array_values($users->map($this->itemOf(...))->all()),
+            'users' => array_values($users->map(fn (User $user): UserItemData => $this->itemOf(
+                $user,
+                Option::fromArraysValue($belongings, $user->id),
+            ))->all()),
             'addHref' => route('settings.users.store'),
         ]);
     }
 
-    private function itemOf(User $user): UserItemData
+    /**
+     * @param  User  $user
+     * @param  Option<string>  $belongings
+     * @return UserItemData
+     */
+    private function itemOf(User $user, Option $belongings): UserItemData
     {
+        $isOther = ! $this->isViewer($user);
+
         return UserItemData::from([
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'role' => $this->roleOf($user),
             'joinHref' => $this->joinHrefOf($user),
-            'actions' => $this->isViewer($user) ? [] : [$this->changeRole($user), $this->delete($user)],
+            'changeRole' => $isOther ? new Some($this->changeRole($user)) : new None(),
+            'delete' => $isOther ? new Some($this->delete($user, $belongings)) : new None(),
         ]);
     }
 
@@ -79,11 +92,22 @@ final readonly class UsersDataResolver implements PageResolver
         return PageActionData::post($label, $href);
     }
 
-    private function delete(User $user): PageActionData
+    /**
+     * The action that deletes the user, which names what goes to the owner.
+     *
+     * @param  User  $user
+     * @param  Option<string>  $belongings
+     * @return PageActionData
+     */
+    private function delete(User $user, Option $belongings): PageActionData
     {
+        $line = $belongings
+            ->map(static fn (string $has): string => __('core.pages.settings.users.delete.line_with', ['has' => $has]))
+            ->getOrElse(__('core.pages.settings.users.delete.line'));
+
         return PageActionData::post(__('core.page_action.delete'), route('settings.users.delete', $user->id))
             ->withConfirm(__('core.pages.settings.users.delete.confirm', ['name' => $user->name]))
-            ->withConfirmLine(__('core.pages.settings.users.delete.line'))
+            ->withConfirmLine($line)
             ->asDangerous();
     }
 

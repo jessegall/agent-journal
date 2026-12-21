@@ -71,6 +71,12 @@ final class JoinPage extends SetupStepPageLayout
     }
 
     #[Override]
+    protected function headerTitle(): string
+    {
+        return __('core.pages.join.header_title');
+    }
+
+    #[Override]
     protected function line(): string
     {
         return __('core.pages.join.line', ['email' => $this->user()->email]);
