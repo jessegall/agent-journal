@@ -16,6 +16,7 @@ use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatMessageRecordData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
+use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Data\SubagentMessageData;
 use Domain\Chat\Dto\SubagentTalk;
@@ -362,6 +363,7 @@ final readonly class ChatEntryFactory
             $this->addressOf($mark),
             $this->marks->groupLineOf($mark->asResource()),
             $this->addressOf($mark)->filter(fn (): bool => $this->marks->opensPanel($mark->asResource())),
+            $mark->foundSearch()->map(static fn (ChatSearchData $search): ChatSearchData => $search->inMark($mark->id)),
         );
     }
 

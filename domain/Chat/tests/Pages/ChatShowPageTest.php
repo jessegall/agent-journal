@@ -20,6 +20,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
+use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
@@ -49,6 +50,7 @@ use Domain\Chat\Enums\ChatAgentStatus;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Http\Dialogs\MarkDialog;
+use Domain\Chat\Http\Dialogs\SearchFileDialog;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
@@ -836,9 +838,40 @@ final class ChatShowPageTest extends EngineTestCase
         $mark = ChatMark::query()->inInbox($chat->id)->firstOrFail();
         $dialog = DialogReferenceData::forRecord(MarkDialog::class, $mark->id);
 
+        $this->get(route('chats.show', $chat->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('entries.items.0.search.scope', 'web')
+            ->where('entries.items.0.search.words', 'Vite news')
+            ->where('entries.items.0.search.count', 1)
+            ->where('entries.items.0.search.hits.0.href', 'https://vite.dev/blog')
+            ->where('entries.items.0.search.hits.0.site', 'vite.dev'));
+
         $this->assertDialog("/chats/{$chat->id}", $dialog, fn (AssertableInertia $read) => $read
             ->where('dialog.webPages.0.title', 'Vite 8')
             ->where('dialog.webPages.0.site', 'vite.dev'));
+    }
+
+    public function test_a_search_file_dialog_opens_the_selected_match_at_its_line(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $run = $this->workInRun($actor, $chat->id);
+        $input = ['command' => "rg -n 'Evening reminder' app"];
+        $output = ['stdout' => "app/Notice.php:2:Evening reminder\n"];
+        $this->finishTool($run->id, 'toolu_search', $input, $output);
+
+        $mark = ChatMark::query()->inInbox($chat->id)->sole();
+        $file = "Header\nEvening reminder\nFooter";
+        $this->mock(CheckoutFileReader::class)
+            ->shouldReceive('readImported')
+            ->once()
+            ->andReturn(new Some($file));
+        $dialog = DialogReferenceData::forRecord(SearchFileDialog::class, $mark->id);
+        $href = route('chats.show', $chat->id);
+
+        $this->assertDialog($href, $dialog, fn (AssertableInertia $read) => $read
+            ->where('dialog.path', 'app/Notice.php')
+            ->where('dialog.hitLine', 2)
+            ->where('dialog.lines.1', 'Evening reminder'), ['hit' => 0]);
     }
 
     public function test_the_mark_of_a_tool_opens_with_what_it_was_given_and_answered_also_when_many_came_after(): void

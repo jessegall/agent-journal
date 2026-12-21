@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -15,6 +16,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Enums\Icon;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Enums\SearchScope;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -252,6 +254,69 @@ final class MarkToolUseTest extends EngineTestCase
         $details = ChatMark::query()->forToolCall(self::REQUEST_ID)->firstOrFail()->details->toArray();
 
         $this->assertStringStartsWith('2', $details[0]['value']);
+    }
+
+    public function test_a_journal_search_keeps_the_words_and_five_hits_on_its_original_mark(): void
+    {
+        $runId = $this->workInRun($this->actor(), $this->chatId)->id;
+        $rows = array_fill(0, 7, [
+            'record' => "inbox:{$this->chatId}",
+            'title' => 'Evening reminder',
+            'href' => route('inboxes.show', $this->chatId, absolute: false),
+        ]);
+
+        $this->recordCall($runId, 'PreToolUse', [
+            'tool_use_id' => 'toolu_9',
+            'tool_input' => ['words' => 'evening reminder'],
+        ], self::REQUEST_ID);
+        $this->recordCall($runId, 'PostToolUse', [
+            'tool_use_id' => 'toolu_9',
+            'tool_response' => json_encode($rows, JSON_THROW_ON_ERROR),
+        ], self::FINISH_ID);
+
+        $mark = ChatMark::query()->inInbox($this->chatId)->sole();
+        $search = $mark->foundSearch()->get();
+
+        $this->assertSame(self::REQUEST_ID, $mark->tool_call_id->get());
+        $this->assertSame(SearchScope::Journal, $search->scope);
+        $this->assertSame('evening reminder', $search->words);
+        $this->assertSame(7, $search->count);
+        $this->assertCount(5, $search->hits);
+        $this->assertSame('Evening reminder', $search->hits[0]->title);
+        $this->assertSame($rows[0]['href'], $search->hits[0]->href->get());
+    }
+
+    public function test_a_codex_shell_search_keeps_the_path_and_line_numbers(): void
+    {
+        $runId = $this->startChatRun($this->actor(), $this->chatId, driver: AppServerDriver::class);
+        $this->enterChatRun($runId);
+
+        $folder = self::RUN_FOLDER;
+        $output = "{$folder}/app/Notice.php:18:Evening reminder\nconfig/reminders.php:42:Evening reminder\n";
+        $this->finishTool($runId, 'call_search', ['command' => "rg -n 'Evening reminder' app config"], ['stdout' => $output]);
+
+        $mark = ChatMark::query()->inInbox($this->chatId)->sole();
+        $search = $mark->foundSearch()->get();
+
+        $this->assertSame(SearchScope::Code, $search->scope);
+        $this->assertSame('Evening reminder', $search->words);
+        $this->assertSame(2, $search->count);
+        $this->assertSame('app/Notice.php', $search->hits[0]->file->get());
+        $this->assertSame(18, $search->hits[0]->line->get());
+    }
+
+    public function test_a_claude_file_search_with_no_results_keeps_its_pattern(): void
+    {
+        $runId = $this->startChatRun($this->actor(), $this->chatId);
+        $this->enterChatRun($runId);
+        $this->finishTool($runId, 'toolu_search', ['command' => "find . -name '*.de.md'"], ['stdout' => '']);
+
+        $search = ChatMark::query()->inInbox($this->chatId)->sole()->foundSearch()->get();
+
+        $this->assertSame(SearchScope::Files, $search->scope);
+        $this->assertSame('*.de.md', $search->words);
+        $this->assertSame(0, $search->count);
+        $this->assertSame([], $search->hits);
     }
 
     public function test_a_finish_whose_id_the_driver_reused_gives_no_mark_a_result(): void

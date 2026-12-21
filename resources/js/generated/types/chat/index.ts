@@ -215,6 +215,7 @@ readonly records: ChatMessageRecordData[],
 readonly panelHref: string | null,
 readonly subagentMessage: SubagentMessageData | null,
 readonly moment: RecordMomentData | null,
+readonly search?: ChatSearchData | null,
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {
@@ -454,6 +455,21 @@ readonly id: string,
 readonly authorName: string,
 readonly text: string,
 };
+export type ChatSearchData = {
+readonly scope: SearchScope,
+readonly words: string,
+readonly count: number,
+readonly hits: ChatSearchHitData[],
+readonly fileDialog: DialogReferenceData | null,
+};
+export type ChatSearchHitData = {
+readonly title: string,
+readonly href: string | null,
+readonly site: string | null,
+readonly line: number | null,
+readonly excerpt: string | null,
+readonly file: string | null,
+};
 export type ChatSection = 'favorites' | 'others';
 export type ChatShowPage = {
 chatSwitcher?: ChatSwitcherData,
@@ -662,6 +678,7 @@ readonly type: ChatMarkType,
 readonly subject: string,
 readonly icon?: Icon,
 readonly details?: Record<string, string>,
+readonly search?: ChatSearchData,
 };
 export type CreateChatPinData = {
 readonly text: string,
@@ -939,6 +956,13 @@ export type SealedMarkData = {
 readonly binding: string[],
 readonly payload: Record<string, any>,
 };
+export type SearchFileData = {
+readonly path: string,
+readonly lines: string[],
+readonly firstLine: number,
+readonly hitLine: number | null,
+};
+export type SearchScope = 'code' | 'files' | 'journal' | 'web';
 export type SessionMarkData = {
 readonly hook: string | null,
 readonly file: string | null,

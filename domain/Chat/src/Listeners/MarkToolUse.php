@@ -7,6 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -19,6 +20,7 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\SearchMarkReader;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Core\Agents\InboxSubject;
@@ -36,6 +38,7 @@ final readonly class MarkToolUse
         private ToolMarkRegistry $toolMarks,
         private InboxesApi $inboxes,
         private DriverRunStore $runs,
+        private SearchMarkReader $searches,
     ) {}
 
     /**
@@ -126,6 +129,10 @@ final readonly class MarkToolUse
      */
     private function addResult(HookCalled $call, string $toolName): void
     {
+        if ($this->searches->recognizes($toolName) && $this->recordSearch($call, $toolName)) {
+            return;
+        }
+
         $summary = $call->response->flatMap(
             $this->labels->summaryOf($toolName, ?),
         );
@@ -137,6 +144,33 @@ final readonly class MarkToolUse
                 $this->commands->dispatch(new UpdateChatMarkCommand($mark->id, $data));
             }
         }
+    }
+
+    /**
+     * Gives a finished search its place in the chat when the tool reported results.
+     */
+    private function recordSearch(HookCalled $call, string $toolName): bool
+    {
+        $inbox = InboxSubject::inboxIdOf($call->subject)->filter($this->inboxes->exists(...));
+
+        if ($inbox->isEmpty()) {
+            return false;
+        }
+
+        foreach ($this->runs->requestFor($call) as $requestId) {
+            $tool = $this->runs->toolCallOf($call->subject, ToolType::cases(), $requestId);
+
+            foreach ($tool->flatMap($this->searches->read(...)) as $search) {
+                $data = CreateChatMarkData::ofSearch($toolName, $search);
+                $command = new CreateChatMarkCommand($inbox->get(), $data, new Some($call->runId), new Some($requestId));
+
+                $this->commands->dispatch($command);
+
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

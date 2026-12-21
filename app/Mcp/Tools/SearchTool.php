@@ -15,6 +15,7 @@ use App\Engine\Search\Search;
 use App\Engine\Search\SearchHit;
 use App\Mcp\JournalTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -104,7 +105,7 @@ final class SearchTool extends JournalTool
     }
 
     /**
-     * Gives a hit as its record, title, line and the places that hold the words, the line left out when the hit has none.
+     * Gives a hit as its record, address, title and the places that hold the words.
      *
      * @param  SearchHit  $hit
      * @param  int  $shown  the most places to give
@@ -112,9 +113,11 @@ final class SearchTool extends JournalTool
      */
     private static function hitOf(SearchHit $hit, int $shown): array
     {
+        $root = url('/');
         $fields = [
             'record' => $hit->record->toText(),
             'title' => $hit->title,
+            'href' => Str::after($hit->address, $root),
         ];
 
         foreach ($hit->line as $line) {
