@@ -104,5 +104,5 @@ return [
     'editor.folder' => 'Folder',
     'editor.required' => 'Every agent must read it',
     'editor.when_to_read' => 'When to read it',
-    'editor.when_to_read_placeholder' => 'Agents get it once you say when',
+    'editor.when_to_read_placeholder' => 'When to read',
 ];
