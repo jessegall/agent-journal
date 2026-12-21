@@ -8,6 +8,8 @@ use Illuminate\Container\Container;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\ServerContext;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Transport\JsonRpcRequest;
+use Laravel\Mcp\Transport\JsonRpcResponse;
 use Override;
 
 /**
@@ -25,6 +27,8 @@ final class JournalServer extends Server
     {
         $this->name = __('core.mcp.journal_server.name');
         $this->instructions = __('core.mcp.journal_server.instructions');
+
+        $this->addCapability(self::CAPABILITY_TOOLS.'.listChanged');
     }
 
     /**
@@ -36,6 +40,30 @@ final class JournalServer extends Server
         $this->tools = self::toolClasses();
 
         return parent::createContext();
+    }
+
+    /**
+     * Answers the request; the answer of a tool also says that the list of tools changed, when the session read another.
+     *
+     * @return iterable<JsonRpcResponse>|JsonRpcResponse
+     */
+    #[Override]
+    protected function runMethodHandle(JsonRpcRequest $request, ServerContext $context): iterable|JsonRpcResponse
+    {
+        $response = parent::runMethodHandle($request, $context);
+        $notice = Container::getInstance()->make(ToolListNotice::class);
+
+        if ($request->method === 'tools/list') {
+            $notice->rememberRead();
+        }
+
+        if ($request->method !== 'tools/call' || ! $notice->isDue()) {
+            return $response;
+        }
+
+        $answers = is_iterable($response) ? $response : [$response];
+
+        return [JsonRpcResponse::notification(ToolListNotice::METHOD, []), ...$answers];
     }
 
     /**
