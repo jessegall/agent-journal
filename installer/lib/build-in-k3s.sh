@@ -22,10 +22,12 @@ main() {
     . "$scripts/scripts/lib/jq.sh"
     umask 077
     mkdir -p "$STORE"
+    # A build that was cut off left its work behind; the installer runs one build at a time.
+    rm -rf -- "$STORE"/build.*
     WORK=$(mktemp -d "$STORE/build.XXXXXXXX")
     BUILDER=
     trap stop_builder EXIT
-    trap 'exit 1' INT TERM
+    trap 'exit 1' HUP INT TERM
     provide_buildkit
     start_builder
     build_image app "$release/.docker/app" --opt target=app --opt build-arg:VITE_REVERB_APP_KEY=journal6

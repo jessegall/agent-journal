@@ -419,12 +419,17 @@ start_install_worker() {
 }
 
 # A step still running when the installer is stopped goes with it, and so does every program it started: the whole
-# process group first, and the children of the worker for a shell that gave it no group.
+# process group first, and the children of the worker for a shell that gave it no group. It gets a few seconds to clean
+# up what it made.
 stop_install_worker() {
-    local worker
+    local worker seconds=0
     worker=$(cat "$INSTALL_WORK/worker" 2> /dev/null) || return 0
     kill -TERM "-$worker" 2> /dev/null || :
     stop_process_tree "$worker"
+    while [ "$seconds" -lt 8 ] && kill -0 "-$worker" 2> /dev/null; do
+        sleep 1
+        seconds=$((seconds + 1))
+    done
     kill -KILL "-$worker" 2> /dev/null || :
     rm -f -- "$INSTALL_WORK/worker"
 }
