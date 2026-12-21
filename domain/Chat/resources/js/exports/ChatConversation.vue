@@ -49,7 +49,6 @@ type Turn = {
     entry: ChatEntryData;
     marks: ChatEntryData[];
     continuesRun: boolean;
-    showsReplyTo: boolean;
     isNewest: boolean;
     showsName: boolean;
     timeLine: string | null;
@@ -97,7 +96,6 @@ const turns = computed(() => {
     const folded: Turn[] = [];
     const now = new Date();
     let previous: ChatEntryData | undefined;
-    let previousMessage: ChatEntryData | undefined;
     let previousSpeaker: ChatEntryData | undefined;
 
     for (const entry of shownEntries.value) {
@@ -112,7 +110,6 @@ const turns = computed(() => {
                 entry,
                 marks: [entry],
                 continuesRun: timeLine === null && isSameAuthorMessage(previous, entry),
-                showsReplyTo: !isOthersMessage(entry) || !isReplyTo(previousMessage, entry),
                 isNewest: entry.id === newestMessageId.value,
                 showsName: isNewSpeaker(previousSpeaker, entry),
                 timeLine,
@@ -120,7 +117,6 @@ const turns = computed(() => {
         }
 
         previous = entry;
-        if (entry.type === "message") previousMessage = entry;
         if (isOthersMessage(entry)) previousSpeaker = entry;
     }
 
@@ -315,10 +311,6 @@ function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEnt
         entry.type === "message" &&
         previous.actorId === entry.actorId
     );
-}
-
-function isReplyTo(previousMessage: ChatEntryData | undefined, entry: ChatEntryData): boolean {
-    return entry.replyTo !== null && previousMessage?.id === entry.replyTo.id;
 }
 
 function landsAnew(id: string): boolean {

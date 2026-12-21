@@ -22,7 +22,6 @@ const props = defineProps<{
         entry: ChatEntryData;
         marks: ChatEntryData[];
         showsName: boolean;
-        showsReplyTo: boolean;
         isNewest: boolean;
     };
     conversation: NonNullable<ChatShowPage["conversation"]>;
@@ -70,7 +69,6 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
                 <ChatMessage
                     :message="entry"
                     :shows-name="false"
-                    :shows-reply-to="turn.showsReplyTo"
                     :is-newest="turn.isNewest"
                     @reply="emit('replyTo', entry)"
                     @quote="emit('quote', entry)"
@@ -91,7 +89,6 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
             <ChatMessage
                 :message="entry"
                 :shows-name="turn.showsName"
-                :shows-reply-to="turn.showsReplyTo"
                 :is-newest="turn.isNewest"
                 @reply="emit('replyTo', entry)"
                 :controls="conversation.messageControls"
