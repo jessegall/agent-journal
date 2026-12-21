@@ -299,14 +299,14 @@ final readonly class HookCall
     }
 
     /**
-     * How much of the account's subscription is used, as the driver reported it when the agent stopped; none at any other
-     * moment, or without a report.
+     * How much of the account's subscription is used, as the driver reported it when the agent stopped or finished a tool;
+     * none at any other moment, or without a report.
      *
      * @return Option<RecordUsageLimitsData>
      */
     public function usageReport(): Option
     {
-        if (! $this->isOf(HookType::StopRequested)) {
+        if (! $this->isOf(HookType::StopRequested) && ! $this->isOf(HookType::ToolFinished)) {
             return new None();
         }
 

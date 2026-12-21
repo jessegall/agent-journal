@@ -33,6 +33,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -282,6 +283,16 @@ final class Account extends RootModel
     public function isOwnedBy(Actor $actor): bool
     {
         return $this->owner_actor_id === $actor->actorId();
+    }
+
+    /**
+     * Whether a driver reported the limits of the account's subscription after the moment.
+     */
+    public function hasUsageReportSince(CarbonInterface $moment): bool
+    {
+        return $this->usage_limits->toCollection()->contains(
+            static fn (UsageLimitData $limit): bool => $limit->reportedAt->isAfter($moment),
+        );
     }
 
     /**

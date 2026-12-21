@@ -123,7 +123,7 @@ install_into_cluster() {
     fi
     print_warnings
     print_text install.running address "$address"
-    print_text install.open_setup address "$(print_setup_address "$address" "$(read_cluster_setup_code "$namespace")")"
+    print_setup "$(print_setup_address "$address" "$(read_cluster_setup_code "$namespace")")"
 }
 
 # The steps beside the progress screen, then the screen that says where the journal answers.
@@ -494,8 +494,14 @@ print_address() {
     echo
     print_text install.running address "$1"
     remote_reach_line "$1"
-    print_text install.open_setup address "$(print_setup_address "$1" "$(read_setting JOURNAL_SETUP_CODE)")"
+    print_setup "$(print_setup_address "$1" "$(read_setting JOURNAL_SETUP_CODE)")"
     print_text install.folder_is folder "$2"
+}
+
+# The address that opens the setup, and the code in it.
+print_setup() {
+    print_text install.open_setup address "$1"
+    print_setup_code_line "$1"
 }
 
 fail() {

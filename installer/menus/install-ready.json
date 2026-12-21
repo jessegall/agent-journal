@@ -25,6 +25,13 @@
         {
             "type": "text",
             "lines": [
+                "{state.setup_code}"
+            ],
+            "look": "plain"
+        },
+        {
+            "type": "text",
+            "lines": [
                 "{state.reach}",
                 "{state.installed_in}",
                 "{state.browser_note}"

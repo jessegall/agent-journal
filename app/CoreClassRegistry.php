@@ -88,6 +88,7 @@ use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Pages\Settings\SystemLogEntryPage;
 use App\Http\Pages\Settings\SystemLogSettingsPage;
 use App\Http\Pages\Setups\FirstAccount\BackupCodesSetupPage;
+use App\Http\Pages\Setups\FirstAccount\CodeSetupPage;
 use App\Http\Pages\Setups\FirstAccount\DoneSetupPage;
 use App\Http\Pages\Setups\FirstAccount\EmailSetupPage;
 use App\Http\Pages\Setups\FirstAccount\ExtraSecuritySetupPage;
@@ -261,6 +262,7 @@ final class CoreClassRegistry
         ServiceLogPage::class,
         DomainSettingsPage::class,
         WelcomeSetupPage::class,
+        CodeSetupPage::class,
         NameSetupPage::class,
         EmailSetupPage::class,
         PasswordSetupPage::class,

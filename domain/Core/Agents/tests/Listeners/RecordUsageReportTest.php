@@ -19,7 +19,7 @@ final class RecordUsageReportTest extends EngineTestCase
 {
     use RecordsNativeChildren;
 
-    public function test_the_limits_a_terminal_reports_are_kept_on_the_account_when_the_turn_ends(): void
+    public function test_the_limits_a_terminal_reports_are_kept_on_the_account_while_it_works_at_most_once_in_five_minutes(): void
     {
         $host = $this->host();
         $runId = $this->runOf($host->actorId, 'claude');
@@ -28,22 +28,30 @@ final class RecordUsageReportTest extends EngineTestCase
         $this->usageReport($runId, 'PreToolUse');
         $this->assertCount(0, $account->refresh()->usage_limits);
 
-        $this->usageReport($runId, 'Stop');
+        $this->usageReport($runId, 'PostToolUse');
 
         $limit = $account->refresh()->usage_limits[0];
 
         $this->assertSame(300, $limit->windowMinutes);
         $this->assertSame(43, $limit->usedPercent);
+
+        $this->usageReport($runId, 'Stop', 50);
+        $this->assertSame(43, $account->refresh()->usage_limits[0]->usedPercent);
+
+        $this->travel(6)->minutes();
+
+        $this->usageReport($runId, 'Stop', 50);
+        $this->assertSame(50, $account->refresh()->usage_limits[0]->usedPercent);
     }
 
     /**
      * Plays a hook call that carries what the relay read from the driver.
      */
-    private function usageReport(string $runId, string $event): void
+    private function usageReport(string $runId, string $event, float $percent = 42.5): void
     {
         $limit = [
             'window_minutes' => 300,
-            'used_percent' => 42.5,
+            'used_percent' => $percent,
             'resets_at' => now()->addHour()->getTimestamp(),
         ];
 

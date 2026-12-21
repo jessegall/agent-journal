@@ -45,8 +45,16 @@ final readonly class SetupCode
         $given = $request->cookie(self::COOKIE);
 
         return $this->code
-            ->filterNot(static fn (string $code): bool => is_string($given) && hash_equals($code, $given))
+            ->filterNot(fn (): bool => is_string($given) && $this->isRight($given))
             ->isEmpty();
+    }
+
+    /**
+     * Whether this is the code of the journal.
+     */
+    public function isRight(string $given): bool
+    {
+        return $this->code->filter(static fn (string $code): bool => hash_equals($code, $given))->isDefined();
     }
 
     /**

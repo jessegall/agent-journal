@@ -499,8 +499,8 @@ keep_port_free() {
 show_ready() {
     local release=$1 values
     values="$(install_progress_file).ready"
-    jq -n --arg address "$2" --arg reach "$3" --arg place "$4" \
-        '{setup_address: $address, reach: $reach, installed_in: $place}' > "$values"
+    jq -n --arg address "$2" --arg code "$(print_setup_code_line "$2")" --arg reach "$3" --arg place "$4" \
+        '{setup_address: $address, setup_code: $code, reach: $reach, installed_in: $place}' > "$values"
     run_screen "$release/installer/menus/install-ready.json" "$values" || :
     jq -r '.build_cache // "keep"' "$values" > "$INSTALL_WORK/build-cache"
     rm -f -- "$values"

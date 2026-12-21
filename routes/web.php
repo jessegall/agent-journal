@@ -28,6 +28,7 @@ use App\Http\Controllers\Setup\CreateFirstUserController;
 use App\Http\Controllers\Setup\EnableTwoStepController;
 use App\Http\Controllers\Setup\OpenSetupController;
 use App\Http\Controllers\Setup\RecordSetupProgressController;
+use App\Http\Controllers\Setup\SaveSetupCodeController;
 use App\Http\Controllers\Setup\SaveSetupEmailController;
 use App\Http\Controllers\Setup\SaveSetupNameController;
 use App\Http\Controllers\SignIn\ConfirmSignInCodeController;
@@ -81,6 +82,11 @@ Route::post('/settings/{setting}/reset', ResetSettingController::class)->middlew
 Route::post('/publications', PublishAgentFilesController::class)->middleware('auth')->name('publications.store');
 
 Route::get('/setup/open/{code}', OpenSetupController::class)->middleware('guest')->defaults(SensitiveRoute::DEFAULT, true)->name('setup.open');
+Route::post('/setup/code', SaveSetupCodeController::class)->middleware([
+    'guest',
+    FirstAccountGuard::class,
+    SignInThrottle::class.':code,code',
+])->defaults(SensitiveRoute::DEFAULT, true)->name('setup.code.store');
 Route::post('/setup/name', SaveSetupNameController::class)->middleware([
     'guest',
     FirstAccountGuard::class,

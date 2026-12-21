@@ -239,6 +239,15 @@ readonly code: string,
 readonly menu: MenuData,
 };
 export type CodeLanguage = 'php' | 'javascript' | 'typescript' | 'vue' | 'python' | 'shell' | 'ruby' | 'go' | 'rust' | 'java' | 'css' | 'html' | 'sql' | 'json' | 'yaml' | 'xml';
+export type CodeSetupPage = {
+codeLabel: string,
+codeHint: string,
+saveHref: string,
+header?: SetupHeaderData,
+layout?: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type CodexIdentity = {
 readonly email: string | null,
 };

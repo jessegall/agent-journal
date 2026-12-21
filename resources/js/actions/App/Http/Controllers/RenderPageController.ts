@@ -691,6 +691,46 @@ RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/code'
+*/
+const RenderPageController34e7b7d1913c462cdd87c0923e797cf5 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController34e7b7d1913c462cdd87c0923e797cf5.url(options),
+    method: 'get',
+})
+
+RenderPageController34e7b7d1913c462cdd87c0923e797cf5.definition = {
+    methods: ["get","head"],
+    url: '/setup/code',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/code'
+*/
+RenderPageController34e7b7d1913c462cdd87c0923e797cf5.url = (options?: RouteQueryOptions) => {
+    return RenderPageController34e7b7d1913c462cdd87c0923e797cf5.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/code'
+*/
+RenderPageController34e7b7d1913c462cdd87c0923e797cf5.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController34e7b7d1913c462cdd87c0923e797cf5.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/code'
+*/
+RenderPageController34e7b7d1913c462cdd87c0923e797cf5.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController34e7b7d1913c462cdd87c0923e797cf5.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/setup/name'
 */
 const RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -6523,6 +6563,7 @@ const RenderPageController = {
     '/settings/services/{container}': RenderPageController9ee0978c9db311c9c9a8656f9b107ee0,
     '/settings/domains/{domain}': RenderPageControllerc71c89bc6f341ca499062e6df553db86,
     '/setup': RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90,
+    '/setup/code': RenderPageController34e7b7d1913c462cdd87c0923e797cf5,
     '/setup/name': RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6,
     '/setup/email': RenderPageControllera55846d5f1003aa669ae414d7c4b0097,
     '/setup/password': RenderPageControllerf5df850eb43cc00fb8411aaef04f16b0,
