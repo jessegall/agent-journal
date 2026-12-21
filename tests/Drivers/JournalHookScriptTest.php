@@ -237,6 +237,59 @@ final class JournalHookScriptTest extends EngineTestCase
         return $this->relay($reply, $hookType, $payload, checkout: $this->checkout);
     }
 
+    public function test_a_tool_is_reported_with_what_the_agent_wrote_before_it_also_when_the_transcript_is_late(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-transcript-'.Str::random(8);
+        $transcript = "{$folder}/transcript.jsonl";
+
+        File::ensureDirectoryExists($folder);
+        File::put($transcript, '');
+
+        $line = static fn (array $content): string => json_encode([
+            'type' => 'assistant',
+            'uuid' => 'line-1',
+            'message' => [
+                'id' => 'answer-1',
+                'content' => [$content],
+            ],
+        ], JSON_THROW_ON_ERROR);
+
+        File::put("{$folder}/late.jsonl", implode("\n", [
+            $line([
+                'type' => 'text',
+                'text' => 'I look.',
+            ]),
+            $line([
+                'type' => 'tool_use',
+                'id' => 'tool-1',
+            ]),
+            '',
+        ]));
+
+        $writer = Process::start(['sh', '-c', 'sleep 0.2; cat "$1" >> "$2"', 'sh', "{$folder}/late.jsonl", $transcript]);
+
+        $payload = json_encode([
+            'hook_event_name' => 'PreToolUse',
+            'tool_use_id' => 'tool-1',
+            'transcript_path' => $transcript,
+        ], JSON_THROW_ON_ERROR);
+
+        $this->relay(['exitCode' => 0], 'PreToolUse', $payload, "{$folder}/received.json");
+
+        $writer->wait();
+
+        $received = File::json("{$folder}/received.json");
+
+        File::deleteDirectory($folder);
+
+        $text = [
+            'id' => 'line-1',
+            'text' => 'I look.',
+        ];
+
+        $this->assertSame([$text], $received['journal_texts']);
+    }
+
     /**
      * The tokens the hook reports for the transcript; none when it found none.
      *

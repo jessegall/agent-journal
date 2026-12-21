@@ -65,7 +65,7 @@ return [
     'add_account_dialog.of_providers.send_code_label' => 'Connect',
     'add_account_dialog.of_providers.sign_in_step_line' => 'The sign-in page opened in a new tab.',
     'add_account_dialog.of_providers.sign_in_step_title' => 'Sign in',
-    'add_account_dialog.of_providers.starting_text' => 'Starting the sign-in…',
+    'add_account_dialog.of_providers.starting_text' => 'Starting the sign-in… Right after an update this can take a minute.',
     'add_account_dialog.of_providers.title' => 'Add an account',
     'add_account_dialog.of_providers.try_again_label' => 'Try again',
     'add_account_dialog.of_providers.waiting_text' => 'Waiting for the sign-in to finish',

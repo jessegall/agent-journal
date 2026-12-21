@@ -50,6 +50,19 @@ describe("update bar", () => {
         expect(view.find("[aria-label='Hide this notice']").exists()).toBe(false);
     });
 
+    it("offers to load the page anew once the update it followed is done, and not on a page loaded after it", async () => {
+        const followed = mount(UpdateBar, { props: { bar: bar({}) } });
+
+        await followed.setProps({ bar: bar({ status: "done" }) });
+        await followed.get("[data-update-reload]").trigger("click");
+
+        expect(followed.emitted("reload")).toHaveLength(1);
+
+        const loadedAfter = mount(UpdateBar, { props: { bar: bar({ status: "done" }) } });
+
+        expect(loadedAfter.find("[data-update-reload]").exists()).toBe(false);
+    });
+
     it("hides a failed update's bar when it is closed", async () => {
         const view = mount(UpdateBar, {
             props: { bar: bar({ status: "failed", stepNumber: 0 }) },

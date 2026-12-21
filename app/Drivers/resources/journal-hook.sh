@@ -172,9 +172,24 @@ add_context_usage() {
     [ -f "$reader" ] || return 0
     transcript=$(jq -r '.transcript_path // empty' "$1" 2> /dev/null) || return 0
     [ -n "$transcript" ] && [ -f "$transcript" ] || return 0
+    await_tool_line "$1" "$transcript"
     tokens=$(tail -c 262144 "$transcript" | tail -n 100 | jq -cR 'fromjson? // empty' | jq -s -f "$reader" 2> /dev/null) || return 0
     [ -n "$tokens" ] || return 0
     jq --argjson usage "$tokens" "$CONTEXT_MERGE" "$1" > "$1.measured" && mv "$1.measured" "$1"
+}
+
+# A driver writes the line of a tool in its transcript about when it asks for the tool, after what the agent wrote before
+# it: half a second is given for that line, so what the agent wrote is not missed. A subagent writes in a transcript of
+# its own.
+await_tool_line() {
+    local tool_use attempt=0
+    tool_use=$(jq -r 'select(.hook_event_name == "PreToolUse" and (.agent_id | not)) | .tool_use_id // empty' "$1" 2> /dev/null) || return 0
+    [ -n "$tool_use" ] || return 0
+    until tail -c 262144 "$2" | grep -qF -- "$tool_use"; do
+        attempt=$((attempt + 1))
+        [ "$attempt" -lt 10 ] || return 0
+        sleep 0.05
+    done
 }
 
 # A driver that reports its context and its limits elsewhere, such as Claude in its status line, leaves them in a file

@@ -59,11 +59,14 @@ describe("the update bar above every page", () => {
     });
 
     it("loads the page anew from the bar of a finished update", async () => {
-        props.updateBar = bar("done");
+        props.updateBar = bar("working");
 
         const reload = vi.spyOn(versionReloader, "reload").mockImplementation(() => undefined);
         const shown = mount(AppUpdateBar);
         reload.mockClear();
+
+        props.updateBar = bar("done");
+        await shown.vm.$nextTick();
 
         await shown.get("[data-update-reload]").trigger("click");
 

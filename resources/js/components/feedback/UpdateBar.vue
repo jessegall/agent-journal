@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -36,6 +36,7 @@ const TICK_MILLISECONDS = 1000;
 // ----------[ State ]----------
 
 const isHidden = ref(false);
+const hasSeenWork = ref(false);
 const now = ref(Date.now());
 const timer = ref<number | null>(null);
 
@@ -59,6 +60,13 @@ const elapsed = computed(() => {
     return runTime(milliseconds);
 });
 
+// A page that was loaded after the update shows the new version already.
+const isReloadOffered = computed(() => props.bar.status === "done" && hasSeenWork.value);
+
+// ----------[ Watchers ]----------
+
+watchEffect(noteWork);
+
 // ----------[ Lifecycle ]----------
 
 onMounted(() => {
@@ -73,6 +81,10 @@ onBeforeUnmount(() => {
 
 function tick(): void {
     now.value = Date.now();
+}
+
+function noteWork(): void {
+    if (isWorking.value) hasSeenWork.value = true;
 }
 
 function hide(): void {
@@ -125,7 +137,7 @@ function barClass(number: number): string {
             <template v-if="bar.logAction">
                 <PageActionButton :action="bar.logAction" class="flex-none" />
             </template>
-            <template v-if="bar.status === 'done'">
+            <template v-if="isReloadOffered">
                 <GhostButton size="small" class="flex-none" data-update-reload @click="emit('reload')">
                     {{ bar.reloadLabel }}
                 </GhostButton>

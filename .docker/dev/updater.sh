@@ -60,12 +60,19 @@ run_update() {
     if php artisan migrate --force > "$updates/last.log" 2>&1; then
         printf '%s\n' "$newest" > .installed-commit
         installed=$newest
+        build_agent_images
     else
         result=failed
         step=install
     fi
     write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$newest" "$(date +%s)"
     notify_update
+}
+
+# Has the agent images built in the background, so a sign-in or a first start finds them ready; a failed start only means
+# they build when first needed.
+build_agent_images() {
+    php artisan agent-images:build > /dev/null 2>&1 || :
 }
 
 # Notifies the journal that the update status changed, so every open page shows it.

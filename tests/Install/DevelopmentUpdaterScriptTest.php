@@ -78,6 +78,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->assertArrayHasKey('finished', $status);
         $this->assertFileDoesNotExist("{$this->folder}/storage/installation/updates/request");
         $this->assertContains('artisan migrate --force', $this->phpCalls());
+        $this->assertContains('artisan agent-images:build', $this->phpCalls());
     }
 
     public function test_a_failed_migration_keeps_the_installed_commit_and_reports_the_failure(): void

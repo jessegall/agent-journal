@@ -8931,6 +8931,27 @@
                 }
             ]
         },
+        "journal": {
+            "spellings": [],
+            "rules": [
+                {
+                    "subcommands": [
+                        "panic"
+                    ],
+                    "actions": [
+                        "process_control"
+                    ],
+                    "options": [],
+                    "operands": {
+                        "slots": 1,
+                        "isLastRepeating": true,
+                        "minimum": 0
+                    },
+                    "endsOptionsAtDoubleDash": false,
+                    "acceptsNumericOptions": false
+                }
+            ]
+        },
         "gh": {
             "spellings": [],
             "rules": [
