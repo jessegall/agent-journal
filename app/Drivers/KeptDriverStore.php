@@ -52,6 +52,7 @@ final readonly class KeptDriverStore
      * The driver as it was kept.
      *
      * @param  array<string, mixed>  $kept
+     * @return KeptDriverData
      */
     private static function driverOf(array $kept): KeptDriverData
     {

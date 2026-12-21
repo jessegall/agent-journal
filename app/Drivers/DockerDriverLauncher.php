@@ -367,6 +367,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
      * The id of the provider's image; one that is not built yet is refused, with its build queued.
      *
      * @throws DriverImagePreparing
+     * @return string
      */
     private function preparedProviderImageOf(AccountProvider $provider): string
     {

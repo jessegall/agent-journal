@@ -254,6 +254,7 @@ final class ShellLineStateTest extends EngineTestCase
      * @param  string  $toolCallId
      * @param  string  $command
      * @param  array<string, mixed>  $payload
+     * @return HookResponse
      */
     private function shellRequestOf(
         string $actorId,

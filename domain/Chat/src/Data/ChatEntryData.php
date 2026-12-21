@@ -239,6 +239,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * The chat entry of a record, drawn as the card its domain makes.
      *
      * @param  Option<string>  $panelHref
+     * @return self
      */
     public static function ofCard(
         string $id,

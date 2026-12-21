@@ -58,6 +58,7 @@ final class ToolListNoticeTest extends EngineTestCase
      * Sends the request as the run and gives the whole answer, whether it came as a stream or not.
      *
      * @param  array<string, mixed>  $params
+     * @return string
      */
     private function ask(string $method, array $params = []): string
     {

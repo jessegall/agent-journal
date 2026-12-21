@@ -37,6 +37,7 @@ final class ChatRootStateTest extends EngineTestCase
      * The request for the tool that starts a chat, as the driver reports it.
      *
      * @param  array<string, string>  $payload
+     * @return HookCall
      */
     private static function startOfChat(array $payload): HookCall
     {

@@ -216,6 +216,7 @@ final class TasksRootState extends ActorState
      * Whether the holder a task has is this agent.
      *
      * @param  Option<string>  $holderId
+     * @return bool
      */
     private function isOwn(Option $holderId): bool
     {

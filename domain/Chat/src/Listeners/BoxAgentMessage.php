@@ -119,6 +119,7 @@ final readonly class BoxAgentMessage
 
     /**
      * @param  list<string>  $actorIds
+     * @return bool
      */
     private function hasUser(array $actorIds): bool
     {

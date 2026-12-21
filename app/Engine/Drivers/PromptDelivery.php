@@ -32,6 +32,7 @@ final readonly class PromptDelivery
      * A delivery of which only the moment the prompt is handed over is followed.
      *
      * @param  Closure(): void  $begin
+     * @return self
      */
     public static function begunBy(Closure $begin): self
     {
