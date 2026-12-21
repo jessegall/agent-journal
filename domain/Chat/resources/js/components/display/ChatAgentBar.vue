@@ -78,7 +78,7 @@ function queueNew(activities: ChatAgentActivityData[]): void {
 
 <template>
     <div class="flex h-6 min-w-0 flex-1 items-center" data-chat-agent-bar>
-        <div class="flex min-w-0 flex-1 items-baseline gap-2.5 overflow-hidden" data-running-command>
+        <div class="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden" data-running-command>
             <StateBadge
                 role="status"
                 class="w-16 flex-none"
@@ -91,7 +91,7 @@ function queueNew(activities: ChatAgentActivityData[]): void {
                 <template v-if="command">
                     <span
                         :key="command.key"
-                        class="min-w-0 truncate font-mono text-small font-medium text-text-4/80"
+                        class="min-w-0 truncate font-mono text-meta font-medium text-text-4/80"
                         data-chat-activity-line
                     >
                         <span data-chat-activity-title>{{ command.title }}</span>
