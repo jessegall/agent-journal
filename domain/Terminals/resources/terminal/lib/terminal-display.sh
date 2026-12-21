@@ -170,10 +170,31 @@ read_keys() {
     done
 }
 
-# Ends the driver when it still runs, such as after its terminal closed, so none goes on unseen.
+# Ends the driver when it still runs, such as after its terminal closed, so none goes on unseen. The script command waits
+# for a driver that outlives its terminal, so the driver is told itself.
 stop_driver() {
-    [ -s "$1/driver" ] && kill -TERM "$(cat "$1/driver")" 2>/dev/null
+    local program
+    [ -s "$1/driver" ] && kill -0 "$(cat "$1/driver")" 2>/dev/null || return 0
+    if [ -s "$1/wrapper" ]; then
+        for program in $(processes_under "$(cat "$1/wrapper")"); do
+            kill -TERM "$program" 2>/dev/null
+        done
+    fi
+    kill -TERM "$(cat "$1/driver")" 2>/dev/null
     return 0
+}
+
+# Every process the given one started, and those they started.
+processes_under() {
+    ps -axo pid=,ppid= 2>/dev/null | awk -v root="$1" '
+        { parent[$1] = $2 }
+        END {
+            for (pid in parent) {
+                above = parent[pid]
+                while (above in parent && above != root) above = parent[above]
+                if (above == root) print pid
+            }
+        }'
 }
 
 # Stops the driver once the waiter found the journal ended its chat, so the journal command can show why.
