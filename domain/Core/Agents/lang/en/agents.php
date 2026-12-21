@@ -290,9 +290,12 @@ return [
     'settings.reply_within.unit' => 'steps',
     'settings.unit' => 'steps',
 
-    // ----------[ Subagent Status ]----------
+    // ----------[ Subagent Menu ]----------
 
     'subagent_menu.dismiss' => 'Dismiss',
+
+    // ----------[ Subagent Status ]----------
+
     'subagent_status.label.finished' => 'Finished',
     'subagent_status.label.interrupted' => 'Interrupted',
     'subagent_status.label.running' => 'Running',
