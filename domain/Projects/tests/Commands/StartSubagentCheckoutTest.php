@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
@@ -12,10 +13,18 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
+use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
+use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\CheckoutRole;
@@ -25,6 +34,7 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectCheckoutAssigned;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\WorktreeLayout;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
@@ -157,6 +167,63 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $this->expectExceptionObject(ProjectRefused::noCheckout());
 
         $this->createCheckout($runId, $child, $inboxId, DispatchMode::Direct);
+    }
+
+    public function test_a_subagent_of_a_terminal_gets_its_own_copy_of_the_project_of_the_chat(): void
+    {
+        $user = $this->actor();
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+
+        $this->app->instance(DockerService::class, $docker);
+        $this->printCommit($docker, self::COMMIT);
+
+        $child = $this->childActor();
+        $inboxId = $this->assignmentInbox($child);
+        $this->createCheckout($this->terminalRunOn($user, $project), $child, $inboxId, DispatchMode::Direct);
+
+        $copy = ProjectCheckout::query()->activeOf($child->actorId())->firstOrFail();
+
+        $this->assertSame($project->id, $copy->project_id);
+        $this->assertSame(FolderMode::Worktree, $copy->mode);
+        $this->assertSame(self::COMMIT, $copy->start_commit->get());
+        $this->assertDatabaseMissing('project_checkouts', ['actor_id' => $user->actorId()]);
+    }
+
+    public function test_a_terminal_hears_who_can_share_a_folder_agents_cannot_reach(): void
+    {
+        $user = $this->actor();
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
+        $project = Project::query()->findOrFail($created->id);
+        $child = $this->childActor();
+        $runId = $this->terminalRunOn($user, $project);
+
+        $refusal = ProjectRefused::folderNotShared($project);
+
+        $this->assertStringContainsString(route('projects.show', $project->id), $refusal->getMessage());
+        $this->expectExceptionObject($refusal);
+
+        $this->createCheckout($runId, $child, $this->assignmentInbox($child), DispatchMode::Direct);
+    }
+
+    /**
+     * A run in a terminal of the actor, in a chat that is linked to the project.
+     */
+    private function terminalRunOn(Actor $actor, Project $project): string
+    {
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $inbox = RecordReference::to(Inbox::class, $chat->id);
+
+        $this->dispatch(new CreateLinkCommand($inbox->toText(), RecordReference::to(Project::class, $project->id)->toText()));
+
+        return $this->dispatch(new CreateDriverRunCommand(
+            $actor->actorId(),
+            $chat->id,
+            DriverRun::hashOf('terminal'),
+            TerminalDriver::class,
+            DriverRunType::Terminal,
+            workingFolder: new Some('/Users/ada/atlas'),
+        ))->id;
     }
 
     public function test_a_subagent_of_a_run_without_a_project_only_reads_and_gets_no_folder(): void

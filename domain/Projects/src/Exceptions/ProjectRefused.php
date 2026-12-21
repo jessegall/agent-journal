@@ -7,6 +7,7 @@ namespace Domain\Projects\Exceptions;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Projects\Models\Project;
 use Illuminate\Support\Number;
 use Throwable;
 
@@ -221,6 +222,18 @@ final class ProjectRefused extends DomainRefusal
     public static function noCheckout(): self
     {
         return new self('project.no_checkout', __('projects.refused.no_checkout'));
+    }
+
+    /**
+     * The refusal of a subagent of a terminal while agents cannot reach the folder of its project, with where the user
+     * gives them access.
+     */
+    public static function folderNotShared(Project $project): self
+    {
+        return new self('project.folder_not_shared', __('projects.refused.folder_not_shared', [
+            'project' => $project->name,
+            'address' => route('projects.show', $project->id),
+        ]));
     }
 
     /**

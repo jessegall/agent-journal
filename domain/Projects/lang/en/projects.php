@@ -486,6 +486,7 @@ return [
     'refused.link_code_refused' => 'This link has expired or was already used. Create a new one on the project page.',
     'refused.loss_needs_user' => 'This project has unsaved work that would be lost. Review and confirm the delete on the project page.',
     'refused.machine_offline' => 'The computer with this folder is offline. Turn it on and try again.',
+    'refused.folder_not_shared' => 'Subagents of the journal work in a container and cannot reach the folder of :project. Only your user can share it: ask them to open :address and connect the folder, then dispatch again. Until then do the work yourself.',
     'refused.no_checkout' => 'A subagent works in your project folder, and this turn has none. Choose a project with project_checkouts_create, then dispatch in your next turn.',
     'refused.no_git' => 'This folder is not a Git repository, so it cannot be copied separately. Run git init and make a first commit, or use the project folder.',
     'refused.not_linked' => 'No folder on your machine is linked yet.',
