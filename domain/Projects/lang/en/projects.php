@@ -197,7 +197,7 @@ return [
 
     'folder_matches.count_line_of.1_folder_below' => '1 folder below :home',
     'folder_matches.count_line_of.folders_below' => ':count folders below :home',
-    'folder_matches.no_match_text' => 'No folder below :home matches ":words".',
+    'folder_matches.no_match_text' => 'No matches for ":words" in :home',
 
     // ----------[ Folder Mode ]----------
 
@@ -323,7 +323,7 @@ return [
 
     // ----------[ Operation ]----------
 
-    'operation.waiting_for_server' => 'Waiting for the server to release the folder.',
+    'operation.waiting_for_server' => 'Waiting for folder release',
 
     // ----------[ Overview ]----------
 
@@ -612,8 +612,8 @@ return [
 
     // ----------[ Storage Work Waiting ]----------
 
-    'storage_work_waiting.for_running_work' => 'Waiting for other work in this folder to finish.',
-    'storage_work_waiting.for_writer' => 'Waiting for :name to finish working in this folder.',
+    'storage_work_waiting.for_running_work' => 'Waiting for folder work to finish',
+    'storage_work_waiting.for_writer' => 'Waiting for :name to finish',
 
     // ----------[ Terminal Texts ]----------
 
