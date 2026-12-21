@@ -133,10 +133,10 @@ return [
     'frontend.display.terminal_panel.show' => 'Show',
     'frontend.display.terminal_panel.with_output' => 'With output',
     'frontend.dock.dock_back' => 'Dock back',
-    'frontend.dock.output' => 'What it printed',
+    'frontend.dock.output' => 'Output',
     'frontend.dock.docked' => ':count docked',
     'frontend.dock.finished' => ':count finished',
-    'frontend.dock.waiting' => '{1} :count waits for you|[2,*] :count wait for you',
+    'frontend.dock.waiting' => ':count waiting',
     'frontend.dock.resize' => 'Resize',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
     'frontend.exports.conversation.to_newest' => 'Newest message',
@@ -288,8 +288,8 @@ return [
     'dock.from_label' => 'From: :chat',
     'dock.label' => 'Dock',
     'dock.open_label' => 'Open',
-    'dock.pin_label' => 'Keep it here',
-    'dock.unpin_label' => 'Stop keeping it here',
+    'dock.pin_label' => 'Pin',
+    'dock.unpin_label' => 'Unpin',
     'dock.window_label' => 'Undock',
 
     // ----------[ Dock Form ]----------
