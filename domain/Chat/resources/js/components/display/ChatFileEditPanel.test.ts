@@ -12,27 +12,31 @@ vi.mock("@inertiajs/vue3", async (importOriginal) => ({
 const { default: ChatFileEditPanel } = await import("./ChatFileEditPanel.vue");
 const { menuHosted } = await import("@shared/testing/pageActionHost");
 const { choosePanelView, panelHosted, panelViewOptions } = await import("@shared/testing/panelHost");
-import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
+import type { ChatEditedFileData, ChatPanelData } from "@generated/types/chat";
 
 const panel: ChatPanelData = {
     key: "edits",
     emptyNotice: { icon: "file", title: "No files changed yet", text: "Files show here" },
     endedNotice: null,
 };
-const entries = Array.from({ length: 8 }, (_, index) => ({ type: "add", text: `line ${index}` }));
-const edit: ChatFileEditData = {
-    key: "c1",
-    change: {
-        path: "/app/notes.md",
-        copy: null,
-        added: 8,
-        removed: 0,
-        entries,
-    },
-    isLong: true,
-    shownLines: 5,
-    showAllLabel: "Show all 8 lines",
-    showFewerLabel: "Show fewer lines",
+const file: ChatEditedFileData = {
+    path: "/app/notes.md",
+    added: 1,
+    removed: 1,
+    edits: [{
+        key: "c1",
+        change: {
+            path: "/app/notes.md",
+            copy: null,
+            added: 1,
+            removed: 1,
+            entries: [
+                { type: "context", text: "kept" },
+                { type: "add", text: "added" },
+                { type: "del", text: "removed" },
+            ],
+        },
+    }],
     contextMenu: { mark: "chat.changed-file/i1:c1" },
 };
 
@@ -45,35 +49,38 @@ describe("ChatFileEditPanel", () => {
 
     it("puts its view options in the panel's menu, applies a choice at once and keeps it in the browser", async () => {
         const view = mount(menuHosted(panelHosted(ChatFileEditPanel)), {
-            props: { panel, items: [edit] },
+            props: { panel, items: [file] },
             attachTo: document.body,
         });
         await flushPromises();
 
         expect(panelViewOptions()).toHaveLength(2);
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(5);
+        expect(view.get("[data-chat-edited-file] [aria-expanded]").attributes("aria-expanded")).toBe("false");
+        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(0);
 
-        choosePanelView("all");
-        choosePanelView("flush");
+        choosePanelView("open");
         await flushPromises();
+        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(2);
 
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
-        expect(view.get("[data-chat-file-edit]").classes()).not.toContain("rounded-md");
-        expect(window.localStorage.getItem("chat-panel-length:edits")).toBe("all");
-        expect(window.localStorage.getItem("chat-panel-look:edits")).toBe("flush");
+        choosePanelView("whole");
+        await flushPromises();
+        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(3);
+        expect(window.localStorage.getItem("chat-file-edits:panel:opening")).toBe("open");
+        expect(window.localStorage.getItem("chat-file-edits:panel:lines")).toBe("whole");
 
         view.unmount();
     });
 
     it("opens with the choices the viewer kept", async () => {
-        window.localStorage.setItem("chat-panel-length:edits", "all");
+        window.localStorage.setItem("chat-file-edits:panel:opening", "open");
+        window.localStorage.setItem("chat-file-edits:panel:lines", "whole");
         const view = mount(menuHosted(panelHosted(ChatFileEditPanel)), {
-            props: { panel, items: [edit] },
+            props: { panel, items: [file] },
             attachTo: document.body,
         });
         await flushPromises();
 
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
+        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(3);
 
         view.unmount();
     });

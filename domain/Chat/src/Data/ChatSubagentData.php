@@ -34,7 +34,7 @@ final class ChatSubagentData extends JournalData
      * @param  list<SubagentLogLineData>  $log  the newest first
      * @param  list<SubagentLineData>  $messages  the first written first
      * @param  list<SubagentActivityData>  $activity  the newest first
-     * @param  list<SubagentFileData>  $files
+     * @param  list<ChatEditedFileData>  $files
      */
     public function __construct(
         public readonly string $key,
@@ -54,7 +54,7 @@ final class ChatSubagentData extends JournalData
         public readonly array $messages,
         #[DataCollectionOf(SubagentActivityData::class)]
         public readonly array $activity,
-        #[DataCollectionOf(SubagentFileData::class)]
+        #[DataCollectionOf(ChatEditedFileData::class)]
         public readonly array $files,
     ) {}
 }

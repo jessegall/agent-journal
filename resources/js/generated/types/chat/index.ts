@@ -178,6 +178,13 @@ readonly items: DockItemData[],
 readonly label: string,
 readonly closeFinished: PageActionData | null,
 };
+export type ChatEditedFileData = {
+readonly path: string,
+readonly added: number,
+readonly removed: number,
+readonly edits: ChatFileEditData[],
+readonly contextMenu: MenuReferenceData | null,
+};
 export type ChatEntryData = {
 contextMenu: MenuReferenceData | null,
 readonly id: string,
@@ -233,14 +240,9 @@ readonly entries: FileChangeEntryData[],
 export type ChatFileEditData = {
 readonly key: string,
 readonly change: ChatFileChangeData,
-readonly isLong: boolean,
-readonly shownLines: number,
-readonly showAllLabel: string,
-readonly showFewerLabel: string,
-readonly contextMenu: MenuReferenceData | null,
 };
 export type ChatFileEditsPage = {
-items: ChatFileEditData[],
+items: ChatEditedFileData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout?: ChatLayoutData,
@@ -499,7 +501,7 @@ readonly records: PanelItemData[],
 readonly log: SubagentLogLineData[],
 readonly messages: SubagentLineData[],
 readonly activity: SubagentActivityData[],
-readonly files: SubagentFileData[],
+readonly files: ChatEditedFileData[],
 };
 export type ChatSubagentPage = {
 subagent?: ChatSubagentData,
@@ -976,12 +978,6 @@ readonly command: ChatTerminalLineData | null,
 readonly failure: string | null,
 readonly startedAt: string,
 readonly finishedAt: string | null,
-};
-export type SubagentFileData = {
-readonly path: string,
-readonly added: number,
-readonly removed: number,
-readonly edits: ChatFileEditData[],
 };
 export type SubagentLineData = {
 readonly key: string,
