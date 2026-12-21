@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Support;
+
+use App\Engine\Domains\ModelQuery;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Http\Filters\WhoseTasks;
+use Domain\Tasks\Models\Task;
+
+/**
+ * Finds tasks by who has them, as seen by one actor: its own, those of its subagents, or all others.
+ */
+final readonly class TaskHolderReader
+{
+    public function __construct(private AgentsApi $agents) {}
+
+    /**
+     * The tasks of those the actor asks for.
+     *
+     * @param  string  $actorId
+     * @param  WhoseTasks  $whose
+     * @return ModelQuery<Task>
+     */
+    public function tasksFor(string $actorId, WhoseTasks $whose): ModelQuery
+    {
+        return match ($whose) {
+            WhoseTasks::Own => Task::query()->heldBy($actorId),
+            WhoseTasks::Subagents => Task::query()->heldBy(...$this->actorIdsOf(AgentFilters::below($actorId))),
+            WhoseTasks::Others => Task::query()->notHeldBy(
+                $actorId,
+                ...$this->actorIdsOf(AgentFilters::below($actorId)),
+            ),
+        };
+    }
+
+    /**
+     * What the agent that started the actor works on now, the lowest number first.
+     *
+     * @param  string  $actorId
+     * @return ModelQuery<Task>
+     */
+    public function startedByParentOf(string $actorId): ModelQuery
+    {
+        return Task::query()
+            ->heldBy(...$this->actorIdsOf(AgentFilters::parentOf($actorId)))
+            ->withStatuses(TaskStatus::Started)
+            ->lowestNumberFirst();
+    }
+
+    /**
+     * The actors the agents are.
+     *
+     * @return list<string>
+     */
+    private function actorIdsOf(AgentFilters $filters): array
+    {
+        return $this->agents->findMany($filters)
+            ->map(static fn (AgentContract $agent): string => $agent->actorId)
+            ->values()
+            ->all();
+    }
+}

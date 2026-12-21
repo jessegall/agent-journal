@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Mcp\IndexTool;
 use Domain\Tasks\Http\Filters\TaskListFilter;
+use Domain\Tasks\Http\Filters\WhoseTasks;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\TaskHolderReader;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Request;
@@ -21,10 +25,28 @@ use Override;
 #[Description('tasks.mcp.tools.index.description')]
 final class IndexTasksTool extends IndexTool
 {
+    public function __construct(private readonly CurrentActor $current, private readonly TaskHolderReader $holders) {}
+
+    #[Override]
+    protected function arguments(JsonSchema $schema): array
+    {
+        return [
+            'whose' => $schema->string()
+                ->enum(WhoseTasks::class)
+                ->description(__('tasks.mcp.tools.index.whose.description')),
+        ];
+    }
+
     #[Override]
     protected function query(Request $request): Builder
     {
-        return Task::query()->newestNumberFirst();
+        $whose = $request->enum('whose', WhoseTasks::class) ?? WhoseTasks::Own;
+
+        $tasks = $request->has('number')
+            ? Task::query()
+            : $this->holders->tasksFor($this->current->actor()->actorId(), $whose);
+
+        return $tasks->with('holder')->newestNumberFirst();
     }
 
     #[Override]
@@ -33,6 +55,7 @@ final class IndexTasksTool extends IndexTool
         return [
             'title' => $record->title,
             'status' => $record->status->value,
+            'holder' => $record->holderName(),
             'priority' => $record->priority,
             'complexity' => $record->complexity->getOrElse(null),
         ];

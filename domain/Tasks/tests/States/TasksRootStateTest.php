@@ -12,7 +12,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -30,7 +30,7 @@ use Tests\Support\EngineTestCase;
 #[StateTest(TasksRootState::class)]
 final class TasksRootStateTest extends EngineTestCase
 {
-    use SeedsAccounts;
+    use SeedsAssignments;
 
     public function test_a_stop_with_a_task_started_is_refused_once_and_then_passes(): void
     {
@@ -91,6 +91,51 @@ final class TasksRootStateTest extends EngineTestCase
         $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($open->id)->status);
     }
 
+    public function test_a_task_that_changed_hands_is_not_started_by_itself(): void
+    {
+        $agent = $this->agentWithStartedTask();
+        $open = $this->taskOf($agent, 'Write the docs');
+
+        $this->finishStartedTaskOf($agent);
+
+        Task::query()->whereKey($open->id)->update(['holder_actor_id' => null]);
+
+        $this->assertSame('', $this->linesAfter($agent, ToolType::Journal));
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($open->id)->status);
+    }
+
+    public function test_a_change_of_a_finished_task_starts_no_other(): void
+    {
+        $agent = $this->agentWithStartedTask();
+        $finished = Task::query()->heldBy($agent->actorId())->sole();
+
+        $this->finishStartedTaskOf($agent);
+        $this->linesAfter($agent, ToolType::Journal);
+
+        $open = $this->taskOf($agent, 'Write the docs');
+
+        $this->dispatch(new UpdateTaskCommand($finished->id, UpdateTaskData::new(outcome: 'Fixed.')));
+
+        $this->assertSame('', $this->linesAfter($agent, ToolType::Journal));
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($open->id)->status);
+    }
+
+    public function test_a_parent_that_finishes_a_task_of_its_subagent_is_handed_none_itself(): void
+    {
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+
+        $own = $this->taskOf($parent, 'Write the docs');
+        $task = $this->taskOf($child, 'Fix the socket');
+        $finish = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed));
+
+        $this->asActor($parent, fn () => $this->dispatch($finish));
+
+        $this->assertSame('', $this->linesAfter($parent, ToolType::Journal));
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($own->id)->status);
+    }
+
     public function test_an_agent_is_asked_for_a_log_line_after_enough_edits_and_held_when_it_writes_none(): void
     {
         $agent = $this->agentWithStartedTask();
@@ -110,7 +155,7 @@ final class TasksRootStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Write)->decision);
         $this->assertNotSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Shell)->decision);
 
-        $task = Task::query()->ownedBy($agent->actorId())->sole();
+        $task = Task::query()->heldBy($agent->actorId())->sole();
 
         $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: 'Halfway.')));
 
@@ -160,7 +205,7 @@ final class TasksRootStateTest extends EngineTestCase
      */
     private function finishStartedTaskOf(Actor $agent): void
     {
-        $started = Task::query()->ownedBy($agent->actorId())->startedLowestNumberFirst()->firstOrFail();
+        $started = Task::query()->heldBy($agent->actorId())->startedLowestNumberFirst()->firstOrFail();
 
         $this->dispatch(new UpdateTaskCommand($started->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed)));
     }

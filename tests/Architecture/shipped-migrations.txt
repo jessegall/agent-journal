@@ -257,4 +257,8 @@ dc06976294c418033841f5c2e2e6f782d272dadb 2026_12_31_370000_create_chat_pins_tabl
 d02df71f4d0c3b52a32b3f999e881a614b33ada4 2026_12_31_370100_add_the_place_of_the_quote_to_comments_table.php
 6ec5588adf087508e735062b24094b40bcb675a8 2026_12_31_370200_create_comment_receipts_table.php
 9a6f3d2884b8f280c4375b72d1f6e6e82952189a 2026_12_31_380000_keep_one_import_per_branch_and_commit.php
+<<<<<<< HEAD
 31a3667dc937b2fe4da1d883c51b21ddc833ad99 2026_12_31_400000_create_agent_starts_table.php
+=======
+fb0a2ebb7173cfef4a550bf4007c49e5ff3c23ca 2026_12_31_430000_give_every_task_a_holder.php
+>>>>>>> aa19521416

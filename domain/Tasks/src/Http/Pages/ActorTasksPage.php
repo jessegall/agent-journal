@@ -16,11 +16,11 @@ use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The tasks of one actor, such as an agent, whose id the route names.
+ * The tasks one actor has, such as an agent, whose id the route names.
  */
 #[TypeScript]
 #[Route('/tasks/actors/{actor}', 'tasks.actor')]
-#[Scoped(Task::class, 'ownedBy', new RouteValue('actor'))]
+#[Scoped(Task::class, 'heldBy', new RouteValue('actor'))]
 final class ActorTasksPage extends TasksPageLayout
 {
     #[Hidden, FromContainer(ActorPathResolver::class)]

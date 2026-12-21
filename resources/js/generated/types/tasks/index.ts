@@ -168,6 +168,8 @@ readonly badge: BadgeData | null,
 export type TaskResource = {
 readonly id: string,
 readonly actorId: string,
+readonly holderActorId: string | null,
+readonly needsHolder: boolean,
 readonly number: number,
 readonly title: string,
 readonly brief: string | null,
@@ -244,3 +246,4 @@ readonly outcome?: string,
 readonly priority?: number,
 readonly complexity?: number,
 };
+export type WhoseTasks = 'own' | 'subagents' | 'others';

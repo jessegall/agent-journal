@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Domain\Tasks\Models\Task;
 
 /**
  * Thrown when a change to a task is refused.
@@ -20,5 +21,55 @@ final class TaskRefused extends DomainRefusal
             'number' => $number,
             'status' => $status,
         ]));
+    }
+
+    /**
+     * The refusal for changing a task another actor has.
+     */
+    public static function heldByAnother(int $number, string $holder): self
+    {
+        return new self('task.held_by_another', __('tasks.refused.held_by_another', [
+            'number' => $number,
+            'holder' => $holder,
+        ]));
+    }
+
+    /**
+     * The refusal for changing a task nobody has: it is started first, or it waits for a user when who had it is gone.
+     */
+    public static function untaken(Task $task): self
+    {
+        if ($task->needs_holder) {
+            return new self('task.needs_holder', __('tasks.refused.needs_holder', ['number' => $task->number]));
+        }
+
+        return new self('task.start_first', __('tasks.refused.start_first', ['number' => $task->number]));
+    }
+
+    /**
+     * The refusal for taking a task that is not open.
+     */
+    public static function notOpen(int $number, string $status): self
+    {
+        return new self('task.not_open', __('tasks.refused.not_open', [
+            'number' => $number,
+            'status' => $status,
+        ]));
+    }
+
+    /**
+     * The refusal for a subagent that hands on or deletes a task it was given.
+     */
+    public static function givenToSubagent(int $number): self
+    {
+        return new self('task.given_to_subagent', __('tasks.refused.given_to_subagent', ['number' => $number]));
+    }
+
+    /**
+     * The refusal for an actor that is neither a user nor an agent that is there.
+     */
+    public static function strangeActor(): self
+    {
+        return new self('task.strange_actor', __('tasks.refused.strange_actor'));
     }
 }
