@@ -1,4 +1,7 @@
+import { router, usePage } from "@inertiajs/vue3";
 import type {
+    ChatLayoutData,
+    ChatTabData,
     CopyMessageMenuActionData,
     EditMessageMenuActionData,
     OpenPinMenuActionData,
@@ -7,6 +10,7 @@ import type {
     QuoteMessageMenuActionData,
     ReactToMessageMenuActionData,
     ReplyToMessageMenuActionData,
+    SetChatTabPinActionData,
 } from "@generated/types/chat";
 import { expandable, menuCapability, type Execution } from "@shared/menuActions";
 
@@ -42,7 +46,40 @@ function setExpanded(action: SetExpandedMenuActionData, context: Execution): voi
     if (controls.isExpanded !== action.isExpanded) controls.toggle();
 }
 
+/** Updates the visible tab at once and lets Inertia restore it if the change is refused. */
+function setChatTabPin(action: SetChatTabPinActionData, context: Execution): void {
+    const { subject } = context.binding;
+    const { href } = action.page;
+    const { layout } = usePage<{ layout?: ChatLayoutData }>().props;
+
+    if (!href || !layout?.tabs?.some((tab) => tab.key === subject)) {
+        context.pageActions.choose(action.page, context.forms);
+        return;
+    }
+
+    router
+        .optimistic(({ layout }: { layout: ChatLayoutData }) => ({
+            layout: {
+                ...layout,
+                tabs: layout.tabs
+                    .map((tab) => (tab.key === subject ? { ...tab, isPinned: action.isPinned } : tab))
+                    .toSorted(compareChatTabOrder),
+            },
+        }))
+        .post(href, {}, { only: ["layout"], preserveScroll: true, preserveState: true });
+}
+
+/** Keeps the new chat last and each group in its saved tab order. */
+function compareChatTabOrder(one: ChatTabData, other: ChatTabData): number {
+    const group = Number(other.isPinned) - Number(one.isPinned);
+    const onePosition = one.position ?? Infinity;
+    const otherPosition = other.position ?? Infinity;
+
+    return group || onePosition - otherPosition;
+}
+
 export default {
+    "chat.set-tab-pin": { execute: setChatTabPin },
     "chat.reply": {
         execute: (action: ReplyToMessageMenuActionData, context: Execution) => controlsOf(context).reply(),
     },

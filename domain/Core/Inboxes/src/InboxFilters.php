@@ -9,6 +9,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Which inboxes to read, and which facts come with them.
@@ -44,29 +45,27 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
-     * The inboxes the actor is a member of, its favorites first, and each of the two newest first.
-     */
-    public static function favoritesFirst(Actor $actor): self
-    {
-        return self::forActor($actor)->inOrder(
-            static fn (ModelQuery $query): ModelQuery => $query->favoritesFirst($actor),
-        );
-    }
-
-    /**
-     * Keeps the actor's favorites.
-     */
-    public function favoriteOf(Actor $actor): self
-    {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->favoriteOf($actor));
-    }
-
-    /**
      * Keeps the inboxes this actor is a member of too.
      */
     public function alsoWith(Actor $actor): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withMember($actor));
+    }
+
+    /**
+     * Keeps the inboxes selected by an id subquery.
+     */
+    public function matchingIds(Builder $ids): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->whereIn('inboxes.id', $ids));
+    }
+
+    /**
+     * Orders the inboxes selected by an id subquery first, then each group newest first.
+     */
+    public function prioritizingIds(Builder $ids): self
+    {
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->prioritizingIds($ids)->newestFirst());
     }
 
     /**
@@ -112,29 +111,5 @@ final readonly class InboxFilters extends ResourceFilters
     public function withUnreadCount(Actor $actor): self
     {
         return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withUnreadCount($actor));
-    }
-
-    /**
-     * Gives each inbox with whether the actor pinned its tab of it.
-     */
-    public function withPinned(Actor $actor): self
-    {
-        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withPinned($actor));
-    }
-
-    /**
-     * Gives each inbox with whether it is one of the actor's favorites.
-     */
-    public function withFavorite(Actor $actor): self
-    {
-        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withFavorite($actor));
-    }
-
-    /**
-     * Gives each inbox with where the actor's tab of it stands.
-     */
-    public function withTabPosition(Actor $actor): self
-    {
-        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withTabPosition($actor));
     }
 }

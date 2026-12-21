@@ -26,6 +26,7 @@ use Domain\Chat\Data\ChatPinData;
 use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\ChatPinEvent;
+use Domain\Chat\Events\ChatPreferenceEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Menus\ChatMenu;
@@ -73,6 +74,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         InboxEvent::class,
         MessageEvent::class,
         ChatEvent::class,
+        ChatPreferenceEvent::class,
         DriverRunEvent::class,
     ];
 

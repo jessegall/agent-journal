@@ -9,7 +9,6 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Events\UserDeleted;
-use Domain\Core\Inboxes\Commands\AddInboxFavorite\AddInboxFavoriteCommand;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
@@ -21,18 +20,14 @@ use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
-use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use Domain\Core\Inboxes\Commands\PinInboxMember\PinInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
-use Domain\Core\Inboxes\Commands\RemoveInboxFavorite\RemoveInboxFavoriteCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
-use Domain\Core\Inboxes\Commands\UnpinInboxMember\UnpinInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
@@ -78,11 +73,6 @@ use Override;
         UnarchiveInboxCommand::class,
         AddInboxMemberCommand::class,
         HideInboxCommand::class,
-        MoveInboxMemberCommand::class,
-        PinInboxMemberCommand::class,
-        UnpinInboxMemberCommand::class,
-        AddInboxFavoriteCommand::class,
-        RemoveInboxFavoriteCommand::class,
         RemoveInboxMemberCommand::class,
         ChangeInboxAccessCommand::class,
         CreateMessageCommand::class,

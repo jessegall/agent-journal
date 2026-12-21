@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Menus\Contracts\Contextual;
@@ -38,6 +39,7 @@ final class ChatTabData extends JournalData implements Contextual
      * @param  int  $openedRank  0 for the chat the viewer opened last, 1 for the one before it, and so on
      * @param  Option<ChatAgentMarkData>  $agent  the chat's agent; none for a chat without one
      * @param  Option<MenuReferenceData>  $contextMenu  the chat's menu, which the tab opens on a right click
+     * @param  Option<float>  $position  the tab's place within its group, when shown in the tab strip
      */
     public function __construct(
         public readonly string $key,
@@ -51,6 +53,7 @@ final class ChatTabData extends JournalData implements Contextual
         public readonly int $openedRank,
         public readonly Option $agent,
         public readonly Option $contextMenu,
+        public readonly Option $position = new None(),
     ) {}
 
     /**
@@ -75,7 +78,9 @@ final class ChatTabData extends JournalData implements Contextual
      * @param  Option<ChatAgentMarkData>  $agent
      * @param  bool  $isOpen
      * @param  bool  $isWaiting
+     * @param  bool  $isPinned
      * @param  int  $openedRank
+     * @param  Option<float>  $position
      * @return self
      */
     public static function ofInbox(
@@ -83,13 +88,14 @@ final class ChatTabData extends JournalData implements Contextual
         Option $agent,
         bool $isOpen,
         bool $isWaiting,
+        bool $isPinned,
         int $openedRank,
+        Option $position = new None(),
     ): self {
         $unreadCount = $isOpen ? 0 : $inbox->unreadCount();
         $href = route('chats.show', $inbox->id);
         $closeUrl = route('chats.close', $inbox->id);
         $moveUrl = route('chats.move', $inbox->id);
-        $isPinned = $inbox->isPinned();
         $contextMenu = Option::fromValue(MenuReferenceData::to(ChatMenu::class, $inbox->id));
 
         return new self(
@@ -104,6 +110,7 @@ final class ChatTabData extends JournalData implements Contextual
             $openedRank,
             $agent,
             $contextMenu,
+            $position,
         );
     }
 }

@@ -396,6 +396,14 @@ readonly pinnedAt: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
+export type ChatPreferenceResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly actorId: string,
+readonly isFavorite: boolean,
+readonly pinnedPosition: number | null,
+readonly tabPosition: number | null,
+};
 export type ChatReactionData = {
 readonly reaction: string,
 readonly count: number,
@@ -554,6 +562,7 @@ readonly isPinned: boolean,
 readonly openedRank: number,
 readonly agent: ChatAgentMarkData | null,
 readonly contextMenu: MenuReferenceData | null,
+readonly position: number | null,
 };
 export type ChatTerminalLineData = {
 readonly key: string,
@@ -931,6 +940,11 @@ readonly payload: Record<string, any>,
 export type SessionMarkData = {
 readonly hook: string | null,
 readonly file: string | null,
+};
+export type SetChatTabPinActionData = {
+readonly page: PageActionData,
+readonly isPinned: boolean,
+type: string,
 };
 export type SetExpandedMenuActionData = {
 readonly subject: string,

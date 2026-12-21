@@ -16,7 +16,6 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Domain\Core\Inboxes\Commands\AddInboxFavorite\AddInboxFavoriteCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
@@ -24,15 +23,11 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
-use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use Domain\Core\Inboxes\Commands\PinInboxMember\PinInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
-use Domain\Core\Inboxes\Commands\RemoveInboxFavorite\RemoveInboxFavoriteCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
-use Domain\Core\Inboxes\Commands\UnpinInboxMember\UnpinInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
@@ -173,60 +168,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     public function hide(string $inboxId): void
     {
         $this->commands->dispatch(new HideInboxCommand($inboxId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function pin(string $inboxId): void
-    {
-        $this->commands->dispatch(new PinInboxMemberCommand($inboxId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function unpin(string $inboxId): void
-    {
-        $this->commands->dispatch(new UnpinInboxMemberCommand($inboxId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function addFavorite(string $inboxId): void
-    {
-        $this->commands->dispatch(new AddInboxFavoriteCommand($inboxId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function removeFavorite(string $inboxId): void
-    {
-        $this->commands->dispatch(new RemoveInboxFavoriteCommand($inboxId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function move(
-        string $inboxId,
-        string|Option|null $afterInboxId = null,
-        string|Option|null $beforeInboxId = null,
-    ): void {
-        $command = new MoveInboxMemberCommand(
-            $inboxId,
-            Option::ensure($afterInboxId),
-            Option::ensure($beforeInboxId),
-        );
-
-        $this->commands->dispatch($command);
     }
 
     // ----------[ Messages ]----------

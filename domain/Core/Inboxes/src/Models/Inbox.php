@@ -79,14 +79,9 @@ use Override;
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
  * @property-read int $unread_count
- * @property-read float $tab_position
- * @property-read int $pinned_count
- * @property-read int $favorite_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> archived()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> favoriteOf(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> favoritesFirst(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUploads()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastOpenedFirst(\App\Engine\Actors\Contracts\Actor $actor)
@@ -96,12 +91,11 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notArchived()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyBetween(\App\Engine\Actors\Contracts\Actor $actor, \App\Engine\Actors\Contracts\Actor $other)
+ * @method static \App\Engine\Domains\ModelQuery<static> prioritizingIds(\Illuminate\Database\Query\Builder $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> withFavorite(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> withAnyMember(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> withPinned(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> withTabPosition(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
  *
  * @mixin \Eloquent
@@ -131,9 +125,6 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
         return [
             'is_archived' => 'boolean',
             'unread_count' => 'integer',
-            'tab_position' => 'float',
-            'pinned_count' => 'integer',
-            'favorite_count' => 'integer',
         ];
     }
 
@@ -238,53 +229,6 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function hideFrom(Actor $actor): void
     {
         $this->membershipOf($actor)->hide();
-    }
-
-    /**
-     * Pins the actor's tab of the inbox.
-     */
-    public function pinMember(Actor $actor): void
-    {
-        $this->membershipOf($actor)->pin();
-    }
-
-    /**
-     * Takes the actor's tab of the inbox off its pinned tabs.
-     */
-    public function unpinMember(Actor $actor): void
-    {
-        $this->membershipOf($actor)->unpin();
-    }
-
-    /**
-     * Makes the inbox one of the actor's favorites.
-     */
-    public function addFavoriteOf(Actor $actor): void
-    {
-        $this->membershipOf($actor)->addFavorite();
-    }
-
-    /**
-     * Takes the inbox off the actor's favorites.
-     */
-    public function removeFavoriteOf(Actor $actor): void
-    {
-        $this->membershipOf($actor)->removeFavorite();
-    }
-
-    /**
-     * Moves the actor's tab of the inbox between its tabs of the two inboxes; refused when the actor left one of them.
-     *
-     * @param  Actor  $actor
-     * @param  Option<self>  $after
-     * @param  Option<self>  $before
-     */
-    public function moveMember(Actor $actor, Option $after = new None(), Option $before = new None()): void
-    {
-        $afterMember = $after->map(static fn (self $inbox): InboxMember => $inbox->membershipOf($actor));
-        $beforeMember = $before->map(static fn (self $inbox): InboxMember => $inbox->membershipOf($actor));
-
-        $this->membershipOf($actor)->moveBetween($afterMember, $beforeMember);
     }
 
     /**
@@ -645,30 +589,6 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
-     * Limits the members to the actor's, when its tab is pinned.
-     *
-     * @param  Builder<InboxMember>  $members
-     * @param  Actor  $actor
-     * @return Builder<InboxMember>
-     */
-    private static function pinnedMembershipOf(Builder $members, Actor $actor): Builder
-    {
-        return $members->forActor($actor)->pinned();
-    }
-
-    /**
-     * Limits the members to the actor's, when the inbox is one of its favorites.
-     *
-     * @param  Builder<InboxMember>  $members
-     * @param  Actor  $actor
-     * @return Builder<InboxMember>
-     */
-    private static function favoriteMembershipOf(Builder $members, Actor $actor): Builder
-    {
-        return $members->forActor($actor)->favorite();
-    }
-
-    /**
      * Limits the messages to those the actor has not read.
      *
      * @param  Builder<Message>  $messages
@@ -778,6 +698,21 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
+     * Orders the inboxes selected by an id subquery first.
+     *
+     * @param  Builder<self>  $query
+     * @param  \Illuminate\Database\Query\Builder  $ids
+     */
+    #[Scope]
+    protected function prioritizingIds(Builder $query, \Illuminate\Database\Query\Builder $ids): void
+    {
+        $sql = $ids->toSql();
+        $bindings = $ids->getBindings();
+
+        $query->orderByRaw("(inboxes.id in ({$sql})) desc", $bindings);
+    }
+
+    /**
      * Orders the inboxes by when the actor last opened them, the one opened last first, and newest first among equals.
      *
      * @param  Builder<self>  $query
@@ -791,66 +726,6 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
             ->orderByDesc('last_opened_at')
             ->orderByDesc('created_at')
             ->orderByDesc('id');
-    }
-
-    /**
-     * Adds to each inbox where the actor's tab of it stands, as tab_position.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $actor
-     */
-    #[Scope]
-    protected function withTabPosition(Builder $query, Actor $actor): void
-    {
-        $query->withMax(['members as tab_position' => self::membershipOfActor(?, $actor)], 'tab_position');
-    }
-
-    /**
-     * Adds to each inbox whether the actor pinned its tab, as pinned_count: 1 when it did and 0 when it did not.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $actor
-     */
-    #[Scope]
-    protected function withPinned(Builder $query, Actor $actor): void
-    {
-        $query->withCount(['members as pinned_count' => self::pinnedMembershipOf(?, $actor)]);
-    }
-
-    /**
-     * Limits the query to the actor's favorites.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $actor
-     */
-    #[Scope]
-    protected function favoriteOf(Builder $query, Actor $actor): void
-    {
-        $query->whereHas('members', self::favoriteMembershipOf(?, $actor));
-    }
-
-    /**
-     * Adds to each inbox whether it is one of the actor's favorites, as favorite_count: 1 when it is and 0 when it is not.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $actor
-     */
-    #[Scope]
-    protected function withFavorite(Builder $query, Actor $actor): void
-    {
-        $query->withCount(['members as favorite_count' => self::favoriteMembershipOf(?, $actor)]);
-    }
-
-    /**
-     * Orders the actor's favorites before the other inboxes, and each of the two newest first.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $actor
-     */
-    #[Scope]
-    protected function favoritesFirst(Builder $query, Actor $actor): void
-    {
-        $query->withFavorite($actor)->orderByDesc('favorite_count')->newestFirst();
     }
 
     /**

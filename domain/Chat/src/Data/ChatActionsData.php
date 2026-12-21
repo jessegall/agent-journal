@@ -11,8 +11,10 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use App\Http\Menus\Data\MenuItemData;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
+use Domain\Chat\Http\Menus\Actions\SetChatTabPinActionData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Illuminate\Support\Str;
 
@@ -24,18 +26,18 @@ final class ChatActionsData extends RecordActionsData
     /**
      * What a user who only reads along can do: add the chat to their favorites or remove it from them.
      */
-    public static function forReader(InboxContract $chat): self
+    public static function forReader(InboxContract $chat, bool $isFavorite): self
     {
-        return self::of([self::favoriteActionOf($chat)]);
+        return self::of([self::favoriteActionOf($chat, $isFavorite)]);
     }
 
     /**
      * Adding the chat to the viewer's favorites or removing it, inviting others, renaming it, pinning a link at its top
      * and moving it in or out of the archive, and Delete last.
      */
-    public static function fromChat(InboxContract $chat): self
+    public static function fromChat(InboxContract $chat, bool $isFavorite): self
     {
-        return self::of([self::favoriteActionOf($chat), self::usersActionOf($chat)])
+        return self::of([self::favoriteActionOf($chat, $isFavorite), self::usersActionOf($chat)])
             ->withForm(__('chat.chat_actions.rename'), self::renameFormOf($chat))
             ->withForm(__('chat.pin_form.label'), self::pinFormOf($chat))
             ->withAction(self::archivingOf($chat))
@@ -57,35 +59,57 @@ final class ChatActionsData extends RecordActionsData
      * What can be done with the viewer's tab of the chat: pin it or unpin it, close it, and close the other tabs.
      *
      * @param  InboxContract  $chat
-     * @return list<PageActionData>
+     * @param  bool  $isPinned
+     * @return list<MenuItemData>
      */
-    public static function tabActionsOf(InboxContract $chat): array
+    public static function tabActionsOf(InboxContract $chat, bool $isPinned): array
     {
         return [
-            self::pinActionOf($chat),
-            PageActionData::post(__('chat.chat_actions.close_tab'), route('chats.close', $chat->id)),
-            PageActionData::post(__('chat.chat_actions.close_other_tabs'), route('chats.closeOthers', $chat->id)),
+            self::pinItemOf($chat, $isPinned),
+            MenuItemData::fromPageActionData(self::closeTabOf($chat)),
+            MenuItemData::fromPageActionData(self::closeOtherTabsOf($chat)),
         ];
     }
 
     /**
      * Pins the chat's tab, or takes the pin off.
      */
-    private static function pinActionOf(InboxContract $chat): PageActionData
+    private static function pinItemOf(InboxContract $chat, bool $isPinned): MenuItemData
     {
-        if ($chat->isPinned()) {
-            return PageActionData::post(__('chat.chat_actions.unpin_tab'), route('chats.unpin', $chat->id));
-        }
+        $text = $isPinned ? 'chat.chat_actions.unpin_tab' : 'chat.chat_actions.pin_tab';
+        $route = $isPinned ? 'chats.unpin' : 'chats.pin';
+        $label = __($text);
+        $page = PageActionData::post($label, route($route, $chat->id));
+        $action = SetChatTabPinActionData::from([
+            'page' => $page,
+            'isPinned' => ! $isPinned,
+        ]);
 
-        return PageActionData::post(__('chat.chat_actions.pin_tab'), route('chats.pin', $chat->id));
+        return MenuItemData::action($label, $label, $action);
+    }
+
+    /**
+     * Closes this tab until the viewer opens the chat again.
+     */
+    private static function closeTabOf(InboxContract $chat): PageActionData
+    {
+        return PageActionData::post(__('chat.chat_actions.close_tab'), route('chats.close', $chat->id));
+    }
+
+    /**
+     * Closes the viewer's other tabs.
+     */
+    private static function closeOtherTabsOf(InboxContract $chat): PageActionData
+    {
+        return PageActionData::post(__('chat.chat_actions.close_other_tabs'), route('chats.closeOthers', $chat->id));
     }
 
     /**
      * Adds the chat to the viewer's favorites, or removes it from them.
      */
-    private static function favoriteActionOf(InboxContract $chat): PageActionData
+    private static function favoriteActionOf(InboxContract $chat, bool $isFavorite): PageActionData
     {
-        if ($chat->isFavorite()) {
+        if ($isFavorite) {
             return PageActionData::post(
                 __('chat.chat_actions.remove_from_favorites'),
                 route('chats.unfavorite', $chat->id),

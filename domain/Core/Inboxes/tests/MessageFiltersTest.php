@@ -130,21 +130,22 @@ final class MessageFiltersTest extends EngineTestCase
             $inboxes->findMessages(MessageFilters::acrossInboxes()->withQuoteAndFiles()->only($message->id))->first(),
         )->get();
 
-        $filters = InboxFilters::all()->withTabPosition($this->newActor());
+        $filters = InboxFilters::all()->withMembers();
+        $strangerId = $this->newActor()->actorId();
 
         $this->assertTrue($selected->quotedMessage()->isEmpty());
 
         $selected->attachedUploads()->push('changed by one caller');
 
         $this->assertCount(0, $selected->attachedUploads());
-        $this->assertTrue($inboxes->findMany($filters->only($inbox->id))->sole()->tabPosition()->isEmpty());
+        $this->assertTrue($inboxes->findMany($filters->only($inbox->id))->sole()->joinedAtOf($strangerId)->isEmpty());
 
         $this->assertThrows(
             fn () => $inboxes->findMessageById($message->id)->get()->quotedMessage(),
             RelationNotSelected::class,
         );
 
-        $this->assertThrows(fn () => $inboxes->findOrFailById($inbox->id)->tabPosition(), RelationNotSelected::class);
+        $this->assertThrows(fn () => $inboxes->findOrFailById($inbox->id)->joinedAtOf($strangerId), RelationNotSelected::class);
     }
 
     public function test_headers_are_read_without_the_text_of_the_messages(): void

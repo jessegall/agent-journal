@@ -8,11 +8,11 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Domain\Core\Inboxes\Enums\InboxAccess;
 
 /**
  * A member of an inbox as it is sent out.
@@ -26,12 +26,9 @@ final class InboxMemberResource extends JournalResource
      * @param  string  $inboxId
      * @param  string  $actorId
      * @param  Carbon  $createdAt
-     * @param  InboxAccess  $access
      * @param  bool  $isHidden
      * @param  Carbon  $openedAt
-     * @param  float  $tabPosition
-     * @param  bool  $isPinned
-     * @param  bool  $isFavorite
+     * @param  InboxAccess  $access
      * @param  Option<InboxResource>  $root
      */
     public function __construct(
@@ -39,12 +36,9 @@ final class InboxMemberResource extends JournalResource
         public readonly string $inboxId,
         public readonly string $actorId,
         public readonly Carbon $createdAt,
-        public readonly InboxAccess $access,
         public readonly bool $isHidden,
         public readonly Carbon $openedAt,
-        public readonly float $tabPosition,
-        public readonly bool $isPinned,
-        public readonly bool $isFavorite,
+        public readonly InboxAccess $access,
         #[RelatedResourceOf(Inbox::class)]
         public readonly Option $root,
     ) {}

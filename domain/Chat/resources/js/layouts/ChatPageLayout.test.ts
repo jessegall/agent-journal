@@ -10,16 +10,23 @@ const post = vi.fn((_url: string, _data: unknown, options: Answers) => {
     options.onSuccess?.();
     options.onFinish?.();
 });
+const pinPost = vi.fn();
+const optimistic = vi.fn((_update: (props: { layout: ChatLayoutData }) => { layout: ChatLayoutData }) => ({
+    post: pinPost,
+}));
+let currentLayout: ChatLayoutData | undefined;
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
-    usePage: () => ({ props: {}, url: "/chats/1" }),
-    router: { visit, on: () => () => undefined },
+    usePage: () => ({ props: { layout: currentLayout }, url: "/chats/1" }),
+    router: { visit, optimistic, on: () => () => undefined },
     useForm: (data: unknown) => ({
         post: (url: string, options: Answers) => post(url, data, options),
     }),
 }));
 
 const { menuHosted } = await import("@shared/testing/pageActionHost");
+const { MenuBinding } = await import("@shared/menuActions");
+const { default: chatMenuActions } = await import("../menuActions");
 
 const { default: ChatPageLayout } = await import("./ChatPageLayout.vue");
 
@@ -37,6 +44,7 @@ const layout: ChatLayoutData = {
             isPinned: false,
             contextMenu: null,
             openedRank: 0,
+            position: 1,
             agent: null,
         },
     ],
@@ -76,6 +84,9 @@ describe("ChatPageLayout", () => {
     beforeEach(() => {
         visit.mockClear();
         post.mockClear();
+        pinPost.mockClear();
+        optimistic.mockClear();
+        currentLayout = undefined;
     });
 
     it("draws one header with the chat's name, the panel button and the chat's menu", () => {
@@ -102,6 +113,45 @@ describe("ChatPageLayout", () => {
             })),
         };
     }
+
+    it("puts a chat in its pinned position before the menu request finishes", () => {
+        const [first, second, third] = ["first", "second", "third"];
+        const shown = tabsOf([third, first, second], first);
+        currentLayout = {
+            ...shown,
+            tabs: [
+                { ...shown.tabs[0], position: 3, isPinned: true },
+                { ...shown.tabs[1], position: 1 },
+                { ...shown.tabs[2], position: 2 },
+            ],
+        };
+        const href = "/chats/second/pin";
+
+        chatMenuActions["chat.set-tab-pin"].execute(
+            {
+                type: "chat.set-tab-pin",
+                isPinned: true,
+                page: { href } as Parameters<(typeof chatMenuActions)["chat.set-tab-pin"]["execute"]>[0]["page"],
+            },
+            {
+                binding: new MenuBinding({ key: "chat.chat", subject: second }),
+                element: document.createElement("div"),
+                forms: [],
+                pageActions: { choose: vi.fn() },
+                selectedText: "",
+            },
+        );
+
+        const [update] = optimistic.mock.calls[0];
+        const next = update({ layout: currentLayout });
+
+        expect(next.layout.tabs.map(({ key, isPinned }) => [key, isPinned])).toEqual([
+            [second, true],
+            [third, true],
+            [first, false],
+        ]);
+        expect(pinPost).toHaveBeenCalledWith(href, {}, expect.objectContaining({ only: ["layout"] }));
+    });
 
     async function closeOpenTab(data: ChatLayoutData, key: string): Promise<void> {
         const page = mount(menuHosted(ChatPageLayout), { props: { layout: data }, slots });

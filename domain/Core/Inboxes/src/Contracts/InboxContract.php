@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Contracts;
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
+use Illuminate\Support\Carbon;
 
 /**
  * An inbox as other domains get it.
@@ -33,31 +34,13 @@ interface InboxContract extends ApiRecord
     public function unreadCount(): int;
 
     /**
-     * Where the actor's tab of the inbox stands; none when the actor is no member.
+     * When the actor joined this inbox, if they are a member.
      *
-     * @return Option<float>
+     * @return Option<Carbon>
      *
-     * @throws RelationNotSelected when the tab position was not selected
+     * @throws RelationNotSelected when the members were not selected
      */
-    public function tabPosition(): Option;
-
-    /**
-     * Whether the actor pinned its tab of the inbox.
-     *
-     * @return bool
-     *
-     * @throws RelationNotSelected when the pinned tab was not selected
-     */
-    public function isPinned(): bool;
-
-    /**
-     * Whether the inbox is one of the actor's favorites.
-     *
-     * @return bool
-     *
-     * @throws RelationNotSelected when the favorite was not selected
-     */
-    public function isFavorite(): bool;
+    public function joinedAtOf(string $actorId): Option;
 
     /**
      * The ids of the actors in the inbox.

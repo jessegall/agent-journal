@@ -24,8 +24,10 @@ use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Data\ChatAgentMarkData;
 use Domain\Chat\Data\ChatListItemData;
 use Domain\Chat\Enums\ChatSection;
+use Domain\Chat\Events\ChatPreferenceEvent;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Support\ChatAgentMarkReader;
+use Domain\Chat\Support\ChatPreferences;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -62,6 +64,9 @@ abstract class ChatsPageLayout extends ListPageLayout
      */
     private array $agents;
 
+    /** @var array<string, bool> */
+    private array $favorites;
+
     /**
      * The title of the chats list.
      */
@@ -78,11 +83,16 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function query(): ListSource
     {
         $actor = $this->current->actor();
-        $filters = $this->narrowed(InboxFilters::favoritesFirst($actor))->withMembers()->withUnreadCount($actor);
+        $favoriteIds = ChatPreferences::favoriteIds($actor);
+        $inboxes = InboxFilters::forActor($actor)->prioritizingIds($favoriteIds);
+        $filters = $this->narrowed($inboxes)->withMembers()->withUnreadCount($actor);
 
         $page = $this->inboxes->findMany($filters, new Paginated(self::PAGE_SIZE));
 
-        $this->agents = $this->agentMarks->marksOf(new Collection($page->items()));
+        $chats = new Collection($page->items());
+        $inboxIds = $chats->pluck('id')->all();
+        $this->agents = $this->agentMarks->marksOf($chats);
+        $this->favorites = ChatPreferences::ofChats($actor, $inboxIds)->pluck('is_favorite', 'inbox_id')->all();
 
         return new FinishedPage($page);
     }
@@ -102,7 +112,9 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function sections(int $total): array
     {
         $actor = $this->current->actor();
-        $filters = $this->narrowed(InboxFilters::forActor($actor)->favoriteOf($actor));
+        $favoriteIds = ChatPreferences::favoriteIds($actor);
+        $inboxes = InboxFilters::forActor($actor)->matchingIds($favoriteIds);
+        $filters = $this->narrowed($inboxes);
         $favoriteCount = $this->inboxes->findMany($filters, new Paginated(1))->total();
 
         return [
@@ -120,7 +132,10 @@ abstract class ChatsPageLayout extends ListPageLayout
     #[Override]
     final protected function sectionOf(object $record): Option
     {
-        return new Some(ChatSection::of($record));
+        $isFavorite = $this->isFavorite($record);
+        $section = $isFavorite ? ChatSection::Favorites : ChatSection::Others;
+
+        return new Some($section);
     }
 
     /**
@@ -140,7 +155,14 @@ abstract class ChatsPageLayout extends ListPageLayout
     #[Override]
     final protected function resultReloadSignals(): array
     {
-        return [AgentEvent::class, DriverRunEvent::class, InboxEvent::class, MessageEvent::class, PresenceEvent::class];
+        return [
+            AgentEvent::class,
+            DriverRunEvent::class,
+            InboxEvent::class,
+            MessageEvent::class,
+            PresenceEvent::class,
+            ChatPreferenceEvent::class,
+        ];
     }
 
     /**
@@ -154,7 +176,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function itemOf(object $record): ListPageItemData
     {
         $href = route('chats.show', $record->id);
-        $isFavorite = $record->isFavorite();
+        $isFavorite = $this->isFavorite($record);
         $favoriteRoute = $isFavorite ? 'chats.unfavorite' : 'chats.favorite';
 
         $item = ChatListItemData::from([
@@ -168,6 +190,14 @@ abstract class ChatsPageLayout extends ListPageLayout
         ]);
 
         return $item->withContextMenu(MenuReferenceData::to(ChatMenu::class, $record->id));
+    }
+
+    /**
+     * Whether the viewer has marked the chat as a favorite.
+     */
+    private function isFavorite(InboxContract $chat): bool
+    {
+        return $this->favorites[$chat->id] ?? false;
     }
 
     /**
