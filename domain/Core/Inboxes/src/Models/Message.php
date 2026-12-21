@@ -745,7 +745,8 @@ final class Message extends ChildModel implements ApiRecordProvider
         $memberships = $query->getQuery()->getConnection()->table('inbox_members')
             ->whereColumn('inbox_members.inbox_id', 'messages.inbox_id')
             ->where('inbox_members.actor_id', $actor->actorId())
-            ->whereColumn('inbox_members.created_at', '<=', 'messages.created_at');
+            // A message keeps whole seconds, so one sent in the second of the joining counts as sent after it.
+            ->whereRaw("date_trunc('second', inbox_members.created_at) <= messages.created_at");
 
         $query->whereExists($memberships);
     }
