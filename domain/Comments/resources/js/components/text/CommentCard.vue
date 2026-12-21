@@ -38,7 +38,7 @@ const emit = defineEmits<{
 
 const draft = defineModel<string>("draft", { default: "" });
 
-const header =
+const HEADER =
     "flex h-9 flex-none items-center pr-1 pl-3 text-small text-text-3 pointer-coarse:h-11 pointer-coarse:pl-4";
 
 // ----------[ Computed ]----------
@@ -55,7 +55,7 @@ const comments = computed(() => (props.talk === null ? [] : [props.talk.start, .
 <template>
     <SwitchCase :value="shownCase">
         <template #new>
-            <header :class="header">
+            <header :class="HEADER">
                 <span class="flex-1">{{ translate("comments.frontend.text.new") }}</span>
                 <CloseButton :label="translate('comments.frontend.text.close')" @click="emit('close')" />
             </header>
@@ -71,7 +71,7 @@ const comments = computed(() => (props.talk === null ? [] : [props.talk.start, .
             />
         </template>
         <template #talk>
-            <header :class="header">
+            <header :class="HEADER">
                 <span class="flex-1 tabular-nums" data-comment-position>
                     {{ translate("comments.frontend.text.position", { position, count }) }}
                 </span>
