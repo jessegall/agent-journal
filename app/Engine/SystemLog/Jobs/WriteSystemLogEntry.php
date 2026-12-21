@@ -22,7 +22,7 @@ final class WriteSystemLogEntry implements ShouldQueue
     /**
      * The log that still takes what the system log cannot.
      */
-    private const string FILE_CHANNEL = 'single';
+    private const string FILE_CHANNEL = 'daily';
 
     /**
      * It is queued at once, so an entry stays when the transaction it was logged in is undone.

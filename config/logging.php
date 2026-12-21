@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Engine\SystemLog\SizedLogFileHandler;
 use App\Engine\SystemLog\SystemLogHandler;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
@@ -57,15 +58,8 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single,journal')),
+            'channels' => explode(',', (string) env('LOG_STACK', 'daily,journal')),
             'ignore_exceptions' => true,
-        ],
-
-        'single' => [
-            'driver' => 'single',
-            'path' => storage_path('logs/laravel.log'),
-            'level' => env('LOG_LEVEL', 'info'),
-            'replace_placeholders' => true,
         ],
 
         // Everything that is logged, on the System log page of the journal.
@@ -83,12 +77,17 @@ return [
             'max_files' => env('LOG_DAILY_DAYS', 14),
         ],
 
+        // A file for each day; one that is full starts over.
         'daily' => [
-            'driver' => 'daily',
-            'path' => storage_path('logs/laravel.log'),
+            'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'info'),
-            'max_files' => env('LOG_DAILY_DAYS', 14),
-            'replace_placeholders' => true,
+            'handler' => SizedLogFileHandler::class,
+            'handler_with' => [
+                'filename' => storage_path('logs/laravel.log'),
+                'maxFiles' => 7,
+                'sizeLimit' => 5 * 1024 * 1024,
+            ],
+            'processors' => [PsrLogMessageProcessor::class],
         ],
 
         // Every call the journal makes to the agent Docker daemon, with how long it took.
@@ -97,14 +96,6 @@ return [
             'path' => storage_path('logs/docker.log'),
             'level' => env('LOG_LEVEL', 'info'),
             'max_files' => 7,
-            'replace_placeholders' => true,
-        ],
-
-        'monthly' => [
-            'driver' => 'monthly',
-            'path' => storage_path('logs/laravel.log'),
-            'level' => env('LOG_LEVEL', 'info'),
-            'max_files' => 3,
             'replace_placeholders' => true,
         ],
 
