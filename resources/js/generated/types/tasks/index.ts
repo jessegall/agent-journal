@@ -162,11 +162,6 @@ readonly lineCount: number,
 readonly isImportantOnly: boolean,
 };
 export type TaskNews = 'given' | 'work_over' | 'moved';
-export type TaskNotice = {
-readonly agentActorId: string,
-readonly taskId: string,
-readonly line: string,
-};
 export type TaskPanelItemData = {
 readonly group: ListItemGroupData | null,
 readonly note: string | null,
