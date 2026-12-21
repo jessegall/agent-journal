@@ -27,6 +27,7 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\CreateMessageBox\CreateMessageBoxCommand;
+use Domain\Chat\Commands\CreateSubagentMark\CreateSubagentMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
@@ -83,6 +84,7 @@ use Domain\Chat\Listeners\MarkToolRefusal;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
+use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Marks\SearchMark;
 use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
@@ -96,6 +98,7 @@ use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
+use Domain\Core\Agents\Events\SubagentMessageCreated;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -111,6 +114,7 @@ use Override;
         CreateChatCommand::class,
         StartChatCommand::class,
         CreateMessageBoxCommand::class,
+        CreateSubagentMarkCommand::class,
         CreateChatMarkCommand::class,
         DeleteChatMarkCommand::class,
         UpdateChatMarkCommand::class,
@@ -217,6 +221,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             ToolRefused::class => [MarkToolRefusal::class],
             DriverRunStopRequested::class => [MarkStoppedRun::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
+            SubagentMessageCreated::class => [ShowSubagentMessage::class],
             MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [DockBackgroundProcess::class],

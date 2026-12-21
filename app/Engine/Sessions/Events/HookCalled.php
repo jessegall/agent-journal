@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Events;
 
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Data\NativeSubagentData;
+use App\Engine\Drivers\Data\NativeSubagentMessageData;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
@@ -40,6 +41,7 @@ final readonly class HookCalled implements DriverRunEvent
      * @param  bool  $isSubagentTool  whether a subagent of the agent's driver uses the tool, not the agent itself
      * @param  Option<string>  $panicReason  why the agent starts a panic with the call
      * @param  Option<string>  $loadedSkill  the name of the skill the driver itself loads with the call
+     * @param  Option<NativeSubagentMessageData>  $subagentMessage  what the agent and a native child of it wrote each other
      */
     public function __construct(
         public string $runId,
@@ -62,6 +64,7 @@ final readonly class HookCalled implements DriverRunEvent
         public bool $isSubagentTool = false,
         public Option $panicReason = new None(),
         public Option $loadedSkill = new None(),
+        public Option $subagentMessage = new None(),
     ) {}
 
     /**

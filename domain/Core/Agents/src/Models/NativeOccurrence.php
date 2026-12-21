@@ -225,6 +225,8 @@ final class NativeOccurrence extends ChildModel
             $this->driver_run_id,
             $this->occurrence,
             $this->status,
+            $this->wasRecentlyCreated,
+            $this->getDriverRun()->subject,
         ));
     }
 

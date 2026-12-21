@@ -16,6 +16,7 @@ use Domain\Core\Agents\Data\AgentStartsData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
+use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Support\Collection;
@@ -150,6 +151,19 @@ interface AgentsApi extends ResourceApi
      * @return array<string, SubagentProgress>
      */
     public function subagentProgressOf(array $agentIds): array;
+
+    /**
+     * What agents and their subagents wrote each other, by its id; one whose message was deleted is left out.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, SubagentMessageContent>
+     */
+    public function subagentMessagesOf(array $ids): array;
+
+    /**
+     * Whether the inbox is the one an agent gave a subagent its work in.
+     */
+    public function isInboxOfWork(string $inboxId): bool;
 
     /**
      * The newest tools the subagent used and files it changed.

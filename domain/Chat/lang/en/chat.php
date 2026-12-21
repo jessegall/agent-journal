@@ -77,6 +77,22 @@ return [
     'frontend.list.agent_message.and_more' => ':name and :count more',
     'frontend.list.agent_message.count' => ':count messages',
     'frontend.list.agent_message.to' => 'to',
+    'frontend.list.subagent.agents' => ':count agents',
+    'frontend.list.subagent.before' => '{1} 1 message before this|[2,*] :count messages before this',
+    'frontend.list.subagent.job' => 'Job for :name',
+    'frontend.list.subagent.less' => 'Show less',
+    'frontend.list.subagent.message_of' => 'Message of :name',
+    'frontend.list.subagent.message_to' => 'Message to :name',
+    'frontend.list.subagent.minutes' => ':label, :count min',
+    'frontend.list.subagent.more' => 'Show all :count lines',
+    'frontend.list.subagent.newest_only' => 'Only the newest',
+    'frontend.list.subagent.open' => 'Open',
+    'frontend.list.subagent.open_named' => 'Open :name',
+    'frontend.list.subagent.read' => 'Read',
+    'frontend.list.subagent.report' => 'Report',
+    'frontend.list.subagent.report_of' => 'Report of :name',
+    'frontend.list.subagent.reports' => ':count reports',
+    'frontend.list.subagent.several_jobs' => 'Jobs for :count agents',
     'frontend.pins.close' => 'Close: :text',
     'frontend.pins.label' => 'Pinned at the top',
     'frontend.pins.more' => ':count more pinned',
@@ -536,6 +552,14 @@ return [
     'tool_label.named' => 'Used :tool_name',
     'tool_label.results' => '{0} 0 results|{1} 1 result|[2,*] :count results',
     'tool_label.search' => 'Searched the journal',
+
+    // ----------[ Subagent Message ]----------
+
+    'subagent_message.broken_off' => '{0} It was broken off within a minute. It wrote no report.|[1,*] It was broken off after :count min. It wrote no report.',
+    'subagent_message.delivered' => 'Delivered',
+    'subagent_message.files' => ':count file changed|:count files changed',
+    'subagent_message.finished' => '{0} Finished within a minute|[1,*] Finished after :count min',
+    'subagent_message.working' => 'Working on it',
 
     // ----------[ Toolbar ]----------
 

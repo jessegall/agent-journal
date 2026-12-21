@@ -381,4 +381,57 @@ final class HookProtocolTest extends EngineTestCase
 
         return $recording['payloads'][$name];
     }
+
+    public function test_a_message_to_a_child_and_one_of_the_child_to_its_agent_name_the_same_child(): void
+    {
+        $toChild = self::sentMessage('child-1');
+        $ofChild = [
+            ...self::sentMessage('main'),
+            'agent_id' => 'child-1',
+        ];
+
+        $sent = new HookProtocol()->subagentMessageOf($toChild)->get();
+        $received = new HookProtocol()->subagentMessageOf($ofChild)->get();
+
+        $this->assertSame('Use the word the shop uses.', $sent->words);
+        $this->assertEquals($sent->child, $received->child);
+        $this->assertSame([false, true], [$sent->isByChild, $received->isByChild]);
+    }
+
+    public function test_a_message_that_was_only_asked_for_or_goes_between_two_children_is_none_of_an_agent_and_its_child(): void
+    {
+        $asked = [
+            ...self::sentMessage('child-1'),
+            'hook_event_name' => 'PreToolUse',
+            'tool_response' => [],
+        ];
+
+        $between = [
+            ...self::sentMessage('child-2'),
+            'agent_id' => 'child-1',
+        ];
+
+        foreach ([$asked, $between] as $payload) {
+            $this->assertTrue(new HookProtocol()->subagentMessageOf($payload)->isEmpty());
+        }
+    }
+
+    /**
+     * What Claude reports after its message tool wrote to the recipient.
+     *
+     * @return array<string, mixed>
+     */
+    private static function sentMessage(string $recipient): array
+    {
+        return [
+            'hook_event_name' => 'PostToolUse',
+            'session_id' => 'session-1',
+            'tool_name' => 'SendMessage',
+            'tool_input' => [
+                'to' => $recipient,
+                'message' => 'Use the word the shop uses.',
+            ],
+            'tool_response' => ['success' => true],
+        ];
+    }
 }

@@ -20,7 +20,7 @@ use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
- * Shows what agents write to each other as a box in the chat each of them has with its user. One box holds the messages
+ * Shows what agents that are not each other's subagent write to each other as a box in the chat each of them has with its user. One box holds the messages
  * until something is written in the chat below it; the next message then starts a new box.
  */
 final readonly class BoxAgentMessage
@@ -41,7 +41,7 @@ final readonly class BoxAgentMessage
     {
         $memberIds = $this->inboxes->memberActorIds($created->inboxId);
 
-        if (count($memberIds) < 2 || $this->hasUser($memberIds)) {
+        if (count($memberIds) < 2 || $this->hasUser($memberIds) || $this->isShownAsSubagent($created->inboxId)) {
             return;
         }
 
@@ -53,8 +53,13 @@ final readonly class BoxAgentMessage
     }
 
     /**
-     * @return void
+     * Whether the inbox is that of a subagent, whose messages show apart; one that had a box before keeps its boxes.
      */
+    private function isShownAsSubagent(string $inboxId): bool
+    {
+        return $this->agents->isInboxOfWork($inboxId) && ChatMark::query()->messageBoxesOf($inboxId)->doesntExist();
+    }
+
     private function boxIn(string $chatId, Actor $agent, MessageCreated $created): void
     {
         $box = ChatMark::query()->inInbox($chatId)->messageBoxesOf($created->inboxId)->latest('id')->option();

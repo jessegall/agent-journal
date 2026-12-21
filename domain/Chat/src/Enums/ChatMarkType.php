@@ -22,6 +22,7 @@ enum ChatMarkType: string
     case Refused = 'refused';
     case Record = 'record';
     case AgentMessages = 'agent-messages';
+    case SubagentMessage = 'subagent-message';
 
     /**
      * The icon a mark of this type shows in the chat.
@@ -37,7 +38,7 @@ enum ChatMarkType: string
             self::Stopped => Icon::Stop,
             self::Refused => Icon::Stop,
             self::Record => Icon::Records,
-            self::AgentMessages => Icon::Agents,
+            self::AgentMessages, self::SubagentMessage => Icon::Agents,
         };
     }
 }

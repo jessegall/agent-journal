@@ -6,6 +6,7 @@ namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Dto\NativeSubagentIdentity;
+use App\Engine\Drivers\Dto\NativeSubagentMessage;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -65,6 +66,15 @@ interface ProviderHookProtocol
      * @return Option<NativeSubagentIdentity>
      */
     public function dispatchedSubagentOf(array $payload): Option;
+
+    /**
+     * The message the finished tool of the payload brought to a native child, or from one to its agent; none for any
+     * other payload, and always none for a driver without such a tool.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return Option<NativeSubagentMessage>
+     */
+    public function subagentMessageOf(array $payload): Option;
 
     /**
      * The path of a file that lies in the worktree the driver made for a native child, from that worktree; any other path

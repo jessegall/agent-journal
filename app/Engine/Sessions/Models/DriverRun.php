@@ -13,8 +13,10 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Data\NativeSubagentData;
+use App\Engine\Drivers\Data\NativeSubagentMessageData;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Dto\NativeSubagentIdentity;
+use App\Engine\Drivers\Dto\NativeSubagentMessage;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\ToolType;
@@ -806,6 +808,23 @@ final class DriverRun extends RootModel
     public function nativeReportOf(DriverRunHookCall $hookCall, array $payload): Option
     {
         return $this->nativeSubagentOf($payload)->map($this->reportOf(?, $hookCall));
+    }
+
+    /**
+     * The message between the run's agent and a native child of it that the payload brought; none for any other payload.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return Option<NativeSubagentMessageData>
+     */
+    public function subagentMessageOf(array $payload): Option
+    {
+        return $this->hooks()->subagentMessageOf($payload)->map(
+            fn (NativeSubagentMessage $sent): NativeSubagentMessageData => new NativeSubagentMessageData(
+                $this->nativeSubagentKeyOf($sent->child),
+                $sent->isByChild,
+                $sent->words,
+            ),
+        );
     }
 
     /**

@@ -22,6 +22,7 @@ use Domain\Chat\Data\ChatAgentTextData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\ChatEntryListData;
+use Domain\Chat\Data\SubagentStateData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
@@ -36,6 +37,7 @@ use Domain\Chat\Http\Resolvers\ChatAgentTextResolver;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
+use Domain\Chat\Http\Resolvers\SubagentStatesResolver;
 use Domain\Chat\Support\ChatAccess;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Data\AgentStartsData;
@@ -137,6 +139,21 @@ trait HasConversation
     #[TypeScriptType('list<'.AgentMessageStateData::class.'>')]
     #[DataResolver(AgentMessageStatesResolver::class, reloadSignals: [DriverRunEvent::class, MessageEvent::class])]
     public LiveProp|array $agentMessageStates;
+
+    /**
+     * How the subagents are doing that the agent of the chat wrote with last, read again as they start, write and stop.
+     *
+     * @var list<SubagentStateData>
+     */
+    #[KeptValue('inbox')]
+    #[DataCollectionOf(SubagentStateData::class)]
+    #[TypeScriptType('list<'.SubagentStateData::class.'>')]
+    #[DataResolver(SubagentStatesResolver::class, reloadSignals: [
+        DriverRunEvent::class,
+        MessageEvent::class,
+        AgentEvent::class,
+    ])]
+    public LiveProp|array $subagentStates;
 
     /**
      * The agent's latest commands, read again as it does more.

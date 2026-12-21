@@ -16,12 +16,16 @@ use Domain\Chat\Data\ChatMessageRecordData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Data\SubagentMessageData;
+use Domain\Chat\Dto\SubagentTalk;
 use Domain\Chat\Entries\Dto\MessageBox;
 use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\AgentPlaceBadge;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordPanelRegistry;
+use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -49,6 +53,7 @@ final readonly class ChatEntryFactory
      * @param  RecordPanelRegistry  $panels
      * @param  array<string, MessageBox>  $boxes  what the boxes of messages between agents hold, by the id of their mark
      * @param  array<string, list<RecordReference>>  $madeRecords  what was made of each message, by its id
+     * @param  array<string, SubagentTalk>  $talks  what the agent and its subagents wrote each other, by the id of its mark
      */
     public function __construct(
         private array $authorsByActorId,
@@ -62,6 +67,7 @@ final readonly class ChatEntryFactory
         private RecordPanelRegistry $panels,
         private array $boxes,
         private array $madeRecords,
+        private array $talks,
     ) {}
 
     /**
@@ -149,6 +155,10 @@ final readonly class ChatEntryFactory
             return Option::fromArraysValue($this->boxes, $mark->id)->map($this->entryOfBox($mark, ?));
         }
 
+        if ($mark->isSubagentMessage()) {
+            return Option::fromArraysValue($this->talks, $mark->id)->map($this->entryOfTalk($mark, ?));
+        }
+
         $card = $mark->record()->flatMap($this->cardOf(...))->map($this->entryOfCard($mark, ?));
 
         if (! $this->isMember) {
@@ -183,6 +193,35 @@ final readonly class ChatEntryFactory
                 $box->count,
                 $files,
                 $box->isLast,
+            ),
+        );
+    }
+
+    /**
+     * The chat entry of what the agent and its subagent wrote each other, which opens the subagent beside the chat.
+     */
+    private function entryOfTalk(ChatMark $mark, SubagentTalk $talk): ChatEntryData
+    {
+        $content = $talk->content;
+        $writerId = $content->isBySubagent ? $talk->subagent->actorId : $mark->actor_id;
+        $isEnd = $content->type->is(SubagentMessageType::End);
+
+        return ChatEntryData::ofSubagentMessage(
+            $mark->id,
+            ChronologicalPosition::of($mark)->toText(),
+            $writerId,
+            $this->authorOf($writerId),
+            $isEnd ? trans_choice('chat.subagent_message.broken_off', $content->minutes) : $content->text->getOrElse(''),
+            $mark->created_at->toIso8601String(),
+            route('chats.subagents.show', ['inbox' => $mark->inbox_id, 'record' => $content->agentId]),
+            new SubagentMessageData(
+                $content->agentId,
+                $talk->subagent->name,
+                $this->authorOf($mark->actor_id),
+                AgentPlaceBadge::of($talk->subagent),
+                $content->type,
+                $content->isBySubagent,
+                $content->title,
             ),
         );
     }

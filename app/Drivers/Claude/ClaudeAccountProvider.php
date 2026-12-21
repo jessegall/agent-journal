@@ -87,6 +87,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
             'WebSearch' => __('core.drivers.claude.account.tool_labels.web_search'),
             'Task' => __('core.drivers.claude.account.tool_labels.subagent'),
             'Agent' => __('core.drivers.claude.account.tool_labels.agent'),
+            'SendMessage' => __('core.drivers.claude.account.tool_labels.send_message'),
             'ToolSearch' => __('core.drivers.claude.account.tool_labels.tool_search'),
         ];
     }
@@ -97,7 +98,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function toolsWithPublicDetail(): array
     {
-        return ['WebSearch', 'WebFetch', 'ToolSearch'];
+        return ['WebSearch', 'WebFetch', 'ToolSearch', 'SendMessage'];
     }
 
     /**
