@@ -29,11 +29,14 @@ defineProps<{
             </template>
             <span>{{ title }}</span>
         </p>
-        <template v-if="text">
-            <p class="mt-1 max-w-[42ch]">{{ text }}</p>
-        </template>
+        <slot name="description">
+            <template v-if="text">
+                <p class="mt-1 max-w-[42ch]">{{ text }}</p>
+            </template>
+        </slot>
         <template v-if="$slots.default">
             <div class="mt-3 w-full"><slot /></div>
         </template>
+        <slot name="actions" />
     </div>
 </template>
