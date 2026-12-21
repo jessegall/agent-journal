@@ -84,7 +84,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->has('items', 2)
-                ->where('items.0.change.path', self::RUN_FOLDER.'/first.md')
+                ->where('items.0.change.path', 'first.md')
                 ->where('items.1.change.path', 'second.md'));
     }
 }

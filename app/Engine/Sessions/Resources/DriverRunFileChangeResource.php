@@ -54,4 +54,12 @@ final class DriverRunFileChangeResource extends JournalResource
         #[RelatedResourceOf(DriverRun::class)]
         public readonly Option $root,
     ) {}
+
+    /**
+     * The change with its file named by that path.
+     */
+    public function withPath(string $path): self
+    {
+        return clone ($this, ['path' => $path]);
+    }
 }

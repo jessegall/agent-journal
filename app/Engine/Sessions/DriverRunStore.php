@@ -64,7 +64,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     {
         $changes = self::runsOf($subject)->flatMap->newestProjectFileChanges(self::READ_LIMIT);
 
-        return $changes->take(self::READ_LIMIT)->map->asResource()->values()->all();
+        return $changes->take(self::READ_LIMIT)->values()->all();
     }
 
     /**

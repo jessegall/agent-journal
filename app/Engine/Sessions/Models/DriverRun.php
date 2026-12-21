@@ -36,6 +36,7 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
+use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Sessions\ToolCallMatcher;
 use App\Engine\States\Enums\HookType;
@@ -638,28 +639,28 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The newest changes of files in the run's working folder, the newest first: without what the agent wrote elsewhere,
-     * such as in a temporary folder, or in the journal's own folder. A run without a working folder gives them all.
+     * The newest changes of files in the run's working folder, the newest first, each named by its path from that folder:
+     * without what the agent wrote elsewhere, such as in a temporary folder, or in the journal's own folder. A run without
+     * a working folder gives them all.
      *
      * @param  int  $limit
-     * @return Collection<int, DriverRunFileChange>
+     * @return list<DriverRunFileChangeResource>
      */
-    public function newestProjectFileChanges(int $limit): Collection
+    public function newestProjectFileChanges(int $limit): array
     {
         $folder = $this->working_folder->map(self::folderPrefixOf(...));
-        $changes = $this->getNewestFileChanges($limit);
+
+        $changes = $this->getNewestFileChanges($limit)
+            ->toBase()
+            ->map(static fn (DriverRunFileChange $change): DriverRunFileChangeResource => $change->asResource()->withPath(
+                self::pathWithin($change->path, $folder),
+            ));
 
         if ($folder->isEmpty()) {
-            return $changes;
+            return $changes->all();
         }
 
-        return $changes
-            ->filter(static function (DriverRunFileChange $change) use ($folder): bool {
-                $path = self::pathWithin($change->path, $folder);
-
-                return ! str_starts_with($path, '/') && ! str_starts_with($path, self::JOURNAL_FOLDER);
-            })
-            ->values();
+        return $changes->reject(self::isOutsideProject(...))->values()->all();
     }
 
     /**
@@ -763,6 +764,14 @@ final class DriverRun extends RootModel
     private static function folderPrefixOf(string $folder): string
     {
         return rtrim($folder, '/').'/';
+    }
+
+    /**
+     * Whether the file, named by its path from the working folder, lies outside that folder or in the journal's own.
+     */
+    private static function isOutsideProject(DriverRunFileChangeResource $change): bool
+    {
+        return str_starts_with($change->path, '/') || str_starts_with($change->path, self::JOURNAL_FOLDER);
     }
 
     /**
