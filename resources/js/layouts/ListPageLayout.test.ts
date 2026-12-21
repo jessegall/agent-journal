@@ -354,7 +354,7 @@ describe("ListPageLayout", () => {
                     name: "title",
                     label: "Title",
                     type: "text",
-                    placeholder: "What needs doing",
+                    placeholder: "Description",
                     value: "",
                     options: [],
                     chosen: [],

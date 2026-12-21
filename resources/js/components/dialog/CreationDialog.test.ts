@@ -50,7 +50,7 @@ const form: CreationFormData = {
             name: "title",
             label: "Title",
             type: "text",
-            placeholder: "What needs doing",
+            placeholder: "Description",
             value: "",
             options: [],
             chosen: [],
@@ -110,7 +110,7 @@ describe("CreationDialog", () => {
 
         expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain("New note");
         expect(document.body.querySelector('[data-creation-field="title"] input')?.getAttribute("placeholder")).toBe(
-            "What needs doing",
+            "Description",
         );
         expect(document.body.querySelector('[data-creation-field="brief"] textarea')?.getAttribute("placeholder")).toBe(
             "Done looks like",

@@ -67,7 +67,7 @@ describe("VersionSummary", () => {
     it("turns Update now off with the reason while the newest version runs", () => {
         page.props.system = { version: "1111111", isUpdating: false };
 
-        const reason = "You have the newest version";
+        const reason = "Up to date";
         const view = mounted({ ...version, updateAction: { ...updateNow, disabledReason: reason } });
 
         expect(updateButton(view)?.attributes()).toMatchObject({ disabled: "", title: reason });
