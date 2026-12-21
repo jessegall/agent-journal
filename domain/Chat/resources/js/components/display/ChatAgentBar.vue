@@ -5,6 +5,8 @@ import type { ChatAgentActivityData, ChatAgentBarData } from "@generated/types/c
 import RollingCommand from "./RollingCommand.vue";
 import RollTransition from "./RollTransition.vue";
 import { useActivityQueue } from "../../composables/useActivityQueue";
+import { useLiveConnection } from "@/composables/useLiveConnection";
+import { translate } from "@shared/translate";
 
 /**
  * The agent's status in the foot of a chat's message box, in one quiet colour: what the agent does in a word, and after
@@ -24,6 +26,8 @@ const props = withDefaults(
     },
 );
 
+const RECONNECTING = translate("chat.frontend.display.agent_bar.reconnecting");
+
 // ----------[ State ]----------
 
 const queuedKeys = new Set<string>();
@@ -31,6 +35,7 @@ const queuedKeys = new Set<string>();
 // ----------[ Composables ]----------
 
 const queue = useActivityQueue();
+const { isLost } = useLiveConnection();
 
 // ----------[ Computed ]----------
 
@@ -39,13 +44,16 @@ const waitingFor = computed(() => (props.bar.isWorking ? null : props.bar.waitin
 const isOffline = computed(() => !props.bar.isWorking && waitingFor.value === null && props.bar.isOffline);
 
 const state = computed(() => {
+    if (isLost.value) return RECONNECTING;
     if (isStopping.value) return props.bar.stoppingLabel;
     if (props.bar.isWorking) return queue.isThinking.value ? props.bar.thinkingLabel : props.bar.workingLabel;
 
     return waitingFor.value === null ? props.bar.restingLabel : props.bar.waitingLabel;
 });
 
-const isCommandShown = computed(() => props.bar.isWorking && !isStopping.value && !queue.isThinking.value);
+const isCommandShown = computed(
+    () => !isLost.value && props.bar.isWorking && !isStopping.value && !queue.isThinking.value,
+);
 const command = computed(() => (isCommandShown.value ? queue.shown.value : null));
 
 // ----------[ Watchers ]----------
@@ -82,9 +90,10 @@ function queueNew(activities: ChatAgentActivityData[]): void {
         <div class="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden" data-running-command>
             <StateBadge
                 role="status"
-                class="w-16 flex-none"
+                class="flex-none"
+                :class="isLost ? 'w-28' : 'w-16'"
                 :label="state"
-                :tone="isOffline ? 'waiting' : 'quiet'"
+                :tone="isOffline || isLost ? 'waiting' : 'quiet'"
                 :pulses="bar.isWorking"
                 data-chat-state
             />

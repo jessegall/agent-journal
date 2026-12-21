@@ -57,6 +57,23 @@ describe("the live connection", () => {
         expect(connection.isLost.value).toBe(false);
     });
 
+    it("is lost as soon as the browser has no network, and back with it", () => {
+        const { connection } = mountConnection();
+        const onLine = vi.spyOn(window.navigator, "onLine", "get");
+
+        listener("connected");
+        onLine.mockReturnValue(false);
+        window.dispatchEvent(new Event("offline"));
+
+        expect(connection.isLost.value).toBe(true);
+
+        onLine.mockReturnValue(true);
+        window.dispatchEvent(new Event("online"));
+
+        expect(connection.isLost.value).toBe(false);
+        onLine.mockRestore();
+    });
+
     it("is lost when it failed, asks to connect again on retry and stops following when it unmounts", () => {
         const { connection, view } = mountConnection();
 

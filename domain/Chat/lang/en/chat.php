@@ -78,6 +78,7 @@ return [
     'frontend.display.subagent_activity.title' => 'Activity',
     'frontend.display.subagent_files.none' => 'No files changed.',
     'frontend.display.subagent_files.title' => 'Files',
+    'frontend.display.agent_bar.reconnecting' => 'Reconnecting…',
     'frontend.display.terminal_line.refused' => 'refused',
     'frontend.display.terminal_panel.one_line_each' => 'One line each',
     'frontend.display.terminal_panel.show' => 'Show',

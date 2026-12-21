@@ -24,6 +24,7 @@ export const texts = {
     "chat.frontend.display.activity_panel.one_line_each": "One line each",
     "chat.frontend.display.activity_panel.show": "Show",
     "chat.frontend.display.activity_panel.with_input_and_output": "With input and output",
+    "chat.frontend.display.agent_bar.reconnecting": "Reconnecting…",
     "chat.frontend.display.file_edit_panel.5_lines_a_change": "Up to 5 lines per change",
     "chat.frontend.display.file_edit_panel.cards": "Cards",
     "chat.frontend.display.file_edit_panel.every_line": "Every line",
