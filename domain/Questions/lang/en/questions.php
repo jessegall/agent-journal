@@ -13,9 +13,9 @@ return [
     'actions.answer' => 'Answer',
     'actions.answer_label' => 'Answer',
     'actions.answer_placeholder' => 'Your answer',
-    'actions.answered' => 'Question answered.',
+    'actions.answered' => 'Question answered',
     'actions.delete_question' => 'Delete this question?',
-    'actions.deleted' => 'Question deleted.',
+    'actions.deleted' => 'Question deleted',
 
     // ----------[ Card ]----------
 
