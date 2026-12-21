@@ -209,6 +209,29 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertStringContainsString($failure, $run->output.$run->errorOutput);
     }
 
+    public function test_a_key_the_cluster_does_not_take_ends_the_install_before_anything_starts(): void
+    {
+        $docker = $this->localCluster();
+
+        mkdir("{$docker->home}/recorded");
+        rename("{$docker->home}/bin/kubectl", "{$docker->home}/recorded/kubectl");
+
+        $docker->addExecutable('kubectl', <<<'SH'
+            #!/bin/sh
+            case "$*" in *'create secret generic journal-signals'*) exit 1 ;; esac
+            exec "$HOME/recorded/kubectl" "$@"
+            SH);
+
+        $this->publishRelease($docker);
+
+        $run = $this->install($docker);
+        $failure = str_replace(':namespace', 'agent-journal', $this->terminalText('install.cluster_refused'));
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString($failure, $run->output.$run->errorOutput);
+        $this->assertSame([], preg_grep('/^helm upgrade /', $docker->calls()));
+    }
+
     public function test_a_cluster_that_does_not_answer_stops_before_anything_is_built(): void
     {
         $docker = RecordedDocker::fromFile($this->recording('docker'));

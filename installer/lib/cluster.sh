@@ -100,20 +100,21 @@ helm_sum() {
 }
 
 # The journal's keys, each a Secret made once: an install that goes on keeps the keys its data was made with.
+# Fails on the first one the cluster does not take.
 write_cluster_keys() {
     local namespace=$1 folder=$2 redis_password signals_password
     redis_password=$(random_hex 16)
     signals_password=$(random_hex 24)
     write_cluster_key "$namespace" "$folder" journal-app \
         "APP_KEY=base64:$(random_base64 32)" "REVERB_APP_ID=$(random_hex 4)" "REVERB_APP_SECRET=$(random_hex 16)" \
-        "JOURNAL_SETUP_CODE=$(random_hex 8)"
-    write_cluster_key "$namespace" "$folder" journal-runtime "DB_USERNAME=journal" "DB_PASSWORD=$(random_hex 16)"
-    write_cluster_key "$namespace" "$folder" journal-migrator "DB_USERNAME=journal_migrate" "DB_PASSWORD=$(random_hex 16)"
-    write_cluster_key "$namespace" "$folder" journal-bootstrap "POSTGRES_PASSWORD=$(random_hex 16)"
+        "JOURNAL_SETUP_CODE=$(random_hex 8)" &&
+    write_cluster_key "$namespace" "$folder" journal-runtime "DB_USERNAME=journal" "DB_PASSWORD=$(random_hex 16)" &&
+    write_cluster_key "$namespace" "$folder" journal-migrator "DB_USERNAME=journal_migrate" "DB_PASSWORD=$(random_hex 16)" &&
+    write_cluster_key "$namespace" "$folder" journal-bootstrap "POSTGRES_PASSWORD=$(random_hex 16)" &&
     write_cluster_key "$namespace" "$folder" journal-redis "REDIS_PASSWORD=$redis_password" \
-        "redis.conf=requirepass $redis_password"
+        "redis.conf=requirepass $redis_password" &&
     write_cluster_key "$namespace" "$folder" journal-signals "password=$signals_password" \
-        "signals.conf=user journal on >$signals_password ~signals -@all +xread +xdel"
+        "signals.conf=user journal on >$signals_password ~signals -@all +xread +xdel" &&
     write_cluster_key "$namespace" "$folder" journal-credentials "INTEGRATION_CREDENTIALS_KEY=$(random_base64 32)"
 }
 

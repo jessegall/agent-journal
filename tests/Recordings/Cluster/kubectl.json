@@ -298,5 +298,167 @@
     "output": "",
     "error": "",
     "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "create",
+      "secret",
+      "generic",
+      "journal-signals",
+      "@ANY@"
+    ],
+    "output": "secret/journal-signals created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "get",
+      "secret",
+      "journal-signals"
+    ],
+    "output": "",
+    "error": "Error from server (NotFound): secrets \"journal-signals\" not found\n",
+    "exit": 1
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "delete",
+      "secret",
+      "--ignore-not-found",
+      "-l",
+      "owner=helm,name=journal,status in (pending-install,pending-upgrade,pending-rollback)"
+    ],
+    "output": "No resources found\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "delete",
+      "pod",
+      "journal-signal-check",
+      "--ignore-not-found"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "run",
+      "journal-signal-check",
+      "@ANY@",
+      "--restart=Never",
+      "--command",
+      "--",
+      "sh",
+      "-c",
+      "sleep 60 & kill $! 2> /dev/null && echo passed || echo refused"
+    ],
+    "output": "pod/journal-signal-check created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "-n",
+      "agent-journal",
+      "wait",
+      "pod/journal-signal-check",
+      "--for=jsonpath={.status.phase}=Succeeded",
+      "--timeout=180s"
+    ],
+    "output": "pod/journal-signal-check condition met\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "logs",
+      "journal-signal-check"
+    ],
+    "output": "passed\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "delete",
+      "pod",
+      "journal-signal-check",
+      "--wait=false"
+    ],
+    "output": "pod \"journal-signal-check\" deleted\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "-n",
+      "agent-journal",
+      "exec",
+      "-i",
+      "journal-0",
+      "-c",
+      "app",
+      "--",
+      "php",
+      "artisan",
+      "journal:build-cache",
+      "keep"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "-n",
+      "agent-journal",
+      "exec",
+      "-i",
+      "journal-0",
+      "-c",
+      "app",
+      "--",
+      "php",
+      "artisan",
+      "agent-images:build"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
   }
 ]
