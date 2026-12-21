@@ -12,12 +12,14 @@ interface ChatEntryProps {
 /**
  * The entries of one chat: the pages the reader scrolled to, joined with the newest ones, which every event reads again
  * once the reader is at the end, as reading an entry opens it. The generation goes up when a page replaced the others;
- * the arrived ids are the entries others added since the chat was opened.
+ * the arrived ids are the entries others added since the chat was opened. A change of the viewer shows at once through
+ * changeEntry, until the entry is read again.
  */
 export function useChatEntries(props: ChatEntryProps): {
     entries: ShallowRef<ChatEntryData[]>;
     generation: Ref<number>;
     arrivedIds: ShallowRef<ReadonlySet<string>>;
+    changeEntry: (id: string, changed: Partial<ChatEntryData>) => void;
 } {
     const entries = shallowRef<ChatEntryData[]>([]);
     const generation = ref(0);
@@ -71,6 +73,10 @@ export function useChatEntries(props: ChatEntryProps): {
         startWith(list);
     }
 
+    function changeEntry(id: string, changed: Partial<ChatEntryData>): void {
+        entries.value = entries.value.map((entry) => (entry.id === id ? { ...entry, ...changed } : entry));
+    }
+
     // Inertia reads a live prop again only while the page holds it.
     function followEnd(): void {
         if (!isAtEnd.value && props.newestEntries !== undefined) {
@@ -106,5 +112,5 @@ export function useChatEntries(props: ChatEntryProps): {
 
     isOpen = true;
 
-    return { entries, generation, arrivedIds };
+    return { entries, generation, arrivedIds, changeEntry };
 }

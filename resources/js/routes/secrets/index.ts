@@ -80,6 +80,55 @@ replace.post = (args: { secret: string | number } | [secret: string | number ] |
 })
 
 /**
+* @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
+* @route '/secret-values/{secret}'
+*/
+export const open = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: open.url(args, options),
+    method: 'post',
+})
+
+open.definition = {
+    methods: ["post"],
+    url: '/secret-values/{secret}',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
+* @route '/secret-values/{secret}'
+*/
+open.url = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { secret: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            secret: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        secret: args.secret,
+    }
+
+    return open.definition.url
+            .replace('{secret}', parsedArgs.secret.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
+* @route '/secret-values/{secret}'
+*/
+open.post = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: open.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/secrets'
 */
@@ -180,6 +229,7 @@ show.head = (args: { secret: string | number } | [secret: string | number ] | st
 const secrets = {
     store: Object.assign(store, store),
     replace: Object.assign(replace, replace),
+    open: Object.assign(open, open),
     index: Object.assign(index, index),
     show: Object.assign(show, show),
 }

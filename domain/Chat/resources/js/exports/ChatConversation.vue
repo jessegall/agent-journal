@@ -5,6 +5,7 @@ import PageScroll from "@components/list/PageScroll.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useGlidingTurns } from "../composables/useGlidingTurns";
 import { useAgentText } from "../composables/useAgentText";
+import { isReactionGiven, pressReaction } from "../chatReactions";
 import { useChatEntries } from "../composables/useChatEntries";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
@@ -89,7 +90,7 @@ const form = useForm({
 
 // ----------[ Composables ]----------
 
-const { entries: shownEntries, generation, arrivedIds } = useChatEntries(props);
+const { entries: shownEntries, generation, arrivedIds, changeEntry } = useChatEntries(props);
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const { followAgain, standAt } = useFollowBottom(messageLog, shownTextOf);
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
@@ -255,8 +256,19 @@ function stopTurn(): void {
 
 function react(entry: ChatEntryData, reaction: string): void {
     const message = { inbox: props.conversation.key, message: entry.id };
-    const isGiven = entry.reactions.some((given) => given.reaction === reaction && given.isViewers);
-    const options = { preserveScroll: true, preserveState: true, preserveUrl: true, only: ["entries"] };
+    const { reactions } = entry;
+    const isGiven = isReactionGiven(reactions, reaction);
+    const restore = (): void => changeEntry(entry.id, { reactions });
+    const options = {
+        preserveScroll: true,
+        preserveState: true,
+        preserveUrl: true,
+        only: ["entries"],
+        onError: restore,
+        onHttpException: restore,
+        onNetworkError: restore,
+    };
+    changeEntry(entry.id, { reactions: pressReaction(reactions, reaction) });
     useForm({ reaction }).submit(isGiven ? removeReaction(message) : addReaction(message), options);
     void nextTick(() => composer.value?.focus());
 }

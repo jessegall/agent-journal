@@ -156,7 +156,7 @@ final class LauncherScriptTest extends EngineTestCase
                 '--effort',
                 'high',
                 '--append-system-prompt',
-                'launcher.chat_instructions',
+                __('terminals.terminal_texts.launcher.chat_instructions'),
                 '--dangerously-skip-permissions',
                 '--chrome',
                 self::CHROME_VALUE,
