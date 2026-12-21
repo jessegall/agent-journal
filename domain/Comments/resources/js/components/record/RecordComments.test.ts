@@ -41,7 +41,6 @@ function partOf(comments: PanelCommentData[]): RecordCommentsData {
         link: null,
         actionKey: "comments.comment-form",
         comments: { comments, sendHref: "/comments" },
-        readerNote: "Juniper reads it at its next step.",
     };
 }
 
@@ -63,7 +62,6 @@ describe("RecordComments", () => {
     it("says who reads a comment, and sends it with the button that comes with the first word", async () => {
         show([]);
 
-        expect(view.get("[data-reader-note]").text()).toBe("Juniper reads it at its next step.");
         expect(view.find("button[type=submit]").exists()).toBe(false);
 
         await view.get("textarea").setValue("Leave out the old part.");

@@ -46,10 +46,6 @@ final readonly class AgentMessagesDataResolver implements PageResolver
             $reader = $reader->withMeta($state->label);
         }
 
-        return new AgentMessagesData(
-            $reader,
-            $this->entries->listOf($inbox, $this->pager->newest($inbox)),
-            __('chat.agent_message.read_only'),
-        );
+        return new AgentMessagesData($reader, $this->entries->listOf($inbox, $this->pager->newest($inbox)));
     }
 }

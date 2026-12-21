@@ -104,8 +104,8 @@ const footer = computed((): { icon: IconName; text: string; look: string } => {
 }
 
 .subagent-box-message::before {
-    top: -12px;
-    bottom: -12px;
+    top: -14px;
+    bottom: -14px;
     border-left-width: 1.5px;
 }
 

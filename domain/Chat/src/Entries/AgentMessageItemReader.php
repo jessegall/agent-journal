@@ -54,7 +54,7 @@ final readonly class AgentMessageItemReader
     }
 
     /**
-     * The other agents of the box by their names.
+     * The other agents of the box by their names, or that they are deleted.
      *
      * @param  ChatMark  $box
      * @param  list<string>  $otherIds
@@ -66,9 +66,10 @@ final readonly class AgentMessageItemReader
             ->map(static fn (AgentContract $agent): string => $agent->name)
             ->implode(', ');
 
+        $label = $names === '' ? __('chat.pages.subagents.deleted_agent') : $names;
         $address = route('chats.agent-messages.show', ['inbox' => $box->inbox_id, 'record' => $box->subject]);
 
-        return PanelItemData::of($box->subject, $names, Icon::Speech, $address)
+        return PanelItemData::of($box->subject, $label, Icon::Speech, $address)
             ->inGroup(new ListItemGroupData('messages', __('chat.pages.subagents.messages'), self::GROUP_POSITION, false))
             ->withNote($box->created_at->ago());
     }

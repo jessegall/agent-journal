@@ -44,7 +44,7 @@ final class CommentsReaderExtensionTest extends EngineTestCase
         $this->assertSame([], $extension->reloadSignals($comment));
     }
 
-    public function test_the_section_says_which_agent_reads_it_and_how_far_the_newest_comment_came(): void
+    public function test_the_section_says_how_far_the_newest_comment_came(): void
     {
         Queue::fake([StartWithNotice::class]);
 
@@ -52,8 +52,6 @@ final class CommentsReaderExtensionTest extends EngineTestCase
         $agent = $this->agentActor();
         $record = $this->taskOf($agent);
         $name = $this->app->make(ActorNameReader::class)->nameOf($agent->actorId());
-
-        $this->assertSame(__('tasks.comments.read_by', ['name' => $name]), $this->sectionOf($record)->readerNote);
 
         $this->commentOf($user, $record);
 

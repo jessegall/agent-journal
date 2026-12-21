@@ -86,7 +86,7 @@ use Override;
 #[SequenceNumber('number')]
 #[ReloadSignal(QuestionEvent::class)]
 #[Searchable('title', 'context', 'answer')]
-#[TakesComments(readerNote: 'questions.comments.read_by')]
+#[TakesComments]
 #[Mentionable(['question'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,

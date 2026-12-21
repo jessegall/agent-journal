@@ -68,8 +68,6 @@ return [
     // ----------[ Section ]----------
 
     'section.link' => '{1} 1 comment|[2,*] :count comments',
-    'section.read_by' => ':name reads it at its next step.',
-    'section.read_by_none' => 'No agent works on this, so none is told of it.',
 
     // ----------[ Notice ]----------
 

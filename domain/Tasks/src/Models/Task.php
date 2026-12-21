@@ -71,6 +71,7 @@ use Override;
  * @property ClearableOption<string> $brief
  * @property TaskStatus $status
  * @property ClearableOption<string> $outcome
+ * @property ClearableOption<string> $started_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Models\Actor|null $holder
@@ -108,7 +109,7 @@ use Override;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-#[TakesComments(readerNote: 'tasks.comments.read_by', openNote: 'tasks.comments.read_by_none')]
+#[TakesComments]
 final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, HasWorkers, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
@@ -145,6 +146,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             'complexity' => ClearableOption::class,
             'holder_actor_id' => ClearableOption::class,
             'needs_holder' => 'boolean',
+            'started_at' => ClearableOption::class,
         ];
     }
 
@@ -517,6 +519,10 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         if ($value instanceof TaskStatus) {
             $this->assertCanChangeTo($value);
+
+            if ($value->is(TaskStatus::Started) && $this->status->isNot(TaskStatus::Started)) {
+                $this->started_at = now();
+            }
 
             $this->status = $value;
 

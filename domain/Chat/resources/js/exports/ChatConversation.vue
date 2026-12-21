@@ -929,11 +929,6 @@ defineExpose({
                     @stop="stopTurn"
                 />
             </template>
-            <template v-else>
-                <p class="py-3 text-center text-small text-text-3" data-chat-reads-along>
-                    {{ translate("chat.frontend.exports.conversation.reads_along") }}
-                </p>
-            </template>
             <template v-if="agentBar || agentMenu">
                 <ChatAgentLine
                     :bar="agentBar"

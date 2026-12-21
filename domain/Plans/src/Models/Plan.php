@@ -98,7 +98,7 @@ use Override;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-#[TakesComments(readerNote: 'plans.comments.read_by', openNote: 'plans.comments.read_by_none')]
+#[TakesComments]
 final class Plan extends RootModel implements ActionableRecord, AddressedRecord, HasWorkers, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;

@@ -34,7 +34,7 @@ final class MemoryShowPageTest extends EngineTestCase
             ->where('reader.fields.0.value', MemoryStatus::Active->label())
             ->where('reader.fields.1.value', '9')
             ->missing('reader.body')
-            ->has('reader.sectionPart.readerNote'));
+            ->missing('reader.sectionPart.readerNote'));
     }
 
     public function test_a_memory_an_agent_wrote_opens_that_agent(): void

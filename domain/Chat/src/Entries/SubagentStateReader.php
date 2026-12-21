@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries;
 
 use App\Engine\Drivers\DriverRegistry;
-use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use Domain\Chat\Data\SubagentStateData;
 use Domain\Chat\Support\SubagentFacts;
-use Domain\Chat\Support\SubagentToolLabel;
+use Domain\Chat\Support\WorkingTime;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentProgress;
@@ -58,7 +56,7 @@ final readonly class SubagentStateReader
         return new SubagentStateData(
             $agent->id,
             $status,
-            $this->labelOf($status, $progress),
+            self::labelOf($status, $progress),
             SubagentFacts::of($agent, $this->drivers->markOf($agent->driver)->label),
             $progress->title,
             Option::when($progress->isRunning(), $progress->startedAt->toIso8601String()),
@@ -81,28 +79,17 @@ final readonly class SubagentStateReader
     }
 
     /**
-     * What a subagent at work does now; only that it works while that is a tool without words of its own.
+     * That the subagent starts or works, or how it ended.
      */
-    private function workOf(SubagentProgress $progress): string
-    {
-        return $progress->newestTool
-            ->filter(static fn (DriverRunHookCallResource $tool): bool => $tool->toolType->isNot(ToolType::Other))
-            ->map(SubagentToolLabel::of(...))
-            ->getOrElse(__('chat.subagent_message.working'));
-    }
-
-    /**
-     * What the subagent does, or how it ended.
-     */
-    private function labelOf(SubagentStatus $status, SubagentProgress $progress): string
+    private static function labelOf(SubagentStatus $status, SubagentProgress $progress): string
     {
         return match ($status) {
-            SubagentStatus::Running => $this->workOf($progress),
+            SubagentStatus::Running => __('chat.subagent_message.working'),
             SubagentStatus::Waiting => __('chat.subagent_message.starting'),
             SubagentStatus::Interrupted => $progress->isInterrupted()
-                ? trans_choice('chat.subagent_message.broken_off', $progress->minutes())
+                ? __('chat.subagent_message.broken_off', ['time' => WorkingTime::of($progress->minutes())])
                 : __('chat.subagent_message.stopped'),
-            SubagentStatus::Finished => trans_choice('chat.subagent_message.finished', $progress->minutes()),
+            SubagentStatus::Finished => __('chat.subagent_message.finished', ['time' => WorkingTime::of($progress->minutes())]),
         };
     }
 }

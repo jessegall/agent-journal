@@ -5,23 +5,40 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Pages;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Attributes\EndedNotice;
 use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
+use Domain\Tasks\Data\CurrentTaskData;
+use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Http\Resolvers\CurrentTaskResolver;
 use Domain\Tasks\Models\Task;
+use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One chat with the tasks linked to it listed in the panel beside it.
+ * One chat with the tasks linked to it listed in the panel beside it, and what its agent works on now above them.
  */
 #[TypeScript]
+#[PanelComponent('components/panel/ChatTasksPanel')]
 #[ListsRecords(Task::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ChildScreen('tasks', 'chats.tasks', 'tasks.chat_panel.label', Icon::Todos, 80)]
 #[EmptyNotice('tasks.chat_panel.empty_notice.title', 'tasks.chat_panel.empty_notice.text')]
 #[EndedNotice('tasks.chat_panel.ended_notice.title', 'tasks.chat_panel.ended_notice.text')]
-final class ChatTasksPage extends ChatRecordsPanelPageLayout {}
+final class ChatTasksPage extends ChatRecordsPanelPageLayout
+{
+    /**
+     * The task the agent of the chat works on now, above the list; none while it has none started.
+     *
+     * @var LiveProp|Option<CurrentTaskData>
+     */
+    #[DataResolver(CurrentTaskResolver::class, reloadSignals: [TaskEvent::class])]
+    public LiveProp|Option $currentTask;
+}

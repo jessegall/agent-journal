@@ -60,7 +60,6 @@ const messages = computed(() => {
                             <template v-else><RichText class="text-body" :html="entry.html" /></template>
                         </article>
                     </template>
-                    <p class="text-small text-text-3">{{ agentMessages.readOnlyLine }}</p>
                 </div>
             </template>
         </RecordReader>

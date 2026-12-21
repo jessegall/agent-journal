@@ -92,6 +92,31 @@ final class HookControllerTest extends EngineTestCase
         );
     }
 
+    public function test_a_subagent_that_starts_again_after_its_compaction_is_no_start_of_the_agent(): void
+    {
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $this->actor()->actorId(),
+                '01JAAAAAAAAAAAAAAAAAAAAAAA',
+                DriverRun::hashOf(self::TOKEN),
+                driver: StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
+
+        $start = [...$this->recorded('session start'), 'source' => 'compact'];
+
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', [...$start, 'agent_id' => 'agent-redacted'])
+            ->assertOk()
+            ->assertExactJson(['exitCode' => 0]);
+
+        $this->assertDatabaseCount('driver_run_hook_calls', 0);
+
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $start)->assertOk();
+
+        $this->assertDatabaseCount('driver_run_hook_calls', 1);
+    }
+
     public function test_a_terminal_shows_the_added_context_only_while_the_developer_setting_is_on(): void
     {
         $agent = $this->agentActor();

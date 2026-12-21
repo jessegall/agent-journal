@@ -74,13 +74,13 @@ const settingsPlace = computed(() =>
                 :dim="hasEnded"
             >
                 <template v-if="item.icon" #lead>
-                    <PanelItemIcon :item="item" :size="size" :has-line="hasLine" />
+                    <PanelItemIcon :item="item" :size="size" :has-line="hasLine || item.facts !== null" />
                 </template>
                 <template #title>
                     <template v-if="item.number !== null">
                         <span class="mr-1.5 text-text-4 tabular-nums" data-panel-item-number>#{{ item.number }}</span>
                     </template>
-                    <span :class="{ 'font-medium': hasLine && size !== 'compact' }">{{ shown(item.label) }}</span>
+                    <span :class="{ 'font-medium': (hasLine || item.facts !== null) && size !== 'compact' }">{{ shown(item.label) }}</span>
                     <template v-if="item.badge">
                         <Chip class="ml-1.5 align-[1px]" variant="inverse" :title="item.badge.hint" data-item-badge>
                             {{ item.badge.label }}

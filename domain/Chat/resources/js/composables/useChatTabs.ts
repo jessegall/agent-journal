@@ -78,11 +78,19 @@ export function useChatTabs(layout: () => ChatLayoutData): ChatTabsState {
         // The tab beside it is chosen at once; its chat comes when the closed one is really closed.
         if (isOpen && next) opening.value = { id: "", key: next.key };
 
+        let isTaken = false;
+
         useForm({}).post(closeUrl, {
             preserveScroll: true,
             preserveState: true,
             only: ["layout"],
-            onSuccess: openNext,
+            onSuccess: () => {
+                isTaken = true;
+            },
+            // A visit started before this one is finished would cancel it, and so bring the tab back.
+            onFinish: () => {
+                if (isTaken) openNext();
+            },
             onError: () => reopen(key),
             onCancel: () => reopen(key),
             onNetworkError: () => reopen(key),

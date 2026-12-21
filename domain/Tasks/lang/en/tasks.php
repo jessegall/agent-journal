@@ -29,10 +29,12 @@ return [
     'chat_panel.ended_notice.title' => 'All tasks are completed',
     'chat_panel.label' => 'Tasks',
 
-    // ----------[ Comments ]----------
+    // ----------[ Frontend ]----------
 
-    'comments.read_by' => ':name reads it while it works on this task.',
-    'comments.read_by_none' => 'The agent that works on this task reads it.',
+    'frontend.panel.current_task.current' => 'Current task',
+    'frontend.panel.current_task.last' => 'Last task',
+    'frontend.panel.current_task.offline' => 'Last task · Agent offline',
+    'frontend.panel.current_task.started' => 'Started :time',
 
     // ----------[ Complexity ]----------
 

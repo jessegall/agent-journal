@@ -36,6 +36,7 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
      * @param  Option<string>  $brief
      * @param  TaskStatus  $status
      * @param  Option<string>  $outcome
+     * @param  Option<string>  $startedAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<TaskLogResource>  $lastLog
@@ -53,6 +54,7 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
         public readonly Option $brief,
         public readonly TaskStatus $status,
         public readonly Option $outcome,
+        public readonly Option $startedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         #[RelatedResourceOf(TaskLog::class)]
