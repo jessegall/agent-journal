@@ -175,6 +175,34 @@ final class TasksRootStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Write)->decision);
     }
 
+    public function test_a_subagent_that_never_started_its_task_is_asked_for_a_log_line_too(): void
+    {
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+
+        $this->taskOf($parent, 'Write the docs');
+        $task = $this->taskOf($child, 'Fix the socket');
+
+        for ($edit = 1; $edit < 20; $edit++) {
+            $this->assertSame('', $this->linesAfter($child, ToolType::Write));
+            $this->linesAfter($parent, ToolType::Write);
+        }
+
+        $this->assertStringContainsString('Fix the socket', $this->linesAfter($child, ToolType::Write));
+        $this->assertSame('', $this->linesAfter($parent, ToolType::Write));
+
+        for ($edit = 0; $edit < 10; $edit++) {
+            $this->linesAfter($child, ToolType::Write);
+        }
+
+        $this->assertSame(HookDecision::Deny, $this->requestTool($child, ToolType::Write)->decision);
+
+        $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: 'Halfway.')));
+
+        $this->assertNotSame(HookDecision::Deny, $this->requestTool($child, ToolType::Write)->decision);
+    }
+
     /**
      * An agent that created a task and started it.
      */

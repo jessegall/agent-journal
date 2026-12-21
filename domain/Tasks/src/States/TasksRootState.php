@@ -16,6 +16,8 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
@@ -58,7 +60,11 @@ final class TasksRootState extends ActorState
      */
     public bool $needsNextTask = false;
 
-    public function __construct(private readonly Settings $settings, private readonly WorkingProjectReader $projects) {}
+    public function __construct(
+        private readonly Settings $settings,
+        private readonly WorkingProjectReader $projects,
+        private readonly AgentsApi $agents,
+    ) {}
 
     // ----------[ Hooks ]----------
 
@@ -75,7 +81,7 @@ final class TasksRootState extends ActorState
             return;
         }
 
-        foreach ($this->startedTasks() as $task) {
+        foreach ($this->taskInHand() as $task) {
             yield StateResponse::deny(__('tasks.prompts.log_before_edit', ['task' => $task->nameForAgents()]));
 
             return;
@@ -187,8 +193,10 @@ final class TasksRootState extends ActorState
             return;
         }
 
-        foreach ($this->startedTasks() as $task) {
-            yield new ContextLine(__('tasks.prompts.log_now', [
+        foreach ($this->taskInHand() as $task) {
+            $prompt = $task->status->is(TaskStatus::Started) ? 'tasks.prompts.log_now' : 'tasks.prompts.start_and_log';
+
+            yield new ContextLine(__($prompt, [
                 'count' => $this->edits,
                 'task' => $task->nameForAgents(),
             ]));
@@ -251,6 +259,28 @@ final class TasksRootState extends ActorState
     private function isOwn(Option $holderId): bool
     {
         return $holderId->select($this->actorId)->isDefined();
+    }
+
+    /**
+     * The task the agent logs on: the one it started, or for a subagent the first it was given that is not
+     * of another project.
+     *
+     * @return Option<Task>
+     */
+    private function taskInHand(): Option
+    {
+        $started = Option::fromArraysValue($this->startedTasks(), 0);
+
+        if ($started->isDefined() || $this->agents->findMany(AgentFilters::parentOf($this->actorId))->isEmpty()) {
+            return $started;
+        }
+
+        return Task::query()
+            ->heldBy($this->actorId)
+            ->notOfOtherProjects($this->projects->projectOf($this->actorId))
+            ->withStatuses(TaskStatus::Open)
+            ->nextFirst()
+            ->option();
     }
 
     /**

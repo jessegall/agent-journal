@@ -11,6 +11,7 @@ return [
     'moved' => ':from moved :task to :project, so it is open again. Go on with it when you work there.',
     'next_task' => 'Your next task, started for you: :task. :brief',
     'other_projects' => '{1} You have one open task in another project: read it with tasks_index. It was not started, as you do not work there now.|[2,*] You have :count open tasks in other projects: read them with tasks_index. None was started, as you do not work there now.',
+    'start_and_log' => 'You made :count edits without a log line: start :task with tasks_update and write where it stands with task_logs_create.',
     'still_started' => 'You still have :named started: log where it stands and close it, or block it with the reason, before you stop.',
     'task' => 'task :number ":title" (task::id)',
     'unknown_project' => '{1} You have one open task whose project the user has not chosen yet, so it was not started: read it with tasks_index, and start it when it is for the project you work in.|[2,*] You have :count open tasks whose project the user has not chosen yet, so none was started: read them with tasks_index, and start one when it is for the project you work in.',
