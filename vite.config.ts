@@ -6,16 +6,21 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, lazyPlugins, loadEnv } from 'vite-plus';
+import { installRestarts, isHotReloadOn, watchesOnlyInstalls } from './vite.install-restarts';
 import { quietReloads } from './vite.quiet-reloads';
 
 // The Developer settings switch hot reload while the journal runs; JOURNAL_HOT_RELOAD in .env is its default.
 const hotReloadByDefault = loadEnv('development', process.cwd(), 'JOURNAL_').JOURNAL_HOT_RELOAD === 'yes';
+
+// With hot reload off the server watches only for an install, so it does not poll every file of the project.
+const isWatchingFiles = isHotReloadOn(hotReloadByDefault);
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
         // Hot updates wait until nothing changed for ten seconds, so a burst of edits updates once, and only while hot
         // reload is on.
         quietReloads(10_000, hotReloadByDefault),
+        installRestarts(),
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             // A PHP change never reloads the page: Octane reloads its workers and the next request gets the new code.
@@ -82,7 +87,8 @@ export default defineConfig({
             binaryInterval: 5000,
             // A change counts once the file has been still for five seconds, so a burst of generated files reloads once.
             awaitWriteFinish: { stabilityThreshold: 5000, pollInterval: 1000 },
-            ignored: [
+            ignored: isWatchingFiles
+                ? [
                 // Polling walks every watched file each interval, so folders of run outputs, logs and history are left out.
                 '**/.journal/**',
                 '**/.git/**',
@@ -93,7 +99,8 @@ export default defineConfig({
                 '**/.cursor/**',
                 '**/.junie/**',
                 '**/vendor/**',
-            ],
+            ]
+                : watchesOnlyInstalls(process.cwd()),
         },
     },
     lint: {
