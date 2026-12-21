@@ -54,15 +54,22 @@ return [
 
     // ----------[ Chat Actions ]----------
 
+    'chat_actions.add_to_favorites' => 'Add to Favorites',
     'chat_actions.archive' => 'Archive',
     'chat_actions.delete_line' => 'The chat and its messages are gone for good.',
     'chat_actions.delete_question' => 'Delete this chat?',
+    'chat_actions.remove_from_favorites' => 'Remove from Favorites',
     'chat_actions.rename' => 'Rename',
     'chat_actions.unarchive' => 'Unarchive',
     'chat_actions.close_other_tabs' => 'Close other tabs',
     'chat_actions.close_tab' => 'Close tab',
     'chat_actions.pin_tab' => 'Pin tab',
     'chat_actions.unpin_tab' => 'Unpin tab',
+
+    // ----------[ Chat Section ]----------
+
+    'chat_section.favorites' => 'Favorites',
+    'chat_section.others' => 'Other chats',
 
     // ----------[ Chat Mark Refused ]----------
 

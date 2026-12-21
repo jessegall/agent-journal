@@ -24,6 +24,7 @@ const props = withDefaults(
         haspopup?: "menu" | "dialog";
         expanded?: boolean;
         tooltip?: boolean;
+        tooltipText?: string;
         busy?: boolean;
         strong?: boolean;
         href?: string;
@@ -39,6 +40,7 @@ const props = withDefaults(
         haspopup: undefined,
         expanded: undefined,
         tooltip: undefined,
+        tooltipText: undefined,
         busy: false,
         strong: false,
         iconSize: undefined,
@@ -77,7 +79,7 @@ const PlainSlot = (
 </script>
 
 <template>
-    <component :is="hasTooltip ? Tooltip : PlainSlot" :text="label">
+    <component :is="hasTooltip ? Tooltip : PlainSlot" :text="tooltipText ?? label">
         <template #default="{ describedBy }">
             <BaseButton
                 v-bind="$attrs"

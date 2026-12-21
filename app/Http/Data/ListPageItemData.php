@@ -13,6 +13,7 @@ use App\Enums\Icon;
 use App\Http\Enums\IconStatus;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
+use BackedEnum;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -36,6 +37,7 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  list<PageActionData>  $actions
      * @param  Option<string>  $href
      * @param  bool  $isUnread
+     * @param  Option<string>  $section  the key of the section it stands in; none on a page that is one list
      */
     public function __construct(
         public readonly string $key,
@@ -50,6 +52,7 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly Option $href = new None(),
         public readonly bool $isUnread = false,
         public readonly Option $lineType = new None(),
+        public readonly Option $section = new None(),
     ) {}
 
     /**
@@ -116,6 +119,14 @@ class ListPageItemData extends JournalData implements Contextual
             'lineType' => new Some($type),
             'line' => $location,
         ]);
+    }
+
+    /**
+     * The item in one of the sections of its page.
+     */
+    public function inSection(BackedEnum $section): static
+    {
+        return clone ($this, ['section' => new Some((string) $section->value)]);
     }
 
     /**

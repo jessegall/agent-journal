@@ -47,6 +47,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type MemoryPageLayout = {
 results?: ListResultsData,

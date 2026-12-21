@@ -14,10 +14,13 @@ const item: ChatListItemData = {
     iconStatusLabel: null,
     isUnread: false,
     lineType: null,
+    section: null,
     contextMenu: null,
     actions: [],
     count: 3,
     agent: null,
+    isFavorite: false,
+    favoriteHref: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/favorite",
 };
 
 describe("ChatItem", () => {
@@ -32,5 +35,15 @@ describe("ChatItem", () => {
         const view = mount(ChatItem, { props: { item: { ...item, count: 0 } } });
 
         expect(view.find("[data-unread-badge]").exists()).toBe(false);
+    });
+
+    it("has a star that is filled for a favorite", async () => {
+        const view = mount(ChatItem, { props: { item } });
+
+        expect(view.get("[data-favorite-button]").attributes("data-favorite-button")).toBe("off");
+
+        await view.setProps({ item: { ...item, isFavorite: true } });
+
+        expect(view.get("[data-favorite-button]").attributes("data-favorite-button")).toBe("on");
     });
 });

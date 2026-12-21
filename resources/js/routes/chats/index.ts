@@ -332,6 +332,104 @@ unpin.post = (args: { inbox: string | number } | [inbox: string | number ] | str
 })
 
 /**
+* @see \Domain\Chat\Http\Controllers\AddChatFavoriteController::__invoke
+* @route '/chats/{inbox}/favorite'
+*/
+export const favorite = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: favorite.url(args, options),
+    method: 'post',
+})
+
+favorite.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/favorite',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\AddChatFavoriteController::__invoke
+* @route '/chats/{inbox}/favorite'
+*/
+favorite.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return favorite.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\AddChatFavoriteController::__invoke
+* @route '/chats/{inbox}/favorite'
+*/
+favorite.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: favorite.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\RemoveChatFavoriteController::__invoke
+* @route '/chats/{inbox}/unfavorite'
+*/
+export const unfavorite = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: unfavorite.url(args, options),
+    method: 'post',
+})
+
+unfavorite.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/unfavorite',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\RemoveChatFavoriteController::__invoke
+* @route '/chats/{inbox}/unfavorite'
+*/
+unfavorite.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return unfavorite.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\RemoveChatFavoriteController::__invoke
+* @route '/chats/{inbox}/unfavorite'
+*/
+unfavorite.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: unfavorite.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
 * @route '/chats/{inbox}/rename'
 */
@@ -1139,6 +1237,8 @@ const chats = {
     closeOthers: Object.assign(closeOthers, closeOthers),
     pin: Object.assign(pin, pin),
     unpin: Object.assign(unpin, unpin),
+    favorite: Object.assign(favorite, favorite),
+    unfavorite: Object.assign(unfavorite, unfavorite),
     rename: Object.assign(rename, rename),
     archive: Object.assign(archive, archive),
     unarchive: Object.assign(unarchive, unarchive),

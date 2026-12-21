@@ -9,8 +9,8 @@ import ListItemIcon from "@components/list/ListItemIcon.vue";
 import type { ListPageItemData } from "@/generated/types/core";
 
 /**
- * The list page's row: an item's icon and mark, its label and its line, and the
- * actions it offers, opening the item when it has an address. A page that draws its own row fills only what differs.
+ * The list page's row: an item's icon and mark, its label and its line, and the actions it offers, opening the item when
+ * it has an address. A page that draws its own row fills only what differs, such as one button before the dots of the menu.
  */
 
 // ----------[ Setup ]----------
@@ -46,6 +46,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 :static="!item.href"
                 :selected="selected"
                 :has-menu="item.contextMenu !== null"
+                :has-button="Boolean($slots.button)"
                 :data-context-menu="item.contextMenu?.mark"
             >
                 <template v-if="item.icon || $slots.lead" #lead>
@@ -68,6 +69,11 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 </template>
             </ListItem>
         </component>
+        <template v-if="$slots.button">
+            <span class="absolute top-1/2 right-10 -translate-y-1/2 pointer-coarse:right-13">
+                <slot name="button" />
+            </span>
+        </template>
         <template v-if="item.contextMenu">
             <span
                 class="absolute top-1/2 right-2 -translate-y-1/2 opacity-0 group-focus-within/item:opacity-100 group-hover/item:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:opacity-100"

@@ -96,6 +96,16 @@ interface InboxesApi extends ResourceApi
     public function unpin(string $inboxId): void;
 
     /**
+     * Makes the inbox one of the acting member's favorites, which stand first in its list.
+     */
+    public function addFavorite(string $inboxId): void;
+
+    /**
+     * Takes the inbox off the acting member's favorites.
+     */
+    public function removeFavorite(string $inboxId): void;
+
+    /**
      * Moves the acting member's tab of the inbox between its tabs of the two inboxes; none for an end, and
      * refused when one of them is gone or the member left it.
      *

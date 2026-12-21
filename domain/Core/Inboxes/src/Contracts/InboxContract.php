@@ -51,6 +51,15 @@ interface InboxContract extends ApiRecord
     public function isPinned(): bool;
 
     /**
+     * Whether the inbox is one of the actor's favorites.
+     *
+     * @return bool
+     *
+     * @throws RelationNotSelected when the favorite was not selected
+     */
+    public function isFavorite(): bool;
+
+    /**
      * The ids of the actors in the inbox.
      *
      * @return list<string>

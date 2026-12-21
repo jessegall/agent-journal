@@ -22,6 +22,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\ListResultsData;
 use App\Http\Data\ListSearchData;
+use App\Http\Data\ListSectionData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
@@ -248,6 +249,49 @@ abstract class ListPageLayout extends PageObject implements Screen
         }
 
         return $record->toListItem();
+    }
+
+    /**
+     * The sections the page's items stand in, in their order, each with how many of the total it holds; none for a page that
+     * is one list. The page's query orders its records by section first.
+     *
+     * @param  int  $total  how many records the list holds on all pages together
+     * @return list<ListSectionData>
+     */
+    protected function sections(int $total): array
+    {
+        return [];
+    }
+
+    /**
+     * The section the record stands in; none for a page that is one list.
+     *
+     * @param  TRecord  $record
+     * @return Option<BackedEnum>
+     */
+    protected function sectionOf(object $record): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * The item in the section its record stands in; as it is on a page that is one list.
+     *
+     * @param  ListPageItemData  $item
+     * @param  TRecord  $record
+     * @return ListPageItemData
+     */
+    private function inItsSection(ListPageItemData $item, object $record): ListPageItemData
+    {
+        return $this->sectionOf($record)->map($item->inSection(...))->getOrElse($item);
+    }
+
+    /**
+     * Whether the section holds any item, as one without is left out.
+     */
+    private static function holdsItems(ListSectionData $section): bool
+    {
+        return $section->hasItems();
     }
 
     /**
@@ -516,7 +560,8 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $paginator = $this->listQuery()->paginate(self::PAGE_SIZE, $this->filter(...))->withQueryString();
         $listState = $this->listState();
-        $listed = $this->itemsOf(array_values($paginator->items()));
+        $records = array_values($paginator->items());
+        $listed = array_map($this->inItsSection(...), $this->itemsOf($records), $records);
 
         $items = array_map(
             static fn (ListPageItemData $item): ListPageItemData => $item->besideList($listState),
@@ -525,12 +570,14 @@ abstract class ListPageLayout extends PageObject implements Screen
 
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
+        $sections = array_values(array_filter($this->sections($total), self::holdsItems(...)));
 
         return ListResultsData::from([
             'items' => $items,
             'pager' => $pager,
             'total' => $total,
             'isBlank' => $this->isBlank($total),
+            'sections' => $sections,
         ]);
     }
 

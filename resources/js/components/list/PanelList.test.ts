@@ -27,6 +27,7 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         iconStatusLabel: null,
         isUnread: false,
         lineType: null,
+        section: null,
         contextMenu: null,
         actions: [],
         group,

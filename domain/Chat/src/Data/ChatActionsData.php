@@ -16,11 +16,12 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 final class ChatActionsData extends RecordActionsData
 {
     /**
-     * Renaming the chat and moving it in or out of the archive, and Delete last.
+     * Adding the chat to the viewer's favorites or removing it, renaming it and moving it in or out of the archive, and
+     * Delete last.
      */
     public static function fromChat(InboxContract $chat): self
     {
-        return self::of([])
+        return self::of([self::favoriteActionOf($chat)])
             ->withForm(__('chat.chat_actions.rename'), self::renameFormOf($chat))
             ->withAction(self::archivingOf($chat))
             ->withDeleteAction(self::deleteOf($chat));
@@ -51,6 +52,21 @@ final class ChatActionsData extends RecordActionsData
         }
 
         return PageActionData::post(__('chat.chat_actions.pin_tab'), route('chats.pin', $chat->id));
+    }
+
+    /**
+     * Adds the chat to the viewer's favorites, or removes it from them.
+     */
+    private static function favoriteActionOf(InboxContract $chat): PageActionData
+    {
+        if ($chat->isFavorite()) {
+            return PageActionData::post(
+                __('chat.chat_actions.remove_from_favorites'),
+                route('chats.unfavorite', $chat->id),
+            );
+        }
+
+        return PageActionData::post(__('chat.chat_actions.add_to_favorites'), route('chats.favorite', $chat->id));
     }
 
     /**

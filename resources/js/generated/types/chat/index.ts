@@ -223,6 +223,8 @@ readonly offlineCommand: string | null,
 export type ChatListItemData = {
 readonly count: number,
 readonly agent: ChatAgentMarkData | null,
+readonly isFavorite: boolean,
+readonly favoriteHref: string,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -234,6 +236,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type ChatMarkDetailData = {
 readonly label: string,
@@ -343,6 +346,7 @@ readonly id: string,
 readonly authorName: string,
 readonly text: string,
 };
+export type ChatSection = 'favorites' | 'others';
 export type ChatShowPage = {
 chatSwitcher?: ChatSwitcherData,
 layout?: ChatLayoutData,
@@ -580,6 +584,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type FilesIndexPage = {
 results?: ListResultsData,

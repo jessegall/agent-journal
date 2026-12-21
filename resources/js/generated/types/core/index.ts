@@ -1103,6 +1103,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type ListPageLayout<TRecord> = {
 results?: ListResultsData,
@@ -1128,6 +1129,7 @@ readonly items: ListPageItemData[],
 readonly pager: ListPagePagerData,
 readonly total: number,
 readonly isBlank: boolean,
+readonly sections: ListSectionData[],
 };
 export type ListSearchData = {
 readonly label: string,
@@ -1136,6 +1138,12 @@ readonly noMatch: string,
 readonly clearLabel: string,
 readonly parameter: string,
 readonly href: string,
+};
+export type ListSectionData = {
+readonly key: string,
+readonly label: string,
+readonly total: number,
+readonly isRest: boolean,
 };
 export type LockedFile = {
 readonly url: string,
@@ -1519,6 +1527,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type PasswordSetupPage = {
 passwordLabel: string,

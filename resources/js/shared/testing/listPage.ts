@@ -6,6 +6,7 @@ import type {
     ListPageItemData,
     ListPagePagerData,
     ListResultsData,
+    ListSectionData,
     PageLinkData,
 } from "@/generated/types/core";
 
@@ -14,6 +15,7 @@ export type ListPageGiven = Partial<ListFrameData> & {
     items?: ListPageItemData[];
     pager?: ListPagePagerData;
     total?: number;
+    sections?: ListSectionData[];
     isBlank?: boolean;
     selectedKey?: string | null;
     listHref?: string;
@@ -45,6 +47,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
             },
             total: given.total ?? items.length,
             isBlank: given.isBlank ?? false,
+            sections: given.sections ?? [],
         },
         frame: {
             title: given.title ?? "Rows",

@@ -10,7 +10,8 @@ use App\Http\Data\ListPageItemData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A chat in the chats list: its label, and how many of its messages the viewer has not read.
+ * A chat in the chats list: its label, how many of its messages the viewer has not read, and whether it is one of the
+ * viewer's favorites, with the address that changes that.
  */
 #[TypeScript]
 final class ChatListItemData extends ListPageItemData
@@ -21,6 +22,8 @@ final class ChatListItemData extends ListPageItemData
      * @param  int  $count  the messages the viewer has not read
      * @param  Option<ChatAgentMarkData>  $agent
      * @param  Option<string>  $href
+     * @param  bool  $isFavorite
+     * @param  string  $favoriteHref  adds the chat to the favorites, or removes it when it is one
      */
     public function __construct(
         string $key,
@@ -28,6 +31,8 @@ final class ChatListItemData extends ListPageItemData
         public readonly int $count,
         public readonly Option $agent,
         Option $href,
+        public readonly bool $isFavorite,
+        public readonly string $favoriteHref,
     ) {
         $line = $agent->map(static fn (ChatAgentMarkData $mark): string => $mark->line);
 

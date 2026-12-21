@@ -60,6 +60,8 @@ final class FilesIndexPageTest extends EngineTestCase
             ->where('frame.title', 'Files')
             ->where('selectedKey', null)
             ->has('results.items', 2)
+            ->has('results.sections', 0)
+            ->where('results.items.0.section', null)
             ->where('results.items.0.label', 'plan.pdf')
             ->where('results.items.0.href', route('files.show', $plan->id))
             ->where('results.items.0.thumbnail.type', 'pdf')

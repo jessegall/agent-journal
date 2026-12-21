@@ -66,6 +66,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type QuestionOrigin = {
 readonly runSubject: string | null,
@@ -84,6 +85,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type QuestionReaderData = {
 readonly title: string,

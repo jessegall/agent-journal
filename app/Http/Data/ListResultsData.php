@@ -9,7 +9,8 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The items of one page of a list, its pager and how many items the whole list holds.
+ * The items of one page of a list, its pager, how many items the whole list holds, and the sections they stand in; none
+ * for a page that is one list.
  */
 #[TypeScript]
 final class ListResultsData extends JournalData
@@ -19,6 +20,7 @@ final class ListResultsData extends JournalData
      * @param  ListPagePagerData  $pager
      * @param  int  $total
      * @param  bool  $isBlank
+     * @param  list<ListSectionData>  $sections
      */
     public function __construct(
         #[DataCollectionOf(ListPageItemData::class)]
@@ -26,5 +28,7 @@ final class ListResultsData extends JournalData
         public readonly ListPagePagerData $pager,
         public readonly int $total,
         public readonly bool $isBlank,
+        #[DataCollectionOf(ListSectionData::class)]
+        public readonly array $sections,
     ) {}
 }

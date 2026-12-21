@@ -14,6 +14,7 @@ use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\ListSectionData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
@@ -22,6 +23,7 @@ use App\Http\Layouts\ListPageLayout;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Data\ChatAgentMarkData;
 use Domain\Chat\Data\ChatListItemData;
+use Domain\Chat\Enums\ChatSection;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Support\ChatAgentMarkReader;
 use Domain\Core\Agents\Events\AgentEvent;
@@ -37,7 +39,8 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * The inboxes the current actor is in, drawn as chats, newest first: the list every chat page shows.
+ * The inboxes the current actor is in, drawn as chats, its favorites first and each list newest first: the list every
+ * chat page shows.
  *
  * @extends ListPageLayout<InboxContract>
  */
@@ -75,18 +78,49 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function query(): ListSource
     {
         $actor = $this->current->actor();
-
-        $filters = InboxFilters::forActor($actor)
-            ->matching($this->filterIn(ArchiveFilter::class))
-            ->labelContains($this->searchWords())
-            ->withMembers()
-            ->withUnreadCount($actor);
+        $filters = $this->narrowed(InboxFilters::favoritesFirst($actor))->withMembers()->withUnreadCount($actor);
 
         $page = $this->inboxes->findMany($filters, new Paginated(self::PAGE_SIZE));
 
         $this->agents = $this->agentMarks->marksOf(new Collection($page->items()));
 
         return new FinishedPage($page);
+    }
+
+    /**
+     * The filters with the chosen filter and the searched words of the list.
+     */
+    private function narrowed(InboxFilters $filters): InboxFilters
+    {
+        return $filters->matching($this->filterIn(ArchiveFilter::class))->labelContains($this->searchWords());
+    }
+
+    /**
+     * The viewer's favorites, and the other chats.
+     */
+    #[Override]
+    final protected function sections(int $total): array
+    {
+        $actor = $this->current->actor();
+        $filters = $this->narrowed(InboxFilters::forActor($actor)->favoriteOf($actor));
+        $favoriteCount = $this->inboxes->findMany($filters, new Paginated(1))->total();
+
+        return [
+            ListSectionData::of(ChatSection::Favorites, ChatSection::Favorites->label(), $favoriteCount),
+            ListSectionData::ofRest(ChatSection::Others, ChatSection::Others->label(), $total - $favoriteCount),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @param  InboxContract  $record
+     * @return Option<ChatSection>
+     */
+    #[Override]
+    final protected function sectionOf(object $record): Option
+    {
+        return new Some(ChatSection::of($record));
     }
 
     /**
@@ -110,7 +144,8 @@ abstract class ChatsPageLayout extends ListPageLayout
     }
 
     /**
-     * Draws an inbox as a chat list item with its label, its agent and how many of its messages the viewer has not read.
+     * Draws an inbox as a chat list item with its label, its agent, how many of its messages the viewer has not read and
+     * whether it is one of the viewer's favorites.
      *
      * @param  InboxContract  $record
      * @return ChatListItemData
@@ -119,6 +154,8 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function itemOf(object $record): ListPageItemData
     {
         $href = route('chats.show', $record->id);
+        $isFavorite = $record->isFavorite();
+        $favoriteRoute = $isFavorite ? 'chats.unfavorite' : 'chats.favorite';
 
         $item = ChatListItemData::from([
             'key' => $record->id,
@@ -126,6 +163,8 @@ abstract class ChatsPageLayout extends ListPageLayout
             'count' => $record->unreadCount(),
             'agent' => Option::fromArraysValue($this->agents, $record->id),
             'href' => $href,
+            'isFavorite' => $isFavorite,
+            'favoriteHref' => route($favoriteRoute, $record->id),
         ]);
 
         return $item->withContextMenu(MenuReferenceData::to(ChatMenu::class, $record->id));

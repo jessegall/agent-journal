@@ -29,6 +29,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type InboxMemberResource = {
 readonly id: string,
@@ -39,6 +40,7 @@ readonly isHidden: boolean,
 readonly openedAt: string,
 readonly tabPosition: number,
 readonly isPinned: boolean,
+readonly isFavorite: boolean,
 readonly root: InboxResource | null,
 };
 export type InboxReaderData = {
@@ -74,6 +76,7 @@ readonly isArchived: boolean,
 readonly unreadCount: number | null,
 readonly tabPosition?: number | null,
 readonly pinnedCount: number | null,
+readonly favoriteCount: number | null,
 readonly members: InboxMemberResource[] | null,
 readonly messages: MessageResource[] | null,
 readonly newestMessages: MessageResource[] | null,

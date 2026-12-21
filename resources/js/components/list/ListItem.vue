@@ -4,9 +4,8 @@ import NameBlock from "@components/text/NameBlock.vue";
 
 /**
  * One row of a list: a lead slot, a NameBlock of the title and subline, and a trail of fixed-width cells that line up
- * from row to row, in the single, two or grid form, or in the panel form, with a line under it from edge to edge and room
- * around its highlight. A row that opens is the pointer target while its link stays the
- * keyboard's control; in a listbox it is an option.
+ * from row to row, in the single, two, grid or panel form, with room at its end for its menu and one button. A row that
+ * opens is the pointer target while its link stays the keyboard's control; in a listbox it is an option.
  */
 
 // ----------[ Setup ]----------
@@ -22,6 +21,7 @@ const props = withDefaults(
         bare?: boolean;
         isInset?: boolean;
         hasMenu?: boolean;
+        hasButton?: boolean;
     }>(),
     {
         variant: "single",
@@ -32,6 +32,7 @@ const props = withDefaults(
         opens: false,
         isInset: false,
         hasMenu: false,
+        hasButton: false,
     },
 );
 
@@ -53,6 +54,7 @@ const shape = computed(
 const padding = computed(() => {
     if (props.variant === "panel") return undefined;
     if (props.isInset) return "px-6";
+    if (props.hasButton) return "pr-19.5 pl-2 pointer-coarse:pr-23";
 
     return props.hasMenu ? "pr-11.5 pl-2" : "px-2";
 });

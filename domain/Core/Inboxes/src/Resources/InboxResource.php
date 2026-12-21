@@ -38,6 +38,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
      * @param  Option<int>  $unreadCount
      * @param  Option<float>|Optional  $tabPosition
      * @param  Option<int>  $pinnedCount
+     * @param  Option<int>  $favoriteCount
      * @param  Option<Collection<int, InboxMemberResource>>  $members
      * @param  Option<Collection<int, MessageResource>>  $messages
      * @param  Option<Collection<int, MessageResource>>  $newestMessages
@@ -53,6 +54,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
         public readonly Option $unreadCount,
         public readonly Option|Optional $tabPosition,
         public readonly Option $pinnedCount,
+        public readonly Option $favoriteCount,
         #[RelatedResourceOf(InboxMember::class)]
         public readonly Option $members,
         #[RelatedResourceOf(Message::class)]
@@ -94,6 +96,15 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
     public function isPinned(): bool
     {
         return $this->pinnedCount->getOrThrow(RelationNotSelected::named('pinnedCount')) > 0;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isFavorite(): bool
+    {
+        return $this->favoriteCount->getOrThrow(RelationNotSelected::named('favoriteCount')) > 0;
     }
 
     /**

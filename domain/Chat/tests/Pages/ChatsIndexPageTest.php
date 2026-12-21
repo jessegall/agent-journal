@@ -57,6 +57,92 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->etc());
     }
 
+    public function test_the_favorites_stand_above_the_other_chats_each_with_its_count(): void
+    {
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $favorite = $inboxes->create(label: 'Release', members: [$viewer]);
+        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+        $newest = $inboxes->create(label: 'Release notes', members: [$viewer]);
+
+        $inboxes->addFavorite($favorite->id);
+
+        $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.key', $favorite->id)
+            ->where('results.items.0.section', 'favorites')
+            ->where('results.items.0.isFavorite', true)
+            ->where('results.items.0.favoriteHref', route('chats.unfavorite', $favorite->id))
+            ->where('results.items.1.key', $newest->id)
+            ->where('results.items.1.section', 'others')
+            ->where('results.items.1.favoriteHref', route('chats.favorite', $newest->id))
+            ->where('results.items.2.key', $chat->id)
+            ->where('results.sections', [
+                ['key' => 'favorites', 'label' => __('chat.chat_section.favorites'), 'total' => 1, 'isRest' => false],
+                ['key' => 'others', 'label' => __('chat.chat_section.others'), 'total' => 2, 'isRest' => true],
+            ]));
+
+        $this->get('/chats?search=release')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 2)
+            ->where('results.sections.0.total', 1)
+            ->where('results.sections.1.total', 1));
+    }
+
+    public function test_a_section_without_chats_is_left_out(): void
+    {
+        $chat = $this->chat();
+
+        $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.sections', 1)
+            ->where('results.sections.0.key', 'others'));
+
+        $this->domain(InboxesApi::class)->addFavorite($chat->id);
+
+        $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.sections', 1)
+            ->where('results.sections.0.key', 'favorites'));
+
+        $this->get('/chats?filter=archived')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.sections', 0));
+    }
+
+    public function test_the_favorites_of_someone_else_are_not_the_viewer_s(): void
+    {
+        $other = $this->newActor();
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$other, $viewer]);
+
+        $this->asActor($other, fn () => $inboxes->addFavorite($chat->id));
+
+        $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.section', 'others')
+            ->where('results.items.0.isFavorite', false));
+    }
+
+    public function test_the_second_page_goes_on_after_the_favorites_with_the_full_counts(): void
+    {
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $oldest = $inboxes->create(label: 'Oldest', members: [$viewer]);
+        $favorite = $inboxes->create(label: 'Favorite', members: [$viewer]);
+
+        foreach (range(1, 49) as $number) {
+            $inboxes->create(label: "Talk {$number}", members: [$viewer]);
+        }
+
+        $inboxes->addFavorite($favorite->id);
+
+        $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 50)
+            ->where('results.items.0.key', $favorite->id));
+
+        $this->get('/chats?page=2')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $oldest->id)
+            ->where('results.sections.0.total', 1)
+            ->where('results.sections.1.total', 50));
+    }
+
     private function chat(): InboxContract
     {
         $actor = $this->actor();

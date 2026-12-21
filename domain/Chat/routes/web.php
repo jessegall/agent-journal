@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Domain\Chat\Http\Controllers\AddChatFavoriteController;
 use Domain\Chat\Http\Controllers\ArchiveChatController;
 use Domain\Chat\Http\Controllers\ChatReactionController;
 use Domain\Chat\Http\Controllers\CloseChatTabController;
@@ -13,6 +14,7 @@ use Domain\Chat\Http\Controllers\KeepOnlyChatTabController;
 use Domain\Chat\Http\Controllers\MoveChatTabController;
 use Domain\Chat\Http\Controllers\OpenChatController;
 use Domain\Chat\Http\Controllers\PinChatTabController;
+use Domain\Chat\Http\Controllers\RemoveChatFavoriteController;
 use Domain\Chat\Http\Controllers\RenameChatController;
 use Domain\Chat\Http\Controllers\ShareChatUploadController;
 use Domain\Chat\Http\Controllers\ShowFileContentController;
@@ -32,6 +34,8 @@ Route::post('/chats/{inbox}/close', CloseChatTabController::class)->name('chats.
 Route::post('/chats/{inbox}/close-others', KeepOnlyChatTabController::class)->name('chats.closeOthers');
 Route::post('/chats/{inbox}/pin', PinChatTabController::class)->name('chats.pin');
 Route::post('/chats/{inbox}/unpin', UnpinChatTabController::class)->name('chats.unpin');
+Route::post('/chats/{inbox}/favorite', AddChatFavoriteController::class)->name('chats.favorite');
+Route::post('/chats/{inbox}/unfavorite', RemoveChatFavoriteController::class)->name('chats.unfavorite');
 Route::post('/chats/{inbox}/rename', RenameChatController::class)->name('chats.rename');
 Route::post('/chats/{inbox}/archive', ArchiveChatController::class)->name('chats.archive');
 Route::post('/chats/{inbox}/unarchive', UnarchiveChatController::class)->name('chats.unarchive');

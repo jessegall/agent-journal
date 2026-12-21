@@ -114,6 +114,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type DocumentPanelItemData = {
 readonly group: ListItemGroupData | null,
@@ -129,6 +130,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type DocumentPanelPageLayout = {
 text?: EditorTextData,

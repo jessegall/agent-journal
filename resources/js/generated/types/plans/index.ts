@@ -110,6 +110,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type PlanPanelItemData = {
 readonly group: ListItemGroupData | null,
@@ -125,6 +126,7 @@ readonly actions: PageActionData[],
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
+readonly section: string | null,
 };
 export type PlanPhasesData = {
 readonly title: string,

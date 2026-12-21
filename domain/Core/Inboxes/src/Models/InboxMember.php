@@ -9,6 +9,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Events\InboxMemberFavoriteAdded;
+use Domain\Core\Inboxes\Events\InboxMemberFavoriteRemoved;
 use Domain\Core\Inboxes\Events\InboxMemberHidden;
 use Domain\Core\Inboxes\Events\InboxMemberMoved;
 use Domain\Core\Inboxes\Events\InboxMemberOpened;
@@ -34,8 +36,10 @@ use Override;
  * @property Carbon $opened_at
  * @property float $tab_position
  * @property bool $is_pinned
+ * @property bool $is_favorite
  * @property-read Inbox $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> favorite()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -63,6 +67,7 @@ final class InboxMember extends ChildModel
     protected $attributes = [
         'is_hidden' => false,
         'is_pinned' => false,
+        'is_favorite' => false,
     ];
 
     /**
@@ -74,6 +79,7 @@ final class InboxMember extends ChildModel
         return [
             'is_hidden' => 'boolean',
             'is_pinned' => 'boolean',
+            'is_favorite' => 'boolean',
             'opened_at' => 'datetime',
             'tab_position' => 'float',
         ];
@@ -186,6 +192,38 @@ final class InboxMember extends ChildModel
         $this->raise(new InboxMemberUnpinned($this->inbox_id, $this->actor_id));
     }
 
+    /**
+     * Makes the inbox one of the member's favorites; nothing for one that is a favorite already.
+     */
+    public function addFavorite(): void
+    {
+        if ($this->is_favorite) {
+            return;
+        }
+
+        $this->is_favorite = true;
+
+        $this->save();
+
+        $this->raise(new InboxMemberFavoriteAdded($this->inbox_id, $this->actor_id));
+    }
+
+    /**
+     * Takes the inbox off the member's favorites; nothing for one that is no favorite.
+     */
+    public function removeFavorite(): void
+    {
+        if (! $this->is_favorite) {
+            return;
+        }
+
+        $this->is_favorite = false;
+
+        $this->save();
+
+        $this->raise(new InboxMemberFavoriteRemoved($this->inbox_id, $this->actor_id));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -219,6 +257,17 @@ final class InboxMember extends ChildModel
     protected function pinned(Builder $query): void
     {
         $query->where('is_pinned', true);
+    }
+
+    /**
+     * Keeps the members who made the inbox one of their favorites.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function favorite(Builder $query): void
+    {
+        $query->where('is_favorite', true);
     }
 
     /**
