@@ -269,10 +269,10 @@ function endEdit(): void {
 
 function saveEdit(entry: ChatEntryData): void {
     const body = form.body;
-    const restore = (): void => changeEntry(entry.id, { text: entry.text });
+    const restore = (): void => changeEntry(entry.id, { text: entry.text, isEdited: entry.isEdited });
 
     endEdit();
-    changeEntry(entry.id, { text: body });
+    changeEntry(entry.id, { text: body, isEdited: true });
     useForm({ body }).submit(updateMessage({ inbox: props.conversation.key, message: entry.id }), {
         preserveScroll: true,
         preserveState: true,

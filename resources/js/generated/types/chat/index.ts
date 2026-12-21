@@ -195,6 +195,7 @@ readonly isInline: boolean,
 readonly href: string | null,
 readonly groupLine: string | null,
 readonly agentMessage: AgentMessageData | null,
+readonly isEdited: boolean,
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {

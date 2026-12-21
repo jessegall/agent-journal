@@ -93,7 +93,8 @@ final readonly class MessageTextWriter
             'inbox' => $message->inboxId,
             'message' => $message->id,
             'writer' => $writerName,
-            'about' => $subject->map(static fn (string $records): string => ", about={$records}")->getOrElse(''),
+            'about' => $subject->map(static fn (string $records): string => ", about={$records}")->getOrElse('')
+                .($message->version > 1 ? ', '.__('agents.messages.text.changed') : ''),
         ]);
 
         $uploadIds = $message->attachedUploads()->pluck('id')->flip()->all();

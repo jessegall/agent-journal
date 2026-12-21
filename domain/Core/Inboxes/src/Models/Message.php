@@ -185,6 +185,7 @@ final class Message extends ChildModel implements ApiRecordProvider
 
         if ($this->isDirty('body')) {
             $this->version++;
+            $this->readers()->delete();
         }
 
         $this->save();

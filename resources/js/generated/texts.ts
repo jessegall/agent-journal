@@ -20,6 +20,7 @@ export const texts = {
     "chat.frontend.agent_menu.none_found": "No model has that name",
     "chat.frontend.agent_menu.profile": "Profile",
     "chat.frontend.composables.use_chat_switcher_shortcut.find_a_chat": "Find or open a chat",
+    "chat.frontend.conversation.controls.edited": "Edited",
     "chat.frontend.dialog.mark.close": "Close",
     "chat.frontend.display.activity_panel.one_line_each": "One line each",
     "chat.frontend.display.activity_panel.show": "Show",

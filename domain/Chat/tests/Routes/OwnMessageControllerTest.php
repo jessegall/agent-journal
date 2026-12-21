@@ -5,15 +5,21 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\Http\Controllers\OwnMessageController;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(OwnMessageController::class)]
 final class OwnMessageControllerTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_a_user_changes_and_deletes_a_message_of_its_own(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
@@ -25,6 +31,30 @@ final class OwnMessageControllerTest extends EngineTestCase
         $this->post("/chats/{$chat->id}/messages/{$gone->id}/delete")->assertRedirect();
 
         $this->assertSame(['Hello'], $this->bodiesIn($chat->id));
+    }
+
+    public function test_a_changed_message_waits_again_for_who_read_it_and_wakes_its_agent(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $agent = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $sent = $inboxes->send($chat->id, 'Helo');
+        $waiting = MessageFilters::inInbox($chat->id)->waitingFor($agent);
+
+        $this->asActor($agent, static fn () => $inboxes->findMessageById($sent->id));
+        $this->assertCount(0, $inboxes->messageHeaders($waiting));
+
+        $this->patch("/chats/{$chat->id}/messages/{$sent->id}", ['body' => 'Hello'])->assertRedirect();
+
+        $this->assertCount(1, $inboxes->messageHeaders($waiting));
+        Queue::assertPushed(ReplyToMessage::class, 2);
+
+        $text = $this->app->make(MessageTextWriter::class)->textsOf($chat->id, [$sent->id], $agent)->text;
+
+        $this->assertStringContainsString(__('agents.messages.text.changed'), $text);
+        $this->assertTrue($this->get("/chats/{$chat->id}")->inertiaProps('entries')['items'][0]['isEdited']);
     }
 
     public function test_a_message_of_somebody_else_is_left_alone(): void

@@ -71,6 +71,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  Option<string>  $href  the address of the record a mark opens beside the chat; none for one with a dialog
      * @param  Option<string>  $groupLine  the words for several of these lines after each other, with :count in them
      * @param  Option<AgentMessageData>  $agentMessage  the box of messages between agents; none for any other entry
+     * @param  bool  $isEdited  whether the writer of a message changed its text
      */
     public function __construct(
         #[Ulid]
@@ -102,6 +103,7 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly Option $href = new None(),
         public readonly Option $groupLine = new None(),
         public readonly Option $agentMessage = new None(),
+        public readonly bool $isEdited = false,
     ) {}
 
     /**
@@ -151,6 +153,7 @@ final class ChatEntryData extends JournalData implements Contextual
             $reactions,
             false,
             $textBlocks,
+            isEdited: $message->version > 1,
         );
     }
 

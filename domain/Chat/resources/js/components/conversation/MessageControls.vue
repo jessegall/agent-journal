@@ -4,6 +4,7 @@ import BaseButton from "@components/button/BaseButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { messageTime } from "@shared/format";
+import { translate } from "@shared/translate";
 import MessageTicks from "./MessageTicks.vue";
 import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
 
@@ -28,6 +29,8 @@ const props = defineProps<{
 const emit = defineEmits<{
     run: [control: MenuItemData];
 }>();
+
+const EDITED = translate("chat.frontend.conversation.controls.edited");
 
 // ----------[ State ]----------
 
@@ -76,6 +79,7 @@ function choose(control: MenuItemData): void {
                 :class="message.isByViewer ? 'px-1.5' : 'order-first pr-1.5'"
                 data-chat-time
             >
+                <template v-if="message.isEdited">{{ EDITED }} ·</template>
                 {{ time }}
             </span>
             <template v-if="message.isByViewer">
