@@ -36,6 +36,10 @@ final readonly class PanelRecordReaderResolver implements PageResolver
 
         $reader = $this->decorator->applyTo($record->toRecordReader(), $record);
 
-        return $record instanceof HasReaderState ? $reader->withState($record->readerState()) : $reader;
+        if ($record instanceof HasReaderState) {
+            return $reader->withState($record->readerState());
+        }
+
+        return $reader;
     }
 }

@@ -18,7 +18,7 @@ use Override;
  */
 #[ForRecord(Plan::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class PlanPanelItems implements PanelItemSource
+final readonly class PlanPanelItemSource implements PanelItemSource
 {
     public function __construct(private PlanProgressReader $progress) {}
 

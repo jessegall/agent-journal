@@ -17,7 +17,7 @@ use Override;
  */
 #[ForRecord(Document::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class DocumentPanelItems implements PanelItemSource
+final readonly class DocumentPanelItemSource implements PanelItemSource
 {
     /**
      * {@inheritDoc}

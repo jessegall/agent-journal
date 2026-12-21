@@ -18,7 +18,7 @@ use Override;
  */
 #[ForRecord(Task::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class TaskPanelItems implements PanelItemSource
+final readonly class TaskPanelItemSource implements PanelItemSource
 {
     /**
      * {@inheritDoc}
@@ -26,7 +26,7 @@ final readonly class TaskPanelItems implements PanelItemSource
     #[Override]
     public function itemsOf(array $recordIds): array
     {
-        $tasks = Task::query()->with('lastLog')->findMany($recordIds)->sortBy(self::placeOf(...));
+        $tasks = Task::query()->findMany($recordIds)->load('lastLog')->sortBy(self::positionOf(...));
 
         return array_values(TaskPanelItemData::collect($tasks->all()));
     }
@@ -35,7 +35,7 @@ final readonly class TaskPanelItems implements PanelItemSource
      * Where the task stands in its group: an open one by its number, the lowest first, any other by its last change, the
      * newest first.
      */
-    private static function placeOf(Task $task): int
+    private static function positionOf(Task $task): int
     {
         if ($task->status->is(TaskStatus::Open)) {
             return $task->number;

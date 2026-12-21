@@ -29,7 +29,7 @@ use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\Http\PlanCard;
-use Domain\Plans\Http\PlanPanelItems;
+use Domain\Plans\Http\PlanPanelItemSource;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
 use Domain\Plans\Mcp\Tools\CreatePlanTool;
@@ -75,7 +75,7 @@ use Override;
         ChatPlansPage::class,
         ChatPlanPage::class,
     ],
-    extensions: [PlanCompletedTrigger::class, PlanCard::class, ChatPlanSource::class, PlanPanelItems::class],
+    extensions: [PlanCompletedTrigger::class, PlanCard::class, ChatPlanSource::class, PlanPanelItemSource::class],
 )]
 final readonly class PlansDomain implements Domain
 {
