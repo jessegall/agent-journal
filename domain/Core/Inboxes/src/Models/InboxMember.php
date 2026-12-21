@@ -64,6 +64,11 @@ final class InboxMember extends ChildModel
     public const string|null UPDATED_AT = null;
 
     /**
+     * Preserves the instant this membership began when several members join in one second.
+     */
+    protected $dateFormat = 'Y-m-d H:i:s.u';
+
+    /**
      * @var array<string, mixed>
      */
     protected $attributes = [

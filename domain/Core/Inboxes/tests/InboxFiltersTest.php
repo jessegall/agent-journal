@@ -108,6 +108,21 @@ final class InboxFiltersTest extends EngineTestCase
         $this->assertEqualsCanonicalizing([$first->id, $third->id], $inboxes->findMany($favorites)->keys()->all());
     }
 
+    public function test_the_time_a_member_joins_keeps_its_fraction_of_a_second(): void
+    {
+        $actor = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $joinedAt = now()->startOfSecond()->addMilliseconds(250);
+
+        $this->travelTo($joinedAt);
+
+        $inbox = $inboxes->create('Talk', $actor);
+        $filters = InboxFilters::all()->withMembers()->only($inbox->id);
+        $memberInbox = $inboxes->findMany($filters)->sole();
+
+        $this->assertEquals($joinedAt, $memberInbox->joinedAtOf($actor->actorId())->get());
+    }
+
     public function test_a_page_holds_the_inboxes_whose_label_holds_the_words_as_they_are_written(): void
     {
         $actor = $this->actor();
