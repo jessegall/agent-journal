@@ -497,6 +497,7 @@ return [
     'pages.file_edits.empty_notice.title' => 'No file edits yet',
     'pages.file_edits.label' => 'File edits',
     'pages.new.title' => 'New chat',
+    'pages.subagents.deleted_agent' => 'Deleted agent',
     'pages.subagents.empty_notice.text' => 'Agents started in this chat, and agents its agent writes with, appear here.',
     'pages.subagents.empty_notice.title' => 'No agents yet',
     'pages.subagents.facts' => ':driver · :model · :effort',
