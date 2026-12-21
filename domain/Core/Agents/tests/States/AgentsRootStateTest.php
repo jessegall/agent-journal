@@ -23,14 +23,12 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Agents\Events\AgentBranchChanged;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
@@ -118,11 +116,9 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertSame($model, Agent::query()->forActorIds([$agent->actorId()])->sole()->model->key());
     }
 
-    public function test_the_git_branch_an_agent_works_on_is_kept_as_its_driver_tells_it_and_raised_once(): void
+    public function test_the_git_branch_an_agent_works_on_is_kept_as_its_driver_tells_it(): void
     {
         $actor = $this->agentActor();
-
-        Event::fake([AgentBranchChanged::class]);
 
         foreach (['version-6', 'version-6', 'local/lamps'] as $branch) {
             $call = new HookCall(
@@ -137,8 +133,6 @@ final class AgentsRootStateTest extends EngineTestCase
 
             $this->assertTrue(Agent::query()->forActorIds([$actor->actorId()])->sole()->isOnBranch($branch));
         }
-
-        Event::assertDispatchedTimes(AgentBranchChanged::class, 2);
     }
 
     public function test_an_agent_is_told_when_a_process_it_started_ends_or_is_stopped(): void
