@@ -47,7 +47,7 @@ run_in_updates_folder() {
 # Writes the state, the use and the last lines of the log of every container of the journal's pods, in the lines the
 # Services page reads, once a minute; leaves what it wrote before when the cluster does not answer.
 write_cluster_services() {
-    local updates=$2 namespace reported
+    local updates=$2 namespace reported pod container cpu memory rest
     reported=$(cat "$updates/reported" 2> /dev/null || printf '0')
     [ $(($(date +%s) - ${reported:-0})) -ge 60 ] || return 0
     namespace=$(print_journal_namespace "$1")
@@ -55,7 +55,11 @@ write_cluster_services() {
         -o go-template="$(print_pod_format)" > "$updates/services.new" 2> /dev/null || return 0
     mv -f "$updates/services.new" "$updates/services"
     kubectl --request-timeout=15s -n "$namespace" top pods --containers --no-headers 2> /dev/null |
-        awk '{ cpu = $3; sub(/m$/, "", cpu); sub(/Mi$/, "MiB", $4); printf "%s.%s\t%.2f%%\t%s\n", $1, $2, cpu / 10, $4 }' > "$updates/usage"
+        while read -r pod container cpu memory rest; do
+            cpu=${cpu%m}
+            case $memory in *Mi) memory=${memory}B ;; esac
+            printf '%s.%s\t%d.%02d%%\t%s\n' "$pod" "$container" "$((cpu / 10))" "$(((cpu % 10) * 10))" "$memory"
+        done > "$updates/usage"
     write_cluster_logs "$updates" "$namespace"
     date +%s > "$updates/reported"
 }

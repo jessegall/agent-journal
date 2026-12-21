@@ -194,15 +194,12 @@ stop_driver() {
 
 # Every process the given one started, and those they started.
 processes_under() {
-    ps -axo pid=,ppid= 2>/dev/null | awk -v root="$1" '
-        { parent[$1] = $2 }
-        END {
-            for (pid in parent) {
-                above = parent[pid]
-                while (above in parent && above != root) above = parent[above]
-                if (above == root) print pid
-            }
-        }'
+    ps -axo pid=,ppid= 2>/dev/null | jq -Rrn --arg root "$1" '
+        [inputs | capture("^\\s*(?<pid>[0-9]+)\\s+(?<parent>[0-9]+)\\s*$")] as $processes |
+        def below($pid):
+            ($processes | map(select(.pid == $pid)) | first | .parent) as $parent |
+            if $parent == $root then true elif $parent == null then false else below($parent) end;
+        $processes[] | select(below(.pid)) | .pid'
 }
 
 # Stops the driver once the waiter found the journal ended its chat, so the journal command can show why.

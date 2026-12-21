@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
+import MenuNotice from "@components/menu/MenuNotice.vue";
 import { translate } from "@shared/translate";
 import type { ProjectChoiceData } from "@generated/types/chat";
 import ProjectOptionItem from "./ProjectOptionItem.vue";
@@ -49,9 +50,7 @@ const found = computed(() =>
             />
         </template>
         <template v-if="wanted && found.length === 0">
-            <p class="m-0 px-2 py-1.5 text-field text-text-3">
-                {{ translate("chat.frontend.project_menu.none_found") }}
-            </p>
+            <MenuNotice :text="translate('chat.frontend.project_menu.none_found')" />
         </template>
     </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StepBars from "@components/feedback/StepBars.vue";
 import type { ImageStepsData } from "@generated/types/profiles";
 
 /**
@@ -14,16 +15,7 @@ defineProps<{
 
 <template>
     <div class="flex items-center gap-1" data-image-steps>
-        <template v-for="step in steps.count" :key="step">
-            <span
-                class="h-[3px] flex-1 rounded-[2px]"
-                :class="{
-                    'bg-tone-good': step <= steps.done,
-                    'animate-pulse bg-tone-work motion-reduce:animate-none': step === steps.done + 1,
-                    'bg-border-3': step > steps.done + 1,
-                }"
-            />
-        </template>
+        <StepBars class="flex-1" :count="steps.count" :step="steps.done" shape="progress" />
         <span class="ml-2 text-small text-text-3">{{ steps.line }}</span>
     </div>
 </template>

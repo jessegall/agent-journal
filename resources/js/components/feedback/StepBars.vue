@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { translate } from "@shared/translate";
 
 /**
@@ -13,7 +14,7 @@ withDefaults(
     defineProps<{
         count: number;
         step: number;
-        shape?: "bar" | "dot";
+        shape?: "bar" | "dot" | "progress";
     }>(),
     {
         shape: "bar",
@@ -29,26 +30,40 @@ withDefaults(
         :aria-label="translate('core.frontend.feedback.step_bars.step_of', { step, count })"
     >
         <template v-for="bar in count" :key="bar">
-            <template v-if="shape === 'dot'">
-                <i
-                    data-step-bar
-                    :data-done="bar <= step"
-                    class="block h-1.5 rounded-full"
-                    :class="{
-                        'w-[18px] rounded-[3px] bg-text': bar === step,
-                        'w-1.5 bg-text-3': bar < step,
-                        'w-1.5 bg-border-3': bar > step,
-                    }"
-                />
-            </template>
-            <template v-else>
-                <i
-                    data-step-bar
-                    :data-done="bar <= step"
-                    class="block h-[3px] w-5 rounded-[2px]"
-                    :class="bar <= step ? 'bg-brand' : 'bg-border-2'"
-                />
-            </template>
+            <SwitchCase :value="shape">
+                <template #dot>
+                    <i
+                        data-step-bar
+                        :data-done="bar <= step"
+                        class="block h-1.5 rounded-full"
+                        :class="{
+                            'w-[18px] rounded-[3px] bg-text': bar === step,
+                            'w-1.5 bg-text-3': bar < step,
+                            'w-1.5 bg-border-3': bar > step,
+                        }"
+                    />
+                </template>
+                <template #progress>
+                    <i
+                        data-step-bar
+                        :data-done="bar <= step"
+                        class="block h-[3px] flex-1 rounded-[2px]"
+                        :class="{
+                            'bg-tone-good': bar <= step,
+                            'animate-pulse bg-tone-work motion-reduce:animate-none': bar === step + 1,
+                            'bg-border-3': bar > step + 1,
+                        }"
+                    />
+                </template>
+                <template #bar>
+                    <i
+                        data-step-bar
+                        :data-done="bar <= step"
+                        class="block h-[3px] w-5 rounded-[2px]"
+                        :class="bar <= step ? 'bg-brand' : 'bg-border-2'"
+                    />
+                </template>
+            </SwitchCase>
         </template>
     </span>
 </template>

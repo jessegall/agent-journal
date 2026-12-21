@@ -144,12 +144,13 @@ final class ClientFilesFileTest extends EngineTestCase
         $hook = base_path('app/Drivers/resources/journal-hook.sh');
         $prompt = json_encode(['prompt' => '/journal'], JSON_THROW_ON_ERROR);
 
-        $withoutLauncher = Process::env(['JOURNAL_ORIGIN_FILE' => '/nowhere'])
+        $withoutLauncher = Process::env(['JOURNAL_ORIGIN_FILE' => '/nowhere', 'JOURNAL_BUNDLE' => base_path('resources/terminal')])
             ->input($prompt)
             ->run(['sh', $hook, 'claude', 'UserPromptSubmit']);
 
         $withSwitchKey = Process::env([
             'JOURNAL_ORIGIN_FILE' => '/nowhere',
+            'JOURNAL_BUNDLE' => base_path('resources/terminal'),
             'JOURNAL_SWITCH_KEY' => 'F5',
         ])
             ->input($prompt)
@@ -270,6 +271,25 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertSame('block', json_decode($result->output(), true)['decision']);
         $this->assertTrue($requested);
+    }
+
+    public function test_the_settings_hint_uses_the_bundles_text(): void
+    {
+        $folder = sys_get_temp_dir().'/display-'.Str::random(8);
+        $hook = base_path('app/Drivers/resources/journal-hook.sh');
+        $prompt = json_encode(['prompt' => '/journal'], JSON_THROW_ON_ERROR);
+
+        File::ensureDirectoryExists("{$folder}/lib");
+        File::copy(base_path('resources/terminal/lib/texts.sh'), "{$folder}/lib/texts.sh");
+        File::put("{$folder}/texts.tsv", "hook.settings_key\tLocalized :key\n");
+
+        $result = Process::env(['JOURNAL_BUNDLE' => $folder, 'JOURNAL_SWITCH_KEY' => 'F5'])
+            ->input($prompt)->run(['sh', $hook, 'claude', 'UserPromptSubmit']);
+
+        File::deleteDirectory($folder);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame('Localized F5', json_decode($result->output(), true)['reason']);
     }
 
     public function test_a_paste_that_holds_the_bytes_of_the_switch_key_goes_to_the_driver_whole(): void

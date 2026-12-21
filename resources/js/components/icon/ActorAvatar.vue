@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InitialsAvatar from "@components/icon/InitialsAvatar.vue";
 import { initialsOf } from "@shared/initials";
 
 /**
@@ -13,10 +14,5 @@ defineProps<{
 </script>
 
 <template>
-    <span
-        aria-hidden="true"
-        class="grid size-4.5 flex-none place-items-center rounded-full bg-chip text-[9px] font-semibold text-text-2"
-    >
-        {{ initialsOf(name) }}
-    </span>
+    <InitialsAvatar :initials="initialsOf(name)" class="size-4.5 bg-chip text-[9px] font-semibold text-text-2" />
 </template>

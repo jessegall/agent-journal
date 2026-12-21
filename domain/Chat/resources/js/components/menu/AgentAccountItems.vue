@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import GroupLabel from "@components/list/GroupLabel.vue";
+import MenuNotice from "@components/menu/MenuNotice.vue";
 import MenuSubmenu from "@components/menu/MenuSubmenu.vue";
 import { translate } from "@shared/translate";
 import type { AgentAccountChoiceData } from "@generated/types/chat";
@@ -56,9 +57,7 @@ function choose(account: string, model: string): void {
                 <AgentModelItems :account="group.account" :models="group.models" :chosen="chosen" @choose="choose" />
             </template>
             <template v-if="found.length === 0">
-                <p class="m-0 px-2 py-1.5 text-field text-text-3">
-                    {{ translate("chat.frontend.agent_menu.none_found") }}
-                </p>
+                <MenuNotice :text="translate('chat.frontend.agent_menu.none_found')" />
             </template>
         </template>
         <template v-for="account in accounts" v-else :key="account.id">

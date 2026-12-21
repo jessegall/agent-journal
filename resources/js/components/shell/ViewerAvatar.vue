@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InitialsAvatar from "@components/icon/InitialsAvatar.vue";
 import { useViewer } from "@/composables/useViewer";
 
 /**
@@ -17,11 +18,9 @@ const { initials } = useViewer();
 </script>
 
 <template>
-    <span
-        aria-hidden="true"
-        class="grid shrink-0 place-items-center rounded-full bg-chip text-meta font-medium text-text"
+    <InitialsAvatar
+        :initials="initials"
+        class="bg-chip text-meta font-medium text-text"
         :class="large ? 'size-8' : 'size-7'"
-    >
-        {{ initials }}
-    </span>
+    />
 </template>
