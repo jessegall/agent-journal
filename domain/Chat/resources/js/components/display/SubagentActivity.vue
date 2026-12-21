@@ -1,32 +1,22 @@
 <script setup lang="ts">
-import TitledSection from "@components/display/TitledSection.vue";
-import ChatActivityItem from "../list/ChatActivityItem.vue";
-import type { ChatActivityData, ChatLayoutData } from "@generated/types/chat";
-import { translate } from "@shared/translate";
+import SubagentActivityLine from "../list/SubagentActivityLine.vue";
+import type { SubagentActivityData } from "@generated/types/chat";
 
 /**
- * The tools a subagent used, the newest first, each opening to its whole input and output.
+ * What a subagent did, the newest first, one line each.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
-    activity: ChatActivityData[];
-    labels: Pick<ChatLayoutData, "inputLabel" | "outputLabel" | "noOutputText">;
+    activity: SubagentActivityData[];
 }>();
 </script>
 
 <template>
-    <TitledSection :title="translate('chat.frontend.display.subagent_activity.title')" :level="3" compact is-inset>
-        <template v-if="activity.length === 0">
-            <p class="px-6 text-body text-text-3">{{ translate("chat.frontend.display.subagent_activity.none") }}</p>
+    <ol data-subagent-activity>
+        <template v-for="line in activity" :key="line.key">
+            <SubagentActivityLine :line="line" />
         </template>
-        <template v-else>
-            <ol class="border-t border-line" data-chat-activity>
-                <template v-for="line in activity" :key="line.key">
-                    <ChatActivityItem :line="line" :labels="labels" />
-                </template>
-            </ol>
-        </template>
-    </TitledSection>
+    </ol>
 </template>

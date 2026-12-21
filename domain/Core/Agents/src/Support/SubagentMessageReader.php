@@ -27,7 +27,28 @@ final readonly class SubagentMessageReader
      */
     public function contentsOf(array $ids): array
     {
-        $kept = SubagentMessage::query()->whereKey($ids)->get();
+        return $this->contentsAmong(SubagentMessage::query()->whereKey($ids)->get());
+    }
+
+    /**
+     * What the subagent and its agent wrote each other, by its id, the first written first.
+     *
+     * @param  string  $agentId
+     * @return array<string, SubagentMessageContent>
+     */
+    public function contentsWith(string $agentId): array
+    {
+        return $this->contentsAmong(SubagentMessage::query()->withSubagent($agentId)->oldest('id')->get());
+    }
+
+    /**
+     * The text of each one kept, by its id; one whose message was deleted is left out.
+     *
+     * @param  Collection<int, SubagentMessage>  $kept
+     * @return array<string, SubagentMessageContent>
+     */
+    private function contentsAmong(Collection $kept): array
+    {
         $bodies = $this->bodiesOf($kept);
         $contents = [];
 

@@ -54,6 +54,16 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string NOTICE_MARK = '<system-reminder>';
 
     /**
+     * The tool that runs a command.
+     */
+    private const string SHELL_TOOL = 'Bash';
+
+    /**
+     * The input of the shell tool that says what the command does.
+     */
+    private const string PURPOSE = 'description';
+
+    /**
      * The start of a prompt Claude made itself: the report of a background task, a message of another agent or session,
      * or a line of the journal's channel.
      */
@@ -251,6 +261,19 @@ final readonly class HookProtocol extends JsonHookProtocol
             'permissionDecision' => 'allow',
             'updatedInput' => $input,
         ];
+    }
+
+    /**
+     * Claude writes with each command what it does.
+     */
+    #[Override]
+    protected function purposeOf(HookPayload $hook): Option
+    {
+        if ($hook->toolName()->select(self::SHELL_TOOL)->isEmpty()) {
+            return new None();
+        }
+
+        return $hook->toolInputText(self::PURPOSE);
     }
 
     /**

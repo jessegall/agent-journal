@@ -30,6 +30,22 @@ interface DriverRunStore
     public function toolCallsOfTypes(string $subject, array $types): array;
 
     /**
+     * The tools the runs of the actor itself used, whatever they were about, the newest first, each with how it finished.
+     *
+     * @param  string  $actorId
+     * @return list<DriverRunToolCall>
+     */
+    public function toolCallsOfActor(string $actorId): array;
+
+    /**
+     * The files the runs of the actor itself changed, the newest first.
+     *
+     * @param  string  $actorId
+     * @return list<DriverRunFileChangeResource>
+     */
+    public function fileChangesOfActor(string $actorId): array;
+
+    /**
      * One tool call of the given types among the newest of the subject's runs; none for one that is not among them.
      *
      * @param  string  $subject

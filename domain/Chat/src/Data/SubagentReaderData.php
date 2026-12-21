@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Engine\Options\Some;
+use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
+use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\RecordReaderData;
-use Domain\Chat\Support\AgentPlaceBadge;
-use Domain\Chat\Support\SubagentToolLabel;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Menus\RecordMenu;
 use Domain\Chat\Support\WorkingTime;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Dto\SubagentProgress;
+use Domain\Core\Agents\Models\Agent;
 
 /**
  * A subagent as the panel beside its chat reads it.
@@ -20,41 +24,43 @@ use Domain\Core\Agents\Dto\SubagentProgress;
 final class SubagentReaderData extends RecordReaderData
 {
     /**
-     * The subagent under the title of its work, with its status, its name and how long it worked, and what it does now,
-     * its result or why it has none.
+     * The subagent under its name, with its status, how long it worked, what it runs on, its role and who started it, and
+     * the way to its own page in its menu.
+     *
+     * @param  AgentContract  $agent
+     * @param  SubagentProgress  $progress
+     * @param  Option<string>  $origin  who started it; none once that was deleted
+     * @param  string  $runsOn
+     * @return RecordReaderData
      */
-    public static function ofSubagent(AgentContract $agent, SubagentProgress $progress): RecordReaderData
-    {
-        $reader = self::readerOf($agent, $progress);
+    public static function ofSubagent(
+        AgentContract $agent,
+        SubagentProgress $progress,
+        Option $origin,
+        string $runsOn,
+    ): RecordReaderData {
+        $status = $progress->status;
+        $record = RecordReference::to(Agent::class, $agent->id);
+        $meta = __('chat.pages.subagents.numbered', ['number' => $agent->number]);
 
-        if ($progress->isInterrupted()) {
-            $reason = new Some(__('chat.pages.subagents.interrupted_reason'));
+        $reader = self::ofStatus($agent->name, Icon::Agents, $status->iconStatus(), $meta)
+            ->withContextMenu(RecordMenu::referenceTo($record), self::menuOf($agent, $record))
+            ->withState(ReaderStateData::of($status->label(), $status->tone()))
+            ->withFact(WorkingTime::of($progress->minutes()))
+            ->withFact($runsOn);
 
-            return $reader->withLeadingSectionWhenSet(__('chat.pages.subagents.interrupted_title'), $reason);
-        }
-
-        if ($progress->isRunning()) {
-            $now = $progress->newestTool->map(SubagentToolLabel::of(...));
-
-            return $reader->withLeadingSectionWhenSet(__('chat.pages.subagents.now.title'), $now);
-        }
-
-        return $reader;
+        return $origin->map($reader->withFact(...))->getOrElse($reader);
     }
 
     /**
-     * The subagent under the title of its work, with its status, its name, how long it worked and its result.
+     * The menu that opens its own page.
      */
-    private static function readerOf(AgentContract $agent, SubagentProgress $progress): self
+    private static function menuOf(AgentContract $agent, RecordReference $record): MenuData
     {
-        $status = $progress->status;
-        $title = $progress->title->getOrElse($agent->familyLabel);
+        $open = PageActionData::visit(__('chat.pages.subagents.open_agent'), route('agents.show', $agent->id));
 
-        return self::ofStatus($title, Icon::Agents, $status->iconStatus(), $agent->familyLabel)
-            ->withState(ReaderStateData::of($status->label(), $status->tone()))
-            ->withBadge(AgentPlaceBadge::of($agent))
-            ->withFact(WorkingTime::of($progress->minutes()))
-            ->withMarkdownBodyWhenSet($progress->result)
-            ->withBodyTitle(__('chat.pages.subagents.result'));
+        return MenuData::forSubject(RecordMenu::KEY, $record->toText(), [
+            MenuGroupData::ofActions('related', [$open]),
+        ]);
     }
 }

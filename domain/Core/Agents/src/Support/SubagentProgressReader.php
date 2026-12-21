@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
-use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\NativeSubagentReader;
 use Domain\Core\Agents\Dto\SubagentActivity;
@@ -35,7 +34,7 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * The tools the subagent used and the files it changed.
+     * The tools the subagent itself used and the files it changed, without those of the agent that started it.
      */
     public function activityOf(AgentResource $agent): SubagentActivity
     {
@@ -43,11 +42,14 @@ final readonly class SubagentProgressReader
             return $this->nativeActivityOf($key);
         }
 
-        foreach (AgentAssignment::query()->forChildren([$agent->id])->option() as $assignment) {
-            return $this->activityAbout(InboxSubject::of($assignment->inbox_id));
+        if (AgentAssignment::query()->forChildren([$agent->id])->option()->isEmpty()) {
+            return new SubagentActivity([], []);
         }
 
-        return new SubagentActivity([], []);
+        return new SubagentActivity(
+            $this->runs->toolCallsOfActor($agent->actorId),
+            $this->runs->fileChangesOfActor($agent->actorId),
+        );
     }
 
     /**
@@ -57,17 +59,6 @@ final readonly class SubagentProgressReader
     {
         $toolCalls = $this->nativeSubagents->toolCallsOf($key);
         $fileChanges = $this->nativeSubagents->fileChangesOf($key);
-
-        return new SubagentActivity($toolCalls, $fileChanges);
-    }
-
-    /**
-     * What a journal subagent did in its runs about the subject.
-     */
-    private function activityAbout(string $subject): SubagentActivity
-    {
-        $toolCalls = $this->runs->toolCallsOfTypes($subject, ToolType::cases());
-        $fileChanges = $this->runs->fileChangesOf($subject);
 
         return new SubagentActivity($toolCalls, $fileChanges);
     }

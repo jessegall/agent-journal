@@ -5,16 +5,27 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,6 +36,7 @@ use Tests\Support\EngineTestCase;
 final class ChatSubagentPageTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsAccounts;
     use SeedsToolCalls;
 
     public function test_a_running_child_shows_its_work_what_it_does_now_and_the_files_it_changed(): void
@@ -42,16 +54,23 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
             ->where('layout.panel.backHref', route('chats.subagents', ['inbox' => $chatId]))
-            ->where('subagent.reader.title', self::RECORDED_TITLE)
+            ->where('subagent.reader.title', $child->name)
+            ->where('subagent.reader.facts.1', static fn (string $facts): bool => str_contains($facts, self::RECORDED_TITLE))
             ->where('subagent.reader.state.label', SubagentStatus::Running->label())
-            ->where('subagent.reader.leadingSection.title', __('chat.pages.subagents.now.title'))
-            ->missing('subagent.reader.bodyHtml')
+            ->where('subagent.reader.menu.groups.0.items.0.action.page.href', route('agents.show', $child->id))
+            ->where('subagent.now.status', SubagentStatus::Running->value)
+            ->where('subagent.now.runningSince', null)
+            ->where('subagent.reportHtml', null)
+            ->where('subagent.stop', null)
             ->where('subagent.work', self::RECORDED_WORK)
             ->has('subagent.files', 1)
             ->where('subagent.files.0.path', 'routes.php')
+            ->has('subagent.files.0.edits', 1)
             ->has('subagent.activity', 2)
-            ->where('subagent.activity.1.line', '/redacted/notes.txt')
-            ->where('subagent.agentHref', route('agents.show', $child->id)));
+            ->where('subagent.activity.1.words', trans_choice('chat.pages.subagents.did.read', 1, ['name' => 'notes.txt']))
+            ->where('subagent.activity.1.command', null)
+            ->has('subagent.records', 0)
+            ->has('subagent.log', 0));
     }
 
     public function test_a_file_in_the_worktree_of_the_child_goes_by_its_path_from_there(): void
@@ -64,7 +83,7 @@ final class ChatSubagentPageTest extends EngineTestCase
 
         $this->open($chatId, $this->newestSubagentIn($chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagent.files.0.path', 'domain/Chat/x.vue')
-            ->where('subagent.activity.0.line', 'domain/Chat/x.vue'));
+            ->where('subagent.activity.0.words', trans_choice('chat.pages.subagents.did.write', 1, ['name' => 'x.vue'])));
     }
 
     public function test_a_finished_child_shows_what_it_wrote_as_its_result(): void
@@ -76,9 +95,8 @@ final class ChatSubagentPageTest extends EngineTestCase
 
         $this->open($chatId, $this->newestSubagentIn($chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagent.reader.state.label', SubagentStatus::Finished->label())
-            ->where('subagent.reader.bodyTitle', __('chat.pages.subagents.result'))
-            ->where('subagent.reader.bodyHtml', SafeMarkdown::htmlOf('two'))
-            ->missing('subagent.reader.leadingSection')
+            ->where('subagent.reportHtml', SafeMarkdown::htmlOf('two'))
+            ->where('subagent.now', null)
             ->has('subagent.files', 0));
     }
 
@@ -92,7 +110,55 @@ final class ChatSubagentPageTest extends EngineTestCase
 
         $this->open($chatId, $this->newestSubagentIn($chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagent.reader.state.label', SubagentStatus::Interrupted->label())
-            ->where('subagent.reader.leadingSection.title', __('chat.pages.subagents.interrupted_title')));
+            ->where('subagent.now.status', SubagentStatus::Interrupted->value)
+            ->where('subagent.now.line', __('chat.pages.subagents.interrupted_reason')));
+    }
+
+    public function test_a_journal_subagent_shows_what_it_wrote_and_did_in_words(): void
+    {
+        Queue::fake();
+
+        [$parent, $child, $inboxId, $chatId] = $this->familyInChat();
+
+        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->send($inboxId, 'Which routes?'));
+
+        $runId = $this->startChatRun($child, $inboxId);
+
+        $this->runCommand($runId, 'grep x', 'Search the routes', ['tool_response' => ['stdout' => 'ten']]);
+        $this->runCommand($runId, 'php artisan test', '', ['hook_event_name' => 'PostToolUseFailure']);
+
+        $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagent.parentName', $parent->name)
+            ->has('subagent.messages', 2)
+            ->where('subagent.messages.0.isBySubagent', false)
+            ->where('subagent.messages.1.writer', $child->name)
+            ->where('subagent.activity.0.words', 'php artisan test')
+            ->where('subagent.activity.0.isRawCommand', true)
+            ->where('subagent.activity.0.failure', __('chat.pages.subagents.did.failed'))
+            ->where('subagent.activity.1.words', 'Search the routes')
+            ->where('subagent.activity.1.isRawCommand', false)
+            ->where('subagent.activity.1.failure', null)
+            ->where('subagent.activity.1.command.output', 'ten'));
+    }
+
+    public function test_files_read_in_a_row_are_one_line(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId, $chatId] = $this->familyInChat();
+
+        $runId = $this->startChatRun($child, $inboxId);
+
+        $this->useClaudeTool($runId, 'Read', ToolType::Read, 'a.php');
+        $this->useClaudeTool($runId, 'Read', ToolType::Read, 'b.php');
+        $this->runCommand($runId, 'ls', '');
+        $this->useClaudeTool($runId, 'Read', ToolType::Read, 'c.php');
+
+        $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('subagent.activity', 3)
+            ->where('subagent.activity.0.words', trans_choice('chat.pages.subagents.did.read', 1, ['name' => 'c.php']))
+            ->where('subagent.activity.2.words', trans_choice('chat.pages.subagents.did.read', 2))
+            ->where('subagent.activity.2.names', ['b.php', 'a.php']));
     }
 
     public function test_a_subagent_of_another_chat_opens_the_chat_alone(): void
@@ -104,6 +170,77 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->open($other->id, $this->newestSubagentIn($chatId))->assertRedirect(route('chats.show', $other->id));
+    }
+
+    /**
+     * Records a command the run used, with the agent's own words for it.
+     *
+     * @param  string  $runId
+     * @param  string  $command
+     * @param  string  $purpose
+     * @param  array<string, mixed>  $finish  what the call made as it finished holds
+     */
+    private function runCommand(string $runId, string $command, string $purpose, array $finish = []): void
+    {
+        $this->useClaudeTool($runId, 'Bash', ToolType::Shell, $command, ['description' => $purpose], $finish);
+    }
+
+    /**
+     * Records a tool the run used and finished, as Claude reports it.
+     *
+     * @param  string  $runId
+     * @param  string  $toolName
+     * @param  ToolType  $type
+     * @param  string  $detail
+     * @param  array<string, string>  $input
+     * @param  array<string, mixed>  $finish
+     */
+    private function useClaudeTool(
+        string $runId,
+        string $toolName,
+        ToolType $type,
+        string $detail,
+        array $input = [],
+        array $finish = [],
+    ): void {
+        $payload = [
+            'tool_name' => $toolName,
+            'tool_use_id' => Str::ulid()->toString(),
+        ];
+
+        $calls = [
+            'PreToolUse' => [...$payload, 'tool_input' => $input],
+            'PostToolUse' => [...$payload, ...$finish],
+        ];
+
+        foreach ($calls as $event => $given) {
+            $call = new HookCall($event, $given, $type, toolName: new Some($toolName), toolSummary: new Some($detail));
+
+            $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+        }
+    }
+
+    /**
+     * An agent that started a subagent of the journal in the chat of the signed-in user: the two, their inbox and the
+     * chat.
+     *
+     * @return array{AgentResource, AgentResource, string, string}
+     */
+    private function familyInChat(): array
+    {
+        $actor = $this->actor();
+        $accountId = $this->codexAccount('Agents');
+        $parent = $this->agentOn($accountId);
+        $child = $this->agentOn($accountId);
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$actor, $parent]);
+        $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
+        $data = AssignmentReceiptData::new(InboxSubject::of($chat->id), hash('sha256', 'a'), hash('sha256', 'b'));
+        $assign = new AssignSubagentCommand($parent->id, $child->id, $inbox->id, 'Read the routes.', $data);
+
+        $this->asActor($parent, fn () => $this->dispatch($assign));
+
+        return [$parent, $child, $inbox->id, $chat->id];
     }
 
     /**

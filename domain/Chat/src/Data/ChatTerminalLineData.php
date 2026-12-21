@@ -15,6 +15,7 @@ use App\Engine\Shell\Support\FolderRemover;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Enums\ChatTerminalPrompt;
+use Illuminate\Support\Str;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -56,6 +57,18 @@ final class ChatTerminalLineData extends JournalData implements Contextual
         $output = $call->printed->filterNot(static fn (): bool => $request->toolType->is(ToolType::Read));
 
         return new self($request->id, $prompt, $text, $output, $request->refusal);
+    }
+
+    /**
+     * The line with only the end of a longer output.
+     */
+    public function withOutputEnd(int $length): self
+    {
+        $output = $this->output->map(static function (string $printed) use ($length): string {
+            return Str::length($printed) <= $length ? $printed : '…'.Str::substr($printed, -$length);
+        });
+
+        return clone ($this, ['output' => $output]);
     }
 
     /**

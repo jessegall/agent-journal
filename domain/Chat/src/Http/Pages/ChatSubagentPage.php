@@ -15,6 +15,9 @@ use Domain\Chat\Http\Resolvers\ChatSubagentDataResolver;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -27,12 +30,18 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatSubagentPage extends ChatPanelPageLayout
 {
     /**
-     * The subagent, read again with every tool it uses.
+     * The subagent, read again with every tool it uses and every change of what it works on.
      */
-    #[DataResolver(ChatSubagentDataResolver::class, reloadSignals: [
-        DriverRunEvent::class,
-        MessageEvent::class,
-        AgentEvent::class,
-    ])]
-    public LiveProp|ChatSubagentData $subagent;
+    #[Computed]
+    public LiveProp|ChatSubagentData $subagent {
+        get => DataResolver::liveReadOf($this->subagents->resolve(...), [
+            DriverRunEvent::class,
+            MessageEvent::class,
+            AgentEvent::class,
+            ...$this->subagents->reloadSignals(),
+        ]);
+    }
+
+    #[Hidden, FromContainer(ChatSubagentDataResolver::class)]
+    public ChatSubagentDataResolver $subagents;
 }

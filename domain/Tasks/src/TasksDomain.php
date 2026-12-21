@@ -56,6 +56,7 @@ use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Http\Pages\ProjectTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
+use Domain\Tasks\Http\SubagentTaskSource;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\TaskPanelItemSource;
 use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
@@ -128,6 +129,7 @@ use Override;
         CreatedTaskMark::class,
         ChatTaskSource::class,
         TaskPanelItemSource::class,
+        SubagentTaskSource::class,
         AgentTasksMenuExtension::class,
         DispatchedTasks::class,
         ProjectTasks::class,

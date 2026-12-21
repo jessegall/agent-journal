@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Agents\Models\SubagentMessage;
 
@@ -21,6 +22,7 @@ final class SubagentMessageContent extends JournalDto
      * @param  Option<string>  $title
      * @param  Option<string>  $text  none for an end without a report, and for a job its driver does not say
      * @param  int  $changedFiles  how many files the subagent had changed when it wrote its report
+     * @param  CarbonImmutable  $writtenAt
      */
     public function __construct(
         public readonly string $agentId,
@@ -29,6 +31,7 @@ final class SubagentMessageContent extends JournalDto
         public readonly Option $title,
         public readonly Option $text,
         public readonly int $changedFiles,
+        public readonly CarbonImmutable $writtenAt,
     ) {}
 
     /**
@@ -47,6 +50,7 @@ final class SubagentMessageContent extends JournalDto
             $message->title,
             $text,
             $message->changed_files,
+            CarbonImmutable::parse($message->created_at),
         );
     }
 }

@@ -1,48 +1,34 @@
 <script setup lang="ts">
-import TitledSection from "@components/display/TitledSection.vue";
-import Icon from "@components/icon/Icon.vue";
-import PathText from "@components/text/PathText.vue";
-import type { SubagentFileData } from "@generated/types/chat";
+import { computed } from "vue";
 import { translate } from "@shared/translate";
-import { useShownPaths } from "@shared/shownPath";
+import type { SubagentFileData } from "@generated/types/chat";
+import SubagentFile from "../list/SubagentFile.vue";
 
 /**
- * The files a subagent changed, each with the lines it added and removed.
+ * The files a subagent changed, each opening to its changes, under the lines it added and removed in all.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     files: SubagentFileData[];
 }>();
 
-// ----------[ Composables ]----------
+// ----------[ Computed ]----------
 
-const { shown } = useShownPaths();
+const added = computed(() => props.files.reduce((sum, file) => sum + file.added, 0));
+const removed = computed(() => props.files.reduce((sum, file) => sum + file.removed, 0));
 </script>
 
 <template>
-    <TitledSection
-        :title="translate('chat.frontend.display.subagent_files.title')"
-        :level="3"
-        :count="files.length"
-        compact
-        is-inset
-    >
-        <template v-if="files.length === 0">
-            <p class="px-6 text-body text-text-3">{{ translate("chat.frontend.display.subagent_files.none") }}</p>
-        </template>
-        <template v-else>
-            <ul data-subagent-files>
-                <template v-for="file in files" :key="file.path">
-                    <li class="flex items-center gap-2 border-t border-line px-6 py-2 text-body">
-                        <Icon name="file" :size="14" class="flex-none text-text-3" />
-                        <PathText class="flex-1" :path="shown(file.path)" />
-                        <span class="text-small text-tone-good tabular-nums">+{{ file.added }}</span>
-                        <span class="text-small text-danger tabular-nums">−{{ file.removed }}</span>
-                    </li>
-                </template>
-            </ul>
-        </template>
-    </TitledSection>
+    <div data-subagent-files>
+        <p class="flex gap-2 px-6 pt-3 pb-2 text-small text-text-3 tabular-nums">
+            <span>{{ translate("chat.frontend.display.subagent_files.count", { count: files.length }) }}</span>
+            <span class="text-tone-good">+{{ added }}</span>
+            <span class="text-danger">−{{ removed }}</span>
+        </p>
+        <ul class="border-t border-line">
+            <template v-for="file in files" :key="file.path"><SubagentFile :file="file" /></template>
+        </ul>
+    </div>
 </template>

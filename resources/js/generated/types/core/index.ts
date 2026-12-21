@@ -741,6 +741,10 @@ readonly output: string | null,
 readonly printed: string | null,
 readonly workingFolder: string | null,
 readonly webPages: WebPage[],
+readonly finishedAt: undefined | null,
+readonly purpose: string | null,
+readonly isAboutFile: boolean,
+readonly hasFailed: boolean,
 };
 export type DriverRunType = 'turn' | 'terminal';
 export type DriverTextType = 'thinking' | 'reply';
@@ -911,6 +915,9 @@ readonly output: string,
 readonly printed: string | null,
 readonly webPages: WebPage[],
 readonly handedWork: string | null,
+readonly purpose: string | null,
+readonly isAboutFile: boolean,
+readonly hasFailed: boolean,
 };
 export type HookType = 'SessionStart' | 'SessionResume' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd' | 'Wake' | 'SubagentStart' | 'SubagentStop';
 export type HostConfigData = {

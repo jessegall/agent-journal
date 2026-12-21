@@ -119,4 +119,16 @@ final class TaskLog extends ChildModel
 
         $query->orderByDesc('number')->limit($view->lineCount);
     }
+
+    /**
+     * Keeps the lines the actor wrote.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function writtenBy(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
 }
