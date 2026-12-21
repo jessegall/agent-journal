@@ -176,16 +176,6 @@ final class ChatMark extends RootModel
     ): self {
         self::assertWrittenBy($writer, $inbox, $data);
 
-        if ($data->search instanceof ChatSearchData) {
-            foreach ($toolCall as $request) {
-                foreach (self::query()->inInbox($inbox->id)->forToolCall($request->id)->option() as $shown) {
-                    $shown->showSearch($data->search);
-
-                    return $shown;
-                }
-            }
-        }
-
         if ($data->type->is(ChatMarkType::Record)) {
             $record = RecordReference::fromText($data->subject);
 
@@ -283,6 +273,10 @@ final class ChatMark extends RootModel
 
         $this->details = DataCollection::of(ChatMarkDetailData::class, ChatMarkDetailData::listOf($details));
 
+        if ($data->search instanceof ChatSearchData) {
+            $this->search = $data->search;
+        }
+
         $this->save();
 
         $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
@@ -296,16 +290,6 @@ final class ChatMark extends RootModel
     public function foundSearch(): Option
     {
         return $this->search;
-    }
-
-    /**
-     * Gives the mark its finished search.
-     */
-    private function showSearch(ChatSearchData $search): void
-    {
-        $this->search = $search;
-        $this->save();
-        $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
     }
 
     /**

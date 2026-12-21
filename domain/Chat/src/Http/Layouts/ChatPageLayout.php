@@ -28,7 +28,6 @@ use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\ChatPinEvent;
 use Domain\Chat\Events\ChatPreferenceEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
-use Domain\Chat\Http\Dialogs\SearchFileDialog;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Http\Resolvers\ChatPinsDataResolver;
@@ -53,7 +52,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
  * The page object every chat page extends: the tabs of the viewer's chats, the conversation of one and the panels that
  * open beside it, each a child page at an address of its own.
  */
-#[Dialog(MarkDialog::class, SearchFileDialog::class)]
+#[Dialog(MarkDialog::class)]
 abstract class ChatPageLayout extends PageObject implements Screen
 {
     use HasConversation;

@@ -26,7 +26,6 @@ final class CreateChatMarkData extends CommandData
      * @param  string  $subject
      * @param  Icon|Optional  $icon
      * @param  array<string, string>|Optional  $details
-     * @param  ChatSearchData|Optional  $search
      */
     public function __construct(
         public readonly ChatMarkType $type,
@@ -35,7 +34,6 @@ final class CreateChatMarkData extends CommandData
         public readonly string $subject,
         public readonly Icon|Optional $icon = new Optional(),
         public readonly array|Optional $details = new Optional(),
-        public readonly ChatSearchData|Optional $search = new Optional(),
     ) {}
 
     /**
@@ -45,7 +43,6 @@ final class CreateChatMarkData extends CommandData
      * @param  string  $subject
      * @param  Icon|Optional  $icon
      * @param  array<string, string>|Optional  $details
-     * @param  ChatSearchData|Optional  $search
      * @return static
      */
     public static function new(
@@ -53,7 +50,6 @@ final class CreateChatMarkData extends CommandData
         string $subject,
         Icon|Optional $icon = new Optional(),
         array|Optional $details = new Optional(),
-        ChatSearchData|Optional $search = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
@@ -72,14 +68,6 @@ final class CreateChatMarkData extends CommandData
     public static function ofRecord(RecordReference $record): self
     {
         return self::new(ChatMarkType::Record, $record->toText());
-    }
-
-    /**
-     * The mark of a finished search.
-     */
-    public static function ofSearch(string $toolName, ChatSearchData $search): self
-    {
-        return self::new(ChatMarkType::Using, $toolName, search: $search);
     }
 
     /**

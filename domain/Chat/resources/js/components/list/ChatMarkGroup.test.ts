@@ -36,16 +36,15 @@ describe("ChatMarkGroup", () => {
         const one = {
             ...mark("one"),
             search: {
-                scope: "code",
-                words: "sendAt(",
+                words: "evening reminder",
+                place: "in tasks",
                 count: 8,
-                hits: [{ title: "app/Reminders.php", line: 31, site: null, href: null, excerpt: null, file: null }],
-                fileDialog: null,
+                hits: [{ title: "Write the reminder", href: "/tasks/reminder" }],
             },
         } satisfies ChatEntryData;
         const two = {
             ...mark("two"),
-            search: { scope: "files", words: "*.de.md", count: 0, hits: [], fileDialog: null },
+            search: { words: "translation", place: "in the journal", count: 0, hits: [] },
         } satisfies ChatEntryData;
         const view = mount(ChatMarkGroup, { props: { marks: [one, two] } });
 
@@ -57,7 +56,8 @@ describe("ChatMarkGroup", () => {
         expect(searches[1].attributes("aria-expanded")).toBeUndefined();
         await searches[0].trigger("click");
         expect(searches[0].attributes("aria-expanded")).toBe("true");
-        expect(view.get("[data-search-hit]").text()).toContain("line 31");
+        expect(searches[0].text()).toContain("in tasks");
+        expect(view.get("[data-search-hit]").attributes("href")).toBe("/tasks/reminder");
 
         await view.get("[data-search-more]").trigger("click");
 

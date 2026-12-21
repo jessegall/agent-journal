@@ -280,6 +280,15 @@ final readonly class HookProtocol extends JsonHookProtocol
      * {@inheritDoc}
      */
     #[Override]
+    protected function webPagesOf(HookPayload $hook): array
+    {
+        return $hook->responseWebPages();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function outputOf(HookPayload $hook): Option
     {
         $printed = [...$hook->responseStdout(), ...$hook->responseStderr()];

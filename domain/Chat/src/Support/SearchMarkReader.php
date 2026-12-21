@@ -4,43 +4,38 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Drivers\Dto\WebPage;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\MessageKeyFilter;
 use App\Http\Data\PageActionData;
 use App\Http\Support\RecordAddressReader;
 use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Data\ChatSearchHitData;
-use Domain\Chat\Enums\SearchScope;
+use Illuminate\Support\Str;
 
 /**
- * Reads only the queries and hits a search tool reported.
+ * The words, scope and hits of a journal search as they appear on its mark.
  */
 final readonly class SearchMarkReader
 {
     /**
-     * The tools that may return hits.
+     * The journal tool that gives search marks.
      */
     private const string JOURNAL = 'mcp__journal__search';
 
-    private const array WEB = ['WebSearch', 'web_search'];
-
-    private const array FILES = ['Glob', 'Grep'];
-
-    private const string SHELL = 'Bash';
-
-    public function __construct(private RecordAddressReader $records, private ShellSearchReader $shell) {}
+    public function __construct(private RecordAddressReader $addresses, private RecordTypeRegistry $records) {}
 
     /**
      * Whether the named tool can produce a search mark.
      */
     public function recognizes(string $tool): bool
     {
-        return in_array($tool, [self::JOURNAL, self::SHELL, ...self::WEB, ...self::FILES], true);
+        return $tool === self::JOURNAL;
     }
 
     /**
@@ -51,46 +46,46 @@ final readonly class SearchMarkReader
      */
     public function read(DriverRunToolCall $call): Option
     {
-        $tool = $call->toolName();
         $input = json_decode($call->input, true);
-        $output = $call->printed->getOrElse('');
-        $body = json_decode($call->output->getOrElse('null'), true);
-
-        if ($tool === self::SHELL) {
-            $command = $call->request->detail->getOrElse('');
-            $stdout = $body['stdout'] ?? $output;
-            $exit = $body['exit_code'] ?? 0;
-
-            if (! is_string($stdout) || $exit > 1 || preg_match('/^Process exited with code (?![01]$)\d+$/m', $stdout)) {
-                return new None();
-            }
-
-            return $this->shell->read($command, $stdout, $call->workingFolder);
-        }
-
-        $words = $input['words'] ?? $input['query'] ?? $input['pattern'] ?? '';
+        $words = $input['words'] ?? '';
 
         if ($call->hasFailed || ! is_string($words) || trim($words) === '' || ! MessageKeyFilter::allows($words)) {
             return new None();
         }
 
-        if (in_array($tool, self::WEB, true)) {
-            return self::webSearch($call, $words, $body);
+        $output = $call->printed->getOrElse('');
+        $hits = json_decode($output, true);
+        $place = $this->placeOf($input);
+
+        return $this->journalSearch($words, $place, $hits);
+    }
+
+    /**
+     * The record, type or whole journal the agent chose to search.
+     *
+     * @param  array<string, mixed>  $input
+     * @return string
+     */
+    private function placeOf(array $input): string
+    {
+        $record = Option::fromArraysValue($input, 'record')->filter(is_string(...))->flatMap(RecordReference::findInText(...));
+
+        foreach ($record as $reference) {
+            $shown = $this->records->findShownRecord($reference);
+            $title = $shown->filter(static fn (object $one): bool => $one instanceof SearchableRecord)
+                ->map(static fn (SearchableRecord $one): string => $one->searchHit()->title);
+
+            return $title->map(static fn (string $name): string => __('chat.search_mark.record', ['record' => $name]))
+                ->getOrCall(static fn (): string => __('chat.search_mark.record_unknown'));
         }
 
-        if ($tool === self::JOURNAL) {
-            $hits = json_decode($output, true);
+        foreach (Option::fromArraysValue($input, 'type')->filter(is_string(...)) as $type) {
+            $name = Str::lower(Str::headline(Str::plural($type)));
 
-            return $this->journalSearch($words, $hits);
+            return __('chat.search_mark.type', ['type' => $name]);
         }
 
-        $content = $body['content'] ?? null;
-
-        if (is_string($content)) {
-            return new Some($this->shell->fromOutput(SearchScope::Code, $words, $content, $call->workingFolder));
-        }
-
-        return self::fileSearch($words, $body, $call->workingFolder);
+        return __('chat.search_mark.journal');
     }
 
     /**
@@ -98,7 +93,7 @@ final readonly class SearchMarkReader
      *
      * @return Option<ChatSearchData>
      */
-    private function journalSearch(string $words, mixed $rows): Option
+    private function journalSearch(string $words, string $place, mixed $rows): Option
     {
         if (! is_array($rows) || ! array_is_list($rows)) {
             return new None();
@@ -123,7 +118,7 @@ final readonly class SearchMarkReader
             $hits[] = new ChatSearchHitData($title, $href);
         }
 
-        return new Some(new ChatSearchData(SearchScope::Journal, $words, count($rows), $hits));
+        return new Some(new ChatSearchData($words, $place, count($rows), $hits));
     }
 
     /**
@@ -141,63 +136,7 @@ final readonly class SearchMarkReader
      */
     private function addressOf(string $record): Option
     {
-        return RecordReference::findInText($record)->flatMap($this->records->openActionOf(...))
+        return RecordReference::findInText($record)->flatMap($this->addresses->openActionOf(...))
             ->flatMap(static fn (PageActionData $action): Option => $action->href);
-    }
-
-    /**
-     * The pages a web search returned; an unreported result list has no count.
-     *
-     * @return Option<ChatSearchData>
-     */
-    private static function webSearch(DriverRunToolCall $call, string $words, mixed $body): Option
-    {
-        if ($call->webPages === [] && ($body['results'] ?? null) !== []) {
-            return new None();
-        }
-
-        $hits = array_map(self::webHit(...), $call->webPages);
-
-        return new Some(ChatSearchData::of(SearchScope::Web, $words, $hits));
-    }
-
-    /**
-     * The page title with its site beside it.
-     */
-    private static function webHit(WebPage $page): ChatSearchHitData
-    {
-        $site = Option::fromValue(parse_url($page->url, PHP_URL_HOST));
-
-        return new ChatSearchHitData($page->title, new Some($page->url), $site);
-    }
-
-    /**
-     * File names returned by a driver's file search.
-     *
-     * @param  string  $words
-     * @param  mixed  $body
-     * @param  Option<string>  $folder
-     * @return Option<ChatSearchData>
-     */
-    private static function fileSearch(string $words, mixed $body, Option $folder): Option
-    {
-        $paths = $body['filenames'] ?? null;
-
-        if (! is_array($paths)) {
-            return new None();
-        }
-
-        $hits = [];
-
-        foreach (array_slice($paths, 0, ChatSearchData::HIT_LIMIT) as $path) {
-            if (is_string($path) && MessageKeyFilter::allows($path)) {
-                $hits[] = ChatSearchHitData::ofFile($path, folder: $folder);
-            }
-        }
-
-        $count = $body['numFiles'] ?? count($paths);
-        $count = is_int($count) ? max(count($paths), $count) : count($paths);
-
-        return new Some(new ChatSearchData(SearchScope::Files, $words, $count, $hits));
     }
 }

@@ -123,7 +123,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      */
     protected function webPagesOf(HookPayload $hook): array
     {
-        return $hook->responseWebPages();
+        return [];
     }
 
     /**

@@ -369,10 +369,7 @@ final readonly class HookPayload
         $pages = [];
 
         foreach ($this->line->entries(self::TOOL_RESPONSE, self::RESULTS) as $result) {
-            $content = $result->entries(self::CONTENT);
-            $hits = $content === [] ? [$result] : $content;
-
-            foreach ($hits as $page) {
+            foreach ($result->entries(self::CONTENT) as $page) {
                 $url = $page->text(self::URL)->filter(Str::isUrl(?, ['http', 'https']));
 
                 foreach ($url as $address) {

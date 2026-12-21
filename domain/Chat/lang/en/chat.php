@@ -105,16 +105,10 @@ return [
     'frontend.menu.chat_switcher.new_chat' => 'New chat',
     'frontend.menu.chat_switcher.new_chat_named' => 'New chat “:words”',
     'frontend.menu.chat_switcher.none' => 'No chat has this name.',
-    'frontend.search.code' => 'in code',
-    'frontend.search.file' => 'Search result',
-    'frontend.search.file_unavailable' => 'This file is unavailable.',
-    'frontend.search.files' => 'in file names',
     'frontend.search.group' => ':searches searches · :results',
-    'frontend.search.journal' => 'in the journal',
-    'frontend.search.line' => 'line :line',
     'frontend.search.more' => ':count more',
     'frontend.search.results' => '{0} No results|{1} 1 result|[2,*] :count results',
-    'frontend.search.web' => 'on the web',
+
     'frontend.composables.use_chat_switcher_shortcut.find_a_chat' => 'Find or open a chat',
     'frontend.layout.chat_panel_button.open' => 'Open :panel',
     'frontend.layout.hidden_tabs_button.label' => '{1} :count more chat|[2,*] :count more chats',
@@ -562,6 +556,13 @@ return [
     'process_outcome.running' => 'Running',
     'process_outcome.stopped' => 'Stopped',
     'process_outcome.success' => 'Success',
+
+    // ----------[ Search Mark ]----------
+
+    'search_mark.journal' => 'in the journal',
+    'search_mark.record' => 'in :record',
+    'search_mark.record_unknown' => 'in a record',
+    'search_mark.type' => 'in :type',
 
     // ----------[ Stop ]----------
 

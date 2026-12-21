@@ -4,8 +4,7 @@ import { computed, ref } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
-import { translate, type TextKey } from "@shared/translate";
-import { useDialog } from "@shared/useDialog";
+import { translate } from "@shared/translate";
 import type { ChatSearchData } from "@generated/types/chat";
 
 /** One search in the chat and the first results it returned. */
@@ -19,39 +18,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{ open: [] }>();
 
-const SCOPES: Record<ChatSearchData["scope"], TextKey> = {
-    code: "chat.frontend.search.code",
-    files: "chat.frontend.search.files",
-    journal: "chat.frontend.search.journal",
-    web: "chat.frontend.search.web",
-};
-
 // ----------[ State ]----------
 
 const isOpen = ref(false);
-
-// ----------[ Composables ]----------
-
-const dialog = useDialog();
 
 // ----------[ Computed ]----------
 
 const count = computed(() => translate("chat.frontend.search.results", { count: props.search.count }));
 const more = computed(() => props.search.count - props.search.hits.length);
-const isFileSearch = computed(() => props.search.scope === "files" || props.search.scope === "code");
-const icon = computed(() => props.search.scope === "web" ? "link" : "search");
-
-// ----------[ Methods ]----------
-
-function openHit(index: number): void {
-    if (props.search.fileDialog) {
-        dialog.open(props.search.fileDialog, { values: { hit: index } });
-
-        return;
-    }
-
-    emit("open");
-}
 </script>
 
 <template>
@@ -64,12 +38,10 @@ function openHit(index: number): void {
             data-search-toggle
             @click="search.count > 0 && (isOpen = !isOpen)"
         >
-            <Icon :name="icon" :size="14" class="shrink-0" />
+            <Icon name="search" :size="14" class="shrink-0" />
             <span class="max-w-[25%] shrink-0 truncate" :title="author">{{ author }}</span>
-            <span :title="search.words" class="min-w-0 truncate text-text-2" :class="{ 'font-mono': isFileSearch }">
-                {{ search.words }}
-            </span>
-            <span class="shrink-0">{{ translate(SCOPES[search.scope]) }}</span>
+            <span :title="search.words" class="min-w-0 truncate text-text-2">{{ search.words }}</span>
+            <span :title="search.place" class="max-w-[35%] shrink-0 truncate">{{ search.place }}</span>
             <span class="ml-auto shrink-0 pl-1">{{ count }}</span>
             <Icon v-if="search.count > 0" :name="isOpen ? 'chevron-down' : 'chevron'" :size="12" />
         </component>
@@ -78,20 +50,14 @@ function openHit(index: number): void {
                 <component
                     v-for="(hit, index) in search.hits"
                     :key="index"
-                    :is="hit.href ? (search.scope === 'web' ? 'a' : Link) : BaseButton"
+                    :is="hit.href ? Link : BaseButton"
                     :href="hit.href ?? undefined"
-                    :target="search.scope === 'web' ? '_blank' : undefined"
-                    :rel="search.scope === 'web' ? 'noopener noreferrer' : undefined"
                     class="flex min-h-6 w-full min-w-0 items-center gap-1.75 rounded-sm text-left hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:min-h-9"
                     data-search-hit
-                    @click="!hit.href && openHit(index)"
+                    @click="!hit.href && emit('open')"
                 >
-                    <Icon :name="search.scope === 'web' ? 'link' : 'file'" :size="13" class="shrink-0" />
-                    <span :title="hit.title" class="min-w-0 truncate" :class="{ 'font-mono': isFileSearch }">{{ hit.title }}</span>
-                    <span v-if="hit.line" class="ml-auto shrink-0 text-text-3">
-                        {{ translate("chat.frontend.search.line", { line: hit.line }) }}
-                    </span>
-                    <span v-if="hit.site" class="ml-auto max-w-[35%] shrink-0 truncate text-text-3">{{ hit.site }}</span>
+                    <Icon name="records" :size="13" class="shrink-0" />
+                    <span :title="hit.title" class="min-w-0 truncate">{{ hit.title }}</span>
                 </component>
                 <BaseButton
                     v-if="more > 0"

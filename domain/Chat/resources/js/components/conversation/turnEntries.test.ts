@@ -96,7 +96,7 @@ it("joins only consecutive searches by the same actor", () => {
     const search = (actorId: string) => entryOf({
         type: "mark",
         actorId,
-        search: { words: "reminder", scope: "code", count: 0, hits: [], fileDialog: null },
+        search: { words: "reminder", place: "in tasks", count: 0, hits: [] },
     });
 
     expect(turnsOf(search("one"), search("one"), search("two"), step(), search("two"))).toEqual([
