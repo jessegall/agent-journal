@@ -39,13 +39,14 @@ main() {
         report_panic
         exit $?
     fi
-    keep_work_folder
-    if [ "${1:-}" = subagent ]; then
-        start_subagent "$origin"
-    fi
+    # Without a work folder of its own, which goes when this ends while the subagents it started go on.
     if [ "${1:-}" = subagents ]; then
         start_waiting_subagents "$origin"
         exit $?
+    fi
+    keep_work_folder
+    if [ "${1:-}" = subagent ]; then
+        start_subagent "$origin"
     fi
     if [ "${1:-}" = settings ]; then
         open_settings
