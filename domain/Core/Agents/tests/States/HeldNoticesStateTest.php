@@ -59,6 +59,18 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
     }
 
+    public function test_a_wake_for_other_news_than_a_message_says_so(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+
+        $this->dispatch(new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('notice:1', 'Your process ended.')));
+
+        $this->assertSame(
+            JournalPrompt::of(__('agents.prompts.news_waiting')),
+            $this->wakeOf($actorId)->context->getOrElse(''),
+        );
+    }
+
     public function test_a_wake_the_driver_never_took_is_sent_again_after_a_minute(): void
     {
         $actorId = $this->agentActor()->actorId();

@@ -235,6 +235,19 @@ final class ClosingWordsStateTest extends EngineTestCase
         );
     }
 
+    public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void
+    {
+        $chat = $this->chat();
+        $run = $this->workInRun($this->app->make(ActorResolver::class)->actorOf($chat->agent_actor_id), $chat->inbox_id);
+
+        $told = ['journal_texts' => [['id' => 'line-1', 'text' => self::SAMPLE_CLOSING_WORDS]]];
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', ['tool_name' => 'Read', ...$told]);
+
+        $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
+    }
+
     public function test_a_text_shown_before_the_driver_tells_of_it_is_written_once(): void
     {
         $run = $this->startedChat();

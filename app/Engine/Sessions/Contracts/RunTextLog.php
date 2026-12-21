@@ -68,4 +68,13 @@ interface RunTextLog
      * Starts anew, once the texts of the run stand in a message.
      */
     public function clear(RunOrigin $origin): void;
+
+    /**
+     * Forgets the texts of the run's turn that ended, but keeps the words it closed with, as the driver may tell of them
+     * once more when the next turn starts.
+     *
+     * @param  RunOrigin  $origin
+     * @param  string  $closingWords
+     */
+    public function close(RunOrigin $origin, string $closingWords): void;
 }

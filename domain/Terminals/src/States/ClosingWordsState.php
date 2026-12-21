@@ -81,7 +81,7 @@ final class ClosingWordsState extends ActorState
             $body = $this->bodyOf($words);
 
             if ($body === '') {
-                $this->run->origin()->forAll($this->texts->clear(...));
+                $this->closeTurn();
 
                 return;
             }
@@ -144,6 +144,18 @@ final class ClosingWordsState extends ActorState
 
         yield new CreateTerminalMessageCommand($this->actorId, $inboxId, $data, [], $isTurnReply);
 
-        $this->run->origin()->forAll($this->texts->clear(...));
+        $this->closeTurn();
+    }
+
+    /**
+     * Lets go of the turn's texts, which stand in a message now.
+     */
+    private function closeTurn(): void
+    {
+        $closingWords = $this->writtenWords->getOrElse('');
+
+        foreach ($this->run->origin() as $origin) {
+            $this->texts->close($origin, $closingWords);
+        }
     }
 }

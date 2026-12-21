@@ -11,6 +11,7 @@ return [
     'message_waiting' => 'A message is waiting for you in the journal. Read your messages with the journal\'s tool and answer them.',
     'message_while_working' => 'A new message came in while you work. Take it into account from here on and cover it in your reply.',
     'new_message' => "A new message came in:\n\n:message\n\nAnswer it here: your answer is sent to whoever wrote it.",
+    'news_waiting' => 'The journal has news for you, which comes with this line. Go on with it.',
     'no_waiting' => 'Do not wait in the shell. A process you started with processes_start tells you when it ends: go on with other work, or end your turn and you are started again.',
     'process_ended' => 'Your process ":name" ended with code :code. Read what it printed with processes_read, process :process.',
     'process_stopped' => 'Your process ":name" (:process) was stopped.',

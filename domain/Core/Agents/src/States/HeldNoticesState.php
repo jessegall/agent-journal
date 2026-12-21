@@ -148,7 +148,11 @@ final class HeldNoticesState extends ActorState
 
         $this->wakeSentAt = new Some(CarbonImmutable::now()->toIso8601String());
 
-        return [new ContextLine(JournalPrompt::of(__('agents.prompts.message_waiting')))];
+        $isAboutMessage = array_any(array_keys($this->heldNotices), self::isAboutMessage(...));
+
+        $prompt = $isAboutMessage ? __('agents.prompts.message_waiting') : __('agents.prompts.news_waiting');
+
+        return [new ContextLine(JournalPrompt::of($prompt))];
     }
 
     // ----------[ Events ]----------
@@ -229,6 +233,14 @@ final class HeldNoticesState extends ActorState
     private function forgetMessage(string $messageId): void
     {
         $this->forget(RecordReference::to(Message::class, $messageId)->toText());
+    }
+
+    /**
+     * Whether the source of a notice names a message.
+     */
+    private static function isAboutMessage(string $source): bool
+    {
+        return RecordReference::fromText($source)->isOf(Message::class);
     }
 
     /**

@@ -158,7 +158,19 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     }
 
     /**
-     * The told texts that are new here: not told before, and not added already, whole or up to where it is.
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function close(RunOrigin $origin, string $closingWords): void
+    {
+        $this->clear($origin);
+
+        $this->cache->put(self::closingKeyOf($origin), trim($closingWords), self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * The told texts that are new here: not told before, not what the turn before closed with, and not added already,
+     * whole or up to where it is.
      *
      * @param  RunOrigin  $origin
      * @param  array<string, string>  $told
@@ -168,9 +180,10 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     {
         $added = array_filter(array_map(trim(...), $this->writtenIn($origin)));
         $texts = array_filter(array_map(trim(...), array_diff_key($told, $this->toldOf($origin))));
+        $closingWords = $this->cache->get(self::closingKeyOf($origin), '');
 
         return array_filter(
-            $texts,
+            array_diff($texts, [$closingWords]),
             static fn (string $text): bool => ! array_any(
                 $added,
                 static fn (string $start): bool => str_starts_with($text, $start),
@@ -244,6 +257,14 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private function toldOf(RunOrigin $origin): array
     {
         return $this->cache->get(self::toldKeyOf($origin), []);
+    }
+
+    /**
+     * The cache key of what the run's last turn closed with.
+     */
+    private static function closingKeyOf(RunOrigin $origin): string
+    {
+        return "run-texts-closing:{$origin->runId}";
     }
 
     /**
