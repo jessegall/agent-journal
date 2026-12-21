@@ -20,6 +20,7 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Http\ChatTaskSource;
 use Domain\Tasks\Http\Menus\AgentTasksMenuExtension;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
 use Domain\Tasks\Http\Pages\ChatTaskPage;
@@ -64,7 +65,13 @@ use Override;
         ChatTasksPage::class,
         ChatTaskPage::class,
     ],
-    extensions: [TaskCreatedTrigger::class, StatusEnum::class, TaskCard::class, AgentTasksMenuExtension::class],
+    extensions: [
+        TaskCreatedTrigger::class,
+        StatusEnum::class,
+        TaskCard::class,
+        ChatTaskSource::class,
+        AgentTasksMenuExtension::class,
+    ],
 )]
 final readonly class TasksDomain implements Domain
 {

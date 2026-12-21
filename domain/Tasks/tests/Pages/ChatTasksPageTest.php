@@ -59,7 +59,28 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->assertStringContainsString($taskEvents, $recordListeners);
     }
 
-    public function test_the_tab_is_empty_for_a_chat_without_docked_tasks(): void
+    public function test_the_tab_lists_the_tasks_made_or_named_in_the_chat_also_without_a_card(): void
+    {
+        $user = $this->actor();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+
+        $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Elsewhere')));
+
+        $named = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Named')));
+
+        $this->domain(InboxesApi::class)->send($chatId, "Look at task {$named->number}.");
+        $this->workInRun($user, $chatId);
+
+        $made = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Made')));
+
+        $this->domain(ChatApi::class)->undock(RecordReference::to(Task::class, $made->id));
+
+        $items = $this->get(route('chats.tasks', ['inbox' => $chatId]))->inertiaProps('items');
+
+        $this->assertEqualsCanonicalizing([$named->id, $made->id], array_column($items, 'key'));
+    }
+
+    public function test_the_tab_is_empty_for_a_chat_without_tasks(): void
     {
         $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
 

@@ -15,7 +15,7 @@ use Domain\Tasks\Models\Task;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One chat with the tasks docked in it listed in the panel beside it.
+ * One chat with the tasks linked to it listed in the panel beside it.
  */
 #[TypeScript]
 #[ListsRecords(Task::class)]

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\RecordReference;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -11,6 +13,7 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -60,5 +63,34 @@ final class UpdateTaskTest extends EngineTestCase
         return $this->dispatch(
             new CreateTaskCommand(CreateTaskData::new(title: self::SAMPLE_FIX_THE_SOCKET, brief: 'It drops.')),
         );
+    }
+
+    public function test_a_record_the_brief_or_the_outcome_names_is_linked_to_the_task(): void
+    {
+        $this->actor();
+
+        $first = $this->dispatch(new CreateTaskCommand(CreateTaskData::new('Fix the socket')));
+        $second = $this->dispatch(new CreateTaskCommand(CreateTaskData::new('Write the docs')));
+        $brief = "After task {$first->number}.";
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new('Release', $brief)));
+
+        $this->assertSame([$first->id], $this->tasksNamedIn($task->id));
+
+        $data = UpdateTaskData::new(brief: "After task {$second->number}, as task {$task->number} says.");
+
+        $this->dispatch(new UpdateTaskCommand($task->id, $data));
+
+        $this->assertEqualsCanonicalizing([$first->id, $second->id], $this->tasksNamedIn($task->id));
+    }
+
+    /**
+     * The ids of the tasks linked to the task.
+     *
+     * @param  string  $taskId
+     * @return list<string>
+     */
+    private function tasksNamedIn(string $taskId): array
+    {
+        return $this->app->make(LinkReader::class)->idsLinkedTo(RecordReference::to(Task::class, $taskId), Task::class);
     }
 }

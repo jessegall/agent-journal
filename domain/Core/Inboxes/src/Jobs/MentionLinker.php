@@ -4,20 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Jobs;
 
-use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Options\Option;
-use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
-use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
-use Domain\Core\Inboxes\Mentions\MentionReader;
+use Domain\Core\Inboxes\Contracts\NamedRecordLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Links each record a new message names to the message and to its inbox. The link goes from the record, as the one from an
- * inbox names what its conversation is about.
+ * Links each record a new message names to the message and to its inbox.
  */
 final readonly class MentionLinker implements Job, ShouldQueue
 {
@@ -26,19 +22,13 @@ final readonly class MentionLinker implements Job, ShouldQueue
     /**
      * Links the records; nothing for a message that is gone.
      */
-    public function handle(MentionReader $mentions, LinkReader $links, CommandBus $commands): void
+    public function handle(NamedRecordLinker $mentions): void
     {
         $inbox = RecordReference::to(Inbox::class, $this->inboxId);
         $message = RecordReference::to(Message::class, $this->messageId);
 
-        $records = $this->body()->map($mentions->recordsIn(...))->getOrElse([]);
-
-        foreach ($records as $record) {
-            foreach ([$message, $inbox] as $position) {
-                if ($record->doesNotEqual($position) && ! $links->isLinked($record, $position)) {
-                    $commands->dispatch(new CreateLinkCommand($record->toText(), $position->toText()));
-                }
-            }
+        foreach ($this->body() as $body) {
+            $mentions->linkNamedIn($body, [$message, $inbox]);
         }
     }
 

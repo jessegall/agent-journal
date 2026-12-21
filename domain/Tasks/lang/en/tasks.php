@@ -23,7 +23,7 @@ return [
 
     // ----------[ Chat Panel ]----------
 
-    'chat_panel.empty_notice.text' => 'Tasks docked in this chat show here.',
+    'chat_panel.empty_notice.text' => 'Tasks made or named in this chat show here.',
     'chat_panel.empty_notice.title' => 'No tasks here',
     'chat_panel.label' => 'Tasks',
 

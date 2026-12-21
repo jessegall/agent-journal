@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Http;
+
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Records\Attributes\ForRecord;
+use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\RecordReference;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\ChatRecordSource;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Tasks\Models\Task;
+use Override;
+
+/**
+ * The tasks of a chat: those linked to it, as the ones made in it and the ones its messages name are.
+ */
+#[ForRecord(Task::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class ChatTaskSource implements ChatRecordSource
+{
+    public function __construct(private LinkReader $links) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function recordIdsIn(string $inboxId): array
+    {
+        return $this->links->idsLinkedTo(RecordReference::to(Inbox::class, $inboxId), Task::class);
+    }
+}
