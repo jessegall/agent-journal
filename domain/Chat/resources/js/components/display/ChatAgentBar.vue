@@ -2,12 +2,13 @@
 import { computed, watch } from "vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import type { ChatAgentActivityData, ChatAgentBarData } from "@generated/types/chat";
+import RollingCommand from "./RollingCommand.vue";
 import RollTransition from "./RollTransition.vue";
 import { useActivityQueue } from "../../composables/useActivityQueue";
 
 /**
  * The agent's status in the foot of a chat's message box, in one quiet colour: what the agent does in a word, and after
- * it, always at the same place, the command it runs, each rolling up into place, or what it waits for. Nothing in it takes
+ * it, always at the same place, the command it runs, of which only what changes rolls up into place, or what it waits for. Nothing in it takes
  * a click.
  */
 
@@ -89,16 +90,13 @@ function queueNew(activities: ChatAgentActivityData[]): void {
             />
             <RollTransition>
                 <template v-if="command">
-                    <span
-                        :key="command.key"
-                        class="min-w-0 truncate font-mono text-meta font-medium text-text-4/80"
+                    <RollingCommand
+                        :key="command.title"
+                        :title="command.title"
+                        :subject="command.subject"
+                        class="flex-1 font-mono text-meta font-medium text-text-4/80"
                         data-chat-activity-line
-                    >
-                        <span data-chat-activity-title>{{ command.title }}</span>
-                        <span class="ml-1.5 font-normal text-text-4/60" data-chat-activity-subject>
-                            {{ command.subject }}
-                        </span>
-                    </span>
+                    />
                 </template>
                 <template v-else-if="waitingFor">
                     <span class="min-w-0 truncate text-small text-text-4" data-chat-waiting-for>
