@@ -15,7 +15,7 @@ return [
     'no_waiting' => 'Do not wait in the shell. A process you started with processes_start tells you when it ends: go on with other work, or end your turn and you are started again.',
     'process_ended' => 'Your process ":name" ended with code :code. Read what it printed with processes_read, process :process.',
     'process_stopped' => 'Your process ":name" (:process) was stopped.',
-    'reacted' => ':name reacted :reaction to your message :message.',
+    'reacted' => ':name reacted :reaction to your message :message. Does it say yes to something you asked or offered? Do that. Otherwise it needs no answer: go on, or end with a few words to :name.',
     'read_overview' => 'Read your overview with :tool before anything else: it holds what you need to go on.',
     'read_overview_first' => 'Read your overview with :tool first.',
     'reply_before_stop' => 'Message :number has no answer yet. Answer it with messages_create, repliesToMessage :message; when what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
