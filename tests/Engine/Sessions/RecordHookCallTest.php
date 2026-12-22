@@ -19,6 +19,7 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
@@ -169,6 +170,29 @@ final class RecordHookCallTest extends EngineTestCase
 
         $this->assertSame($payload, $kept->payload);
         $this->assertSame('Fix the socket', $kept->detail->get());
+    }
+
+    public function test_a_long_answer_of_a_tool_is_kept_as_the_start_of_its_text_and_a_short_one_whole(): void
+    {
+        $runId = $this->startRun();
+        $limit = ObservedHookCall::KEPT_RESPONSE_CHARACTERS_LIMIT;
+        $kept = [];
+
+        foreach (['long' => str_repeat('a', $limit * 3), 'short' => 'done'] as $toolCallId => $answer) {
+            $call = new HookCall(
+                'PostToolUse',
+                ['tool_use_id' => $toolCallId, 'tool_input' => ['file_path' => 'big.txt'], 'tool_response' => $answer],
+                ToolType::Read,
+                toolName: new Some('Read'),
+                shellCall: None::create(),
+            );
+
+            $kept[$toolCallId] = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()))->payload;
+        }
+
+        $this->assertSame(str_repeat('a', $limit), $kept['long']['tool_response']);
+        $this->assertSame(['file_path' => 'big.txt'], $kept['long']['tool_input']);
+        $this->assertSame('done', $kept['short']['tool_response']);
     }
 
     public function test_a_headless_run_is_one_turn(): void

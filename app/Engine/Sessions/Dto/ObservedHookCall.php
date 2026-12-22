@@ -17,6 +17,13 @@ use App\Engine\States\Enums\HookType;
  */
 final class ObservedHookCall extends JournalDto
 {
+    /**
+     * The most characters of a tool's answer that are kept with the call; a file that was read can be megabytes.
+     */
+    public const int KEPT_RESPONSE_CHARACTERS_LIMIT = 16_000;
+
+    private const string TOOL_RESPONSE = 'tool_response';
+
     public function __construct(
         public readonly HookCall $call,
         public readonly HookResponse $response,
@@ -32,7 +39,8 @@ final class ObservedHookCall extends JournalDto
     }
 
     /**
-     * What the driver sent with the call, as it may be kept: nothing for a sensitive call.
+     * What the driver sent with the call, as it may be kept: nothing for a sensitive call, and a long answer of its tool
+     * as the start of its text.
      *
      * @return array<string, mixed>
      */
@@ -42,7 +50,15 @@ final class ObservedHookCall extends JournalDto
             return [];
         }
 
-        return $this->call->payload;
+        $payload = $this->call->payload;
+        $response = $payload[self::TOOL_RESPONSE] ?? null;
+
+        if ($response !== null && strlen((string) json_encode($response)) > self::KEPT_RESPONSE_CHARACTERS_LIMIT) {
+            $text = $this->call->responseText()->getOrElse('');
+            $payload[self::TOOL_RESPONSE] = mb_substr($text, 0, self::KEPT_RESPONSE_CHARACTERS_LIMIT);
+        }
+
+        return $payload;
     }
 
     /**
