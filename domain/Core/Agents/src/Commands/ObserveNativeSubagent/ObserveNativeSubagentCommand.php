@@ -17,7 +17,7 @@ use Domain\Core\Agents\Commands\AgentCommand;
  * Records what a run's driver reported about a native child of its agent, or, without a report, that the run ended
  * while children were still running in it.
  *
- * @extends AgentCommand<void>
+ * @extends AgentCommand<null>
  */
 #[Atomic]
 #[InternalCommand]

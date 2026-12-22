@@ -143,6 +143,10 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
     {
         $lines = file("{$this->folder}/php-calls", FILE_IGNORE_NEW_LINES);
 
-        return $lines === false ? [] : $lines;
+        if ($lines === false) {
+            return [];
+        }
+
+        return $lines;
     }
 }

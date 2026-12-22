@@ -96,7 +96,11 @@ final class AgentsRootState extends ActorState
     {
         $actor = $this->actors->actorOf($this->actorId);
 
-        return $this->overview->missedBy($actor, $this->inbox->id())->isDefined() ? $this->readingOfOverview() : [];
+        if ($this->overview->missedBy($actor, $this->inbox->id())->isDefined()) {
+            return $this->readingOfOverview();
+        }
+
+        return [];
     }
 
     /**

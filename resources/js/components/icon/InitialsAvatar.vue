@@ -3,7 +3,9 @@
 
 // ----------[ Setup ]----------
 
-defineProps<{ initials: string }>();
+defineProps<{
+    initials: string;
+}>();
 </script>
 
 <template>

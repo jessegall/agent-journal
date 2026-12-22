@@ -40,6 +40,10 @@ enum CommentDelivery: string
             return self::Read;
         }
 
-        return $isAway ? self::Waiting : self::Delivered;
+        if ($isAway) {
+            return self::Waiting;
+        }
+
+        return self::Delivered;
     }
 }

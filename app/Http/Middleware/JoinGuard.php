@@ -24,6 +24,10 @@ final readonly class JoinGuard
     {
         $user = User::query()->find((string) $request->route()?->originalParameter('user'));
 
-        return $user?->hasJoined() === false ? $next($request) : $this->redirect->route('login');
+        if ($user?->hasJoined() === false) {
+            return $next($request);
+        }
+
+        return $this->redirect->route('login');
     }
 }

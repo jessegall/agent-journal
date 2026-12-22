@@ -8,13 +8,13 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Chat\Commands\ChatCommand;
-use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * Puts what the acting agent and its subagent wrote each other in the agent's chat.
  *
- * @extends ChatCommand<ChatMark>
+ * @extends ChatCommand<ChatMarkResource>
  */
 final readonly class CreateSubagentMarkCommand extends ChatCommand implements AuthenticatedCommand
 {

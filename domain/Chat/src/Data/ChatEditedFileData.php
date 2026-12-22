@@ -55,12 +55,11 @@ final class ChatEditedFileData extends JournalData implements Contextual
         $newest = $changes->firstOrFail();
         $isInCopy = preg_match(self::COPY_PATTERN, $newest->path, $found) === 1;
         $displayPath = $isInCopy ? $found['path'] : $newest->path;
-        $copy = Option::fromArraysValue($found, 'copy');
 
         return new self(
             $newest->path,
             $displayPath,
-            $copy,
+            Option::fromArraysValue($found, 'copy'),
             (int) $changes->sum('added'),
             (int) $changes->sum('removed'),
             $newest->id,

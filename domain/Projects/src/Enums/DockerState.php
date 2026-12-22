@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Options\Option;
 use App\Http\Enums\StateTone;
 
@@ -12,6 +13,7 @@ use App\Http\Enums\StateTone;
  */
 enum DockerState
 {
+    use ComparesSelf;
     case Running;
     case Stopped;
     case Refused;

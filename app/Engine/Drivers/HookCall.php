@@ -321,7 +321,7 @@ final readonly class HookCall
         foreach (self::MODEL_FIELDS as $field) {
             $name = $this->payload[$field] ?? null;
 
-            if (is_string($name) && $name !== '') {
+            if (is_string($name) && Option::fromValue($name)->isDefined()) {
                 return new Some($name);
             }
         }
@@ -338,7 +338,7 @@ final readonly class HookCall
     {
         $branch = $this->payload[self::BRANCH] ?? null;
 
-        return Option::fromValue(is_string($branch) && $branch !== '' ? $branch : null);
+        return Option::fromValue(is_string($branch) && Option::fromValue($branch)->isDefined() ? $branch : null);
     }
 
     /**

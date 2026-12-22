@@ -6,6 +6,7 @@ namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -45,7 +46,7 @@ final readonly class TerminalRunEnder
         $chats = TerminalChat::query()->forRun($run->id)->option()
             ->filter(static fn (TerminalChat $chat): bool => ! $run->is_ended && $chat->parent_actor_id->isDefined());
 
-        foreach ($failure === '' ? [] : $chats as $chat) {
+        foreach (Option::fromValue($failure)->isEmpty() ? [] : $chats as $chat) {
             $this->current->actingAs($chat->agent_actor_id, fn (): mixed => $this->inboxes->send(
                 $chat->inbox_id,
                 __('terminals.subagent.stopped', ['reason' => $failure]),

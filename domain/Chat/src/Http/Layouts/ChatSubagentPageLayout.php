@@ -85,11 +85,9 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
      */
     private function tabs(): array
     {
-        $parameters = [
+        return $this->childScreens->tabsOf(ChatSubagentTabPageLayout::class, [
             'inbox' => (string) $this->subagentRequest->route('inbox'),
             'record' => $this->subagentRequest->recordId(),
-        ];
-
-        return $this->childScreens->tabsOf(ChatSubagentTabPageLayout::class, $parameters);
+        ]);
     }
 }

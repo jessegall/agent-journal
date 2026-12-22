@@ -40,7 +40,6 @@ const spokenName = computed(() => {
     return translate("chat.frontend.list.subagent.message_to", { name });
 });
 
-/** What is known of the message: how many files the work changed, that it still waits for the subagent, or was read. */
 const footer = computed((): { icon: IconName; text: string; look: string } => {
     if (message.value.changes) return { icon: "tick", text: message.value.changes, look: "[&_svg]:text-tone-good" };
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Options\Option;
 use Illuminate\Contracts\Cache\Repository;
 
@@ -11,7 +12,7 @@ use Illuminate\Contracts\Cache\Repository;
  * Keeps how many tokens the context of a driver's model holds, for a driver that reports it only when a turn ends: the
  * next turn on that model knows it from its start.
  */
-final readonly class ContextWindowStore
+final readonly class ContextWindowStore implements ResourceStore
 {
     public function __construct(private Repository $cache) {}
 

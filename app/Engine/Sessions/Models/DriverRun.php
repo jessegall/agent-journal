@@ -1245,7 +1245,11 @@ final class DriverRun extends RootModel
      */
     private function requestOf(NativeSubagentSighting $seen): Option
     {
-        return $seen->isStarted ? $this->firstAwaitingSubagentRequest() : new None();
+        if ($seen->isStarted) {
+            return $this->firstAwaitingSubagentRequest();
+        }
+
+        return new None();
     }
 
     /**

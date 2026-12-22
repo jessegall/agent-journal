@@ -59,9 +59,11 @@ final readonly class UsersDataResolver implements PageResolver
      */
     private static function roleOf(User $user): string
     {
-        return $user->is_owner
-            ? __('core.pages.users.role.owner')
-            : __('core.pages.users.role.member');
+        if ($user->is_owner) {
+            return __('core.pages.users.role.owner');
+        }
+
+        return __('core.pages.users.role.member');
     }
 
     /**

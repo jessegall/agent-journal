@@ -21,7 +21,11 @@ const props = withDefaults(
         iconAfter?: boolean;
         minimumHidden?: number;
     }>(),
-    { contentTag: "div", icon: "chevron-down", minimumHidden: 1 },
+    {
+        contentTag: "div",
+        icon: "chevron-down",
+        minimumHidden: 1,
+    },
 );
 
 // ----------[ State ]----------

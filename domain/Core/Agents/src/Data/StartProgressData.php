@@ -33,6 +33,10 @@ final class StartProgressData extends JournalData
      */
     public function movedTo(StartStepStatus $status): self
     {
-        return $this->status->is($status) ? $this : self::startingNow($this->step, $status);
+        if ($this->status->is($status)) {
+            return $this;
+        }
+
+        return self::startingNow($this->step, $status);
     }
 }

@@ -46,7 +46,11 @@ final readonly class TaskPlaceReaderExtension implements ReaderExtension
     #[Override]
     public function reloadSignals(RecordReference $record): array
     {
-        return $record->isOf(Task::class) ? [AgentEvent::class, ProjectEvent::class] : [];
+        if ($record->isOf(Task::class)) {
+            return [AgentEvent::class, ProjectEvent::class];
+        }
+
+        return [];
     }
 
     /**
@@ -61,7 +65,11 @@ final readonly class TaskPlaceReaderExtension implements ReaderExtension
                 $linked = $reader->withLinkedField($label, $agent->name, route('agents.show', $agent->id));
                 $isWaiting = $task->waitsToBegin() && $this->agents->isAway($holderId);
 
-                return $isWaiting ? $linked->withSubtitle(__('tasks.holder.waits_for_terminal')) : $linked;
+                if ($isWaiting) {
+                    return $linked->withSubtitle(__('tasks.holder.waits_for_terminal'));
+                }
+
+                return $linked;
             }
         }
 

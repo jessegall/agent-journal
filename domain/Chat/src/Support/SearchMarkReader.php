@@ -49,7 +49,7 @@ final readonly class SearchMarkReader
         $input = json_decode($call->input, true);
         $words = $input['words'] ?? '';
 
-        if ($call->hasFailed || ! is_string($words) || trim($words) === '' || ! MessageKeyFilter::allows($words)) {
+        if ($call->hasFailed || ! is_string($words) || Option::fromValue(trim($words))->isEmpty() || ! MessageKeyFilter::allows($words)) {
             return new None();
         }
 
@@ -108,7 +108,7 @@ final readonly class SearchMarkReader
             $record = $row['record'] ?? '';
             $title = $row['title'] ?? $record;
 
-            if (! is_string($record) || ! is_string($title) || $title === '') {
+            if (! is_string($record) || ! is_string($title) || Option::fromValue($title)->isEmpty()) {
                 continue;
             }
 

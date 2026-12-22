@@ -139,7 +139,7 @@ final readonly class FolderReach
         $kept = [];
 
         foreach (explode('/', $path) as $part) {
-            if ($part === '' || $part === '.') {
+            if (Option::fromValue($part)->isEmpty() || $part === '.') {
                 continue;
             }
 

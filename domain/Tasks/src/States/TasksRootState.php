@@ -169,7 +169,7 @@ final class TasksRootState extends ActorState
 
         // Only this state's own refusal for the same tasks lets the next stop pass, unless the agent worked since; a
         // refusal of another state, such as a memory request, does not.
-        if ($refusedFor === '' || (! $this->hasWorkedSinceOpenTaskNudge && $refusedFor === $this->refusedFor)) {
+        if (Option::fromValue($refusedFor)->isEmpty() || (! $this->hasWorkedSinceOpenTaskNudge && $refusedFor === $this->refusedFor)) {
             return;
         }
 
@@ -331,7 +331,11 @@ final class TasksRootState extends ActorState
 
         $lines = array_map(trans_choice(...), array_keys(array_filter($counts)), array_filter($counts));
 
-        return $lines === [] ? null : new ContextLine(implode("\n", $lines));
+        if ($lines === []) {
+            return null;
+        }
+
+        return new ContextLine(implode("\n", $lines));
     }
 
     /**

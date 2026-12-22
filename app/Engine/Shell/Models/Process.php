@@ -412,8 +412,7 @@ final class Process extends RootModel
     #[Scope]
     protected function runningUnseenBy(Builder $query, string $actorId, array $liveIds, Carbon $before): void
     {
-        $query->runningInBackground()
-            ->where('actor_id', $actorId)
+        $query->forActor($actorId)->runningInBackground()
             ->whereNotIn('id', $liveIds)
             ->whereRaw('coalesce(started_at, created_at) <= ?', [$before]);
     }

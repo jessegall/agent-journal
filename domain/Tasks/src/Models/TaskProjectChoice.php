@@ -68,6 +68,16 @@ final class TaskProjectChoice extends RootModel
         return $choice;
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the task still is where the choice put it, and was nowhere else in between.
+     */
+    public function stillHolds(Task $task): bool
+    {
+        return ($this->task_changes[$task->id] ?? null) === $task->project_changes;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -76,14 +86,6 @@ final class TaskProjectChoice extends RootModel
     public function taskCount(): int
     {
         return count($this->task_changes);
-    }
-
-    /**
-     * Whether the task still is where the choice put it, and was nowhere else in between.
-     */
-    public function stillHolds(Task $task): bool
-    {
-        return ($this->task_changes[$task->id] ?? null) === $task->project_changes;
     }
 
     /**

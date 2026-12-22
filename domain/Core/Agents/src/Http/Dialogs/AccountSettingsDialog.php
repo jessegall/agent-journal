@@ -79,9 +79,7 @@ final readonly class AccountSettingsDialog implements PageDialog
      */
     private static function usersOf(Account $account): array
     {
-        $others = User::query()->whereKeyNot($account->owner_actor_id)->orderBy('name')->get();
-
-        return $others->map(
+        return User::query()->whereKeyNot($account->owner_actor_id)->orderBy('name')->get()->map(
             static fn (User $user): ReaderSettingData => self::settingOf(
                 $account,
                 $user->name,

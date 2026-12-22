@@ -284,16 +284,6 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * The search kept on the mark, if it has finished.
-     *
-     * @return Option<ChatSearchData>
-     */
-    public function foundSearch(): Option
-    {
-        return $this->search;
-    }
-
-    /**
      * Records the message that holds the answer to the question the mark stands for.
      */
     public function assignReplyMessage(MessageHeader $message): void
@@ -440,7 +430,25 @@ final class ChatMark extends RootModel
         return $this->type->is(ChatMarkType::AgentMessages);
     }
 
+    /**
+     * Whether the mark is something the agent and its subagent wrote each other.
+     */
+    public function isSubagentMessage(): bool
+    {
+        return $this->type->is(ChatMarkType::SubagentMessage);
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The search kept on the mark, if it has finished.
+     *
+     * @return Option<ChatSearchData>
+     */
+    public function foundSearch(): Option
+    {
+        return $this->search;
+    }
 
     /**
      * The record the line opens; none for a line that opens its dialog.
@@ -467,14 +475,6 @@ final class ChatMark extends RootModel
     public function firstMessagePosition(): ChronologicalPosition
     {
         return ChronologicalPosition::fromText(Str::after($this->occurrence->get(), '/'));
-    }
-
-    /**
-     * Whether the mark is something the agent and its subagent wrote each other.
-     */
-    public function isSubagentMessage(): bool
-    {
-        return $this->type->is(ChatMarkType::SubagentMessage);
     }
 
     /**

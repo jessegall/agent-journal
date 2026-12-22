@@ -25,8 +25,11 @@ const props = defineProps<{
     showsWholeFile: boolean;
 }>();
 
+const emit = defineEmits<{
+    retry: [];
+}>();
+
 const open = defineModel<boolean>("open", { required: true });
-const emit = defineEmits<{ retry: [] }>();
 
 // ----------[ Composables ]----------
 
@@ -41,6 +44,7 @@ const editTarget = useMenuTarget(() => ({
 
 const path = computed(() => shown(props.file.displayPath));
 const needsDetails = computed(() => props.details?.editKey !== props.file.editKey);
+
 const rowAttributes = computed(() => ({
     class: open.value ? "sticky top-[var(--file-edit-header-offset,0px)] z-2 bg-inherit" : undefined,
     "data-context-menu": props.file.contextMenu ? editTarget.mark : undefined,

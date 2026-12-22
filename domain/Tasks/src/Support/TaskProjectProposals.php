@@ -27,7 +27,7 @@ final readonly class TaskProjectProposals
      */
     public function forTasks(Collection $tasks): array
     {
-        $actorIds = array_values($tasks->toBase()->pluck('actor_id')->unique()->all());
+        $actorIds = $tasks->toBase()->pluck('actor_id')->unique()->values()->all();
         $runs = DriverRun::query()->forActors($actorIds)->get()->groupBy('actor_id');
         $places = [];
         $proposals = [];
@@ -68,6 +68,10 @@ final readonly class TaskProjectProposals
     {
         $ids = array_unique(array_map(static fn (Option $project): string => $project->getOrElse(''), $projects));
 
-        return count($ids) === 1 && $ids[0] !== '' ? new Some($ids[0]) : new None();
+        if (count($ids) === 1 && Option::fromValue($ids[0])->isDefined()) {
+            return new Some($ids[0]);
+        }
+
+        return new None();
     }
 }

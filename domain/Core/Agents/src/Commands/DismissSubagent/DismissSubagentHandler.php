@@ -22,10 +22,10 @@ final readonly class DismissSubagentHandler extends CommandHandler
     /**
      * Hides the subagent once its work is over.
      */
-    public function handle(Agent $agent): Agent
+    public function handle(DismissSubagentCommand $command, Agent $agent): Agent
     {
         $progress = $this->subagents->progressOf(new Collection([$agent]));
-        $agent->dismiss(Option::fromArraysValue($progress, $agent->id));
+        $agent->dismiss(Option::fromArraysValue($progress, $command->agentId));
 
         return $agent;
     }

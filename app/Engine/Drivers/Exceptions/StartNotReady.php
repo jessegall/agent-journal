@@ -23,7 +23,11 @@ abstract class StartNotReady extends DomainRefusal
      */
     public function step(): StartStep
     {
-        return $this->waitsForImage() ? StartStep::BuildImage : StartStep::CopyProject;
+        if ($this->waitsForImage()) {
+            return StartStep::BuildImage;
+        }
+
+        return StartStep::CopyProject;
     }
 
     /**

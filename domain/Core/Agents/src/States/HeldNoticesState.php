@@ -96,6 +96,14 @@ final class HeldNoticesState extends ActorState
         return $this->heldNotices === [];
     }
 
+    /**
+     * Whether the notice of the source still waits.
+     */
+    public function holds(string $source): bool
+    {
+        return array_key_exists($source, $this->heldNotices);
+    }
+
     // ----------[ Hooks ]----------
 
     /**
@@ -185,16 +193,6 @@ final class HeldNoticesState extends ActorState
         }
 
         return [];
-    }
-
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the notice of the source still waits.
-     */
-    public function holds(string $source): bool
-    {
-        return array_key_exists($source, $this->heldNotices);
     }
 
     // ----------[ Internals ]----------

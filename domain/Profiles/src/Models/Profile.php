@@ -393,6 +393,25 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         return in_array($key, $this->excluded_instructions, true);
     }
 
+    /**
+     * Whether the profile comes with the journal.
+     */
+    public function isShipped(): bool
+    {
+        return $this->shipped_key !== null;
+    }
+
+    /**
+     * Whether the profile differs from how this version of the journal ships it.
+     */
+    public function differsFromShipped(CreateProfileData $data): bool
+    {
+        $shipped = clone $this;
+        $shipped->fillFromData(UpdateProfileData::fromCreateProfileData($data));
+
+        return $shipped->isDirty();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -492,25 +511,6 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     public function recordActions(): RecordActionsData
     {
         return ProfileActionsData::from($this);
-    }
-
-    /**
-     * Whether the profile comes with the journal.
-     */
-    public function isShipped(): bool
-    {
-        return $this->shipped_key !== null;
-    }
-
-    /**
-     * Whether the profile differs from how this version of the journal ships it.
-     */
-    public function differsFromShipped(CreateProfileData $data): bool
-    {
-        $shipped = clone $this;
-        $shipped->fillFromData(UpdateProfileData::fromCreateProfileData($data));
-
-        return $shipped->isDirty();
     }
 
     // ----------[ Asserts ]----------

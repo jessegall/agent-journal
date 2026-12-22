@@ -26,10 +26,8 @@ defineOptions({
 
 // ----------[ Computed ]----------
 
-/** Whether the card is all there is, so the list needs not say that it is empty. */
 const isAlone = computed(() => Boolean(props.currentTask) && props.items?.length === 0);
 
-/** The notice above the list once every task has ended. */
 const endedNotice = computed(() => {
     const hasAllEnded = props.items?.every(({ group }) => group?.isFolded === true);
 

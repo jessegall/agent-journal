@@ -33,17 +33,16 @@ const chosen = ref<CreationValue | undefined>();
 // ----------[ Computed ]----------
 
 const choice = computed(() => props.content?.choice);
+
 const answer = computed({
     get: () => chosen.value ?? choice.value?.value ?? "",
     set: (value: CreationValue) => (chosen.value = value),
 });
+
 const deletion = computed(deletionOf);
 
 // ----------[ Methods ]----------
 
-/**
- * The Delete with what the user chose about what stays.
- */
 function deletionOf(): PageActionData | undefined {
     const action = props.content?.deleteAction;
 

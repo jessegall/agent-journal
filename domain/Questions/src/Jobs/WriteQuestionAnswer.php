@@ -94,7 +94,11 @@ final readonly class WriteQuestionAnswer implements Job
      */
     private static function belowWhenLong(string $answer): string
     {
-        return str_contains($answer, "\n") ? "\n\n{$answer}" : $answer;
+        if (str_contains($answer, "\n")) {
+            return "\n\n{$answer}";
+        }
+
+        return $answer;
     }
 
     /**

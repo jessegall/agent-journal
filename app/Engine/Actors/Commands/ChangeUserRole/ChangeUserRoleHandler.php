@@ -15,7 +15,7 @@ final readonly class ChangeUserRoleHandler extends CommandHandler
     /**
      * Gives the user the role.
      */
-    public function handle(Actor $actor, ChangeUserRoleCommand $command): User
+    public function handle(ChangeUserRoleCommand $command, Actor $actor): User
     {
         $user = User::query()->findOrFail($command->userId);
 

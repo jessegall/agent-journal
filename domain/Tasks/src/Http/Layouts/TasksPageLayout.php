@@ -239,9 +239,11 @@ abstract class TasksPageLayout extends ListPageLayout
 
         $menuActions = $this->oldTaskActions();
 
-        return $menuActions === []
-            ? PageActionSetData::withPrimary($primary)
-            : PageActionSetData::withMenu($primary, $menuActions);
+        if ($menuActions === []) {
+            return PageActionSetData::withPrimary($primary);
+        }
+
+        return PageActionSetData::withMenu($primary, $menuActions);
     }
 
     /**
@@ -478,7 +480,7 @@ abstract class TasksPageLayout extends ListPageLayout
             ),
         );
 
-        return [...$choose, ...array_values($undo->all())];
+        return [...$choose, ...$undo->values()->all()];
     }
 
     /**
@@ -528,7 +530,7 @@ abstract class TasksPageLayout extends ListPageLayout
             self::chooseProjectsAction(),
         )];
 
-        return [...$waiting, ...array_values($choices->map($this->choiceLineOf(...))->all())];
+        return [...$waiting, ...$choices->map($this->choiceLineOf(...))->values()->all()];
     }
 
     /**

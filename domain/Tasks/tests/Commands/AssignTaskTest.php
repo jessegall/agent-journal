@@ -191,7 +191,7 @@ final class AssignTaskTest extends EngineTestCase
         $command = new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket'));
         $task = Task::query()->findOrFail($this->asActor($actor, fn (): string => $this->dispatch($command)->id));
 
-        if ($status !== TaskStatus::Open) {
+        if ($status->isNot(TaskStatus::Open)) {
             $this->moveTo($actor, $task, $status);
         }
 

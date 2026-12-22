@@ -206,14 +206,6 @@ final class ChatPreference extends RootModel
         return $this->pinned_position->isDefined();
     }
 
-    /**
-     * Whether the chat has a favorite or a custom position to keep.
-     */
-    private function hasPreferences(): bool
-    {
-        return $this->is_favorite || $this->isPinned() || $this->tab_position->isDefined();
-    }
-
     // ----------[ Getters ]----------
 
     /**
@@ -234,6 +226,14 @@ final class ChatPreference extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the chat has a favorite or a custom position to keep.
+     */
+    private function hasPreferences(): bool
+    {
+        return $this->is_favorite || $this->isPinned() || $this->tab_position->isDefined();
+    }
 
     /**
      * Records the new preference or drops the row when all preferences are back at their defaults.

@@ -127,7 +127,11 @@ abstract readonly class StateStackHandler extends CommandHandler
             yield from $this->enterState($actor, $root, $this->pushedUnder(...));
         }
 
-        return $pushedAny ? $this->knownFrames->framesOf($actor) : $frames;
+        if ($pushedAny) {
+            return $this->knownFrames->framesOf($actor);
+        }
+
+        return $frames;
     }
 
     /**

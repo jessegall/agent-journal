@@ -5,7 +5,11 @@ import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<{ content: unknown; label: string; startsAtTop?: boolean }>();
+defineProps<{
+    content: unknown;
+    label: string;
+    startsAtTop?: boolean;
+}>();
 </script>
 
 <template>

@@ -28,7 +28,7 @@ final readonly class MoveTaskHandler extends CommandHandler
      * @param  MoveTaskData  $data
      * @return Generator<int, TellHolder, mixed, Task>
      */
-    public function handle(Task $task, Actor $actor, MoveTaskData $data): Generator
+    public function handle(MoveTaskCommand $command, Task $task, Actor $actor, MoveTaskData $data): Generator
     {
         $this->access->assertMayHandOver($actor, $task);
 
@@ -41,7 +41,7 @@ final readonly class MoveTaskHandler extends CommandHandler
         }
 
         foreach ($task->holder_actor_id as $holderId) {
-            yield new TellHolder($task->id, $holderId, $actor->actorId(), TaskNews::Moved);
+            yield new TellHolder($command->taskId, $holderId, $actor->actorId(), TaskNews::Moved);
         }
 
         return $task;

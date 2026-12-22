@@ -5,7 +5,11 @@ import Icon from "@components/icon/Icon.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<{ text: string; important?: boolean; importantLabel: string }>();
+defineProps<{
+    text: string;
+    important?: boolean;
+    importantLabel: string;
+}>();
 </script>
 
 <template>

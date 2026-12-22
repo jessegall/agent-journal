@@ -16,7 +16,7 @@ use Illuminate\Support\Collection;
 /**
  * Records the actor as a reader of these messages of the inbox, and of no other.
  *
- * @extends InboxCommand<InboxResource>
+ * @extends InboxCommand<list<InboxResource>>
  */
 final readonly class ReadMessagesCommand extends InboxCommand implements AuthenticatedCommand
 {

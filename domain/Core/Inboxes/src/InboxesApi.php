@@ -10,6 +10,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ArgumentReader;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
+use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
@@ -56,7 +57,7 @@ use Override;
 /**
  * The reads and writes of the inboxes for other domains.
  */
-final readonly class InboxesApi implements Contracts\InboxesApi
+final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
 {
     /**
      * @use AccessesResources<Inbox, InboxResource, InboxFilters>

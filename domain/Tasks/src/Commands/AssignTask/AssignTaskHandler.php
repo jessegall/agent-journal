@@ -28,7 +28,7 @@ final readonly class AssignTaskHandler extends CommandHandler
      * @param  AssignTaskData  $data
      * @return Generator<int, TellHolder, mixed, Task>
      */
-    public function handle(Task $task, Actor $actor, AssignTaskData $data): Generator
+    public function handle(AssignTaskCommand $command, Task $task, Actor $actor, AssignTaskData $data): Generator
     {
         $this->access->assertMayHandOver($actor, $task);
 
@@ -45,7 +45,7 @@ final readonly class AssignTaskHandler extends CommandHandler
         $task->handTo($receiver);
 
         foreach ($receiver as $holder) {
-            yield new TellHolder($task->id, $holder->actorId(), $actor->actorId(), TaskNews::Given);
+            yield new TellHolder($command->taskId, $holder->actorId(), $actor->actorId(), TaskNews::Given);
         }
 
         return $task;

@@ -11,7 +11,7 @@ use Domain\Memory\Models\Memory;
 /**
  * Deletes a memory.
  *
- * @extends MemoryCommand<null>
+ * @extends MemoryCommand<void>
  */
 final readonly class DeleteMemoryCommand extends MemoryCommand
 {

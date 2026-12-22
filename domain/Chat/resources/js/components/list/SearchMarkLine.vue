@@ -16,7 +16,9 @@ const props = defineProps<{
     author: string;
 }>();
 
-const emit = defineEmits<{ open: [] }>();
+const emit = defineEmits<{
+    open: [];
+}>();
 
 // ----------[ State ]----------
 

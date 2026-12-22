@@ -15,7 +15,7 @@ final readonly class AddUserHandler extends CommandHandler
     /**
      * Adds the user.
      */
-    public function handle(Actor $actor, AddUserCommand $command): User
+    public function handle(AddUserCommand $command, Actor $actor): User
     {
         return User::invite(User::ofActor($actor), $command->firstName, $command->lastName, $command->email);
     }

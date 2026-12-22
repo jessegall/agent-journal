@@ -145,8 +145,6 @@ final class ChatActionsData extends RecordActionsData
      */
     private static function pinFormOf(InboxContract $chat): CreationFormData
     {
-        $url = ReaderActionAddress::of(CreateChatPinCommand::class, $chat->id);
-
         return CreationFormData::of(
             DialogReferenceData::to(CreateChatPinCommand::class),
             __('chat.pin_form.label'),
@@ -155,7 +153,7 @@ final class ChatActionsData extends RecordActionsData
                 CreationFieldData::text('text', __('chat.pin_form.text_label'), __('chat.pin_form.text_placeholder')),
             ],
             __('chat.pin_form.submit'),
-            $url,
+            ReaderActionAddress::of(CreateChatPinCommand::class, $chat->id),
         );
     }
 

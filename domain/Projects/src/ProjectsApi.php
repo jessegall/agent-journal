@@ -6,6 +6,7 @@ namespace Domain\Projects;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
+use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -32,7 +33,7 @@ use Override;
 /**
  * The reads and writes of the projects for other domains.
  */
-final readonly class ProjectsApi implements Contracts\ProjectsApi
+final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
 {
     /**
      * @use AccessesResources<Project, ProjectResource, ProjectFilters>

@@ -73,6 +73,10 @@ final class ToolListNoticeTest extends EngineTestCase
             ->postJson('/agent/mcp/v1', ['jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => $params])
             ->assertOk();
 
-        return $response->baseResponse instanceof StreamedResponse ? $response->streamedContent() : $response->content();
+        if ($response->baseResponse instanceof StreamedResponse) {
+            return $response->streamedContent();
+        }
+
+        return $response->content();
     }
 }

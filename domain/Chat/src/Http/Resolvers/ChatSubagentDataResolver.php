@@ -107,9 +107,8 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         }
 
         $activity = $this->agents->subagentActivityOf($agent->id);
-        $changes = new ChatFileChanges($activity->fileChanges);
 
-        return $changes->details($keys);
+        return new ChatFileChanges($activity->fileChanges)->details($keys);
     }
 
     /**

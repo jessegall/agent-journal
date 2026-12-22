@@ -173,7 +173,7 @@ final class RepeatedConditionWriter extends RefactorTool
      */
     private static function isLeftStatement(mixed $statement): bool
     {
-        return ! ($statement instanceof Expression && ScopeConditionReader::isQuery($statement->expr));
+        return ! $statement instanceof Expression || ! ScopeConditionReader::isQuery($statement->expr);
     }
 
     /**

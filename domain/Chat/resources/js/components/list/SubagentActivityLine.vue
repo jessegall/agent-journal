@@ -33,7 +33,6 @@ const { shown } = useShownPaths();
 // ----------[ Computed ]----------
 
 const canOpen = computed(() => props.line.command !== null || props.line.names.length > 0);
-
 const time = computed(() => messageTime(props.line.startedAt, now.value));
 
 const length = computed(() => {

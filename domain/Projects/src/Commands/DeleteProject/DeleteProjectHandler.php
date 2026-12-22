@@ -40,7 +40,7 @@ final readonly class DeleteProjectHandler extends CommandHandler
         DeleteProjectData $data,
     ): Generator {
         foreach ($this->journal->extensions()->implementing(ProjectRecords::class)->make() as $records) {
-            $records->leave($project->id, $data->destination, $actor);
+            $records->leave($command->projectId, $data->destination, $actor);
         }
 
         $contents = $this->storageContents->contentsOfEach($project->allVolumeStorages());

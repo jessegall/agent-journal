@@ -23,7 +23,7 @@ final readonly class DisconnectChatOfEndedRunHandler extends CommandHandler
     public function handle(DisconnectChatOfEndedRunCommand $command, TerminalChat $terminalChat): Generator
     {
         if ($terminalChat->isConnectedOn($command->endedRunId)) {
-            yield new DisconnectTerminalChatCommand($terminalChat->id);
+            yield new DisconnectTerminalChatCommand($command->terminalChatId);
         }
 
         return $terminalChat;

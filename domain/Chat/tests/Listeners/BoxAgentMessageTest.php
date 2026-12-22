@@ -162,7 +162,7 @@ final class BoxAgentMessageTest extends EngineTestCase
 
         return array_values(array_filter(
             $entries->items,
-            static fn (ChatEntryData $entry): bool => $entry->type === ChatEntryType::AgentMessage,
+            static fn (ChatEntryData $entry): bool => $entry->type->is(ChatEntryType::AgentMessage),
         ));
     }
 

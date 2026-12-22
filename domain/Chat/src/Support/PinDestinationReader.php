@@ -64,9 +64,11 @@ final readonly class PinDestinationReader
         }
 
         foreach ($destination->reference() as $reference) {
-            return $destination->isMessage()
-                ? Option::fromArraysValue($messages, $reference->id)->map(ShownDestination::ofMessage(...))
-                : $this->shownRecordOf($inboxId, $reference, $cards);
+            if ($destination->isMessage()) {
+                return Option::fromArraysValue($messages, $reference->id)->map(ShownDestination::ofMessage(...));
+            }
+
+            return $this->shownRecordOf($inboxId, $reference, $cards);
         }
 
         return new None();

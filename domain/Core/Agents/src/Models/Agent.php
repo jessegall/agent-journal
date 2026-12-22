@@ -499,7 +499,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      */
     public function isOnBranch(string $branch): bool
     {
-        return $this->branch->getOrElse('') === $branch;
+        return $this->branch->isSameAs(Option::fromValue($branch));
     }
 
     /**

@@ -1872,6 +1872,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         }
     }
 
+    /**
+     * Refuses letters another project has already.
+     */
+    private function assertLettersFree(): void
+    {
+        if ($this->isDirty('short_name') && in_array($this->short_name, $this->takenLetters(), true)) {
+            throw ProjectRefused::lettersTaken($this->short_name);
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -2026,16 +2036,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     private function freeLetters(): string
     {
         return ProjectLetters::of($this->name, $this->takenLetters());
-    }
-
-    /**
-     * Refuses letters another project has already.
-     */
-    private function assertLettersFree(): void
-    {
-        if ($this->isDirty('short_name') && in_array($this->short_name, $this->takenLetters(), true)) {
-            throw ProjectRefused::lettersTaken($this->short_name);
-        }
     }
 
     /**

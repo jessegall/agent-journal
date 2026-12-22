@@ -6,7 +6,9 @@ import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
-defineProps<{ text: string }>();
+defineProps<{
+    text: string;
+}>();
 </script>
 
 <template>

@@ -169,7 +169,11 @@ final readonly class AgentStartsReader
         $steps = $start->stepsThatAre($isFailed ? StartStepStatus::Failed : StartStepStatus::Running);
         $step = array_last($steps) ?? StartStep::StartDriver;
 
-        return $isFailed ? __("agents.starts.failed.{$step->value}") : __("agents.starts.doing.{$step->value}");
+        if ($isFailed) {
+            return __("agents.starts.failed.{$step->value}");
+        }
+
+        return __("agents.starts.doing.{$step->value}");
     }
 
     /**
@@ -184,9 +188,11 @@ final readonly class AgentStartsReader
         $failed = $starts->filter(static fn (AgentStart $start): bool => $start->failure->isDefined())->count();
 
         if ($starts->count() > 1) {
-            return $failed === 0
-                ? __('agents.starts.title.several')
-                : trans_choice('agents.starts.title.several_failed', $failed, ['total' => $starts->count()]);
+            if ($failed === 0) {
+                return __('agents.starts.title.several');
+            }
+
+            return trans_choice('agents.starts.title.several_failed', $failed, ['total' => $starts->count()]);
         }
 
         $key = match (true) {

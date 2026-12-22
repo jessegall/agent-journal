@@ -10,7 +10,9 @@ import PlanProgressLine from "../progress/PlanProgressLine.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<{ item: PlanListItemData }>();
+defineProps<{
+    item: PlanListItemData;
+}>();
 </script>
 
 <template>

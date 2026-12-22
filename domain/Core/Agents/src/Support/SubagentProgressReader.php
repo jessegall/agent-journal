@@ -173,7 +173,11 @@ final readonly class SubagentProgressReader
         }
 
         foreach ($run->filter(self::isInTurn(...)) as $turn) {
-            return $turn->hasNewestHookCalls() ? SubagentStatus::Running : SubagentStatus::Starting;
+            if ($turn->hasNewestHookCalls()) {
+                return SubagentStatus::Running;
+            }
+
+            return SubagentStatus::Starting;
         }
 
         if ($assignment->result()->isDefined()) {
@@ -181,14 +185,22 @@ final readonly class SubagentProgressReader
         }
 
         if ($run->isDefined()) {
-            return $run->get()->is_stop_requested ? SubagentStatus::Interrupted : SubagentStatus::Stopped;
+            if ($run->get()->is_stop_requested) {
+                return SubagentStatus::Interrupted;
+            }
+
+            return SubagentStatus::Stopped;
         }
 
         if ($this->starts->hasFailed($assignment->child_actor_id, $assignment->inbox_id)) {
             return SubagentStatus::Interrupted;
         }
 
-        return $this->assignments->isOpen($assignment->asResource()) ? SubagentStatus::Starting : SubagentStatus::Interrupted;
+        if ($this->assignments->isOpen($assignment->asResource())) {
+            return SubagentStatus::Starting;
+        }
+
+        return SubagentStatus::Interrupted;
     }
 
     /**

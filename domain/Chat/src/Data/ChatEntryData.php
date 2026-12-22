@@ -136,9 +136,6 @@ final class ChatEntryData extends JournalData implements Contextual
         SubagentMessageData $message,
         bool $requestsAnswer,
     ): self {
-        $html = SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept);
-        $textBlocks = TextBlockData::listOf($shownText, $id, LineBreakStyle::Kept);
-
         return new self(
             $id,
             $position,
@@ -147,7 +144,7 @@ final class ChatEntryData extends JournalData implements Contextual
             $author,
             false,
             $text,
-            $html,
+            SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept),
             $at,
             None::create(),
             [],
@@ -155,7 +152,7 @@ final class ChatEntryData extends JournalData implements Contextual
             MessageDeliveryData::of(MessageDelivery::Read),
             [],
             None::create(),
-            textBlocks: $textBlocks,
+            textBlocks: TextBlockData::listOf($shownText, $id, LineBreakStyle::Kept),
             href: new Some($href),
             subagentMessage: new Some($message),
             requestsAnswer: $requestsAnswer,

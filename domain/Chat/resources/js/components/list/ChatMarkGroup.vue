@@ -40,6 +40,7 @@ const count = computed(() => {
 
 const search = computed(() => props.marks[0].search);
 const words = computed(() => props.marks.map((mark) => mark.search?.words).join(", "));
+
 const searchCount = computed(() => {
     const results = props.marks.reduce((total, mark) => total + (mark.search?.count ?? 0), 0);
 

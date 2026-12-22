@@ -3,7 +3,9 @@
 
 // ----------[ Setup ]----------
 
-defineProps<{ label: string }>();
+defineProps<{
+    label: string;
+}>();
 </script>
 
 <template>

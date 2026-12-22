@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Records\RecordReference;
 use App\Http\Live\LiveGroup;
 use App\Http\Screens\Attributes\ChildScreen;
-use App\Drivers\Claude\TerminalDriver;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
@@ -195,7 +195,7 @@ final class ChatTasksPageTest extends EngineTestCase
     {
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: $status->value)));
 
-        if ($status !== TaskStatus::Open) {
+        if ($status->isNot(TaskStatus::Open)) {
             $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: $status, outcome: 'So.')));
         }
 

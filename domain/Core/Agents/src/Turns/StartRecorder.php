@@ -149,9 +149,7 @@ final readonly class StartRecorder
      */
     private function runningOf(string $actorId): array
     {
-        $starts = AgentStart::query()->forActorId($actorId)->withStatus(AgentStartStatus::Running)->get();
-
-        return $starts->values()->all();
+        return AgentStart::query()->forActorId($actorId)->withStatus(AgentStartStatus::Running)->get()->values()->all();
     }
 
     /**

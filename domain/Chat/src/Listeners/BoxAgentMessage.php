@@ -112,7 +112,11 @@ final readonly class BoxAgentMessage
 
         $boxed = $this->boxedChatOf($agent, $created->inboxId);
 
-        return $boxed->isDefined() ? $boxed : $this->agents->userChatOf($agent->actorId());
+        if ($boxed->isDefined()) {
+            return $boxed;
+        }
+
+        return $this->agents->userChatOf($agent->actorId());
     }
 
     /**

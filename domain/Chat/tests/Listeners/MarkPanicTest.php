@@ -56,11 +56,10 @@ final class MarkPanicTest extends EngineTestCase
     {
         $user = $this->actor();
         $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
-        $runId = $this->startChatRun($user, $chatId);
 
         $this->app->make(Dispatcher::class)->dispatch(
             new HookCalled(
-                $runId,
+                $this->startChatRun($user, $chatId),
                 $user->actorId(),
                 "inbox:{$chatId}",
                 'PreToolUse',

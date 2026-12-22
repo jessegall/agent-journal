@@ -226,7 +226,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
 
         $id = array_find_key(
             $told,
-            static fn (string $whole): bool => $whole !== '' && str_starts_with($whole, trim($text)),
+            static fn (string $whole): bool => Option::fromValue($whole)->isDefined() && str_starts_with($whole, trim($text)),
         );
 
         if ($id === null) {
@@ -347,7 +347,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             ksort($pieces[$piece->textId]);
 
             $texts = $this->writtenIn($origin);
-            $texts[$piece->textId] = implode('', $pieces[$piece->textId]);
+            $texts[$piece->textId] = implode($pieces[$piece->textId]);
 
             $this->cache->put(self::piecesKeyOf($origin), $pieces, self::KEPT_SECONDS_LIMIT);
             $this->cache->put(self::keyOf($origin), $texts, self::KEPT_SECONDS_LIMIT);
@@ -363,6 +363,6 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private static function isWritten(string $text): bool
     {
-        return $text !== '';
+        return Option::fromValue($text)->isDefined();
     }
 }

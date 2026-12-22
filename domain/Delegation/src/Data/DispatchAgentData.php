@@ -133,7 +133,11 @@ final class DispatchAgentData extends CommandData
      */
     public function modelChoice(): Option
     {
-        return is_string($this->model) ? Some::create($this->model) : None::create();
+        if (is_string($this->model)) {
+            return Some::create($this->model);
+        }
+
+        return None::create();
     }
 
     /**
@@ -143,7 +147,11 @@ final class DispatchAgentData extends CommandData
      */
     public function effortChoice(): Option
     {
-        return is_string($this->effort) ? Some::create($this->effort) : None::create();
+        if (is_string($this->effort)) {
+            return Some::create($this->effort);
+        }
+
+        return None::create();
     }
 
     /**

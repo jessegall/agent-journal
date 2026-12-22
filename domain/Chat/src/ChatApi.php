@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -34,7 +35,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The writes and the one read of the chats for other domains.
  */
-final readonly class ChatApi implements Contracts\ChatApi
+final readonly class ChatApi implements Contracts\ChatApi, DomainApi
 {
     public function __construct(
         private CommandBus $commands,

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * The named priorities of a task, ten apart, so a number between two of them puts a task just above or below the others.
  */
 enum TaskPriority: int
 {
+    use ComparesSelf;
     case Low = 10;
     case Normal = 20;
     case High = 30;

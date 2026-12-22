@@ -77,9 +77,7 @@ final class ChatMemoriesPageTest extends EngineTestCase
      */
     private function actionOf(Memory $memory, string $label): string
     {
-        $actions = collect($memory->recordActions()->actions);
-
-        return $actions->firstWhere('label', __($label))->href->get();
+        return collect($memory->recordActions()->actions)->firstWhere('label', __($label))->href->get();
     }
 
     /**

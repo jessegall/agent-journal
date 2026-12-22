@@ -87,7 +87,7 @@ final class RedundantConditionReader
     {
         $parent = $node->getAttribute('parent');
 
-        return in_array($node::class, self::JOINS, true) && ! ($parent instanceof Node && $parent::class === $node::class);
+        return in_array($node::class, self::JOINS, true) && (! $parent instanceof Node || $parent::class !== $node::class);
     }
 
     /**

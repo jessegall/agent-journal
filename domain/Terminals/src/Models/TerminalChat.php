@@ -354,8 +354,6 @@ final class TerminalChat extends RootModel
         return $this->is_connected && $this->connected_until->isFuture();
     }
 
-    // ----------[ Getters ]----------
-
     /**
      * Whether the chat is still connected and has been quiet past its connection at the time.
      */
@@ -371,6 +369,8 @@ final class TerminalChat extends RootModel
     {
         return $this->is_connected && $this->driver_run_id === $runId;
     }
+
+    // ----------[ Getters ]----------
 
     /**
      * {@inheritDoc}

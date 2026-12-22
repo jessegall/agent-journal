@@ -138,7 +138,7 @@ final class ClosingWordsState extends ActorState
 
             $body = $this->bodyOf($words);
 
-            if ($body === '' || $this->hasJustAnswered) {
+            if (Option::fromValue($body)->isEmpty() || $this->hasJustAnswered) {
                 $this->closeTurn();
 
                 return;
@@ -167,7 +167,7 @@ final class ClosingWordsState extends ActorState
     {
         $words = trim((string) $call->closingWords());
 
-        if ($words !== '') {
+        if (Option::fromValue($words)->isDefined()) {
             return $words;
         }
 
@@ -253,7 +253,7 @@ final class ClosingWordsState extends ActorState
             array_pop($texts);
         }
 
-        return implode("\n\n", array_filter([...$texts, $closing], static fn (string $text): bool => $text !== ''));
+        return implode("\n\n", array_filter([...$texts, $closing], static fn (string $text): bool => Option::fromValue($text)->isDefined()));
     }
 
     /**

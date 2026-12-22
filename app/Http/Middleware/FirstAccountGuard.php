@@ -33,9 +33,17 @@ final readonly class FirstAccountGuard
         $isAtCode = $request->routeIs('setup.code', 'setup.code.store');
 
         if ($this->setupCode->allows($request)) {
-            return $isAtCode ? $this->redirect->route('setup') : $next($request);
+            if ($isAtCode) {
+                return $this->redirect->route('setup');
+            }
+
+            return $next($request);
         }
 
-        return $isAtCode ? $next($request) : $this->redirect->route('setup.code');
+        if ($isAtCode) {
+            return $next($request);
+        }
+
+        return $this->redirect->route('setup.code');
     }
 }

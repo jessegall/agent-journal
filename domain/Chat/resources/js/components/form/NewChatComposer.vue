@@ -14,9 +14,13 @@ defineProps<{
     isSendable: boolean;
 }>();
 
-const emit = defineEmits<{ send: [] }>();
+const emit = defineEmits<{
+    send: [];
+}>();
+
 const body = defineModel<string>("body", { required: true });
 const files = defineModel<File[]>("files", { required: true });
+
 const PLACEHOLDER = translate("chat.frontend.new_chat.placeholder");
 const SEND_LABEL = translate("chat.frontend.new_chat.send");
 
@@ -32,7 +36,9 @@ function focus(): void {
 
 // ----------[ Exports ]----------
 
-defineExpose({ focus });
+defineExpose({
+    focus,
+});
 </script>
 
 <template>

@@ -190,9 +190,7 @@ final readonly class LineWrapper implements Contracts\LineWrapper
             $words[] = self::SECRETS_VARIABLE."='".implode(' ', $secretIds)."'";
         }
 
-        $isPiped = $segment->join->is(Join::Pipe) || $segment->join->is(Join::PipeWithErrors);
-
-        if ($secretIds !== [] && $isPiped) {
+        if ($secretIds !== [] && ($segment->join->is(Join::Pipe) || $segment->join->is(Join::PipeWithErrors))) {
             $words[] = self::PIPED_VARIABLE.'=yes';
         }
 

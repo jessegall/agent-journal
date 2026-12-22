@@ -13,7 +13,7 @@ use Domain\Profiles\Data\CreateProfileData;
 /**
  * Writes a profile the journal ships as this version ships it: creates it, or brings it in line.
  *
- * @extends ProfileCommand<void>
+ * @extends ProfileCommand<null>
  */
 #[InternalCommand]
 final readonly class WriteShippedProfileCommand extends ProfileCommand implements AuthenticatedCommand

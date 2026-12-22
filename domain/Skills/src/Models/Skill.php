@@ -379,6 +379,29 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
         return $this->belongsTo(Models\Actor::class);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the skill comes with the journal.
+     */
+    public function isShipped(): bool
+    {
+        return $this->shipped_key !== null;
+    }
+
+    /**
+     * Whether the skill differs from how this version of the journal ships it: its text, folder or being required.
+     */
+    public function differsFromShipped(ShippedSkillData $data): bool
+    {
+        $shipped = self::textOf($data->skill->name, $data->skill->description, $data->skill->body);
+        $folder = SkillFolderName::of(self::SHIPPED_PREFIX.$data->skill->name);
+
+        return $this->trackedText() !== $shipped
+            || $this->folder_name !== $folder
+            || $this->is_required !== $data->skill->isRequired;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -424,27 +447,6 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     public function recordActions(): RecordActionsData
     {
         return SkillActionsData::from($this);
-    }
-
-    /**
-     * Whether the skill comes with the journal.
-     */
-    public function isShipped(): bool
-    {
-        return $this->shipped_key !== null;
-    }
-
-    /**
-     * Whether the skill differs from how this version of the journal ships it: its text, folder or being required.
-     */
-    public function differsFromShipped(ShippedSkillData $data): bool
-    {
-        $shipped = self::textOf($data->skill->name, $data->skill->description, $data->skill->body);
-        $folder = SkillFolderName::of(self::SHIPPED_PREFIX.$data->skill->name);
-
-        return $this->trackedText() !== $shipped
-            || $this->folder_name !== $folder
-            || $this->is_required !== $data->skill->isRequired;
     }
 
     // ----------[ Asserts ]----------

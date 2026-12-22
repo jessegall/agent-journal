@@ -7,6 +7,7 @@ namespace Domain\Core\Agents;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
+use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
@@ -59,7 +60,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The reads and writes of the agents for other domains.
  */
-final readonly class AgentsApi implements Contracts\AgentsApi
+final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
 {
     /**
      * @use AccessesResources<Agent, AgentResource, AgentFilters>

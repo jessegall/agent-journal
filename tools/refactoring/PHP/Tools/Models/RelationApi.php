@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use App\Engine\Domains\Contracts\DomainApi;
 use Illuminate\Container\Container;
 use Illuminate\Support\Str;
 use Override;
@@ -28,7 +29,7 @@ use Tools\Refactoring\PHP\Tools\CodeGenerator;
  * protected create method; the model uses its RelationApi trait, a child the parent creates with its static create goes
  * through that method, and a generated file no model needs is deleted. Takes no arguments.
  */
-final class RelationApi extends CodeGenerator
+final class RelationApi extends CodeGenerator implements DomainApi
 {
 
     // ----------[ Steps ]----------

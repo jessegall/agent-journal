@@ -100,7 +100,7 @@ final class IdRelationWriter extends RefactorTool
         $short = ClassNameText::shortName($missing['record']);
         $isRecordName = ClassNameText::shortName($missing['class']) === $short && $missing['class'] !== $missing['record'];
         $isBeside = ClassNameText::namespaceOf($missing['class']) === ClassNameText::namespaceOf($missing['record']);
-        $canName = ! $isRecordName && ! ($isNameTaken && $isBeside);
+        $canName = ! $isRecordName && (! $isNameTaken || ! $isBeside);
 
         return $declaration?->getMethod(self::relationNameOf($missing['column'])) === null && $canName;
     }

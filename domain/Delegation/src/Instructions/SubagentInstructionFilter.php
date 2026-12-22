@@ -38,6 +38,10 @@ final readonly class SubagentInstructionFilter implements InstructionFilter
 
         $isSubagent = $this->agents->findMany(AgentFilters::parentOf($actor->actorId()))->isNotEmpty();
 
-        return $isSubagent ? [self::CHOOSING_A_MODEL] : [];
+        if ($isSubagent) {
+            return [self::CHOOSING_A_MODEL];
+        }
+
+        return [];
     }
 }

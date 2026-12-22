@@ -14,7 +14,7 @@ use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(CommandBus::class)]
-final class CollectedDeliveryTest extends TestDomainTestCase
+final class CommandBusTest extends TestDomainTestCase
 {
     public function test_a_listener_that_fails_keeps_none_of_the_other_collected_messages_from_being_sent(): void
     {

@@ -18,6 +18,10 @@ trait ReadsFileEditKeys
     {
         $keys = $this->query('fileEdits');
 
-        return is_string($keys) ? explode(',', $keys) : [];
+        if (is_string($keys)) {
+            return explode(',', $keys);
+        }
+
+        return [];
     }
 }

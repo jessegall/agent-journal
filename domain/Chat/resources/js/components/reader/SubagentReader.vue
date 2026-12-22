@@ -35,8 +35,6 @@ const props = withDefaults(defineProps<{
     messages: () => [],
 });
 
-const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_reader.${key}`);
-
 // ----------[ State ]----------
 
 const root = useTemplateRef<HTMLElement>("root");
@@ -44,6 +42,7 @@ const root = useTemplateRef<HTMLElement>("root");
 // ----------[ Computed ]----------
 
 const active = computed(() => props.activeTab);
+
 const commands = computed(() =>
     props.subagent.activity
         .map((line) => line.command)
@@ -51,7 +50,7 @@ const commands = computed(() =>
         .reverse(),
 );
 
-// ----------[ Composables ]----------
+// ----------[ Lifecycle ]----------
 
 useTabScroll(
     root,
@@ -59,6 +58,10 @@ useTabScroll(
     ["chat", "terminal"],
     () => active.value === "chat" ? props.messages.at(-1)?.id : commands.value.at(-1)?.key,
 );
+
+// ----------[ Methods ]----------
+
+const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_reader.${key}`);
 </script>
 
 <template>

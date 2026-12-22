@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -11,6 +12,7 @@ use Domain\Tasks\Models\Task;
  */
 enum TaskNews: string
 {
+    use ComparesSelf;
     case Given = 'given';
     case WorkOver = 'work_over';
     case Moved = 'moved';

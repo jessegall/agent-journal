@@ -65,7 +65,11 @@ final class ChatTerminalLineData extends JournalData implements Contextual
     public function withOutputEnd(int $length): self
     {
         $output = $this->output->map(static function (string $printed) use ($length): string {
-            return Str::length($printed) <= $length ? $printed : '…'.Str::substr($printed, -$length);
+            if (Str::length($printed) <= $length) {
+                return $printed;
+            }
+
+            return '…'.Str::substr($printed, -$length);
         });
 
         return clone ($this, ['output' => $output]);

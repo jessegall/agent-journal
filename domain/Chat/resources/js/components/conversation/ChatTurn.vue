@@ -35,8 +35,6 @@ const props = defineProps<{
     arrivedIds?: ReadonlySet<string>;
 }>();
 
-const NONE: ReadonlySet<string> = new Set();
-
 const emit = defineEmits<{
     readAgain: [entry: ChatEntryData];
     replyTo: [entry: ChatEntryData];
@@ -45,6 +43,10 @@ const emit = defineEmits<{
     react: [entry: ChatEntryData, reaction: string];
     openMark: [id: string];
 }>();
+
+// ----------[ State ]----------
+
+const NONE: ReadonlySet<string> = new Set();
 
 // ----------[ Computed ]----------
 

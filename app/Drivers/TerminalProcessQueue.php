@@ -72,9 +72,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     #[Override]
     public function take(string $actorId, array $liveIds, array $startedIds): TerminalProcessWorkData
     {
-        $lock = $this->cache->lock($this->workKey($actorId).':lock', self::LOCK_SECONDS_LIMIT);
-
-        return $lock->block(
+        return $this->cache->lock($this->workKey($actorId).':lock', self::LOCK_SECONDS_LIMIT)->block(
             self::LOCK_SECONDS_LIMIT,
             fn (): TerminalProcessWorkData => $this->lend($actorId, $liveIds, $startedIds),
         );
@@ -151,7 +149,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
         ));
         $stops = array_values(array_filter(
             $work->stops,
-            fn (string $processId): bool => ! (isset($lent["stop:{$processId}"]) && ! in_array($processId, $liveIds, true))
+            fn (string $processId): bool => (! isset($lent["stop:{$processId}"]) || in_array($processId, $liveIds, true))
                 && $this->isStillSent($lent["stop:{$processId}"] ?? null),
         ));
 

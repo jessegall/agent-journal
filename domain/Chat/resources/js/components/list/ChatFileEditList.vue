@@ -23,26 +23,25 @@ const props = defineProps<{
 
 const list = useTemplateRef<HTMLElement>("list");
 const pane = shallowRef<HTMLElement | null>(null);
-const page = usePage<{ fileEditDetails?: ChatFileEditDetailsData[] }>();
-const storageKey = computed(() => `journal.file-edits:${page.url.split(/[?#]/, 1)[0]}`);
 const choices = shallowRef(new Map<string, boolean>());
 const details = reactive(new Map<string, ChatFileEditDetailsData>());
 const failed = reactive(new Set<string>());
 const ready = ref(false);
 const loading = ref(false);
 
+// ----------[ Composables ]----------
+
+const page = usePage<{ fileEditDetails?: ChatFileEditDetailsData[] }>();
+
+// ----------[ Computed ]----------
+
+const storageKey = computed(() => `journal.file-edits:${page.url.split(/[?#]/, 1)[0]}`);
+
 const needed = computed(() => props.files.filter((file) => (
     isOpen(file) && details.get(file.path)?.editKey !== file.editKey && !failed.has(file.editKey)
 )));
 
-// ----------[ Lifecycle ]----------
-
-useFollowBottom(pane, () => props.files.at(-1)?.editKey);
-onMounted(() => {
-    if (props.followsNewest) pane.value = list.value?.closest<HTMLElement>("[scroll-region]") ?? null;
-    readChoices();
-    ready.value = true;
-});
+// ----------[ Watchers ]----------
 
 watch(storageKey, () => {
     readChoices();
@@ -54,6 +53,16 @@ watch(storageKey, () => {
 watch([needed, ready, loading], () => {
     if (ready.value && !loading.value && needed.value.length > 0) loadDetails(needed.value);
 }, { flush: "post" });
+
+// ----------[ Lifecycle ]----------
+
+useFollowBottom(pane, () => props.files.at(-1)?.editKey);
+
+onMounted(() => {
+    if (props.followsNewest) pane.value = list.value?.closest<HTMLElement>("[scroll-region]") ?? null;
+    readChoices();
+    ready.value = true;
+});
 
 // ----------[ Methods ]----------
 

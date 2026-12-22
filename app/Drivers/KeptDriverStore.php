@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Data\KeptDriverData;
+use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Options\Option;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Remembers in the cache which driver each agent has open between its turns. One that is forgotten ends by itself.
  */
-final readonly class KeptDriverStore
+final readonly class KeptDriverStore implements ResourceStore
 {
     /**
      * How long one is remembered, in seconds, which is longer than any stays open.

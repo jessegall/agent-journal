@@ -871,7 +871,11 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $value = $this->layoutRequest->string($group->name)->toString();
 
-        return array_key_exists($value, $group->choices) ? $value : (string) array_key_first($group->choices);
+        if (array_key_exists($value, $group->choices)) {
+            return $value;
+        }
+
+        return (string) array_key_first($group->choices);
     }
 
     /**
@@ -907,9 +911,8 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $filters = array_merge(...array_map(static fn (array $choices): array => array_slice($choices, 1), $groups));
         $chosen = array_filter($filters, static fn (PageLinkData $choice): bool => $choice->isCurrent);
-        $label = Option::fromValue(implode(' · ', array_column($chosen, 'label')));
 
-        return $label->map(
+        return Option::fromValue(implode(' · ', array_column($chosen, 'label')))->map(
             fn (string $filter): PageNoticeData => PageNoticeData::of(
                 $this->emptyNotice()->icon,
                 __('core.list.filter_menu.none_here', ['lower_title' => $this->lowerTitle()]),

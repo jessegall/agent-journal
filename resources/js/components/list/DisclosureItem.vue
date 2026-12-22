@@ -26,10 +26,18 @@ const props = withDefaults(
     },
 );
 
+const open = defineModel<boolean | undefined>("open", { default: undefined });
+
 // ----------[ State ]----------
 
-const open = defineModel<boolean | undefined>("open", { default: undefined });
 const ownOpen = ref(props.isOpenByDefault);
+
+// ----------[ Composables ]----------
+
+const detailId = useId();
+
+// ----------[ Computed ]----------
+
 const isOpen = computed({
     get: () => open.value ?? ownOpen.value,
     set: (value: boolean) => {
@@ -37,10 +45,6 @@ const isOpen = computed({
         else open.value = value;
     },
 });
-
-// ----------[ Composables ]----------
-
-const detailId = useId();
 
 // ----------[ Watchers ]----------
 

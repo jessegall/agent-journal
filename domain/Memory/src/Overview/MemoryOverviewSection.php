@@ -39,7 +39,11 @@ final readonly class MemoryOverviewSection implements OverviewSection
         $leftOut = $held->count() - $limit;
         $lines = $held->heaviestFirst()->limit($limit)->get()->map(self::lineOf(...))->values()->all();
 
-        return $leftOut > 0 ? [...$lines, __('memory.overview.left_out', ['count' => $leftOut])] : $lines;
+        if ($leftOut > 0) {
+            return [...$lines, __('memory.overview.left_out', ['count' => $leftOut])];
+        }
+
+        return $lines;
     }
 
     /**

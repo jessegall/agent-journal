@@ -199,7 +199,11 @@ final readonly class DockerDriverLauncher implements DriverLauncher
             return StartStep::MakeContainer->andLater();
         }
 
-        return $this->keptDrivers->hasOpenDriver($start->actorId) ? [] : StartStep::StartDriver->andLater();
+        if ($this->keptDrivers->hasOpenDriver($start->actorId)) {
+            return [];
+        }
+
+        return StartStep::StartDriver->andLater();
     }
 
     /**
@@ -367,8 +371,9 @@ final readonly class DockerDriverLauncher implements DriverLauncher
      * The id of the provider's image; one that is not built yet is refused, with its build queued.
      *
      * @param  AccountProvider  $provider
-     * @throws DriverImagePreparing
      * @return string
+     *
+     * @throws DriverImagePreparing
      */
     private function preparedProviderImageOf(AccountProvider $provider): string
     {

@@ -15,7 +15,7 @@ final readonly class DeleteUserHandler extends CommandHandler
     /**
      * Deletes the user.
      */
-    public function handle(Actor $actor, DeleteUserCommand $command): null
+    public function handle(DeleteUserCommand $command, Actor $actor): null
     {
         User::query()->findOrFail($command->userId)->deleteBy(User::ofActor($actor));
 

@@ -24,9 +24,7 @@ const REPORTS_IN_LIST = 4;
 // ----------[ Computed ]----------
 
 const type = computed(() => props.entries[0].subagentMessage!.type);
-
 const isList = computed(() => type.value === "report" && props.entries.length >= REPORTS_IN_LIST);
-
 const boxes = computed(() => (type.value === "message" ? [props.entries] : props.entries.map((entry) => [entry])));
 
 // ----------[ Methods ]----------

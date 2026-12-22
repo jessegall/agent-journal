@@ -224,7 +224,7 @@ final class DriverRunHookCall extends ChildModel
     {
         $target = $this->payload['tool_input']['to'] ?? null;
 
-        return is_string($target) && $target !== '' && str_contains($subject, Str::after($target, ':'));
+        return is_string($target) && Option::fromValue($target)->isDefined() && str_contains($subject, Str::after($target, ':'));
     }
 
     // ----------[ Getters ]----------
