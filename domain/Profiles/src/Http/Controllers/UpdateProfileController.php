@@ -7,24 +7,24 @@ namespace Domain\Profiles\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
-use Domain\Profiles\Http\Requests\ProfileFormRequest;
+use Domain\Profiles\Http\Requests\ProfileChangeRequest;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Changes a profile to its filled form; its agents follow at their next tool.
+ * Saves one change made in place on a profile's page; its agents follow at their next tool.
  */
 final readonly class UpdateProfileController
 {
     public function __construct(private CommandBus $commands, private PageActionResponder $responder) {}
 
     /**
-     * Changes the profile and goes back with a notice, or with what was refused.
+     * Changes the profile and goes back, or back with what was refused.
      */
-    public function __invoke(ProfileRequest $profile, ProfileFormRequest $form): RedirectResponse
+    public function __invoke(ProfileRequest $profile, ProfileChangeRequest $change): RedirectResponse
     {
-        $this->commands->dispatch(new UpdateProfileCommand($profile->recordId(), $form->changes()));
+        $this->commands->dispatch(new UpdateProfileCommand($profile->recordId(), $change->changes()));
 
-        return $this->responder->backWithNotice(__('profiles.controllers.update.done'));
+        return $this->responder->back();
     }
 }

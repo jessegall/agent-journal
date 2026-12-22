@@ -6,7 +6,6 @@ return [
     // ----------[ Actions ]----------
 
     'actions.choose_toolkits' => 'Choose toolkits',
-    'actions.delete_question' => 'Delete this profile?',
     'actions.deleted' => 'Profile deleted',
     'actions.duplicate' => 'Duplicate',
     'actions.duplicated' => 'Profile duplicated',
@@ -22,7 +21,6 @@ return [
     // ----------[ Controllers ]----------
 
     'controllers.create.invoke.back_with_notice' => 'Profile created',
-    'controllers.update.done' => 'Profile saved',
 
     // ----------[ Domain ]----------
 
@@ -52,13 +50,10 @@ return [
     'form.access_fields.label.folders_it_may' => 'Editable folders',
     'form.access_fields.label.journal_tools' => 'Journal tools',
     'form.access_fields.label.tools' => 'Tools',
-    'form.edit_label' => 'Edit',
     'form.every_folder' => "All folders. Or enter one per line, such as\ndocs",
     'form.every_journal_tool' => 'None selected · All tools allowed',
     'form.every_tool' => 'None selected · All tools allowed',
     'form.folders_hint' => 'Shell can write anywhere · Remove the shell tool to enforce folder limits',
-    'form.for_edit.submit' => 'Save',
-    'form.for_edit.title' => 'Edit profile :number',
     'form.for_new.submit' => 'Create profile',
     'form.for_new.title' => 'New profile',
     'form.journal_dispatch' => 'Journal subagents',
@@ -78,8 +73,6 @@ return [
     'form.start_fields.label.name' => 'Name',
     'form.start_fields.placeholder.how_an_agent' => 'Agent instructions',
     'form.start_fields.placeholder.reviewer' => 'Reviewer',
-    'form.switches.label' => 'Excluded instructions',
-    'form.switches.placeholder' => 'None',
 
     // ----------[ From Profile ]----------
 
@@ -114,6 +107,51 @@ return [
     'frontend.image.taken_out' => 'Taken out',
     'frontend.image.takes_away' => 'Takes away',
     'frontend.image.toolkits' => ':count toolkits',
+    'frontend.profile_reader.kind' => 'Profile',
+    'frontend.profile_save.saving' => 'Saving',
+    'frontend.profile_save.saved' => 'Saved',
+    'frontend.profile_top.name' => 'Name',
+    'frontend.profile_top.brief' => 'Brief',
+    'frontend.profile_access.title' => 'Access',
+    'frontend.profile_access.tools' => 'Tools',
+    'frontend.profile_access.journal_tools' => 'Journal tools',
+    'frontend.profile_access.folders' => 'Folders',
+    'frontend.profile_access.grants' => 'Grants',
+    'frontend.profile_access.all_tools' => 'All tools',
+    'frontend.profile_access.all_journal_tools' => 'All journal tools',
+    'frontend.profile_access.all_folders' => 'All folders',
+    'frontend.profile_access.add_tool' => 'Add tool',
+    'frontend.profile_access.add_folder' => 'Add folder',
+    'frontend.profile_access.add_grant' => 'Add grant',
+    'frontend.profile_access.folder' => 'Folder',
+    'frontend.profile_access.folder_placeholder' => 'docs',
+    'frontend.profile_names.all' => 'All',
+    'frontend.profile_names.remove' => 'Remove :name',
+    'frontend.profile_names.search' => 'Search',
+    'frontend.profile_names.none' => 'None',
+    'frontend.profile_entry.add' => 'Add',
+    'frontend.profile_entry.cancel' => 'Cancel',
+    'frontend.profile_checks.title' => 'Checks',
+    'frontend.profile_checks.name' => 'Name',
+    'frontend.profile_checks.command' => 'Command',
+    'frontend.profile_checks.add' => 'Add check',
+    'frontend.profile_agent.title' => 'Agent',
+    'frontend.profile_agent.driver' => 'Driver',
+    'frontend.profile_agent.model' => 'Model',
+    'frontend.profile_agent.effort' => 'Effort',
+    'frontend.profile_image.title' => 'Image',
+    'frontend.profile_image.toolkits' => 'Toolkits',
+    'frontend.profile_subagents.title' => 'Subagents',
+    'frontend.profile_subagents.journal' => 'Journal subagents',
+    'frontend.profile_subagents.native' => 'Native subagents',
+    'frontend.profile_subagents.needs_journal' => 'Needs journal',
+    'frontend.profile_danger.title' => 'Danger zone',
+    'frontend.profile_danger.delete_profile' => 'Delete profile',
+    'frontend.profile_danger.delete' => 'Delete',
+    'frontend.profile_danger.question' => 'Delete :name?',
+    'frontend.profile_danger.cancel' => 'Cancel',
+    'frontend.profile_danger.deleted' => 'Profile deleted',
+    'frontend.profile_danger.undo' => 'Undo',
 
     // ----------[ Image ]----------
 
@@ -255,4 +293,8 @@ return [
     // ----------[ Toolkits ]----------
 
     'toolkits.label' => 'Toolkits',
+
+    // ----------[ Profile Page ]----------
+
+    'profile_page.agents' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
 ];

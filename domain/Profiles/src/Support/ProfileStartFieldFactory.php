@@ -12,7 +12,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationOptionData;
-use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Container\Container;
 
 /**
@@ -48,16 +47,6 @@ final readonly class ProfileStartFieldFactory
         $first = $providers[0];
 
         return new self($providers, $first, $first->modelKeys()[0], $first->defaultEffort()->key());
-    }
-
-    /**
-     * The fields with the values of the profile.
-     */
-    public static function ofProfile(ProfileResource $profile): self
-    {
-        $providers = self::offered();
-
-        return new self($providers, $profile->driver, $profile->model, $profile->effort);
     }
 
     /**

@@ -60,7 +60,7 @@ final class ProfileReaderData extends RecordReaderData
     /**
      * The profile's toolkits as one line, or that there are none.
      */
-    private static function toolkitsOf(Profile $profile): string
+    public static function toolkitsOf(Profile $profile): string
     {
         return Option::fromValue($profile->toolkitSelection)
             ->flatMap(static fn (ToolkitSelection $selection): Option => Option::fromValue($selection->toolkitNames()))

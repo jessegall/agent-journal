@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
+use App\Drivers\Codex\CodexAccountProvider;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Http\Controllers\UpdateProfileController;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -17,138 +21,150 @@ final class UpdateProfileControllerTest extends EngineTestCase
 {
     use SeedsProfiles;
 
-    public function test_the_filled_form_changes_the_profile_and_what_it_allows(): void
+    public function test_a_new_name_alone_changes_only_the_name(): void
     {
-        $this->actor();
+        $profile = $this->seeded();
 
-        $profile = $this->profile();
-
-        $form = [
-            ...$this->form(),
-            'tools' => ['read', 'write'],
-            'journalTools' => ['messages_create'],
-            'folders' => "docs/\n\n.github",
-            'canDispatchSubagents' => '1',
-            'canDispatchNativeSubagents' => '1',
-        ];
-
-        $this->from(route('profiles.show', $profile->id))
-            ->post(route('profiles.update', $profile->id), $form)
+        $this->change($profile, ['name' => 'Reviewer'])
+            ->assertSessionHasNoErrors()
             ->assertRedirect(route('profiles.show', $profile->id));
 
-        $changed = Profile::query()->findOrFail($profile->id);
+        $changed = $this->reread($profile);
 
         $this->assertSame('Reviewer', $changed->name);
+        $this->assertSame('Write the code the task asks for.', $changed->brief);
+        $this->assertSame('sonnet', $changed->model);
+    }
+
+    public function test_a_new_brief_is_saved_and_a_blank_one_is_refused(): void
+    {
+        $profile = $this->seeded();
+
+        $this->change($profile, ['brief' => 'Review the change.'])->assertSessionHasNoErrors();
+        $this->change($profile, ['brief' => ''])->assertSessionHasErrors('brief');
+        $this->change($profile, ['name' => ''])->assertSessionHasErrors('name');
+
+        $this->assertSame('Review the change.', $this->reread($profile)->brief);
+    }
+
+    public function test_a_new_driver_brings_its_own_first_model_and_usual_effort(): void
+    {
+        $profile = $this->seeded();
+        $codex = new CodexAccountProvider();
+
+        $this->change($profile, ['driver' => $codex->key()])->assertSessionHasNoErrors();
+
+        $changed = $this->reread($profile);
+
+        $this->assertSame($codex->key(), $changed->driver->key());
+        $this->assertSame($codex->modelKeys()[0], $changed->model);
+        $this->assertSame($codex->defaultEffort()->key(), $changed->effort);
+    }
+
+    public function test_a_model_and_an_effort_change_one_at_a_time(): void
+    {
+        $profile = $this->seeded();
+
+        $this->change($profile, ['model' => 'opus'])->assertSessionHasNoErrors();
+        $this->change($profile, ['effort' => 'low'])->assertSessionHasNoErrors();
+        $this->change($profile, ['driver' => 'nobody'])->assertSessionHasErrors('driver');
+
+        $changed = $this->reread($profile);
+
+        $this->assertSame('opus', $changed->model);
+        $this->assertSame('low', $changed->effort);
+    }
+
+    public function test_what_the_profile_allows_is_saved_whole_and_an_empty_list_allows_everything(): void
+    {
+        $profile = $this->seeded();
+
+        $this->change($profile, ['access' => [
+            'tools' => ['read'],
+            'journalTools' => ['messages_create'],
+            'folders' => ['docs/'],
+            'canDispatchSubagents' => true,
+            'canDispatchNativeSubagents' => true,
+        ]])->assertSessionHasNoErrors();
 
         $expected = ProfileAccessData::from([
-            'tools' => ['read', 'write'],
+            'tools' => ['read'],
             'journalTools' => ['messages_create'],
-            'folders' => ['docs', '.github'],
+            'folders' => ['docs'],
             'canDispatchSubagents' => true,
             'canDispatchNativeSubagents' => true,
         ]);
 
-        $this->assertEquals($expected, $changed->access);
+        $this->assertEquals($expected, $this->reread($profile)->access);
+
+        $this->change($profile, ['access' => ['journalTools' => []]])->assertSessionHasNoErrors();
+
+        $this->assertEquals(ProfileAccessData::from([]), $this->reread($profile)->access);
     }
 
-    public function test_native_subagents_without_journal_subagents_come_back_as_an_error_of_their_switch(): void
+    public function test_an_unknown_tool_a_folder_outside_and_native_subagents_alone_are_refused(): void
     {
-        $this->actor();
+        $profile = $this->seeded();
 
-        $this->withExceptionHandling();
+        $this->change($profile, ['access' => ['journalTools' => ['nothing_here']]])
+            ->assertSessionHasErrors('access.journalTools.0');
+        $this->change($profile, ['access' => ['folders' => ['../other']]])
+            ->assertSessionHasErrors('access.folders');
+        $this->change($profile, ['access' => ['canDispatchNativeSubagents' => true]])
+            ->assertSessionHasErrors('access.canDispatchSubagents');
 
-        $profile = $this->profile();
-
-        $form = [
-            ...$this->form(),
-            'canDispatchNativeSubagents' => '1',
-        ];
-
-        $this->from(route('profiles.show', $profile->id))
-            ->post(route('profiles.update', $profile->id), $form)
-            ->assertSessionHasErrors('canDispatchNativeSubagents');
-
-        $this->assertFalse(
-            Profile::query()->findOrFail($profile->id)->access->canDispatchNativeSubagents,
-        );
+        $this->assertEquals(ProfileAccessData::from([]), $this->reread($profile)->access);
     }
 
-    public function test_an_unknown_tool_and_a_folder_outside_the_project_come_back_as_errors(): void
+    public function test_the_checks_are_saved_and_a_chain_of_commands_is_refused(): void
     {
-        $this->actor();
+        $profile = $this->seeded();
+        $tests = ['name' => 'Tests', 'command' => 'composer test:affected'];
 
-        $this->withExceptionHandling();
-
-        $profile = $this->profile();
-        $address = route('profiles.update', $profile->id);
-
-        $this->post($address, [
-            ...$this->form(),
-            'journalTools' => ['nothing_here'],
-        ])->assertSessionHasErrors('journalTools.0');
-
-        $this->post($address, [
-            ...$this->form(),
-            'folders' => '../other',
-        ])->assertSessionHasErrors('access.folders');
-
-        $this->assertDatabaseHas('profiles', [
-            'id' => $profile->id,
-            'name' => 'Worker',
-        ]);
-    }
-
-    public function test_the_requirements_are_saved_and_a_chain_of_commands_comes_back_as_an_error(): void
-    {
-        $this->actor();
-
-        $this->withExceptionHandling();
-
-        $profile = $this->profile();
-        $address = route('profiles.update', $profile->id);
-
-        $tests = [
-            'name' => 'Tests',
-            'command' => 'composer test:affected',
-        ];
-
-        $this->post($address, [
-            ...$this->form(),
-            'requirements' => [$tests],
-        ])->assertSessionHasNoErrors();
-
-        $this->post($address, [
-            ...$this->form(),
-            'requirements' => [
-                [
-                    'name' => 'Both',
-                    'command' => 'a && b',
-                ],
-            ],
-        ])->assertSessionHasErrors('requirements.0.command');
-
-        $requirements = Profile::query()->findOrFail($profile->id)->requirements;
+        $this->change($profile, ['requirements' => [$tests]])->assertSessionHasNoErrors();
+        $this->change($profile, ['requirements' => [['name' => 'Both', 'command' => 'a && b']]])
+            ->assertSessionHasErrors('requirements.0.command');
 
         $saved = array_map(
             static fn (ProfileRequirementData $requirement): array => $requirement->toArray(),
-            $requirements->all(),
+            $this->reread($profile)->requirements->all(),
         );
 
         $this->assertSame([$tests], $saved);
+
+        $this->change($profile, ['requirements' => []])->assertSessionHasNoErrors();
+
+        $this->assertSame([], $this->reread($profile)->requirements->all());
     }
 
     /**
-     * @return array<string, string>
+     * A saved profile, made by a signed-in actor that keeps its errors.
      */
-    private function form(): array
+    private function seeded(): ProfileResource
     {
-        return [
-            'name' => 'Reviewer',
-            'driver' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Review the change.',
-            'canDispatchSubagents' => '0',
-            'canDispatchNativeSubagents' => '0',
-        ];
+        $this->actor();
+        $this->withExceptionHandling();
+
+        return $this->profile();
+    }
+
+    /**
+     * Sends one change from the profile's page.
+     *
+     * @param  ProfileResource  $profile
+     * @param  array<string, mixed>  $change
+     * @return TestResponse<Response>
+     */
+    private function change(ProfileResource $profile, array $change): TestResponse
+    {
+        return $this->from(route('profiles.show', $profile->id))->post(route('profiles.update', $profile->id), $change);
+    }
+
+    /**
+     * The profile as it is stored now.
+     */
+    private function reread(ProfileResource $profile): Profile
+    {
+        return Profile::query()->findOrFail($profile->id);
     }
 }
