@@ -96,7 +96,7 @@ use Override;
  * @property ClearableOption<SubagentType> $subagent_type
  * @property ClearableOption<string> $origin_subject
  * @property ClearableOption<string> $native_key
- * @property int $compact_percent
+ * @property int $compact_window
  * @property ClearableOption<string> $branch
  * @property ClearableOption<string> $role
  * @property bool $is_dismissed
@@ -165,7 +165,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['compact_percent' => 0, 'is_dismissed' => false];
+    protected $attributes = ['compact_window' => 0, 'is_dismissed' => false];
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
@@ -628,7 +628,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             $folder->mounts,
             $folder->hasDriverTools,
             $folder->key,
-            $this->compact_percent,
+            $this->compact_window,
         );
     }
 

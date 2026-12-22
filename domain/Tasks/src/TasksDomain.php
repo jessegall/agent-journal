@@ -62,6 +62,7 @@ use Domain\Tasks\Http\TaskPanelItemSource;
 use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
 use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedWork;
+use Domain\Tasks\Listeners\TellHolderOfNextTask;
 use Domain\Tasks\Listeners\TellWorkerOfComments;
 use Domain\Tasks\Listeners\WithdrawTaskNotice;
 use Domain\Tasks\Marks\CreatedTaskMark;
@@ -186,7 +187,7 @@ final readonly class TasksDomain implements Domain
             InboxMemberRemoved::class => [ReturnTasksOfEndedWork::class],
             ProjectFolderLinked::class => [JoinTasksOfLinkedProject::class],
             TaskDeleted::class => [WithdrawTaskNotice::class],
-            TaskEnded::class => [WithdrawTaskNotice::class],
+            TaskEnded::class => [WithdrawTaskNotice::class, TellHolderOfNextTask::class],
             TaskHolderChanged::class => [WithdrawTaskNotice::class, TellWorkerOfComments::class],
             TaskLogCreated::class => [TellWorkerOfComments::class],
             UserDeleted::class => [ReleaseTasksOfDeletedHolder::class],

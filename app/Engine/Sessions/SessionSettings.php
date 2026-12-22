@@ -26,7 +26,7 @@ final readonly class SessionSettings
      * @param  class-string<Driver>  $driver
      * @param  Option<string>  $folderKey  what the source of the working folder calls it
      * @param  bool  $hasDriverTools  whether the driver works with its own tools for files and commands
-     * @param  int  $compactPercent  how full the context gets before the driver compacts it; 0 leaves it to the driver
+     * @param  int  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
      */
     public function __construct(
         public string $driver,
@@ -38,6 +38,6 @@ final readonly class SessionSettings
         public array $mounts = [],
         public bool $hasDriverTools = true,
         public Option $folderKey = new None(),
-        public int $compactPercent = 0,
+        public int $compactWindow = 0,
     ) {}
 }

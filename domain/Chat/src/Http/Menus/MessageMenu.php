@@ -22,7 +22,7 @@ use Domain\Chat\Http\Menus\Actions\EditMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\QuoteMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReactToMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReplyToMessageMenuActionData;
-use Domain\Chat\Support\ChatAccess;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -67,7 +67,7 @@ final readonly class MessageMenu implements LazyMenu
     public function __construct(
         private InboxesApi $inboxes,
         private CurrentActor $current,
-        private ChatAccess $access,
+        private ChatPolicy $policy,
     ) {}
 
     /**
@@ -79,9 +79,7 @@ final readonly class MessageMenu implements LazyMenu
         $named = $this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($request->subject));
 
         return Option::fromValue($named->first())
-            ->filter(fn (MessageHeader $message): bool => $this->access->isOpenTo(
-                $this->inboxes->memberActorIds($message->inboxId),
-            ))
+            ->filter(fn (MessageHeader $message): bool => $this->policy->view($message->inboxId))
             ->map($this->ofMessage(...));
     }
 
@@ -106,7 +104,7 @@ final readonly class MessageMenu implements LazyMenu
      */
     private function ofMessage(MessageHeader $message): MenuData
     {
-        if (! $this->access->mayWrite($message->inboxId)) {
+        if (! $this->policy->write($message->inboxId)) {
             $copy = MenuGroupData::items(self::CLIPBOARD_GROUP, [self::copy()]);
 
             return MenuData::forSubject(self::KEY, $message->id, [$copy])->withTime($message->createdAt);

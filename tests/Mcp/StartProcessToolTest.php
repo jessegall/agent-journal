@@ -55,6 +55,20 @@ final class StartProcessToolTest extends AgentContainerTestCase
         );
     }
 
+    public function test_a_command_that_pipes_or_redirects_its_output_is_refused_and_a_plain_one_is_not(): void
+    {
+        $actorId = $this->workingAgent();
+
+        foreach (['phpunit | tail -5', 'phpunit > /tmp/out.log', 'phpunit 2>&1', 'phpunit | tee out.log'] as $command) {
+            JournalServer::tool(StartProcessTool::class, ['name' => 'tests', 'command' => $command])->assertHasErrors();
+        }
+
+        JournalServer::tool(StartProcessTool::class, ['name' => 'tests', 'command' => "echo 'a | b > c'"])
+            ->assertHasNoErrors();
+
+        $this->assertSame(1, Process::query()->runningInBackground()->forActor($actorId)->count());
+    }
+
     public function test_an_agent_that_runs_nothing_starts_no_process(): void
     {
         $this->workingAgent();

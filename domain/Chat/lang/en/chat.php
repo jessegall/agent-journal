@@ -32,9 +32,9 @@ return [
 
     // ----------[ Agent Compaction ]----------
 
-    'agent_compaction.at' => ':percent% full',
-    'agent_compaction.almost_full' => 'Almost full',
-    'agent_compaction.title' => 'Compacts when',
+    'agent_compaction.auto' => 'Auto',
+    'agent_compaction.title' => 'Compact window',
+    'agent_compaction.window' => ':size',
 
     // ----------[ Agent Chat ]----------
 

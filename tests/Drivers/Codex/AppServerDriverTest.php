@@ -282,7 +282,7 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertTrue(AppServerDriver::worksInAgentContainer());
     }
 
-    public function test_codex_compacts_at_the_percent_of_its_window_once_the_window_is_known(): void
+    public function test_codex_compacts_after_the_window_chosen_and_starts_unsized_without_one(): void
     {
         $launcher = $this->recordedCodex();
         $events = new EventRecorder();
@@ -290,7 +290,7 @@ final class AppServerDriverTest extends EngineTestCase
         $actor = '01JACTORAAAAAAAAAAAAAAAAAA';
 
         $driver
-            ->start(new DriverStartOptions($actor, Model::Luna, 'fake-cwd', 'unused', compactPercent: 60), $events)
+            ->start(new DriverStartOptions($actor, Model::Luna, 'fake-cwd', 'unused'), $events)
             ->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
         $window = $events->contextWindows[0];
@@ -300,8 +300,7 @@ final class AppServerDriverTest extends EngineTestCase
             Model::Luna,
             'fake-cwd',
             'unused',
-            compactPercent: 60,
-            contextWindow: new Some(200_000),
+            compactWindow: 120_000,
         );
 
         $this->assertGreaterThan(100_000, $window);

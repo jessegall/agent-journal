@@ -255,7 +255,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
     public function test_claude_compacts_at_the_percent_the_start_names(): void
     {
-        foreach ([0 => [], 60 => ['60']] as $percent => $given) {
+        foreach ([0 => [], 500_000 => ['500000']] as $window => $given) {
             $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl'));
 
             $start = new DriverStartOptions(
@@ -264,14 +264,14 @@ final class StreamJsonDriverTest extends EngineTestCase
                 '/work',
                 self::SESSION,
                 effort: new Some(Effort::High),
-                compactPercent: $percent,
+                compactWindow: $window,
             );
 
             new StreamJsonDriver($launcher)->start($start, new EventRecorder());
 
             $environment = $launcher->starts[0]->environment;
 
-            $this->assertSame($given, [...$environment->valueOf('CLAUDE_AUTOCOMPACT_PCT_OVERRIDE')]);
+            $this->assertSame($given, [...$environment->valueOf('CLAUDE_CODE_AUTO_COMPACT_WINDOW')]);
         }
     }
 }

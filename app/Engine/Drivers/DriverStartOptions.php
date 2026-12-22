@@ -52,7 +52,7 @@ final readonly class DriverStartOptions
      * @param  Option<string>  $accountId  the account whose login the driver runs with; none for none
      * @param  DriverModel  $model
      * @param  list<Mount>  $mounts  folders the driver's container holds besides its own
-     * @param  int  $compactPercent  how full the context gets before it is compacted; 0 leaves it to the driver
+     * @param  int  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
      * @param  Option<int>  $contextWindow  the tokens the context of the model holds; none while no turn reported it
      * @param  bool  $hasDriverTools  whether the driver has its own tools that change files and run commands
      */
@@ -67,7 +67,7 @@ final readonly class DriverStartOptions
         public Option $accountId = new None(),
         public Option $effort = new None(),
         public Option $resumedSessionId = new None(),
-        public int $compactPercent = 0,
+        public int $compactWindow = 0,
         public Option $contextWindow = new None(),
     ) {
         $this->instructionsFolder = None::create();

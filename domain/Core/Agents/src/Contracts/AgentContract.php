@@ -66,9 +66,9 @@ interface AgentContract extends Actor, ApiRecord
     public DriverEffort $effort { get; }
 
     /**
-     * How full its context gets before it is compacted, in percent; 0 leaves it to its driver.
+     * How many tokens its context holds before it is compacted; 0 leaves it to its driver.
      */
-    public int $compactPercent { get; }
+    public int $compactWindow { get; }
 
     /**
      * The Git branch it works on, as its driver last told it; none outside Git.

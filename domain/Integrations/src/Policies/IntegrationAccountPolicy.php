@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Policies;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Models\User;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -22,7 +23,7 @@ final class IntegrationAccountPolicy
      */
     public function view(Actor $actor, IntegrationAccount $account): bool
     {
-        return $account->actor_id === $actor->actorId();
+        return $account->actor_id === $actor->actorId() || User::ownsJournal($actor->actorId());
     }
 
     /**

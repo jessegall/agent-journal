@@ -16,7 +16,7 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\ChatPinData;
 use Domain\Chat\Http\Menus\Actions\OpenPinMenuActionData;
 use Domain\Chat\Models\ChatPin;
-use Domain\Chat\Support\ChatAccess;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatPinReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Override;
@@ -36,7 +36,7 @@ final readonly class ChatPinMenu implements LazyMenu
     public function __construct(
         private ChatPinReader $pins,
         private InboxesApi $inboxes,
-        private ChatAccess $access,
+        private ChatPolicy $policy,
     ) {}
 
     /**
@@ -66,7 +66,7 @@ final readonly class ChatPinMenu implements LazyMenu
      */
     private function isOpenToViewer(ChatPin $pin): bool
     {
-        return $this->access->isOpenTo($this->inboxes->memberActorIds($pin->inbox_id));
+        return $this->policy->view($pin->inbox_id);
     }
 
     /**

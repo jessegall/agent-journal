@@ -121,7 +121,7 @@ final class ChatOfAnotherUserTest extends EngineTestCase
         $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
         Agent::query()->whereKey($agent->id)->update(['owner_actor_id' => $owner->actorId()]);
         $renaming = ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']);
-        $changing = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactPercent' => 60]);
+        $changing = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 500_000]);
 
         $this->withExceptionHandling()->actingAs($member);
         $this->current()->actAs($member);
@@ -146,7 +146,7 @@ final class ChatOfAnotherUserTest extends EngineTestCase
         $this->domain(InboxesApi::class)->create(label: 'Private', members: [$user, $agentActor]);
 
         $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
-        $change = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactPercent' => 60]);
+        $change = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 500_000]);
 
         $this->post($change)->assertRedirect();
 

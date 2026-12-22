@@ -38,7 +38,7 @@ use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentStatesResolver;
-use Domain\Chat\Support\ChatAccess;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\SubagentReloadSignals;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -72,8 +72,8 @@ trait HasConversation
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
 
-    #[Hidden, FromContainer(ChatAccess::class)]
-    public ChatAccess $access;
+    #[Hidden, FromContainer(ChatPolicy::class)]
+    public ChatPolicy $policy;
 
     #[Hidden, FromContainer(ChatRequest::class)]
     public ChatRequest $chatRequest;
@@ -237,7 +237,7 @@ trait HasConversation
     {
         // Someone who reads along has nothing to choose for the agent.
         return $this->agentBars->agent()
-            ->filter(fn (): bool => $this->access->mayWrite($this->chatRequest->recordId()))
+            ->filter(fn (): bool => $this->policy->write($this->chatRequest->recordId()))
             ->map(static fn (ChatAgentData $agent): ChatAgentMenuData => ChatAgentMenuData::from(['agent' => $agent]));
     }
 
@@ -247,7 +247,7 @@ trait HasConversation
     private function conversationOf(): ChatConversationData
     {
         $inbox = $this->chatRequest->record();
-        $mayWrite = $this->access->mayWrite($inbox->id);
+        $mayWrite = $this->policy->write($inbox->id);
 
         return ChatConversationData::builder()
             ->key($inbox->id)

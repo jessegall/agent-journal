@@ -254,6 +254,14 @@ final class User extends Auth\User implements Actor, EventRaiser
     }
 
     /**
+     * Whether the actor is a user who owns the journal.
+     */
+    public static function ownsJournal(string $actorId): bool
+    {
+        return self::query()->whereKey($actorId)->where('is_owner', true)->exists();
+    }
+
+    /**
      * Refuses a user who does not manage the users.
      */
     private function assertIsOwner(): void

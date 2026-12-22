@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
-use Domain\Chat\Support\ChatAccess;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Override;
@@ -39,9 +39,7 @@ final class UploadRequest extends RecordRequest
      */
     private function isOpenToViewer(UploadContract $upload): bool
     {
-        $memberIds = $this->makeApi(InboxesApi::class)->memberActorIds($upload->inboxId);
-
-        return $this->makeApi(ChatAccess::class)->isOpenTo($memberIds);
+        return $this->makeApi(ChatPolicy::class)->view($upload->inboxId);
     }
 
     /**

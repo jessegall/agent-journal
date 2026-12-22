@@ -20,7 +20,7 @@ final class UpdateAgentData extends CommandData
      * @param  string|Optional  $name
      * @param  string|Optional  $model
      * @param  string|Optional  $effort
-     * @param  int|Optional  $compactPercent  how full the context gets before it is compacted; 0 leaves it to the driver
+     * @param  int|Optional  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
      */
     public function __construct(
         #[Trimmed]
@@ -30,8 +30,8 @@ final class UpdateAgentData extends CommandData
         public readonly string|Optional $model = new Optional(),
         #[Max(16)]
         public readonly string|Optional $effort = new Optional(),
-        #[Between(0, 95)]
-        public readonly int|Optional $compactPercent = new Optional(),
+        #[Between(0, 1_000_000)]
+        public readonly int|Optional $compactWindow = new Optional(),
     ) {}
 
     /**
@@ -41,7 +41,7 @@ final class UpdateAgentData extends CommandData
         string|Optional $name = new Optional(),
         string|Optional $model = new Optional(),
         string|Optional $effort = new Optional(),
-        int|Optional $compactPercent = new Optional(),
+        int|Optional $compactWindow = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Middleware;
 
 use Closure;
-use Domain\Chat\Support\ChatAccess;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,7 +28,7 @@ final readonly class GuardChat
      */
     public const string WRITE = 'write';
 
-    public function __construct(private ChatAccess $access, private InboxesApi $inboxes) {}
+    public function __construct(private ChatPolicy $policy, private InboxesApi $inboxes) {}
 
     /**
      * Lets the request through for a chat the user may see, and one that changes the chat only for a user who takes part.
@@ -42,11 +42,11 @@ final readonly class GuardChat
     {
         $inboxId = (string) $request->route('inbox');
 
-        if (! $this->access->isOpenTo($this->inboxes->memberActorIds($inboxId))) {
+        if (! $this->policy->view($inboxId)) {
             throw new NotFoundHttpException();
         }
 
-        if ($need === self::WRITE && ! $this->access->mayWrite($inboxId)) {
+        if ($need === self::WRITE && ! $this->policy->write($inboxId)) {
             throw new AccessDeniedHttpException(__('chat.access.reads_along'));
         }
 

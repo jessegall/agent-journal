@@ -10,7 +10,7 @@ use App\Http\Requests\RecordRequest;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Http\Requests\Concerns\ReadsFileEditKeys;
-use Domain\Chat\Support\ChatAccess;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatInboxReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -154,7 +154,7 @@ final class ChatRequest extends RecordRequest
      */
     private function isOpenToViewer(InboxContract $inbox): bool
     {
-        return $this->makeApi(ChatAccess::class)->isOpenTo($inbox->memberActorIds());
+        return $this->makeApi(ChatPolicy::class)->view($inbox->id);
     }
 
     /**

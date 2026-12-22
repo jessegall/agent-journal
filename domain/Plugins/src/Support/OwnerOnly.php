@@ -18,7 +18,7 @@ final readonly class OwnerOnly
      */
     public static function assert(Actor $actor): void
     {
-        if (! User::query()->whereKey($actor->actorId())->where('is_owner', true)->exists()) {
+        if (! User::ownsJournal($actor->actorId())) {
             throw PluginRefused::notOwner();
         }
     }

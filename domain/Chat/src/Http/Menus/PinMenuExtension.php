@@ -15,7 +15,7 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Data\ChatActionsData;
 use Domain\Chat\Data\RecordCardData;
-use Domain\Chat\Support\ChatAccess;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\RecordCardRegistry;
 use Illuminate\Http\Request;
 use Override;
@@ -34,7 +34,7 @@ final readonly class PinMenuExtension implements MenuExtension
     public function __construct(
         private Request $request,
         private RecordCardRegistry $cards,
-        private ChatAccess $access,
+        private ChatPolicy $policy,
     ) {}
 
     /**
@@ -63,7 +63,7 @@ final readonly class PinMenuExtension implements MenuExtension
     {
         $inboxId = Option::fromValue((string) $this->request->route(self::CHAT_PARAMETER));
 
-        return $inboxId->filter($this->access->mayWrite(...));
+        return $inboxId->filter($this->policy->write(...));
     }
 
     /**

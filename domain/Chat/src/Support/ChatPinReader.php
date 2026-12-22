@@ -11,6 +11,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\ChatPinData;
 use Domain\Chat\Dto\PinDestination;
 use Domain\Chat\Models\ChatPin;
+use Domain\Chat\Policies\ChatPolicy;
 use Illuminate\Support\Collection;
 
 /**
@@ -22,7 +23,7 @@ final readonly class ChatPinReader
         private PinDestinationReader $destinations,
         private ActorNameReader $names,
         private CurrentActor $current,
-        private ChatAccess $access,
+        private ChatPolicy $policy,
     ) {}
 
     /**
@@ -76,7 +77,7 @@ final readonly class ChatPinReader
     {
         $destinations = $pins->map(static fn (ChatPin $pin): PinDestination => $pin->opened())->values()->all();
         $shown = $this->destinations->shownIn($inboxId, $destinations);
-        $mayClose = $this->access->mayWrite($inboxId);
+        $mayClose = $this->policy->write($inboxId);
         $names = $this->authorNamesOf($pins);
         $items = [];
 

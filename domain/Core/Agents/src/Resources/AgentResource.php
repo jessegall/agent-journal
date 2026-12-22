@@ -47,7 +47,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  Option<SubagentType>  $subagentType
      * @param  Option<string>  $originSubject
      * @param  Option<string>  $nativeKey
-     * @param  int  $compactPercent  how full its context gets before it is compacted; 0 leaves it to its driver
+     * @param  int  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
      * @param  Option<string>  $branch  the Git branch it works on; none outside Git
      * @param  Option<string>  $role  what it is there for, such as Code reviewer
      * @param  bool  $isDismissed
@@ -74,7 +74,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly Option $subagentType,
         public readonly Option $originSubject,
         public readonly Option $nativeKey,
-        public readonly int $compactPercent,
+        public readonly int $compactWindow,
         public readonly Option $branch,
         public readonly Option $role,
         public readonly bool $isDismissed,

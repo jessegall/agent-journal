@@ -42,9 +42,9 @@ final readonly class StreamJsonDriver implements Driver
     ];
 
     /**
-     * The environment variable that names the percent at which Claude compacts; it only ever compacts sooner by it.
+     * The environment variable that names after how many tokens Claude compacts its context.
      */
-    private const string COMPACT_VARIABLE = 'CLAUDE_AUTOCOMPACT_PCT_OVERRIDE';
+    private const string COMPACT_VARIABLE = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW';
 
     public function __construct(private DriverLauncher $launcher) {}
 
@@ -67,16 +67,16 @@ final readonly class StreamJsonDriver implements Driver
     }
 
     /**
-     * The start with how full the context gets before Claude compacts it, when the start names that.
+     * The start with how many tokens the context holds before Claude compacts it, when the start names that.
      */
     private static function compactingStartOf(DriverStartOptions $start): DriverStartOptions
     {
-        if ($start->compactPercent === 0) {
+        if ($start->compactWindow === 0) {
             return $start;
         }
 
         return $start->withEnvironment(
-            new EnvironmentVariableBag()->with(self::COMPACT_VARIABLE, (string) $start->compactPercent),
+            new EnvironmentVariableBag()->with(self::COMPACT_VARIABLE, (string) $start->compactWindow),
         );
     }
 

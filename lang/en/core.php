@@ -60,6 +60,7 @@ return [
 
     // ----------[ Attributes ]----------
 
+    'attributes.plain_command.validate' => 'Run the command plain, without a pipe, a redirect or tee: its whole output is the process\'s, and processes_read gives it in parts.',
     'attributes.without_key.validate' => 'This looks like a key. Take it out and save it as a secret.',
 
     // ----------[ Child Pages ]----------

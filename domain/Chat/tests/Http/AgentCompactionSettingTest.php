@@ -17,19 +17,19 @@ final class AgentCompactionSettingTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    public function test_an_agent_is_compacted_at_the_percent_chosen_in_its_menu(): void
+    public function test_an_agent_compacts_after_the_window_chosen_in_its_menu(): void
     {
         $this->actor();
 
         $actorId = $this->agentActor()->actorId();
         $choices = $this->choicesOf($actorId);
 
-        $this->assertSame([true, false, false, false, false], array_column($choices, 'isCurrent'));
+        $this->assertSame([true, false, false, false, false, false, false, false], array_column($choices, 'isCurrent'));
 
         $this->from('/chats')->post($choices[2]->action->href->get())->assertRedirect('/chats');
 
-        $this->assertDatabaseHas('agents', ['actor_id' => $actorId, 'compact_percent' => 60]);
-        $this->assertSame([false, false, true, false, false], array_column($this->choicesOf($actorId), 'isCurrent'));
+        $this->assertDatabaseHas('agents', ['actor_id' => $actorId, 'compact_window' => 500000]);
+        $this->assertSame([false, false, true, false, false, false, false, false], array_column($this->choicesOf($actorId), 'isCurrent'));
     }
 
     /**

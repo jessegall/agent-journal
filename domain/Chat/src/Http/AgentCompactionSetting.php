@@ -22,9 +22,9 @@ use Override;
 final readonly class AgentCompactionSetting implements AgentMenuSetting
 {
     /**
-     * The percents to choose from; 0 leaves it to the agent's driver.
+     * The windows to choose from, in tokens, as Claude Code offers them; 0 leaves it to the agent's driver.
      */
-    private const array PERCENTS = [0, 50, 60, 70, 80];
+    private const array WINDOWS = [0, 400_000, 500_000, 600_000, 700_000, 800_000, 900_000, 1_000_000];
 
     /**
      * {@inheritDoc}
@@ -36,7 +36,7 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
             return None::create();
         }
 
-        $choices = array_map(self::choiceOf($agent, ?), self::PERCENTS);
+        $choices = array_map(self::choiceOf($agent, ?), self::WINDOWS);
 
         return new Some(ReaderSettingData::from([
             'title' => __('chat.agent_compaction.title'),
@@ -45,16 +45,24 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
     }
 
     /**
-     * The choice that has the agent compacted at the percent.
+     * The choice that has the agent compact its context after the window, in tokens.
      */
-    private static function choiceOf(AgentContract $agent, int $percent): ReaderChoiceData
+    private static function choiceOf(AgentContract $agent, int $window): ReaderChoiceData
     {
-        $label = $percent === 0
-            ? __('chat.agent_compaction.almost_full')
-            : __('chat.agent_compaction.at', ['percent' => $percent]);
+        $label = $window === 0
+            ? __('chat.agent_compaction.auto')
+            : __('chat.agent_compaction.window', ['size' => self::sizeOf($window)]);
 
-        $action = PageActionData::ofCommand($label, UpdateAgentCommand::class, $agent->id, ['compactPercent' => $percent]);
+        $action = PageActionData::ofCommand($label, UpdateAgentCommand::class, $agent->id, ['compactWindow' => $window]);
 
-        return ReaderChoiceData::ofAction($action, $agent->compactPercent === $percent);
+        return ReaderChoiceData::ofAction($action, $agent->compactWindow === $window);
+    }
+
+    /**
+     * The window in the words Claude Code uses: 400k, 1M.
+     */
+    private static function sizeOf(int $window): string
+    {
+        return $window >= 1_000_000 ? intdiv($window, 1_000_000).'M' : intdiv($window, 1_000).'k';
     }
 }

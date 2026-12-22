@@ -11,6 +11,7 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Tasks\Enums\TaskNews;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -26,11 +27,14 @@ final readonly class TellHolder implements Job
     ) {}
 
     /**
-     * Tells it, unless it did so itself, is a user, or has the task no longer to do.
+     * Tells it, unless it did so itself, is a user, has the task no longer to do, or works on another task now: then it
+     * hears of this one when that ends.
      */
     public function handle(AgentsApi $agents, ActorNameReader $names): void
     {
-        if ($this->holderId === $this->causerId) {
+        $isBusy = Task::query()->heldBy($this->holderId)->withStatuses(TaskStatus::Started)->whereKeyNot($this->taskId)->exists();
+
+        if ($this->holderId === $this->causerId || $isBusy) {
             return;
         }
 

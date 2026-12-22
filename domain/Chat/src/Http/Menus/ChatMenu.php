@@ -14,7 +14,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\ChatActionsData;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
-use Domain\Chat\Support\ChatAccess;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatPreferences;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -33,7 +33,7 @@ final readonly class ChatMenu implements LazyMenu
      */
     public const string KEY = 'chat.chat';
 
-    public function __construct(private InboxesApi $inboxes, private ChatAccess $access) {}
+    public function __construct(private InboxesApi $inboxes, private ChatPolicy $policy) {}
 
     /**
      * {@inheritDoc}
@@ -45,7 +45,7 @@ final readonly class ChatMenu implements LazyMenu
 
         return Option::fromValue(
             $this->inboxes->findMany($filters->only($request->subject))->first(),
-        )->filter(fn (InboxContract $chat): bool => $this->access->isOpenTo($chat->memberActorIds()))->map($this->menuOf(?, $request->actor));
+        )->filter(fn (InboxContract $chat): bool => $this->policy->view($chat->id))->map($this->menuOf(?, $request->actor));
     }
 
     /**
@@ -58,7 +58,7 @@ final readonly class ChatMenu implements LazyMenu
         $isPinned = $preferences?->isPinned() ?? false;
         $tabs = ChatActionsData::tabActionsOf($chat, $isPinned);
 
-        if (! $this->access->mayWrite($chat->id)) {
+        if (! $this->policy->write($chat->id)) {
             return MenuData::forSubject(self::KEY, $chat->id, [
                 MenuGroupData::ofActions('related', ChatActionsData::forReader($chat, $isFavorite)->actions),
                 MenuGroupData::items('tab', $tabs),

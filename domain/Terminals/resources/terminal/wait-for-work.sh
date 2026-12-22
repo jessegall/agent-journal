@@ -144,13 +144,41 @@ stop_processes() {
     return 0
 }
 
-# Ends the process and every process under it, the deepest first.
+# Ends the process and every process under it: all of them are named first, so none escapes when its parent ends, asked
+# to stop, and killed when still there after a short while.
 end_tree() {
+    local pids pid tries
+    pids=$(tree_of "$1")
+    for pid in $pids; do
+        kill -TERM "$pid" 2> /dev/null
+    done
+    tries=0
+    while [ "$tries" -lt 10 ] && any_alive $pids; do
+        sleep 0.3
+        tries=$(( tries + 1 ))
+    done
+    for pid in $pids; do
+        kill -KILL "$pid" 2> /dev/null
+    done
+    return 0
+}
+
+# The process and every process under it, the deepest first.
+tree_of() {
     local child
     for child in $(pgrep -P "$1" 2> /dev/null); do
-        end_tree "$child"
+        tree_of "$child"
     done
-    kill -TERM "$1" 2> /dev/null
+    printf '%s\n' "$1"
+}
+
+# Whether one of the processes still runs.
+any_alive() {
+    local pid
+    for pid in "$@"; do
+        kill -0 "$pid" 2> /dev/null && return 0
+    done
+    return 1
 }
 
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.

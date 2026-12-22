@@ -8,7 +8,7 @@ use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Models\DockItem;
-use Domain\Chat\Support\ChatAccess;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\Request;
 use Override;
@@ -30,7 +30,7 @@ final readonly class FloatingDockItemsResolver implements PageResolver
         private Request $request,
         private DockItemCardReader $itemCards,
         private InboxesApi $inboxes,
-        private ChatAccess $access,
+        private ChatPolicy $policy,
     ) {}
 
     /**
@@ -51,7 +51,7 @@ final readonly class FloatingDockItemsResolver implements PageResolver
      */
     private function isOpenToViewer(DockItem $item): bool
     {
-        return $this->access->isOpenTo($this->inboxes->memberActorIds($item->inbox_id));
+        return $this->policy->view($item->inbox_id);
     }
 
     /**

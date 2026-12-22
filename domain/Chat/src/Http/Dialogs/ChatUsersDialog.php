@@ -13,7 +13,7 @@ use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
 use App\Models\User;
 use Domain\Chat\Data\ChatUsersData;
-use Domain\Chat\Support\ChatAccess;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
@@ -33,7 +33,7 @@ final readonly class ChatUsersDialog implements PageDialog
     public function __construct(
         private DialogRequest $request,
         private InboxesApi $inboxes,
-        private ChatAccess $access,
+        private ChatPolicy $policy,
         private CurrentActor $current,
     ) {}
 
@@ -45,7 +45,7 @@ final readonly class ChatUsersDialog implements PageDialog
     {
         $chatId = $this->request->recordId();
 
-        if (! $this->access->mayWrite($chatId)) {
+        if (! $this->policy->write($chatId)) {
             throw new NotFoundHttpException();
         }
 
