@@ -22,6 +22,7 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\DriverRunShownChanged;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
@@ -46,6 +47,39 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertSame([1, 2], [$first->number, $second->number]);
         $this->assertSame(['UserPromptSubmit', 'Stop'], [$first->event, $second->event]);
         $this->assertRaisedTimes(HookCalled::class, 2);
+    }
+
+    public function test_a_turn_s_start_and_end_change_what_shows_of_the_agent(): void
+    {
+        $runId = $this->startRun();
+
+        $this->recordEvents();
+
+        $this->record($runId, 'UserPromptSubmit');
+        $this->record($runId, 'Stop');
+
+        $this->assertRaisedTimes(DriverRunShownChanged::class, 2);
+    }
+
+    public function test_a_plain_tool_use_does_not_change_what_shows_of_the_agent(): void
+    {
+        $runId = $this->startRun();
+
+        $this->recordEvents();
+
+        $call = new HookCall(
+            'PostToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+
+        $this->assertRaisedTimes(HookCalled::class, 1);
+        $this->assertNotRaised(DriverRunShownChanged::class);
     }
 
     public function test_the_event_of_a_call_that_may_hold_a_key_carries_nothing_of_it(): void

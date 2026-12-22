@@ -8,7 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
@@ -76,7 +76,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         MessageEvent::class,
         ChatEvent::class,
         ChatPreferenceEvent::class,
-        DriverRunEvent::class,
+        DriverRunShownEvent::class,
     ];
 
     #[Hidden, FromContainer(ChatAgentReader::class)]

@@ -12,7 +12,7 @@ use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
@@ -119,7 +119,7 @@ final class ChatNewPage extends PageObject implements Screen
         get => DataResolver::liveReadOf($this->formOf(...), [
             ...$this->projectChoices->reloadSignals(),
             LinkEvent::class,
-            DriverRunEvent::class,
+            DriverRunShownEvent::class,
         ]);
     }
 

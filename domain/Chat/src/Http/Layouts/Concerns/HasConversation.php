@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Records\Contracts\MomentEvent;
-use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Screens\Attributes\KeptValue;
@@ -83,7 +83,7 @@ trait HasConversation
     #[KeptValue('inbox')]
     #[DataResolver(ChatAgentBarDataResolver::class, reloadSignals: [
         ChatEvent::class,
-        DriverRunEvent::class,
+        DriverRunShownEvent::class,
         AgentWaitEvent::class,
         PresenceEvent::class,
         AgentStartEvent::class,
@@ -147,7 +147,7 @@ trait HasConversation
     #[KeptValue('inbox')]
     #[DataCollectionOf(AgentMessageStateData::class)]
     #[TypeScriptType('list<'.AgentMessageStateData::class.'>')]
-    #[DataResolver(AgentMessageStatesResolver::class, reloadSignals: [DriverRunEvent::class, MessageEvent::class])]
+    #[DataResolver(AgentMessageStatesResolver::class, reloadSignals: [DriverRunShownEvent::class, MessageEvent::class])]
     public LiveProp|array $agentMessageStates;
 
     /**
@@ -182,7 +182,7 @@ trait HasConversation
      */
     #[KeptValue('inbox')]
     #[TypeScriptType(Option::class.'<'.ChatAgentTextData::class.'>')]
-    #[DataResolver(ChatAgentTextResolver::class, reloadSignals: [DriverRunEvent::class])]
+    #[DataResolver(ChatAgentTextResolver::class, reloadSignals: [DriverRunShownEvent::class])]
     public LiveProp|Option $agentText;
 
     /**
@@ -211,7 +211,7 @@ trait HasConversation
         get => DataResolver::liveReadOf($this->agentMenuOf(...), [
             AgentEvent::class,
             ChatEvent::class,
-            DriverRunEvent::class,
+            DriverRunShownEvent::class,
         ]);
     }
 

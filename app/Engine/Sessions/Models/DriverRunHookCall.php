@@ -18,6 +18,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCallData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
+use App\Engine\Sessions\Events\DriverRunShownChanged;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunHookCallRelationApi;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
@@ -141,6 +142,10 @@ final class DriverRunHookCall extends ChildModel
             isMovedToBackground: $call->isMovedToBackground(),
             backgroundEnds: $call->backgroundEnds(),
         ));
+
+        if (self::changesWhatShows($call)) {
+            $hookCall->raise(new DriverRunShownChanged($run->id, $run->actor_id, $run->subject));
+        }
 
         return $hookCall;
     }
@@ -473,5 +478,20 @@ final class DriverRunHookCall extends ChildModel
             ->whereIn('decision', [HookDecision::Allow, HookDecision::Neutral])
             ->whereNotExists(self::finishOfSameCall(...))
             ->orderBy('number');
+    }
+
+    /**
+     * Whether the call changes what shows of the agent: anything but using a tool, or a tool use that reports usage,
+     * starts or asks a subagent, or moves work to the background.
+     */
+    private static function changesWhatShows(HookCall $call): bool
+    {
+        $isToolUse = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
+
+        return ! $isToolUse
+            || $call->usageReport()->isDefined()
+            || $call->isSubagentTool()
+            || $call->isSubagentRequest()
+            || $call->isMovedToBackground();
     }
 }

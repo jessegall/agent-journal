@@ -11,7 +11,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 /**
  * A driver run's turn started: its agent works for the subject until the run ends.
  */
-final readonly class DriverRunStarted implements DriverRunEvent
+final readonly class DriverRunStarted implements DriverRunShownEvent
 {
     /**
      * @param  string  $runId
