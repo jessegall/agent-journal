@@ -30,7 +30,8 @@ final class PluginsDomainTest extends EngineTestCase
 
         $this->app->forgetInstance(DomainRegistry::class);
 
-        $running = array_map(static fn (Domain $domain): string => $domain::class, $this->app->make(DomainRegistry::class)->domains());
+        $domains = $this->app->make(DomainRegistry::class)->domains();
+        $running = array_map(static fn (Domain $domain): string => $domain::class, $domains);
 
         $this->assertNotContains(PluginsDomain::class, $running);
         $this->assertNotSame([], $running);
