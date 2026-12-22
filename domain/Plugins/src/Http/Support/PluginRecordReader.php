@@ -149,7 +149,7 @@ final readonly class PluginRecordReader
     {
         $reviewHref = route('plugins.releases.show', [$release->plugin_id, $release->id]);
         $revokeHref = ReaderActionAddress::of(RevokePluginReleaseCommand::class, $release->plugin_id, [
-            'releaseId' => $release->id,
+            'release' => $release->id,
             'notice' => __('plugins.states.revoked'),
         ]);
 

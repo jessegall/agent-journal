@@ -33,7 +33,7 @@ final readonly class PluginSwitches
     {
         if ($choice->state === ProjectPluginState::On) {
             return new Some(ReaderActionAddress::of(SwitchPluginOffCommand::class, $plugin->id, [
-                'projectId' => $project->id,
+                'project' => $project->id,
                 'seenRevision' => $choice->grant_revision,
                 ...ReaderActionAddress::QUIET,
             ]));
@@ -44,7 +44,7 @@ final readonly class PluginSwitches
                 ->map(static fn (ProjectCheckoutContract $checkout): string => self::onAddress(
                     $choice,
                     $release,
-                    ['checkoutId' => $checkout->id],
+                    ['checkout' => $checkout->id],
                 )),
         );
     }
@@ -58,8 +58,8 @@ final readonly class PluginSwitches
     public static function onAddress(ProjectPlugin $choice, PluginRelease $release, array $values = []): string
     {
         return ReaderActionAddress::of(SwitchPluginOnCommand::class, $choice->plugin_id, [
-            'releaseId' => $release->id,
-            'projectId' => $choice->project_id,
+            'release' => $release->id,
+            'project' => $choice->project_id,
             'seenRevision' => $choice->grant_revision,
             ...$values,
             ...ReaderActionAddress::QUIET,

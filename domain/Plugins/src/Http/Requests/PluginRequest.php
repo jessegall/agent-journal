@@ -34,6 +34,17 @@ final class PluginRequest extends RecordRequest
     }
 
     /**
+     * The id of the project the address names; not found when the plugin was never on for it.
+     */
+    public function chosenProjectId(): string
+    {
+        return $this->record()->projectPlugins()
+            ->where('project_id', (string) $this->route('project'))
+            ->firstOrFail()
+            ->project_id;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

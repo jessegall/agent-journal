@@ -17,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginReviewData extends JournalData
 {
     /**
+     * @param  list<PluginFactData>  $origin  the address, tag or branch and exact commit an approval counts for
      * @param  list<PluginFactData>  $settings
      * @param  Option<PluginApprovalData>  $approval  none for a release that is no longer waiting
      */
@@ -25,6 +26,8 @@ final class PluginReviewData extends JournalData
         public readonly string $version,
         public readonly string $source,
         public readonly string $place,
+        #[DataCollectionOf(PluginFactData::class)]
+        public readonly array $origin,
         public readonly StateLabelData $state,
         public readonly PluginContentsData $contents,
         #[DataCollectionOf(PluginFactData::class)]

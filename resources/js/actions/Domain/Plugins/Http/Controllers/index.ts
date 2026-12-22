@@ -1,0 +1,15 @@
+import StagePluginReleaseController from './StagePluginReleaseController'
+import ApprovePluginReleaseController from './ApprovePluginReleaseController'
+import UpdateProjectPluginSettingsController from './UpdateProjectPluginSettingsController'
+import StartPluginCheckController from './StartPluginCheckController'
+import RetryPluginCheckController from './RetryPluginCheckController'
+
+const Controllers = {
+    StagePluginReleaseController: Object.assign(StagePluginReleaseController, StagePluginReleaseController),
+    ApprovePluginReleaseController: Object.assign(ApprovePluginReleaseController, ApprovePluginReleaseController),
+    UpdateProjectPluginSettingsController: Object.assign(UpdateProjectPluginSettingsController, UpdateProjectPluginSettingsController),
+    StartPluginCheckController: Object.assign(StartPluginCheckController, StartPluginCheckController),
+    RetryPluginCheckController: Object.assign(RetryPluginCheckController, RetryPluginCheckController),
+}
+
+export default Controllers

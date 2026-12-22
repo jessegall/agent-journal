@@ -148,7 +148,7 @@ final readonly class ProjectPluginReader
                     'name' => $earlier->version,
                     'line' => __('plugins.values.previous'),
                     'href' => ReaderActionAddress::of(RestoreProjectPluginCommand::class, $choice->plugin_id, [
-                        'projectPluginId' => $choice->id,
+                        'projectPlugin' => $choice->id,
                         'seenRevision' => $choice->grant_revision,
                         'notice' => __('plugins.notices.restored', ['version' => $earlier->version]),
                     ]),
@@ -180,7 +180,7 @@ final readonly class ProjectPluginReader
                     UpdateProjectPluginAccessCommand::class,
                     $choice->plugin_id,
                     [
-                        'projectPluginId' => $choice->id,
+                        'projectPlugin' => $choice->id,
                         'seenRevision' => $choice->grant_revision,
                         ...ReaderActionAddress::QUIET,
                     ],

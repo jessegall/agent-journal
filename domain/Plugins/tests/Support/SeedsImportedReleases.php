@@ -31,13 +31,12 @@ trait SeedsImportedReleases
      */
     private const string IMPORTED_KEY = 'imported';
 
-    private string $importsRoot;
+    protected string $importsRoot;
 
     /**
-     * Points the releases and imports folders at a new temporary folder and signs in an owner of the journal; every
-     * project found belongs to the owner given.
+     * Points the releases and imports folders at a new temporary folder.
      */
-    private function useImportedReleases(string $projectOwnerId): void
+    protected function useImportFolders(): void
     {
         $this->importsRoot = sys_get_temp_dir().'/plugin-imports-'.Str::random(8);
 
@@ -45,6 +44,14 @@ trait SeedsImportedReleases
             'plugins.releases_folder' => "{$this->importsRoot}/releases",
             'plugins.imports_folder' => "{$this->importsRoot}/imports",
         ]);
+    }
+
+    /**
+     * Uses temporary folders, and has every project found belong to the owner given.
+     */
+    protected function useImportedReleases(string $projectOwnerId): void
+    {
+        $this->useImportFolders();
 
         $project = $this->createStub(ProjectContract::class);
         $project->method(PropertyHook::get('actorId'))->willReturn($projectOwnerId);
@@ -58,7 +65,7 @@ trait SeedsImportedReleases
     /**
      * Removes the temporary folder.
      */
-    private function forgetImportedReleases(): void
+    protected function forgetImportedReleases(): void
     {
         new Filesystem()->deleteDirectory($this->importsRoot);
     }
@@ -66,7 +73,7 @@ trait SeedsImportedReleases
     /**
      * A user who owns the journal.
      */
-    private function journalOwner(): User
+    protected function journalOwner(): User
     {
         $owner = $this->newActor();
 
@@ -81,10 +88,28 @@ trait SeedsImportedReleases
      * @param  list<string>  $permissions
      * @param  array<string, mixed>  $fields  more fields of the manifest, such as checks or settings
      */
-    private function approvedImport(
+    protected function approvedImport(
         User $owner,
         string $version,
         array $permissions,
+        array $fields = [],
+    ): PluginReleaseResource {
+        return $this->asActor($owner, function () use ($version, $permissions, $fields): PluginReleaseResource {
+            $staged = $this->stagedImport($version, $permissions, $fields);
+
+            return $this->dispatch(new ApprovePluginReleaseCommand($staged->pluginId, $staged->id, $staged->digest));
+        });
+    }
+
+    /**
+     * The release of the version as the acting owner stages it, not yet approved.
+     *
+     * @param  list<string>  $permissions
+     * @param  array<string, mixed>  $fields
+     */
+    protected function stagedImport(
+        string $version,
+        array $permissions = ['project.read'],
         array $fields = [],
     ): PluginReleaseResource {
         $folder = "{$this->importsRoot}/imports/{$version}";
@@ -105,17 +130,13 @@ trait SeedsImportedReleases
 
         $source = StagePluginReleaseData::new(PluginSourceType::Folder, $version);
 
-        return $this->asActor($owner, function () use ($source): PluginReleaseResource {
-            $staged = $this->dispatch(new StagePluginReleaseCommand($source));
-
-            return $this->dispatch(new ApprovePluginReleaseCommand($staged->pluginId, $staged->id, $staged->digest));
-        });
+        return $this->dispatch(new StagePluginReleaseCommand($source));
     }
 
     /**
      * The release switched on by the owner for the project in its checkout.
      */
-    private function switchedOn(User $owner, PluginReleaseResource $release, string $projectId): ProjectPluginResource
+    protected function switchedOn(User $owner, PluginReleaseResource $release, string $projectId): ProjectPluginResource
     {
         $checkoutId = strtoupper((string) Str::ulid());
 

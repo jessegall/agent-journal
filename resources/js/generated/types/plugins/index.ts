@@ -105,6 +105,7 @@ readonly details: PluginFactData[],
 export type PluginCoverageData = {
 readonly checked: string[],
 readonly missed: number,
+readonly missedFiles: number,
 readonly skipped: PluginSkippedRuleData[],
 readonly leftOut: PluginSkippedRuleData[],
 };
@@ -246,6 +247,7 @@ readonly name: string,
 readonly version: string,
 readonly source: string,
 readonly place: string,
+readonly origin: PluginFactData[],
 readonly state: StateLabelData,
 readonly contents: PluginContentsData,
 readonly settings: PluginFactData[],
@@ -301,8 +303,8 @@ readonly actions: PluginRunActionsData,
 };
 export type PluginRunTimesData = {
 readonly queuedAt: string,
-readonly startedAt: undefined | null,
-readonly endedAt: undefined | null,
+readonly startedAt: string | null,
+readonly endedAt: string | null,
 };
 export type PluginSettingData = {
 readonly key: string,

@@ -49,7 +49,9 @@ function approve(): void {
     <PluginPage>
         <template #bar>
             <PluginBar :steps="breadcrumbs" :title="title" at="review">
-                <GhostButton :href="breadcrumbs[0]?.href">{{ translate("plugins.frontend.review.cancel") }}</GhostButton>
+                <GhostButton :href="breadcrumbs[0]?.href">
+                    {{ translate("plugins.frontend.review.cancel") }}
+                </GhostButton>
                 <template v-if="review.approval">
                     <PrimaryButton :pending="form.processing" data-plugin-approve @click="approve">
                         {{ translate("plugins.frontend.review.approve") }}
@@ -65,6 +67,9 @@ function approve(): void {
                 <PluginChecks :checks="review.contents.checks" />
             </template>
             <template #side>
+                <PluginSection :title="translate('plugins.frontend.review.origin')">
+                    <PluginFacts :facts="review.origin" code class="mt-1" />
+                </PluginSection>
                 <PluginSkills :skills="review.contents.skills" />
                 <template v-if="review.settings.length > 0">
                     <PluginSection

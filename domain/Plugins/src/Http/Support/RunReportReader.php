@@ -20,6 +20,11 @@ use Illuminate\Support\Collection;
  */
 final readonly class RunReportReader
 {
+    /**
+     * The reason of a rule that stopped, which left it unjudged although it meant to look.
+     */
+    private const string RULE_STOPPED = 'rule-failed';
+
     public function __construct(private CheckWords $words) {}
 
     /**
@@ -66,7 +71,9 @@ final readonly class RunReportReader
         }
 
         [$skipped, $leftOut] = new Collection($rows)
-            ->partition(static fn (array $row): bool => self::textOf($row, 'file') !== '');
+            ->partition(static fn (array $row): bool => self::textOf($row, 'file') !== ''
+                || self::textOf($row, 'reason') === self::RULE_STOPPED);
+        $files = $skipped->filter(static fn (array $row): bool => self::textOf($row, 'rule') === '');
         $missed = $skipped
             ->map(static fn (array $row): string => self::textOf($row, 'rule'))
             ->filter()
@@ -76,6 +83,7 @@ final readonly class RunReportReader
         return new Some(PluginCoverageData::from([
             'checked' => array_map($this->words->rule(...), $whole),
             'missed' => $missed->count(),
+            'missedFiles' => $files->count(),
             'skipped' => $skipped->map($this->skippedOf(...))->values()->all(),
             'leftOut' => $leftOut->map($this->skippedOf(...))->values()->all(),
         ]));

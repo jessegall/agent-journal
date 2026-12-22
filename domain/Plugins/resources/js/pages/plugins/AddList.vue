@@ -18,6 +18,8 @@ import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 const props = defineProps<Required<PluginAddListPage>>();
 
+const SCHEME = "https://";
+
 // ----------[ State ]----------
 
 const typed = ref(props.address);
@@ -36,7 +38,7 @@ const count = computed(() => (props.address === "" ? undefined : props.listing.o
 
 function read(): void {
     router.get(
-        window.location.pathname,
+        props.ways.find((way) => way.isChosen)?.href ?? "",
         { address: typed.value.trim() },
         {
             preserveState: true,
@@ -62,7 +64,7 @@ function read(): void {
                     v-model="typed"
                     size="lg"
                     class="flex-1"
-                    placeholder="https://"
+                    :placeholder="SCHEME"
                     :aria-label="translate('plugins.frontend.add_list.address')"
                 />
                 <SecondaryButton type="submit" size="large" :pending="isReading">

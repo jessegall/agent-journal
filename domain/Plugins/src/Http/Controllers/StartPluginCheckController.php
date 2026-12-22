@@ -24,10 +24,12 @@ final readonly class StartPluginCheckController
     /**
      * Opens the run that was queued.
      */
-    public function __invoke(PluginRequest $request, string $plugin, string $project): RedirectResponse
+    public function __invoke(PluginRequest $request): RedirectResponse
     {
-        $run = $this->commands->dispatch(new StartPluginCheckCommand($plugin, $project));
+        $command = new StartPluginCheckCommand($request->recordId(), $request->chosenProjectId());
 
-        return $this->redirect->route('plugins.checks.show', [$plugin, $run->id]);
+        $run = $this->commands->dispatch($command);
+
+        return $this->redirect->route('plugins.checks.show', [$run->pluginId, $run->id]);
     }
 }

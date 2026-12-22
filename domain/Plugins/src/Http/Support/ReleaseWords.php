@@ -89,6 +89,20 @@ final readonly class ReleaseWords
     }
 
     /**
+     * The address or name the release came from, with the tag or branch and the exact commit of a repository.
+     *
+     * @return list<PluginFactData>
+     */
+    public static function originOf(PluginRelease $release): array
+    {
+        return [
+            ...PluginFactData::listOf(__('plugins.facts.source'), [$release->source_location]),
+            ...PluginFactData::listOf(__('plugins.facts.revision'), $release->source_revision),
+            ...PluginFactData::listOf(__('plugins.facts.commit'), $release->commit),
+        ];
+    }
+
+    /**
      * Where the release came from, its exact copy and its files.
      *
      * @param  list<string>  $files
@@ -97,10 +111,8 @@ final readonly class ReleaseWords
     private static function detailsOf(PluginRelease $release, array $files): array
     {
         return [
-            ...PluginFactData::listOf(__('plugins.facts.source'), [$release->source_location]),
+            ...self::originOf($release),
             ...PluginFactData::listOf(__('plugins.facts.digest'), [$release->digest]),
-            ...PluginFactData::listOf(__('plugins.facts.commit'), $release->commit),
-            ...PluginFactData::listOf(__('plugins.facts.revision'), $release->source_revision),
             ...PluginFactData::listOf(__('plugins.facts.files'), $files),
         ];
     }

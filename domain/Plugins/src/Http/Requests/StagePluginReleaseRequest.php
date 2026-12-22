@@ -25,8 +25,14 @@ final class StagePluginReleaseRequest extends FormRequest
         return [
             'source' => ['required', Rule::enum(PluginSourceType::class)],
             'location' => ['required', 'string', 'max:380'],
-            'revision' => ['nullable', 'string', 'max:120', 'regex:/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/'],
-            'commit' => ['nullable', 'required_if:source,git', 'string', 'regex:/^[0-9a-f]{40}$/'],
+            'revision' => [
+                'nullable',
+                Rule::requiredIf($this->isGitWithoutCommit(...)),
+                'string',
+                'max:120',
+                'regex:/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/',
+            ],
+            'commit' => ['nullable', 'string', 'regex:/^[0-9a-f]{40}$/'],
         ];
     }
 
@@ -40,8 +46,8 @@ final class StagePluginReleaseRequest extends FormRequest
     {
         return [
             'location.required' => __('plugins.add.location_needed'),
+            'revision.required' => __('plugins.add.revision_needed'),
             'revision.regex' => __('plugins.add.revision_form'),
-            'commit.required_if' => __('plugins.add.commit_needed'),
             'commit.regex' => __('plugins.add.commit_form'),
         ];
     }
@@ -52,5 +58,13 @@ final class StagePluginReleaseRequest extends FormRequest
     public function source(): StagePluginReleaseData
     {
         return StagePluginReleaseData::validateAndCreate($this->validated());
+    }
+
+    /**
+     * Whether a repository is named without an exact commit, so a tag or branch has to say which one.
+     */
+    private function isGitWithoutCommit(): bool
+    {
+        return $this->enum('source', PluginSourceType::class) === PluginSourceType::Git && ! $this->filled('commit');
     }
 }

@@ -36,6 +36,7 @@ final readonly class PluginReviewReader
             'version' => $preview->version,
             'source' => $preview->source->type->label(),
             'place' => SourcePlace::of($preview->source->location),
+            'origin' => ReleaseWords::originOf($release),
             'state' => StateLabelData::fromPluginReleaseStatus($preview->status),
             'contents' => ReleaseWords::contentsOf($release),
             'settings' => self::settingsOf($preview->settings),

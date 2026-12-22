@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Link } from "@inertiajs/vue3";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
-import CenteredState from "@components/layout/CenteredState.vue";
-import StateBadge from "@components/feedback/StateBadge.vue";
 import Icon from "@components/icon/Icon.vue";
 import IconTile from "@components/icon/IconTile.vue";
 import ListGroup from "@components/list/ListGroup.vue";
@@ -15,6 +11,7 @@ import { translate } from "@shared/translate";
 import PluginOffers from "../../components/PluginOffers.vue";
 import PluginPage from "../../components/PluginPage.vue";
 import PluginRefusal from "../../components/PluginRefusal.vue";
+import PluginRow from "../../components/PluginRow.vue";
 import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 /**

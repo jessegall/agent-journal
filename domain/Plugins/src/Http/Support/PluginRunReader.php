@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
+use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Data\PluginCoverageData;
 use Domain\Plugins\Data\PluginFactData;
@@ -56,8 +57,8 @@ final readonly class PluginRunReader
             'outcome' => $this->outcomeOf($run, $files, $coverage),
             'times' => [
                 'queuedAt' => $run->created_at,
-                'startedAt' => $run->startedAt(),
-                'endedAt' => Option::fromValue($run->ended_at),
+                'startedAt' => $run->startedAt()->map(self::momentOf(...)),
+                'endedAt' => Option::fromValue($run->ended_at)->map(self::momentOf(...)),
             ],
             'files' => $files,
             'coverage' => $coverage,
@@ -81,18 +82,13 @@ final readonly class PluginRunReader
     private function outcomeOf(PluginCheckRun $run, array $files, Option $coverage): PluginOutcomeData
     {
         $reason = $this->reports->reasonOf($run);
-        $missed = $coverage->map(static fn (PluginCoverageData $reached): int => $reached->missed)->getOrElse(0);
-        $findings = count($run->findings ?? []);
+        $missed = $coverage->map(self::missedOf(...))->getOrElse([]);
 
         $lines = match ($run->state) {
             CheckRunState::Queued => [__('plugins.outcomes.starts_soon')],
             CheckRunState::Passed => [__('plugins.outcomes.no_findings')],
-            CheckRunState::Findings => [trans_choice('plugins.outcomes.in_files', count($files))],
-            CheckRunState::Incomplete => array_values(array_filter([
-                ...$reason,
-                $missed > 0 ? trans_choice('plugins.outcomes.rules_missed', $missed) : '',
-                $findings > 0 ? trans_choice('plugins.states.findings', $findings) : '',
-            ])),
+            CheckRunState::Findings => [trans_choice('plugins.outcomes.in_files', count($files)), ...$missed],
+            CheckRunState::Incomplete => [...$reason, ...$missed],
             CheckRunState::Failed => [...$reason],
             CheckRunState::Running, CheckRunState::Cancelled => [],
         };
@@ -104,6 +100,34 @@ final readonly class PluginRunReader
             'lines' => $lines,
             'reason' => $reason,
         ]);
+    }
+
+    /**
+     * The moment as the page reads it.
+     */
+    private static function momentOf(CarbonImmutable $moment): string
+    {
+        return $moment->toIso8601String();
+    }
+
+    /**
+     * How many rules and files the check could not look at, in words; empty when it saw all it meant to.
+     *
+     * @return list<string>
+     */
+    private static function missedOf(PluginCoverageData $coverage): array
+    {
+        $lines = [];
+
+        if ($coverage->missed > 0) {
+            $lines[] = trans_choice('plugins.outcomes.rules_missed', $coverage->missed);
+        }
+
+        if ($coverage->missedFiles > 0) {
+            $lines[] = trans_choice('plugins.outcomes.files_missed', $coverage->missedFiles);
+        }
+
+        return $lines;
     }
 
     /**
@@ -153,7 +177,7 @@ final readonly class PluginRunReader
         $isOwner = $this->owners->includes($this->current->actor());
         $hasEnded = $run->state->isEnded();
         $cancelHref = ReaderActionAddress::of(CancelPluginCheckCommand::class, $run->plugin_id, [
-            'runId' => $run->id,
+            'run' => $run->id,
             ...ReaderActionAddress::QUIET,
         ]);
 
