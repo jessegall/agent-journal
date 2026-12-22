@@ -86,6 +86,8 @@ final class CheckoutScriptTest extends EngineTestCase
         File::put("{$this->root}/project/NOTES.md", "the user's own work\n");
         File::ensureDirectoryExists("{$this->root}/project/.claude/skills/memory");
         File::put("{$this->root}/project/.claude/skills/memory/SKILL.md", "a skill\n");
+        File::ensureDirectoryExists("{$this->root}/project/.claude/skills/journal-old");
+        File::put("{$this->root}/project/.claude/skills/journal-old/SKILL.md", "an old journal skill\n");
         File::put("{$this->root}/project/.claude/settings.local.json", "{}\n");
 
         $this->runScript('worktree', self::LOCK_REASON)->throw();
@@ -93,6 +95,7 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertSame("the guidelines\n", File::get("{$this->root}/tree/AGENTS.md"));
         $this->assertFileExists("{$this->root}/tree/.claude/skills/memory/SKILL.md");
         $this->assertFileDoesNotExist("{$this->root}/tree/.claude/settings.local.json");
+        $this->assertFileDoesNotExist("{$this->root}/tree/.claude/skills/journal-old");
         $this->assertFileDoesNotExist("{$this->root}/tree/NOTES.md");
     }
 

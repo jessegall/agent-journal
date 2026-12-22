@@ -180,6 +180,7 @@ make_subagent_copy() {
 # lacks them otherwise, and its agent would work without the user's instructions.
 copy_agent_guides() {
     local item
+    remove_journal_skills "$1"
     for item in AGENTS.md CLAUDE.md CLAUDE.local.md .agents .codex; do
         copy_missing "$1" "$item" "$2"
     done
@@ -190,6 +191,17 @@ copy_agent_guides() {
             worktrees | settings.local.json | *.lock) ;;
             *) copy_missing "$1" ".claude/${item##*/}" "$2" ;;
         esac
+    done
+    return 0
+}
+
+# Takes away the skill folders named journal-* that git ignores, which an earlier journal left in the project: the journal
+# owns that prefix and gives each agent its own skills, so an old copy never shows beside them.
+remove_journal_skills() {
+    local folder
+    for folder in "$1"/.claude/skills/journal-* "$1"/.agents/skills/journal-*; do
+        [ -d "$folder" ] || continue
+        git -C "$1" check-ignore -q "${folder#"$1"/}" && rm -rf "$folder"
     done
     return 0
 }

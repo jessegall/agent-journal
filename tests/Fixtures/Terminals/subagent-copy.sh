@@ -18,8 +18,9 @@ printf 'AGENTS.md\n/.claude\n' > .gitignore
 git add .gitignore
 git commit -q -m start
 printf 'the guidelines\n' > AGENTS.md
-mkdir -p .claude/skills/memory .claude/worktrees/other
+mkdir -p .claude/skills/memory .claude/skills/journal-old .claude/worktrees/other
 printf 'a skill\n' > .claude/skills/memory/SKILL.md
+printf 'an old journal skill\n' > .claude/skills/journal-old/SKILL.md
 printf '{}\n' > .claude/settings.local.json
 
 . "$2/domain/Terminals/resources/terminal/lib/headless.sh"
@@ -29,6 +30,7 @@ cd "$JOURNAL_PROJECT_ROOT" || exit 1
 printf 'on %s\n' "$(git branch --show-current)"
 [ -f AGENTS.md ] && [ -f .claude/skills/memory/SKILL.md ] && echo 'guides copied'
 [ -e .claude/worktrees ] || [ -e .claude/settings.local.json ] && echo 'local files copied'
+[ -e .claude/skills/journal-old ] || [ -e "$SUBAGENT_PARENT_ROOT/.claude/skills/journal-old" ] && echo 'old journal skills kept'
 case "$3" in
     'a file') echo work > work.txt ;;
     'a commit') git commit -q --allow-empty -m work ;;

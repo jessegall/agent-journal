@@ -45,6 +45,7 @@ main() {
         exit $?
     fi
     keep_work_folder
+    remove_journal_skills "$JOURNAL_PROJECT_ROOT"
     if [ "${1:-}" = subagent ]; then
         start_subagent "$origin"
     fi

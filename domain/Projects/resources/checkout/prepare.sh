@@ -95,7 +95,13 @@ copy_agent_guides() {
             *) copy_missing "$1" ".claude/${item##*/}" "$2" ;;
         esac
     done
-    return 0
+    remove_journal_skills "$2"
+}
+
+# Takes the skill folders named journal-* out of the copy, which an earlier journal left in the project: the journal owns
+# that prefix and gives each agent its own skills, so an old copy never shows beside them.
+remove_journal_skills() {
+    rm -rf "$1"/.claude/skills/journal-* "$1"/.agents/skills/journal-*
 }
 
 # Copies a file or folder of the project that git ignores to where none stands yet; one git does not ignore is the user's
