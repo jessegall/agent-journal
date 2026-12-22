@@ -10,6 +10,7 @@ use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Closure;
 use Error;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Throwable;
@@ -73,7 +74,8 @@ final readonly class BusOutbox
     /**
      * Sends each message its command left unsent for a while, each on its own, and lets go of those that were sent. One
      * that fails on the code itself, such as one an older version stored without a property, fails every time: it is
-     * reported once and let go of. Any other failure is tried again.
+     * reported once and let go of. So is one whose record exists already, as it was handled right before the crash. Any
+     * other failure is tried again.
      *
      * @param  Closure(BusMessage): void  $send
      */
@@ -92,7 +94,7 @@ final readonly class BusOutbox
                 foreach ($message as $restored) {
                     $send($restored);
                 }
-            } catch (Error $failure) {
+            } catch (Error|UniqueConstraintViolationException $failure) {
                 report($failure);
             } catch (Throwable $failure) {
                 report($failure);

@@ -64,9 +64,10 @@ final readonly class SubjectWordValidator extends CodeValidator
     ];
 
     /**
-     * The method names a vendor gives, which say nothing of a domain: a form request's and a Data's rules().
+     * The method names a vendor gives, which say nothing of a domain: a form request's and a Data's rules(), and the
+     * getRules() of a validation attribute.
      */
-    private const array VENDOR_METHODS = ['rules'];
+    private const array VENDOR_METHODS = ['rules', 'getRules'];
 
     /**
      * The namespace of the domain a class is in.
@@ -81,7 +82,7 @@ final readonly class SubjectWordValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'subject-word:1';
+        return 'subject-word:2';
     }
 
     /**
