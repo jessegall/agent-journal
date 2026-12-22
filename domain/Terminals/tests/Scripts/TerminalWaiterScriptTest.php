@@ -75,6 +75,40 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         );
     }
 
+    public function test_a_process_stopped_in_the_same_answer_that_starts_it_never_runs_and_reports_its_stop(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+
+        File::ensureDirectoryExists("{$folder}/chat");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'PROCESS_COMMAND' => "touch {$folder}/ran",
+            'STOP_AT_ONCE' => '1',
+        ]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+        ])
+            ->timeout(30)
+            ->run(['sh', '-c', 'sh "$0" codex "$1" & sleep '.self::DRIVER_SECONDS, $this->waiterIn($folder, 'codex'), "{$folder}/chat"]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        $end = json_decode((string) $this->requestsTo($report, '/shell-segments/process-1')->pluck('body')->last(), true);
+
+        $this->assertFileDoesNotExist("{$folder}/ran");
+        $this->assertSame('stopped', $end['signal']);
+        $this->assertSame(143, $end['exitCode']);
+        $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.stop");
+    }
+
     public function test_a_chat_the_journal_ended_is_marked_disconnected_for_the_command_and_the_display(): void
     {
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);

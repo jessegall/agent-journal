@@ -131,15 +131,26 @@ start_processes() {
     done
 }
 
-# A stopped process ends with everything it started; its runner then reports its end.
+# A stopped process ends with everything it started; its runner then reports its end. One whose runner has not started
+# it yet finds the stop when it does, and never runs.
 stop_processes() {
     local process pid
+    mkdir -p "$1/processes"
     for process in $(jq -r '.stops[]' "$2"); do
+        : > "$1/processes/$process.log.stop"
         pid=$(cat "$1/processes/$process.log.pid" 2> /dev/null) || continue
-        pkill -TERM -P "$pid" 2> /dev/null
-        kill -TERM "$pid" 2> /dev/null
+        end_tree "$pid"
     done
     return 0
+}
+
+# Ends the process and every process under it, the deepest first.
+end_tree() {
+    local child
+    for child in $(pgrep -P "$1" 2> /dev/null); do
+        end_tree "$child"
+    done
+    kill -TERM "$1" 2> /dev/null
 }
 
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.

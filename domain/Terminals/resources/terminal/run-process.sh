@@ -17,15 +17,22 @@ main() {
     # The waiter tells the journal this process lives for as long as this runner does, until its end is reported.
     printf '%s\n' "$$" > "$log.runner"
     post_signal "$origin" "$process" "$key" "{\"signal\":\"started\",\"at\":$(now)}"
+    if [ -f "$log.stop" ]; then
+        post_end "$origin" "$process" "$key" "{\"signal\":\"stopped\",\"exitCode\":143,\"at\":$(now)}"
+        rm -f -- "$log.stop" "$log.runner"
+        return 0
+    fi
     start_command "$folder" "$4" "$log" "$origin" "$process" "$key"
     pid=$!
     printf '%s\n' "$pid" > "$log.pid"
+    # A stop that came while the command started finds it now.
+    [ ! -f "$log.stop" ] || kill -TERM "$pid" 2> /dev/null
     post_output_while_running "$origin" "$process" "$key" "$pid" "$log"
     wait "$pid"
     code=$?
     post_output "$origin" "$process" "$key" "$log"
     post_end "$origin" "$process" "$key" "{\"signal\":\"stopped\",\"exitCode\":$code,\"at\":$(now)}"
-    rm -f -- "$log.pid" "$log.end" "$log.origin" "$log.runner"
+    rm -f -- "$log.pid" "$log.end" "$log.origin" "$log.runner" "$log.stop"
 }
 
 log_file() {
