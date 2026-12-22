@@ -6,6 +6,7 @@ namespace App\Http\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Utils\SensitiveTextMasker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,12 @@ final class ServedContentReader
     private const int TEXT_LIMIT = 20000;
 
     /**
+     * The most bytes of a body that is read at all; a larger one is left out before it is decoded, so it never holds
+     * up the worker after the answer.
+     */
+    private const int READ_BYTES_LIMIT = 100000;
+
+    /**
      * How the values are written as JSON: readable, and with what cannot be written left out.
      */
     private const int JSON_FLAGS = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR;
@@ -39,6 +46,12 @@ final class ServedContentReader
      */
     public static function bodyOfRequest(Request $request): Option
     {
+        $length = (int) $request->header('Content-Length', '0');
+
+        if ($length > self::READ_BYTES_LIMIT && $request->allFiles() === []) {
+            return new Some(self::leftOut($length));
+        }
+
         $values = $request->all();
 
         array_walk_recursive($values, static function (mixed &$value): void {
@@ -60,6 +73,12 @@ final class ServedContentReader
     {
         if (! $response instanceof JsonResponse) {
             return new None();
+        }
+
+        $length = strlen((string) $response->getContent());
+
+        if ($length > self::READ_BYTES_LIMIT) {
+            return new Some(self::leftOut($length));
         }
 
         return self::keptValues((array) $response->getData(true));
@@ -90,6 +109,14 @@ final class ServedContentReader
         $json = (string) json_encode($masked, self::JSON_FLAGS);
 
         return Option::when($values !== [], static fn (): string => self::cut($json));
+    }
+
+    /**
+     * The line kept for a body too large to read.
+     */
+    private static function leftOut(int $length): string
+    {
+        return __('core.support.served_content.left_out', ['length' => Number::format($length)]);
     }
 
     /**

@@ -1059,6 +1059,7 @@ return [
     // ----------[ Support ]----------
 
     'support.served_content.cut' => 'The first :kept of :length characters.',
+    'support.served_content.left_out' => 'Left out: :length bytes, too large to keep.',
 
     // ----------[ Publishing ]----------
 

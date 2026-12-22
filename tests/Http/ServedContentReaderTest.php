@@ -97,6 +97,14 @@ final class ServedContentReaderTest extends EngineTestCase
         $this->assertLessThan(20200, strlen($sent));
     }
 
+    public function test_a_very_large_answer_is_left_out_without_being_read(): void
+    {
+        $kept = ServedContentReader::bodyOfResponse(new JsonResponse(['text' => str_repeat('a', 150000), 'token' => 'fake-token']));
+
+        $this->assertStringStartsWith('Left out: ', $kept->get());
+        $this->assertStringNotContainsString('fake-token', $kept->get());
+    }
+
     public function test_a_request_that_sent_nothing_keeps_nothing(): void
     {
         $this->assertTrue(ServedContentReader::bodyOfRequest(Request::create('/accounts'))->isEmpty());
