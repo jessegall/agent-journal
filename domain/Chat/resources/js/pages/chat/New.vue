@@ -20,7 +20,7 @@ import NewChatLine from "./partials/NewChatLine.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<Pick<ChatNewPage, "layout" | "panel" | "form">>>();
+const props = defineProps<Pick<ChatNewPage, "layout" | "panel" | "form">>();
 
 defineOptions({
     inheritAttrs: false,

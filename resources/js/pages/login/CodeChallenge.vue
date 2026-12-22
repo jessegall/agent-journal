@@ -11,7 +11,7 @@ import type { AppCodeChallengePage, BackupCodeChallengePage } from "@generated/t
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<AppCodeChallengePage> | Required<BackupCodeChallengePage>>();
+const props = defineProps<AppCodeChallengePage | BackupCodeChallengePage>();
 
 // ----------[ State ]----------
 

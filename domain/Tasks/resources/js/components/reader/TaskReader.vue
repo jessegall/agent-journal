@@ -11,7 +11,7 @@ import type { TaskShowPage } from "@generated/types/tasks";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<Required<TaskShowPage>, "reader" | "messages" | "timeline">>();
+defineProps<Pick<TaskShowPage, "reader" | "messages" | "timeline">>();
 
 defineOptions({
     inheritAttrs: false,

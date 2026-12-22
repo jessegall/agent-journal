@@ -12,7 +12,7 @@ import type { ScanSetupPage } from "@generated/types/core";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<ScanSetupPage>>();
+const props = defineProps<ScanSetupPage>();
 
 // ----------[ State ]----------
 

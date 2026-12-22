@@ -24,7 +24,7 @@ import ProfileSubagents from "./ProfileSubagents.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<Required<ProfileNewPage>, "newProfile">>();
+const props = defineProps<Pick<ProfileNewPage, "newProfile">>();
 
 defineOptions({
     inheritAttrs: false,

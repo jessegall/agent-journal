@@ -10,7 +10,7 @@ import type { PasswordSetupPage } from "@generated/types/core";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<PasswordSetupPage>>();
+const props = defineProps<PasswordSetupPage>();
 
 // ----------[ Composables ]----------
 

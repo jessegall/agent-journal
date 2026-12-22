@@ -58,7 +58,6 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
-use Spatie\TypeScriptTransformer\Attributes\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
@@ -96,7 +95,6 @@ trait HasConversation
      *
      * @var LiveProp|Option<AgentStartsData>
      */
-    #[Optional]
     #[TypeScriptType(Option::class.'<'.AgentStartsData::class.'>')]
     #[DataResolver(AgentStartsDataResolver::class, reloadSignals: [AgentStartEvent::class])]
     public LiveProp|Option $agentStarts;
@@ -132,7 +130,6 @@ trait HasConversation
      *
      * @var LiveProp|Option<ChatEntryChangesData>
      */
-    #[Optional]
     #[TypeScriptType(Option::class.'<'.ChatEntryChangesData::class.'>')]
     #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: [
         ...ChatPageLayout::CONVERSATION_EVENTS,
@@ -200,7 +197,6 @@ trait HasConversation
      * @var LiveProp|Option<ChatAgentMenuData>
      */
     #[Computed]
-    #[Optional]
     #[TypeScriptType(Option::class.'<'.ChatAgentMenuData::class.'>')]
     public LiveProp|Option $agentMenu {
         get => DataResolver::liveReadAt($this->agentMenuOf(...), [

@@ -15,7 +15,7 @@ import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<PluginAddGitPage>>();
+const props = defineProps<PluginAddGitPage>();
 
 const SCHEME = "https://";
 

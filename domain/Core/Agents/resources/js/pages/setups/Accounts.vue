@@ -13,7 +13,7 @@ import type { AccountsSetupPage } from "@generated/types/agents";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<AccountsSetupPage>>();
+const props = defineProps<AccountsSetupPage>();
 
 const IS_FOLLOWING = props.accountLogins.some(({ status }) => status === "starting" || status === "waiting");
 

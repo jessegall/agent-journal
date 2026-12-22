@@ -11,7 +11,7 @@ import type { AccountShowPage, AccountsIndexPage } from "@generated/types/agents
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<AccountsIndexPage> & Partial<Pick<AccountShowPage, "shownAccountId">>>();
+const props = defineProps<AccountsIndexPage & Partial<Pick<AccountShowPage, "shownAccountId">>>();
 
 const MARK_MILLISECONDS = 1500;
 

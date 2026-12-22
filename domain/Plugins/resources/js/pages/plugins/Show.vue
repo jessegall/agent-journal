@@ -23,7 +23,7 @@ import PluginTop from "../../components/PluginTop.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<PluginShowPage>>();
+const props = defineProps<PluginShowPage>();
 
 // ----------[ Composables ]----------
 
