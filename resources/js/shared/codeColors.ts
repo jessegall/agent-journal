@@ -1,0 +1,55 @@
+import type { Parser } from "@lezer/common";
+import { classHighlighter, highlightCode } from "@lezer/highlight";
+
+/** The code blocks of a rendered text that name their language and are not coloured yet. */
+const UNCOLORED = 'pre > code[class*="language-"]:not([data-colored])';
+
+/**
+ * Colours each code block of a rendered text by the grammar of the language it names. The words stay the same text in
+ * the same order, only wrapped in spans, so words marked or commented on are found as before; a language without a
+ * grammar stays plain.
+ */
+export async function colorCode(root: HTMLElement): Promise<void> {
+    const blocks = [...root.querySelectorAll<HTMLElement>(UNCOLORED)];
+
+    if (blocks.length === 0) return;
+
+    const { codeGrammars } = await import("./codeGrammars");
+
+    for (const block of blocks) {
+        const parser = codeGrammars[languageOf(block)];
+
+        block.dataset.colored = "";
+
+        if (parser !== undefined) block.replaceChildren(coloredText(block.textContent ?? "", parser));
+    }
+}
+
+function languageOf(block: HTMLElement): string {
+    const named = [...block.classList].find((name) => name.startsWith("language-")) ?? "";
+
+    return named.slice("language-".length).toLowerCase();
+}
+
+function coloredText(code: string, parser: Parser): DocumentFragment {
+    const fragment = document.createDocumentFragment();
+
+    highlightCode(
+        code,
+        parser.parse(code),
+        classHighlighter,
+        (text, classes) => fragment.append(classes === "" ? text : spanOf(text, classes)),
+        () => fragment.append("\n"),
+    );
+
+    return fragment;
+}
+
+function spanOf(text: string, classes: string): HTMLSpanElement {
+    const span = document.createElement("span");
+
+    span.className = classes;
+    span.textContent = text;
+
+    return span;
+}
