@@ -93,7 +93,7 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
 
         $this->assertSame($response->json('code'), $requested->continue_code->get());
         $this->assertSame(hash('sha256', $response->json('secret')), $requested->continue_secret_digest->get());
-        $this->assertSame(route('projects.show', $chat->project_id), $response->json('address'));
+        $this->assertSame(route('chats.show', $chat->inbox_id), $response->json('address'));
         $this->assertSame(1, $response->json('version'));
         $this->assertSame($chat->driver_run_id, $response->json('values.previousRun'));
         $this->assertSame('codex', $response->json('values.driver'));
