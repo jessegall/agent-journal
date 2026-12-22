@@ -59,6 +59,22 @@ final class SizedLogFileHandlerTest extends EngineTestCase
         $this->assertStringContainsString('after', $this->contentsOfToday());
     }
 
+    public function test_a_file_that_fills_keeps_its_newest_entries_and_the_one_that_filled_it(): void
+    {
+        $logger = $this->logger(sizeLimit: 600);
+
+        foreach (range(1, 12) as $number) {
+            $logger->info("entry-{$number}");
+        }
+
+        $contents = $this->contentsOfToday();
+
+        $this->assertLessThan(600, strlen($contents));
+        $this->assertStringContainsString('entry-12', $contents);
+        $this->assertStringNotContainsString('entry-1 ', $contents);
+        $this->assertStringStartsWith('[', $contents);
+    }
+
     public function test_another_process_writes_on_in_a_file_that_started_over(): void
     {
         $other = $this->logger(sizeLimit: 10_000);
