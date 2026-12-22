@@ -27,7 +27,7 @@ final class ServiceSignInFormData extends JournalData
      * @param  string  $pageHref  where the browser is sent to that page
      * @param  Option<string>  $skipLabel  none when the service needs a new sign-in
      * @param  Option<string>  $pageLabel  none for a service without a sign-in page
-     * @param  Option<OwnClientFormData>  $ownClient  none when the page needs no client of the user's
+     * @param  Option<GivenClientFormData>  $givenClient  none when the page needs no client of the user's
      */
     public function __construct(
         public readonly string $line,
@@ -39,8 +39,8 @@ final class ServiceSignInFormData extends JournalData
         public readonly string $pageHref,
         public readonly Option $skipLabel,
         public readonly Option $pageLabel,
-        #[WithCastAndTransformer(OptionCast::class, OwnClientFormData::class)]
-        public readonly Option $ownClient,
+        #[WithCastAndTransformer(OptionCast::class, GivenClientFormData::class)]
+        public readonly Option $givenClient,
     ) {}
 
     /**
@@ -59,9 +59,9 @@ final class ServiceSignInFormData extends JournalData
             'pageHref' => route('integrations.services.remote-sign-in', $draft->id),
             ...self::skipOf($draft),
             ...self::pageOf($draft, $host),
-            'ownClient' => Option::when(
-                $draft->reading->needsOwnClient,
-                static fn (): OwnClientFormData => OwnClientFormData::returningTo($returnAddress),
+            'givenClient' => Option::when(
+                $draft->reading->needsGivenClient,
+                static fn (): GivenClientFormData => GivenClientFormData::returningTo($returnAddress),
             ),
         ]);
     }

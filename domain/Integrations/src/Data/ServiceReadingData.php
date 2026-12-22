@@ -21,7 +21,7 @@ final class ServiceReadingData extends JournalData
      * @param  string  $destination
      * @param  list<SignInChoiceData>  $signIns
      * @param  list<ReadActionData>  $actions
-     * @param  bool  $needsOwnClient  whether its sign-in page wants a client the user made there
+     * @param  bool  $needsGivenClient  whether its sign-in page wants a client the user made there
      */
     public function __construct(
         public readonly IntegrationSource $source,
@@ -31,13 +31,13 @@ final class ServiceReadingData extends JournalData
         public readonly array $signIns,
         #[DataCollectionOf(ReadActionData::class)]
         public readonly array $actions,
-        public readonly bool $needsOwnClient = false,
+        public readonly bool $needsGivenClient,
     ) {}
 
     /**
      * The same service for who signs in the way, where every action that needed no sign-in can still do without.
      */
-    public function signingInWith(SignInChoiceData $choice, bool $needsOwnClient): self
+    public function signingInWith(SignInChoiceData $choice, bool $needsGivenClient): self
     {
         return self::from([
             ...$this->all(),
@@ -46,7 +46,7 @@ final class ServiceReadingData extends JournalData
                 static fn (ReadActionData $action): ReadActionData => $action->acceptingSignIn($choice),
                 $this->actions,
             ),
-            'needsOwnClient' => $needsOwnClient,
+            'needsGivenClient' => $needsGivenClient,
         ]);
     }
 

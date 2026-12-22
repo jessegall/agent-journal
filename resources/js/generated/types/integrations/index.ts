@@ -291,6 +291,19 @@ layout?: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type GivenClientData = {
+readonly name: string,
+readonly secret: string | null,
+readonly scopes: string | null,
+};
+export type GivenClientFormData = {
+readonly clientLabel: string,
+readonly secretLabel: string,
+readonly scopesLabel: string,
+readonly scopesHint: string,
+readonly returnLabel: string,
+readonly returnAddress: string,
+};
 export type IntegrationAccountActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -613,19 +626,6 @@ readonly signInReference: string | null,
 readonly signInOwner: string,
 readonly needsApproval: boolean,
 };
-export type OwnClientData = {
-readonly name: string,
-readonly secret: string | null,
-readonly scopes: string | null,
-};
-export type OwnClientFormData = {
-readonly clientLabel: string,
-readonly secretLabel: string,
-readonly scopesLabel: string,
-readonly scopesHint: string,
-readonly returnLabel: string,
-readonly returnAddress: string,
-};
 export type PreparedRequestData = {
 readonly method: ActionMethod,
 readonly target: string,
@@ -763,7 +763,7 @@ readonly name: string,
 readonly destination: string,
 readonly signIns: SignInChoiceData[],
 readonly actions: ReadActionData[],
-readonly needsOwnClient: boolean,
+readonly needsGivenClient: boolean,
 };
 export type ServiceRequest = {
 readonly path: string,
@@ -807,7 +807,7 @@ readonly submit: string,
 readonly pageHref: string,
 readonly skipLabel: string | null,
 readonly pageLabel: string | null,
-readonly ownClient: OwnClientFormData | null,
+readonly givenClient: GivenClientFormData | null,
 };
 export type ServiceSourceDialog = {
 sourceForm?: ServiceSourceFormData,

@@ -46,7 +46,11 @@ final class ReadActionData extends JournalData
     {
         $signedIn = $choice->filter($this->signsInWith(...))->flatMap($this->signingInWith(...));
 
-        return $this->isPublic ? $signedIn->orElse($this->action) : $signedIn;
+        if ($this->isPublic) {
+            return $signedIn->orElse($this->action);
+        }
+
+        return $signedIn;
     }
 
     /**

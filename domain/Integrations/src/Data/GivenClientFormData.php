@@ -11,7 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The fields of the client a user made at the service, with the return address the service wants to know.
  */
 #[TypeScript]
-final class OwnClientFormData extends JournalData
+final class GivenClientFormData extends JournalData
 {
     /**
      * @param  string  $clientLabel
@@ -36,11 +36,11 @@ final class OwnClientFormData extends JournalData
     public static function returningTo(string $address): self
     {
         return self::from([
-            'clientLabel' => __('integrations.own_client.client'),
-            'secretLabel' => __('integrations.own_client.secret'),
-            'scopesLabel' => __('integrations.own_client.scopes'),
-            'scopesHint' => __('integrations.own_client.scopes_hint'),
-            'returnLabel' => __('integrations.own_client.return'),
+            'clientLabel' => __('integrations.given_client.client'),
+            'secretLabel' => __('integrations.given_client.secret'),
+            'scopesLabel' => __('integrations.given_client.scopes'),
+            'scopesHint' => __('integrations.given_client.scopes_hint'),
+            'returnLabel' => __('integrations.given_client.return'),
             'returnAddress' => $address,
         ]);
     }

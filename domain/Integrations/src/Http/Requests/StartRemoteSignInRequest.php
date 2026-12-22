@@ -6,7 +6,7 @@ namespace Domain\Integrations\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
-use Domain\Integrations\Data\OwnClientData;
+use Domain\Integrations\Data\GivenClientData;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -33,11 +33,11 @@ final class StartRemoteSignInRequest extends FormRequest
     /**
      * The client the user made; none when the journal makes its own.
      *
-     * @return Option<OwnClientData>
+     * @return Option<GivenClientData>
      */
-    public function ownClient(): Option
+    public function givenClient(): Option
     {
-        return $this->optionalString('client')->map(fn (string $name): OwnClientData => OwnClientData::from([
+        return $this->optionalString('client')->map(fn (string $name): GivenClientData => GivenClientData::from([
             'name' => trim($name),
             'secret' => $this->optionalString('secret')->map(trim(...)),
             'scopes' => $this->optionalString('scopes')->map(trim(...)),

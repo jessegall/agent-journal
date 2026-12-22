@@ -43,7 +43,7 @@ const page = useForm({
 
 const ways = computed(() => props.signInForm.ways.map((offered) => ({ value: offered.key, label: offered.label })));
 const way = computed(() => props.signInForm.ways.find((offered) => offered.key === form.choice));
-const isPageReady = computed(() => !props.signInForm.ownClient || page.client.trim() !== "");
+const isPageReady = computed(() => !props.signInForm.givenClient || page.client.trim() !== "");
 const isFilled = computed(() => way.value?.fields.every((field) => form.values[field.name]) ?? false);
 
 // ----------[ Methods ]----------
@@ -75,16 +75,16 @@ function openPage(): void {
 
 <template>
     <ServiceForm class="p-4" :line="signInForm.line" data-service-sign-in-form @submit="store">
-        <template v-if="signInForm.ownClient">
-            <Field v-slot="{ id }" :label="signInForm.ownClient.returnLabel">
-                <CopyableText :id="id" :text="signInForm.ownClient.returnAddress" />
+        <template v-if="signInForm.givenClient">
+            <Field v-slot="{ id }" :label="signInForm.givenClient.returnLabel">
+                <CopyableText :id="id" :text="signInForm.givenClient.returnAddress" />
             </Field>
-            <Field v-model="page.client" :label="signInForm.ownClient.clientLabel" data-own-client />
-            <Field v-model="page.secret" :label="signInForm.ownClient.secretLabel" secret />
+            <Field v-model="page.client" :label="signInForm.givenClient.clientLabel" data-given-client />
+            <Field v-model="page.secret" :label="signInForm.givenClient.secretLabel" secret />
             <Field
                 v-model="page.scopes"
-                :label="signInForm.ownClient.scopesLabel"
-                :hint="signInForm.ownClient.scopesHint"
+                :label="signInForm.givenClient.scopesLabel"
+                :hint="signInForm.givenClient.scopesHint"
             />
         </template>
         <template v-if="signInForm.pageLabel">

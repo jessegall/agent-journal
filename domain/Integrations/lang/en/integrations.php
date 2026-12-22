@@ -163,6 +163,14 @@ return [
     'github_repository.from_array.updated' => 'updated :ago',
     'github_repository.line_of' => 'Private · :updated',
 
+    // ----------[ Given Client ]----------
+
+    'given_client.client' => 'Client ID',
+    'given_client.return' => 'Return address',
+    'given_client.scopes' => 'Scopes',
+    'given_client.scopes_hint' => 'Leave blank for all',
+    'given_client.secret' => 'Client secret',
+
     // ----------[ Grants ]----------
 
     'grants.asks.label' => 'Actions requiring approval',
@@ -255,14 +263,6 @@ return [
     'not_ready.missing' => 'Connect :provider first: create an account and send its link to a user.',
     'not_ready.ready' => 'Ready to read.',
     'not_ready.waiting' => 'Open the account link to finish signing in.',
-
-    // ----------[ Own Client ]----------
-
-    'own_client.client' => 'Client ID',
-    'own_client.return' => 'Return address',
-    'own_client.scopes' => 'Scopes',
-    'own_client.scopes_hint' => 'Leave blank for all',
-    'own_client.secret' => 'Client secret',
 
     // ----------[ Pages ]----------
 

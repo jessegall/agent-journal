@@ -7,7 +7,7 @@ namespace Domain\Integrations\RemoteMcp;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Integrations\Data\OwnClientData;
+use Domain\Integrations\Data\GivenClientData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Data\SignInCredentialData;
 use Domain\Integrations\Exceptions\ActionRefused;
@@ -76,15 +76,15 @@ final readonly class RemoteSignIn
      * The page of the server's sign-in, for the browser of the request; only that browser can finish it.
      *
      * @param  string  $url
-     * @param  Option<OwnClientData>  $ownClient  the client the user made there; none when the journal makes its own
+     * @param  Option<GivenClientData>  $givenClient  the client the user made there; none when the journal makes its own
      * @return string
      *
      * @throws RemoteMcpRefused when the server offers no sign-in the journal can use
      */
-    public function pageFor(string $url, Option $ownClient = new None()): string
+    public function pageFor(string $url, Option $givenClient = new None()): string
     {
         try {
-            $page = $this->clientOf($url, $ownClient)->redirect()->getTargetUrl();
+            $page = $this->clientOf($url, $givenClient)->redirect()->getTargetUrl();
         } catch (ClientException $failed) {
             throw RemoteMcpRefused::signInFailed($failed);
         }
@@ -143,16 +143,19 @@ final readonly class RemoteSignIn
      * The client that signs in at the server.
      *
      * @param  string  $url
-     * @param  Option<OwnClientData>  $ownClient
+     * @param  Option<GivenClientData>  $givenClient
      * @return OAuthClient
      */
-    private function clientOf(string $url, Option $ownClient = new None()): OAuthClient
+    private function clientOf(string $url, Option $givenClient = new None()): OAuthClient
     {
+        $name = $givenClient->map(static fn (GivenClientData $client): string => $client->name);
+        $secret = $givenClient->flatMap(static fn (GivenClientData $client): Option => $client->secret);
+        $scopes = $givenClient->flatMap(static fn (GivenClientData $client): Option => $client->scopes);
+
         $config = new OAuthConfig(
-            clientId: $ownClient->map(static fn (OwnClientData $client): string => $client->name)->getOrElse(null),
-            clientSecret: $ownClient->flatMap(static fn (OwnClientData $client): Option => $client->secret)
-                ->getOrElse(null),
-            scope: $ownClient->flatMap(static fn (OwnClientData $client): Option => $client->scopes)->getOrElse(null),
+            clientId: $name->getOrElse(null),
+            clientSecret: $secret->getOrElse(null),
+            scope: $scopes->getOrElse(null),
             redirectUri: $this->returnAddress(),
         );
 

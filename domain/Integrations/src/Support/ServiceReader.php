@@ -81,7 +81,7 @@ final readonly class ServiceReader
             'name' => (string) parse_url($url, PHP_URL_HOST),
             'destination' => $url,
             'signIns' => [SignInChoiceData::of([RemoteSignIn::credential()])],
-            'needsOwnClient' => $this->remote->offeredBy($url)->filter(self::makesNoClients(...))->isDefined(),
+            'needsGivenClient' => $this->remote->offeredBy($url)->filter(self::makesNoClients(...))->isDefined(),
         ]);
     }
 

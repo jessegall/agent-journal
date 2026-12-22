@@ -83,7 +83,7 @@ final class FinishRemoteSignInControllerTest extends EngineTestCase
 
         parse_str((string) parse_url((string) $page, PHP_URL_QUERY), $query);
 
-        $this->assertTrue($reading->needsOwnClient);
+        $this->assertTrue($reading->needsGivenClient);
         $this->assertSame('my-client', $query['client_id']);
         $this->assertSame('mail.read mail.draft', $query['scope']);
 
@@ -93,7 +93,7 @@ final class FinishRemoteSignInControllerTest extends EngineTestCase
         ]))->assertRedirect(route('integrations.index'));
 
         $signedIn = $drafts->get('a-draft');
-        $service = $signedIn->toService('Mail', ActionChoiceData::from(['isAll' => true, 'except' => []]));
+        $service = $signedIn->toService('Mail', ActionChoiceData::from(['isAll' => true]));
 
         $this->assertSame('my-client', $signedIn->signIn->get()->grant->get()->clientId);
         $this->assertSame('fake-client-secret', $signedIn->signIn->get()->grant->get()->clientSecret->get());

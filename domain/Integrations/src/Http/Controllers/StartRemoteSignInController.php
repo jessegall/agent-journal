@@ -31,7 +31,7 @@ final readonly class StartRemoteSignInController
      */
     public function __invoke(StartRemoteSignInRequest $request, string $draft): Response
     {
-        $page = $this->signIn->pageFor($this->drafts->get($draft)->destination(), $request->ownClient());
+        $page = $this->signIn->pageFor($this->drafts->get($draft)->destination(), $request->givenClient());
 
         $request->session()->put(self::DRAFT, $draft);
 

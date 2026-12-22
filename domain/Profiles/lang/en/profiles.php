@@ -67,7 +67,6 @@ return [
     'frontend.profile_access.tools' => 'Tools',
     'frontend.profile_access.journal_tools' => 'Journal tools',
     'frontend.profile_access.folders' => 'Folders',
-    'frontend.profile_access.grants' => 'Grants',
     'frontend.profile_access.all_tools' => 'All tools',
     'frontend.profile_access.all_journal_tools' => 'All journal tools',
     'frontend.profile_access.all_folders' => 'All folders',

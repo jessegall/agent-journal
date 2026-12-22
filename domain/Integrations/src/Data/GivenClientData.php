@@ -11,7 +11,7 @@ use SensitiveParameter;
 /**
  * The client a user made at a service for the journal to sign in as, for a service where the journal cannot make one.
  */
-final class OwnClientData extends JournalData
+final class GivenClientData extends JournalData
 {
     /**
      * @param  string  $name  the id the service gave the client

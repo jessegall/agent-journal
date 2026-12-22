@@ -430,7 +430,6 @@ export const texts = {
     "profiles.frontend.profile_access.folder": "Folder",
     "profiles.frontend.profile_access.folder_placeholder": "docs",
     "profiles.frontend.profile_access.folders": "Folders",
-    "profiles.frontend.profile_access.grants": "Grants",
     "profiles.frontend.profile_access.journal_tools": "Journal tools",
     "profiles.frontend.profile_access.shell_note": "Shell ignores folders",
     "profiles.frontend.profile_access.title": "Access",
