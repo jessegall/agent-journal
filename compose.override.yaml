@@ -39,7 +39,8 @@ services:
             context: .
             dockerfile: .docker/app/Dockerfile
             target: development
-        command: ["npm", "run", "dev"]
+        # Installs the packages again whenever an update brings a new package-lock.json, then serves.
+        command: ["sh", ".docker/dev/vite.sh"]
         environment:
             # Makes the Laravel Vite plugin listen on 0.0.0.0:VITE_PORT and point the browser at localhost.
             LARAVEL_SAIL: 1
