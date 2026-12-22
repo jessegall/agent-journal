@@ -19,7 +19,7 @@ final class UpdateMemoryData extends CommandData
 {
     public function __construct(
         #[Trimmed]
-        #[Filled, Max(400)]
+        #[Filled, Max(1000)]
         public readonly string|Optional $text = new Optional(),
         #[Between(0, 9)]
         public readonly int|Optional $weight = new Optional(),

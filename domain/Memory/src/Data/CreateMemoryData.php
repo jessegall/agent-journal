@@ -19,7 +19,7 @@ final class CreateMemoryData extends CommandData
 {
     public function __construct(
         #[Trimmed]
-        #[Max(400)]
+        #[Max(1000)]
         public readonly string $text,
         #[Between(0, 9)]
         public readonly int $weight,

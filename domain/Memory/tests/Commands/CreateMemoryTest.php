@@ -42,4 +42,17 @@ final class CreateMemoryTest extends EngineTestCase
 
         $this->assertDatabaseCount('memories', 0);
     }
+
+    public function test_a_memory_holds_up_to_a_thousand_characters_and_no_more(): void
+    {
+        $this->actor();
+
+        $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(str_repeat('a', 1000), 9)));
+
+        $this->assertSame(1000, mb_strlen($memory->text));
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(str_repeat('a', 1001), 9))),
+            ValidationException::class,
+        );
+    }
 }

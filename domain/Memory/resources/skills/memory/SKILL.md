@@ -7,7 +7,7 @@ required: true
 # Memory
 
 A memory is something you must still know after a compaction. Every compaction lowers each of your memories by one,
-and at 0 it is gone. A memory lasts only as long as you keep weighing it. A memory is at most 400 characters: anything
+and at 0 it is gone. A memory lasts only as long as you keep weighing it. A memory is at most 1,000 characters: anything
 longer goes in a document the memory names.
 
 ## Make one
@@ -33,7 +33,7 @@ When the journal asks, take each memory and go down this ladder. Stop at the fir
 2. **Must it hold forever, for every agent?** It is a rule: propose it with `rules_create`. Keep the memory, weighed
    9, until the rule holds: approved by the user, or by itself when the project lets agents make rules without
    approval. Then remove the memory.
-3. **Is it too big for one or two sentences?** A memory is at most 400 characters. An agreement with the user, a
+3. **Is it too big for a few sentences?** A memory is at most 1,000 characters. An agreement with the user, a
    decision with its reasons or a list of steps goes whole in a document (`documents_create`), and the memory only names
    it: "Agreement with the user on the memory skill: document 12." Then weigh that memory by the steps below.
 4. **Is there something you must still do but cannot start yet?** The user asked it, another agent asked it, or it
