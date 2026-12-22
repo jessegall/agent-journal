@@ -15,6 +15,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Generator;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Override;
 
 /**
@@ -31,6 +32,12 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      * How long a piece waits for another of the same run to be kept, and holds the lock at most.
      */
     private const int STORE_SECONDS_LIMIT = 5;
+
+    /**
+     * How long a hook waits to write the texts, in seconds. It holds rows of the database while it waits, which the one
+     * that writes now may need itself.
+     */
+    private const int WRITE_SECONDS_LIMIT = 1;
 
     public function __construct(private CacheManager $cache, private Journal $journal) {}
 
@@ -131,7 +138,12 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     public function whileLocked(RunOrigin $origin, Closure $steps): Generator
     {
         $lock = $this->cache->lock(self::piecesKeyOf($origin).':lock', self::STORE_SECONDS_LIMIT);
-        $lock->block(self::STORE_SECONDS_LIMIT);
+
+        try {
+            $lock->block(self::WRITE_SECONDS_LIMIT);
+        } catch (LockTimeoutException) {
+            return;
+        }
 
         try {
             yield from $steps();

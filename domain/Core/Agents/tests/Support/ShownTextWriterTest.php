@@ -21,6 +21,7 @@ use App\Engine\Shell\Contracts\ProcessLauncher;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Sleep;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -104,6 +105,29 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->toolRequestOf($agent);
 
         $this->assertSame(['It is there.'], $this->bodies());
+    }
+
+    public function test_a_tool_goes_on_while_another_writes_the_texts_and_the_next_one_writes_the_line(): void
+    {
+        Sleep::fake(syncWithCarbon: true);
+        $this->beforeApplicationDestroyed(static fn () => Sleep::fake(false));
+
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+
+        $this->app->make(RunTextLog::class)->writeUnwritten($origin, function () use ($agent): bool {
+            $this->toolRequestOf($agent);
+
+            return false;
+        });
+
+        $this->assertSame([], $this->bodies());
+
+        $this->toolRequestOf($agent);
+
+        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
     }
 
     public function test_a_line_waits_for_the_end_of_the_turn_where_another_agent_would_read_it(): void

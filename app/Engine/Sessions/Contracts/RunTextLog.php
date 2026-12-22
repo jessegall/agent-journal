@@ -58,7 +58,8 @@ interface RunTextLog
 
     /**
      * Goes through the steps while no one else writes the texts of the run and no new piece comes in, so what the steps
-     * read as unwritten still is when they write it.
+     * read as unwritten still is when they write it. While another writes them it goes through no step: the texts stay
+     * unwritten, for the next one that writes them.
      *
      * @template TStep
      *
