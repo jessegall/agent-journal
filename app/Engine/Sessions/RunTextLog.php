@@ -13,6 +13,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use Carbon\CarbonImmutable;
 use Closure;
+use Generator;
 use Illuminate\Cache\CacheManager;
 use Override;
 
@@ -121,6 +122,22 @@ final readonly class RunTextLog implements Contracts\RunTextLog
 
             $this->forgetShown($origin);
         });
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function whileLocked(RunOrigin $origin, Closure $steps): Generator
+    {
+        $lock = $this->cache->lock(self::piecesKeyOf($origin).':lock', self::STORE_SECONDS_LIMIT);
+        $lock->block(self::STORE_SECONDS_LIMIT);
+
+        try {
+            yield from $steps();
+        } finally {
+            $lock->release();
+        }
     }
 
     /**

@@ -86,6 +86,26 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
     }
 
+    public function test_a_line_another_message_takes_in_while_its_write_waits_is_not_written_again(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        $texts = $this->app->make(RunTextLog::class);
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+
+        [$waiting] = $this->app->make(ShownTextWriter::class)->batchesOfStopped($origin);
+
+        $texts->writeUnwritten($origin, static fn (array $taken): bool => $taken === [self::SAMPLE_LINE]);
+
+        $this->assertSame([], iterator_to_array($waiting->steps));
+
+        $this->show($origin, 2, 'It is there.');
+        $this->toolRequestOf($agent);
+
+        $this->assertSame(['It is there.'], $this->bodies());
+    }
+
     public function test_a_line_waits_for_the_end_of_the_turn_where_another_agent_would_read_it(): void
     {
         $agent = $this->agentActor();

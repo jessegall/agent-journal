@@ -9,6 +9,7 @@ use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Carbon\CarbonImmutable;
 use Closure;
+use Generator;
 
 /**
  * The texts an agent in a terminal wrote since its last message, passed on while it writes them.
@@ -54,6 +55,18 @@ interface RunTextLog
      *                                                                       driver said, and says whether it did
      */
     public function writeUnwritten(RunOrigin $origin, Closure $write): void;
+
+    /**
+     * Goes through the steps while no one else writes the texts of the run and no new piece comes in, so what the steps
+     * read as unwritten still is when they write it.
+     *
+     * @template TStep
+     *
+     * @param  RunOrigin  $origin
+     * @param  Closure(): iterable<int, TStep>  $steps
+     * @return Generator<int, TStep>
+     */
+    public function whileLocked(RunOrigin $origin, Closure $steps): Generator;
 
     /**
      * Keeps that everything written so far stands in a message, also of a text that is still being written, and that the
