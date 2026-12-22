@@ -51,7 +51,7 @@ trait SeedsImportedReleases
 
         $projects = $this->createStub(ProjectsApi::class);
         $projects->method('findMany')->willReturn(new Collection([$project]));
-        $projects->method('find')->willReturn(new Some($project));
+        $projects->method('findById')->willReturn(new Some($project));
         $this->app->instance(ProjectsApi::class, $projects);
     }
 

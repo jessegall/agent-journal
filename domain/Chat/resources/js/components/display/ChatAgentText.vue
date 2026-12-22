@@ -58,11 +58,11 @@ function rollToNew(thought: string, before: string): void {
         <Transition name="thinking" @before-leave="fadeWhereItStands">
             <div v-if="thought" class="flex flex-col gap-0.5" :class="{ 'pt-2': reply.length > 0 }">
                 <span class="text-badge font-medium text-text-3" data-chat-thinking>{{ label }}</span>
-                <div class="h-6 overflow-hidden" role="status">
+                <div class="overflow-hidden" role="status">
                     <RollTransition>
                         <p
                             :key="thoughtNumber"
-                            class="text-shimmer truncate text-body"
+                            class="text-shimmer text-body break-words"
                             data-chat-thought
                             v-text="thought"
                         />

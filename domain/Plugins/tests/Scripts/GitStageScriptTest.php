@@ -69,7 +69,7 @@ final class GitStageScriptTest extends EngineTestCase
 
     public function test_the_manifest_and_the_files_it_names_of_the_tagged_commit_are_printed_and_nothing_else(): void
     {
-        $lines = $this->fetch('v1', $this->head());
+        $lines = $this->fetch('v1', $this->headCommit());
 
         $this->assertSame([
             "file\tmanifest.json\t".base64_encode(self::MANIFEST),
@@ -80,7 +80,7 @@ final class GitStageScriptTest extends EngineTestCase
 
     public function test_a_tag_that_moved_to_another_commit_is_refused(): void
     {
-        $approved = $this->head();
+        $approved = $this->headCommit();
 
         File::put("{$this->root}/repository/skills/a.md", 'Changed');
         $this->commit('two');
@@ -96,12 +96,12 @@ final class GitStageScriptTest extends EngineTestCase
         $this->commit('link');
         $this->git(['tag', '-f', 'v1']);
 
-        $this->assertSame(["result\trefused\tnot-a-file\tskills/a.md"], $this->fetch('v1', $this->head()));
+        $this->assertSame(["result\trefused\tnot-a-file\tskills/a.md"], $this->fetch('v1', $this->headCommit()));
     }
 
     public function test_an_address_that_is_not_https_is_refused_before_any_fetch(): void
     {
-        $result = Process::env(['REPOSITORY' => "file://{$this->root}/repository", 'COMMIT' => $this->head()])
+        $result = Process::env(['REPOSITORY' => "file://{$this->root}/repository", 'COMMIT' => $this->headCommit()])
             ->run(['sh', base_path(self::SCRIPT)]);
 
         $this->assertSame("result\trefused\tnot-https\n", $result->output());
@@ -154,7 +154,7 @@ final class GitStageScriptTest extends EngineTestCase
     /**
      * The commit the repository's branch points at.
      */
-    private function head(): string
+    private function headCommit(): string
     {
         return trim($this->git(['rev-parse', 'HEAD'])->output());
     }

@@ -116,7 +116,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
         Queue::fake();
 
         [, $child, $inboxId] = $this->assignedFamily();
-        $wait = new AgentWaitStarted($child->actorId(), 'segment', 'npm test', 'Tests', new Some($inboxId));
+        $wait = new AgentWaitStarted($child->actorId(), 'process', 'Tests', new Some($inboxId));
 
         $this->dispatch(new ListenEventCommand($child->actorId(), $wait));
 

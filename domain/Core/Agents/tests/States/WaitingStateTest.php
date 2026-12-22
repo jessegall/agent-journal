@@ -16,10 +16,12 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Events\AgentWaitEnded;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Illuminate\Support\Facades\Queue;
+use Override;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -39,11 +41,22 @@ final class WaitingStateTest extends EngineTestCase
      */
     private const string TITLE = 'the test suite';
 
+    /**
+     * Holds the turn a process notice would start, which these tests do not look at.
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([ReplyToNotice::class]);
+    }
+
     public function test_a_waiting_agent_is_allowed_to_end_its_turn(): void
     {
         $agent = $this->agentActor();
 
-        $this->waitFor($agent, $this->testsOf($agent));
+        $this->waitFor($agent, $this->suiteOf($agent));
 
         $reply = $this->hookOf($agent, 'Stop');
 
@@ -54,15 +67,13 @@ final class WaitingStateTest extends EngineTestCase
     public function test_the_wait_ends_when_the_process_ends(): void
     {
         $agent = $this->agentActor();
-        $processId = $this->testsOf($agent);
+        $processId = $this->suiteOf($agent);
 
         $this->waitFor($agent, $processId);
-        $this->recordEvents();
-
         $this->finishProcess($processId, 3);
         $this->hookOf($agent, 'PostToolUse');
 
-        $this->assertRaised(AgentWaitEnded::class);
+        $this->assertSame(0, $this->waitCountOf($agent));
         $this->assertTrue($this->waitOf($agent)->isEmpty());
     }
 
@@ -70,7 +81,7 @@ final class WaitingStateTest extends EngineTestCase
     {
         $agent = $this->agentActor();
 
-        $this->waitFor($agent, $this->testsOf($agent));
+        $this->waitFor($agent, $this->suiteOf($agent));
 
         $this->hookOf($agent, 'SessionStart');
 
@@ -80,25 +91,23 @@ final class WaitingStateTest extends EngineTestCase
     public function test_two_waits_for_one_process_share_one_wait_and_one_end(): void
     {
         $agent = $this->agentActor();
-        $processId = $this->testsOf($agent);
+        $processId = $this->suiteOf($agent);
 
         $this->waitFor($agent, $processId);
         $this->waitFor($agent, $processId);
 
         $this->assertSame(1, $this->waitCountOf($agent));
 
-        $this->recordEvents();
-
         $this->finishProcess($processId, 0);
         $this->hookOf($agent, 'PostToolUse');
 
-        $this->assertRaisedTimes(AgentWaitEnded::class, 1);
+        $this->assertSame(0, $this->waitCountOf($agent));
     }
 
     public function test_an_older_wait_that_ends_leaves_the_newer_one_waiting(): void
     {
         $agent = $this->agentActor();
-        $tests = $this->testsOf($agent);
+        $tests = $this->suiteOf($agent);
         $build = $this->backgroundProcessOf($agent, self::INBOX_ID, 'the build', 'npm run build');
 
         $this->waitFor($agent, $tests);
@@ -116,7 +125,7 @@ final class WaitingStateTest extends EngineTestCase
     /**
      * The test suite the agent started as a background process while it worked in the inbox.
      */
-    private function testsOf(Actor $agent): string
+    private function suiteOf(Actor $agent): string
     {
         $this->actor();
 

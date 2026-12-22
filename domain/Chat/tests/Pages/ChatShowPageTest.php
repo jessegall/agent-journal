@@ -66,6 +66,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
@@ -89,8 +90,8 @@ final class ChatShowPageTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsDockItems;
     use SeedsStarts;
-    use StartsBackgroundProcesses;
     use SeedsToolCalls;
+    use StartsBackgroundProcesses;
 
     public function test_messages_and_marks_show_in_the_order_they_happened(): void
     {
@@ -267,6 +268,8 @@ final class ChatShowPageTest extends EngineTestCase
 
     public function test_the_bar_shows_what_the_agent_waits_for_until_the_wait_ends(): void
     {
+        Queue::fake([ReplyToNotice::class]);
+
         $actor = $this->actor();
 
         $participant = $this->dispatch(
@@ -306,7 +309,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $participant = $this->dispatch(
             new CreateAgentCommand(
-                $this->accountId(),
+                $this->heldAccount(new ClaudeAccountProvider(), 'Claude'),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );
@@ -410,7 +413,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $participant = $this->dispatch(
             new CreateAgentCommand(
-                $this->accountId(),
+                $this->heldAccount(new ClaudeAccountProvider(), 'Claude'),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );
@@ -1018,7 +1021,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_chat_whose_agents_driver_needs_a_run_says_it_is_offline_until_a_run_is_active(): void
     {
         $terminalChat = $this->chatWithAgentOn(TerminalDriver::class);
-        $headlessChat = $this->chatWithAgentOn(StreamJsonDriver::class);
+        $headlessChat = $this->chatWithAgentOn(StreamJsonDriver::class, $this->heldAccount(new ClaudeAccountProvider(), 'Claude'));
         $notice = __('chat.layout_of.offline_notice');
 
         $command = __('chat.layout_of.offline_command', ['chat' => $terminalChat['chat']]);
