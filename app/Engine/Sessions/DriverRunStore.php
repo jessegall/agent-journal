@@ -20,6 +20,7 @@ use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Shell\Models\Process;
 use Carbon\CarbonInterface;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -89,10 +90,13 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function fileChangeOf(string $subject, string $changeId): Option
     {
-        $runs = DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
-        $change = $runs->flatMap->getNewestFileChangesByAgent(self::READ_LIMIT)->firstWhere('id', $changeId);
+        $run = DriverRun::query()->withSubject($subject)->whereHas(
+            'fileChanges',
+            static fn (Builder $changes): Builder => $changes->byAgentItself()->whereKey($changeId),
+        )->option();
+        $change = $run->flatMap(static fn (DriverRun $found): Option => $found->fileChanges()->byAgentItself()->whereKey($changeId)->option());
 
-        return Option::fromValue($change)->map(
+        return $change->map(
             static fn (DriverRunFileChange $found): DriverRunFileChangeResource => $found->asResource(),
         );
     }
@@ -400,9 +404,17 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      */
     private static function toolCallsAmong(Collection $runs, array $types): array
     {
-        $calls = $runs->flatMap(static fn (DriverRun $run): array => $run->toolCallsOfTypes($types, self::READ_LIMIT));
+        $calls = [];
 
-        return $calls->take(self::READ_LIMIT)->values()->all();
+        foreach ($runs as $run) {
+            $calls = [...$calls, ...$run->toolCallsOfTypes($types, self::READ_LIMIT - count($calls))];
+
+            if (count($calls) >= self::READ_LIMIT) {
+                break;
+            }
+        }
+
+        return $calls;
     }
 
     /**
@@ -413,7 +425,17 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      */
     private static function fileChangesAmong(Collection $runs): array
     {
-        return $runs->flatMap->newestProjectFileChanges(self::READ_LIMIT)->take(self::READ_LIMIT)->values()->all();
+        $changes = [];
+
+        foreach ($runs as $run) {
+            $changes = [...$changes, ...$run->newestProjectFileChanges(self::READ_LIMIT - count($changes))];
+
+            if (count($changes) >= self::READ_LIMIT) {
+                break;
+            }
+        }
+
+        return $changes;
     }
 
     /**
