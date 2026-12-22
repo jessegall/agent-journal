@@ -78,6 +78,7 @@ main() {
     fi
     require_free_port "$port" "$folder"
     allow_agents_docker "$private/release" "$shown"
+    allow_projects_docker "$private/release"
     offer_replacement "$folder"
     if [ "$shown" = yes ]; then
         install_until_done "$private/release" "$folder" install-progress run_install_steps || fail "$(print_text install.nothing_more)"

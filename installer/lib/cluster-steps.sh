@@ -6,6 +6,7 @@
 run_cluster_steps() {
     local values
     show_step images "$(print_text install.cluster_step_images)"
+    allow_projects_docker "$release"
     provide_cluster_helm
     build_cluster_images "$release" "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unbuilt)"
     deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"

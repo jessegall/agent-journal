@@ -34,6 +34,15 @@ main() {
         engine) set_up_docker_engine apt ubuntu "$HOME/engine.log" ;;
         compose) set_up_compose apt ubuntu "$HOME/compose.log" ;;
         profile) allow_agents_docker "$RELEASE" yes ;;
+        project-profile)
+            # A host that can load profiles; what is run as admin is kept.
+            mkdir -p "$HOME/bin"
+            printf '#!/bin/sh\n' > "$HOME/bin/apparmor_parser"
+            chmod +x "$HOME/bin/apparmor_parser"
+            PATH="$HOME/bin:$PATH"
+            as_admin() { printf '%s\n' "$*" >> "$HOME/ran"; }
+            allow_projects_docker "$RELEASE"
+            ;;
         guide)
             # Docker counts as installed once the guide was shown as often as the test names.
             is_docker_installed() { [ "$(wc -l < "$HOME/shown")" -ge "${GUIDES_BEFORE_DOCKER:-1}" ]; }

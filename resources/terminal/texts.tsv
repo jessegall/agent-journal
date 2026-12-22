@@ -20,6 +20,7 @@ agents.folder	:folder for :address, in the image :image
 agents.folder_too_wide	Agents cannot work in :folder. Link the folder of one project.
 agents.ids_password	Projects can run their own Docker inside the one agents work in. Your Docker runs without root, so it needs more user numbers for that, which takes your password once.
 agents.ids_skipped	Projects will not get a Docker of their own: your Docker runs without root and has too few user numbers for it. Everything else works.
+agents.project_profile_skipped	Projects will not get a Docker of their own: this system limits user namespaces, and the rule that allows it could not be added. Everything else works.
 agents.journal_not_told	The journal could not be reached. Nothing runs here any more.
 agents.no_docker	Docker does not answer. Start Docker and try again.
 agents.no_image	The image :image is not on this computer.

@@ -115,6 +115,38 @@ final class InstallDockerScriptTest extends EngineTestCase
         $this->assertSame(['profile-added'], file("{$docker->home}/ran", FILE_IGNORE_NEW_LINES));
     }
 
+    public function test_a_host_that_limits_user_namespaces_gets_the_profile_of_projects_docker(): void
+    {
+        $docker = $this->world();
+        $limit = "{$docker->home}/limit";
+        file_put_contents($limit, "1\n");
+
+        $run = $this->step($docker, 'project-profile', [
+            'USER_ID' => '0',
+            'JOURNAL_NAMESPACE_LIMIT' => $limit,
+            'JOURNAL_APPARMOR_FOLDER' => "{$docker->home}/apparmor",
+        ]);
+
+        $ran = file("{$docker->home}/ran", FILE_IGNORE_NEW_LINES);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertStringStartsWith('apparmor_parser -r ', $ran[0]);
+        $this->assertStringEndsWith('.docker/project/apparmor-rootlesskit', $ran[0]);
+        $this->assertStringEndsWith("{$docker->home}/apparmor/journal-rootlesskit", $ran[1]);
+    }
+
+    public function test_a_host_that_allows_user_namespaces_gets_no_profile_for_projects_docker(): void
+    {
+        $docker = $this->world();
+        $limit = "{$docker->home}/limit";
+        file_put_contents($limit, "0\n");
+
+        $run = $this->step($docker, 'project-profile', ['USER_ID' => '0', 'JOURNAL_NAMESPACE_LIMIT' => $limit]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$docker->home}/ran");
+    }
+
     public function test_quitting_removes_the_docker_the_installer_installed(): void
     {
         $docker = $this->world();

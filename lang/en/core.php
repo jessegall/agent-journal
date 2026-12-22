@@ -795,6 +795,7 @@ return [
     'terminal_texts.access.refused_mac' => 'Docker refused the folder. On a Mac, share it with Docker Desktop under Settings, Resources, File sharing.',
     'terminal_texts.access.waiting' => 'Waiting until the running agents are done.',
     'terminal_texts.agents.ids_password' => 'Projects can run their own Docker inside the one agents work in. Your Docker runs without root, so it needs more user numbers for that, which takes your password once.',
+    'terminal_texts.agents.project_profile_skipped' => 'Projects will not get a Docker of their own: this system limits user namespaces, and the rule that allows it could not be added. Everything else works.',
     'terminal_texts.agents.ids_skipped' => 'Projects will not get a Docker of their own: your Docker runs without root and has too few user numbers for it. Everything else works.',
     'terminal_texts.agents.profile_failed' => 'The rule for agents\' Docker could not be added: nothing was installed.',
     'terminal_texts.agents.profile_password' => 'Agents work in a Docker of their own. This system only lets it start once a rule for it is added, which needs your password once.',

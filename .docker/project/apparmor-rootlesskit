@@ -1,0 +1,9 @@
+abi <abi/4.0>,
+include <tunables/global>
+
+# A project's own rootless Docker runs rootlesskit from /usr/local/bin, where the system's own rootlesskit profile does not
+# reach: on a host that restricts unprivileged user namespaces, such as Ubuntu 24.04 and later, this lets it make the one
+# it needs, and changes nothing else.
+profile journal-rootlesskit /usr/local/bin/rootlesskit flags=(unconfined) {
+  userns,
+}

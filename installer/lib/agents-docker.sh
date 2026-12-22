@@ -3,6 +3,7 @@
 # Sourced by install.sh after install-docker.sh.
 
 AGENT_PROFILE=journal-agent-daemon
+PROJECT_PROFILE=journal-rootlesskit
 APPARMOR_FOLDER="${JOURNAL_APPARMOR_FOLDER:-/etc/apparmor.d}"
 NAMESPACE_LIMIT="${JOURNAL_NAMESPACE_LIMIT:-/proc/sys/kernel/apparmor_restrict_unprivileged_userns}"
 SUBUID_FILE="${JOURNAL_SUBUID_FILE:-/etc/subuid}"
@@ -46,6 +47,31 @@ add_agent_profile() {
     local profile="$1/.docker/agent/apparmor-agent-daemon"
     as_admin apparmor_parser -r "$profile" && as_admin cp "$profile" "$APPARMOR_FOLDER/$AGENT_PROFILE" &&
         as_admin chmod 644 "$APPARMOR_FOLDER/$AGENT_PROFILE"
+}
+
+# Lets the rootless Docker of each project start on a host that restricts user namespaces: its rootlesskit gets the
+# journal's profile. Without the rights to add it, only projects' own Docker is missing.
+allow_projects_docker() {
+    local release=$1
+    needs_project_profile "$release" || return 0
+    if ! is_admin_without_password; then
+        printf '%s\n' "$(print_text agents.project_profile_skipped)" >&2
+        return 0
+    fi
+    add_project_profile "$release" || printf '%s\n' "$(print_text agents.project_profile_skipped)" >&2
+}
+
+# The host limits user namespaces, can load profiles, and does not hold this profile yet.
+needs_project_profile() {
+    [ "$(cat "$NAMESPACE_LIMIT" 2> /dev/null)" = 1 ] && command -v apparmor_parser > /dev/null 2>&1 &&
+        [ "$(cat "$APPARMOR_FOLDER/$PROJECT_PROFILE" 2> /dev/null)" != "$(cat "$1/.docker/project/apparmor-rootlesskit")" ]
+}
+
+# Loaded first, so one the system refuses is never kept; the kept file loads it again at every start.
+add_project_profile() {
+    local profile="$1/.docker/project/apparmor-rootlesskit"
+    as_admin apparmor_parser -r "$profile" && as_admin cp "$profile" "$APPARMOR_FOLDER/$PROJECT_PROFILE" &&
+        as_admin chmod 644 "$APPARMOR_FOLDER/$PROJECT_PROFILE"
 }
 
 # The compose file starts agents' Docker under the profile the installation names.
