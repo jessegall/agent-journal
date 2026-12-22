@@ -19,9 +19,14 @@ final class ResumeCloneWork implements BusMessage, ShouldQueue
     /**
      * Queues each waiting import's clone; a clone of the same import already queued is not queued twice.
      */
+    /**
+     * The most rows taken in one round; the rest follows the next round.
+     */
+    private const int ROUND_LIMIT = 50;
+
     public function handle(Dispatcher $jobs): void
     {
-        foreach (RepositoryImport::query()->waiting()->get() as $import) {
+        foreach (RepositoryImport::query()->waiting()->oldest('id')->limit(self::ROUND_LIMIT)->get() as $import) {
             $jobs->dispatch(new CloneRepository($import->id));
         }
     }

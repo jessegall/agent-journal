@@ -21,10 +21,21 @@ final class EndQuietTerminalRun implements BusMessage, ShouldQueue
     /**
      * Ends the run of every quiet connected chat; the chat goes offline when its run ends.
      */
+    /**
+     * The most chats ended in one round; the rest follows the next minute.
+     */
+    private const int ROUND_LIMIT = 100;
+
     public function handle(CommandBus $commands): void
     {
-        foreach (TerminalChat::query()->quietConnectedSince(now())->get() as $chat) {
-            $commands->dispatch(new EndQuietTerminalRunCommand($chat->id));
+        $chatIds = TerminalChat::query()
+            ->quietConnectedSince(now())
+            ->oldest('id')
+            ->limit(self::ROUND_LIMIT)
+            ->pluck('id');
+
+        foreach ($chatIds as $chatId) {
+            $commands->dispatch(new EndQuietTerminalRunCommand($chatId));
         }
     }
 }

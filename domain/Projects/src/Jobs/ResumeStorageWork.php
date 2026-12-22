@@ -21,9 +21,16 @@ final class ResumeStorageWork implements BusMessage, ShouldQueue
      * Queues the job of every running operation, reading only the projects that have one; a job of the same operation
      * already queued is not queued twice.
      */
+    /**
+     * The most rows taken in one round; the rest follows the next round.
+     */
+    private const int ROUND_LIMIT = 50;
+
     public function handle(Dispatcher $jobs): void
     {
-        foreach (Project::query()->havingRunningOperations()->get()->load('runningOperations') as $project) {
+        $projects = Project::query()->havingRunningOperations()->oldest('id')->limit(self::ROUND_LIMIT)->get();
+
+        foreach ($projects->load('runningOperations') as $project) {
             foreach ($project->runningOperations as $operation) {
                 foreach ($operation->type->jobFor($project->id, $operation->id) as $job) {
                     $jobs->dispatch($job);
@@ -31,7 +38,7 @@ final class ResumeStorageWork implements BusMessage, ShouldQueue
             }
         }
 
-        foreach (ProjectLeftover::query()->uncleaned()->get() as $leftover) {
+        foreach (ProjectLeftover::query()->uncleaned()->oldest('id')->limit(self::ROUND_LIMIT)->get() as $leftover) {
             $jobs->dispatch(new RemoveProjectLeftover($leftover->id));
         }
     }
