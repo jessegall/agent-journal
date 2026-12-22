@@ -6,11 +6,13 @@ namespace Tests\Http;
 
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Controllers\Hooks\RunTextController;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -105,6 +107,28 @@ final class RunTextControllerTest extends EngineTestCase
 
         $this->assertSame(['I look at the folder.'], $written);
         $this->assertSame([], $texts->textsOf($this->origin));
+    }
+
+    public function test_the_writer_gets_when_the_first_unwritten_text_was_written(): void
+    {
+        $texts = $this->app->make(RunTextLog::class);
+
+        $this->withToken(self::TOKEN)->postJson('/run-texts', [
+            'textId' => 'first',
+            'index' => 0,
+            'words' => 'I look at the folder.',
+            'writtenAt' => '2026-12-22T03:10:00+00:00',
+        ])->assertNoContent();
+        $this->report('second', 0, 'Then I send it.')->assertNoContent();
+
+        $moment = '';
+        $texts->writeUnwritten($this->origin, static function (array $unwritten, Option $writtenAt) use (&$moment): bool {
+            $moment = $writtenAt->map(static fn (CarbonImmutable $at): string => $at->toIso8601String())->getOrElse('');
+
+            return true;
+        });
+
+        $this->assertSame('2026-12-22T03:10:00+00:00', $moment);
     }
 
     public function test_a_text_with_an_access_key_is_not_passed_on(): void

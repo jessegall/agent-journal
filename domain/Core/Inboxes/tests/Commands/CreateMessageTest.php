@@ -6,9 +6,11 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\CommandTest;
@@ -32,6 +34,20 @@ final class CreateMessageTest extends EngineTestCase
         $this->assertSame([1, 2], [$first->number, $second->number]);
         $this->assertSame($writer->actorId(), $second->actorId);
         $this->assertRaised(MessageCreated::class, fn (MessageCreated $event) => $event->number === 2);
+    }
+
+    public function test_a_message_that_arrives_late_stands_before_a_message_written_after_it(): void
+    {
+        $writer = $this->actor();
+        $inbox = $this->inboxWith($writer);
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $later = $inboxes->send($inbox->id, 'The message the agent sent');
+        $earlier = $inboxes->sendWrittenAt($inbox->id, 'What it wrote before', now()->subMinute());
+
+        $order = Inbox::query()->findOrFail($inbox->id)->messages()->orderBy('created_at')->orderBy('id')->pluck('id')->all();
+
+        $this->assertSame([$earlier->id, $later->id], $order);
     }
 
     public function test_an_attachment_that_is_no_file_is_refused(): void

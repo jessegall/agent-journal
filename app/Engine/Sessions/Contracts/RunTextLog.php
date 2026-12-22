@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Contracts;
 
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Carbon\CarbonImmutable;
 use Closure;
 
 /**
@@ -48,7 +50,8 @@ interface RunTextLog
      * piece comes in, and keeps that just that stands in a message once the writer says it wrote it.
      *
      * @param  RunOrigin  $origin
-     * @param  Closure(list<string>): bool  $write  writes the texts, and says whether it did
+     * @param  Closure(list<string>, Option<CarbonImmutable>): bool  $write  writes the texts, when the first was written if the
+     *                                                                       driver said, and says whether it did
      */
     public function writeUnwritten(RunOrigin $origin, Closure $write): void;
 

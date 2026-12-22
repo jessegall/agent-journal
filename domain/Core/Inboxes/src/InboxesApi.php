@@ -18,6 +18,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
@@ -249,6 +250,19 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
                 $repliesTo,
             ))
             ->getOrElse(new CreateMessageCommand($inboxId, $data, $repliesTo));
+
+        return MessageHeaderData::from($this->commands->dispatch($command));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sendWrittenAt(string $inboxId, string $body, CarbonInterface $writtenAt): MessageHeader
+    {
+        $this->prepareFor($inboxId);
+
+        $command = new CreateMessageCommand($inboxId, CreateMessageData::new($body), writtenAt: new Some($writtenAt));
 
         return MessageHeaderData::from($this->commands->dispatch($command));
     }

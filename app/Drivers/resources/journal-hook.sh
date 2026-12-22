@@ -126,7 +126,8 @@ relay_kept_texts() {
     told=$CLAUDE_CONFIG_DIR/texts-told
     texts=$(tail -c 262144 "$2" | jq -cR 'fromjson? // empty
         | select(.type == "assistant" and .staysIfReplyIsCut == true and .isSidechain != true)
-        | {textId: .uuid, index: 0, words: ([.message.content[]? | select(.type == "thinking") | .thinking] | join("\n"))}
+        | {textId: .uuid, index: 0, writtenAt: .timestamp,
+            words: ([.message.content[]? | select(.type == "thinking") | .thinking] | join("\n"))}
         | select(.words != "")' 2> /dev/null) || return 0
     if [ ! -f "$told" ] || jq -e '.hook_event_name == "SessionStart"' "$1" > /dev/null 2>&1; then
         printf '%s\n' "$texts" | jq -r '.textId // empty' > "$told" 2> /dev/null || :

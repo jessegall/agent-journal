@@ -11,6 +11,7 @@ use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Cache\CacheManager;
 use Override;
@@ -109,7 +110,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             $lengths = array_map(strlen(...), $this->writtenIn($origin));
             $texts = $this->textsOf($origin);
 
-            if ($texts === [] || ! $write($texts)) {
+            if ($texts === [] || ! $write($texts, $this->firstWrittenAtOf($origin))) {
                 return;
             }
 
@@ -346,6 +347,10 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             $pieces[$piece->textId][$piece->index] = $piece->words;
             ksort($pieces[$piece->textId]);
 
+            foreach ($piece->writtenMoment() as $moment) {
+                $this->keepWrittenAt($origin, $piece->textId, $moment);
+            }
+
             $texts = $this->writtenIn($origin);
             $texts[$piece->textId] = implode($pieces[$piece->textId]);
 
@@ -356,6 +361,44 @@ final readonly class RunTextLog implements Contracts\RunTextLog
 
             return true;
         });
+    }
+
+    /**
+     * Keeps when the driver wrote the text, by the first piece that says so.
+     */
+    private function keepWrittenAt(RunOrigin $origin, string $textId, CarbonImmutable $moment): void
+    {
+        $times = $this->cache->get(self::timesKeyOf($origin), []);
+        $times[$textId] ??= $moment->toIso8601String();
+
+        $this->cache->put(self::timesKeyOf($origin), $times, self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * When the driver wrote the first of the texts that stand in no message yet; none when it did not say.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    private function firstWrittenAtOf(RunOrigin $origin): Option
+    {
+        $lengths = $this->lengthsInMessagesOf($origin);
+        $times = $this->cache->get(self::timesKeyOf($origin), []);
+        $unwritten = array_filter(
+            $this->writtenIn($origin),
+            static fn (string $text, string $textId): bool => self::isWritten(trim(substr($text, $lengths[$textId] ?? 0))),
+            ARRAY_FILTER_USE_BOTH,
+        );
+        $moments = array_values(array_intersect_key($times, $unwritten));
+
+        return Option::fromValue($moments === [] ? null : min($moments))->map(CarbonImmutable::parse(...));
+    }
+
+    /**
+     * The key of when the driver wrote each of the run's texts, by its id of each.
+     */
+    private static function timesKeyOf(RunOrigin $origin): string
+    {
+        return "run-text-times:{$origin->runId}";
     }
 
     /**

@@ -151,6 +151,16 @@ interface InboxesApi extends ResourceApi
     ): MessageHeader;
 
     /**
+     * Writes a message of the acting actor that it wrote before it arrived, so it stands where it was written.
+     *
+     * @param  string  $inboxId
+     * @param  string  $body
+     * @param  CarbonInterface  $writtenAt
+     * @return MessageHeader
+     */
+    public function sendWrittenAt(string $inboxId, string $body, CarbonInterface $writtenAt): MessageHeader;
+
+    /**
      * Writes a message of the acting actor, as a reply or on its own, with the files sent with it. From a run it is the
      * reply its turn ended with, and replies to the messages its words name as well.
      *
