@@ -10,12 +10,16 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Publishing\Attributes\Publishes;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
+use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
+use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
+use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
+use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
@@ -42,8 +46,11 @@ use Override;
         SwitchPluginOnCommand::class,
         SwitchPluginOffCommand::class,
         RevokePluginReleaseCommand::class,
+        StartPluginCheckCommand::class,
+        CancelPluginCheckCommand::class,
+        RetryPluginCheckCommand::class,
     ],
-    extensions: [PluginSkillSource::class],
+    extensions: [PluginSkillSource::class, RecoverPluginCheckRuns::class],
 )]
 final readonly class PluginsDomain implements Domain
 {

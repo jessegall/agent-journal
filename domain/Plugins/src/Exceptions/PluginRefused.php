@@ -52,6 +52,14 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for running again a check run that has not ended.
+     */
+    public static function runNotEnded(): self
+    {
+        return new self('plugin.run_not_ended', __('plugins.refused.run_not_ended'));
+    }
+
+    /**
      * The refusal for a package the journal does not ship.
      */
     public static function unknownPackage(string $key): self

@@ -128,6 +128,20 @@ final class PluginCheckRun extends ChildModel
     }
 
     /**
+     * Ends the queued run as failed for the reason, such as a queue that refused its job; whether it ended.
+     */
+    public function failQueued(string $reason): bool
+    {
+        return self::queryUnder(Plugin::query())->whereKey($this->id)
+            ->where('state', CheckRunState::Queued)
+            ->update([
+                'state' => CheckRunState::Failed,
+                'reason' => $reason,
+                'ended_at' => CarbonImmutable::now(),
+            ]) === 1;
+    }
+
+    /**
      * Cancels the run while it has not ended; whether it was cancelled.
      */
     public function cancel(): bool
@@ -142,6 +156,14 @@ final class PluginCheckRun extends ChildModel
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<PluginRelease, $this>
+     */
+    public function release(): BelongsTo
+    {
+        return $this->belongsTo(PluginRelease::class, 'release_id');
+    }
 
     /**
      * @return BelongsTo<Plugin, $this>

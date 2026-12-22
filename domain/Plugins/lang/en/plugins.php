@@ -16,6 +16,7 @@ return [
     'refused.duplicate_file' => 'The package names :path twice.',
     'refused.missing_file' => 'The package names :path, but holds no such file.',
     'refused.unknown_permission' => 'The package asks for :permission, which the journal does not know.',
+    'refused.run_not_ended' => 'This check is still running; run it again once it ended.',
     'refused.unknown_package' => 'The journal ships no plugin :key.',
     'refused.unsafe_path' => 'The package names :path, which leads outside its folder.',
     'refused.already_approved' => 'Release :version is approved already.',

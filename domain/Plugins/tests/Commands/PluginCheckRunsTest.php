@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Tests\Commands;
+
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Options\Some;
+use App\Models\User;
+use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
+use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
+use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
+use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
+use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
+use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Contracts\PluginChecker;
+use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Exceptions\PluginRefused;
+use Domain\Plugins\Jobs\RunPluginCheck;
+use Domain\Plugins\Models\Plugin;
+use Domain\Projects\Contracts\ProjectsApi;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
+
+#[CommandTest(StartPluginCheckCommand::class)]
+#[CommandTest(CancelPluginCheckCommand::class)]
+#[CommandTest(RetryPluginCheckCommand::class)]
+final class PluginCheckRunsTest extends EngineTestCase
+{
+    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+
+    private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
+
+    private const string CAPTURED = "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n";
+
+    private const array FINDING = ['rule' => 'line-width', 'path' => 'a.php', 'line' => 3];
+
+    public function test_each_report_gives_its_one_outcome_tied_to_the_exact_snapshot(): void
+    {
+        $pluginId = $this->switchedOnPlugin(self::CAPTURED);
+
+        foreach ([
+            [new CheckReport(CheckRunState::Passed, [], ['checked' => ['line-width']]), CheckRunState::Passed],
+            [new CheckReport(CheckRunState::Findings, [self::FINDING], []), CheckRunState::Findings],
+            [self::incompleteWithFinding(), CheckRunState::Incomplete],
+        ] as [$report, $state]) {
+            $this->checkerReports($report);
+
+            $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
+            $ended = Plugin::query()->findOrFail($pluginId)->checkRuns()->findOrFail($run->id);
+
+            $this->assertSame($state, $ended->state);
+            $this->assertSame('abc', $ended->head);
+            $this->assertSame($report->findings, $ended->findings);
+        }
+    }
+
+    public function test_a_changing_checkout_or_no_report_fails_and_a_second_delivery_changes_nothing(): void
+    {
+        $pluginId = $this->switchedOnPlugin("head\tabc\nresult\tchanging\n");
+        $this->checkerReports(new CheckReport(CheckRunState::Passed, [], []));
+
+        $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
+
+        dispatch(new RunPluginCheck($pluginId, $run->id));
+
+        $ended = Plugin::query()->findOrFail($pluginId)->checkRuns()->findOrFail($run->id);
+
+        $this->assertSame(CheckRunState::Failed, $ended->state);
+        $this->assertSame('changing', $ended->reason);
+    }
+
+    public function test_an_ended_run_cannot_be_cancelled_and_is_retried_as_a_new_run(): void
+    {
+        $pluginId = $this->switchedOnPlugin(self::CAPTURED);
+        $this->checkerReports(new CheckReport(CheckRunState::Passed, [], []));
+
+        $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
+
+        $this->assertFalse($this->dispatch(new CancelPluginCheckCommand($pluginId, $run->id)));
+
+        $again = $this->dispatch(new RetryPluginCheckCommand($pluginId, $run->id));
+
+        $this->assertNotSame($run->id, $again->id);
+        $this->assertSame(2, Plugin::query()->findOrFail($pluginId)->checkRuns()->count());
+    }
+
+    public function test_a_project_the_plugin_is_not_on_for_is_refused(): void
+    {
+        $pluginId = $this->switchedOnPlugin(self::CAPTURED);
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new StartPluginCheckCommand($pluginId, '01JOTHERPROJECTAAAAAAAAAAA')),
+            PluginRefused::class,
+        );
+        $this->assertSame(0, Plugin::query()->findOrFail($pluginId)->checkRuns()->count());
+    }
+
+    private static function incompleteWithFinding(): CheckReport
+    {
+        return new CheckReport(CheckRunState::Incomplete, [self::FINDING], ['skipped' => ['x']]);
+    }
+
+    private function checkerReports(CheckReport $report): void
+    {
+        $checker = $this->createStub(PluginChecker::class);
+        $checker->method('reportOn')->willReturn($report);
+        $this->app->instance(PluginChecker::class, $checker);
+    }
+
+    /**
+     * The shipped plugin switched on by an owner for the project, whose snapshot container prints the text given.
+     */
+    private function switchedOnPlugin(string $printed): string
+    {
+        $owner = $this->actor();
+
+        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+
+        $projects = $this->createStub(ProjectsApi::class);
+        $projects->method('isCheckoutOf')->willReturn(true);
+        $projects->method('checkoutSourceOf')->willReturn(new Some(MountSource::of('journal-project-checkout')));
+        $this->app->instance(ProjectsApi::class, $projects);
+
+        $containers = $this->createStub(ShortLivedContainerRunner::class);
+        $containers->method('resultWithoutNetwork')->willReturn(new ContainerResult(new Some(0), $printed));
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+
+        $release = $this->dispatch(new StagePluginReleaseCommand('code-commandments'));
+
+        $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
+        $this->dispatch(new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, self::CHECKOUT, 0));
+
+        return $release->pluginId;
+    }
+}
