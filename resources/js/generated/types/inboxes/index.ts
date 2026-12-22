@@ -73,6 +73,7 @@ readonly badge: BadgeData | null,
 };
 export type InboxResource = {
 readonly id: string,
+readonly ownerActorId: string | null,
 readonly label: string,
 readonly createdAt: string,
 readonly updatedAt: string,
