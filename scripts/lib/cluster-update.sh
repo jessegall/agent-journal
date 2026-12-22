@@ -14,6 +14,7 @@ run_cluster_update() {
     builds_without_docker "$context" || require_docker
     PATH=$(add_tools "$(provide_jq "$work")")
     provide_cluster_helm
+    allow_projects_docker "$release"
     make_build_space "$work"
     mark_phase "$lock" "build $commit"
     print_text update.building
