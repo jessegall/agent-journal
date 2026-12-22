@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Date;
 use Override;
 
 /**
- * What came of a comment at one agent: when it was told of it, and when it first read it.
+ * What came of a comment at one agent: when it was notified of it, and when it first read it.
  *
  * @property string $id
  * @property string $comment_id
@@ -57,7 +57,7 @@ final class CommentReceipt extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * Made only by its comment, when the actor is told of it.
+     * Made only by its comment, when the actor is notified of it.
      */
     public static function create(Comment $comment, Actor $actor): self
     {

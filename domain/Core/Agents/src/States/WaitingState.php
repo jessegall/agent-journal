@@ -19,7 +19,7 @@ use Generator;
 use Override;
 
 /**
- * An agent waiting for a background process it started: it may end its turn until the process ends, and is told of
+ * An agent waiting for a background process it started: it may end its turn until the process ends, and is notified of
  * that end as of the end of any process it started.
  */
 #[State(Actor::class, 'agents.waiting', uniqueBy: new Some(['processId']))]

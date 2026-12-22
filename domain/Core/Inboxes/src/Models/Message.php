@@ -715,8 +715,8 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Limits the messages to those that answer nothing, answer a message that the actor wants to hear back about, or
-     * answer any message of the actor and request an answer themselves.
+     * Limits the messages to those that answer nothing, answer a message on which the actor wants a reply, or answer
+     * any message of the actor and request an answer themselves.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor

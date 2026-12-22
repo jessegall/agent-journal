@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Http\Data\RequestActorData;
 
-/** Describes an actor of a type the source knows. */
+/** Describes the actors of one domain that made a request, for the log of requests in the settings. */
 interface RequestActorSource
 {
     /**

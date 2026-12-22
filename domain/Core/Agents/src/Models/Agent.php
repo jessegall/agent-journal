@@ -507,7 +507,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the agent works on the Git branch, as its driver last told it.
+     * Whether the agent works on the Git branch, as its driver last reported it.
      */
     public function isOnBranch(string $branch): bool
     {

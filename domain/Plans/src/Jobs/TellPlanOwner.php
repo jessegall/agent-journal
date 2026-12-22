@@ -15,7 +15,7 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 
 /**
- * Delivers an approval or start notice to the agent that owns the plan.
+ * Delivers an approval or start notice to the agent the plan belongs to.
  */
 final readonly class TellPlanOwner implements Job
 {

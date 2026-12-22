@@ -21,7 +21,7 @@ final class SubagentFacts
     }
 
     /**
-     * The same, with behind the driver that it runs on the user's own computer when it does.
+     * The same, with behind the driver that it runs on the user's own machine when it does.
      */
     public static function withPlace(AgentContract $agent, string $driver): string
     {

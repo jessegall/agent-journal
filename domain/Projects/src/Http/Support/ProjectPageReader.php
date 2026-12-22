@@ -100,7 +100,7 @@ final readonly class ProjectPageReader
     }
 
     /**
-     * The page with what the project itself knows, and the agents that work in it.
+     * The page with what the project itself holds, and the agents that work in it.
      *
      * @param  Project  $project
      * @param  list<WorkingAgent>  $agents
@@ -158,7 +158,8 @@ final readonly class ProjectPageReader
     }
 
     /**
-     * A project whose files are only on a computer: ready when agents work there, else without files on this server.
+     * A project whose files are only on a user's own machine: ready when agents work there, else without files on this
+     * server.
      */
     private static function linkedStateOf(Project $project): ReaderStateData
     {

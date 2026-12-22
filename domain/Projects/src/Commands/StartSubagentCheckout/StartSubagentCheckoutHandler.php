@@ -49,10 +49,9 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
     ) {}
 
     /**
-     * The subagent's share of the checkout its parent's run mounted, or its own copy of it on a branch of its own from the
-     * commit the parent stands on, linked to its assignment and prepared by its job after the commit. A subagent
-     * that only reads gets none when the run works in no project; one that writes is then refused. A terminal works in a
-     * folder of its user's own machine and mounts nothing: its subagent gets a copy of the project of its chat.
+     * The subagent's share of the checkout its parent's run mounted, or its own copy of it on a branch of its own from
+     * the commit the parent stands on. A subagent that only reads gets none when the run works in no project, and one
+     * of a terminal gets a copy of the project of its chat.
      *
      * @param  StartSubagentCheckoutCommand  $command
      * @param  DriverRun  $run

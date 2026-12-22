@@ -88,7 +88,7 @@ final readonly class OwnerInboxReader
     }
 
     /**
-     * Whether the message is an agent's answer to the reader, and asks nothing back.
+     * Whether the message is an agent's answer to the reader, and requests no answer itself.
      */
     public function isAnswerOfAgent(MessageContract $message, Actor $reader): bool
     {

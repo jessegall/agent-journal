@@ -15,7 +15,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 
 /**
- * Tells an agent what became of a task it has, and starts the agent when it does nothing.
+ * Notifies an agent of what became of a task it has, and starts the agent when it does nothing.
  */
 final readonly class TellHolder implements Job
 {
@@ -27,8 +27,8 @@ final readonly class TellHolder implements Job
     ) {}
 
     /**
-     * Tells it, unless it did so itself, is a user, has the task no longer to do, or works on another task now: then it
-     * hears of this one when that ends.
+     * Sends the notice, unless the holder did it itself, is a user, has the task no longer to do, or works on another
+     * task now: then it gets the notice when that ends.
      */
     public function handle(AgentsApi $agents, ActorNameReader $names): void
     {

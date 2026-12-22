@@ -44,10 +44,9 @@ final readonly class MarkToolUse
     ) {}
 
     /**
-     * Writes one line for a tool an agent requests to use in a chat: in the words of the domain it belongs to when it
-     * is a request that shows at its request, or Request refused when the journal refused it; nothing for a stopped
-     * run, a stop, a shell call, a tool of a subagent, a skill the driver loads, the start of a subagent, which has a
-     * place of its own, or a tool whose line shows at another moment.
+     * Writes one line for a tool an agent requests to use in a chat, in the words of its domain, or Request refused
+     * when the journal refused it. Nothing for a stopped run, a shell call, a tool of a subagent, or a tool that shows
+     * in another place or at another moment.
      */
     public function handle(HookCalled $call): void
     {

@@ -141,7 +141,8 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
-     * Claude schedules a prompt with a cron job or a wake-up, and tells of every cron job it has when it lists them.
+     * The prompts Claude scheduled with a cron job or for one later moment; a listing of its cron jobs gives every one
+     * it has.
      */
     #[Override]
     public static function scheduledPromptsOf(string $toolName, array $payload): array

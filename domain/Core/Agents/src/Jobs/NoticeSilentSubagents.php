@@ -20,7 +20,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Tells a parent when its subagent has gone silent on its work, or stopped without its report, so nobody waits for a
+ * Notifies a parent when its subagent has gone silent on its work, or stopped without its report, so nobody waits for a
  * report that cannot come; once for each silence.
  */
 #[RunEvery(1)]
@@ -32,7 +32,7 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
     public const string SILENT_AFTER_MINUTES = 'agents.silent_after_minutes';
 
     /**
-     * How long a notice given is remembered, so the parent hears of one silence once.
+     * How long a notice given is remembered, so the parent gets one notice of one silence.
      */
     private const int REMEMBERED_DAYS = 7;
 

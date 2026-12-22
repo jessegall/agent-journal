@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * One thing an agent and its subagent wrote each other, kept in the order it happened. For a subagent of the journal the
+ * One message between an agent and its subagent, kept in the order it was written. For a subagent of the journal the
  * message of their inbox holds the text.
  *
  * @property string $id

@@ -13,7 +13,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 
 /**
- * Gives a task to a user, an agent or anyone, and tells an agent that gets it.
+ * Gives a task to a user, an agent or anyone, and notifies an agent that gets it.
  *
  * @extends TaskCommand<TaskResource>
  */

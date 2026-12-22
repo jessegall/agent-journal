@@ -82,7 +82,7 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
     }
 
     /**
-     * The project another part of the journal knows.
+     * The project another part of the journal has the agent in.
      *
      * @param  Closure(WorkingProjectSource): Option<string>  $asked
      * @return Option<string>

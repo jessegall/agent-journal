@@ -354,7 +354,8 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Makes the agents of the chat ask the owner again before anything that does more than read; only the owner may.
+     * Makes the agents of the chat request the owner's approval again before anything that does more than read; only
+     * the owner may.
      */
     public function stopAllowingAllIn(string $inboxId, Actor $actor): void
     {
@@ -713,7 +714,8 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Every action of the described service with nothing to ask: the owner allowed all of it in a chat of the agent.
+     * Every action of the described service without a request for approval: the owner allowed all of it in a chat of
+     * the agent.
      *
      * @return list<OfferedAction>
      */

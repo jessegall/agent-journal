@@ -37,8 +37,8 @@ interface RunTextLog
     public function textsOf(RunOrigin $origin): array;
 
     /**
-     * What stands in no message yet, with the texts the driver told of with a tool, which may come before the same text
-     * is added, or after it.
+     * What stands in no message yet, with the texts the driver reported with a tool, which may come before the same
+     * text is added, or after it.
      *
      * @param  RunOrigin  $origin
      * @param  array<string, string>  $told  by the driver's id of each
@@ -70,8 +70,8 @@ interface RunTextLog
     public function whileLocked(RunOrigin $origin, Closure $steps): Generator;
 
     /**
-     * Keeps that everything written so far stands in a message, also of a text that is still being written, and that the
-     * texts the driver told of do. Such a text is not shown again when it is added later.
+     * Keeps that everything written so far stands in a message, also a text that is still being written and the texts
+     * the driver reported. Such a text is not shown again when it is added later.
      *
      * @param  RunOrigin  $origin
      * @param  array<string, string>  $told  by the driver's id of each
@@ -97,7 +97,7 @@ interface RunTextLog
     public function clear(RunOrigin $origin): void;
 
     /**
-     * Forgets the texts of the run's turn that ended, but keeps the words it closed with, as the driver may tell of them
+     * Forgets the texts of the run's turn that ended, but keeps the words it closed with, as the driver may report them
      * once more when the next turn starts.
      *
      * @param  RunOrigin  $origin

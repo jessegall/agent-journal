@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Says that every event of a group happens in one record, such as one conversation, whose id a property of the event
- * holds, so only the pages about that record hear of it.
+ * holds, so only the pages about that record get it.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class PlacedIn

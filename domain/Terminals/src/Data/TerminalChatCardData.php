@@ -44,7 +44,8 @@ final class TerminalChatCardData extends RecordCardData
     }
 
     /**
-     * The machine and the code of the terminal that asked last, or what the card is about when none is known.
+     * The machine and the code of the terminal that requested to connect last, or what the card is about when there is
+     * none.
      */
     private static function titleOf(TerminalChat $chat): string
     {

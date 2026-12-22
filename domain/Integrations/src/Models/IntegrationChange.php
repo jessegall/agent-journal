@@ -320,8 +320,8 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     }
 
     /**
-     * Limits the query to the changes allowed so recently that nobody was told yet their outcome is unknown; one older
-     * than that is never sent, so a user who asks again causes one effect.
+     * Limits the query to the changes allowed so recently that nobody was notified yet that their outcome is unknown;
+     * one older than that is never sent, so a user who requests it again causes one effect.
      *
      * @param  Builder<self>  $query
      */

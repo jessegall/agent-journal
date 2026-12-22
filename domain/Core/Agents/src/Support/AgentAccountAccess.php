@@ -63,7 +63,8 @@ final readonly class AgentAccountAccess
     }
 
     /**
-     * Whether the account is the login, on their own computer, of a user the actor works for as an agent on that computer.
+     * Whether the account is the login, on their own machine, of a user the actor works for as an agent on that
+     * machine.
      */
     private function isLoginBeside(Account $account, string $actorId): bool
     {
@@ -96,8 +97,8 @@ final readonly class AgentAccountAccess
     }
 
     /**
-     * The users the agent works for: its owner, or for a subagent the owner of the agent that started it; none when no
-     * user owns it.
+     * The users the agent works for: its owner, or for a subagent the owner of the agent that started it; none when it
+     * belongs to no user.
      *
      * @param  Agent  $agent
      * @return list<string>

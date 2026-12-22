@@ -12,10 +12,8 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What the page of an image shows and changes in place: its name and build state with a line of facts, the records
- * that use it, its toolkits and what changed since its last Build, why its last build failed and the custom tool to
- * edit for it, its last test of a tool, the catalogue to add from, and where each change, the Build, a retry, a test
- * and a saved tool are sent.
+ * What the page of an image shows and changes in place: its state, the records that use it, its toolkits and what
+ * changed since its last Build, its last test of a tool, the catalogue to add from, and where each change is sent.
  */
 #[TypeScript]
 final class ImagePageData extends JournalData

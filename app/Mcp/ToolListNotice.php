@@ -10,8 +10,8 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
- * Tells a running session once that the journal's tools changed since it read their list, such as after an update, so
- * it reads the list again and needs no restart.
+ * Notifies a running session once that the journal's tools changed since it read their list, such as after an update,
+ * so it reads the list again and needs no restart.
  */
 final class ToolListNotice
 {
@@ -44,8 +44,8 @@ final class ToolListNotice
     }
 
     /**
-     * Whether the session of the request read another list than there is now and was not told so yet; it counts as told
-     * from here on.
+     * Whether the session of the request read another list than there is now and was not notified yet; it counts as
+     * notified from here on.
      */
     public function isDue(): bool
     {

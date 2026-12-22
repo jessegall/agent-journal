@@ -122,7 +122,7 @@ final readonly class DriverRegistry extends KeyedClassRegistry implements Contra
     }
 
     /**
-     * The container of the request, job or tick that asks: the registry lives as long as the worker, a driver's services
+     * The container of the running request, job or tick: the registry lives as long as the worker, a driver's services
      * belong to the one request.
      */
     private static function current(): Container

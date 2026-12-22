@@ -70,7 +70,7 @@ final readonly class LiveGroup
     }
 
     /**
-     * The name a page about the record listens for to hear of the group: its name at the record for a group placed in
+     * The name a page about the record listens for to get the group: its name at the record for a group placed in
      * records, else its name.
      *
      * @param  class-string  $group

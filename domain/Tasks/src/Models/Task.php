@@ -909,7 +909,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * Keeps the tasks nobody said the project of yet.
+     * Keeps the tasks nobody chose the project of yet.
      *
      * @param  Builder<self>  $query
      */

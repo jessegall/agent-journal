@@ -18,7 +18,7 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 
 /**
- * Gives a reserved background process to its driver and records a failed launch.
+ * Gives a reserved background process to its driver and records a start that failed.
  */
 final readonly class StartProcess implements Job
 {

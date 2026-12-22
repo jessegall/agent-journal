@@ -246,7 +246,7 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * Who can answer a question asked from the assignment.
+     * Who can answer a question that came from the assignment.
      */
     private function waitingForUser(Agent $child, string $inboxId): string
     {

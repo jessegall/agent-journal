@@ -22,7 +22,7 @@ final readonly class TaskHolderReader
     public function __construct(private AgentsApi $agents, private WorkingProjectReader $projects) {}
 
     /**
-     * The tasks of those the actor asks for.
+     * The tasks of those the actor requests.
      *
      * @param  string  $actorId
      * @param  WhoseTasks  $whose

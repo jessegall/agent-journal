@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 final readonly class MessageLinkReader
 {
     /**
-     * Code between fences, code within a line and the lines of a quote.
+     * Code blocks, code within a line and the lines of a quote.
      */
     private const array NOT_GIVEN = ['/^ *(```|~~~).*?(?:^ *\1|\z)/ms', '/`[^`\n]*`/', '/^ *>.*$/m'];
 

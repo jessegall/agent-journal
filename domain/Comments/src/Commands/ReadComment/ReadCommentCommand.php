@@ -10,7 +10,7 @@ use Domain\Comments\Commands\CommentCommand;
 use Domain\Comments\Models\Comment;
 
 /**
- * Records that an agent read a comment it was told of.
+ * Records when an agent read a comment for the first time.
  *
  * @extends CommentCommand<null>
  */

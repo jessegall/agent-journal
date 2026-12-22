@@ -108,9 +108,8 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * Sends every message the command collected, and then the event that they are sent. One that fails keeps none of the
-     * others from being sent: the first failure is thrown once all were tried. The outbox lets go of them once all were
-     * tried; it keeps only those a crash left untried.
+     * Sends every message the command collected, and then the event that they are sent. A failure stops none of the
+     * others: the first one is thrown once all were tried and left the outbox.
      *
      * @param  array<int, string>  $keptIds  the id each kept message has in the outbox, by its place
      */

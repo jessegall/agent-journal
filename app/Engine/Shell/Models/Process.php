@@ -468,7 +468,7 @@ final class Process extends RootModel
 
     /**
      * Limits the processes to the actor's running background processes that began before the moment and are not among
-     * the ones still alive on its computer.
+     * the ones still alive on its machine.
      *
      * @param  Builder<self>  $query
      * @param  string  $actorId

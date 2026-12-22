@@ -15,7 +15,8 @@ use Override;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * The line that tells an agent of a comment: who wrote it, on what, and where it stands. It never holds the whole talk.
+ * The line that notifies an agent of a comment: who wrote it, on what, and where it stands. It never holds the whole
+ * talk.
  */
 final class CommentNotice extends JournalDto implements AgentNotice
 {

@@ -15,8 +15,9 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One place a project's files are in, such as a computer, this server or GitHub: its name and state, where the files are
- * in it, what that means, and what goes between it and the place under it. An empty place holds no files yet.
+ * One place a project's files are in, such as a user's own machine, this server or GitHub: its name and state, where
+ * the files are in it, what that means, and what goes between it and the place under it. An empty place holds no files
+ * yet.
  */
 #[TypeScript]
 final class ProjectPlaceData extends JournalData

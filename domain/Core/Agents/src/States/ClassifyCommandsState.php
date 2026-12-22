@@ -23,8 +23,8 @@ use Override;
 
 /**
  * Gives an agent the shell commands the journal has no rule for to classify, and refuses its tools once it used too
- * many without doing so. What is still open is asked of the journal each time, so it leaves once every command is known,
- * whoever classified it.
+ * many without doing so. What is still open is read from the journal each time, so it leaves once every command is
+ * classified, by whoever did it.
  */
 #[State(Actor::class, 'agents.classify_commands', uniqueBy: new Some([]))]
 final class ClassifyCommandsState extends ActorState implements ToolUseCounter

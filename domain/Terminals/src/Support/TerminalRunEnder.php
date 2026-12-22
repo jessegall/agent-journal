@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
- * Ends the run of a chat in a terminal, and tells the parent of a subagent why it could not go on.
+ * Ends the run of a chat in a terminal, and notifies the parent of a subagent why it could not go on.
  */
 final readonly class TerminalRunEnder
 {

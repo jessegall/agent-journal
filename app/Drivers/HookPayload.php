@@ -102,7 +102,7 @@ final readonly class HookPayload
     private const string RESUME_SOURCE = 'resume';
 
     /**
-     * The field that says whether the tool did what it was asked.
+     * The field that says whether the tool succeeded.
      */
     private const string SUCCESS = 'success';
 
@@ -188,7 +188,7 @@ final readonly class HookPayload
     }
 
     /**
-     * Whether the hook reports a tool that finished and did what it was asked.
+     * Whether the hook reports a tool that finished and succeeded.
      */
     public function isToolSuccess(): bool
     {

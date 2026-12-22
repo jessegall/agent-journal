@@ -783,10 +783,9 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The newest changes the agent itself made to files in the run's working folder, the newest first, each named by its path from that folder:
-     * without what the agent wrote elsewhere, such as in a temporary folder, or in the journal's own folder, and
-     * without what it wrote in the worktree of a native child that no longer runs. A run without a working folder
-     * gives them all.
+     * The newest changes the agent itself made to files in the run's working folder, by their path from it, the newest
+     * first; all of its changes for a run without a working folder. What it wrote elsewhere, in the journal's own
+     * folder or in the worktree of a native child that ended is left out.
      *
      * @param  int  $limit
      * @return list<DriverRunFileChangeResource>
@@ -923,7 +922,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The key of the native child that asked for the tool call; none for a call of the agent itself.
+     * The key of the native child that made the tool call; none for a call of the agent itself.
      *
      * @param  string  $driverCallId
      * @return Option<string>
@@ -1325,7 +1324,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The name of the native child: what the tool that asked for it says of its job, else the kind of child its driver
+     * The name of the native child: what the tool that requested it says of its job, else the kind of child its driver
      * named.
      *
      * @param  NativeSubagentSighting  $seen
@@ -1340,7 +1339,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The call of the tool that asked for the native child that starts.
+     * The call of the tool that requested the native child that starts.
      *
      * @param  NativeSubagentSighting  $seen
      * @return Option<DriverRunHookCall>

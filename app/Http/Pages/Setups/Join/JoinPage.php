@@ -58,7 +58,7 @@ final class JoinPage extends SetupStepPageLayout
     }
 
     /**
-     * The page asks for a password as the first account's does.
+     * The page requests a password as the first account's does.
      */
     #[Override]
     public function component(): string

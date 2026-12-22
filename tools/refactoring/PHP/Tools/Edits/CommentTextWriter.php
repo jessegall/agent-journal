@@ -247,7 +247,7 @@ final class CommentTextWriter extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * The one thing that was found at the text's place.
+     * The one method or comment that was found at the text's place.
      *
      * @template T
      *

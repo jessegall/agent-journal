@@ -17,7 +17,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Asks whoever opens a new journal on a server for the code the installer showed, so no stranger makes the first account.
+ * Requests from whoever opens a new journal on a server the code the installer showed, so no stranger makes the first
+ * account.
  */
 #[TypeScript]
 #[Route('/setup/code', 'setup.code', ['guest', FirstAccountGuard::class])]

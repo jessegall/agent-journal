@@ -234,7 +234,7 @@ final readonly class HookCall
     }
 
     /**
-     * Whether the agent asks its driver for a subagent with the call.
+     * Whether the agent requests a subagent from its driver with the call.
      */
     public function isSubagentRequest(): bool
     {
@@ -252,8 +252,8 @@ final readonly class HookCall
     }
 
     /**
-     * What the agent wrote so far in the answer the call belongs to, by the driver's id of each text; empty for a driver
-     * that does not tell.
+     * What the agent wrote so far in the answer the call belongs to, by the driver's id of each text; empty for a
+     * driver that does not report it.
      *
      * @return array<string, string>
      */
@@ -270,7 +270,7 @@ final readonly class HookCall
     }
 
     /**
-     * When the last of those texts was written, by the clock of the journal; none when the driver did not tell.
+     * When the last of those texts was written, by the clock of the journal; none when the driver did not report it.
      *
      * @return Option<CarbonInterface>
      */
@@ -335,7 +335,7 @@ final readonly class HookCall
     }
 
     /**
-     * The ends of shell commands in the background the driver tells the agent of with the prompt it sends.
+     * The ends of shell commands in the background that the prompt of the driver names.
      *
      * @return list<BackgroundEnd>
      */
@@ -363,7 +363,7 @@ final readonly class HookCall
     }
 
     /**
-     * The name of the model the driver runs on; none when it does not tell.
+     * The name of the model the driver runs on; none when it does not report one.
      *
      * @return Option<string>
      */

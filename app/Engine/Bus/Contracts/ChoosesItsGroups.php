@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Bus\Contracts;
 
 /**
- * An event that joins some of the groups it implements only in some cases, so a page listening to such a group hears
+ * An event that joins some of the groups it implements only in some cases, so a page listening to such a group gets
  * only the cases it shows.
  */
 interface ChoosesItsGroups

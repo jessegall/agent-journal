@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One thing a subagent did, in words: a command with what it printed, or one or more files it read or changed in a row.
+ * One step of a subagent, in words: a command with what it printed, or one or more files it read or changed in a row.
  */
 #[TypeScript]
 final class SubagentActivityData extends JournalData

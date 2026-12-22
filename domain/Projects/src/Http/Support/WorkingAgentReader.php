@@ -30,8 +30,8 @@ final readonly class WorkingAgentReader
     public function __construct(private ActorNameReader $names, private Journal $journal) {}
 
     /**
-     * The agents with a folder of the project on this server, then those that work in the linked folder, then those another
-     * domain knows that are not among them.
+     * The agents with a folder of the project on this server, then those that work in the linked folder, then those
+     * only another domain has a record of.
      *
      * @param  Project  $project
      * @return list<WorkingAgent>

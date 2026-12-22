@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Contracts;
 
 /**
- * Says whether the journal knows what a command does by now, from its rules or from what an agent answered.
+ * Says whether the journal has recorded what a command does by now, from its rules or from what an agent answered.
  */
 interface KnownCommandReader
 {

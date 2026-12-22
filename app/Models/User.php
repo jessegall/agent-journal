@@ -240,7 +240,7 @@ final class User extends Auth\User implements Actor, EventRaiser
     }
 
     /**
-     * Whether the actor is a user who owns the journal.
+     * Whether the actor is a user and an owner of the journal.
      */
     public static function ownsJournal(string $actorId): bool
     {

@@ -11,7 +11,7 @@ use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
- * The chats each actor owns, which go to its heir when it leaves.
+ * The chats that belong to each actor, which go to its heir when it leaves.
  */
 final readonly class ChatBelongings implements ActorBelongingsSource
 {

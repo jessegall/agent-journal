@@ -16,8 +16,8 @@ use App\Engine\Shell\Parsing\Dto\ShellLine;
 final readonly class FolderReach
 {
     /**
-     * The first folders of a path on the user's computer; an argument that starts elsewhere, such as a search pattern
-     * like /hooks/journal, is no path.
+     * The first folders of a path on the user's own machine; an argument that starts elsewhere, such as a search
+     * pattern like /hooks/journal, is no path.
      */
     private const array COMPUTER_ROOTS = [
         'Users',
@@ -154,7 +154,7 @@ final readonly class FolderReach
     }
 
     /**
-     * The path with . and .. taken out.
+     * The path with each step to the same folder or to the one above it worked out.
      */
     private static function normalized(string $path): string
     {

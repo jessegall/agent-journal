@@ -139,7 +139,7 @@ abstract class IndexTool extends JournalTool
     abstract protected function itemOf(Model $record): array;
 
     /**
-     * What an agent reads besides of the one record it asked for by its number, such as the brief of a task.
+     * What an agent reads besides of the one record it requested by its number, such as the brief of a task.
      *
      * @param  TModel  $record
      * @return array<string, mixed>

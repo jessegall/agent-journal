@@ -18,8 +18,8 @@ interface ProjectRecords
     public const string NO_PROJECT = 'none';
 
     /**
-     * What a user who deletes the project is asked, such as where its 3 unfinished tasks go; none when nothing is left to
-     * ask.
+     * What a user who deletes the project has to choose, such as where its 3 unfinished tasks go; none when nothing is
+     * left to choose.
      *
      * @param  string  $projectId
      * @return Option<string>

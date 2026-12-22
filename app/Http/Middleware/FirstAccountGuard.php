@@ -22,7 +22,7 @@ final readonly class FirstAccountGuard
     ) {}
 
     /**
-     * Goes to sign-in once an account exists, and asks for the code first when the browser does not have it.
+     * Goes to sign-in once an account exists, and to the page for the code first when the browser does not have it.
      */
     public function handle(Request $request, Closure $next): HttpFoundation\Response
     {

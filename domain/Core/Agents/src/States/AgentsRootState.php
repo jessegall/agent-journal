@@ -222,7 +222,7 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Tells the agent that a process it started ended, and starts it again for that when it is idle; one of a native
+     * Notifies the agent that a process it started ended, and starts it again for that when it is idle; one of a native
      * child of it is the child's own to follow.
      *
      * @param  BackgroundProcessEnded  $event
@@ -255,8 +255,8 @@ final class AgentsRootState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * The change to the model the driver tells it runs on, for an agent that works outside a container and has another;
-     * the journal itself chooses the model of an agent in one.
+     * The change to the model the driver reports it runs on, for an agent that works outside a container and has
+     * another; the journal itself chooses the model of an agent in one.
      *
      * @param  HookCall  $call
      * @return list<UpdateAgentCommand>
@@ -278,7 +278,7 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * The change to the Git branch the agent works on, when it tells another one than the journal knows.
+     * The change to the Git branch the agent works on, when its driver reports another one than the journal has.
      *
      * @param  HookCall  $call
      * @return list<RecordAgentBranchCommand>

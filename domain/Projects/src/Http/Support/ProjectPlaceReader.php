@@ -31,8 +31,8 @@ use Domain\Projects\Support\FolderWorkQueue;
 use Spatie\LaravelData\Optional;
 
 /**
- * Reads the places the files of a project are in, for its page: the linked computer, this server and the repository, with
- * what goes between them, and the earlier files and copies that are kept.
+ * Reads the places the files of a project are in, for its page: the linked machine of a user, this server and the
+ * repository, with what goes between them, and the earlier files and copies that are kept.
  */
 final readonly class ProjectPlaceReader
 {
@@ -122,7 +122,7 @@ final readonly class ProjectPlaceReader
     }
 
     /**
-     * Whether the files are the linked folder of a computer, which this server cannot reach.
+     * Whether the files are the linked folder on a user's own machine, which this server cannot reach.
      */
     public static function isOnlyOnComputer(Project $project, ProjectStorage $storage): bool
     {
@@ -132,7 +132,7 @@ final readonly class ProjectPlaceReader
     }
 
     /**
-     * The computer of a user with the linked folder, and sending and getting files under it.
+     * The machine of a user with the linked folder, and sending and getting files under it.
      */
     private function computerOf(Project $project, ProjectLink $link): ProjectPlaceData
     {
@@ -167,7 +167,7 @@ final readonly class ProjectPlaceReader
     }
 
     /**
-     * Whether the computer is connected now, for one agents may work on.
+     * Whether the machine is connected now, for one agents may work on.
      */
     private function presenceOf(ProjectLink $link): ReaderStateData
     {
@@ -252,7 +252,7 @@ final readonly class ProjectPlaceReader
     }
 
     /**
-     * This server while a project has its files only on a computer.
+     * This server while a project has its files only on a user's own machine.
      */
     private static function emptyServer(): ProjectPlaceData
     {

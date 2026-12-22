@@ -234,7 +234,7 @@ final class DriverRunHookCall extends ChildModel
     // ----------[ Getters ]----------
 
     /**
-     * The model the call asks a subagent to run on; none when it names none.
+     * The model the call requests for a subagent; none when it names none.
      *
      * @return Option<string>
      */
@@ -289,7 +289,7 @@ final class DriverRunHookCall extends ChildModel
 
     /**
      * Whether the call changes what shows of the agent: anything but using a tool, or a tool use that reports usage,
-     * starts or asks a subagent, or moves work to the background.
+     * starts or requests a subagent, or moves work to the background.
      */
     private static function changesWhatShows(HookCall $call): bool
     {

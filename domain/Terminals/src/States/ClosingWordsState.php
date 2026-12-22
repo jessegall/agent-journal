@@ -55,8 +55,8 @@ final class ClosingWordsState extends ActorState
     public Option $writtenWords;
 
     /**
-     * Whether the agent answered in the journal with its tool and did no other work since: what it closes with then only
-     * tells that it answered.
+     * Whether the agent answered in the journal with its tool and did no other work since: what it closes with then
+     * only repeats that it answered.
      */
     public bool $hasJustAnswered = false;
 
@@ -166,7 +166,7 @@ final class ClosingWordsState extends ActorState
 
     /**
      * The words the agent closes its turn with: those of a stop the journal refused before, when it stops again without
-     * words, as it is told to after it kept a memory.
+     * words, as it has to after it kept a memory.
      */
     private function wordsOf(HookCall $call): string
     {
@@ -189,7 +189,7 @@ final class ClosingWordsState extends ActorState
 
     /**
      * The words of a refused stop that stand in no message yet, as a refusal of another state ends the walk before this
-     * one hears of the stop; empty when they are among the texts or the words the agent closes with now.
+     * one gets the stop; empty when they are among the texts or the words the agent closes with now.
      *
      * @param  TerminalChat  $chat
      * @param  list<string>  $texts
