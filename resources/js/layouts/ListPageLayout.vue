@@ -19,7 +19,7 @@ import type {
 } from "@/generated/types/core";
 import { provideActionScope } from "@shared/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
-import { usePageVisit } from "@shared/usePageVisit";
+import { addressOf, usePageVisit, usePageVisitAddress } from "@shared/usePageVisit";
 import Tabs from "@components/tabs/Tabs.vue";
 import LoadingFade from "@components/feedback/LoadingFade.vue";
 import { provideRecordNavigation, type RecordNavigation } from "@components/reader/recordNavigation";
@@ -63,6 +63,7 @@ const phoneTab = ref("reader");
 // ----------[ Composables ]----------
 
 const isVisiting = usePageVisit();
+const visitAddress = usePageVisitAddress();
 
 const pageTarget = useMenuTarget(() => ({
     key: "page",
@@ -94,7 +95,11 @@ const slotComponent = computed(() => {
 });
 
 const back = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
-const isReaderShown = computed(() => slotComponent.value !== null);
+/** Whether the visit under way goes back to the list alone, so its reader closes at once. */
+const isClosingReader = computed(
+    () => visitAddress.value !== null && visitAddress.value === addressOf(props.filters.listHref),
+);
+const isReaderShown = computed(() => slotComponent.value !== null && !isClosingReader.value);
 
 const phoneTabs = computed(() => {
     const named = props.frame.phoneTabs;

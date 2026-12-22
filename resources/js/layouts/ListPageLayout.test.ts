@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
 import type { CreationFormData, ListLandingData, ListPageItemData } from "@/generated/types/core";
@@ -7,6 +8,7 @@ import { listPageLayout } from "@shared/testing/listPage";
 
 const visits: string[] = [];
 const visitOptions: { only?: string[] }[] = [];
+const visitHandlers: Record<string, (event: unknown) => void> = {};
 
 vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),
@@ -20,7 +22,11 @@ vi.mock("@inertiajs/vue3", () => ({
             visitOptions.push(options);
         },
         visit: (url: string) => visits.push(url),
-        on: () => () => undefined,
+        on: (name: string, handler: (event: unknown) => void) => {
+            visitHandlers[name] = handler;
+
+            return () => undefined;
+        },
     },
 }));
 
@@ -245,6 +251,23 @@ describe("ListPageLayout", () => {
 
         expect(view.get("[data-list-landing]").text()).toContain("3 to review");
         expect(view.find("[data-list-page-empty]").exists()).toBe(true);
+    });
+
+    it("closes the reader as soon as a visit back to the list alone starts", async () => {
+        const slotComponent = { owner: null, path: "components/list/ListLanding" };
+        const pageProps = { landing: { ...landing, line: "3 to review" } };
+        const view = mount(hosted(ListPage), {
+            props: { ...listPageLayout({ ...notices, isBlank: true, slotComponent }), pageProps },
+        });
+        await vi.dynamicImportSettled();
+        await flushPromises();
+
+        const url = new URL("/rows", window.location.origin);
+        const visit = { id: "v1", only: [], method: "get", prefetch: false, preserveState: false, url };
+        visitHandlers.start?.({ detail: { visit } });
+        await nextTick();
+
+        expect(view.find("[data-list-landing]").exists()).toBe(false);
     });
 
     it("gives a record that needs the width the whole page, with the list hidden", async () => {

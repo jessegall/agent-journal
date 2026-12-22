@@ -1,26 +1,22 @@
 import { router } from "@inertiajs/vue3";
-import { onUnmounted, ref, type Ref } from "vue";
+import type { PendingVisit } from "@inertiajs/core";
+import { computed, onUnmounted, ref, type Ref } from "vue";
 
 /**
- * Whether a visit to another page is under way: true from its start until that visit ends, never for a partial reload of
- * the page that is open, a prefetch or a visit that keeps its state, such as switching a panel's tab. What else the page
- * asks for meanwhile, such as a live update, changes nothing.
+ * The visit to another page that is under way, from its start until it ends: never a partial reload of the page that is
+ * open, a prefetch or a visit that keeps its state, such as switching a panel's tab.
  */
-export function usePageVisit(): Ref<boolean> {
-    const isVisiting = ref(false);
-    let visitId: string | null = null;
+function usePageVisitUnderWay(): Ref<PendingVisit | null> {
+    const underWay = ref<PendingVisit | null>(null);
 
     const stopStart = router.on("start", ({ detail: { visit } }) => {
         const isToPage = visit.only.length === 0 && visit.method === "get" && !visit.prefetch;
 
-        if (!isToPage || visit.preserveState !== false) return;
-
-        visitId = visit.id;
-        isVisiting.value = true;
+        if (isToPage && visit.preserveState === false) underWay.value = visit;
     });
 
     const stopFinish = router.on("finish", ({ detail: { visit } }) => {
-        if (visit.id === visitId) isVisiting.value = false;
+        if (visit.id === underWay.value?.id) underWay.value = null;
     });
 
     onUnmounted(() => {
@@ -28,5 +24,32 @@ export function usePageVisit(): Ref<boolean> {
         stopFinish();
     });
 
-    return isVisiting;
+    return underWay as Ref<PendingVisit | null>;
+}
+
+/**
+ * Whether a visit to another page is under way: true from its start until that visit ends. What else the page asks for
+ * meanwhile, such as a live update, changes nothing.
+ */
+export function usePageVisit(): Ref<boolean> {
+    const underWay = usePageVisitUnderWay();
+
+    return computed(() => underWay.value !== null);
+}
+
+/**
+ * The address the visit under way goes to, its path and query, so a page can show at once where it goes; none while no
+ * visit is under way.
+ */
+export function usePageVisitAddress(): Ref<string | null> {
+    const underWay = usePageVisitUnderWay();
+
+    return computed(() => (underWay.value === null ? null : addressOf(underWay.value.url)));
+}
+
+/** The path and query of the address, as a visit and a link both name it. */
+export function addressOf(url: URL | string): string {
+    const parsed = new URL(url, window.location.origin);
+
+    return parsed.pathname + parsed.search;
 }
