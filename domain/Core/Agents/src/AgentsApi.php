@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
@@ -42,6 +43,7 @@ use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Agents\Policies\AgentPolicy;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Agents\States\WaitingState;
@@ -76,6 +78,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         private SubagentProgressReader $subagents,
         private UserChatReader $userChats,
         private AssignmentReader $assignments,
+        private AgentPolicy $policy,
         private AgentAccountAccess $access,
         private PresenceReader $presence,
         private Dispatcher $jobs,
@@ -119,6 +122,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     public function startsIn(string $inboxId): Option
     {
         return $this->starts->startsIn($inboxId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function mayChange(string $agentId, Actor $actor): bool
+    {
+        return $this->policy->update($actor, Agent::query()->findOrFail($agentId));
     }
 
     /**

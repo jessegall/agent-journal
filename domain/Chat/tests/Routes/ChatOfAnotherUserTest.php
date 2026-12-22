@@ -9,6 +9,7 @@ use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
@@ -107,6 +108,33 @@ final class ChatOfAnotherUserTest extends EngineTestCase
         $this->post(ReaderActionAddress::of(ChangeInboxAccessCommand::class, $chat->id, $takingPart))->assertNotFound();
         $this->post($renaming)->assertNotFound();
         $this->assertFalse($inboxes->mayWrite($chat->id, $guest->actorId()));
+    }
+
+    public function test_only_the_owner_changes_the_chat_and_its_agent_while_others_still_take_part(): void
+    {
+        $owner = $this->actor();
+        $member = $this->newActor();
+        $agentActor = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Shared', members: [$owner, $member, $agentActor]);
+        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
+        Agent::query()->whereKey($agent->id)->update(['owner_actor_id' => $owner->actorId()]);
+        $renaming = ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']);
+        $changing = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactPercent' => 60]);
+
+        $this->withExceptionHandling()->actingAs($member);
+        $this->current()->actAs($member);
+
+        $this->post($renaming)->assertNotFound();
+        $this->post($changing)->assertNotFound();
+        $this->post("/chats/{$chat->id}/messages", ['body' => 'Hi'])->assertRedirect();
+
+        $this->actingAs($owner);
+        $this->current()->actAs($owner);
+
+        $this->post($renaming)->assertRedirect();
+        $this->post($changing)->assertRedirect();
+        $this->assertDatabaseHas('inboxes', ['id' => $chat->id, 'label' => 'Ours']);
     }
 
     public function test_the_agent_of_a_chat_is_changed_only_by_who_takes_part_in_it(): void

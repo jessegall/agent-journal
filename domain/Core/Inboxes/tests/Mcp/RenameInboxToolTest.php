@@ -29,4 +29,16 @@ final class RenameInboxToolTest extends EngineTestCase
             'label' => 'Renamed',
         ]);
     }
+
+    public function test_a_member_who_does_not_own_the_chat_cannot_rename_it(): void
+    {
+        $inbox = $this->inboxWith($this->newActor(), $this->actor());
+
+        JournalServer::tool(RenameInboxTool::class, [
+            'inbox' => $inbox->id,
+            'label' => 'Renamed',
+        ])->assertHasErrors();
+
+        $this->assertDatabaseMissing('inboxes', ['label' => 'Renamed']);
+    }
 }

@@ -27,4 +27,18 @@ final class RemoveInboxMemberToolTest extends EngineTestCase
 
         $this->assertDatabaseMissing('inbox_members', ['actor_id' => $member->actorId()]);
     }
+
+    public function test_a_member_who_does_not_own_the_chat_is_refused(): void
+    {
+        $owner = $this->newActor();
+        $member = $this->newActor();
+        $inbox = $this->inboxWith($owner, $this->actor(), $member);
+
+        JournalServer::tool(RemoveInboxMemberTool::class, [
+            'inbox' => $inbox->id,
+            'member' => $member->actorId(),
+        ])->assertHasErrors();
+
+        $this->assertDatabaseHas('inbox_members', ['actor_id' => $member->actorId()]);
+    }
 }

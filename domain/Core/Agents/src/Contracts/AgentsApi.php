@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -51,6 +52,11 @@ interface AgentsApi extends ResourceApi
      * @return Option<string>
      */
     public function userChatOf(string $actorId): Option;
+
+    /**
+     * Whether the actor may change the agent's settings: its owner or an agent working for that owner.
+     */
+    public function mayChange(string $agentId, Actor $actor): bool;
 
     /**
      * The accounts of the provider the actor may start an agent on, the newest first: for an agent its own account and

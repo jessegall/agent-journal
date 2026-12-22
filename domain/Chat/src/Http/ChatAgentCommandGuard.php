@@ -10,6 +10,7 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Contracts\PageCommandGuard;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
@@ -42,6 +43,10 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
 
         if (! is_string($agentId)) {
             return true;
+        }
+
+        if ($command instanceof UpdateAgentCommand && ! $this->agents->mayChange($agentId, $user)) {
+            return false;
         }
 
         return $this->agents->findMany(AgentFilters::all()->only($agentId))

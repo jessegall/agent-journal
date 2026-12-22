@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('inboxes_add_member')]
+#[Policy(Inbox::class, Authorize::Update)]
 #[Description('inboxes.mcp.tools.add_inbox_member.description')]
 final class AddInboxMemberTool extends CommandTool
 {

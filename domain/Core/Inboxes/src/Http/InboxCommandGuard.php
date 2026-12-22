@@ -7,12 +7,17 @@ namespace Domain\Core\Inboxes\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Http\Contracts\PageCommandGuard;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Policies\InboxPolicy;
 use Override;
 
 /**
@@ -31,7 +36,17 @@ final readonly class InboxCommandGuard implements PageCommandGuard
         ReadMessagesCommand::class,
     ];
 
-    public function __construct(private InboxesApi $inboxes) {}
+    /**
+     * The commands that change the chat's own settings, which only its owner may.
+     */
+    private const array SETTINGS = [
+        RenameInboxCommand::class,
+        AddInboxMemberCommand::class,
+        RemoveInboxMemberCommand::class,
+        ChangeInboxAccessCommand::class,
+    ];
+
+    public function __construct(private InboxesApi $inboxes, private InboxPolicy $policy) {}
 
     /**
      * {@inheritDoc}
@@ -49,6 +64,10 @@ final readonly class InboxCommandGuard implements PageCommandGuard
 
         if ($isLeaving || in_array($command::class, self::OWN, true)) {
             return in_array($user->actorId(), $this->inboxes->memberActorIds($inboxId), true);
+        }
+
+        if (in_array($command::class, self::SETTINGS, true)) {
+            return $this->policy->update($user, Inbox::query()->findOrFail($inboxId));
         }
 
         return $this->inboxes->mayWrite($inboxId, $user->actorId());

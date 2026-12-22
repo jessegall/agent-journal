@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes\Policies;
+
+use App\Engine\Actors\Contracts\Actor;
+use Domain\Core\Inboxes\Models\Inbox;
+
+/**
+ * Who may change a chat: its owner, the person it is for. A chat without an owner keeps the old rule, any member with
+ * full access.
+ */
+final class InboxPolicy
+{
+    /**
+     * Whether the actor may change the chat's name, members and settings.
+     */
+    public function update(Actor $actor, Inbox $inbox): bool
+    {
+        if ($inbox->owner_actor_id !== null) {
+            return $inbox->owner_actor_id === $actor->actorId();
+        }
+
+        return $inbox->mayWrite($actor->actorId());
+    }
+}
