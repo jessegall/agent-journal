@@ -10,6 +10,7 @@ use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
+use Domain\Core\Inboxes\InboxFilters;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -28,7 +29,7 @@ final class ChatUsersDialogTest extends EngineTestCase
 
         $this->choose($chatId, 1);
         $this->assertSame([false, true, false], $this->chosen($chatId));
-        $this->assertFalse($inboxes->mayWrite($chatId, $guest->actorId()));
+        $this->assertEmpty($inboxes->findMany(InboxFilters::writableBy($guest)->only($chatId)));
 
         $this->choose($chatId, 2);
         $this->assertSame([false, false, true], $this->chosen($chatId));

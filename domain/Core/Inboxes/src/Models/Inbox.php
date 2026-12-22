@@ -630,6 +630,20 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
+     * Limits the query to the inboxes the actor takes part in, and does not only read along.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function withWriter(Builder $query, Actor $actor): void
+    {
+        $query->whereHas('members', static fn (Builder $members) => $members
+            ->where('actor_id', $actor->actorId())
+            ->where('access', InboxAccess::Full));
+    }
+
+    /**
      * Limits the query to the inboxes at least one of the actors is a member of.
      *
      * @param  Builder<self>  $query

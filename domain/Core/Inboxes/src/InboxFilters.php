@@ -35,6 +35,14 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * The inboxes the actor takes part in, and does not only read along.
+     */
+    public static function writableBy(Actor $actor): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->withWriter($actor));
+    }
+
+    /**
      * The active inboxes the actor is a member of and has not hidden, the one it opened last first.
      */
     public static function shownTo(Actor $actor): self

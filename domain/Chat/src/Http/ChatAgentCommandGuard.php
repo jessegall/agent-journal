@@ -16,6 +16,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
@@ -74,7 +75,8 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
      */
     private function mayChange(string $inboxId, Actor $user): bool
     {
-        return $this->inboxes->mayWrite($inboxId, $user->actorId()) || $this->isOfAgentsAlone($inboxId);
+        return $this->inboxes->findMany(InboxFilters::writableBy($user)->only($inboxId))->isNotEmpty()
+            || $this->isOfAgentsAlone($inboxId);
     }
 
     /**

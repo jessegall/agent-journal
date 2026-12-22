@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatEntryListData;
@@ -29,6 +30,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         private ChatEntryPager $pager,
         private ChatEntryReader $reader,
         private InboxesApi $inboxes,
+        private CurrentActor $current,
     ) {}
 
     /**
@@ -70,7 +72,9 @@ final readonly class ChatEntriesDataResolver implements PageResolver
      */
     private function firstPageOf(InboxContract $inbox): ChatEntryListData
     {
-        $this->inboxes->readEverything($inbox->id);
+        foreach ($this->current->acting() as $viewer) {
+            $this->inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($viewer));
+        }
 
         return $this->reader->listOf($inbox, $this->pager->newest($inbox));
     }

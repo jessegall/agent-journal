@@ -6,6 +6,7 @@ namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
@@ -59,7 +60,7 @@ final readonly class UnsentTextWriter implements MessagePreparation
 
             // A text that reached the journal after a later message still stands where the agent wrote it.
             $send = fn (): MessageHeader => $writtenAt
-                ->map(fn (CarbonImmutable $moment): MessageHeader => $this->inboxes->sendWrittenAt($inboxId, $body, $moment))
+                ->map(fn (CarbonImmutable $moment): MessageHeader => $this->inboxes->sendWritten($inboxId, $body, new Some($moment)))
                 ->getOrCall(fn (): MessageHeader => $this->inboxes->send($inboxId, $body));
 
             $this->current->actingAs($origin->actorId, $send);

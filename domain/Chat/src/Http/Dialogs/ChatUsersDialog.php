@@ -19,6 +19,7 @@ use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
+use Domain\Core\Inboxes\InboxFilters;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -62,7 +63,7 @@ final readonly class ChatUsersDialog implements PageDialog
     {
         $userId = $user->actorId();
         $isMember = in_array($userId, $this->inboxes->memberActorIds($chatId), true);
-        $mayWrite = $this->inboxes->mayWrite($chatId, $userId);
+        $mayWrite = $this->inboxes->findMany(InboxFilters::writableBy($user)->only($chatId))->isNotEmpty();
 
         $choices = [self::choiceOf(
             __('chat.users.not_invited'),

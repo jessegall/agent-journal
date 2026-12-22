@@ -18,7 +18,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
@@ -90,17 +89,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
         return Inbox::findById($inboxId)
             ->map(static fn (Inbox $inbox): array => $inbox->memberActorIds())
             ->getOrElse([]);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function mayWrite(string $inboxId, string $actorId): bool
-    {
-        return Inbox::findById($inboxId)
-            ->filter(static fn (Inbox $inbox): bool => $inbox->mayWrite($actorId))
-            ->isDefined();
     }
 
     /**
@@ -238,22 +226,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function readEverything(string $inboxId): void
-    {
-        foreach ($this->current->acting() as $actor) {
-            $filters = MessageFilters::inInbox($inboxId)->unreadBy($actor);
-            $unread = $filters->recordsOf(Message::queryUnder(Inbox::query())->onlyVersionColumns());
-
-            if ($unread->isNotEmpty()) {
-                $this->commands->dispatch(new ReadMessagesCommand([$inboxId], $unread->pluck('version', 'id')->all()));
-            }
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function send(
         string $recipient,
         string $body,
@@ -275,19 +247,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
                 $repliesTo,
             ))
             ->getOrElse(new CreateMessageCommand($inboxId, $data, $repliesTo));
-
-        return MessageHeaderData::from($this->commands->dispatch($command));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function sendWrittenAt(string $inboxId, string $body, CarbonInterface $writtenAt): MessageHeader
-    {
-        $this->prepareFor($inboxId);
-
-        $command = new CreateMessageCommand($inboxId, CreateMessageData::new($body), writtenAt: new Some($writtenAt));
 
         return MessageHeaderData::from($this->commands->dispatch($command));
     }
@@ -325,6 +284,8 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function sendWritten(string $inboxId, string $body, Option $writtenAt): MessageHeader
     {
+        $this->prepareFor($inboxId);
+
         $command = new CreateMessageCommand($inboxId, CreateMessageData::new($body), writtenAt: $writtenAt);
 
         return MessageHeaderData::from($this->commands->dispatch($command));

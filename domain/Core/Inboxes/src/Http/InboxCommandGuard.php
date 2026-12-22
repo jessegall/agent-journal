@@ -15,7 +15,6 @@ use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Policies\InboxPolicy;
 use Override;
@@ -46,7 +45,7 @@ final readonly class InboxCommandGuard implements PageCommandGuard
         ChangeInboxAccessCommand::class,
     ];
 
-    public function __construct(private InboxesApi $inboxes, private InboxPolicy $policy) {}
+    public function __construct(private InboxPolicy $policy) {}
 
     /**
      * {@inheritDoc}
@@ -62,14 +61,18 @@ final readonly class InboxCommandGuard implements PageCommandGuard
 
         $isLeaving = $command instanceof RemoveInboxMemberCommand && $command->memberId === $user->actorId();
 
-        if ($isLeaving || in_array($command::class, self::OWN, true)) {
-            return in_array($user->actorId(), $this->inboxes->memberActorIds($inboxId), true);
+        foreach (Inbox::findById($inboxId) as $inbox) {
+            if ($isLeaving || in_array($command::class, self::OWN, true)) {
+                return $inbox->hasMember($user);
+            }
+
+            if (in_array($command::class, self::SETTINGS, true)) {
+                return $this->policy->update($user, $inbox);
+            }
+
+            return $inbox->mayWrite($user->actorId());
         }
 
-        if (in_array($command::class, self::SETTINGS, true)) {
-            return $this->policy->update($user, Inbox::query()->findOrFail($inboxId));
-        }
-
-        return $this->inboxes->mayWrite($inboxId, $user->actorId());
+        return false;
     }
 }

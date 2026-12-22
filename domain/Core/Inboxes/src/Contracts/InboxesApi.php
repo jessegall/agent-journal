@@ -48,11 +48,6 @@ interface InboxesApi extends ResourceApi
     public function memberActorIds(string $inboxId): array;
 
     /**
-     * Whether the actor takes part in the inbox and does not only read along.
-     */
-    public function mayWrite(string $inboxId, string $actorId): bool;
-
-    /**
      * Creates an inbox with these members.
      *
      * @param  string  $label
@@ -137,12 +132,6 @@ interface InboxesApi extends ResourceApi
     public function read(string $inboxId, array $versions): void;
 
     /**
-     * Records the acting actor as a reader of every message of the inbox it has not read yet, as a chat that is opened
-     * shows its newest and takes the rest as read.
-     */
-    public function readEverything(string $inboxId): void;
-
-    /**
      * Writes a message of the acting actor under the key its browser gave it: once, however often it is sent, and with
      * the words of a newer version when the browser sends one; an older copy that arrives late changes nothing.
      *
@@ -162,16 +151,6 @@ interface InboxesApi extends ResourceApi
         Option $repliesToMessageId,
         array $files,
     ): MessageHeader;
-
-    /**
-     * Writes a message of the acting actor that it wrote before it arrived, so it stands where it was written.
-     *
-     * @param  string  $inboxId
-     * @param  string  $body
-     * @param  CarbonInterface  $writtenAt
-     * @return MessageHeader
-     */
-    public function sendWrittenAt(string $inboxId, string $body, CarbonInterface $writtenAt): MessageHeader;
 
     /**
      * Writes a message of the acting actor, as a reply or on its own, with the files sent with it. From a run it is the

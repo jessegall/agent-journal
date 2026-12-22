@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
+use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades;
@@ -107,7 +108,7 @@ final class ChatOfAnotherUserTest extends EngineTestCase
 
         $this->post(ReaderActionAddress::of(ChangeInboxAccessCommand::class, $chat->id, $takingPart))->assertNotFound();
         $this->post($renaming)->assertNotFound();
-        $this->assertFalse($inboxes->mayWrite($chat->id, $guest->actorId()));
+        $this->assertEmpty($inboxes->findMany(InboxFilters::writableBy($guest)->only($chat->id)));
     }
 
     public function test_only_the_owner_changes_the_chat_and_its_agent_while_others_still_take_part(): void

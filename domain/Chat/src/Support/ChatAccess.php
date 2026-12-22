@@ -8,6 +8,7 @@ use App\Engine\Actors\CurrentActor;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 
 /**
  * Decides who may see a chat: its members alone. A conversation of agents alone has no user among them, and opens from
@@ -37,6 +38,6 @@ final readonly class ChatAccess
      */
     public function mayWrite(string $inboxId): bool
     {
-        return $this->inboxes->mayWrite($inboxId, $this->current->actor()->actorId());
+        return $this->inboxes->findMany(InboxFilters::writableBy($this->current->actor())->only($inboxId))->isNotEmpty();
     }
 }

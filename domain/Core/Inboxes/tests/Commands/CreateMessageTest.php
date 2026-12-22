@@ -43,7 +43,7 @@ final class CreateMessageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
 
         $later = $inboxes->send($inbox->id, 'The message the agent sent');
-        $earlier = $inboxes->sendWrittenAt($inbox->id, 'What it wrote before', now()->subMinute());
+        $earlier = $inboxes->sendWritten($inbox->id, 'What it wrote before', new Some(now()->subMinute()));
 
         $order = Inbox::query()->findOrFail($inbox->id)->messages()->orderBy('created_at')->orderBy('id')->pluck('id')->all();
 
