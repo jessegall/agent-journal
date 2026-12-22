@@ -310,12 +310,12 @@ final readonly class ImagePageReader
         $arguments = $definition instanceof ToolDefinitionData ? $definition->arguments : [];
         $words = [...$tool->availablePrograms(), ...$arguments];
 
-        return CustomToolData::from([
-            'name' => $toolkit->name,
-            'lines' => $tree->stepOf($tool)->stepLines(),
-            'check' => implode(' ', $words),
-            'toolkit' => $toolkit->reference->key,
-        ]);
+        return CustomToolData::new(
+            $toolkit->name,
+            $tree->stepOf($tool)->stepLines(),
+            implode(' ', $words),
+            $toolkit->reference->key,
+        );
     }
 
     /**

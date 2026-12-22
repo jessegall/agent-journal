@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
+use App\Engine\Docker\Contracts\VolumeDiskReader;
+use App\Engine\Docker\Dto\DiskSpace;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
@@ -22,6 +24,7 @@ use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -54,6 +57,12 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $this->sendReport($linkedProject, $this->linkOf($linkedProject)->oneTimeCode()->get());
 
         $folder = $linkedProject->refresh()->linkedFolder()->get();
+
+        $disk = $this->createStub(VolumeDiskReader::class);
+        $disk->method('space')->willReturn(new DiskSpace(100_000_000_000, 100_000_000_000));
+        $this->app->instance(VolumeDiskReader::class, $disk);
+
+        Queue::fake();
 
         $this->dispatch(
             new CreateProjectCommand(

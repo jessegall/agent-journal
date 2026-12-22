@@ -8,8 +8,10 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -48,6 +50,8 @@ final class AwaitProcessTest extends EngineTestCase
 
     public function test_a_process_that_ended_is_refused(): void
     {
+        Queue::fake([ReplyToNotice::class]);
+
         $this->actor();
 
         $agent = $this->agentActor();
