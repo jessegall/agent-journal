@@ -21,6 +21,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: PluginResource | null,
 };
+export type PluginListFilter = 'all' | 'installed';
 export type PluginReleaseResource = {
 readonly id: string,
 readonly pluginId: string,
