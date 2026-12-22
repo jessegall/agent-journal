@@ -15,7 +15,7 @@ use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
-use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
@@ -180,7 +180,9 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
      */
     private function chat(Actor ...$others): string
     {
-        return $this->domain(InboxesApi::class)->create('Talk', [$this->actor(), ...$others])->id;
+        $viewer = $this->current()->acting()->getOrCall($this->actor(...));
+
+        return $this->domain(InboxesApi::class)->create('Talk', [$viewer, ...$others])->id;
     }
 
     /**
@@ -203,7 +205,7 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
     /**
      * Puts the mark in the chat.
      */
-    private function markChat(string $chatId, CreateChatMarkData $data): ChatMark
+    private function markChat(string $chatId, CreateChatMarkData $data): ChatMarkResource
     {
         return $this->dispatch(new CreateChatMarkCommand($chatId, $data));
     }

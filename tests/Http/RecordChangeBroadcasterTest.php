@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use Illuminate\Database\Eloquent\Relations\Relation;
 use App\Engine\Bus\MessagesSent;
 use App\Engine\Records\RecordReference;
 use App\Http\Live\RecordChangeBroadcaster;
@@ -78,6 +79,7 @@ final class RecordChangeBroadcasterTest extends TestDomainTestCase
         $this->actor();
 
         Event::fake([RecordsChanged::class]);
+        Relation::morphMap(['test_box' => Box::class]);
 
         event(new BoxOpened('box-1'));
         event(new BoxOpened('box-2'));
