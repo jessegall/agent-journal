@@ -6,6 +6,7 @@ namespace Domain\Plugins\Tests\Commands;
 
 use App\Models\User;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
+use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Enums\ProjectPluginState;
@@ -19,6 +20,7 @@ use Tests\Support\EngineTestCase;
 
 #[CommandTest(SwitchPluginOnCommand::class)]
 #[CommandTest(SwitchPluginOffCommand::class)]
+#[CommandTest(RevokePluginReleaseCommand::class)]
 final class SwitchPluginTest extends EngineTestCase
 {
     private const string DIGEST = 'sha256:reviewed';
@@ -49,6 +51,29 @@ final class SwitchPluginTest extends EngineTestCase
 
         $this->assertSame(ProjectPluginState::Off, $off->state);
         $this->assertSame(2, $off->grant_revision);
+    }
+
+    public function test_a_revoked_release_is_off_for_its_project_at_once_and_cannot_be_switched_on_or_approved(): void
+    {
+        [$pluginId, $releaseId] = $this->approvedRelease();
+
+        $this->dispatch(new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, self::CHECKOUT, 0));
+        $this->dispatch(new RevokePluginReleaseCommand($pluginId, $releaseId));
+
+        $choice = Plugin::query()->findOrFail($pluginId)->projectPlugins()->firstOrFail();
+
+        $this->assertSame(ProjectPluginState::Off, $choice->state);
+        $this->assertSame(2, $choice->grant_revision);
+        $this->assertThrows(
+            fn () => $this->dispatch(
+                new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, self::CHECKOUT, 2),
+            ),
+            PluginRefused::class,
+        );
+        $this->assertThrows(
+            fn () => $this->dispatch(new ApprovePluginReleaseCommand($pluginId, $releaseId, self::DIGEST)),
+            PluginRefused::class,
+        );
     }
 
     public function test_a_checkout_of_another_project_or_a_release_not_approved_is_refused(): void

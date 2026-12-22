@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * One exact release of a plugin: its version, the commit it was built from, the versions of its manifest and protocol,
- * the digest that pins it, its manifest and the capabilities the owner approved. A release never changes.
+ * the digest that pins it, its manifest, the capabilities the owner approved, and when it was approved or revoked. Its
+ * contents never change.
  */
 return new class extends Migration
 {
@@ -25,6 +26,7 @@ return new class extends Migration
             $table->json('manifest');
             $table->json('capabilities');
             $table->timestampTz('approved_at')->nullable();
+            $table->timestampTz('revoked_at')->nullable();
             $table->timestampsTz();
 
             $table->unique(['plugin_id', 'version']);

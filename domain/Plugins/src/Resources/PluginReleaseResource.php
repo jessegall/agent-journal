@@ -23,6 +23,7 @@ final class PluginReleaseResource extends JournalResource
      * @param  array<array-key, mixed>  $manifest
      * @param  array<array-key, mixed>  $capabilities
      * @param  Option<CarbonImmutable>  $approvedAt
+     * @param  Option<CarbonImmutable>  $revokedAt
      * @param  Option<PluginResource>  $root
      */
     public function __construct(
@@ -36,6 +37,7 @@ final class PluginReleaseResource extends JournalResource
         public readonly array $manifest,
         public readonly array $capabilities,
         public readonly Option $approvedAt,
+        public readonly Option $revokedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         #[RelatedResourceOf(Plugin::class)]

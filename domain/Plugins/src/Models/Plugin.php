@@ -71,6 +71,20 @@ final class Plugin extends RootModel
         }
     }
 
+    /**
+     * Revokes the release and switches it off for every project that uses it, each a new revision of its grant.
+     */
+    public function revoke(PluginRelease $release): void
+    {
+        $release->revoke();
+
+        $users = $this->projectPlugins()->where('release_id', $release->id)->lockForUpdate()->get();
+
+        foreach ($users as $choice) {
+            $choice->switchOff($choice->grant_revision);
+        }
+    }
+
     // ----------[ Relations ]----------
 
     /**

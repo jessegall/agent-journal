@@ -32,6 +32,7 @@ final class PluginRelease extends ChildModel
             'manifest' => 'array',
             'capabilities' => 'array',
             'approved_at' => 'immutable_datetime',
+            'revoked_at' => 'immutable_datetime',
         ];
     }
 
@@ -42,7 +43,7 @@ final class PluginRelease extends ChildModel
      */
     public function approve(string $reviewedDigest): void
     {
-        if ($this->approved_at !== null) {
+        if ($this->approved_at !== null || $this->revoked_at !== null) {
             throw PluginRefused::alreadyApproved($this->version);
         }
 
@@ -51,6 +52,17 @@ final class PluginRelease extends ChildModel
         }
 
         $this->approved_at = CarbonImmutable::now();
+
+        $this->save();
+    }
+
+    /**
+     * Revokes the release for good: it can no longer be switched on, nor approved again.
+     */
+    public function revoke(): void
+    {
+        $this->approved_at = null;
+        $this->revoked_at = CarbonImmutable::now();
 
         $this->save();
     }
