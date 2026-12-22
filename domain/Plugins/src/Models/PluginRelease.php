@@ -5,20 +5,14 @@ declare(strict_types=1);
 namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
-use App\Engine\Options\ClearableOption;
 use Carbon\CarbonImmutable;
-use Domain\Plugins\Data\StagePluginReleaseData;
-use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginReleaseRelationApi;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Support\PluginPackage;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Override;
 
 /**
@@ -39,9 +33,6 @@ final class PluginRelease extends ChildModel
         return [
             'manifest' => 'array',
             'capabilities' => 'array',
-            'commit' => ClearableOption::class,
-            'source_type' => PluginSourceType::class,
-            'source_revision' => ClearableOption::class,
             'approved_at' => 'immutable_datetime',
             'revoked_at' => 'immutable_datetime',
         ];
@@ -50,21 +41,13 @@ final class PluginRelease extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * The release of the plugin for the exact copy of the package staged from the source, not approved yet.
+     * The release of the plugin for the exact copy of the package, not approved yet.
      */
-    public static function stagedFor(
-        Plugin $plugin,
-        StagePluginReleaseData $source,
-        PluginPackage $package,
-        string $digest,
-    ): self {
+    public static function stagedFor(Plugin $plugin, PluginPackage $package, string $digest): self
+    {
         $release = new self();
 
         $release->plugin_id = $plugin->id;
-        $release->source_type = $source->source;
-        $release->source_location = $source->location;
-        $release->source_revision = $source->revision;
-        $release->commit = $source->commit;
         $release->version = $package->version();
         $release->manifest_version = $package->manifestVersion();
         $release->protocol_version = $package->protocolVersion();
@@ -121,16 +104,6 @@ final class PluginRelease extends ChildModel
         return $this->belongsTo(Plugin::class, 'plugin_id');
     }
 
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the owner approved the release and has not revoked it.
-     */
-    public function isUsable(): bool
-    {
-        return $this->approved_at !== null && $this->revoked_at === null;
-    }
-
     // ----------[ Getters ]----------
 
     /**
@@ -140,20 +113,5 @@ final class PluginRelease extends ChildModel
     public function asResource(): PluginReleaseResource
     {
         return PluginReleaseResource::from($this);
-    }
-
-    // ----------[ Scopes ]----------
-
-    /**
-     * Keeps the revoked releases no project uses or can restore, whose files nothing needs any more.
-     */
-    #[Scope]
-    protected function retired(Builder $query): void
-    {
-        $query->whereNotNull('revoked_at')
-            ->whereNotExists(static fn (QueryBuilder $choices): QueryBuilder => $choices->from('project_plugins')
-                ->whereColumn('project_plugins.release_id', 'plugin_releases.id'))
-            ->whereNotExists(static fn (QueryBuilder $choices): QueryBuilder => $choices->from('project_plugins')
-                ->whereColumn('project_plugins.previous_release_id', 'plugin_releases.id'));
     }
 }

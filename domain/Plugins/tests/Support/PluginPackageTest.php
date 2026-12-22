@@ -29,7 +29,7 @@ final class PluginPackageTest extends EngineTestCase
         $this->assertNotSame($digest, $package->digest($disk));
     }
 
-    public function test_an_unsafe_path_a_double_or_missing_file_an_unknown_permission_or_field_is_refused(): void
+    public function test_an_unsafe_path_a_file_named_twice_a_missing_file_or_an_unknown_permission_is_refused(): void
     {
         $disk = new Filesystem();
         $packages = [
@@ -39,9 +39,6 @@ final class PluginPackageTest extends EngineTestCase
             $this->packageWith(['skills/a.md', 'Skills/A.md'], []),
             $this->packageWith(['skills/absent.md'], [], ['skills/absent.md']),
             $this->packageWith(['skills/a.md'], ['journal.everything']),
-            $this->packageWith(['skills/a.md'], [], [], ['install' => 'curl example | sh']),
-            $this->packageWith(['skills/a.md'], [], [], ['key' => '../escape']),
-            $this->packageWith(['skills/a.md'], [], [], ['version' => '']),
         ];
 
         foreach ($packages as $folder) {
@@ -55,16 +52,14 @@ final class PluginPackageTest extends EngineTestCase
      * @param  list<string>  $files
      * @param  list<string>  $permissions
      * @param  list<string>  $leftOut
-     * @param  array<string, mixed>  $fields  more fields of the manifest
      */
-    private function packageWith(array $files, array $permissions, array $leftOut = [], array $fields = []): string
+    private function packageWith(array $files, array $permissions, array $leftOut = []): string
     {
         $folder = sys_get_temp_dir().'/plugin-'.Str::random(8);
         $disk = new Filesystem();
-        $manifest = ['key' => 'example', 'version' => '1.0.0', 'files' => $files, 'permissions' => $permissions];
 
         $disk->ensureDirectoryExists($folder);
-        $disk->put("{$folder}/manifest.json", (string) json_encode([...$manifest, ...$fields]));
+        $disk->put("{$folder}/manifest.json", (string) json_encode(['files' => $files, 'permissions' => $permissions]));
 
         foreach (array_diff($files, $leftOut) as $path) {
             if (str_starts_with($path, '/') || str_contains($path, '..') || str_contains($path, '/.')) {

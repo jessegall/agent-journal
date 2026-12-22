@@ -14,7 +14,6 @@ use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\PluginPackage;
-use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Generator;
 use Illuminate\Filesystem\Filesystem;
@@ -22,16 +21,17 @@ use Override;
 
 /**
  * Gives an agent the skills of the plugins switched on for the project and checkout it works in now, from the exact
- * copy the owner approved as it was kept when staged; nothing while it works in no project or checkout, or when the
- * copy changed. A skill of the same name the agent already gets keeps its place.
+ * copy the owner approved; nothing while it works in no project or checkout, or when the copy changed. A skill of
+ * the same name the agent already gets keeps its place.
  */
 final readonly class PluginSkillSource implements YieldingFileSource
 {
-    public function __construct(
-        private WorkingProjectReader $working,
-        private PluginReleaseDisk $releases,
-        private Filesystem $disk,
-    ) {}
+    /**
+     * The folder of the packages the journal ships, one folder per key.
+     */
+    public const string PACKAGES_FOLDER = __DIR__.'/../../resources/packages';
+
+    public function __construct(private WorkingProjectReader $working, private Filesystem $disk) {}
 
     /**
      * {@inheritDoc}
@@ -65,9 +65,11 @@ final readonly class PluginSkillSource implements YieldingFileSource
         foreach ($choices as $choice) {
             $release = $choice->release;
             $key = $choice->root->key;
-            $folder = $this->releases->folderOf($release->digest);
+            $folder = self::PACKAGES_FOLDER.'/'.$key;
 
-            if (! $release->isUsable() || ! $this->releases->holds($release->digest)) {
+            $isUsable = $release->approved_at !== null && $release->revoked_at === null;
+
+            if (! $isUsable || ! $this->disk->isDirectory($folder)) {
                 continue;
             }
 

@@ -5,22 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
-use App\Engine\Options\ClearableOption;
-use Domain\Plugins\Data\ProjectPluginAccessData;
-use Domain\Plugins\Data\ReleaseComparisonData;
-use Domain\Plugins\Data\RestoreProjectPluginData;
-use Domain\Plugins\Data\UpdateProjectPluginData;
-use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
-use Domain\Plugins\Dto\PluginManifest;
-use Domain\Plugins\Dto\PluginSettingField;
-use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Events\ProjectPluginSwitched;
-use Domain\Plugins\Events\ProjectPluginUpdated;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
 use Domain\Plugins\Resources\ProjectPluginResource;
-use Domain\Plugins\Support\PathPattern;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Override;
@@ -34,15 +23,7 @@ final class ProjectPlugin extends ChildModel
 {
     use ProjectPluginRelationApi;
 
-    protected $attributes = [
-        'state' => ProjectPluginState::Off,
-        'grant_revision' => 0,
-        'managers_may_update' => false,
-        'previous_settings' => '{}',
-        'previous_permissions' => '[]',
-        'eligible_paths' => '[]',
-        'check_runs' => CheckRuns::AfterEdits,
-    ];
+    protected $attributes = ['state' => ProjectPluginState::Off, 'grant_revision' => 0];
 
     /**
      * @return array<string, string>
@@ -54,13 +35,6 @@ final class ProjectPlugin extends ChildModel
             'state' => ProjectPluginState::class,
             'grant_revision' => 'integer',
             'settings' => 'array',
-            'permissions' => 'array',
-            'managers_may_update' => 'boolean',
-            'previous_release_id' => ClearableOption::class,
-            'previous_settings' => 'array',
-            'previous_permissions' => 'array',
-            'eligible_paths' => 'array',
-            'check_runs' => CheckRuns::class,
         ];
     }
 
@@ -76,7 +50,6 @@ final class ProjectPlugin extends ChildModel
         $choice->plugin_id = $plugin->id;
         $choice->project_id = $projectId;
         $choice->settings = [];
-        $choice->permissions = [];
 
         return $choice;
     }
@@ -92,7 +65,6 @@ final class ProjectPlugin extends ChildModel
 
         $this->release_id = $release->id;
         $this->checkout_id = $checkoutId;
-        $this->permissions = $release->capabilities;
         $this->state = ProjectPluginState::On;
         $this->grant_revision = $seenRevision + 1;
 
@@ -120,118 +92,16 @@ final class ProjectPlugin extends ChildModel
         );
     }
 
-    /**
-     * Moves the project to the reviewed release of the same plugin, keeping its settings, and keeps the release,
-     * settings and permissions it used to restore them; refused unless the release is approved, its digest is the one
-     * reviewed, the grant revision is the one seen and the settings fit.
-     */
-    public function updateTo(PluginRelease $release, UpdateProjectPluginData $data): void
-    {
-        $this->assertRevision($data->seenRevision);
-        $this->assertUsable($release);
-
-        if (! hash_equals($release->digest, $data->reviewedDigest)) {
-            throw PluginRefused::digestChanged($release->version);
-        }
-
-        if ($release->is($this->release)) {
-            throw PluginRefused::sameRelease($release->version);
-        }
-
-        $comparison = $this->comparisonWith($release);
-
-        if (! $comparison->isCompatible) {
-            throw PluginRefused::incompatible($comparison->misfitSettings);
-        }
-
-        $this->previous_release_id = $this->release_id;
-        $this->previous_settings = $this->settings;
-        $this->previous_permissions = $this->permissions;
-        $this->release_id = $release->id;
-        $this->permissions = $release->capabilities;
-        $this->grant_revision = $data->seenRevision + 1;
-
-        $this->save();
-
-        $this->raiseUpdated();
-    }
+    // ----------[ Asserts ]----------
 
     /**
-     * Moves the project back to the release, settings and permissions it used before its last update, and keeps no
-     * earlier one; refused when there is none, the owner revoked that release meanwhile, or the settings no longer fit.
+     * Refuses a switch made on another revision of the grant than the project's now.
      */
-    public function restorePrevious(RestoreProjectPluginData $data): void
+    private function assertRevision(int $seenRevision): void
     {
-        $this->assertRevision($data->seenRevision);
-
-        $previous = $this->previousRelease()->option()->getOrCall(
-            static fn (): never => throw PluginRefused::nothingToRestore(),
-        );
-
-        $this->assertUsable($previous);
-
-        $misfits = PluginManifest::of($previous->manifest)->misfitsOf($this->previous_settings);
-
-        if ($misfits !== []) {
-            throw PluginRefused::incompatible($misfits);
+        if ($this->grant_revision !== $seenRevision) {
+            throw PluginRefused::grantMoved($this->grant_revision);
         }
-
-        $this->release_id = $previous->id;
-        $this->settings = $this->previous_settings;
-        $this->permissions = $this->previous_permissions;
-        $this->previous_release_id->clear();
-        $this->previous_settings = [];
-        $this->previous_permissions = [];
-        $this->grant_revision = $data->seenRevision + 1;
-
-        $this->save();
-
-        $this->raiseUpdated();
-    }
-
-    /**
-     * Sets the values of the settings the release declares, the file patterns the checks are narrowed to and when they
-     * run, a new revision of the grant; refused for a value the release does not declare or accept, or a pattern that
-     * leads outside the project. A pattern only ever narrows what the release's checks read.
-     */
-    public function changeSettings(UpdateProjectPluginSettingsData $data): void
-    {
-        $this->assertRevision($data->seenRevision);
-
-        $misfits = PluginManifest::of($this->release->manifest)->misfitsOf($data->settings);
-
-        if ($misfits !== []) {
-            throw PluginRefused::incompatible($misfits);
-        }
-
-        if (! PluginSettingField::isPathList($data->eligiblePaths)) {
-            throw PluginRefused::invalidPaths();
-        }
-
-        $this->settings = $data->settings;
-        $this->eligible_paths = $data->eligiblePaths;
-        $this->check_runs = $data->checkRuns;
-        $this->grant_revision = $data->seenRevision + 1;
-
-        $this->save();
-
-        $this->raiseUpdated();
-    }
-
-    /**
-     * Sets whether the project's owner may apply a reviewed update within the permissions it holds, a new revision of
-     * the grant.
-     */
-    public function changeAccess(ProjectPluginAccessData $data): void
-    {
-        $this->assertRevision($data->seenRevision);
-
-        $this->managers_may_update = $data->managersMayUpdate;
-        $this->grant_revision = $data->seenRevision + 1;
-
-        $this->save();
-
-        $this->raiseUpdated();
     }
 
     // ----------[ Relations ]----------
@@ -255,41 +125,7 @@ final class ProjectPlugin extends ChildModel
         return $this->belongsTo(PluginRelease::class, 'release_id');
     }
 
-    /**
-     * The release the project used before its last update, to restore; none while there is none.
-     *
-     * @return BelongsTo<PluginRelease, $this>
-     */
-    public function previousRelease(): BelongsTo
-    {
-        return $this->belongsTo(PluginRelease::class, 'previous_release_id');
-    }
-
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether a check of the release reads the path in this project: its pattern fits, and so does one of the patterns
-     * the project narrowed it to, when it set any.
-     *
-     * @param  list<string>  $patterns  the patterns of the check
-     */
-    public function isEligible(array $patterns, string $path): bool
-    {
-        $fitsCheck = self::fitsAny($patterns, $path);
-        $fitsProject = $this->eligible_paths === [] || self::fitsAny($this->eligible_paths, $path);
-
-        return $fitsCheck && $fitsProject;
-    }
-
     // ----------[ Getters ]----------
-
-    /**
-     * What changes when the project moves from its release to the candidate.
-     */
-    public function comparisonWith(PluginRelease $candidate): ReleaseComparisonData
-    {
-        return ReleaseComparisonData::of($this->release, $candidate, $this->permissions, $this->settings);
-    }
 
     /**
      * {@inheritDoc}
@@ -298,55 +134,5 @@ final class ProjectPlugin extends ChildModel
     public function asResource(): ProjectPluginResource
     {
         return ProjectPluginResource::from($this);
-    }
-
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a release the owner has not approved, or has revoked.
-     */
-    private function assertUsable(PluginRelease $release): void
-    {
-        if (! $release->isUsable()) {
-            throw PluginRefused::notApproved($release->version);
-        }
-    }
-
-    /**
-     * Refuses a switch made on another revision of the grant than the project's now.
-     */
-    private function assertRevision(int $seenRevision): void
-    {
-        if ($this->grant_revision !== $seenRevision) {
-            throw PluginRefused::grantMoved($this->grant_revision);
-        }
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Raises that the project's choice changed, with its release and the new revision of its grant.
-     */
-    private function raiseUpdated(): void
-    {
-        $this->raise(
-            new ProjectPluginUpdated($this->plugin_id, $this->project_id, $this->release_id, $this->grant_revision),
-        );
-    }
-
-    /**
-     * Whether the path fits one of the patterns.
-     *
-     * @param  list<string>  $patterns
-     */
-    private static function fitsAny(array $patterns, string $path): bool
-    {
-        foreach ($patterns as $pattern) {
-            if (new PathPattern($pattern)->matches($path)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

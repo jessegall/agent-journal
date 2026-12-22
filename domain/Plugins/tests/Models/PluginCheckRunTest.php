@@ -8,12 +8,12 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
+use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
-use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Collection;
@@ -23,7 +23,6 @@ use Tests\Support\EngineTestCase;
 #[Tests(PluginCheckRun::class)]
 final class PluginCheckRunTest extends EngineTestCase
 {
-    use StagesPluginReleases;
     private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
 
     private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
@@ -94,7 +93,7 @@ final class PluginCheckRunTest extends EngineTestCase
         $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
         $this->app->instance(ProjectsApi::class, $projects);
 
-        $release = $this->stageShipped();
+        $release = $this->dispatch(new StagePluginReleaseCommand('code-commandments'));
 
         $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
         $this->dispatch(new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, self::CHECKOUT, 0));

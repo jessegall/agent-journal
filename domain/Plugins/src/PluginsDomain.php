@@ -9,43 +9,25 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Publishing\Attributes\Publishes;
-use Domain\Core\Agents\AgentsDomain;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
-use Domain\Plugins\Commands\RestoreProjectPlugin\RestoreProjectPluginCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
-use Domain\Plugins\Commands\ScheduleAdvisoryCheck\ScheduleAdvisoryCheckCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
-use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
-use Domain\Plugins\Commands\UpdateProjectPluginAccess\UpdateProjectPluginAccessCommand;
-use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
-use Domain\Plugins\Events\ProjectPluginUpdated;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
-use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
-use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
-use Domain\Plugins\Mcp\Tools\IndexPluginSourcesTool;
 use Domain\Plugins\Mcp\Tools\IndexPluginsTool;
 use Domain\Plugins\Mcp\Tools\ReadPluginCheckTool;
-use Domain\Plugins\Mcp\Tools\ReadPluginReleaseTool;
-use Domain\Plugins\Mcp\Tools\RestoreProjectPluginTool;
-use Domain\Plugins\Mcp\Tools\StagePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\StartPluginCheckTool;
-use Domain\Plugins\Mcp\Tools\UpdateProjectPluginAccessTool;
-use Domain\Plugins\Mcp\Tools\UpdateProjectPluginSettingsTool;
-use Domain\Plugins\Mcp\Tools\UpdateProjectPluginTool;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Publishing\PluginSkillSource;
-use Domain\Plugins\States\PluginCheckState;
-use Domain\Plugins\States\PluginRootState;
 use Domain\Projects\ProjectsDomain;
 use Override;
 
@@ -53,7 +35,7 @@ use Override;
  * The Plugins domain: packages the journal owner approves to an exact release, switched on project by project. The
  * journal works the same with it off.
  */
-#[Publishes(ProjectPluginSwitched::class, ProjectPluginUpdated::class, PluginReleaseRevoked::class)]
+#[Publishes(ProjectPluginSwitched::class, PluginReleaseRevoked::class)]
 #[Registers(
     models: [
         'plugin' => Plugin::class,
@@ -70,28 +52,9 @@ use Override;
         StartPluginCheckCommand::class,
         CancelPluginCheckCommand::class,
         RetryPluginCheckCommand::class,
-        UpdateProjectPluginCommand::class,
-        UpdateProjectPluginAccessCommand::class,
-        RestoreProjectPluginCommand::class,
-        ScheduleAdvisoryCheckCommand::class,
-        UpdateProjectPluginSettingsCommand::class,
     ],
     extensions: [PluginSkillSource::class, RecoverPluginCheckRuns::class],
-    states: [PluginRootState::class, PluginCheckState::class],
-    tools: [
-        IndexPluginsTool::class,
-        StartPluginCheckTool::class,
-        ReadPluginCheckTool::class,
-        IndexPluginSourcesTool::class,
-        StagePluginReleaseTool::class,
-        ReadPluginReleaseTool::class,
-        ApprovePluginReleaseTool::class,
-        CompareProjectPluginTool::class,
-        UpdateProjectPluginTool::class,
-        UpdateProjectPluginAccessTool::class,
-        RestoreProjectPluginTool::class,
-        UpdateProjectPluginSettingsTool::class,
-    ],
+    tools: [IndexPluginsTool::class, StartPluginCheckTool::class, ReadPluginCheckTool::class],
 )]
 final readonly class PluginsDomain implements Domain
 {
@@ -110,7 +73,7 @@ final readonly class PluginsDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [ProjectsDomain::class, AgentsDomain::class]);
+        return new DependencyDeclaration(required: [ProjectsDomain::class]);
     }
 
     #[Override]

@@ -7,32 +7,25 @@ namespace Domain\Plugins\Commands\RevokePluginRelease;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Plugins\Jobs\ForgetRetiredReleases;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\OwnerOnly;
-use Generator;
 
 /**
- * Revokes the release when an owner asks, and lets its files go once nothing needs them.
+ * Revokes the release when an owner asks.
  */
 #[Handles(RevokePluginReleaseCommand::class)]
 final readonly class RevokePluginReleaseHandler extends CommandHandler
 {
-    /**
-     * @return Generator<int, ForgetRetiredReleases, mixed, bool>
-     */
     public function handle(
         RevokePluginReleaseCommand $command,
         Plugin $plugin,
         PluginRelease $release,
         Actor $actor,
-    ): Generator {
+    ): bool {
         OwnerOnly::assert($actor);
 
         $plugin->revoke($release);
-
-        yield new ForgetRetiredReleases($plugin->id);
 
         return true;
     }
