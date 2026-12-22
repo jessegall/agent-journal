@@ -219,6 +219,7 @@ return [
 
     // ----------[ Mcp ]----------
 
+    'mcp.tools.images_build.done' => 'Built an image',
     'mcp.tools.archive.description' => 'Takes a custom toolkit out of the list. It is refused while an image or another toolkit has it.',
     'mcp.tools.archive.toolkit' => 'The key of the toolkit.',
     'mcp.tools.archive.version' => 'The version you read it at.',

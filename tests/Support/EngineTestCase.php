@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus;
@@ -154,6 +155,18 @@ abstract class EngineTestCase extends TestCase
         $this->current()->acting()->getOrCall($this->actor(...));
 
         return $this->dispatch($command)->id;
+    }
+
+    /**
+     * The id of a new shared account, which belongs to no actor, for an agent a test runs in the journal's container.
+     */
+    protected function sharedAccountId(): string
+    {
+        $accountId = $this->accountId();
+
+        Account::query()->whereKey($accountId)->update(['actor_id' => null]);
+
+        return $accountId;
     }
 
     /**

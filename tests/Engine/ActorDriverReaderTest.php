@@ -45,7 +45,7 @@ final class ActorDriverReaderTest extends EngineTestCase
 
         $inContainer = $this->dispatch(
             new CreateAgentCommand(
-                $this->accountId(),
+                $this->sharedAccountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'),
             ),
         );

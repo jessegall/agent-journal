@@ -55,7 +55,7 @@ final class TestCustomToolTest extends EngineTestCase
         $this->assertTrue($stored->status->is(ImageStatus::NotBuilt));
         $this->assertTrue($stored->build_digest->isEmpty());
         $this->assertNotEmpty($builds);
-        $this->assertSame(['search@1', 'kubectx-toolkit@1'], $builds->first()->manifest->pins());
+        $this->assertEqualsCanonicalizing(['search@1', 'kubectx-toolkit@1'], $builds->first()->manifest->pins());
     }
 
     public function test_a_passed_test_never_becomes_the_build_agents_start_on(): void

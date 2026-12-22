@@ -101,7 +101,8 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->actor();
 
         $data = CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada');
-        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $accountId = $driver::worksInAgentContainer() ? $this->sharedAccountId() : $this->accountId();
+        $agent = $this->dispatch(new CreateAgentCommand($accountId, $data));
 
         $call = new HookCall(
             'UserPromptSubmit',

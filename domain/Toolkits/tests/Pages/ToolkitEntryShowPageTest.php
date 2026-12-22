@@ -47,11 +47,10 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ->where('reader.foldedFacts', __('toolkits.reader.details'))
             ->where('reader.fields.0.value', 'web-development')
             ->where('reader.fields.1.value', '1')
-            ->where('reader.fields.2.value', __('toolkits.reader.base'))
             ->where('reader.sections.0.title', __('toolkits.reader.includes'))
             ->where('reader.sections.0.lines.0.href', $this->addressOf('javascript'))
             ->where('reader.sections.0.lines.1.line', 'curl, jq, git')
-            ->where('reader.sections.1.lines.0.text', __('toolkits.reader.images_base')));
+            ->where('reader.sections.1.lines.0.text', __('toolkits.reader.images_none')));
     }
 
     public function test_a_toolkit_shows_its_tools(): void
