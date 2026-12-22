@@ -18,6 +18,7 @@ final class PluginProjectData extends JournalData
     /**
      * @param  Option<StateLabelData>  $state  the last check; none while there is none or the plugin is off
      * @param  Option<string>  $switchHref  none for a project the plugin cannot be switched on for
+     * @param  Option<string>  $updateHref  the comparison with a newer release; none while there is none
      */
     public function __construct(
         public readonly string $id,
@@ -27,5 +28,6 @@ final class PluginProjectData extends JournalData
         public readonly Option $state,
         public readonly Option $switchHref,
         public readonly string $href,
+        public readonly Option $updateHref,
     ) {}
 }

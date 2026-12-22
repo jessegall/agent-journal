@@ -22,12 +22,12 @@ use Domain\Plugins\Data\ProjectPluginReleaseData;
 use Domain\Plugins\Data\ProjectPluginSettingsFormData;
 use Domain\Plugins\Data\StateLabelData;
 use Domain\Plugins\Dto\PluginManifest;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\PluginPackage;
+use Domain\Plugins\Support\ReleaseStanding;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -53,7 +53,7 @@ final readonly class ProjectPluginReader
      */
     public function read(ProjectPlugin $choice, ProjectContract $project, Plugin $plugin): ProjectPluginPageData
     {
-        $isOn = $choice->state === ProjectPluginState::On;
+        $isOn = $choice->isOn();
         $isOwner = $this->owners->includes($this->current->actor());
         $release = Option::fromValue($plugin->releases->firstWhere('id', $choice->release_id))
             ->orElse(PluginSwitches::releaseFor($choice, $plugin))
@@ -71,7 +71,7 @@ final readonly class ProjectPluginReader
             ),
             'settings' => self::settingsOf($choice, $release),
             'runs' => $isOwner ? $this->runsOf($plugin, $project) : [],
-            'release' => self::releaseOf($choice, $release, $isOwner),
+            'release' => self::releaseOf($choice, $release, $plugin, $isOwner),
             'access' => Option::when(
                 $isOwner,
                 static fn (): ProjectPluginAccessFormData => self::accessOf($choice, $project, $release),
@@ -131,14 +131,17 @@ final readonly class ProjectPluginReader
     }
 
     /**
-     * The release of the project and the one an owner can go back to.
+     * The release of the project, the one an owner can go back to and the newer one the viewer can move it to.
      */
     private static function releaseOf(
         ProjectPlugin $choice,
         PluginRelease $release,
+        Plugin $plugin,
         bool $isOwner,
     ): ProjectPluginReleaseData {
         $previous = $isOwner ? $choice->previousRelease()->option() : new None();
+        $standing = ReleaseStanding::of($plugin);
+        $update = $isOwner ? $standing->updateFor($choice) : $standing->approvedUpdateFor($choice);
 
         return ProjectPluginReleaseData::from([
             'version' => $release->version,
@@ -153,6 +156,11 @@ final readonly class ProjectPluginReader
                         'notice' => __('plugins.notices.restored', ['version' => $earlier->version]),
                     ]),
                 ])),
+            'update' => $update->map(static fn (PluginRelease $newer): PluginLineData => PluginLineData::from([
+                'name' => $newer->version,
+                'line' => StateLabelData::fromPluginReleaseStatus($newer->status())->label,
+                'href' => PluginSwitches::updateAddress($choice, $newer),
+            ])),
         ]);
     }
 
@@ -190,7 +198,7 @@ final readonly class ProjectPluginReader
             'checkoutId' => PluginSwitches::checkoutFor($choice, $project)
                 ->map(static fn (ProjectCheckoutContract $checkout): string => $checkout->id),
             'checkoutHref' => Option::when(
-                $choice->state === ProjectPluginState::On,
+                $choice->isOn(),
                 static fn (): string => PluginSwitches::onAddress($choice, $release),
             ),
         ]);

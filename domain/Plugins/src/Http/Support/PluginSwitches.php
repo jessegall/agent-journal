@@ -9,7 +9,6 @@ use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -31,7 +30,7 @@ final readonly class PluginSwitches
      */
     public static function addressOf(ProjectPlugin $choice, ProjectContract $project, Plugin $plugin): Option
     {
-        if ($choice->state === ProjectPluginState::On) {
+        if ($choice->isOn()) {
             return new Some(ReaderActionAddress::of(SwitchPluginOffCommand::class, $plugin->id, [
                 'project' => $project->id,
                 'seenRevision' => $choice->grant_revision,
@@ -64,6 +63,14 @@ final readonly class PluginSwitches
             ...$values,
             ...ReaderActionAddress::QUIET,
         ]);
+    }
+
+    /**
+     * The page that compares the project's release with another and moves it there.
+     */
+    public static function updateAddress(ProjectPlugin $choice, PluginRelease $release): string
+    {
+        return route('plugins.projects.update', [$choice->plugin_id, $choice->project_id, $release->id]);
     }
 
     /**

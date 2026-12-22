@@ -7,6 +7,7 @@ namespace Domain\Plugins\Http\Requests;
 use App\Engine\Options\Option;
 use App\Http\Requests\RecordRequest;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -55,6 +56,19 @@ final class ProjectPluginRequest extends RecordRequest
         return once(fn (): ProjectContract => Option::fromValue(
             $this->makeApi(ProjectsApi::class)->findMany($filters)->first(),
         )->getOrCall(static fn (): never => throw new NotFoundHttpException()));
+    }
+
+    /**
+     * The release of the plugin the address names, to move the project to; not found when the plugin has no such
+     * release or was never on for the project.
+     */
+    public function candidate(): PluginRelease
+    {
+        if (! $this->record()->exists) {
+            throw new NotFoundHttpException();
+        }
+
+        return $this->plugin()->releases()->findOrFail((string) $this->route('release'));
     }
 
     /**

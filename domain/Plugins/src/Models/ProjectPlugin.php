@@ -268,6 +268,14 @@ final class ProjectPlugin extends ChildModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the project uses the plugin now.
+     */
+    public function isOn(): bool
+    {
+        return $this->state === ProjectPluginState::On;
+    }
+
+    /**
      * Whether a check of the release reads the path in this project: its pattern fits, and so does one of the patterns
      * the project narrowed it to, when it set any.
      *

@@ -116,6 +116,20 @@ return [
 
     'review.title' => 'Review',
 
+    // ----------[ Update ]----------
+
+    'update.checks' => 'Checks',
+    'update.checks_unknown' => 'Checks need another journal',
+    'update.files' => 'Files it reads',
+    'update.in_use' => 'In use',
+    'update.more_access' => 'More access',
+    'update.more_files' => 'Reads more files',
+    'update.more_rights' => 'May do more',
+    'update.rights' => 'Permissions',
+    'update.settings' => 'Settings',
+    'update.skills' => 'Skills',
+    'update.title' => 'Update',
+
     // ----------[ Run ]----------
 
     'run.title' => 'Check',
@@ -171,6 +185,7 @@ return [
     // ----------[ Notices ]----------
 
     'notices.restored' => 'Restored :version',
+    'notices.updated' => 'Updated to :version',
 
     // ----------[ Rights ]----------
 
@@ -187,6 +202,8 @@ return [
     'facts.checkout' => 'Checkout',
     'facts.commit' => 'Commit',
     'facts.digest' => 'Digest',
+    'facts.digest_new' => 'Digest new',
+    'facts.digest_now' => 'Digest now',
     'facts.files' => 'Files',
     'facts.release' => 'Release',
     'facts.revision' => 'Tag or branch',
@@ -200,6 +217,7 @@ return [
     'refusals.digest_changed' => 'Changed since review',
     'refusals.duplicate_file' => 'File named twice',
     'refusals.folder_refused' => 'Folder not found',
+    'refusals.grant_expanded' => 'Needs journal owner',
     'refusals.grant_moved' => 'Access changed',
     'refusals.invalid_list' => 'List refused',
     'refusals.invalid_list_line' => 'Not a list of plugins',
@@ -252,6 +270,8 @@ return [
     'frontend.plugin_add_frame.source' => 'Source',
     'frontend.plugin_add_frame.to_review' => 'To review',
     'frontend.plugin_bar.label' => 'Plugin',
+    'frontend.plugin_changes.none' => 'No change',
+    'frontend.plugin_changes.title' => 'Changes',
     'frontend.plugin_checked_files.all' => 'All',
     'frontend.plugin_checked_files.all_files' => 'All files',
     'frontend.plugin_checked_files.title' => 'Files to check',
@@ -275,12 +295,17 @@ return [
     'frontend.plugin_progress.result' => 'Result',
     'frontend.plugin_progress.running' => 'Running',
     'frontend.plugin_progress.title' => 'Progress',
+    'frontend.plugin_project_release.ask' => 'Restore :version?',
+    'frontend.plugin_project_release.cancel' => 'Cancel',
     'frontend.plugin_project_release.in_use' => 'In use',
     'frontend.plugin_project_release.restore' => 'Restore',
+    'frontend.plugin_project_release.settings_too' => 'Settings go back too',
     'frontend.plugin_project_release.title' => 'Release',
+    'frontend.plugin_project_release.update' => 'Update',
     'frontend.plugin_projects.no_checkout' => 'No checkout',
     'frontend.plugin_projects.none' => 'None',
     'frontend.plugin_projects.title' => 'Projects',
+    'frontend.plugin_projects.update' => 'Update',
     'frontend.plugin_releases.add' => 'Add release',
     'frontend.plugin_releases.approved' => 'Approved :day',
     'frontend.plugin_releases.ask' => 'Revoke :version?',
@@ -326,7 +351,19 @@ return [
     'frontend.show.added' => 'Added :day',
     'frontend.show.new_release' => 'New release :version',
     'frontend.show.review' => 'Review',
+    'frontend.show.review_update' => 'Review update',
     'frontend.show.turn_on' => 'Turn on for a project',
+    'frontend.update.after' => 'After update',
+    'frontend.update.approve' => 'Approve and update',
+    'frontend.update.apply' => 'Update',
+    'frontend.update.cancel' => 'Cancel',
+    'frontend.update.clear' => 'Clear setting',
+    'frontend.update.compare' => 'Compare',
+    'frontend.update.misfit' => ':setting does not fit :version',
+    'frontend.update.projects' => 'Projects',
+    'frontend.update.restore' => 'Restore :version',
+    'frontend.update.stays_possible' => 'Stays possible',
+    'frontend.update.this_one' => 'This one',
 
     // ----------[ Mcp ]----------
 

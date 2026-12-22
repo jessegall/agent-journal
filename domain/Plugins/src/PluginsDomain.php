@@ -38,6 +38,7 @@ use Domain\Plugins\Http\Pages\PluginReviewPage;
 use Domain\Plugins\Http\Pages\PluginRunPage;
 use Domain\Plugins\Http\Pages\PluginShowPage;
 use Domain\Plugins\Http\Pages\PluginsIndexPage;
+use Domain\Plugins\Http\Pages\PluginUpdatePage;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
@@ -97,6 +98,7 @@ use Override;
         PluginReviewPage::class,
         PluginShowPage::class,
         PluginProjectPage::class,
+        PluginUpdatePage::class,
         PluginRunPage::class,
     ],
     extensions: [PluginSkillSource::class, RecoverPluginCheckRuns::class],

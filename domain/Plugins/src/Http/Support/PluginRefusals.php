@@ -67,12 +67,14 @@ final readonly class PluginRefusals
             'plugin.too_large' => [__('plugins.refusals.too_large'), ''],
             'plugin.digest_changed' => [__('plugins.refusals.digest_changed'), $subject],
             'plugin.grant_moved' => [__('plugins.refusals.grant_moved'), $place],
+            'plugin.not_approved' => [__('plugins.states.not_approved'), $subject],
+            'plugin.grant_expanded' => [__('plugins.refusals.grant_expanded'), $place],
             default => [__('plugins.refusals.other'), $refused->getMessage()],
         };
 
         $isWarning = in_array(
             $refused->refusal,
-            ['plugin.revision_moved', 'plugin.digest_changed', 'plugin.grant_moved'],
+            ['plugin.revision_moved', 'plugin.digest_changed', 'plugin.grant_moved', 'plugin.grant_expanded'],
             true,
         );
 

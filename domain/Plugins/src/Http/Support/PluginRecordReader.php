@@ -46,10 +46,14 @@ final readonly class PluginRecordReader
         $standing = ReleaseStanding::of($plugin);
         $current = $standing->current();
 
+        $projects = $this->projectsOf($plugin, $standing);
+        $updates = array_column($projects, 'updateHref');
+        $firstUpdate = Option::fromValue(array_find($updates, static fn (Option $href): bool => $href->isDefined()))
+            ->flatMap(static fn (Option $href): Option => $href);
         $waiting = $standing->waiting()->map(static fn (PluginRelease $release): PluginLineData => PluginLineData::from([
             'name' => $release->version,
             'line' => StateLabelData::fromPluginReleaseStatus($release->status())->label,
-            'href' => route('plugins.releases.show', [$plugin->id, $release->id]),
+            'href' => $firstUpdate->getOrElse(route('plugins.releases.show', [$plugin->id, $release->id])),
         ]));
 
         return PluginRecordData::from([
@@ -59,7 +63,7 @@ final readonly class PluginRecordReader
             'addedAt' => $plugin->created_at,
             'canTurnOn' => $current->isUsable() && ! $standing->isInUse(),
             'waiting' => $waiting,
-            'projects' => $this->projectsOf($plugin),
+            'projects' => $projects,
             'releases' => self::releasesOf($plugin, $standing),
             'contents' => ReleaseWords::contentsOf($current),
         ]);
@@ -70,7 +74,7 @@ final readonly class PluginRecordReader
      *
      * @return list<PluginProjectData>
      */
-    private function projectsOf(Plugin $plugin): array
+    private function projectsOf(Plugin $plugin, ReleaseStanding $standing): array
     {
         $projects = $this->projects->findMany(ProjectFilters::all()->limit(self::PROJECTS_LIMIT)->withOpenCheckouts());
         $choices = $plugin->projectPlugins->keyBy('project_id');
@@ -80,6 +84,7 @@ final readonly class PluginRecordReader
             $choices->get($project->id) ?? ProjectPlugin::chosenFor($plugin, $project->id),
             $project,
             $plugin,
+            $standing,
             Option::fromValue($runs->get($project->id)),
         ));
 
@@ -95,9 +100,10 @@ final readonly class PluginRecordReader
         ProjectPlugin $choice,
         ProjectContract $project,
         Plugin $plugin,
+        ReleaseStanding $standing,
         Option $lastRun,
     ): PluginProjectData {
-        $isOn = $choice->state === ProjectPluginState::On;
+        $isOn = $choice->isOn();
         $version = (string) $plugin->releases->firstWhere('id', $choice->release_id)?->version;
         $line = $isOn ? "{$version} · {$choice->check_runs->label()}" : __('plugins.values.off');
 
@@ -109,6 +115,9 @@ final readonly class PluginRecordReader
             'state' => $lastRun->filter(static fn (): bool => $isOn)->map(StateLabelData::fromPluginCheckRun(...)),
             'switchHref' => PluginSwitches::addressOf($choice, $project, $plugin),
             'href' => route('plugins.projects.show', [$plugin->id, $project->id]),
+            'updateHref' => $standing->updateFor($choice)->map(
+                static fn (PluginRelease $newer): string => PluginSwitches::updateAddress($choice, $newer),
+            ),
         ]);
     }
 

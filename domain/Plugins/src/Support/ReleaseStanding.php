@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Support\Collection;
 
 /**
@@ -81,11 +82,45 @@ final readonly class ReleaseStanding
     }
 
     /**
+     * The newest release that is not revoked, when the plugin is on for the project with another one.
+     *
+     * @return Option<PluginRelease>
+     */
+    public function updateFor(ProjectPlugin $choice): Option
+    {
+        $newest = $this->releases->first(static fn (PluginRelease $release): bool => $release->revoked_at === null);
+
+        return self::otherThan($choice, Option::fromValue($newest));
+    }
+
+    /**
+     * The newest approved release, when the plugin is on for the project with another one.
+     *
+     * @return Option<PluginRelease>
+     */
+    public function approvedUpdateFor(ProjectPlugin $choice): Option
+    {
+        return self::otherThan($choice, $this->newestUsable());
+    }
+
+    /**
      * Whether any project uses the plugin now.
      */
     public function isInUse(): bool
     {
         return $this->used->isNotEmpty();
+    }
+
+    /**
+     * The release when the project uses the plugin with another one.
+     *
+     * @param  Option<PluginRelease>  $release
+     * @return Option<PluginRelease>
+     */
+    private static function otherThan(ProjectPlugin $choice, Option $release): Option
+    {
+        return $release->filter(static fn (PluginRelease $candidate): bool => $choice->isOn()
+            && $candidate->id !== $choice->release_id);
     }
 
     /**

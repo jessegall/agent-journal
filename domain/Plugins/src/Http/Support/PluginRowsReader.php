@@ -118,7 +118,7 @@ final readonly class PluginRowsReader
             'state' => self::stateOf($plugin, $current),
             'step' => $standing->waiting()->map(static fn (PluginRelease $release): PluginStepData => self::stepTo(
                 $release,
-                $current,
+                $standing,
             )),
             'href' => self::addressOf($plugin, $current),
         ]);
@@ -168,14 +168,15 @@ final readonly class PluginRowsReader
     }
 
     /**
-     * What the owner does about the release that waits.
+     * What the owner does about the release that waits: its review, or the page of a plugin that projects use, where each
+     * of them is updated.
      */
-    private static function stepTo(PluginRelease $waiting, PluginRelease $current): PluginStepData
+    private static function stepTo(PluginRelease $waiting, ReleaseStanding $standing): PluginStepData
     {
-        $label = $current->isUsable() ? __('plugins.list.update') : __('plugins.list.review');
-        $href = $waiting->isStaged()
-            ? route('plugins.releases.show', [$waiting->plugin_id, $waiting->id])
-            : route('plugins.show', $waiting->plugin_id);
+        $label = $standing->current()->isUsable() ? __('plugins.list.update') : __('plugins.list.review');
+        $href = $standing->isInUse()
+            ? route('plugins.show', $waiting->plugin_id)
+            : route('plugins.releases.show', [$waiting->plugin_id, $waiting->id]);
 
         return PluginStepData::from(['label' => $label, 'href' => $href]);
     }
