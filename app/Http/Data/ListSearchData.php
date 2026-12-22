@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Http\Requests\ListPageRequest;
+use App\Http\Support\ListPageAddress;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -27,17 +27,17 @@ final class ListSearchData extends JournalData
     /**
      * The search of the list the request shows, with the words it was sent.
      */
-    public static function ofRequest(ListPageRequest $request, string $label, string $noMatch): self
+    public static function ofRequest(ListPageAddress $request, string $label, string $noMatch): self
     {
         return self::from([
             'label' => $label,
             'words' => $request->searchWords(),
             'noMatch' => $noMatch,
             'clearLabel' => __('core.list.list_search.clear_label'),
-            'parameter' => ListPageRequest::SEARCH,
+            'parameter' => ListPageAddress::SEARCH,
             'href' => $request->linkWith([
-                ListPageRequest::SEARCH => null,
-                ListPageRequest::PAGE => null,
+                ListPageAddress::SEARCH => null,
+                ListPageAddress::PAGE => null,
             ]),
         ]);
     }

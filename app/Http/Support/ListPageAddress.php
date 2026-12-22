@@ -2,17 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests;
+namespace App\Http\Support;
 
 use App\Engine\Options\Option;
-use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Request;
 
 /**
  * The address of a list page: the filter, the words searched for and the page of the list it names.
  */
-#[Scoped]
-final class ListPageRequest extends FormRequest
+final readonly class ListPageAddress
 {
     /**
      * The search.
@@ -29,6 +27,8 @@ final class ListPageRequest extends FormRequest
      */
     public const string FILTER = 'filter';
 
+    public function __construct(public Request $request) {}
+
     /**
      * The filter the address names; none when it names none.
      *
@@ -36,7 +36,15 @@ final class ListPageRequest extends FormRequest
      */
     public function filterValue(): Option
     {
-        return Option::fromValue($this->string(self::FILTER)->toString());
+        return Option::fromValue($this->request->string(self::FILTER)->toString());
+    }
+
+    /**
+     * The value the address gives a group the list is narrowed by; blank when it gives none.
+     */
+    public function groupValue(string $name): string
+    {
+        return $this->request->string($name)->toString();
     }
 
     /**
@@ -44,7 +52,7 @@ final class ListPageRequest extends FormRequest
      */
     public function searchWords(): string
     {
-        return trim($this->string(self::SEARCH)->toString());
+        return trim($this->request->string(self::SEARCH)->toString());
     }
 
     /**
@@ -55,7 +63,7 @@ final class ListPageRequest extends FormRequest
      */
     public function listValues(array $groupNames = []): array
     {
-        $values = $this->only([self::FILTER, self::SEARCH, self::PAGE, ...$groupNames]);
+        $values = $this->request->only([self::FILTER, self::SEARCH, self::PAGE, ...$groupNames]);
 
         return array_filter($values);
     }
@@ -69,18 +77,8 @@ final class ListPageRequest extends FormRequest
      */
     public function linkWith(array $changes): string
     {
-        $values = http_build_query([...$this->query(), ...$changes]);
+        $values = http_build_query([...$this->request->query(), ...$changes]);
 
         return "?{$values}";
-    }
-
-    /**
-     * The address holds nothing to validate.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules(): array
-    {
-        return [];
     }
 }

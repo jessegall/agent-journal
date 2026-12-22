@@ -57,6 +57,6 @@ final class ProjectTasksPage extends TasksPageLayout
      */
     private function projectId(): string
     {
-        return new RouteValue('project')->in($this->layoutRequest);
+        return new RouteValue('project')->in($this->address->request);
     }
 }

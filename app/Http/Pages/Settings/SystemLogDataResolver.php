@@ -13,7 +13,7 @@ use App\Http\Data\SystemLogData;
 use App\Http\Data\SystemLogItemData;
 use App\Http\Filters\SystemLogFilter;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Requests\ListPageRequest;
+use App\Http\Support\ListPageAddress;
 use Override;
 
 /**
@@ -28,7 +28,7 @@ final readonly class SystemLogDataResolver implements PageResolver
      */
     private const int SHOWN_ENTRIES = 200;
 
-    public function __construct(private ListPageRequest $list) {}
+    public function __construct(private ListPageAddress $list) {}
 
     /**
      * The entries, the one logged last first.
@@ -94,7 +94,7 @@ final readonly class SystemLogDataResolver implements PageResolver
      */
     private function choiceOf(SystemLogFilter $filter): PageLinkData
     {
-        $href = $this->list->linkWith([ListPageRequest::FILTER => $filter->value]);
+        $href = $this->list->linkWith([ListPageAddress::FILTER => $filter->value]);
 
         return PageLinkData::of($filter->label(), $href, $this->chosenFilter()->is($filter));
     }
