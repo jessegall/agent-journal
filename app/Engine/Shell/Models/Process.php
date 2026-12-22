@@ -68,6 +68,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
@@ -407,6 +408,18 @@ final class Process extends RootModel
             'updated_at',
             ProcessOutputColumn::end(),
         ]);
+    }
+
+    /**
+     * Limits the processes to those that run and hold a place in the queue. A shell command its driver moved to the
+     * background never waited in line, so it holds none.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingPlace(Builder $query): void
+    {
+        $query->runningInBackground()->where('queue_order', '>', 0);
     }
 
     /**

@@ -162,7 +162,7 @@ final readonly class SubagentProgressReader
         }
 
         foreach ($run->filter(self::isInTurn(...)) as $turn) {
-            if ($turn->hasNewestHookCalls()) {
+            if ($turn->hasNewestHookCalls() || $turn->hasEarlierRun()) {
                 return SubagentStatus::Running;
             }
 
@@ -174,6 +174,11 @@ final readonly class SubagentProgressReader
         }
 
         if ($run->isDefined()) {
+            // Between two turns, as when what it waited for just ended, it is at work: its next run is on its way.
+            if ($run->get()->goesOnInNextRun()) {
+                return SubagentStatus::Running;
+            }
+
             if ($run->get()->is_stop_requested) {
                 return SubagentStatus::Interrupted;
             }

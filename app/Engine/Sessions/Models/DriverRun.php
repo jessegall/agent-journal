@@ -562,6 +562,40 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Whether the run holds one turn of a subagent on the user's own machine, whose driver ends its session after each.
+     */
+    public function isTurnOnUserMachine(): bool
+    {
+        return $this->type->is(DriverRunType::Terminal) && $this->driver !== $this->processDriver();
+    }
+
+    /**
+     * Whether the actor worked on the same subject in a run before this one.
+     */
+    public function hasEarlierRun(): bool
+    {
+        return self::query()
+            ->forActorId($this->actor_id)
+            ->withSubject($this->subject)
+            ->where('id', '<', $this->id)
+            ->exists();
+    }
+
+    /**
+     * Whether the run ended with its turn and the subagent goes on in a next run, such as when what it waits for is done;
+     * one that was stopped or broke off does not.
+     */
+    public function goesOnInNextRun(): bool
+    {
+        return $this->is_ended
+            && ! $this->is_stop_requested
+            && $this->isTurnOnUserMachine()
+            && $this->firstNewestHookCall()->filter(
+                static fn (DriverRunHookCall $call): bool => $call->event === HookType::SessionEnded->value,
+            )->isDefined();
+    }
+
+    /**
      * Whether the call ends the run: a terminal's driver that ends its session.
      */
     public function isEndedBy(HookCall $call): bool

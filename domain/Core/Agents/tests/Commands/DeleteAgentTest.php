@@ -7,10 +7,19 @@ namespace Domain\Core\Agents\Tests\Commands;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Resources\ProcessResource;
+use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -84,6 +93,34 @@ final class DeleteAgentTest extends EngineTestCase
             'actor_id' => $agent->actorId,
             'is_ended' => false,
         ]);
+    }
+
+    public function test_a_subagent_deleted_between_two_turns_leaves_no_process(): void
+    {
+        $agent = $this->agentInOpenTerminal();
+        $token = DriverRun::hashOf('turn-token');
+
+        $run = $this->dispatch(new CreateDriverRunCommand(
+            $agent->actorId(),
+            'chat',
+            $token,
+            StreamJsonDriver::class,
+            DriverRunType::Terminal,
+        ));
+
+        $this->domain(CurrentRun::class)->enter($run);
+
+        $create = new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('tests', 'npm test'));
+        $process = $this->asActor($agent, fn (): ProcessResource => $this->dispatch($create));
+
+        $ended = HookCall::ofHookType(HookType::SessionEnded);
+        $this->dispatch(new RecordHookCallCommand($run->id, $ended, HookResponse::neutral()));
+
+        $this->assertDatabaseMissing('processes', ['id' => $process->id, 'status' => ProcessStatus::Stopped]);
+
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new(true)));
+
+        $this->assertDatabaseHas('processes', ['id' => $process->id, 'status' => ProcessStatus::Stopped]);
     }
 
     public function test_a_native_child_that_still_runs_is_refused_also_with_force(): void

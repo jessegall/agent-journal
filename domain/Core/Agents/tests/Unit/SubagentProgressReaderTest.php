@@ -13,7 +13,9 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
@@ -28,6 +30,7 @@ use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -94,6 +97,43 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($run->id));
 
         $this->assertSame(SubagentStatus::Stopped, $this->progressOf($child)->status);
+    }
+
+    public function test_a_child_on_the_users_machine_stays_at_work_between_two_turns(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId] = $this->assignedFamily();
+
+        $first = $this->startTurnOnUserMachine($child, $inboxId);
+        $this->dispatch(new RecordHookCallCommand($first->id, HookCall::ofHookType(HookType::PromptSubmitted), HookResponse::neutral()));
+        $this->dispatch(new RecordHookCallCommand($first->id, HookCall::ofHookType(HookType::SessionEnded), HookResponse::neutral()));
+
+        $this->assertSame(SubagentStatus::Running, $this->progressOf($child)->status);
+
+        $second = $this->startTurnOnUserMachine($child, $inboxId);
+
+        $this->assertSame(SubagentStatus::Running, $this->progressOf($child)->status);
+
+        $this->dispatch(new EndDriverRunCommand($second->id));
+
+        $this->assertSame(SubagentStatus::Stopped, $this->progressOf($child)->status);
+    }
+
+    /**
+     * Starts a turn of the child as a subagent on the user's own machine.
+     */
+    private function startTurnOnUserMachine(AgentResource $child, string $inboxId): DriverRunResource
+    {
+        $token = DriverRun::hashOf(Str::random());
+
+        return $this->dispatch(new CreateDriverRunCommand(
+            $child->actorId(),
+            $inboxId,
+            $token,
+            StreamJsonDriver::class,
+            DriverRunType::Terminal,
+        ));
     }
 
     public function test_the_activity_of_a_subagent_holds_only_its_own_runs(): void

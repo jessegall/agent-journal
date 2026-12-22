@@ -34,7 +34,7 @@ final readonly class ProcessQueue
     public function fill(): Generator
     {
         $limit = max(1, $this->settings->numberOf(self::LIMIT));
-        $free = $limit - Process::query()->runningInBackground()->count();
+        $free = $limit - Process::query()->holdingPlace()->count();
 
         if ($free < 1) {
             return;
