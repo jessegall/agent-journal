@@ -7,6 +7,7 @@ namespace App\Engine\Publishing;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Contracts\AgentFileSource;
+use App\Engine\Publishing\Contracts\YieldingFileSource;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 
@@ -18,7 +19,8 @@ final readonly class AgentFileGatherer
     public function __construct(private Journal $journal) {}
 
     /**
-     * The agent's files by destination; refused when two claim one destination, also when they differ only in capitals.
+     * The agent's files by destination; refused when two claim one destination, also when they differ only in capitals,
+     * except that a yielding source's file is left out where another claims its destination.
      *
      * @param  PublicationRequest  $request
      * @return list<AgentFile>
@@ -26,14 +28,51 @@ final readonly class AgentFileGatherer
     public function filesFor(PublicationRequest $request): array
     {
         $files = [];
+        $yielding = [];
 
         foreach ($this->sources() as $source) {
-            array_push($files, ...$source->filesFor($request));
+            if ($source instanceof YieldingFileSource) {
+                array_push($yielding, ...$source->filesFor($request));
+            } else {
+                array_push($files, ...$source->filesFor($request));
+            }
         }
 
         self::assertDestinationsUnique($files);
 
-        return $files;
+        return [...$files, ...self::unclaimed($yielding, $files)];
+    }
+
+    /**
+     * The yielding files whose destination no other file claims, the first of each destination.
+     *
+     * @param  list<AgentFile>  $yielding
+     * @param  list<AgentFile>  $files
+     * @return list<AgentFile>
+     */
+    private static function unclaimed(array $yielding, array $files): array
+    {
+        $claimed = array_flip(array_map(self::keyOf(...), $files));
+        $kept = [];
+
+        foreach ($yielding as $file) {
+            $key = self::keyOf($file);
+
+            if (! array_key_exists($key, $claimed)) {
+                $claimed[$key] = true;
+                $kept[] = $file;
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * The destination of the file, without regard to capitals.
+     */
+    private static function keyOf(AgentFile $file): string
+    {
+        return strtolower($file->destination()->key());
     }
 
     /**
@@ -47,7 +86,7 @@ final readonly class AgentFileGatherer
         $claimed = [];
 
         foreach ($files as $file) {
-            $key = strtolower($file->destination()->key());
+            $key = self::keyOf($file);
 
             if (array_key_exists($key, $claimed)) {
                 throw PublicationRefused::duplicate($file->destination()->relative);

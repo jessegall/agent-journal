@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Publishing;
 
-use App\Engine\Publishing\Contracts\AgentFileSource;
+use App\Engine\Publishing\Contracts\YieldingFileSource;
 use App\Engine\Publishing\Dto\AgentFile;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
@@ -21,9 +21,10 @@ use Override;
 
 /**
  * Gives an agent the skills of the plugins switched on for the project and checkout it works in now, from the exact
- * copy the owner approved; nothing while it works in no project or checkout, or when the copy changed.
+ * copy the owner approved; nothing while it works in no project or checkout, or when the copy changed. A skill of
+ * the same name the agent already gets keeps its place.
  */
-final readonly class PluginSkillSource implements AgentFileSource
+final readonly class PluginSkillSource implements YieldingFileSource
 {
     /**
      * The folder of the packages the journal ships, one folder per key.
