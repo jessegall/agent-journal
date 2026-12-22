@@ -16,6 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginRunTimesData extends JournalData
 {
     /**
+     * @param  CarbonImmutable  $queuedAt
      * @param  Option<string>  $startedAt
      * @param  Option<string>  $endedAt
      */

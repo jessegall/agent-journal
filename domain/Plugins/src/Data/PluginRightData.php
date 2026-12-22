@@ -5,18 +5,24 @@ declare(strict_types=1);
 namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One thing a release may do, with where it does it.
+ * What a permission lets a release do, with where it does it.
  */
 #[TypeScript]
 final class PluginRightData extends JournalData
 {
+    /**
+     * @param  string  $label
+     * @param  Option<string>  $line
+     * @param  Icon  $icon
+     */
     public function __construct(
         public readonly string $label,
-        public readonly string $line,
+        public readonly Option $line,
         public readonly Icon $icon,
     ) {}
 }

@@ -26,33 +26,39 @@ final readonly class PluginSwitches
      * The address that switches the plugin the other way for the project; none while there is no approved release to
      * switch on, or no checkout to work in.
      *
+     * @param  ProjectPlugin  $choice
+     * @param  ProjectContract  $project
+     * @param  Plugin  $plugin
      * @return Option<string>
      */
     public static function addressOf(ProjectPlugin $choice, ProjectContract $project, Plugin $plugin): Option
     {
         if ($choice->isOn()) {
-            return new Some(ReaderActionAddress::of(SwitchPluginOffCommand::class, $plugin->id, [
+            $address = ReaderActionAddress::of(SwitchPluginOffCommand::class, $plugin->id, [
                 'project' => $project->id,
                 'seenRevision' => $choice->grant_revision,
                 ...ReaderActionAddress::QUIET,
-            ]));
+            ]);
+
+            return new Some($address);
         }
 
-        return self::releaseFor($choice, $plugin)->flatMap(
-            static fn (PluginRelease $release): Option => self::checkoutFor($choice, $project)
-                ->map(static fn (ProjectCheckoutContract $checkout): string => self::onAddress(
-                    $choice,
-                    $release,
-                    ['checkout' => $checkout->id],
-                )),
-        );
+        $values = self::checkoutFor($choice, $project)
+            ->map(static fn (ProjectCheckoutContract $checkout): array => ['checkout' => $checkout->id]);
+
+        return self::releaseFor($choice, $plugin)
+            ->filter(static fn (): bool => $values->isDefined())
+            ->map(self::onAddress($choice, ?, $values->getOrElse([])));
     }
 
     /**
      * The address that switches the plugin on for the project of the choice with the release; the checkout is in the
      * values, or the page sends the one that is picked.
      *
+     * @param  ProjectPlugin  $choice
+     * @param  PluginRelease  $release
      * @param  array<string, string>  $values
+     * @return string
      */
     public static function onAddress(ProjectPlugin $choice, PluginRelease $release, array $values = []): string
     {
@@ -76,6 +82,8 @@ final readonly class PluginSwitches
     /**
      * The release the project gets: its own while it is approved, or else the newest approved one.
      *
+     * @param  ProjectPlugin  $choice
+     * @param  Plugin  $plugin
      * @return Option<PluginRelease>
      */
     public static function releaseFor(ProjectPlugin $choice, Plugin $plugin): Option
@@ -90,15 +98,19 @@ final readonly class PluginSwitches
      * The checkout the plugin works in: the one chosen while it is still open, or else the project's own folder, or
      * else the first that is open.
      *
+     * @param  ProjectPlugin  $choice
+     * @param  ProjectContract  $project
      * @return Option<ProjectCheckoutContract>
      */
     public static function checkoutFor(ProjectPlugin $choice, ProjectContract $project): Option
     {
         $open = $project->openCheckouts();
+
         $chosen = array_filter(
             $open,
             static fn (ProjectCheckoutContract $checkout): bool => $checkout->id === $choice->checkout_id,
         );
+
         $folders = array_filter(
             $open,
             static fn (ProjectCheckoutContract $checkout): bool => $checkout->isProjectFolder(),

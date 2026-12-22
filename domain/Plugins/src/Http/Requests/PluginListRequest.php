@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Http\Requests;
 
 use App\Engine\Options\Option;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -12,6 +13,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class PluginListRequest extends FormRequest
 {
+    use ParsesOptionalInput;
+
     /**
      * The address is checked where the list is read, which says in the page what is wrong with it.
      *
@@ -29,7 +32,6 @@ final class PluginListRequest extends FormRequest
      */
     public function address(): Option
     {
-        return Option::fromValue($this->string('address')->trim()->toString())
-            ->filter(static fn (string $address): bool => $address !== '');
+        return $this->optionalString('address');
     }
 }

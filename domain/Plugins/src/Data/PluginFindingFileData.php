@@ -15,6 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginFindingFileData extends JournalData
 {
     /**
+     * @param  string  $path
      * @param  list<PluginFindingData>  $findings
      */
     public function __construct(

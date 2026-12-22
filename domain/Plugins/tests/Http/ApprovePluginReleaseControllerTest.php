@@ -39,6 +39,7 @@ final class ApprovePluginReleaseControllerTest extends PluginPageTestCase
 
         $this->post("/plugins/{$staged->pluginId}/releases/01jguessedaaaaaaaaaaaaaaaa", ['digest' => 'x'])
             ->assertNotFound();
+
         $this->signIn($this->newActor());
         $this->post(self::addressOf($staged), ['digest' => $staged->digest])->assertNotFound();
 

@@ -7,15 +7,16 @@ namespace Domain\Plugins\Http\Pages;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plugins\Data\PluginListingData;
+use Domain\Plugins\Data\PluginRefusalData;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Http\Layouts\PluginAddPageLayout;
 use Domain\Plugins\Http\Requests\PluginListRequest;
 use Domain\Plugins\Http\Support\PluginOffersReader;
-use Domain\Plugins\Http\Support\PluginRefusals;
 use Domain\Plugins\Http\Support\SourcePlace;
 use Domain\Plugins\Models\Plugin;
 use Override;
@@ -40,11 +41,13 @@ final class PluginAddListPage extends PluginAddPageLayout
     public PluginOffersReader $offers;
 
     /**
-     * The address of the list that is read; empty until one is given.
+     * The address of the list that is read; none until one is given.
+     *
+     * @var Option<string>
      */
     #[Computed]
-    public string $address {
-        get => $this->request->address()->getOrElse('');
+    public Option $address {
+        get => $this->request->address();
     }
 
     /**
@@ -85,10 +88,14 @@ final class PluginAddListPage extends PluginAddPageLayout
             try {
                 $offers = $this->offers->listed($address);
             } catch (PluginRefused $refused) {
-                $refusal = new Some(PluginRefusals::wordsOf($refused, new Some(SourcePlace::hostOf($address))));
+                $host = SourcePlace::hostOf($address);
+                $refusal = new Some(PluginRefusalData::of($refused, new Some($host)));
             }
         }
 
-        return PluginListingData::from(['offers' => $offers, 'refusal' => $refusal]);
+        return PluginListingData::from([
+            'offers' => $offers,
+            'refusal' => $refusal,
+        ]);
     }
 }

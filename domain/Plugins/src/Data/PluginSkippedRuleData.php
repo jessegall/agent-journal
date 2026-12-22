@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -13,9 +14,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PluginSkippedRuleData extends JournalData
 {
+    /**
+     * @param  Option<string>  $rule
+     * @param  Option<string>  $file
+     * @param  Option<string>  $reason
+     */
     public function __construct(
-        public readonly string $rule,
-        public readonly string $file,
-        public readonly string $reason,
+        public readonly Option $rule,
+        public readonly Option $file,
+        public readonly Option $reason,
     ) {}
 }

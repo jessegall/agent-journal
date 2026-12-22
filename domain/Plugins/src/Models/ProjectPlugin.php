@@ -21,7 +21,9 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Support\PathPattern;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Override;
 
@@ -179,7 +181,9 @@ final class ProjectPlugin extends ChildModel
         $this->release_id = $previous->id;
         $this->settings = $this->previous_settings;
         $this->permissions = $this->previous_permissions;
+
         $this->previous_release_id->clear();
+
         $this->previous_settings = [];
         $this->previous_permissions = [];
         $this->grant_revision = $data->seenRevision + 1;
@@ -265,6 +269,32 @@ final class ProjectPlugin extends ChildModel
         return $this->belongsTo(PluginRelease::class, 'previous_release_id');
     }
 
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the choice of the project.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function forProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Keeps the choices that are on with another release than the given one, with the release they have.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $releaseId
+     */
+    #[Scope]
+    protected function onWithoutRelease(Builder $query, string $releaseId): void
+    {
+        $query->with('release')->where('state', ProjectPluginState::On)->whereNot('release_id', $releaseId);
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -272,7 +302,7 @@ final class ProjectPlugin extends ChildModel
      */
     public function isOn(): bool
     {
-        return $this->state === ProjectPluginState::On;
+        return $this->state->is(ProjectPluginState::On);
     }
 
     /**

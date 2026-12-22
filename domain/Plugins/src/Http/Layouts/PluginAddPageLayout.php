@@ -16,6 +16,7 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * The first step of adding a plugin: the ways to do it, one of them open, and the releases that wait for a review.
@@ -28,16 +29,16 @@ abstract class PluginAddPageLayout extends PluginsPageLayout
     /**
      * The ways to add a plugin, with the one this page is about chosen.
      *
-     * @var list<PluginWayData>
+     * @var ClosureLazy|list<PluginWayData>
      */
     #[Computed]
-    public array $ways {
-        get => [
+    public ClosureLazy|array $ways {
+        get => DataResolver::lazyReadOf(fn (): array => [
             $this->wayTo('plugins.add.included', __('plugins.sources.included'), Icon::Layers),
             $this->wayTo('plugins.add.git', __('plugins.sources.git'), Icon::Branch),
             $this->wayTo('plugins.add.folder', __('plugins.sources.folder'), Icon::Project),
             $this->wayTo('plugins.add.list', __('plugins.sources.list'), Icon::Lines),
-        ];
+        ]);
     }
 
     /**

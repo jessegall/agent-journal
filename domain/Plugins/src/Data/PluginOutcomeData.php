@@ -16,6 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginOutcomeData extends JournalData
 {
     /**
+     * @param  CheckRunState  $state
+     * @param  bool  $isUnavailable
+     * @param  string  $label
      * @param  list<string>  $lines
      * @param  Option<string>  $reason  none for a run that did not fail or fall short as a whole
      */

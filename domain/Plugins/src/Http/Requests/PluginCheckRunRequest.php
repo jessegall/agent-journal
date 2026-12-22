@@ -20,7 +20,7 @@ final class PluginCheckRunRequest extends RecordRequest
     #[Override]
     public function record(): PluginCheckRun
     {
-        return once(fn (): PluginCheckRun => $this->plugin()->checkRuns()->findOrFail($this->recordId()));
+        return once(fn (): PluginCheckRun => $this->plugin()->getCheckRun($this->recordId()));
     }
 
     /**

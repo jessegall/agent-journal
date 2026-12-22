@@ -33,12 +33,12 @@ final readonly class StagePluginReleaseController
      */
     public function __invoke(StagePluginReleaseRequest $request): RedirectResponse
     {
-        $source = $request->source();
+        $data = $request->source();
 
-        return $this->refusals->answerOf(function () use ($source): RedirectResponse {
-            $release = $this->commands->dispatch(new StagePluginReleaseCommand($source));
+        return $this->refusals->answerOf(function () use ($data): RedirectResponse {
+            $release = $this->commands->dispatch(new StagePluginReleaseCommand($data));
 
             return $this->redirect->route('plugins.releases.show', [$release->pluginId, $release->id]);
-        }, new Some(SourcePlace::of($source->location)));
+        }, new Some(SourcePlace::of($data->location)));
     }
 }

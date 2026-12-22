@@ -73,6 +73,7 @@ final class PluginShowPageTest extends PluginPageTestCase
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read']);
 
         $this->get('/plugins/01jguessedaaaaaaaaaaaaaaaa')->assertNotFound();
+
         $this->assertHiddenFromOthers([route('plugins.show', $release->pluginId)]);
     }
 }

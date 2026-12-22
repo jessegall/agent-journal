@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Support;
 
-use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
 use App\Http\Enums\StateTone;
 use Domain\Plugins\Data\PluginGroupData;
@@ -17,7 +16,6 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\PluginPackage;
 use Domain\Plugins\Support\ReleaseStanding;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
 /**
@@ -38,9 +36,7 @@ final readonly class PluginRowsReader
     public function groups(): array
     {
         $rows = Plugin::query()
-            ->with(['releases', 'projectPlugins', 'newestCheckRun'])
-            ->whereHas('releases')
-            ->orderBy('key')
+            ->listed()
             ->limit(self::PLUGINS_LIMIT)
             ->get()
             ->toBase()
@@ -49,8 +45,8 @@ final readonly class PluginRowsReader
         [$waiting, $installed] = $rows->partition(static fn (PluginRowData $row): bool => $row->step->isDefined());
 
         $groups = [
-            self::groupOf(__('plugins.list.needs_you'), $waiting),
-            self::groupOf(__('plugins.list.installed'), $installed),
+            PluginGroupData::of(__('plugins.list.needs_you'), $waiting),
+            PluginGroupData::of(__('plugins.list.installed'), $installed),
         ];
 
         return array_values(array_filter($groups, static fn (PluginGroupData $group): bool => $group->plugins !== []));
@@ -63,42 +59,11 @@ final readonly class PluginRowsReader
      */
     public function toReview(): array
     {
-        $plugins = Plugin::query()
-            ->with(['releases' => static fn (HasMany $releases): HasMany => $releases->latest('id')])
-            ->whereHas('releases', static fn (ModelQuery $releases): ModelQuery => $releases
-                ->whereNull('approved_at')
-                ->whereNull('revoked_at'))
-            ->limit(self::PLUGINS_LIMIT)
-            ->get();
-
-        return $plugins->toBase()
+        $releases = Plugin::query()->withReleaseToReview()->limit(self::PLUGINS_LIMIT)->get()->toBase()
             ->flatMap(static fn (Plugin $plugin): Collection => $plugin->releases->toBase())
-            ->filter(static fn (PluginRelease $release): bool => $release->isStaged())
-            ->map(self::lineOf(...))
-            ->values()
-            ->all();
-    }
+            ->filter(static fn (PluginRelease $release): bool => $release->isStaged());
 
-    /**
-     * The line of a release that opens its review.
-     */
-    private static function lineOf(PluginRelease $release): PluginLineData
-    {
-        return PluginLineData::from([
-            'name' => PluginPackage::nameIn($release->manifest),
-            'line' => "{$release->version} · {$release->source_type->label()}",
-            'href' => route('plugins.releases.show', [$release->plugin_id, $release->id]),
-        ]);
-    }
-
-    /**
-     * The group of the rows under the label.
-     *
-     * @param  Collection<int, PluginRowData>  $rows
-     */
-    private static function groupOf(string $label, Collection $rows): PluginGroupData
-    {
-        return PluginGroupData::from(['label' => $label, 'plugins' => $rows->values()->all()]);
+        return array_values(PluginLineData::collect($releases->all()));
     }
 
     /**
@@ -116,10 +81,7 @@ final readonly class PluginRowsReader
             'version' => $current->version,
             'projects' => self::projectsOf($plugin),
             'state' => self::stateOf($plugin, $current),
-            'step' => $standing->waiting()->map(static fn (PluginRelease $release): PluginStepData => self::stepTo(
-                $release,
-                $standing,
-            )),
+            'step' => $standing->waiting()->map(PluginStepData::to(?, $standing)),
             'href' => self::addressOf($plugin, $current),
         ]);
     }
@@ -165,19 +127,5 @@ final readonly class PluginRowsReader
                 'label' => __('plugins.states.no_checks'),
                 'tone' => StateTone::Waiting,
             ]));
-    }
-
-    /**
-     * What the owner does about the release that waits: its review, or the page of a plugin that projects use, where each
-     * of them is updated.
-     */
-    private static function stepTo(PluginRelease $waiting, ReleaseStanding $standing): PluginStepData
-    {
-        $label = $standing->current()->isUsable() ? __('plugins.list.update') : __('plugins.list.review');
-        $href = $standing->isInUse()
-            ? route('plugins.show', $waiting->plugin_id)
-            : route('plugins.releases.show', [$waiting->plugin_id, $waiting->id]);
-
-        return PluginStepData::from(['label' => $label, 'href' => $href]);
     }
 }

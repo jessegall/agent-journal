@@ -23,10 +23,20 @@ abstract class PluginPageTestCase extends EngineTestCase
      * The fields of a manifest with one check and two settings.
      */
     protected const array CHECKS = [
-        'checks' => [['id' => 'php', 'paths' => ['app/**']]],
+        'checks' => [[
+            'id' => 'php',
+            'paths' => ['app/**'],
+        ]],
         'settings' => [
-            'level' => ['type' => 'choice', 'choices' => ['low', 'high'], 'default' => 'low'],
-            'strict' => ['type' => 'flag', 'default' => false],
+            'level' => [
+                'type' => 'choice',
+                'choices' => ['low', 'high'],
+                'default' => 'low',
+            ],
+            'strict' => [
+                'type' => 'flag',
+                'default' => false,
+            ],
         ],
     ];
 
@@ -39,6 +49,7 @@ abstract class PluginPageTestCase extends EngineTestCase
         parent::setUp();
 
         $this->withExceptionHandling();
+
         $this->useSignedInOwner();
     }
 
@@ -72,6 +83,14 @@ abstract class PluginPageTestCase extends EngineTestCase
             $this->app->forgetInstance($request);
         }
 
-        return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
+        return parent::call(
+            $method,
+            $uri,
+            $parameters,
+            $cookies,
+            $files,
+            $server,
+            $content,
+        );
     }
 }

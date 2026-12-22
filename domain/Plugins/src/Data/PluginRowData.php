@@ -6,6 +6,7 @@ namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,9 +17,17 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginRowData extends JournalData
 {
     /**
+     * @param  string  $id
+     * @param  string  $name
+     * @param  string  $source
+     * @param  string  $version
+     * @param  string  $projects
+     * @param  StateLabelData  $state
      * @param  Option<PluginStepData>  $step  none while the plugin waits for nothing
+     * @param  string  $href
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $name,
         public readonly string $source,

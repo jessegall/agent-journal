@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
@@ -84,6 +85,7 @@ final readonly class ReleaseStanding
     /**
      * The newest release that is not revoked, when the plugin is on for the project with another one.
      *
+     * @param  ProjectPlugin  $choice
      * @return Option<PluginRelease>
      */
     public function updateFor(ProjectPlugin $choice): Option
@@ -96,6 +98,7 @@ final readonly class ReleaseStanding
     /**
      * The newest approved release, when the plugin is on for the project with another one.
      *
+     * @param  ProjectPlugin  $choice
      * @return Option<PluginRelease>
      */
     public function approvedUpdateFor(ProjectPlugin $choice): Option
@@ -114,10 +117,11 @@ final readonly class ReleaseStanding
     /**
      * The release when the project uses the plugin with another one.
      *
+     * @param  ProjectPlugin  $choice
      * @param  Option<PluginRelease>  $release
      * @return Option<PluginRelease>
      */
-    private static function otherThan(ProjectPlugin $choice, Option $release): Option
+    private static function otherThan(ProjectPlugin $choice, Option $release = new None()): Option
     {
         return $release->filter(static fn (PluginRelease $candidate): bool => $choice->isOn()
             && $candidate->id !== $choice->release_id);

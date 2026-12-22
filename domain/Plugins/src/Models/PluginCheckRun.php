@@ -19,7 +19,9 @@ use Domain\Plugins\Events\PluginCheckQueued;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Concerns\Api\PluginCheckRunRelationApi;
 use Domain\Plugins\Resources\PluginCheckRunResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 use Override;
@@ -75,6 +77,7 @@ final class PluginCheckRun extends ChildModel
         $run->grant_revision = $choice->grant_revision;
 
         $run->save();
+
         $run->raise(new PluginCheckQueued($run->plugin_id, $run->id));
 
         return $run;
@@ -100,6 +103,7 @@ final class PluginCheckRun extends ChildModel
         $run->checkout_scope = $data->checkoutScope;
 
         $run->save();
+
         $run->raise(new PluginCheckQueued($run->plugin_id, $run->id));
 
         return $run;
@@ -220,6 +224,34 @@ final class PluginCheckRun extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Plugin::class, 'plugin_id');
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the runs to the newest one of each project.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    #[Scope]
+    protected function newestOfEachProject(Builder $query): void
+    {
+        $newest = $query->clone()->selectRaw('max(id)')->groupBy('project_id');
+
+        $query->whereIn('id', $newest);
+    }
+
+    /**
+     * Keeps the runs of the project, the newest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function newestOfProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId)->latest('id');
     }
 
     // ----------[ Predicates ]----------

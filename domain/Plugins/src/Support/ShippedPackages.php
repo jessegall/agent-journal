@@ -28,7 +28,7 @@ final readonly class ShippedPackages
     {
         $folders = array_values($this->disk->directories(self::FOLDER));
 
-        return array_map(fn (string $folder): PluginPackage => PluginPackage::of($folder, $this->disk), $folders);
+        return array_map(PluginPackage::of(?, $this->disk), $folders);
     }
 
     /**
@@ -38,13 +38,19 @@ final readonly class ShippedPackages
     {
         $folder = self::FOLDER.'/'.$key;
 
-        $isShipped = preg_match(PackageStager::FOLDER_NAME, $key) === 1
-            && $this->disk->isFile("{$folder}/".PluginPackage::MANIFEST);
-
-        if (! $isShipped) {
+        if (! $this->isShipped($key, $folder)) {
             throw PluginRefused::unknownPackage($key);
         }
 
         return $folder;
+    }
+
+    /**
+     * Whether it is shipped.
+     */
+    private function isShipped(string $key, string $folder): bool
+    {
+        return preg_match(PackageStager::FOLDER_NAME, $key) === 1
+            && $this->disk->isFile("{$folder}/".PluginPackage::MANIFEST);
     }
 }

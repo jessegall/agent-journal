@@ -31,6 +31,10 @@ final readonly class SourcePlace
     {
         $host = parse_url($location, PHP_URL_HOST);
 
-        return is_string($host) ? $host : $location;
+        if (is_string($host)) {
+            return $host;
+        }
+
+        return $location;
     }
 }

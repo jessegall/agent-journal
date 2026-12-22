@@ -15,6 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginChangeData extends JournalData
 {
     /**
+     * @param  string  $label
      * @param  list<string>  $added
      * @param  list<string>  $removed
      * @param  Option<string>  $warning  why the change needs a second look
@@ -32,5 +33,17 @@ final class PluginChangeData extends JournalData
     public function warnedWhen(bool $applies, string $warning): self
     {
         return new self($this->label, $this->added, $this->removed, Option::when($applies, $warning));
+    }
+
+    /**
+     * The change of one part under its label.
+     */
+    public static function of(string $label, ListChangeData $change): self
+    {
+        return self::from([
+            'label' => $label,
+            'added' => $change->added,
+            'removed' => $change->removed,
+        ]);
     }
 }

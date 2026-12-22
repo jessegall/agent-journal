@@ -8,10 +8,12 @@ use App\Models\User;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
+use Tests\Support\Attributes\WritesRecords;
 
 /**
  * A journal whose signed-in owner has plugins from the imports folder and a project with a folder an agent works in.
@@ -31,6 +33,7 @@ trait SeedsPluginPages
         $this->useImportFolders();
 
         $this->owner = $this->journalOwner()->fresh();
+
         $this->signIn($this->owner);
     }
 
@@ -40,6 +43,7 @@ trait SeedsPluginPages
     protected function signIn(User $user): void
     {
         $this->actingAs($user);
+
         $this->current()->actAs($user);
     }
 
@@ -69,11 +73,14 @@ trait SeedsPluginPages
     /**
      * A check run of the choice, with what the values say of how it went.
      *
+     * @param  ProjectPluginResource  $choice
      * @param  array<string, mixed>  $values
+     * @return PluginCheckRun
      */
+    #[WritesRecords('a check in a state only a container with a checker brings it to')]
     protected function checkRunOf(ProjectPluginResource $choice, array $values = []): PluginCheckRun
     {
-        $stored = Plugin::query()->findOrFail($choice->pluginId)->projectPlugins()->findOrFail($choice->id);
+        $stored = $this->storedChoice($choice);
 
         $run = $this->seedAsCommand(function () use ($stored): PluginCheckRun {
             $run = PluginCheckRun::queuedFor($stored, $this->owner->actorId());
@@ -105,5 +112,37 @@ trait SeedsPluginPages
         foreach ($posted as $address) {
             $this->post($address)->assertNotFound();
         }
+    }
+
+    /**
+     * The choice of the project as it is stored now.
+     */
+    protected function storedChoice(ProjectPluginResource $choice): ProjectPlugin
+    {
+        return Plugin::query()->findOrFail($choice->pluginId)->projectPlugins()->findOrFail($choice->id);
+    }
+
+    /**
+     * Lets the owner of the project update the plugin of the project.
+     */
+    protected function allowProjectOwner(ProjectPluginResource $choice): void
+    {
+        $page = $this->get(route('plugins.projects.show', [$choice->pluginId, $choice->projectId]));
+
+        $this->post($page->inertiaProps('choice.access.accessHref'), ['managersMayUpdate' => true])->assertRedirect();
+    }
+
+    /**
+     * A project whose folder an agent of the user works in; the owner of the journal is signed in again after it.
+     */
+    protected function projectOwnedBy(User $user): Project
+    {
+        $this->signIn($user);
+
+        $project = $this->projectWithCheckout();
+
+        $this->signIn($this->owner);
+
+        return $project;
     }
 }

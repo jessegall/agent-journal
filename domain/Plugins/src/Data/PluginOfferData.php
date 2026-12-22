@@ -17,6 +17,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginOfferData extends JournalData
 {
     /**
+     * @param  string  $name
+     * @param  string  $line
+     * @param  bool  $isInstalled
+     * @param  PluginSourceType  $source
+     * @param  string  $location
      * @param  Option<string>  $revision
      * @param  Option<string>  $commit
      */

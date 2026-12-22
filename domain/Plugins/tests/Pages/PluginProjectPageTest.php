@@ -57,7 +57,9 @@ final class PluginProjectPageTest extends PluginPageTestCase
         $this->signIn($this->owner);
 
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], self::CHECKS);
+
         $this->switchedOnFor($project, $release);
+
         $address = route('plugins.projects.show', [$release->pluginId, $project->id]);
         $allow = $this->get($address)->inertiaProps('choice.access.accessHref');
 
@@ -70,6 +72,7 @@ final class PluginProjectPageTest extends PluginPageTestCase
         $this->post($allow, ['managersMayUpdate' => true])->assertRedirect();
 
         $this->signIn($manager);
+
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('breadcrumbs', [])
             ->where('choice.access', null)
@@ -85,6 +88,7 @@ final class PluginProjectPageTest extends PluginPageTestCase
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read']);
 
         $this->get("/plugins/{$release->pluginId}/projects/01jguessedaaaaaaaaaaaaaaaa")->assertNotFound();
+
         $this->assertHiddenFromOthers([route('plugins.projects.show', [$release->pluginId, $project->id])]);
     }
 }

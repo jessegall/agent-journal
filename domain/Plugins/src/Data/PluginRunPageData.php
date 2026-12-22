@@ -16,10 +16,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginRunPageData extends JournalData
 {
     /**
+     * @param  PluginOutcomeData  $outcome
+     * @param  PluginRunTimesData  $times
      * @param  list<PluginFindingFileData>  $files
      * @param  Option<PluginCoverageData>  $coverage  none for a run without a report
      * @param  list<PluginFactData>  $facts
      * @param  list<PluginFactData>  $details
+     * @param  PluginRunActionsData  $actions
      */
     public function __construct(
         public readonly PluginOutcomeData $outcome,

@@ -9,6 +9,7 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\WritesRecords;
 
 #[PageTest(PluginReviewPage::class)]
 final class PluginReviewPageTest extends PluginPageTestCase
@@ -35,12 +36,17 @@ final class PluginReviewPageTest extends PluginPageTestCase
         $commit = str_repeat('a1', 20);
         $staged = $this->stagedImport('1.0.0');
 
-        Plugin::query()->findOrFail($staged->pluginId)->releases()->findOrFail($staged->id)
-            ->forceFill(['source_type' => 'git', 'source_revision' => 'main', 'commit' => $commit])->saveQuietly();
+        self::takenFromRepository($staged, $commit);
 
         $this->get(self::addressOf($staged))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('review.origin.1', ['label' => __('plugins.facts.revision'), 'lines' => ['main']])
-            ->where('review.origin.2', ['label' => __('plugins.facts.commit'), 'lines' => [$commit]])
+            ->where('review.origin.1', [
+                'label' => __('plugins.facts.revision'),
+                'lines' => ['main'],
+            ])
+            ->where('review.origin.2', [
+                'label' => __('plugins.facts.commit'),
+                'lines' => [$commit],
+            ])
             ->etc());
     }
 
@@ -59,6 +65,7 @@ final class PluginReviewPageTest extends PluginPageTestCase
 
         $this->get("/plugins/{$staged->pluginId}/releases/01jguessedaaaaaaaaaaaaaaaa")->assertNotFound();
         $this->get("/plugins/01jguessedaaaaaaaaaaaaaaaa/releases/{$staged->id}")->assertNotFound();
+
         $this->assertHiddenFromOthers([self::addressOf($staged)]);
     }
 
@@ -68,5 +75,23 @@ final class PluginReviewPageTest extends PluginPageTestCase
     private static function addressOf(PluginReleaseResource $release): string
     {
         return route('plugins.releases.show', [$release->pluginId, $release->id]);
+    }
+
+    /**
+     * Makes the stored release one of the main branch of a repository at the commit.
+     *
+     * @param  PluginReleaseResource  $staged
+     * @param  string  $commit
+     * @return void
+     */
+    #[WritesRecords('a release of a repository, which only a container with a network can stage')]
+    private static function takenFromRepository(PluginReleaseResource $staged, string $commit): void
+    {
+        Plugin::query()->findOrFail($staged->pluginId)->releases()->findOrFail($staged->id)
+            ->forceFill([
+                'source_type' => 'git',
+                'source_revision' => 'main',
+                'commit' => $commit,
+            ])->saveQuietly();
     }
 }

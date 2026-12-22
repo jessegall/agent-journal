@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Requests;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Enums\PluginSourceType;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,6 +18,8 @@ use Override;
  */
 final class StagePluginReleaseRequest extends FormRequest
 {
+    use ParsesOptionalInput;
+
     /**
      * The words of a source; its own checks say what of it is wrong.
      *
@@ -65,6 +70,7 @@ final class StagePluginReleaseRequest extends FormRequest
      */
     private function isGitWithoutCommit(): bool
     {
-        return $this->enum('source', PluginSourceType::class) === PluginSourceType::Git && ! $this->filled('commit');
+        return Option::fromValue($this->enum('source', PluginSourceType::class))->isSameAs(new Some(PluginSourceType::Git))
+            && $this->optionalString('commit')->isEmpty();
     }
 }

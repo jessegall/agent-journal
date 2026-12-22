@@ -30,58 +30,14 @@ final readonly class PluginRefusals
      *
      * @param  Closure(): RedirectResponse  $change
      * @param  Option<string>  $source
+     * @return RedirectResponse
      */
     public function answerOf(Closure $change, Option $source = new None()): RedirectResponse
     {
         try {
             return $change();
         } catch (PluginRefused $refused) {
-            return $this->responder->backWithValue(self::VALUE_NAME, self::wordsOf($refused, $source));
+            return $this->responder->backWithValue(self::VALUE_NAME, PluginRefusalData::of($refused, $source));
         }
-    }
-
-    /**
-     * The refusal in a few words with what it is about.
-     *
-     * @param  Option<string>  $source
-     */
-    public static function wordsOf(PluginRefused $refused, Option $source = new None()): PluginRefusalData
-    {
-        $subject = $refused->subject->getOrElse('');
-        $place = $source->getOrElse('');
-
-        [$title, $detail] = match ($refused->refusal) {
-            'plugin.unreachable' => [__('plugins.refusals.unreachable'), $place],
-            'plugin.redirected' => [__('plugins.refusals.redirected'), $place],
-            'plugin.not_https' => [__('plugins.refusals.not_https'), __('plugins.refusals.not_https_line')],
-            'plugin.revision_moved' => [__('plugins.refusals.revision_moved'), $place],
-            'plugin.folder_refused' => [__('plugins.refusals.folder_refused'), $subject],
-            'plugin.invalid_list' => [__('plugins.refusals.invalid_list'), __('plugins.refusals.invalid_list_line')],
-            'plugin.not_plain_file' => [__('plugins.refusals.not_plain_file'), $subject],
-            'plugin.missing_file' => [__('plugins.refusals.missing_file'), $subject],
-            'plugin.unsafe_path' => [__('plugins.refusals.unsafe_path'), $subject],
-            'plugin.duplicate_file' => [__('plugins.refusals.duplicate_file'), $subject],
-            'plugin.unknown_permission' => [__('plugins.refusals.unknown_permission'), $subject],
-            'plugin.unknown_field' => [__('plugins.refusals.unknown_field'), $subject],
-            'plugin.invalid_setting' => [__('plugins.refusals.invalid_setting'), $subject],
-            'plugin.too_large' => [__('plugins.refusals.too_large'), ''],
-            'plugin.digest_changed' => [__('plugins.refusals.digest_changed'), $subject],
-            'plugin.grant_moved' => [__('plugins.refusals.grant_moved'), $place],
-            'plugin.not_approved' => [__('plugins.states.not_approved'), $subject],
-            'plugin.grant_expanded' => [__('plugins.refusals.grant_expanded'), $place],
-            default => [__('plugins.refusals.other'), $refused->getMessage()],
-        };
-
-        $isWarning = in_array(
-            $refused->refusal,
-            ['plugin.revision_moved', 'plugin.digest_changed', 'plugin.grant_moved', 'plugin.grant_expanded'],
-            true,
-        );
-
-        return PluginRefusalData::from([
-            'title' => $title,
-            'detail' => $detail,
-            'isWarning' => $isWarning,
-        ]);
     }
 }

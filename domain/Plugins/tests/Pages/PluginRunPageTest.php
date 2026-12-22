@@ -58,13 +58,32 @@ final class PluginRunPageTest extends PluginPageTestCase
         $run = $this->checkRunOf($this->choice, [
             'state' => 'findings',
             'findings' => [
-                ['path' => 'app/A.php', 'line' => 3, 'rule' => 'line-width', 'text' => '<b>Too wide</b>'],
-                ['path' => 'app/B.php', 'line' => 9, 'rule' => 'made-up', 'text' => ''],
-                ['path' => 'app/A.php', 'line' => 12, 'rule' => 'line-width', 'text' => ''],
+                [
+                    'path' => 'app/A.php',
+                    'line' => 3,
+                    'rule' => 'line-width',
+                    'text' => '<b>Too wide</b>',
+                ],
+                [
+                    'path' => 'app/B.php',
+                    'line' => 9,
+                    'rule' => 'made-up',
+                    'text' => '',
+                ],
+                [
+                    'path' => 'app/A.php',
+                    'line' => 12,
+                    'rule' => 'line-width',
+                    'text' => '',
+                ],
             ],
             'coverage' => [
                 'checked' => ['line-width', 'made-up'],
-                'skipped' => [['file' => '', 'rule' => 'whole', 'reason' => 'reads-beyond-one-file']],
+                'skipped' => [[
+                    'file' => '',
+                    'rule' => 'whole',
+                    'reason' => 'reads-beyond-one-file',
+                ]],
                 'files' => ['app/A.php', 'app/B.php'],
                 'isComplete' => true,
             ],
@@ -90,8 +109,16 @@ final class PluginRunPageTest extends PluginPageTestCase
             'coverage' => [
                 'checked' => ['line-width'],
                 'skipped' => [
-                    ['file' => 'app/A.php', 'rule' => '', 'reason' => 'file-unreadable'],
-                    ['file' => '', 'rule' => 'stopped', 'reason' => 'rule-failed'],
+                    [
+                        'file' => 'app/A.php',
+                        'rule' => '',
+                        'reason' => 'file-unreadable',
+                    ],
+                    [
+                        'file' => '',
+                        'rule' => 'stopped',
+                        'reason' => 'rule-failed',
+                    ],
                 ],
                 'files' => [],
                 'isComplete' => false,
@@ -113,7 +140,11 @@ final class PluginRunPageTest extends PluginPageTestCase
     public function test_every_reason_a_check_falls_short_for_reads_in_words(string $state, string $reason): void
     {
         $values = $state === 'failed' ? ['reason' => $reason] : ['coverage' => ['reason' => $reason]];
-        $run = $this->checkRunOf($this->choice, ['state' => $state, ...$values]);
+
+        $run = $this->checkRunOf($this->choice, [
+            'state' => $state,
+            ...$values,
+        ]);
 
         $words = __("plugins.reasons.{$reason}");
 
@@ -123,7 +154,10 @@ final class PluginRunPageTest extends PluginPageTestCase
 
     public function test_a_checkout_that_is_not_there_is_unavailable_and_leads_to_the_project(): void
     {
-        $run = $this->checkRunOf($this->choice, ['state' => 'failed', 'reason' => 'unsupported-source']);
+        $run = $this->checkRunOf($this->choice, [
+            'state' => 'failed',
+            'reason' => 'unsupported-source',
+        ]);
 
         $this->get($this->addressOf($run))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('run.outcome.isUnavailable', true)
@@ -140,6 +174,7 @@ final class PluginRunPageTest extends PluginPageTestCase
         $run = $this->checkRunOf($this->choice);
 
         $this->get("/plugins/{$run->plugin_id}/checks/01jguessedaaaaaaaaaaaaaaaa")->assertNotFound();
+
         $this->assertHiddenFromOthers([$this->addressOf($run)]);
     }
 

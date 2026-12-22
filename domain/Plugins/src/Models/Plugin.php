@@ -20,7 +20,9 @@ use Domain\Plugins\Models\Concerns\Api\PluginRelationApi;
 use Domain\Plugins\Resources\PluginResource;
 use Domain\Plugins\Support\PluginPackage;
 use Domain\Plugins\Support\ReleaseStanding;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
@@ -63,6 +65,7 @@ final class Plugin extends RootModel
         $plugin = new self();
 
         $plugin->setActor($actor);
+
         $plugin->key = $key;
         $plugin->source = $source;
 
@@ -233,6 +236,46 @@ final class Plugin extends RootModel
     public function newestCheckRun(): HasOne
     {
         return $this->hasOne(PluginCheckRun::class, 'plugin_id')->latestOfMany();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the plugins with a release, by their key, with all their rows on the list read.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listed(Builder $query): void
+    {
+        $query->with(['releases', 'projectPlugins', 'newestCheckRun'])->whereHas('releases')->orderBy('key');
+    }
+
+    /**
+     * Keeps the plugins with a release that waits for its review, with their releases, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withReleaseToReview(Builder $query): void
+    {
+        $query
+            ->with(['releases' => static fn (HasMany $releases): HasMany => $releases->latest('id')])
+            ->whereHas('releases', static fn (Builder $releases): Builder => $releases
+                ->whereNull('approved_at')
+                ->whereNull('revoked_at'));
+    }
+
+    /**
+     * Keeps the plugins with one of the keys, with their releases.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  ...$keys
+     */
+    #[Scope]
+    protected function named(Builder $query, string ...$keys): void
+    {
+        $query->with('releases')->whereIn('key', $keys);
     }
 
     // ----------[ Getters ]----------

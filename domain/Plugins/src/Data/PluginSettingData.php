@@ -16,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginSettingData extends JournalData
 {
     /**
+     * @param  string  $key
+     * @param  PluginSettingType  $type
      * @param  bool|int|string|list<string>  $value
      * @param  list<string>  $choices
      */

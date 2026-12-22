@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Pages;
 
 use Domain\Plugins\Http\Pages\PluginsIndexPage;
+use Domain\Plugins\Support\PluginPackage;
+use Domain\Plugins\Support\ShippedPackages;
+use Illuminate\Filesystem\Filesystem;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 
@@ -13,11 +16,13 @@ final class PluginsIndexPageTest extends PluginPageTestCase
 {
     public function test_a_journal_without_plugins_offers_what_it_ships(): void
     {
+        $shipped = PluginPackage::nameIn(new ShippedPackages(new Filesystem())->all()[0]->manifest);
+
         $this->get('/plugins')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('plugins/Index')
             ->where('isOwner', true)
             ->where('groups', [])
-            ->where('included.0.name', 'Code Commandments')
+            ->where('included.0.name', $shipped)
             ->where('included.0.isInstalled', false)
             ->etc());
     }
@@ -57,6 +62,7 @@ final class PluginsIndexPageTest extends PluginPageTestCase
     public function test_someone_who_does_not_own_the_journal_reads_only_who_does(): void
     {
         $this->approvedImport($this->owner, '1.0.0', ['project.read']);
+
         $this->signIn($this->newActor());
 
         $this->get('/plugins')->assertInertia(fn (AssertableInertia $page) => $page

@@ -23,6 +23,7 @@ final readonly class PluginReviewReader
     public function read(PluginRelease $release): PluginReviewData
     {
         $preview = PluginReleasePreviewData::fromPluginReleaseResource($release->asResource());
+
         $approval = Option::when(
             $release->isStaged(),
             static fn (): PluginApprovalData => PluginApprovalData::from([
@@ -55,7 +56,10 @@ final readonly class PluginReviewReader
         $facts = [];
 
         foreach ($defaults as $key => $default) {
-            $facts[] = PluginFactData::from(['label' => (string) $key, 'lines' => ReleaseWords::valueLines($default)]);
+            $facts[] = PluginFactData::from([
+                'label' => (string) $key,
+                'lines' => ReleaseWords::valueLines($default),
+            ]);
         }
 
         return $facts;

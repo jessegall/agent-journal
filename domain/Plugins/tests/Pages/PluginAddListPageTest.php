@@ -15,7 +15,7 @@ final class PluginAddListPageTest extends PluginPageTestCase
     {
         $this->get('/plugins/add/list')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('plugins/AddList')
-            ->where('address', '')
+            ->where('address', null)
             ->where('listing.offers', [])
             ->where('listing.refusal', null)
             ->etc());

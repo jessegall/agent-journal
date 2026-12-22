@@ -41,8 +41,19 @@ final readonly class CheckWords
     private function wordsOf(string $group, string $code): string
     {
         $key = "plugins.{$group}.{$code}";
-        $isKnown = preg_match(self::CODE_PATTERN, $code) === 1 && $this->translator->has($key);
 
-        return $isKnown ? (string) $this->translator->get($key) : $code;
+        if ($this->isKnown($code, $key)) {
+            return (string) $this->translator->get($key);
+        }
+
+        return $code;
+    }
+
+    /**
+     * Whether it is known.
+     */
+    private function isKnown(string $code, string $key): bool
+    {
+        return preg_match(self::CODE_PATTERN, $code) === 1 && $this->translator->has($key);
     }
 }

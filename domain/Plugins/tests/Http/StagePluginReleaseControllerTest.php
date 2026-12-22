@@ -34,7 +34,11 @@ final class StagePluginReleaseControllerTest extends PluginPageTestCase
 
     public function test_a_repository_needs_a_branch_or_a_commit_and_the_commit_may_be_left_out(): void
     {
-        $source = ['source' => 'git', 'location' => 'https://git.example.com/tools/plugin', 'commit' => ''];
+        $source = [
+            'source' => 'git',
+            'location' => 'https://git.example.com/tools/plugin',
+            'commit' => '',
+        ];
 
         $this->post(route('plugins.releases.store'), $source)->assertSessionHasErrors([
             'revision' => __('plugins.add.revision_needed'),
@@ -42,10 +46,15 @@ final class StagePluginReleaseControllerTest extends PluginPageTestCase
 
         $printed = "{$this->printedShippedPackage()}result\tstaged\n";
         $containers = $this->createStub(ShortLivedContainerRunner::class);
+
         $containers->method('result')->willReturn(new ContainerResult(new Some(0), $printed));
+
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 
-        $this->post(route('plugins.releases.store'), [...$source, 'revision' => 'main'])
+        $this->post(route('plugins.releases.store'), [
+            ...$source,
+            'revision' => 'main',
+        ])
             ->assertSessionHasNoErrors()
             ->assertRedirect();
 
@@ -58,12 +67,16 @@ final class StagePluginReleaseControllerTest extends PluginPageTestCase
     public function test_a_refused_source_goes_back_with_why_and_stages_nothing(): void
     {
         $this->from('/plugins/add/folder')
-            ->post(route('plugins.releases.store'), ['source' => 'folder', 'location' => '../secrets'])
+            ->post(route('plugins.releases.store'), [
+                'source' => 'folder',
+                'location' => '../secrets',
+            ])
             ->assertRedirect('/plugins/add/folder');
 
         $this->get('/plugins/add/folder')->assertInertia(fn (AssertableInertia $page) => $page
             ->hasFlash('pluginRefusal.title', __('plugins.refusals.folder_refused'))
             ->etc());
+
         $this->assertSame(0, Plugin::query()->count());
     }
 
@@ -71,8 +84,12 @@ final class StagePluginReleaseControllerTest extends PluginPageTestCase
     {
         $this->signIn($this->newActor());
 
-        $this->post(route('plugins.releases.store'), ['source' => 'shipped', 'location' => 'code-commandments'])
+        $this->post(route('plugins.releases.store'), [
+            'source' => 'shipped',
+            'location' => 'code-commandments',
+        ])
             ->assertNotFound();
+
         $this->assertSame(0, Plugin::query()->count());
     }
 }

@@ -27,13 +27,7 @@ final class ProjectPluginRequest extends RecordRequest
     #[Override]
     public function record(): ProjectPlugin
     {
-        return once(function (): ProjectPlugin {
-            $plugin = $this->plugin();
-            $project = $this->project();
-
-            return $plugin->projectPlugins()->where('project_id', $project->id)->option()
-                ->getOrCall(static fn (): ProjectPlugin => ProjectPlugin::chosenFor($plugin, $project->id));
-        });
+        return once($this->findChoice(...));
     }
 
     /**
@@ -41,9 +35,7 @@ final class ProjectPluginRequest extends RecordRequest
      */
     public function plugin(): Plugin
     {
-        return once(fn (): Plugin => Plugin::query()
-            ->with('releases')
-            ->findOrFail((string) $this->route('plugin')));
+        return once(fn (): Plugin => Plugin::query()->findOrFail((string) $this->route('plugin')));
     }
 
     /**
@@ -51,11 +43,7 @@ final class ProjectPluginRequest extends RecordRequest
      */
     public function project(): ProjectContract
     {
-        $filters = ProjectFilters::all()->only($this->recordId())->withOpenCheckouts();
-
-        return once(fn (): ProjectContract => Option::fromValue(
-            $this->makeApi(ProjectsApi::class)->findMany($filters)->first(),
-        )->getOrCall(static fn (): never => throw new NotFoundHttpException()));
+        return once($this->findProject(...));
     }
 
     /**
@@ -68,7 +56,7 @@ final class ProjectPluginRequest extends RecordRequest
             throw new NotFoundHttpException();
         }
 
-        return $this->plugin()->releases()->findOrFail((string) $this->route('release'));
+        return $this->plugin()->getRelease((string) $this->route('release'));
     }
 
     /**
@@ -78,5 +66,29 @@ final class ProjectPluginRequest extends RecordRequest
     protected function routeParameter(): string
     {
         return 'project';
+    }
+
+    /**
+     * The choice of the project as it is stored, or a new one.
+     */
+    private function findChoice(): ProjectPlugin
+    {
+        $plugin = $this->plugin();
+        $projectId = $this->project()->id;
+
+        return $plugin->projectPlugins()->forProject($projectId)->option()
+            ->getOrElse(ProjectPlugin::chosenFor($plugin, $projectId));
+    }
+
+    /**
+     * The project with its open checkouts; not found when it does not exist.
+     */
+    private function findProject(): ProjectContract
+    {
+        $filters = ProjectFilters::all()->only($this->recordId())->withOpenCheckouts();
+        $project = $this->makeApi(ProjectsApi::class)->findMany($filters)->first();
+
+        return Option::fromValue($project)
+            ->getOrCall(static fn (): never => throw new NotFoundHttpException());
     }
 }

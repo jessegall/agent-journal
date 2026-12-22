@@ -8,6 +8,7 @@ use App\Http\Requests\RecordRequest;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Override;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The request of a page or an action about one plugin, or about one of its releases.
@@ -30,7 +31,7 @@ final class PluginRequest extends RecordRequest
     {
         $releaseId = (string) $this->route('release');
 
-        return once(fn (): PluginRelease => $this->record()->releases()->findOrFail($releaseId));
+        return once(fn (): PluginRelease => $this->record()->getRelease($releaseId));
     }
 
     /**
@@ -38,9 +39,8 @@ final class PluginRequest extends RecordRequest
      */
     public function chosenProjectId(): string
     {
-        return $this->record()->projectPlugins()
-            ->where('project_id', (string) $this->route('project'))
-            ->firstOrFail()
+        return $this->record()->projectPlugins()->forProject((string) $this->route('project'))->option()
+            ->getOrCall(static fn (): never => throw new NotFoundHttpException())
             ->project_id;
     }
 

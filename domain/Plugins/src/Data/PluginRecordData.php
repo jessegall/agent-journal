@@ -18,9 +18,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginRecordData extends JournalData
 {
     /**
+     * @param  string  $name
+     * @param  string  $version
+     * @param  string  $source
+     * @param  CarbonImmutable  $addedAt
+     * @param  bool  $canTurnOn
      * @param  Option<PluginLineData>  $waiting  the newest release, while it waits for the owner or for a project
      * @param  list<PluginProjectData>  $projects
      * @param  list<PluginReleaseLineData>  $releases
+     * @param  PluginContentsData  $contents
      */
     public function __construct(
         public readonly string $name,

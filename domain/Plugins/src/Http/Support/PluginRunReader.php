@@ -7,6 +7,7 @@ namespace Domain\Plugins\Http\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use Carbon\CarbonImmutable;
@@ -76,10 +77,12 @@ final readonly class PluginRunReader
     /**
      * How the run stands, with the few words under it.
      *
+     * @param  PluginCheckRun  $run
      * @param  list<PluginFindingFileData>  $files
      * @param  Option<PluginCoverageData>  $coverage
+     * @return PluginOutcomeData
      */
-    private function outcomeOf(PluginCheckRun $run, array $files, Option $coverage): PluginOutcomeData
+    private function outcomeOf(PluginCheckRun $run, array $files, Option $coverage = new None()): PluginOutcomeData
     {
         $reason = $this->reports->reasonOf($run);
         $missed = $coverage->map(self::missedOf(...))->getOrElse([]);
@@ -113,6 +116,7 @@ final readonly class PluginRunReader
     /**
      * How many rules and files the check could not look at, in words; empty when it saw all it meant to.
      *
+     * @param  PluginCoverageData  $coverage
      * @return list<string>
      */
     private static function missedOf(PluginCoverageData $coverage): array
@@ -133,12 +137,14 @@ final readonly class PluginRunReader
     /**
      * What the run checked and who started it.
      *
+     * @param  PluginCheckRun  $run
      * @return list<PluginFactData>
      */
     private function factsOf(PluginCheckRun $run): array
     {
         $commit = Option::fromValue($run->head)
-            ->map(static fn (string $head): string => Str::substr($head, 0, self::SHORT_COMMIT));
+            ->map(Str::substr(?, 0, self::SHORT_COMMIT));
+
         $starter = $this->names->nameOf($run->actor_id).' · '.$run->trigger->label();
 
         return [
@@ -176,6 +182,7 @@ final readonly class PluginRunReader
     {
         $isOwner = $this->owners->includes($this->current->actor());
         $hasEnded = $run->state->isEnded();
+
         $cancelHref = ReaderActionAddress::of(CancelPluginCheckCommand::class, $run->plugin_id, [
             'run' => $run->id,
             ...ReaderActionAddress::QUIET,

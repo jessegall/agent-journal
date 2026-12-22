@@ -9,7 +9,8 @@ use App\Http\AppContext\BreadcrumbData;
 use App\Models\User;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
 use Domain\Plugins\Models\Plugin;
-use Illuminate\Container\Container;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * The way back from a page below the page of a plugin, for a viewer who may open those pages: an owner of the journal.
@@ -18,16 +19,18 @@ use Illuminate\Container\Container;
  */
 trait HasPluginSteps
 {
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $viewer;
+
     /**
      * The list of plugins and the plugin itself; none for anyone who may not open them.
      *
+     * @param  Plugin  $plugin
      * @return list<BreadcrumbData>
      */
     private function stepsTo(Plugin $plugin): array
     {
-        $viewer = Container::getInstance()->make(CurrentActor::class)->actor();
-
-        if (! User::ownsJournal($viewer->actorId())) {
+        if (! User::ownsJournal($this->viewer->actor()->actorId())) {
             return [];
         }
 

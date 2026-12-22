@@ -32,8 +32,8 @@ final readonly class ApprovePluginReleaseController
     public function __invoke(PluginRequest $request): RedirectResponse
     {
         $pluginId = $request->recordId();
-        $digest = $request->string('digest')->toString();
-        $command = new ApprovePluginReleaseCommand($pluginId, $request->release()->id, $digest);
+        $reviewedDigest = $request->string('digest')->toString();
+        $command = new ApprovePluginReleaseCommand($pluginId, $request->release()->id, $reviewedDigest);
 
         return $this->refusals->answerOf(function () use ($command, $pluginId): RedirectResponse {
             $this->commands->dispatch($command);

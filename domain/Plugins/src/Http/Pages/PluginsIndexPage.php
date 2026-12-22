@@ -6,6 +6,7 @@ namespace Domain\Plugins\Http\Pages;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\Route;
 use App\Models\User;
@@ -43,7 +44,7 @@ final class PluginsIndexPage extends PluginsPageLayout
     public CurrentActor $current;
 
     /**
-     * Whether the viewer owns the journal, and so may use this page.
+     * Whether the viewer is an owner of the journal, for whom this page is.
      */
     #[Computed]
     public bool $isOwner {
@@ -51,15 +52,21 @@ final class PluginsIndexPage extends PluginsPageLayout
     }
 
     /**
-     * The name of the journal's owner, for a viewer who has to ask them.
+     * The name of the journal's owner, for a viewer who is none.
+     *
+     * @var Option<string>
      */
     #[Computed]
-    public string $ownerName {
-        get => (string) User::query()->firstOwner()->value('name');
+    public Option $ownerName {
+        get {
+            $owner = User::query()->firstOwner()->first();
+
+            return Option::fromValue($owner)->map(static fn (User $owner): string => $owner->name);
+        }
     }
 
     /**
-     * The plugins by group; none for a viewer who does not own the journal.
+     * The plugins by group; none for a viewer who is no owner of the journal.
      *
      * @var LiveProp|list<PluginGroupData>
      */

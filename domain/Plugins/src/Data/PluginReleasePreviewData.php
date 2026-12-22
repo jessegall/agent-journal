@@ -53,20 +53,21 @@ final class PluginReleasePreviewData extends JournalData
     public static function fromPluginReleaseResource(PluginReleaseResource $release): self
     {
         $manifest = PluginManifest::of($release->manifest);
+
         $source = ReleaseSourceData::from([
             'type' => $release->sourceType,
             'location' => $release->sourceLocation,
             'revision' => $release->sourceRevision,
             'commit' => $release->commit,
         ]);
+
         $permissions = array_values(array_map(strval(...), $release->capabilities));
         $defaults = array_map(static fn (PluginSettingField $field): mixed => $field->default, $manifest->settings);
-        $status = self::statusOf($release);
 
         return new self(
             $release->pluginId,
             $release->id,
-            (string) ($release->manifest['key'] ?? ''),
+            (string) $release->manifest['key'],
             PluginPackage::nameIn($release->manifest),
             $release->version,
             $source,
@@ -75,7 +76,7 @@ final class PluginReleasePreviewData extends JournalData
             $permissions,
             $manifest->checks,
             $defaults,
-            $status,
+            self::statusOf($release),
         );
     }
 
@@ -88,6 +89,10 @@ final class PluginReleasePreviewData extends JournalData
             return PluginReleaseStatus::Revoked;
         }
 
-        return $release->approvedAt->isDefined() ? PluginReleaseStatus::Approved : PluginReleaseStatus::Staged;
+        if ($release->approvedAt->isDefined()) {
+            return PluginReleaseStatus::Approved;
+        }
+
+        return PluginReleaseStatus::Staged;
     }
 }

@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginUpdateProjectData extends JournalData
 {
     /**
+     * @param  string  $name
+     * @param  string  $line
      * @param  Option<string>  $href  none for the project the page is about
      */
     public function __construct(

@@ -261,6 +261,7 @@ final class PluginRefused extends DomainRefusal
      * The refusal for a release the project's settings do not fit, or whose checks the journal cannot run.
      *
      * @param  list<string>  $keys  the settings that do not fit
+     * @return self
      */
     public static function incompatible(array $keys): self
     {
@@ -303,6 +304,7 @@ final class PluginRefused extends DomainRefusal
     private static function about(string $subject, string $refusal, string $message): self
     {
         $refused = new self($refusal, $message);
+
         $refused->subject = new Some($subject);
 
         return $refused;

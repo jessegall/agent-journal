@@ -17,10 +17,13 @@ final class PluginUpdateData extends JournalData
 {
     /**
      * @param  list<string>  $meta
+     * @param  string  $from
+     * @param  string  $to
      * @param  Option<PluginRefusalData>  $block  why the viewer cannot apply it; none while a cleared setting is all it needs
      * @param  list<PluginChangeData>  $changes
      * @param  list<PluginUpdateProjectData>  $projects  none for anyone but an owner of the journal
      * @param  list<PluginFactData>  $details
+     * @param  PluginUpdateFormData  $form
      */
     public function __construct(
         public readonly array $meta,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Requests;
 
+use App\Engine\Options\Option;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -13,8 +14,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * One change made in place on the page of a project's plugin: when its checks run, the files they are narrowed to, or
- * the value of one of its settings. A cleared setting has its default again. What is not sent
- * stays as it is.
+ * the value of one of its settings. A cleared setting has its default again; what is not sent stays as it is.
  */
 final class ProjectPluginSettingsRequest extends FormRequest
 {
@@ -40,11 +40,15 @@ final class ProjectPluginSettingsRequest extends FormRequest
      */
     public function changed(ProjectPlugin $choice): UpdateProjectPluginSettingsData
     {
-        $sent = array_map(self::sentValue(...), (array) $this->validated('settings', []));
+        $sent = Arr::map($this->array('settings'), $this->sentValue(...));
+
+        $paths = Option::when($this->has('paths'), fn (): array => array_values($this->array('paths')));
+
+        $settings = Arr::except([...$choice->settings, ...$sent], $this->string('cleared')->toString());
 
         return UpdateProjectPluginSettingsData::new(
-            Arr::except([...$choice->settings, ...$sent], $this->string('cleared')->toString()),
-            $this->has('paths') ? array_values($this->array('paths')) : $choice->eligible_paths,
+            $settings,
+            $paths->getOrElse($choice->eligible_paths),
             $this->enum('checkRuns', CheckRuns::class) ?? $choice->check_runs,
             $this->integer('seenRevision'),
         );
@@ -53,8 +57,12 @@ final class ProjectPluginSettingsRequest extends FormRequest
     /**
      * The value as the page sent it; a text sent empty arrives as nothing and is an empty text again.
      */
-    private static function sentValue(mixed $value): mixed
+    private function sentValue(mixed $value, string $key): mixed
     {
-        return $value ?? '';
+        if ($this->isNotFilled("settings.{$key}")) {
+            return $this->string("settings.{$key}")->toString();
+        }
+
+        return $this->input("settings.{$key}");
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Support;
 
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Domain\Plugins\Data\PluginCheckData;
 use Domain\Plugins\Data\PluginContentsData;
@@ -27,7 +28,10 @@ final readonly class ReleaseWords
         $checks = [];
 
         foreach ($manifest->checks as $id => $paths) {
-            $checks[] = PluginCheckData::from(['id' => (string) $id, 'paths' => $paths]);
+            $checks[] = PluginCheckData::from([
+                'id' => (string) $id,
+                'paths' => $paths,
+            ]);
         }
 
         $rights = array_map(self::rightOf(...), array_values($release->capabilities));
@@ -69,20 +73,24 @@ final readonly class ReleaseWords
                 'line' => __('plugins.rights.share_line'),
                 'icon' => Icon::Book,
             ]),
-            default => PluginRightData::from(['label' => $permission, 'line' => '', 'icon' => Icon::Lock]),
+            default => PluginRightData::from([
+                'label' => $permission,
+                'icon' => Icon::Lock,
+            ]),
         };
     }
 
     /**
      * The value of a setting in words.
      *
+     * @param  mixed  $value
      * @return list<string>
      */
     public static function valueLines(mixed $value): array
     {
         return match (true) {
             is_bool($value) => [$value ? __('plugins.values.on') : __('plugins.values.off')],
-            $value === '', $value === [] => [__('plugins.values.none')],
+            Option::fromValue($value)->isEmpty(), $value === [] => [__('plugins.values.none')],
             is_array($value) => array_values(array_map(strval(...), $value)),
             default => [(string) $value],
         };
@@ -91,6 +99,7 @@ final readonly class ReleaseWords
     /**
      * The address or name the release came from, with the tag or branch and the exact commit of a repository.
      *
+     * @param  PluginRelease  $release
      * @return list<PluginFactData>
      */
     public static function originOf(PluginRelease $release): array
@@ -105,6 +114,7 @@ final readonly class ReleaseWords
     /**
      * Where the release came from, its exact copy and its files.
      *
+     * @param  PluginRelease  $release
      * @param  list<string>  $files
      * @return list<PluginFactData>
      */

@@ -15,7 +15,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginUpdateFormData extends JournalData
 {
     /**
+     * @param  string  $href
+     * @param  string  $digest
+     * @param  int  $seenRevision
+     * @param  bool  $isApproving
+     * @param  bool  $isReady
      * @param  list<string>  $misfits  the keys of the settings the release does not accept
+     * @param  string  $settingsHref
      */
     public function __construct(
         public readonly string $href,

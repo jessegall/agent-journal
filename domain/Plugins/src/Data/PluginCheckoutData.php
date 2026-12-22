@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -13,5 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PluginCheckoutData extends JournalData
 {
-    public function __construct(public readonly string $id, public readonly string $label) {}
+    public function __construct(
+        #[Ulid]
+        public readonly string $id, public readonly string $label) {}
 }

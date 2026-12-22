@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Support;
 
-use App\Engine\Options\None;
-use App\Engine\Options\Some;
 use Domain\Plugins\Data\PluginListEntryData;
 use Domain\Plugins\Data\PluginOfferData;
 use Domain\Plugins\Enums\PluginSourceType;
@@ -41,14 +39,13 @@ final readonly class PluginOffersReader
             'isInstalled' => $held->contains("{$package->key()} {$package->version()}"),
             'source' => PluginSourceType::Shipped,
             'location' => $package->key(),
-            'revision' => new None(),
-            'commit' => new None(),
         ]), $packages);
     }
 
     /**
      * The entries of the list at the address.
      *
+     * @param  string  $address
      * @return list<PluginOfferData>
      */
     public function listed(string $address): array
@@ -63,8 +60,8 @@ final readonly class PluginOffersReader
             'isInstalled' => $held->contains("{$entry->key} {$entry->version}"),
             'source' => PluginSourceType::Git,
             'location' => $entry->repository,
-            'revision' => new Some($entry->revision),
-            'commit' => new Some($entry->commit),
+            'revision' => $entry->revision,
+            'commit' => $entry->commit,
         ]), $entries);
     }
 
@@ -76,13 +73,19 @@ final readonly class PluginOffersReader
      */
     private static function heldReleases(array $keys): Collection
     {
-        return Plugin::query()
-            ->whereIn('key', $keys)
-            ->with('releases')
-            ->get()
-            ->toBase()
-            ->flatMap(static fn (Plugin $plugin): Collection => $plugin->releases->toBase()
-                ->filter(static fn (PluginRelease $release): bool => $release->isUsable())
-                ->map(static fn (PluginRelease $release): string => "{$plugin->key} {$release->version}"));
+        return Plugin::query()->named(...$keys)->get()->toBase()->flatMap(self::heldOf(...));
+    }
+
+    /**
+     * The approved releases of the plugin, each as the plugin's key and its version.
+     *
+     * @param  Plugin  $plugin
+     * @return Collection<int, string>
+     */
+    private static function heldOf(Plugin $plugin): Collection
+    {
+        return $plugin->releases->toBase()
+            ->filter(static fn (PluginRelease $release): bool => $release->isUsable())
+            ->map(static fn (PluginRelease $release): string => "{$plugin->key} {$release->version}");
     }
 }

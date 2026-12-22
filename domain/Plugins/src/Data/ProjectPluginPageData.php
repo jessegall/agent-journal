@@ -17,9 +17,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProjectPluginPageData extends JournalData
 {
     /**
+     * @param  string  $name
+     * @param  string  $project
+     * @param  bool  $isOn
      * @param  Option<string>  $switchHref  none for a viewer who may not switch it, or while it cannot be switched on
      * @param  Option<string>  $startHref  where a check is started; none while the plugin is off
+     * @param  ProjectPluginSettingsFormData  $settings
      * @param  list<PluginRunLineData>  $runs
+     * @param  ProjectPluginReleaseData  $release
      * @param  Option<ProjectPluginAccessFormData>  $access  none for a viewer who does not own the journal
      */
     public function __construct(

@@ -14,6 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginFactData extends JournalData
 {
     /**
+     * @param  string  $label
      * @param  list<string>  $lines
      */
     public function __construct(public readonly string $label, public readonly array $lines) {}
@@ -21,6 +22,7 @@ final class PluginFactData extends JournalData
     /**
      * The fact when it has any line, in a list to join with others.
      *
+     * @param  string  $label
      * @param  iterable<string>  $lines
      * @return list<self>
      */
@@ -28,6 +30,10 @@ final class PluginFactData extends JournalData
     {
         $kept = [...$lines];
 
-        return $kept === [] ? [] : [new self($label, array_values($kept))];
+        if ($kept === []) {
+            return [];
+        }
+
+        return [new self($label, array_values($kept))];
     }
 }
