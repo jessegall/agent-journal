@@ -20,6 +20,7 @@ final readonly class Settings implements Contracts\Settings
     public function __construct(
         private SettingDeclarationRegistry $declarations,
         private DomainRegistry $domains,
+        private StoredSettingValues $stored,
     ) {}
 
     /**
@@ -161,9 +162,9 @@ final readonly class Settings implements Contracts\Settings
      */
     private function dataOf(SettingDeclaration $declaration): SettingData
     {
-        $stored = SettingValue::query()->withKey($declaration->key)->first();
-        $value = $stored === null ? $declaration->default : $stored->value;
+        $stored = $this->stored->find($declaration->key);
+        $value = $stored->map(static fn (SettingValue $setting): mixed => $setting->value)->getOrElse($declaration->default);
 
-        return SettingData::ofDeclaration($declaration, $value, $stored !== null);
+        return SettingData::ofDeclaration($declaration, $value, $stored->isDefined());
     }
 }

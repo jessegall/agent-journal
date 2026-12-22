@@ -19,12 +19,19 @@ use Illuminate\Container\Attributes\Config;
 /**
  * Every setting the listed domains declare, by its key.
  */
-final readonly class SettingDeclarationRegistry
+final class SettingDeclarationRegistry
 {
+    /**
+     * The declarations by key, gathered once per request; their labels follow the request's language.
+     *
+     * @var array<string, SettingDeclaration>
+     */
+    private array $byKey;
+
     public function __construct(
-        private DomainRegistry $domains,
+        private readonly DomainRegistry $domains,
         #[Config('journal.developer.hot_reload')]
-        private bool $isHotReloadOn,
+        private readonly bool $isHotReloadOn,
     ) {}
 
     /**
@@ -35,9 +42,13 @@ final readonly class SettingDeclarationRegistry
      */
     public function find(string $key): Option
     {
-        return Option::fromValue(
-            array_find($this->all(), static fn (SettingDeclaration $declaration): bool => $declaration->key === $key),
+        $this->byKey ??= array_column(
+            array_map(static fn (SettingDeclaration $declaration): array => [$declaration->key, $declaration], $this->all()),
+            1,
+            0,
         );
+
+        return Option::fromArraysValue($this->byKey, $key);
     }
 
     /**

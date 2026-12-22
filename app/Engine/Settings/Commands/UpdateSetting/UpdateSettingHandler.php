@@ -9,11 +9,15 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
 use App\Engine\Settings\SettingDeclarationRegistry;
+use App\Engine\Settings\StoredSettingValues;
 
 #[Handles(UpdateSettingCommand::class)]
 final readonly class UpdateSettingHandler extends CommandHandler
 {
-    public function __construct(private SettingDeclarationRegistry $declarations) {}
+    public function __construct(
+        private SettingDeclarationRegistry $declarations,
+        private StoredSettingValues $stored,
+    ) {}
 
     /**
      * Stores the value of the setting.
@@ -22,6 +26,9 @@ final readonly class UpdateSettingHandler extends CommandHandler
     {
         $declaration = $this->declarations->find($command->key)->getOrThrow(SettingRefused::undeclared($command->key));
 
-        return SettingValue::store($declaration, $command->value);
+        $setting = SettingValue::store($declaration, $command->value);
+        $this->stored->forget();
+
+        return $setting;
     }
 }
