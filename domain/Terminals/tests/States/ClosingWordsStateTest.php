@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -295,6 +296,34 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->hook($chat, 'Stop', ['last_assistant_message' => 'Fine.']);
 
         $this->assertSame(['How are you?', 'Fine.'], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    public function test_the_answer_goes_to_the_question_the_turn_was_started_for_not_a_newer_one_read_since(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $chat = $this->chat();
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $first = $this->newActor();
+        $second = $this->newActor();
+        $asking = $inboxes->create(label: 'Tests', members: [$agent, $first]);
+        $other = $inboxes->create(label: 'Docs', members: [$agent, $second]);
+        $question = $this->asActor($first, static fn () => $inboxes->send($asking->id, 'Do the tests pass?'));
+        $later = $this->asActor($second, static fn () => $inboxes->send($other->id, 'Are the docs done?'));
+
+        $prompt = JournalPrompt::of("[inbox={$asking->id}, message={$question->id}, from=Ada]\n\nDo the tests pass?");
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => $prompt]);
+        $this->asActor($agent, static fn () => $inboxes->findMessageById($question->id));
+        $this->asActor($agent, static fn () => $inboxes->findMessageById($later->id));
+        $this->hook($chat, 'Stop', ['last_assistant_message' => 'All of them.']);
+
+        $answer = $inboxes->findMessages(MessageFilters::inInbox($asking->id)->withQuoteAndFiles()->last(1))->first();
+        $inOther = $inboxes->findMessages(MessageFilters::inInbox($other->id)->last(5))->pluck('body')->all();
+
+        $this->assertSame('All of them.', $answer->body);
+        $this->assertSame($question->id, $answer->quotedMessage()->get()->id);
+        $this->assertSame(['Are the docs done?'], $inOther);
     }
 
     public function test_an_answer_to_another_agent_arrives_also_when_the_stop_is_refused(): void

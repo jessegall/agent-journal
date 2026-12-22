@@ -29,6 +29,11 @@ final readonly class MessageTextWriter
      */
     private const int QUOTE_LENGTH = 100;
 
+    /**
+     * How the line above each message names its inbox and the message, read back from a prompt.
+     */
+    private const string ORIGIN_PATTERN = '/\[inbox=([0-9a-z]+), message=([0-9a-z]+)/';
+
     public function __construct(
         private LinkedRecordWriter $records,
         private InboxesApi $inboxes,
@@ -36,6 +41,18 @@ final readonly class MessageTextWriter
         private ActorNameReader $names,
         private UserChatReader $userChats,
     ) {}
+
+    /**
+     * The ids of the messages a prompt was given, in their order, read from the line above each of them.
+     *
+     * @return list<string>
+     */
+    public static function messageIdsIn(string $prompt): array
+    {
+        preg_match_all(self::ORIGIN_PATTERN, $prompt, $matches);
+
+        return array_values(array_unique($matches[2]));
+    }
 
     /**
      * The messages of the inbox as the reader reads them, one after another, each naming the record the inbox is about, and that its user waits when another agent answers it. Writing them opens nothing: the reader has read them once it was given the text.

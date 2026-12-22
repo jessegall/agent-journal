@@ -22,11 +22,6 @@ use Domain\Core\Inboxes\InboxFilters;
  */
 final readonly class UserChatReader
 {
-    /**
-     * How many inboxes of an agent are looked through.
-     */
-    private const int INBOXES_READ = 20;
-
     public function __construct(private InboxesApi $inboxes, private ActorResolver $actors) {}
 
     /**
@@ -41,10 +36,9 @@ final readonly class UserChatReader
         $filters = InboxFilters::forActor($this->actors->actorOf($actorId))
             ->matching(ArchiveFilter::Active)
             ->withAnyOf(User::query()->pluck('id')->map(strval(...))->values()->all())
-            ->withMembers()
-            ->limit(self::INBOXES_READ);
+            ->limit(1);
 
-        $chat = $this->inboxes->findMany($filters)->first($this->hasUser(...));
+        $chat = $this->inboxes->findMany($filters)->first();
 
         return Option::fromValue($chat)->map(static fn (InboxContract $inbox): string => $inbox->id);
     }
@@ -103,14 +97,6 @@ final readonly class UserChatReader
     public function userIn(string $inboxId): Option
     {
         return $this->userAmong($this->inboxes->memberActorIds($inboxId));
-    }
-
-    /**
-     * Whether a user is in the inbox.
-     */
-    private function hasUser(InboxContract $inbox): bool
-    {
-        return $this->userAmong($inbox->memberActorIds())->isDefined();
     }
 
     /**

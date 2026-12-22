@@ -20,6 +20,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -59,6 +60,13 @@ final class ClosingWordsState extends ActorState
      */
     public bool $isTyped = true;
 
+    /**
+     * The messages the journal gave the agent to start this turn, in their order; none for a typed prompt.
+     *
+     * @var list<string>
+     */
+    public array $givenMessageIds = [];
+
     public function __construct(
         private readonly CurrentRun $run,
         private readonly RunTextLog $texts,
@@ -82,6 +90,7 @@ final class ClosingWordsState extends ActorState
         $this->writtenWords = new None();
         $this->hasJustAnswered = false;
         $this->isTyped = $this->prompts->isTyped(trim((string) $call->promptText()), $this->actorId);
+        $this->givenMessageIds = $this->isTyped ? [] : MessageTextWriter::messageIdsIn((string) $call->promptText());
 
         return [];
     }
@@ -179,8 +188,8 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * The question of another agent the turn answers: the last message the agent read when no user started the turn, in
-     * an inbox beside its chat, that answers nothing itself and has no answer yet.
+     * The question of another agent the turn answers: the last message the journal gave the agent to start the turn when
+     * no user typed it, or else the last it read, in an inbox beside its chat, that answers nothing itself.
      *
      * @param  TerminalChat  $chat
      * @return Option<MessageContract>
@@ -191,12 +200,17 @@ final class ClosingWordsState extends ActorState
             return new None();
         }
 
-        $read = MessageFilters::acrossInboxes()->seenBy($this->actors->actorOf($this->actorId))->withQuoteAndFiles()->last(1);
+        $filters = MessageFilters::acrossInboxes()->withQuoteAndFiles();
+        $filters = $this->givenMessageIds === []
+            ? $filters->seenBy($this->actors->actorOf($this->actorId))->last(1)
+            : $filters->only($this->givenMessageIds);
 
-        return Option::fromValue($this->inboxes->findMessages($read)->first())
+        $questions = $this->inboxes->findMessages($filters)->values()
             ->filter(fn (MessageContract $message): bool => $message->actorId !== $this->actorId
                 && $message->inboxId !== $chat->inbox_id
                 && $message->quotedMessage()->isEmpty());
+
+        return Option::fromValue($questions->last());
     }
 
     /**
