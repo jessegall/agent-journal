@@ -79,6 +79,9 @@ load_installer() {
     run_one_screen() { fake_screen_run "$@"; }
     . "$RELEASE/installer/lib/install-menu.sh"
     . "$RELEASE/installer/lib/install-existing.sh"
+    # The domain points here unless the test says it points elsewhere; the lookup never leaves the machine.
+    domain_points_here() { [ "${DOMAIN_POINTS:-here}" = here ]; }
+    list_domain_addresses() { [ "${DOMAIN_POINTS:-here}" = here ] || printf '203.0.113.9\n'; }
 }
 
 # Mocks the screen: keeps its name and values, and gives the next choice as the screen would.

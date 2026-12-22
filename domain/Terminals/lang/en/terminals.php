@@ -6,7 +6,6 @@ return [
     // ----------[ Continuation ]----------
 
     'continuation.allow' => 'Allow',
-    'lost_process_ended' => 'Ended unseen: its end never reached the journal.',
     'continuation.another_request' => 'Another terminal has asked since. Check its code and allow it.',
     'continuation.changed' => 'This conversation changed. Choose it again in the terminal.',
     'continuation.code' => 'Code :code',
@@ -16,6 +15,10 @@ return [
     'continuation.notice_title' => 'Terminal waiting',
     'continuation.section' => 'Terminals waiting to continue',
     'continuation.still_open' => 'Open in another terminal',
+
+    // ----------[ Lost Process Ended ]----------
+
+    'lost_process_ended' => 'Ended unseen: its end never reached the journal.',
 
     // ----------[ Domain ]----------
 

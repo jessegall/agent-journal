@@ -107,6 +107,7 @@ use App\Http\TerminalMenus\Offline\FolderInUseMenu;
 use App\Http\TerminalMenus\Offline\InstallClusterMenu;
 use App\Http\TerminalMenus\Offline\InstallClusterProgressMenu;
 use App\Http\TerminalMenus\Offline\InstallDockerMenu;
+use App\Http\TerminalMenus\Offline\InstallDomainCheckMenu;
 use App\Http\TerminalMenus\Offline\InstallDomainMenu;
 use App\Http\TerminalMenus\Offline\InstallFailureMenu;
 use App\Http\TerminalMenus\Offline\InstallGuideMenu;
@@ -300,6 +301,7 @@ final class CoreClassRegistry
         InstallClusterMenu::class,
         InstallReachMenu::class,
         InstallDomainMenu::class,
+        InstallDomainCheckMenu::class,
         InstallSharingMenu::class,
         InstallLocationMenu::class,
         FolderInUseMenu::class,

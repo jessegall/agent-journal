@@ -94,10 +94,62 @@ choose_domain() {
         refusal=$(print_domain_refusal "$domain" "$way")
         if [ -z "$refusal" ]; then
             jq --arg domain "$domain" '. + {domain: $domain, domain_error: ""}' "$2" > "$2.new" && mv "$2.new" "$2"
-            return 0
+            await_domain_here "$1" "$2" "$domain" && return 0
+            continue
         fi
         jq --arg refusal "$refusal" '. + {domain_error: $refusal}' "$2" > "$2.new" && mv "$2.new" "$2"
     done
+}
+
+# Goes on once the domain points at this server, as the server's own resolver or a public one says; until then shows
+# where it points and the record to make, and goes on when the user chooses to anyway, as behind a proxy. Ends with 1
+# when the user goes back to change the domain.
+await_domain_here() {
+    local release=$1 state=$2 domain=$3 pointed status
+    while ! domain_points_here "$domain"; do
+        pointed=$(list_domain_addresses "$domain" | tr '\n' ' ' | sed 's/ $//; s/ /, /g')
+        jq --arg check "$(print_domain_check "$domain" "$pointed")" \
+            --arg record "$(print_text menu.domain_record domain "$domain" address "$(list_machine_addresses | head -n 1)")" \
+            '. + {domain_check: $check, domain_record: $record, domain_answer: ""}' "$state" > "$state.new" &&
+            mv "$state.new" "$state"
+        status=0
+        run_screen_alone "$release/installer/menus/install-domain-check.json" "$state" || status=$?
+        [ "$status" -eq 0 ] || return 1
+        [ "$(jq -r '.domain_answer // ""' "$state")" != anyway ] || return 0
+    done
+}
+
+# Whether the domain leads to this server, by the server's own resolver or, for an answer it still keeps from before,
+# by a public one.
+domain_points_here() {
+    local machine_addresses found
+    host_points_here "$1" && return 0
+    machine_addresses=$(list_machine_addresses)
+    for found in $(public_domain_addresses "$1"); do
+        ! printf '%s\n' "$machine_addresses" | grep -qxF "$found" || return 0
+    done
+    return 1
+}
+
+# The addresses the domain leads to, by the server's own resolver and a public one, one a line.
+list_domain_addresses() {
+    { host_addresses "$1"; public_domain_addresses "$1"; } | grep -v '^$' | sort -u
+}
+
+# The IPv4 addresses a public resolver gives for the domain, one a line; nothing when it cannot be asked.
+public_domain_addresses() {
+    curl -q --silent --fail --max-time 5 --header 'accept: application/dns-json' \
+        "https://cloudflare-dns.com/dns-query?name=$1&type=A" 2> /dev/null |
+        jq -r '.Answer[]? | select(.type == 1) | .data' 2> /dev/null || :
+}
+
+# The line that says where the domain points, or that it points nowhere yet.
+print_domain_check() {
+    if [ -z "$2" ]; then
+        print_text menu.domain_points_nowhere domain "$1"
+    else
+        print_text menu.domain_points_elsewhere domain "$1" addresses "$2"
+    fi
 }
 
 # The host of what was typed: a whole address such as https://journal.example.com/ gives journal.example.com, in small

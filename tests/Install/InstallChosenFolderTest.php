@@ -448,10 +448,16 @@ final class InstallChosenFolderTest extends EngineTestCase
      * @param  string  $step
      * @param  string  $folder
      * @param  list<string>  $choices
+     * @param  array<string, string>  $environment
      * @return ShellRun
      */
-    private function runChosen(RecordedDocker $docker, string $step, string $folder, array $choices): ShellRun
-    {
+    private function runChosen(
+        RecordedDocker $docker,
+        string $step,
+        string $folder,
+        array $choices,
+        array $environment = [],
+    ): ShellRun {
         $choiceLines = implode("\n", $choices)."\n";
 
         file_put_contents("{$docker->home}/choices", $choiceLines);
@@ -460,6 +466,7 @@ final class InstallChosenFolderTest extends EngineTestCase
             'RELEASE' => dirname(__DIR__, 2),
             'STEP' => $step,
             'CHOSEN_FOLDER' => $folder,
+            ...$environment,
         ]);
     }
 
@@ -483,6 +490,24 @@ final class InstallChosenFolderTest extends EngineTestCase
         $this->assertSame(['install-location', 'install-location'], $this->shownScreens($docker));
         $this->assertNotSame('', $this->valuesOfScreen($docker, 2)['address_error']);
         $this->assertSame('example.com:1', $this->valuesOfScreen($docker, 2)['address']);
+    }
+
+    public function test_a_domain_that_points_elsewhere_says_where_and_goes_on_when_chosen_anyway(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/absent", [
+            'server',
+            'proxy',
+            'domain-address',
+            'anyway',
+            'offered',
+        ], ['DOMAIN_POINTS' => 'elsewhere']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame('install-domain-check', $this->shownScreens($docker)[3] ?? '');
+        $this->assertStringContainsString('203.0.113.9', $this->valuesOfScreen($docker, 4)['domain_check']);
+        $this->assertStringContainsString('journal.example.com', $this->valuesOfScreen($docker, 4)['domain_record']);
     }
 
     public function test_the_location_screen_notes_where_to_point_the_proxy_after_a_domain_behind_one(): void

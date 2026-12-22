@@ -72,9 +72,12 @@ return [
     'overview.heading' => 'Skills to read first',
     'overview.required_skill' => '- Skill :number (:skill): read it with skills_read, id :id.',
 
+    // ----------[ Shipped ]----------
+
+    'shipped' => 'Shipped · can\'t be edited',
+
     // ----------[ Refused ]----------
 
-    'shipped' => "Shipped · can't be edited",
     'refused.shipped' => ':name comes with the journal and cannot be changed or deleted.',
     'refused.folder_taken' => ':name would use the folder :folder, which :other uses already. Give it another name.',
 
