@@ -4,13 +4,13 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 
 /**
  * The small round mark on the corner of an icon: a yellow ! when somebody is needed, a red cross when it failed, a green
- * tick when it went well and a dot while it works. A mark takes half the width of what it stands on, at least 9 px, and
+ * tick when it went well, a dot while it works and an open ring while nothing happens. A mark takes half the width of what it stands on, at least 9 px, and
  * a ring in the colour behind that.
  */
 
 // ----------[ Types ]----------
 
-export type CornerMark = "waiting" | "failed" | "done" | "working";
+export type CornerMark = "waiting" | "failed" | "done" | "working" | "resting";
 
 // ----------[ Setup ]----------
 
@@ -24,6 +24,7 @@ const COLOURS: Record<CornerMark, string> = {
     failed: "bg-danger-fill text-on-danger",
     done: "bg-tone-good text-bg",
     working: "bg-tone-work scale-75",
+    resting: "border-[1.5px] border-text-3 bg-(--icon-ground,var(--bg)) scale-75",
 };
 </script>
 

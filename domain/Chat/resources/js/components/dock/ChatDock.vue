@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
 import { isAsked } from "@shared/askedActions";
 import type { ChatDockData, DockItemData } from "@generated/types/chat";
@@ -10,12 +10,13 @@ import DockFold from "./DockFold.vue";
 import DockFoldList from "./DockFoldList.vue";
 import DockTopLine from "./DockTopLine.vue";
 import FinishedCardsLine from "./FinishedCardsLine.vue";
-import { moveFocusFrom, revealCard, waitsForViewer } from "./dockCards";
+import { haveMoved, moveFocusFrom, revealCard, waitsForViewer } from "./dockCards";
 
 /**
  * The cards docked above a chat's message box in one frame, the newest nearest it. Several cards have a line on top that
  * folds the dock to itself; it stays so until a card it was folded without arrives. A new card arrives open and is
- * scrolled to, and cards that are done share one line. It is mounted anew for another chat.
+ * scrolled to, and cards that are done share one line. A card that has a place in the chat is folded here, stays apart from
+ * that line, and comes and goes without moving the others slowly. It is mounted anew for another chat.
  */
 
 // ----------[ Setup ]----------
@@ -31,6 +32,7 @@ const emit = defineEmits<{
 // ----------[ State ]----------
 
 const list = useTemplateRef<HTMLElement>("list");
+const isMove = ref(false);
 
 // ----------[ Composables ]----------
 
@@ -43,11 +45,17 @@ const openItems = computed(() => props.dock.items.filter((item) => !isClosing(it
 const itemKeys = computed(() => openItems.value.map((item) => item.key));
 const dockedItems = computed(() => openItems.value.filter((item) => !isFloating(item.key)));
 const waitingCount = computed(() => dockedItems.value.filter(waitsForViewer).length);
-const finishedItems = computed(() => dockedItems.value.filter((item) => item.isFinished));
+const finishedItems = computed(() => dockedItems.value.filter(joinsFinished));
 const hasFinishedLine = computed(() => finishedItems.value.length > 1);
-const shownItems = computed(() => (hasFinishedLine.value ? dockedItems.value.filter(isLive) : dockedItems.value));
+const shownItems = computed(() =>
+    hasFinishedLine.value ? dockedItems.value.filter((item) => !joinsFinished(item)) : dockedItems.value,
+);
 const hasTopLine = computed(() => dockedItems.value.length > 1);
 const isOpen = computed(() => !hasTopLine.value || !folds.isDockCollapsed(props.dock.chatKey, itemKeys.value));
+
+// ----------[ Watchers ]----------
+
+watch(dockedItems, noteMove);
 
 // ----------[ Methods ]----------
 
@@ -55,8 +63,12 @@ function isClosing(item: DockItemData): boolean {
     return isAsked(item.close) || (item.isFinished && isAsked(props.dock.closeFinished));
 }
 
-function isLive(item: DockItemData): boolean {
-    return !item.isFinished;
+function joinsFinished(item: DockItemData): boolean {
+    return item.isFinished && !item.place;
+}
+
+function noteMove(now: DockItemData[], before: DockItemData[]): void {
+    isMove.value = haveMoved(now, before);
 }
 
 function toggle(): void {
@@ -81,10 +93,10 @@ async function passFocusOn(leaving: Element): Promise<void> {
 </script>
 
 <template>
-    <DockFold class="-mb-1.5" :is-shown="dockedItems.length > 0" @leaving="passFocusOn">
+    <DockFold class="-mb-1.5" :is-shown="dockedItems.length > 0" :is-move="isMove" @leaving="passFocusOn">
         <section :aria-label="dock.label" data-chat-dock>
             <div class="@container mb-1.5 overflow-clip rounded-[10px] border border-line bg-bg-2">
-                <DockFold :is-shown="hasTopLine">
+                <DockFold :is-shown="hasTopLine" :is-move="isMove">
                     <div>
                         <DockTopLine
                             :class="isOpen && 'border-b border-line'"
@@ -106,9 +118,13 @@ async function passFocusOn(leaving: Element): Promise<void> {
                                 @leaving="passFocusOn"
                             />
                         </DockFold>
-                        <DockFoldList :items="shownItems" @arrived="reveal" @leaving="passFocusOn">
+                        <DockFoldList :items="shownItems" :is-move="isMove" @arrived="reveal" @leaving="passFocusOn">
                             <template #default="{ item }">
-                                <DockedCard :item="item" @opened="revealOpened(item.key)" />
+                                <DockedCard
+                                    :item="item"
+                                    :starts-folded="Boolean(item.place)"
+                                    @opened="revealOpened(item.key)"
+                                />
                             </template>
                         </DockFoldList>
                     </div>

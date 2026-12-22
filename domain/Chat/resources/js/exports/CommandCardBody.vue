@@ -6,7 +6,7 @@ import type { CommandCardData } from "@generated/types/chat";
 
 /**
  * What stands under a command's title on its card: a small terminal from edge to edge with the command and the end of
- * what it printed, which stays at its last line. In a window it fills the window.
+ * what it printed, which stays at its last line. It is as high while it is empty; in a window it fills the window.
  */
 
 // ----------[ Setup ]----------
@@ -28,7 +28,7 @@ const { shown } = useShownPaths();
 
 <template>
     <CardTerminal
-        class="in-data-[card-window]:absolute in-data-[card-window]:inset-0 in-data-[card-window]:max-h-none"
+        class="h-[190px] in-data-[card-window]:absolute in-data-[card-window]:inset-0 in-data-[card-window]:h-auto in-data-[card-window]:max-h-none"
         :content="card.output"
         :label="OUTPUT_LABEL"
     >

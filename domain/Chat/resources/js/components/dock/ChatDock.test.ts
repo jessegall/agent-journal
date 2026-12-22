@@ -194,11 +194,11 @@ describe("ChatDock", () => {
             props: { dock: dock([done("a"), done("b"), item("running")]) },
         });
 
-        expect(view.get("[data-dock-finished-toggle]").text()).toContain("2");
+        expect(view.get("[data-done-cards-toggle]").text()).toContain("2");
         expect(view.findAll("[data-dock-card-frame]")).toHaveLength(1);
         expect(view.find("[data-dock-close-finished]").exists()).toBe(false);
 
-        await view.get("[data-dock-finished-toggle]").trigger("click");
+        await view.get("[data-done-cards-toggle]").trigger("click");
 
         expect(view.findAll("[data-dock-card-frame]")).toHaveLength(3);
         expect(view.get("[data-dock-finished] [data-record-card-toggle]").attributes("aria-expanded")).toBe("false");
@@ -207,6 +207,22 @@ describe("ChatDock", () => {
         await flushPromises();
 
         expect(visit.mock.calls[0][0]).toBe("/actions/Close all");
+    });
+
+    it("folds a card that has a place in the chat, without a cross, and keeps it apart from those that are done", () => {
+        const placed = (key: string): DockItemData => ({
+            ...item(key),
+            isFinished: true,
+            place: { entryId: `entry-${key}`, position: key },
+        });
+        const view = mount(hosted(ChatDock), { props: { dock: dock([placed("x"), placed("y")], "chat-4") } });
+
+        expect(view.find("[data-dock-finished]").exists()).toBe(false);
+        expect(view.find("[data-dock-close]").exists()).toBe(false);
+        expect(view.findAll("[data-record-card-toggle]").map((line) => line.attributes("aria-expanded"))).toEqual([
+            "false",
+            "false",
+        ]);
     });
 
     it("keeps a single finished card on its own line", () => {

@@ -7,7 +7,8 @@ import type { RecordCardData } from "@generated/types/chat";
 import type { IconStatus } from "@generated/types/core";
 
 /**
- * The icon on the line of a card, with its record's state as the mark on its corner and in words on hover and focus.
+ * The icon on the line of a card, with its record's state as the mark on its corner and in words on hover and focus. A card
+ * that stands in the chat itself has a mark in every state.
  */
 
 // ----------[ Setup ]----------
@@ -26,12 +27,19 @@ const MARKS: Partial<Record<IconStatus, CornerMark>> = {
 
 // ----------[ Computed ]----------
 
-const mark = computed(() => (props.card.iconStatus ? MARKS[props.card.iconStatus] : undefined));
+const mark = computed(() => {
+    const known = props.card.iconStatus ? MARKS[props.card.iconStatus] : undefined;
+
+    return known ?? (props.card.standsInChat ? "resting" : undefined);
+});
 </script>
 
 <template>
     <Tooltip :text="card.badge.label">
-        <span class="relative size-4 shrink-0 text-text-3 [--icon-ground:var(--bg-2)]" data-record-card-icon>
+        <span
+            class="relative size-4 shrink-0 text-text-3 [--icon-ground:var(--card-ground,var(--bg-2))]"
+            data-record-card-icon
+        >
             <Icon :name="card.icon" :size="16" />
             <template v-if="mark">
                 <IconCornerMark :mark="mark" :label="card.badge.label" />

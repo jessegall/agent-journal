@@ -7,7 +7,8 @@ import type { HttpRequestConfig, ReloadOptions } from "@inertiajs/core";
  */
 export const CAUSE_HEADER = "Journal-Request-Cause";
 
-const AUTOMATIC = "automatic";
+/** What the header says of a request that no user made. */
+export const AUTOMATIC = "automatic";
 
 const PARTIAL_DATA_HEADER = "X-Inertia-Partial-Data";
 

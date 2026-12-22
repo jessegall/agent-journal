@@ -15,7 +15,8 @@ import { useShownPaths } from "@shared/shownPath";
 /**
  * A record's card that folds to one line: its icon with its state, its kind, its title, one value, what can be done at
  * once and the controls given to it. Its title opens the record, and the rest of the line folds it; open, its body, which
- * brings its own padding, stands under it.
+ * brings its own padding, stands under it. The line of a card that stands in the chat itself is its title and value alone,
+ * and folds wherever it is pressed.
  * A changed state colours the card once; its parent draws the frame. In a window it fills the height it is given.
  */
 
@@ -88,7 +89,7 @@ function wash(): void {
             />
         </template>
         <div
-            class="sticky top-0 z-1 flex min-h-9 items-start gap-0.5 bg-bg-2 pr-2 @max-[480px]:min-h-11 @max-[480px]:pr-1"
+            class="sticky top-0 z-1 flex min-h-9 items-start gap-0.5 bg-(--card-ground,var(--bg-2)) pr-2 @max-[480px]:min-h-11 @max-[480px]:pr-1"
         >
             <div
                 class="relative flex min-h-9 min-w-0 flex-1 items-center gap-2 py-1.5 pr-2 pl-3 text-small text-text-3 @max-[480px]:min-h-11"
@@ -108,14 +109,22 @@ function wash(): void {
                     :class="isOpen && 'rotate-90'"
                 />
                 <CardLineIcon class="pointer-events-none" :card="card" />
-                <span class="pointer-events-none max-w-[40%] shrink-0 truncate @max-[480px]:hidden">
-                    {{ card.label }}
-                </span>
-                <span class="pointer-events-none flex min-w-0 flex-1 text-body">
+                <template v-if="!card.standsInChat">
+                    <span class="pointer-events-none max-w-[40%] shrink-0 truncate @max-[480px]:hidden">
+                        {{ card.label }}
+                    </span>
+                </template>
+                <span
+                    class="pointer-events-none flex min-w-0 flex-1 text-body"
+                    :class="isDone ? 'text-text-2' : 'font-medium text-text'"
+                >
+                    <span v-if="card.standsInChat" class="truncate" data-record-card-name>
+                        {{ shown(card.title) }}
+                    </span>
                     <Link
+                        v-else
                         :href="card.href"
                         class="pointer-events-auto relative min-w-0 truncate rounded-field hover:underline focus-visible:outline-2 focus-visible:outline-focus"
-                        :class="isDone ? 'text-text-2' : 'font-medium text-text'"
                         :title="shown(card.title)"
                         preserve-scroll
                         preserve-state

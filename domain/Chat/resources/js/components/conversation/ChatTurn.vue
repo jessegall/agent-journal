@@ -6,15 +6,18 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import RecordCard from "../display/RecordCard.vue";
 import ChatBoundary from "./ChatBoundary.vue";
+import ChatCardBars from "../list/ChatCardBars.vue";
 import ChatMarkGroup from "../list/ChatMarkGroup.vue";
 import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
 import type { AgentMessageStateData, ChatEntryData, ChatShowPage, SubagentStateData } from "@generated/types/chat";
 import AgentMessageBoxes from "../list/AgentMessageBoxes.vue";
 import SubagentBoxes from "../subagent/SubagentBoxes.vue";
+import type { CardPlaces } from "../../composables/useCardPlaces";
+import { standsInChat } from "./turnEntries";
 
 /**
- * What one turn of a conversation shows: a card, records drawn by their own domain, boxes of messages between agents or with subagents, marks, a compaction as a line across the chat, or a message of the viewer, with
+ * What one turn of a conversation shows: a card, cards that stand in the chat as bars, records drawn by their own domain, boxes of messages between agents or with subagents, marks, a compaction as a line across the chat, or a message of the viewer, with
  * what it waits for under it while it waits, or of somebody else. A pressed mark is named by its id.
  */
 
@@ -33,6 +36,7 @@ const props = defineProps<{
     subagentStates?: SubagentStateData[];
     newestSubagentIds?: ReadonlySet<string>;
     arrivedIds?: ReadonlySet<string>;
+    cardPlaces?: CardPlaces;
 }>();
 
 const emit = defineEmits<{
@@ -42,17 +46,20 @@ const emit = defineEmits<{
     edit: [entry: ChatEntryData];
     react: [entry: ChatEntryData, reaction: string];
     openMark: [id: string];
+    toggleCard: [entryId: string];
 }>();
 
 // ----------[ State ]----------
 
 const NONE: ReadonlySet<string> = new Set();
+const NO_PLACES: CardPlaces = { emptyIds: NONE, joinedIds: NONE, openIds: NONE, cards: new Map() };
 
 // ----------[ Computed ]----------
 
 const entry = computed(() => props.turn.entry);
 
 const shape = computed(() => {
+    if (standsInChat(entry.value)) return "bars";
     if (entry.value.card !== null) return "card";
     if (entry.value.moment) return "moments";
     if (entry.value.type === "agent-message") return "agentMessages";
@@ -70,6 +77,13 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
     <SwitchCase :value="shape">
         <template #card>
             <RecordCard :card="entry.card!" @changed="emit('readAgain', entry)" />
+        </template>
+        <template #bars>
+            <ChatCardBars
+                :entries="turn.marks"
+                :places="cardPlaces ?? NO_PLACES"
+                @toggle="emit('toggleCard', $event)"
+            />
         </template>
         <template #moments>
             <component :is="pageComponent(entry.moment!.component)" :entries="turn.marks" />
