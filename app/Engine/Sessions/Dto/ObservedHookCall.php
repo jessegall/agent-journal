@@ -22,6 +22,9 @@ final class ObservedHookCall extends JournalDto
      */
     public const int KEPT_RESPONSE_CHARACTERS_LIMIT = 16_000;
 
+    /**
+     * The field of a hook that holds what the tool gave back.
+     */
     private const string TOOL_RESPONSE = 'tool_response';
 
     public function __construct(
