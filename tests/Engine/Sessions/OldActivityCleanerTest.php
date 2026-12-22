@@ -68,6 +68,39 @@ final class OldActivityCleanerTest extends EngineTestCase
         $this->assertEqualsCanonicalizing([$goingOn, $newest], $kept);
     }
 
+    public function test_a_run_that_goes_on_loses_old_steps_of_earlier_turns_and_keeps_its_turn_and_subagent_steps(): void
+    {
+        $this->actor();
+        $this->dispatch(new UpdateSettingCommand(OldActivityCleaner::KEPT_HOOK_CALLS, 1));
+
+        $runId = $this->runWithCommand('terminal');
+
+        foreach (['subagent', 'earlier', 'now'] as $token) {
+            $call = new HookCall(
+                'PreToolUse',
+                [],
+                ToolType::Shell,
+                toolName: new Some('Bash'),
+                shellCall: new Some(ShellCall::requested("call-{$token}", "echo {$token}")),
+            );
+
+            $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+        }
+
+        $calls = DB::table('driver_run_hook_calls')->orderBy('number');
+        $ids = $calls->pluck('id')->all();
+
+        $earlierTurn = ['turn_id' => '01JTURNAAAAAAAAAAAAAAAAAAA'];
+
+        DB::table('driver_run_hook_calls')->whereIn('id', array_slice($ids, 0, 3))->update($earlierTurn);
+        DB::table('driver_run_hook_calls')->where('id', $ids[1])->update(['native_subagent_key' => 'child']);
+        DB::table('driver_run_hook_calls')->where('id', $ids[3])->update(['turn_id' => '01JTURNBBBBBBBBBBBBBBBBBBB']);
+
+        $this->app->make(OldActivityCleaner::class)();
+
+        $this->assertSame([$ids[1], $ids[3]], DB::table('driver_run_hook_calls')->orderBy('number')->pluck('id')->all());
+    }
+
     /**
      * A run in which the agent ran one command.
      */

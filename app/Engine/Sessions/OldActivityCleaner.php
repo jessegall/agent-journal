@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 /**
  * Deletes what agents did longer ago than a user wants to keep: each step of their tools, the changes in files and the
  * commands with their output, and the steps beyond the newest ones a user keeps. The runs themselves stay, as do all
- * messages and records, and nothing goes of a run that still goes on.
+ * messages and records, and of a run that still goes on only what its states never read back goes.
  */
 final readonly class OldActivityCleaner
 {
@@ -40,6 +40,13 @@ final readonly class OldActivityCleaner
      * The steps kept unless a user says otherwise.
      */
     public const int KEPT_HOOK_CALLS_DEFAULT = 1000;
+
+    /**
+     * Holds a call of a run outside the turn of the run's newest call.
+     */
+    private const string NOT_IN_CURRENT_TURN = 'driver_run_hook_calls.turn_id is distinct from (select newest.turn_id from'
+        .' driver_run_hook_calls newest where newest.driver_run_id = driver_run_hook_calls.driver_run_id'
+        .' order by newest.number desc limit 1)';
 
     /**
      * How many rows go at once, so none of the tables is held for long.
@@ -98,6 +105,15 @@ final readonly class OldActivityCleaner
 
         self::deleteParts(static fn (): Builder => DriverRunHookCall::queryUnder(DriverRun::query()->where('is_ended', true))
             ->where('id', '<=', $firstGone));
+
+        // A terminal's run goes on for its whole session; what its states read back stays: the turn it is in, the calls
+        // that started or answered a subagent, and those the journal refused.
+        self::deleteParts(static fn (): Builder => DriverRunHookCall::queryUnder(DriverRun::query()->where('is_ended', false))
+            ->where('id', '<=', $firstGone)
+            ->whereNull('native_subagent_key')
+            ->whereNull('dispatched_subagent_key')
+            ->whereNull('refusal')
+            ->whereRaw(self::NOT_IN_CURRENT_TURN));
     }
 
     /**
