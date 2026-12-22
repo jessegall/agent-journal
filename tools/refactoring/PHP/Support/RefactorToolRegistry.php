@@ -100,6 +100,7 @@ use Tools\Refactoring\PHP\Tools\Domains\ToolDataWriter;
 use Tools\Refactoring\PHP\Tools\Domains\UnusedCommandPropertyRemover;
 use Tools\Refactoring\PHP\Tools\Edits\AddDocumentTag;
 use Tools\Refactoring\PHP\Tools\Edits\CallReplacer;
+use Tools\Refactoring\PHP\Tools\Edits\CommentTextWriter;
 use Tools\Refactoring\PHP\Tools\Edits\ConstructorParameterDropper;
 use Tools\Refactoring\PHP\Tools\Edits\EnumCaseReplacer;
 use Tools\Refactoring\PHP\Tools\Edits\JournalReferenceRemover;
@@ -354,6 +355,7 @@ final class RefactorToolRegistry
         'remove-attribute' => RemoveAttribute::class,
         'add-doc-tag' => AddDocumentTag::class,
         'remove-doc-tag' => RemoveDocumentTag::class,
+        'comment-texts' => CommentTextWriter::class,
         'remove-interface' => RemoveInterface::class,
         'replace-enum-cases' => EnumCaseReplacer::class,
         'replace-calls' => CallReplacer::class,
