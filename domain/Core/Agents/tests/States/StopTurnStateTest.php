@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -20,6 +21,8 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\States\StopTurnState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Override;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -27,6 +30,17 @@ use Tests\Support\EngineTestCase;
 final class StopTurnStateTest extends EngineTestCase
 {
     use SeedsAccounts;
+
+    /**
+     * Ends a stopped run's processes against the suite's Docker, as no Docker is at hand in a test.
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->app->instance(DockerService::class, new SeenDocker());
+    }
 
     public function test_a_stopped_turn_ends_at_its_next_tool_call_once(): void
     {

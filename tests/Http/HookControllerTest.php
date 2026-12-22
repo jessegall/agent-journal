@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -30,6 +31,7 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Router;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -290,6 +292,7 @@ final class HookControllerTest extends EngineTestCase
 
     public function test_a_shell_command_requested_after_its_run_was_stopped_starts_nothing_while_another_run_goes_on(): void
     {
+        $this->app->instance(DockerService::class, new SeenDocker());
         $actorId = $this->actor()->actorId();
 
         $stopped = $this->dispatch(
