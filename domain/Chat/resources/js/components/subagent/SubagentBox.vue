@@ -8,20 +8,21 @@ import type { ChatEntryData, SubagentStateData } from "@generated/types/chat";
 import SubagentEarlier from "./SubagentEarlier.vue";
 import SubagentHead from "./SubagentHead.vue";
 import SubagentText from "./SubagentText.vue";
-import { titleBeside } from "./subagentTitle";
 
 /**
- * What an agent and its subagent wrote each other: the messages meanwhile with the newest in full, or the
- * report. How the subagent is doing stands at its start. It hangs on the text of the agent by a branch, so it never looks like an agent in another chat.
+ * What an agent and its subagent wrote each other: the messages meanwhile with the newest in full, or the report. It
+ * hangs on the thread of the agent's texts by a branch: a message runs along it, a report leads back to it.
  */
+
+// ----------[ Types ]----------
+
+type Footer = { icon: IconName; size: number; text: string; look: string };
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     entries: ChatEntryData[];
     state: SubagentStateData | null;
-    title: string | null;
-    isLast: boolean;
 }>();
 
 // ----------[ Computed ]----------
@@ -30,6 +31,7 @@ const entry = computed(() => props.entries.at(-1)!);
 const earlier = computed(() => props.entries.slice(0, -1));
 const message = computed(() => entry.value.subagentMessage!);
 const isReport = computed(() => message.value.type === "report");
+const isQuestion = computed(() => entry.value.requestsAnswer === true);
 
 const spokenName = computed(() => {
     const { type, name, isBySubagent } = message.value;
@@ -40,33 +42,56 @@ const spokenName = computed(() => {
     return translate("chat.frontend.list.subagent.message_to", { name });
 });
 
-const footer = computed((): { icon: IconName; text: string; look: string } => {
-    if (message.value.changes) return { icon: "tick", text: message.value.changes, look: "[&_svg]:text-tone-good" };
+const footer = computed((): Footer | null => {
+    if (isQuestion.value) return null;
 
-    if (props.state?.status === "starting" && !message.value.isBySubagent) {
-        return { icon: "clock", text: translate("chat.frontend.list.subagent.delivered"), look: "" };
+    if (message.value.changes) {
+        return { icon: "tick", size: 13, text: message.value.changes, look: "[&_svg]:text-tone-good" };
     }
 
-    return { icon: "tick", text: translate("chat.frontend.list.subagent.read"), look: "" };
+    if (props.state?.status === "starting" && !message.value.isBySubagent) {
+        return { icon: "clock", size: 12, text: translate("chat.frontend.list.subagent.delivered"), look: "" };
+    }
+
+    return { icon: "tick", size: 13, text: translate("chat.frontend.list.subagent.read"), look: "" };
 });
 </script>
 
 <template>
     <article
-        class="subagent-box relative ml-4.5 w-[calc(100%-18px)] max-w-120 rounded-card border border-border-2 bg-bg px-3 pt-[9px] pb-2 text-text-2 @min-[520px]:ml-6 @min-[520px]:w-[calc(100%-24px)]"
-        :class="[`subagent-box-${message.type}`, { 'subagent-box-last': isLast }]"
+        class="subagent-box relative ml-4.5 w-[calc(100%-18px)] max-w-120 rounded-[10px] border bg-bg px-3 pt-[9px] pb-2 text-text-2 @min-[400px]:ml-6 @min-[400px]:w-[calc(100%-24px)]"
+        :class="[
+            isReport ? 'subagent-box-report border-border-3' : 'subagent-box-message border-border-2',
+            { 'subagent-box-question': isQuestion },
+        ]"
         :aria-label="spokenName"
         data-subagent-box
         :data-type="message.type"
     >
-        <SubagentHead :entry="entry" :title="titleBeside(message.name, title)" />
-        <h4 v-if="isReport" class="mt-1.5 text-field font-semibold text-text">
+        <SubagentHead :entry="entry" />
+        <h4 v-if="isReport" class="mt-1.5 text-body leading-[1.4] font-semibold text-text">
             {{ translate("chat.frontend.list.subagent.report") }}
         </h4>
         <SubagentEarlier v-if="earlier.length > 0" :entries="earlier" />
-        <SubagentText v-if="entry.text" :key="entry.id" :entry="entry" />
+        <SubagentText
+            v-if="entry.text"
+            :key="entry.id"
+            :class="{ 'text-text': isReport || isQuestion }"
+            :entry="entry"
+        />
         <footer class="mt-1 flex min-h-6 items-center gap-2 text-small text-text-3">
-            <IconText :icon="footer.icon" :size="13" :text="footer.text" :class="footer.look" data-subagent-footer />
+            <IconText
+                v-if="footer"
+                :icon="footer.icon"
+                :size="footer.size"
+                :text="footer.text"
+                :class="footer.look"
+                data-subagent-footer
+            />
+            <span v-else class="inline-flex min-w-0 items-center gap-1.5 text-text-2" data-subagent-footer>
+                <i class="size-1.5 flex-none rounded-full bg-tone-warn motion-safe:animate-pulse" />
+                {{ translate("chat.frontend.list.message.answer_requested") }}
+            </span>
             <Link
                 :href="entry.href!"
                 preserve-scroll
@@ -87,10 +112,14 @@ const footer = computed((): { icon: IconName; text: string; look: string } => {
     --branch: 13px;
 }
 
-@container (min-width: 520px) {
+@container (min-width: 400px) {
     .subagent-box {
         --branch: 17px;
     }
+}
+
+.subagent-box-question {
+    border-color: color-mix(in srgb, var(--tone-warn) 45%, var(--line));
 }
 
 .subagent-box::before,
@@ -103,40 +132,22 @@ const footer = computed((): { icon: IconName; text: string; look: string } => {
     pointer-events: none;
 }
 
-.subagent-box-message::before,
-.subagent-box-job::before {
-    top: -14px;
-    bottom: -14px;
+.subagent-box-message::before {
+    top: -9px;
+    bottom: -9px;
     border-left-width: 1.5px;
 }
 
-.subagent-box-message::after,
-.subagent-box-job::after {
+.subagent-box-message::after {
     top: 17px;
     border-top-width: 1.5px;
-}
-
-.subagent-box-message.subagent-box-last::before {
-    bottom: calc(100% - 17px);
 }
 
 .subagent-box-report::before {
     top: 17px;
-    bottom: -14px;
+    bottom: -11px;
     border-top-width: 1.5px;
     border-left-width: 1.5px;
     border-top-left-radius: 9px;
-}
-
-.subagent-box-report.subagent-box-last::before {
-    top: -14px;
-    bottom: calc(100% - 17px);
-    border-top-width: 0;
-    border-top-left-radius: 0;
-}
-
-.subagent-box-report.subagent-box-last::after {
-    top: 17px;
-    border-top-width: 1.5px;
 }
 </style>
