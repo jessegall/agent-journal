@@ -75,6 +75,11 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string SUBAGENT_WORKTREE_PATTERN = '#\A(.*/)?\.claude/worktrees/agent-(?<child>[^/]+)/(?<path>.+)\z#';
 
     /**
+     * What Claude calls the id of the tool call in a request to a tool of the journal.
+     */
+    private const string TOOL_CALL_META = 'claudecode/toolUseId';
+
+    /**
      * Claude's tools by what they do; Bash may read or write.
      */
     protected const array TOOL_TYPES = [
@@ -174,6 +179,15 @@ final readonly class HookProtocol extends JsonHookProtocol
         }
 
         return new Some($match['child']);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toolCallIdOf(array $meta): Option
+    {
+        return Option::fromValue($meta[self::TOOL_CALL_META] ?? null)->filter(is_string(...));
     }
 
     /**

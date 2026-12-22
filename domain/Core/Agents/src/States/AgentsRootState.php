@@ -222,7 +222,8 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Tells the agent that a process it started ended, and starts it again for that when it is idle.
+     * Tells the agent that a process it started ended, and starts it again for that when it is idle; one of a native
+     * child of it is the child's own to follow.
      *
      * @param  BackgroundProcessEnded  $event
      * @return Generator<mixed, ReplyToNotice>
@@ -230,7 +231,7 @@ final class AgentsRootState extends ActorState
     #[ForActor('actorId')]
     public function onBackgroundProcessEnded(BackgroundProcessEnded $event): Generator
     {
-        if ($event->actorId !== $this->actorId) {
+        if ($event->actorId !== $this->actorId || $event->isOfSubagent) {
             return;
         }
 

@@ -54,6 +54,7 @@ use Override;
  * @property class-string<Driver> $driver
  * @property ClearableOption<string> $started_at
  * @property int $queue_order
+ * @property ClearableOption<string> $native_subagent_key
  * @property-read DriverRun $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
@@ -117,6 +118,7 @@ final class Process extends RootModel
             'name' => ClearableOption::class,
             'exit_code' => ClearableOption::class,
             'working_folder' => ClearableOption::class,
+            'native_subagent_key' => ClearableOption::class,
             'driver' => DriverCast::class,
         ];
     }
@@ -140,11 +142,18 @@ final class Process extends RootModel
 
     /**
      * Creates a process that runs beside the agent's turns; its own id stands in for the tool call a shell command has.
+     *
+     * @param  Actor  $actor
+     * @param  DriverRun  $run
+     * @param  ProcessReadiness  $readiness
+     * @param  Option<string>  $nativeSubagentKey  the native child that started it; none for the agent itself
+     * @param  CreateBackgroundProcessData  $data
      */
     public static function createInBackground(
         Actor $actor,
         DriverRun $run,
         ProcessReadiness $readiness,
+        Option $nativeSubagentKey,
         CreateBackgroundProcessData $data,
     ): self {
         self::assertStartableIn($actor, $run, $readiness);
@@ -155,6 +164,7 @@ final class Process extends RootModel
 
         $process->id = $process->newUniqueId();
         $process->tool_call_id = $process->id;
+        $process->native_subagent_key = $nativeSubagentKey;
         $process->status = ProcessStatus::Queued;
         $process->queue_order = (int) self::query()->queuedInBackground()->max('queue_order') + 1;
 
@@ -335,6 +345,7 @@ final class Process extends RootModel
                 $this->actor_id,
                 $this->run->subject,
                 $name,
+                $this->native_subagent_key->isDefined(),
                 Option::fromValue($this->exit_code->getOrElse(null)),
             ));
         }

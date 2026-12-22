@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Engine\Bus\Command;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
@@ -29,5 +33,14 @@ final class StartProcessTool extends CommandTool
                 ->description(__('core.mcp.tools.start_process.command.description'))
                 ->required(),
         ];
+    }
+
+    /**
+     * The command with what the request says about itself, so a process of a native child is known as its own.
+     */
+    #[Override]
+    protected function commandFor(Request $request): Command
+    {
+        return new CreateBackgroundProcessCommand(CreateBackgroundProcessData::from($request), Option::fromValue($request->meta()));
     }
 }

@@ -12,6 +12,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
@@ -172,6 +173,43 @@ final class AgentsRootStateTest extends EngineTestCase
 
         Queue::assertPushed(ReplyToNotice::class, static fn (ReplyToNotice $job): bool => $job->notice
             === __('agents.prompts.process_stopped', ['name' => 'the server', 'process' => $server->id]));
+    }
+
+    public function test_only_the_end_of_a_process_of_its_own_is_told_to_an_agent_and_not_one_of_a_native_child(): void
+    {
+        Queue::fake([ReplyToNotice::class]);
+
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('start')->andReturnTrue();
+
+        $agent = $this->agentActor();
+
+        $this->toolRequestOf($agent->actorId());
+
+        $run = $this->workInRun($agent, '01JBBBBBBBBBBBBBBBBBBBBBBB');
+
+        foreach (['own' => [], 'of the child' => ['agent_id' => 'a63b']] as $name => $child) {
+            $payload = ['session_id' => 'one', 'tool_use_id' => $name, ...$child];
+            $call = new HookCall('PreToolUse', $payload, ToolType::Other, toolName: new Some('processes_start'));
+
+            $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
+
+            $data = CreateBackgroundProcessData::new($name, 'npm test');
+            $command = new CreateBackgroundProcessCommand($data, new Some(['claudecode/toolUseId' => $name]));
+            $process = $this->asActor($agent, fn () => $this->dispatch($command));
+
+            $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(exitCode: 0)));
+        }
+
+        $this->assertSame(1, Queue::pushed(ReplyToNotice::class)->count());
+
+        Queue::assertPushed(
+            ReplyToNotice::class,
+            static fn (ReplyToNotice $job): bool => str_contains($job->notice, '"own"'),
+        );
     }
 
     public function test_an_answer_with_the_reply_command_to_a_message_already_replied_to_is_noticed_at_the_next_tool(): void

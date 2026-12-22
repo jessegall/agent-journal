@@ -927,6 +927,18 @@ final class DriverRun extends RootModel
         return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_subagent_key);
     }
 
+    /**
+     * The key of the native child that sent the request to the journal's tools, from what the request says about itself;
+     * none for a request of the agent itself.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return Option<string>
+     */
+    public function subagentKeyOfRequest(array $meta): Option
+    {
+        return $this->hooks()->toolCallIdOf($meta)->flatMap($this->callingSubagentKeyOf(...));
+    }
+
     // ----------[ Asserts ]----------
 
     /**
