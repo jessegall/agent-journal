@@ -47,4 +47,19 @@ final class BusOutboxTest extends TestDomainTestCase
         $this->assertSame(['box-1'], $received);
         $this->assertSame(0, DB::table('bus_outbox')->count());
     }
+
+    public function test_a_stored_form_that_can_never_be_a_message_again_is_let_go_of(): void
+    {
+        $this->actor();
+
+        DB::table('bus_outbox')->insert([
+            'id' => '01JBROKENAAAAAAAAAAAAAAAAA',
+            'message' => 'O:37:"App\\Engine\\Sessions\\Events\\HookCalled":22:{s:5:"run',
+            'created_at' => now()->subMinutes(5),
+        ]);
+
+        $this->app->call($this->app->make(LeftMessageSender::class)(...));
+
+        $this->assertSame(0, DB::table('bus_outbox')->count());
+    }
 }

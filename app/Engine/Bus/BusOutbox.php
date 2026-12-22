@@ -83,8 +83,12 @@ final readonly class BusOutbox
             ->pluck('message', 'id');
 
         foreach ($left as $id => $stored) {
+            $message = self::restored((string) $stored);
+
             try {
-                $send(unserialize((string) $stored));
+                foreach ($message as $restored) {
+                    $send($restored);
+                }
             } catch (Throwable $failure) {
                 report($failure);
 
@@ -96,7 +100,21 @@ final readonly class BusOutbox
     }
 
     /**
-     * The message as it is stored; none for one only for the screen, or one that cannot be stored.
+     * The message the stored form holds; none for a form that can never be a message again, which is let go of.
+     *
+     * @return list<BusMessage>
+     */
+    private static function restored(string $stored): array
+    {
+        $serialized = base64_decode($stored, true);
+        $message = $serialized === false ? false : @unserialize($serialized);
+
+        return $message instanceof BusMessage ? [$message] : [];
+    }
+
+    /**
+     * The message as it is stored, its serialized form in base64 so no byte of it is lost; none for one only for the
+     * screen, or one that cannot be stored.
      *
      * @param  BusMessage  $message
      * @return list<string>
@@ -108,7 +126,7 @@ final readonly class BusOutbox
         }
 
         try {
-            return [serialize($message)];
+            return [base64_encode(serialize($message))];
         } catch (Throwable) {
             return [];
         }
