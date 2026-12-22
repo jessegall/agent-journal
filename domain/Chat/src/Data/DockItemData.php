@@ -15,11 +15,12 @@ use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A card docked above a chat's message box: its record's card, whether the user keeps it there, whether it is done, and
- * its pin and close actions. A failed card and a kept one are never done.
+ * its pin and close actions, with its place in the chat where it has one. A failed card and a kept one are never done.
  */
 #[TypeScript]
 final class DockItemData extends JournalData
@@ -32,6 +33,7 @@ final class DockItemData extends JournalData
         public readonly PageActionData $pin,
         public readonly PageActionData $close,
         public readonly string $fromLabel,
+        public readonly DockItemPlaceData|Optional $place = new Optional(),
     ) {}
 
     /**
@@ -50,6 +52,14 @@ final class DockItemData extends JournalData
             $actions->close,
             __('chat.dock.from_label', ['chat' => $chat->label]),
         );
+    }
+
+    /**
+     * The same item with the place its card has in the chat itself.
+     */
+    public function withPlace(DockItemPlaceData $place): self
+    {
+        return clone ($this, ['place' => $place]);
     }
 
     /**

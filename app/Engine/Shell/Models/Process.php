@@ -170,7 +170,7 @@ final class Process extends RootModel
 
         $process->saveIn($actor, $run);
 
-        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id));
+        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfSubagent()));
 
         return $process;
     }
@@ -222,7 +222,7 @@ final class Process extends RootModel
 
         $this->save();
 
-        $this->raise(new BackgroundProcessCreated($this->id, $this->actor_id));
+        $this->raise(new BackgroundProcessCreated($this->id, $this->actor_id, $this->isOfSubagent()));
     }
 
     /**
@@ -259,6 +259,14 @@ final class Process extends RootModel
     public function worksInAgentContainer(): bool
     {
         return $this->getRun()->worksInAgentContainer();
+    }
+
+    /**
+     * Whether a native child of the agent started the process.
+     */
+    public function isOfSubagent(): bool
+    {
+        return $this->native_subagent_key->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -345,7 +353,7 @@ final class Process extends RootModel
                 $this->actor_id,
                 $this->run->subject,
                 $name,
-                $this->native_subagent_key->isDefined(),
+                $this->isOfSubagent(),
                 Option::fromValue($this->exit_code->getOrElse(null)),
             ));
         }
@@ -365,7 +373,9 @@ final class Process extends RootModel
 
         $this->save();
 
-        $this->raise(new ProcessCreated($this->id, $this->actor_id));
+        $isInBackground = $this->name->isDefined();
+
+        $this->raise(new ProcessCreated($this->id, $this->actor_id, $isInBackground, $this->isOfSubagent()));
     }
 
     // ----------[ Scopes ]----------

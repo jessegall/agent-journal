@@ -29,6 +29,11 @@ use Override;
 #[CardOf(Process::class, CommandCardData::class, showsOnlyWhereMarked: true)]
 final readonly class CommandCard extends RecordCard
 {
+    /**
+     * How many lines of its output a card shows at most.
+     */
+    private const int LINES_LIMIT = 100;
+
     public function __construct(private ProcessReader $processes) {}
 
     /**
@@ -81,7 +86,7 @@ final readonly class CommandCard extends RecordCard
         $run = Option::fromValue($runsById[$observation->process->runId] ?? null);
         $href = self::panelOf($run);
 
-        return CommandCardData::ofObservation($observation, $href, $now);
+        return CommandCardData::ofObservation($observation->withLastLines(self::LINES_LIMIT), $href, $now);
     }
 
     /**

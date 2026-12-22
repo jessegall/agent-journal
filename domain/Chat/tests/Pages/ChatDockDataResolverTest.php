@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Models\Process;
+use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
+use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
+use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -80,6 +85,24 @@ final class ChatDockDataResolverTest extends EngineTestCase
                 'dock.items.5.card.href',
                 static fn (string $href): bool => str_starts_with($href, url("/chats/{$chatId}/tasks/")),
             ));
+    }
+
+    public function test_a_docked_command_says_where_its_card_stands_in_the_chat_and_another_card_does_not(): void
+    {
+        $chatId = $this->workingChat();
+        $record = RecordReference::to(Process::class, $this->commandIn($chatId, 'call-1'));
+
+        $this->dispatch(new ShowRecordCommand($chatId, new ImmediateDockable($record)));
+
+        $place = ChatMark::query()->inInbox($chatId)->forRecord($record)->firstOrFail();
+
+        $this->travel(1)->seconds();
+        $this->dockTask($chatId);
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('dock.items.0.place')
+            ->where('dock.items.1.place.entryId', $place->id)
+            ->where('dock.items.1.place.position', ChronologicalPosition::of($place)->toText()));
     }
 
     /**

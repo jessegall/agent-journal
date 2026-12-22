@@ -55,7 +55,7 @@ final class CommandCardData extends RecordCardData
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
 
-        parent::__construct($label, $title, Icon::Terminal, $badge, $status, $href, $body);
+        parent::__construct($label, $title, Icon::Command, $badge, $status, $href, $body, standsInChat: true);
     }
 
     /**

@@ -119,6 +119,7 @@ return [
     'frontend.display.activity_panel.one_line_each' => 'One line each',
     'frontend.display.activity_panel.show' => 'Show',
     'frontend.display.activity_panel.with_input_and_output' => 'With input and output',
+    'frontend.display.done_cards_toggle.count' => ':count finished',
     'frontend.display.file_edit_view.changed_lines' => 'Changed lines',
     'frontend.display.file_edit_view.closed' => 'Closed by default',
     'frontend.display.file_edit_view.files' => 'Files',
@@ -145,7 +146,6 @@ return [
     'frontend.dock.dock_back' => 'Dock back',
     'frontend.dock.output' => 'Output',
     'frontend.dock.docked' => ':count docked',
-    'frontend.dock.finished' => ':count finished',
     'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
     'frontend.dock.resize' => 'Resize',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
@@ -284,14 +284,15 @@ return [
 
     // ----------[ Command Card ]----------
 
-    'command_card.failed_after' => 'Failed after :time',
+    'command_card.failed' => 'Failed · Exit :code · :time',
+    'command_card.finished' => 'Finished · :time',
     'command_card.label' => 'Command',
     'command_card.nothing_printed' => 'No output',
     'command_card.output_when_ended' => 'Output available when finished',
+    'command_card.passed' => 'Passed · :time',
     'command_card.running' => 'Running · :time',
     'command_card.stop' => 'Stop',
-    'command_card.stopped_after' => 'Stopped after :time',
-    'command_card.took' => 'Took :time',
+    'command_card.stopped' => 'Stopped · :time',
 
     // ----------[ Controllers ]----------
 
@@ -571,7 +572,7 @@ return [
     'process_outcome.queued' => 'Queued',
     'process_outcome.running' => 'Running',
     'process_outcome.stopped' => 'Stopped',
-    'process_outcome.success' => 'Success',
+    'process_outcome.success' => 'Passed',
 
     // ----------[ Search Mark ]----------
 

@@ -855,6 +855,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
+readonly standsInChat?: boolean,
 };
 export type ComposerData = {
 readonly keyPattern: string,
@@ -901,9 +902,14 @@ readonly isFinished: boolean,
 readonly pin: PageActionData,
 readonly close: PageActionData,
 readonly fromLabel: string,
+readonly place?: DockItemPlaceData,
 };
 export type DockItemPinData = {
 readonly isPinned: boolean,
+};
+export type DockItemPlaceData = {
+readonly entryId: string,
+readonly position: string,
 };
 export type DockItemResource = {
 readonly id: string,
@@ -1136,6 +1142,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
+readonly standsInChat?: boolean,
 };
 export type RecordCardStatus = 'open' | 'waiting' | 'ended';
 export type RecordCardValueData = {

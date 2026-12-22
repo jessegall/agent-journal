@@ -69,6 +69,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
+readonly standsInChat?: boolean,
 };
 export type DocumentChapterData = {
 readonly chapter: number,
@@ -213,8 +214,8 @@ readonly textVersion: number,
 readonly revisions: DocumentRevisionResource[],
 };
 export type DocumentRevisionPage = {
-versions: unknown | unknown[],
 text?: EditorTextData,
+versions: unknown | unknown[],
 title?: string,
 panels: ChildScreenTabData[],
 quotePanel?: ChildScreenTabData | null,
