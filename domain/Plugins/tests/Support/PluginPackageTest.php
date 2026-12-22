@@ -29,7 +29,7 @@ final class PluginPackageTest extends EngineTestCase
         $this->assertNotSame($digest, $package->digest($disk));
     }
 
-    public function test_a_path_outside_the_folder_a_file_named_twice_a_missing_file_or_an_unknown_permission_is_refused(): void
+    public function test_an_unsafe_path_a_file_named_twice_a_missing_file_or_an_unknown_permission_is_refused(): void
     {
         $disk = new Filesystem();
         $packages = [

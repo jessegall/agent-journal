@@ -35,8 +35,9 @@ final readonly class PluginPackage
     public static function of(string $folder, Filesystem $disk): self
     {
         $manifest = json_decode((string) $disk->get("{$folder}/manifest.json"), true);
-        $files = is_array($manifest) ? array_values(array_filter((array) ($manifest['files'] ?? []), is_string(...))) : [];
-        $permissions = is_array($manifest) ? array_values((array) ($manifest['permissions'] ?? [])) : [];
+        $manifest = is_array($manifest) ? $manifest : [];
+        $files = array_values(array_filter((array) ($manifest['files'] ?? []), is_string(...)));
+        $permissions = array_values((array) ($manifest['permissions'] ?? []));
 
         $seen = [];
 
