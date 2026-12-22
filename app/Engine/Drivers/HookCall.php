@@ -198,6 +198,16 @@ final readonly class HookCall
     }
 
     /**
+     * The id the driver gives the subagent of its own the call is about; none for a call of the agent itself.
+     *
+     * @return Option<string>
+     */
+    public function subagentId(): Option
+    {
+        return self::driverId($this->payload[self::SUBAGENT_ID] ?? null);
+    }
+
+    /**
      * Whether the driver names a subagent of its own in the call.
      */
     private function isAboutSubagent(): bool

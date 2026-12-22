@@ -7,6 +7,8 @@ return [
     'given' => ':from gave you :task. It is yours now: start it with tasks_update when you go on with it, and read it with tasks_read.',
     'given_back' => ':task is yours again, as the work of :from is over. Finish it, give it to somebody else or cancel it.',
     'log_before_edit' => 'First write where :task stands with task_logs_create; then this edit goes through.',
+    'subagent_log_before_edit' => 'Log where your task stands with task_logs_create; then this edit goes through.',
+    'subagent_log_now' => 'You made :count edits without a log: write where your task stands with task_logs_create.',
     'log_now' => 'You made :count edits without a log line: write where :task stands with task_logs_create.',
     'many_in_testing' => 'You have :count tasks in testing. Test them, and complete those you already saw working.',
     'many_started' => 'You have :count started tasks. Do you forget to close some? Complete those that are done, and move those you built to testing.',

@@ -63,9 +63,21 @@ final class TasksRootState extends ActorState
     private const int EDITS_AFTER_ASKING = 10;
 
     /**
+     * The name of the journal tool a task's log line is written with, as a driver ends the name of its call.
+     */
+    private const string LOG_TOOL = 'task_logs_create';
+
+    /**
      * The edits the agent made since the last log line or change of a task of its own.
      */
     public int $edits = 0;
+
+    /**
+     * The edits each subagent the agent's driver runs made since its last log line, by the driver's id of it.
+     *
+     * @var array<string, int>
+     */
+    public array $subagentEdits = [];
 
     /**
      * Whether the agent finished a task and was not handed its next one yet.
@@ -102,9 +114,15 @@ final class TasksRootState extends ActorState
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse>
      */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
     {
+        foreach ($call->subagentId() as $subagentId) {
+            yield from $this->holdSubagentEdit($call, $subagentId);
+
+            return;
+        }
+
         if ($call->toolType->isNot(ToolType::Write) || $this->edits < $this->editsBeforeLog() + self::EDITS_AFTER_ASKING) {
             return;
         }
@@ -123,9 +141,15 @@ final class TasksRootState extends ActorState
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|AtomicCommandBatch>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
+        foreach ($call->subagentId() as $subagentId) {
+            yield from $this->countSubagentEdit($call, $subagentId);
+
+            return;
+        }
+
         // A journal command, such as weighing memories or writing a log, is no work that lets the agent stop.
         if ($call->toolType->isNot(ToolType::Journal)) {
             $this->hasWorkedSinceOpenTaskNudge = true;
@@ -237,6 +261,45 @@ final class TasksRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Holds an edit of the subagent when it was asked for a log line and went on without writing one.
+     *
+     * @return Generator<mixed, StateResponse>
+     */
+    private function holdSubagentEdit(HookCall $call, string $subagentId): Generator
+    {
+        $edits = $this->subagentEdits[$subagentId] ?? 0;
+
+        if ($call->toolType->is(ToolType::Write) && $edits >= $this->editsBeforeLog() + self::EDITS_AFTER_ASKING) {
+            yield StateResponse::deny(__('tasks.prompts.subagent_log_before_edit'));
+        }
+    }
+
+    /**
+     * Counts an edit of the subagent and asks it for a log line after enough of them; its log line starts the count
+     * again.
+     *
+     * @return Generator<mixed, ContextLine>
+     */
+    private function countSubagentEdit(HookCall $call, string $subagentId): Generator
+    {
+        if (str_ends_with($call->toolName->getOrElse(''), self::LOG_TOOL)) {
+            unset($this->subagentEdits[$subagentId]);
+
+            return;
+        }
+
+        if ($call->toolType->isNot(ToolType::Write)) {
+            return;
+        }
+
+        $edits = $this->subagentEdits[$subagentId] = ($this->subagentEdits[$subagentId] ?? 0) + 1;
+
+        if ($edits === $this->editsBeforeLog()) {
+            yield new ContextLine(__('tasks.prompts.subagent_log_now', ['count' => $edits]));
+        }
+    }
 
     /**
      * Asks for a log line on the task in hand, once per count.
