@@ -494,6 +494,8 @@ final class TasksRootState extends ActorState
     }
 
     /**
+     * How many edits an agent makes before it is reminded of a log line.
+     *
      * @return int
      */
     private function editsBeforeLog(): int

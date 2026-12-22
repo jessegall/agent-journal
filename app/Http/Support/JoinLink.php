@@ -38,6 +38,8 @@ final readonly class JoinLink
     }
 
     /**
+     * The signed address of the route for the user, which ends after some days.
+     *
      * @param  string  $route
      * @param  User  $user
      * @return string

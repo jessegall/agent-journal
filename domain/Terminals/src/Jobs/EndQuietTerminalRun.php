@@ -26,6 +26,9 @@ final class EndQuietTerminalRun implements BusMessage, ShouldQueue
      */
     private const int ROUND_LIMIT = 100;
 
+    /**
+     * Ends the run of each connected terminal that went quiet, in one round.
+     */
     public function handle(CommandBus $commands): void
     {
         $chatIds = TerminalChat::query()

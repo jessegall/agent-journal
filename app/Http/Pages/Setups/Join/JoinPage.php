@@ -103,6 +103,8 @@ final class JoinPage extends SetupStepPageLayout
     }
 
     /**
+     * The user the address of the page is for.
+     *
      * @return User
      */
     private function user(): User

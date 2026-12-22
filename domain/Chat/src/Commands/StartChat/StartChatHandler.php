@@ -93,6 +93,8 @@ final readonly class StartChatHandler extends CommandHandler
     }
 
     /**
+     * The command that creates the chat, with the agent's own model and effort where none was chosen.
+     *
      * @param  AgentContract  $agent
      * @param  Account  $account
      * @param  StartChatData  $data

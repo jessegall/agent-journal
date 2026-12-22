@@ -209,6 +209,8 @@ final readonly class KeptDriverLauncher
     }
 
     /**
+     * The socket on which the kept driver is reached.
+     *
      * @param  string  $actorId
      * @param  KeptDriverData  $driver
      * @return UnixSocket
@@ -219,6 +221,8 @@ final readonly class KeptDriverLauncher
     }
 
     /**
+     * The folder of the kept driver among those its container shares.
+     *
      * @param  string  $actorId
      * @param  KeptDriverData  $driver
      * @return string

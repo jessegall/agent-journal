@@ -11,6 +11,11 @@ use App\Http\Data\RequestActorData;
 /** Describes an actor of a type the source knows. */
 interface RequestActorSource
 {
-    /** @return Option<RequestActorData> */
+    /**
+     * What a request shows of the actor; none for an actor of another type.
+     *
+     * @param  Actor  $actor
+     * @return Option<RequestActorData>
+     */
     public function describe(Actor $actor): Option;
 }

@@ -105,6 +105,8 @@ final readonly class ServedRequestRecorder
     }
 
     /**
+     * What is recorded of the request and its response, with how long it took.
+     *
      * @param  Request  $request
      * @param  HttpFoundation\Response  $response
      * @param  float  $startedAt

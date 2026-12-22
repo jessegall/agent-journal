@@ -56,6 +56,8 @@ final readonly class AgentChoice
     }
 
     /**
+     * The names of the models the driver offers.
+     *
      * @param  AccountProvider  $driver
      * @return list<string>
      */

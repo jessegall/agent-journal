@@ -65,6 +65,8 @@ final readonly class BoxAgentMessage
     }
 
     /**
+     * Starts a box for the message in the chat, unless its newest box can still take it.
+     *
      * @param  string  $chatId
      * @param  Actor  $agent
      * @param  MessageCreated  $created
@@ -129,6 +131,8 @@ final readonly class BoxAgentMessage
     }
 
     /**
+     * The chat that holds the agent's newest box for the inbox; none when no chat has one.
+     *
      * @param  Actor  $agent
      * @param  string  $inboxId
      * @return Option<string>
@@ -144,6 +148,8 @@ final readonly class BoxAgentMessage
     }
 
     /**
+     * Whether one of the actors is a user.
+     *
      * @param  list<string>  $actorIds
      * @return bool
      */
