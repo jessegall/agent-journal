@@ -7,6 +7,7 @@ namespace Tests\Engine\Fixtures;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\CommandRequestReceiver;
 use App\Engine\States\StateResponse;
@@ -67,5 +68,17 @@ final class BoxRootState extends ActorState implements CommandRequestReceiver
         if ($this->boxesSeen === 2) {
             yield new BoxValidationState();
         }
+    }
+
+    /**
+     * Starts packing for the actor who signed, the only one whose stack hears it.
+     *
+     * @param  BoxSigned  $event
+     * @return Generator<mixed, BoxPackingState>
+     */
+    #[ForActor('signerId')]
+    public function onBoxSigned(BoxSigned $event): Generator
+    {
+        yield new BoxPackingState();
     }
 }

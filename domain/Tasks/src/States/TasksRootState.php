@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
@@ -192,6 +193,7 @@ final class TasksRootState extends ActorState
      * @param  TaskLogCreated  $event
      * @return list<never>
      */
+    #[ForActor('holderId')]
     public function onTaskLogCreated(TaskLogCreated $event): array
     {
         if ($this->isOwn($event->holderId)) {
@@ -207,6 +209,7 @@ final class TasksRootState extends ActorState
      * @param  TaskUpdated  $event
      * @return list<never>
      */
+    #[ForActor('holderId')]
     public function onTaskUpdated(TaskUpdated $event): array
     {
         if ($this->isOwn($event->holderId)) {
@@ -223,6 +226,7 @@ final class TasksRootState extends ActorState
      * @param  TaskEnded  $event
      * @return list<never>
      */
+    #[ForActor('holderId')]
     public function onTaskEnded(TaskEnded $event): array
     {
         if ($this->isOwn($event->holderId)) {

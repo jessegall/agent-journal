@@ -7,6 +7,7 @@ namespace App\Engine\States\Listeners;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\Option;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\StateBuilder;
@@ -31,19 +32,56 @@ final readonly class DeliverEventToStateStack
      */
     public function handle(BusMessage $event): void
     {
-        $listeners = [...$this->types->stateNamesListeningTo($event::class), ...$this->anyEventNamesWaitingFor($event)];
-
-        if ($listeners === []) {
-            return;
-        }
-
-        $actorIds = ActorFrame::query()->forTypes($listeners)->distinct()->pluck('actor_id');
-
-        foreach ($actorIds as $actorId) {
+        foreach ($this->actorIdsFor($event) as $actorId) {
             $command = new ListenEventCommand($actorId, $event);
 
             $this->current->actingAs($actorId, fn (): mixed => $this->commands->dispatch($command));
         }
+    }
+
+    /**
+     * The actors whose stacks hear the event: every one holding a state that hears it from anyone, and for a state that
+     * acts only for the actors the event names, only those, when they hold it.
+     *
+     * @return list<string>
+     */
+    private function actorIdsFor(BusMessage $event): array
+    {
+        $unbound = [...$this->types->unboundListenersOf($event::class), ...$this->anyEventNamesWaitingFor($event)];
+        $actorIds = [];
+
+        if ($unbound !== []) {
+            $actorIds = ActorFrame::query()->forTypes($unbound)->distinct()->pluck('actor_id')->all();
+        }
+
+        foreach ($this->types->boundListenersOf($event::class) as $name => $properties) {
+            $named = self::actorIdsNamedIn($event, $properties);
+
+            if ($named !== []) {
+                $holders = ActorFrame::query()->forTypes([$name])->whereIn('actor_id', $named)->distinct()->pluck('actor_id');
+                $actorIds = [...$actorIds, ...$holders->all()];
+            }
+        }
+
+        return array_values(array_unique($actorIds));
+    }
+
+    /**
+     * The actors the event names in the properties, whether a property holds an id or an optional one.
+     *
+     * @param  list<string>  $properties
+     * @return list<string>
+     */
+    private static function actorIdsNamedIn(BusMessage $event, array $properties): array
+    {
+        $actorIds = [];
+
+        foreach ($properties as $property) {
+            $value = $event->{$property};
+            $actorIds = [...$actorIds, ...($value instanceof Option ? iterator_to_array($value, false) : [$value])];
+        }
+
+        return array_values(array_unique($actorIds));
     }
 
     /**

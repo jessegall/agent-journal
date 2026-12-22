@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
@@ -74,6 +75,7 @@ final class ProfileRootState extends ActorState
      * @param  FileChangesRecorded  $event
      * @return Generator<mixed, ActorState>
      */
+    #[ForActor('actorId')]
     public function onFileChangesRecorded(FileChangesRecorded $event): Generator
     {
         if ($event->actorId === $this->actorId) {

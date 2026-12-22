@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
@@ -147,6 +148,7 @@ final class AgentsRootState extends ActorState
      * @param  AgentNoticeHeld  $event
      * @return Generator<mixed, ActorState>
      */
+    #[ForActor('actorId')]
     public function onAgentNoticeHeld(AgentNoticeHeld $event): Generator
     {
         if ($event->actorId === $this->actorId) {
@@ -167,6 +169,7 @@ final class AgentsRootState extends ActorState
      * @param  TaggedReplyDropped  $event
      * @return Generator<mixed, ActorState>
      */
+    #[ForActor('writerId')]
     public function onTaggedReplyDropped(TaggedReplyDropped $event): Generator
     {
         if ($event->writerId === $this->actorId) {
@@ -184,6 +187,7 @@ final class AgentsRootState extends ActorState
      * @param  DriverRunStopRequested  $event
      * @return Generator<mixed, ActorState>
      */
+    #[ForActor('actorId')]
     public function onDriverRunStopRequested(DriverRunStopRequested $event): Generator
     {
         if ($event->actorId === $this->actorId) {
@@ -197,6 +201,7 @@ final class AgentsRootState extends ActorState
      * @param  AgentWaitStarted  $event
      * @return Generator<mixed, ActorState>
      */
+    #[ForActor('actorId')]
     public function onAgentWaitStarted(AgentWaitStarted $event): Generator
     {
         $isAnotherActor = $event->actorId !== $this->actorId;
@@ -219,6 +224,7 @@ final class AgentsRootState extends ActorState
      * @param  BackgroundProcessEnded  $event
      * @return Generator<mixed, ReplyToNotice>
      */
+    #[ForActor('actorId')]
     public function onBackgroundProcessEnded(BackgroundProcessEnded $event): Generator
     {
         if ($event->actorId !== $this->actorId) {

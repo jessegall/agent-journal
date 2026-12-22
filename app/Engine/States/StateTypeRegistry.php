@@ -10,11 +10,13 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Exceptions\StateRefused;
@@ -39,6 +41,13 @@ final class StateTypeRegistry
      * @var array<class-string, list<string>>
      */
     private array $listeners = [];
+
+    /**
+     * The states that act on each event read so far only for the actors it names, with the properties naming them.
+     *
+     * @var array<class-string, array<string, list<string>>>
+     */
+    private array $boundListeners = [];
 
     public function __construct(private readonly Journal $journal, private readonly ReflectorFactory $reflectors) {}
 
@@ -127,6 +136,29 @@ final class StateTypeRegistry
     public function stateNamesListeningTo(string $event): array
     {
         return $this->listeners[$event] ??= $this->listenersOf($event);
+    }
+
+    /**
+     * The states that hear the event from any actor, by name.
+     *
+     * @param  class-string  $event
+     * @return list<string>
+     */
+    public function unboundListenersOf(string $event): array
+    {
+        return array_values(array_diff($this->stateNamesListeningTo($event), array_keys($this->boundListenersOf($event))));
+    }
+
+    /**
+     * The states that act on the event only for the actors it names, by name, each with the properties of the event
+     * that name those actors.
+     *
+     * @param  class-string  $event
+     * @return array<string, list<string>>
+     */
+    public function boundListenersOf(string $event): array
+    {
+        return $this->boundListeners[$event] ??= $this->boundListenersFor($event);
     }
 
     /**
@@ -252,6 +284,56 @@ final class StateTypeRegistry
 
     /**
      * The names of the states that handle the event, worked out anew.
+     *
+     * @param  class-string  $event
+     * @return list<string>
+     */
+    private function boundListenersFor(string $event): array
+    {
+        $bound = [];
+
+        foreach ($this->states()->names() as $class) {
+            foreach (self::actorPropertiesOf($class, $event) as $properties) {
+                $bound[self::nameOfClass($class)] = $properties;
+            }
+        }
+
+        return $bound;
+    }
+
+    /**
+     * The properties of the event that name the actors the state acts for; none when one of its methods for the event
+     * hears it from any actor, or when it has no method for it.
+     *
+     * @param  class-string<ActorState>  $class
+     * @param  class-string  $event
+     * @return Option<list<string>>
+     */
+    private static function actorPropertiesOf(string $class, string $event): Option
+    {
+        $properties = [];
+
+        foreach (Reflector::of($class)->methods() as $method) {
+            $handled = array_filter(self::eventOf($method), static fn (string $type): bool => Reflector::matchesType($event, $type));
+
+            if ($handled === []) {
+                continue;
+            }
+
+            $attribute = $method->findAttribute(ForActor::class);
+
+            if ($attribute->isEmpty()) {
+                return None::create();
+            }
+
+            $properties[] = $attribute->get()->property;
+        }
+
+        return Option::when($properties !== [], static fn (): array => $properties);
+    }
+
+    /**
+     * The names of the states that handle the event.
      *
      * @param  class-string  $event
      * @return list<string>

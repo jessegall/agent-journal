@@ -10,6 +10,7 @@ use App\Engine\States\Listeners\DeliverEventToStateStack;
 use App\Engine\States\Listeners\RootStatePusher;
 use App\Engine\States\Models\ActorFrame;
 use Tests\Engine\Fixtures\BoxPackingState;
+use Tests\Engine\Fixtures\BoxSigned;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\ListenerTest;
@@ -26,6 +27,28 @@ final class DeliverEventToStateStackTest extends TestDomainTestCase
         $this->assertContains('boxes.packing', $this->stackTypes($actorId));
     }
 
+    public function test_an_event_for_one_actor_reaches_only_that_actors_stack(): void
+    {
+        $signerId = $this->rootedActorId();
+        $otherId = $this->rootedActorId();
+
+        $this->app->make(DeliverEventToStateStack::class)->handle(new BoxSigned($signerId));
+
+        $this->assertContains('boxes.packing', $this->stackTypes($signerId));
+        $this->assertSame(['boxes.root'], $this->stackTypes($otherId));
+    }
+
+    public function test_an_event_any_actor_hears_still_reaches_every_stack(): void
+    {
+        $firstId = $this->rootedActorId();
+        $secondId = $this->rootedActorId();
+
+        $this->app->make(DeliverEventToStateStack::class)->handle(new BoxStocked('box', BoxPackingState::LABEL));
+
+        $this->assertContains('boxes.packing', $this->stackTypes($firstId));
+        $this->assertContains('boxes.packing', $this->stackTypes($secondId));
+    }
+
     public function test_an_event_no_state_listens_for_changes_no_stack(): void
     {
         $actorId = $this->rootedActorId();
@@ -40,7 +63,7 @@ final class DeliverEventToStateStackTest extends TestDomainTestCase
      */
     private function rootedActorId(): string
     {
-        $actor = $this->actor();
+        $actor = $this->newActor();
 
         $this->app->make(RootStatePusher::class)->handle($actor);
 
