@@ -17,6 +17,9 @@ use Override;
  */
 final readonly class StageDataMiddleware implements Contracts\CommandMiddleware
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function handle(CommandCall $call, Closure $next): mixed
     {

@@ -67,6 +67,9 @@ final class CreateMessageData extends CommandData implements StagedBeforeLock
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function stage(): void
     {
@@ -75,6 +78,9 @@ final class CreateMessageData extends CommandData implements StagedBeforeLock
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dropStaged(): void
     {
