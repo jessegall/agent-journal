@@ -108,8 +108,8 @@ final class SubagentStateTest extends EngineTestCase
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $workId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Write about my animal.'));
-        $question = $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $workId));
-        $answer = $this->asActor($parent, fn (): MessageContract => $this->reply($inboxId, $question->id));
+        $question = $this->asActor($child, fn (): MessageContract => $this->ask($inboxId, $workId));
+        $answer = $this->asActor($parent, fn (): MessageContract => $this->ask($inboxId, $question->id));
 
         $result = $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $answer->id));
 
@@ -248,6 +248,16 @@ final class SubagentStateTest extends EngineTestCase
     private function reply(string $inboxId, string $messageId): MessageContract
     {
         $data = CreateMessageData::new('Done.');
+
+        return $this->dispatch(new CreateMessageCommand($inboxId, $data, Some::create($messageId)));
+    }
+
+    /**
+     * Replies to the message and asks for an answer, so the reply wakes the one it answers.
+     */
+    private function ask(string $inboxId, string $messageId): MessageContract
+    {
+        $data = CreateMessageData::validateAndCreate(['body' => 'Which animal?', 'requestsAnswer' => true]);
 
         return $this->dispatch(new CreateMessageCommand($inboxId, $data, Some::create($messageId)));
     }

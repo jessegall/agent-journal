@@ -95,8 +95,8 @@ final class MoveTaskTest extends EngineTestCase
 
         $heard = $this->afterTool($host);
 
-        $this->assertStringContainsString('one open task in another project', $heard);
-        $this->assertStringContainsString('one open task whose project the user has not chosen yet', $heard);
+        $this->assertStringContainsString('One open task is in another project', $heard);
+        $this->assertStringContainsString('One open task has no project chosen yet', $heard);
         $this->assertSame(TaskStatus::Open, $other->fresh()?->status);
         $this->assertSame(TaskStatus::Open, $unknown->fresh()?->status);
 
