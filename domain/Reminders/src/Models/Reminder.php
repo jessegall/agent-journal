@@ -151,11 +151,11 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     }
 
     /**
-     * Ends the reminder as its time has come; whether it still waited.
+     * Ends the reminder as its time has come; whether it still waited and is due now, so one snoozed meanwhile waits on.
      */
     public function fire(): bool
     {
-        if ($this->status->isEnded()) {
+        if ($this->status->isEnded() || $this->due_at->isFuture()) {
             return false;
         }
 

@@ -357,6 +357,22 @@ final class TerminalChat extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Whether the chat is still connected and has been quiet past its connection at the time.
+     */
+    public function isQuietAt(CarbonInterface $time): bool
+    {
+        return $this->is_connected && $this->connected_until->lessThan($time);
+    }
+
+    /**
+     * Whether the chat is connected on the run, and not on a later one.
+     */
+    public function isConnectedOn(string $runId): bool
+    {
+        return $this->is_connected && $this->driver_run_id === $runId;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

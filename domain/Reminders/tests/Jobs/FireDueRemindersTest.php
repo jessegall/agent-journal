@@ -9,6 +9,7 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
+use Domain\Reminders\Commands\FireReminder\FireReminderCommand;
 use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Jobs\FireDueReminders;
@@ -56,6 +57,19 @@ final class FireDueRemindersTest extends EngineTestCase
         $this->fire();
 
         $this->assertDatabaseHas('notifications', ['text' => 'Call Ada', 'recipient' => $user->actorId()]);
+    }
+
+    public function test_a_reminder_snoozed_after_it_was_picked_waits_on(): void
+    {
+        $this->actor();
+        $this->remind('Call Ada');
+        $reminderId = Reminder::query()->sole()->id;
+
+        $this->app->make(CurrentActor::class)->withoutActor(
+            fn () => $this->dispatch(new FireReminderCommand($reminderId)),
+        );
+
+        $this->assertSame(ReminderStatus::Waiting, Reminder::query()->sole()->status);
     }
 
     private function remind(string $title): void

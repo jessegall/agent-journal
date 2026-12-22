@@ -7,7 +7,7 @@ namespace Domain\Terminals\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
-use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use Domain\Terminals\Commands\EndQuietTerminalRun\EndQuietTerminalRunCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -24,7 +24,7 @@ final class EndQuietTerminalRun implements BusMessage, ShouldQueue
     public function handle(CommandBus $commands): void
     {
         foreach (TerminalChat::query()->quietConnectedSince(now())->get() as $chat) {
-            $commands->dispatch(new EndDriverRunCommand($chat->driver_run_id));
+            $commands->dispatch(new EndQuietTerminalRunCommand($chat->id));
         }
     }
 }

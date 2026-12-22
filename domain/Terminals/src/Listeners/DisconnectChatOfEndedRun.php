@@ -6,7 +6,7 @@ namespace Domain\Terminals\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\DriverRunEnded;
-use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\DisconnectChatOfEndedRun\DisconnectChatOfEndedRunCommand;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
@@ -22,7 +22,7 @@ final readonly class DisconnectChatOfEndedRun
     public function handle(DriverRunEnded $event): void
     {
         foreach (TerminalChat::query()->forRun($event->runId)->connected()->option() as $chat) {
-            $this->commands->dispatch(new DisconnectTerminalChatCommand($chat->id));
+            $this->commands->dispatch(new DisconnectChatOfEndedRunCommand($chat->id, $event->runId));
         }
     }
 }

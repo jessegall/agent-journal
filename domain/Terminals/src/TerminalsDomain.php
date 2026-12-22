@@ -17,7 +17,9 @@ use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
+use Domain\Terminals\Commands\DisconnectChatOfEndedRun\DisconnectChatOfEndedRunCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\EndQuietTerminalRun\EndQuietTerminalRunCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
@@ -64,6 +66,8 @@ use Override;
         CreateTerminalMessageCommand::class,
         RenewTerminalChatConnectionCommand::class,
         DisconnectTerminalChatCommand::class,
+        DisconnectChatOfEndedRunCommand::class,
+        EndQuietTerminalRunCommand::class,
         DeleteTerminalChatCommand::class,
         RequestTerminalChatContinuationCommand::class,
         AllowTerminalChatContinuationCommand::class,
