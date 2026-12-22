@@ -23,6 +23,11 @@ final readonly class ReceivedFiles
     public const int BYTES_LIMIT = 67108864;
 
     /**
+     * How long sending one archive may take, in seconds; the script on the computer stops by then too.
+     */
+    private const int SECONDS_LIMIT = 240;
+
+    /**
      * The name of an archive that is still being written.
      */
     private const string UNFINISHED = 'unfinished';
@@ -56,11 +61,7 @@ final readonly class ReceivedFiles
 
         $this->files->ensureDirectoryExists($folder);
 
-        $isWithinLimit = $this->files->writeStream($unfinished, $body, self::BYTES_LIMIT + 1)
-            ->filter(static fn (int $bytes): bool => $bytes <= self::BYTES_LIMIT)
-            ->isDefined();
-
-        if (! $isWithinLimit) {
+        if (! $this->isWrittenWithinLimit($unfinished, $body)) {
             $this->forget($runId);
 
             return false;
@@ -83,5 +84,28 @@ final readonly class ReceivedFiles
     public function folderOf(string $runId): string
     {
         return "{$this->root}/{$runId}";
+    }
+
+    /**
+     * Whether the whole stream went into the file within the limit of bytes. A computer may send slower than a page is
+     * made, so the request gets more time for it, and the worker its own limit back.
+     *
+     * @param  string  $path
+     * @param  resource  $body
+     * @return bool
+     */
+    private function isWrittenWithinLimit(string $path, mixed $body): bool
+    {
+        $seconds = (int) ini_get('max_execution_time');
+
+        set_time_limit(self::SECONDS_LIMIT);
+
+        try {
+            return $this->files->writeStream($path, $body, self::BYTES_LIMIT + 1)
+                ->filter(static fn (int $bytes): bool => $bytes <= self::BYTES_LIMIT)
+                ->isDefined();
+        } finally {
+            set_time_limit($seconds);
+        }
     }
 }
