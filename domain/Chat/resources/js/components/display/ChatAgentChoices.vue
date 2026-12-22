@@ -24,6 +24,7 @@ const { values, chooseModel, chooseEffort } = useAgentChoices(() => props.choice
     <AgentMenu
         :accounts="choices.accounts"
         :chosen="values"
+        :name="agent.name"
         side="above"
         align="right"
         @choose-model="chooseModel"

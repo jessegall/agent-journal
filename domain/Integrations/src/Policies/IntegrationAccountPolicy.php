@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Policies;
 
-use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalOwners;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;

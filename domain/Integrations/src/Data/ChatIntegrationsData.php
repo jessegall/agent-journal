@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
-use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

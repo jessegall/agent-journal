@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Chat\ChatDomain;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Data\ChatIntegrationData;

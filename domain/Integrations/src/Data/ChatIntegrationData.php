@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Chat\ChatDomain;
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
+use Domain\Chat\ChatDomain;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

@@ -76,7 +76,7 @@ it("shows a chosen model at once and saves the last choice in one go", async () 
     document.querySelectorAll<HTMLElement>("[data-agent-menu] [role=menuitemradio]")[1].click();
     await vi.advanceTimersByTimeAsync(10);
 
-    expect(page.get("[data-agent-menu-trigger]").text()).toContain("Opus");
+    expect(page.get("[data-agent-menu-trigger]").text()).toBe("Ada");
     expect(post).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(400);

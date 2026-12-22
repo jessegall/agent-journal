@@ -26,6 +26,7 @@ const props = withDefaults(
         chosen: { account: string; model: string; effort: string };
         profiles?: NewChatProfileData[];
         profile?: string;
+        name?: string;
         side?: "below" | "above";
         align?: "left" | "right";
         disabled?: boolean;
@@ -33,6 +34,7 @@ const props = withDefaults(
     {
         profiles: () => [],
         profile: "",
+        name: "",
         side: "below",
         align: "left",
         disabled: false,
@@ -64,6 +66,7 @@ const isAccountNamed = computed(
 );
 
 const buttonLabel = computed(() => {
+    if (props.name) return props.name;
     if (!account.value) return translate("chat.frontend.agent_menu.no_account");
 
     return isAccountNamed.value ? `${account.value.label} ${modelLabel.value}` : (modelLabel.value ?? "");
@@ -95,7 +98,7 @@ function addAccount(): void {
         <template #trigger="{ open, toggle, panelId }">
             <ComposerButton
                 :label="buttonLabel"
-                :note="effortLabel"
+                :note="name ? undefined : effortLabel"
                 :expanded="open"
                 :panel-id="panelId"
                 :disabled="disabled"

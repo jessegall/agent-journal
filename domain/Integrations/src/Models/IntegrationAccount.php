@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Models;
 
-use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\Models;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
