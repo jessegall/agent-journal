@@ -67,7 +67,12 @@ final readonly class ActionSender
         $signIn = $this->signIns->signInOf($offered);
 
         if ($request->method->is(ActionMethod::Tool)) {
-            $result = $this->tools->call($offered, $request, $signIn, $assertStillAllowed);
+            try {
+                $result = $this->tools->call($offered, $request, $signIn, $assertStillAllowed);
+            } catch (ActionRefused $refused) {
+                $signIn = $this->signInAfter($refused, $offered);
+                $result = $this->tools->call($offered, $request, $signIn, $assertStillAllowed);
+            }
 
             return $this->outputs->validate($result->text, $result->isFailure, $signIn);
         }
@@ -77,6 +82,20 @@ final readonly class ActionSender
         self::assertUsable($response);
 
         return $this->outputs->validate($response->body(), $response->failed(), $signIn);
+    }
+
+    /**
+     * The sign-in renewed once, when the service turned the saved one down; any other refusal stands.
+     *
+     * @throws ActionRefused
+     */
+    private function signInAfter(ActionRefused $refused, OfferedAction $offered): SavedSignInData
+    {
+        if (! $refused->isSignedOut() || $offered->signInReference->isEmpty()) {
+            throw $refused;
+        }
+
+        return $this->signIns->renewedSignInOf($offered);
     }
 
     /**

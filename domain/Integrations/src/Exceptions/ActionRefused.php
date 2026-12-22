@@ -17,6 +17,11 @@ use Throwable;
 final class ActionRefused extends DomainRefusal
 {
     /**
+     * The refusal of a sign-in the service no longer takes.
+     */
+    private const string SIGNED_OUT = 'action.signed_out';
+
+    /**
      * What each refusal says about a change that was on its way; every other one means that nothing was done.
      */
     private const array OUTCOMES = [
@@ -78,7 +83,15 @@ final class ActionRefused extends DomainRefusal
      */
     public static function signedOut(Option|Throwable $cause = new None()): self
     {
-        return new self('action.signed_out', __('integrations.action_refused.signed_out'), previous: $cause);
+        return new self(self::SIGNED_OUT, __('integrations.action_refused.signed_out'), previous: $cause);
+    }
+
+    /**
+     * Whether the service turned the saved sign-in down.
+     */
+    public function isSignedOut(): bool
+    {
+        return $this->refusal === self::SIGNED_OUT;
     }
 
     /**

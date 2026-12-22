@@ -66,6 +66,19 @@ final class RemoteToolCallerTest extends EngineTestCase
         $this->assertCount(1, $renewals);
     }
 
+    public function test_a_token_the_server_turns_down_before_it_ends_is_renewed_once_and_the_call_goes_through(): void
+    {
+        [$agent, $account] = $this->reader();
+
+        $this->turnedDownTokens = [self::FIRST_TOKEN];
+
+        $this->forecastFor($agent, $account)->assertHasNoErrors();
+
+        $renewals = Http::recorded(static fn (Request $request): bool => str_ends_with($request->url(), '/token'));
+
+        $this->assertCount(1, $renewals);
+    }
+
     /**
      * An agent that reads the forecast of a server signed in to with a token that ends in an hour.
      *

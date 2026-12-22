@@ -16,6 +16,13 @@ use Tests\Support\EngineTestCase;
  */
 trait PlaysRemoteServer
 {
+    /**
+     * The tokens the server no longer takes, though they have not ended.
+     *
+     * @var list<string>
+     */
+    private array $turnedDownTokens = [];
+
     use SeedsServices;
 
     /**
@@ -58,7 +65,7 @@ trait PlaysRemoteServer
         $login = 'https://login.weather.example';
 
         Http::fake([
-            'tools.weather.example/mcp' => fn (Request $request): PromiseInterface => $wantsSignIn && ! self::isSigned($request)
+            'tools.weather.example/mcp' => fn (Request $request): PromiseInterface => $wantsSignIn && ! $this->isSigned($request)
                 ? Http::response('', 401, ['WWW-Authenticate' => 'Bearer'])
                 : $this->serverResponse($request),
             'tools.weather.example/.well-known/oauth-protected-resource*' => Http::response([
@@ -90,10 +97,11 @@ trait PlaysRemoteServer
     /**
      * Whether the request brings a token the server gave.
      */
-    private static function isSigned(Request $request): bool
+    private function isSigned(Request $request): bool
     {
-        return $request->hasHeader('Authorization', 'Bearer '.self::FIRST_TOKEN)
-            || $request->hasHeader('Authorization', 'Bearer '.self::NEXT_TOKEN);
+        $tokens = array_diff([self::FIRST_TOKEN, self::NEXT_TOKEN], $this->turnedDownTokens);
+
+        return array_any($tokens, static fn (string $token): bool => $request->hasHeader('Authorization', "Bearer {$token}"));
     }
 
     /**
