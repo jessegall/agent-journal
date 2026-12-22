@@ -80,6 +80,8 @@ final readonly class AgentActivityFeed
     /**
      * Adds an activity to the run's kept latest ones, for a caller that holds the run's lock, and gives those.
      *
+     * @param  RunOrigin  $origin
+     * @param  ChatAgentActivityData  $activity
      * @return list<ChatAgentActivityData>
      */
     private function append(RunOrigin $origin, ChatAgentActivityData $activity): array
@@ -95,6 +97,8 @@ final readonly class AgentActivityFeed
     /**
      * Sends every member of the chat but the agent its latest activities.
      *
+     * @param  string  $inboxId
+     * @param  string  $actorId
      * @param  list<ChatAgentActivityData>  $recent
      */
     private function announce(string $inboxId, string $actorId, array $recent): void

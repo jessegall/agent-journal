@@ -47,6 +47,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  Option<NativeSubagentMessageData>  $subagentMessage  what the agent and a native child of it wrote each other
      * @param  bool  $isMovedToBackground  whether the driver moved the tool's shell command to the background
      * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background shell commands the driver tells of
+     * @param  bool  $changesWhatShows
      */
     public function __construct(
         public string $runId,

@@ -87,6 +87,9 @@ final readonly class ActionSender
     /**
      * The sign-in renewed once, when the service turned the saved one down; any other refusal stands.
      *
+     * @param  ActionRefused  $refused
+     * @param  OfferedAction  $offered
+     *
      * @throws ActionRefused
      */
     private function signInAfter(ActionRefused $refused, OfferedAction $offered): SavedSignInData

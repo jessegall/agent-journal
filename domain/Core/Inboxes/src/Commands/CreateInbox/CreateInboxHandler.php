@@ -19,6 +19,7 @@ final readonly class CreateInboxHandler extends CommandHandler
      *
      * @param  CreateInboxData  $data
      * @param  list<Actor>  $members
+     * @param  CreateInboxCommand  $command
      * @return Inbox
      */
     public function handle(CreateInboxData $data, array $members, CreateInboxCommand $command): Inbox

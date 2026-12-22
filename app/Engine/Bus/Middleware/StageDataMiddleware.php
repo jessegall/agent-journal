@@ -38,6 +38,7 @@ final readonly class StageDataMiddleware implements Contracts\CommandMiddleware
     /**
      * The data in the command that is staged before its locks.
      *
+     * @param  Command  $command
      * @return list<StagedBeforeLock>
      */
     private static function stagedIn(Command $command): array

@@ -65,6 +65,9 @@ final readonly class BoxAgentMessage
     }
 
     /**
+     * @param  string  $chatId
+     * @param  Actor  $agent
+     * @param  MessageCreated  $created
      * @return void
      */
     private function boxIn(string $chatId, Actor $agent, MessageCreated $created): void

@@ -424,6 +424,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     /**
      * When the driver wrote the first of the texts that stand in no message yet; none when it did not say.
      *
+     * @param  RunOrigin  $origin
      * @return Option<CarbonImmutable>
      */
     private function firstWrittenAtOf(RunOrigin $origin): Option

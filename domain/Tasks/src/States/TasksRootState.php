@@ -293,6 +293,8 @@ final class TasksRootState extends ActorState
     /**
      * Holds an edit of the subagent when it was asked for a log line and went on without writing one.
      *
+     * @param  HookCall  $call
+     * @param  string  $subagentId
      * @return Generator<mixed, StateResponse>
      */
     private function holdSubagentEdit(HookCall $call, string $subagentId): Generator
@@ -308,6 +310,8 @@ final class TasksRootState extends ActorState
      * Counts an edit of the subagent and asks it for a log line after enough of them; its log line starts the count
      * again.
      *
+     * @param  HookCall  $call
+     * @param  string  $subagentId
      * @return Generator<mixed, ContextLine>
      */
     private function countSubagentEdit(HookCall $call, string $subagentId): Generator

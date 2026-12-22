@@ -219,6 +219,8 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     /**
      * A new agent on the account, with the next agent number and an actor of its own.
      *
+     * @param  Account  $account
+     * @param  CreateAgentData  $data
      * @param  Option<string>  $owner  the person it works for; none for an agent nobody stands behind
      */
     public static function create(Account $account, CreateAgentData $data, Option $owner = new None()): self

@@ -20,6 +20,10 @@ trait WritesCustomTool
     /**
      * Saves the step of the lines first, then the tool on it, then the toolkit of the tool, which it gives back.
      *
+     * @param  CustomToolData  $data
+     * @param  ToolkitDrafter  $drafter
+     * @param  EntryReviewer  $reviewer
+     *
      * @throws ToolkitRefused
      */
     private function writeTool(CustomToolData $data, ToolkitDrafter $drafter, EntryReviewer $reviewer): ToolkitEntry
@@ -44,6 +48,10 @@ trait WritesCustomTool
 
     /**
      * Saves a new tool as new entries and gives back its toolkit.
+     *
+     * @param  CustomToolData  $data
+     * @param  ToolkitDrafter  $drafter
+     * @param  EntryReviewer  $reviewer
      *
      * @throws ToolkitRefused
      */

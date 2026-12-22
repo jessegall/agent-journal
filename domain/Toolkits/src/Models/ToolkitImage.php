@@ -166,6 +166,8 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
     /**
      * Starts the build of the image's toolkits as the manifest freezes them; refused for an image without toolkits.
      *
+     * @param  ToolkitManifestData  $manifest
+     *
      * @throws ToolkitRefused
      */
     public function startBuild(ToolkitManifestData $manifest): void

@@ -59,6 +59,8 @@ interface InboxesApi extends ResourceApi
     /**
      * Opens a chat for the owner, the person it is for, with the members in it.
      *
+     * @param  Actor  $owner
+     * @param  string  $label
      * @param  Actor|list<Actor>  ...$members
      */
     public function createFor(Actor $owner, string $label, Actor|array ...$members): InboxContract;

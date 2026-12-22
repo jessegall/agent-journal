@@ -25,6 +25,7 @@ final readonly class OwnerInboxReader
     /**
      * The active inbox the agent shares with its owner; none for an agent without an owner or such an inbox.
      *
+     * @param  string  $agentActorId
      * @return Option<string>
      */
     public function inboxOf(string $agentActorId): Option
@@ -54,6 +55,7 @@ final readonly class OwnerInboxReader
     /**
      * The owner of the inbox; none for an inbox that has none.
      *
+     * @param  string  $inboxId
      * @return Option<Actor>
      */
     public function inboxOwnerOf(string $inboxId): Option
@@ -67,6 +69,7 @@ final readonly class OwnerInboxReader
      * The inbox where work waits for the agent: the one it shares with its owner, or else that of its newest
      * assignment.
      *
+     * @param  Actor  $agent
      * @return Option<string>
      */
     public function inboxAwaiting(Actor $agent): Option
@@ -103,6 +106,7 @@ final readonly class OwnerInboxReader
     /**
      * The owner of the agent; none for an agent without one.
      *
+     * @param  string  $agentActorId
      * @return Option<Actor>
      */
     private function ownerOf(string $agentActorId): Option

@@ -23,6 +23,8 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow, Shoul
     public const int ACTIVITIES_BYTES_LIMIT = 8_000;
 
     /**
+     * @param  string  $userId
+     * @param  string  $inboxId
      * @param  list<ChatAgentActivityData>  $activities
      */
     public function __construct(public string $userId, public string $inboxId, public array $activities) {}

@@ -23,6 +23,7 @@ final readonly class MoveTaskHandler extends CommandHandler
     /**
      * Moves the task, and tells its holder when it was working on it, as it would go on in the wrong folder.
      *
+     * @param  MoveTaskCommand  $command
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  MoveTaskData  $data

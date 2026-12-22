@@ -105,6 +105,9 @@ final readonly class ServedRequestRecorder
     }
 
     /**
+     * @param  Request  $request
+     * @param  HttpFoundation\Response  $response
+     * @param  float  $startedAt
      * @return RecordServedRequestData
      */
     private static function dataOf(

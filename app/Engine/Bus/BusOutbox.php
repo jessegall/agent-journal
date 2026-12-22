@@ -114,6 +114,7 @@ final readonly class BusOutbox
     /**
      * The message the stored form holds; none for a form that can never be a message again, which is let go of.
      *
+     * @param  string  $stored
      * @return list<BusMessage>
      */
     private static function restored(string $stored): array

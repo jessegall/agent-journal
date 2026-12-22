@@ -42,6 +42,7 @@ final readonly class MessageLinkReader
     /**
      * The pins for the addresses of the message, each address once, in the order it gives them.
      *
+     * @param  string  $body
      * @return list<CreateChatPinData>
      */
     public function pinsOf(string $body): array

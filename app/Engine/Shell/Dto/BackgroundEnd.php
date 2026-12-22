@@ -27,6 +27,7 @@ final readonly class BackgroundEnd
     /**
      * The ends of background commands the prompt tells of, in order; none in a prompt the user wrote.
      *
+     * @param  string  $prompt
      * @return list<self>
      */
     public static function allIn(string $prompt): array

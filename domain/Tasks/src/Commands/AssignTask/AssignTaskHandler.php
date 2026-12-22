@@ -23,6 +23,7 @@ final readonly class AssignTaskHandler extends CommandHandler
     /**
      * Gives the task to who was named and tells it; giving it to who has it already changes nothing.
      *
+     * @param  AssignTaskCommand  $command
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  AssignTaskData  $data

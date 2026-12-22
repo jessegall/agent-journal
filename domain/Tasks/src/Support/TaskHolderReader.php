@@ -44,6 +44,7 @@ final readonly class TaskHolderReader
     /**
      * The actor and every subagent below it, whose tasks all stand in the actor's own list.
      *
+     * @param  string  $actorId
      * @return list<string>
      */
     public function actorAndSubagents(string $actorId): array
