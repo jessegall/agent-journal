@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
+import { usePage } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import Sheet from "@components/dialog/Sheet.vue";
 import ContextMenuContent from "@components/menu/ContextMenuContent.vue";
 import Menu from "@components/menu/Menu.vue";
+import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { useHostedPageActions } from "@shared/usePageActions";
 import { PHONE_WIDTH } from "@/composables/useSidebar";
 import type { MenuItemData, ShellData } from "@/generated/types/core";
@@ -53,7 +54,7 @@ onMounted(() => {
     anchorWatch.observe(document.body, { subtree: true, childList: true, attributeFilter: ["data-context-menu"] });
 });
 
-onBeforeUnmount(router.on("navigate", host.close));
+onBeforeUnmount(useRouterMiddleware([{ handlers: () => ({ navigate: () => host.close() }) }]));
 onBeforeUnmount(listenForLongPress(allowsLongPress, openFromLongPress));
 
 onBeforeUnmount(() => {

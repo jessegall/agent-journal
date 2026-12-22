@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
+import { usePage } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import Toast from "@components/feedback/Toast.vue";
+import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { showInTopLayer } from "@/composables/overlayLayer";
 import { dismissToast, showToast, shownToasts } from "@shared/toasts";
 
@@ -37,8 +38,18 @@ onMounted(() => {
     }
 });
 
-onBeforeUnmount(router.on("start", (event) => (isWrite.value = event.detail.visit.method !== "get")));
-onBeforeUnmount(router.on("error", (event) => showRefusal(event.detail.errors)));
+onBeforeUnmount(
+    useRouterMiddleware([
+        {
+            handlers: () => ({
+                start: ({ visit }) => {
+                    isWrite.value = visit.method !== "get";
+                },
+                error: ({ errors }) => showRefusal(errors),
+            }),
+        },
+    ]),
+);
 
 // ----------[ Methods ]----------
 

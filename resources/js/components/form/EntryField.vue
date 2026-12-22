@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import Field from "@components/form/Field.vue";
 import Input from "@components/form/Input.vue";
@@ -23,14 +24,32 @@ const props = defineProps<{
 
 const entries = defineModel<Record<string, string>[]>({ default: () => [] });
 
+// ----------[ State ]----------
+
+let lastKey = 0;
+const keys = ref<number[]>(entries.value.map(() => ++lastKey));
+
+// ----------[ Watchers ]----------
+
+watch(() => entries.value.length, keepKeyPerEntry);
+
 // ----------[ Methods ]----------
 
 function add(): void {
+    keys.value = [...keys.value, ++lastKey];
     entries.value = [...entries.value, Object.fromEntries(props.columns.map((column) => [column.name, ""]))];
 }
 
 function remove(position: number): void {
+    keys.value = keys.value.filter((_, index) => index !== position);
     entries.value = entries.value.filter((_, index) => index !== position);
+}
+
+/**
+ * Gives each entry a key it keeps while others come and go, also when the entries change from outside.
+ */
+function keepKeyPerEntry(count: number): void {
+    keys.value = [...keys.value.slice(0, count), ...Array.from({ length: count - keys.value.length }, () => ++lastKey)];
 }
 
 function write(position: number, name: string, value: string): void {
@@ -44,7 +63,7 @@ function write(position: number, name: string, value: string): void {
             <template v-if="entries.length === 0 && placeholder">
                 <p class="text-small text-text-3" data-entry-none>{{ placeholder }}</p>
             </template>
-            <template v-for="(entry, index) in entries" :key="index">
+            <template v-for="(entry, index) in entries" :key="keys[index]">
                 <div class="flex items-center gap-2" data-entry>
                     <template v-for="column in columns" :key="column.name">
                         <Input

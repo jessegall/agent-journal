@@ -290,6 +290,7 @@ readonly importantOnlyLabel: string,
 readonly emptyText: string,
 };
 export type TimelineEntryData = {
+readonly id: string,
 readonly writtenAt: string,
 readonly writer: string,
 readonly text: string,

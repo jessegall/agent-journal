@@ -5,6 +5,7 @@ import AlertDialog from "@components/dialog/AlertDialog.vue";
 import DangerButton from "@components/button/DangerButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import Icon from "@components/icon/Icon.vue";
+import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { translate } from "@shared/translate";
 
 /**
@@ -30,15 +31,21 @@ const wantedAddress = shallowRef<URL | null>(null);
 // ----------[ Lifecycle ]----------
 
 onUnmounted(
-    router.on("before", (event) => {
-        const { visit } = event.detail;
-        const isInside = visit.url.pathname.startsWith(props.within);
+    useRouterMiddleware([
+        {
+            handlers: () => ({
+                before: ({ visit }) => {
+                    const isInside = visit.url.pathname.startsWith(props.within);
 
-        if (visit.method !== "get" || visit.prefetch || isInside || !props.isUnsaved()) return;
+                    if (visit.method !== "get" || visit.prefetch || isInside || !props.isUnsaved()) return;
 
-        event.preventDefault();
-        wantedAddress.value = visit.url;
-    }),
+                    wantedAddress.value = visit.url;
+
+                    return false;
+                },
+            }),
+        },
+    ]),
 );
 
 onMounted(() => window.addEventListener("beforeunload", holdTab));

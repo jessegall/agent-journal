@@ -17,8 +17,8 @@ vi.mock("@inertiajs/vue3", () => ({
             visit(href, options);
             options.onFinish?.();
         },
-        on: (_event: string, listener: () => void) => {
-            leavePage = listener;
+        on: (_event: string, listener: (event: { detail: object }) => void) => {
+            leavePage = () => listener({ detail: {} });
 
             return () => undefined;
         },

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import RichText from "@components/text/RichText.vue";
 import { clockTime } from "@shared/format";
@@ -23,8 +24,7 @@ const isOpen = ref(false);
 
 <template>
     <div>
-        <button
-            type="button"
+        <BaseButton
             class="mt-0.5 -ml-1 flex h-6 items-center gap-1 rounded-control px-1 text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
             :aria-expanded="isOpen"
             data-subagent-before
@@ -36,7 +36,7 @@ const isOpen = ref(false);
                     ? translate("chat.frontend.list.subagent.newest_only")
                     : translate("chat.frontend.list.subagent.before", { count: entries.length })
             }}
-        </button>
+        </BaseButton>
         <template v-if="isOpen">
             <ol class="my-1 flex flex-col gap-2 border-l-2 border-line pl-2.5">
                 <li v-for="entry in entries" :key="entry.id" class="[overflow-wrap:anywhere]">

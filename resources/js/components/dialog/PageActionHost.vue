@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, useProp } from "@inertiajs/vue3";
+import { useProp } from "@inertiajs/vue3";
 import { computed, onUnmounted, ref, shallowRef, watch } from "vue";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
 import CreationDialog from "@components/dialog/CreationDialog.vue";
@@ -7,6 +7,7 @@ import DialogHost from "@components/dialog/DialogHost.vue";
 import Icon from "@components/icon/Icon.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import DangerButton from "@components/button/DangerButton.vue";
+import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { providePageActions, type ChosenAction } from "@shared/usePageActions";
 import type { DialogDraftData, PageActionData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
@@ -41,7 +42,7 @@ watch(opened, keepShownChoice);
 
 // ----------[ Lifecycle ]----------
 
-onUnmounted(router.on("navigate", closeOnNewPath));
+onUnmounted(useRouterMiddleware([{ handlers: () => ({ navigate: closeOnNewPath }) }]));
 
 // ----------[ Methods ]----------
 

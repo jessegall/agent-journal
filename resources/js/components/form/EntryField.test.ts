@@ -43,3 +43,16 @@ it("writes into one entry and removes another", async () => {
 
     expect(view.emitted("update:modelValue")?.at(-1)).toEqual([[{ name: "Style", command: "npm run format" }]]);
 });
+
+it("keeps each entry on its own row when the one above it is removed", async () => {
+    const view = field([
+        { name: "Tests", command: "npm test" },
+        { name: "Style", command: "npm run lint" },
+    ]);
+    const second = view.findAll("[data-entry]")[1].element;
+
+    await view.findAll("[data-entry-remove]")[0].trigger("click");
+    await view.setProps({ modelValue: view.emitted("update:modelValue")?.at(-1)?.[0] as Record<string, string>[] });
+
+    expect(view.findAll("[data-entry]")[0].element).toBe(second);
+});

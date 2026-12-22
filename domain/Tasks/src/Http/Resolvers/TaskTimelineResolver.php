@@ -57,6 +57,12 @@ final readonly class TaskTimelineResolver implements PageResolver
      */
     private static function entryOf(TaskLog $log, array $names): TimelineEntryData
     {
-        return TimelineEntryData::of($log->created_at, $names[$log->actor_id], $log->text, $log->is_important);
+        return TimelineEntryData::of(
+            $log->id,
+            $log->created_at,
+            $names[$log->actor_id],
+            $log->text,
+            $log->is_important,
+        );
     }
 }

@@ -31,9 +31,9 @@ const timeline: TimelineData = {
     importantOnlyLabel: "Important only",
     emptyText: "No log entries yet",
     entries: [
-        { writtenAt: momentOf(0), writer: "Nora", text: "The mail shows the time.", isImportant: false },
-        { writtenAt: momentOf(0), writer: "Nora", text: "Both read the shop's time zone.", isImportant: true },
-        { writtenAt: momentOf(1), writer: "Nora", text: "Started.", isImportant: false },
+        { id: "log-1", writtenAt: momentOf(0), writer: "Nora", text: "The mail shows the time.", isImportant: false },
+        { id: "log-2", writtenAt: momentOf(0), writer: "Nora", text: "Both read the shop's time zone.", isImportant: true },
+        { id: "log-3", writtenAt: momentOf(1), writer: "Nora", text: "Started.", isImportant: false },
     ],
 };
 
