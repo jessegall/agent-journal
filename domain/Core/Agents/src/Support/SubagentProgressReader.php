@@ -247,12 +247,12 @@ final readonly class SubagentProgressReader
      */
     private function waitingForUser(Agent $child, string $inboxId): string
     {
-        $owner = $this->ownerInboxes->inboxOwnerOf($inboxId);
+        $owner = $child->origin_subject
+            ->flatMap(InboxSubject::inboxIdOf(...))
+            ->flatMap($this->ownerInboxes->inboxOwnerOf(...));
 
         if ($owner->isEmpty()) {
-            $owner = $child->origin_subject
-                ->flatMap(InboxSubject::inboxIdOf(...))
-                ->flatMap($this->ownerInboxes->inboxOwnerOf(...));
+            $owner = $this->ownerInboxes->inboxOwnerOf($inboxId);
         }
 
         return $owner->map(static fn (Actor $actor): string => __('agents.subagent_status.wait.agent', ['name' => $actor->name()]))

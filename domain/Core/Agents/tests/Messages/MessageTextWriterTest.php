@@ -51,9 +51,10 @@ final class MessageTextWriterTest extends EngineTestCase
     {
         Queue::fake([ReplyToMessage::class]);
 
+        $user = $this->actor();
         [$asker, $other] = [$this->agentNamed('Ada'), $this->agentNamed('Grace')];
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxes->create(label: 'Talk', members: [$this->actor(), $asker]);
+        $inboxes->create(label: 'Talk', members: [$user, $asker]);
         $shared = $inboxes->create(label: 'Tests', members: [$asker, $other]);
         $question = $this->asActor($asker, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
         $answer = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'All of them.', $question->id));
@@ -141,7 +142,7 @@ final class MessageTextWriterTest extends EngineTestCase
     {
         return $this->dispatch(
             new CreateAgentCommand(
-                $this->accountId(),
+                $driver::worksInAgentContainer() ? $this->sharedAccountId() : $this->accountId(),
                 CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: $name),
             ),
         );

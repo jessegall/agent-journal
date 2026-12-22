@@ -133,7 +133,7 @@ final class AccountSettingsDialogTest extends EngineTestCase
         $this->startChatOf($this->grace);
     }
 
-    public function test_an_agent_starts_others_on_what_every_user_in_its_chat_may_use(): void
+    public function test_an_agent_starts_others_on_what_its_owner_may_use_whoever_else_joins_its_chat(): void
     {
         $chat = $this->startChatOf($this->ada);
         $agents = $this->domain(AgentsApi::class);
@@ -147,7 +147,7 @@ final class AccountSettingsDialogTest extends EngineTestCase
 
         $this->dispatch(new AddInboxMemberCommand($chat->inbox->id, $this->grace->id));
 
-        $this->assertSame([$this->accountId], $usable());
+        $this->assertEqualsCanonicalizing([$this->accountId, $other], $usable());
     }
 
     public function test_a_turn_starts_only_while_someone_in_the_chat_may_use_the_account(): void
