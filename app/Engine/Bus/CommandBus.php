@@ -106,18 +106,28 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * Sends every message the command collected, and then the event that they are sent.
+     * Sends every message the command collected, and then the event that they are sent. One that fails keeps none of the
+     * others from being sent: the first failure is thrown once all were tried.
      */
     private function sendCollected(): void
     {
         $messages = $this->messages->pullAll();
+        $failure = new None();
 
         foreach ($messages as $message) {
-            $this->displays->attempt($message::class, fn () => $this->sendLoaded($message));
+            try {
+                $this->displays->attempt($message::class, fn () => $this->sendLoaded($message));
+            } catch (Throwable $thrown) {
+                $failure = $failure->orElse(new Some($thrown));
+            }
         }
 
         if ($messages !== []) {
             $this->events->dispatch(new MessagesSent());
+        }
+
+        foreach ($failure as $thrown) {
+            throw $thrown;
         }
     }
 
