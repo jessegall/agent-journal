@@ -7,11 +7,10 @@ namespace Domain\Chat\Entries;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
 use Domain\Chat\Data\AgentMessageStateData;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 
@@ -28,39 +27,78 @@ final readonly class AgentMessageStateReader
     ) {}
 
     /**
-     * The state of the agents in the inbox; none when there is nothing to say.
+     * What the agent of the inbox is doing: working, or finished with its work; none while it neither works nor is done.
      *
-     * @param  string  $inboxId
      * @return Option<AgentMessageStateData>
      */
     public function stateOf(string $inboxId): Option
     {
-        $working = $this->runs->workingRunOf(InboxSubject::of($inboxId))->map(
-            fn (DriverRun $run): AgentMessageStateData => new AgentMessageStateData(
-                $inboxId,
-                true,
-                __('chat.agent_message.working', ['name' => $this->actors->actorOf($run->actor_id)->name()]),
-            ),
-        );
-
-        if ($working->isDefined()) {
-            return $working;
-        }
-
-        return Option::when(
-            $this->isFinished($inboxId),
-            static fn (): AgentMessageStateData => new AgentMessageStateData($inboxId, false, __('chat.agent_message.finished')),
-        );
+        return Option::fromValue($this->statesOf([$inboxId])[0] ?? null);
     }
 
     /**
-     * Whether a subagent of one of the agents gave its result here.
+     * What the agents of the inboxes are doing, read together: those working, and those finished with their work.
+     *
+     * @param  list<string>  $inboxIds
+     * @return list<AgentMessageStateData>
      */
-    private function isFinished(string $inboxId): bool
+    public function statesOf(array $inboxIds): array
     {
-        $agents = $this->agents->findMany(AgentFilters::forActors($this->inboxes->memberActorIds($inboxId)));
-        $progress = $this->agents->subagentProgressOf($agents->pluck('id')->values()->all());
+        $subjects = array_map(static fn (string $inboxId): string => InboxSubject::of($inboxId), $inboxIds);
+        $working = $this->runs->workingActorsOf($subjects);
+        $states = [];
+        $idle = [];
 
-        return array_any($progress, static fn (SubagentProgress $one): bool => $one->isFinished());
+        foreach ($inboxIds as $inboxId) {
+            $subject = InboxSubject::of($inboxId);
+
+            if (! array_key_exists($subject, $working)) {
+                $idle[] = $inboxId;
+
+                continue;
+            }
+
+            $name = $this->actors->actorOf($working[$subject])->name();
+            $states[] = new AgentMessageStateData($inboxId, true, __('chat.agent_message.working', ['name' => $name]));
+        }
+
+        foreach ($this->finishedAmong($idle) as $inboxId) {
+            $states[] = new AgentMessageStateData($inboxId, false, __('chat.agent_message.finished'));
+        }
+
+        return $states;
+    }
+
+    /**
+     * The inboxes among these where a subagent finished its work, with their agents and progress read once.
+     *
+     * @param  list<string>  $inboxIds
+     * @return list<string>
+     */
+    private function finishedAmong(array $inboxIds): array
+    {
+        $members = [];
+
+        foreach ($inboxIds as $inboxId) {
+            $members[$inboxId] = $this->inboxes->memberActorIds($inboxId);
+        }
+
+        $actorIds = array_values(array_unique(array_merge([], ...array_values($members))));
+
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $agents = $this->agents->findMany(AgentFilters::forActors($actorIds));
+        $progress = $this->agents->subagentProgressOf($agents->pluck('id')->values()->all());
+        $finishedActorIds = $agents
+            ->filter(static fn (AgentContract $agent): bool => isset($progress[$agent->id]) && $progress[$agent->id]->isFinished())
+            ->pluck('actorId')
+            ->all();
+
+        return array_values(array_filter(
+            $inboxIds,
+            static fn (string $inboxId): bool => array_intersect($members[$inboxId], $finishedActorIds) !== [],
+        ));
     }
 }

@@ -346,6 +346,15 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
+    public function workingActorsOf(array $subjects): array
+    {
+        return DriverRun::query()->withSubjects($subjects)->working()->pluck('actor_id', 'subject')->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function workingSubjectsOf(array $subjects): array
     {
         return DriverRun::query()->withSubjects($subjects)->working()->pluck('subject')->values()->all();

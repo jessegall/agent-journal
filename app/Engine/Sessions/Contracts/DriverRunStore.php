@@ -226,6 +226,14 @@ interface DriverRunStore
     public function workingActorIds(): array;
 
     /**
+     * The actor whose turn works now for each of these subjects that has one, by subject.
+     *
+     * @param  list<string>  $subjects
+     * @return array<string, string>
+     */
+    public function workingActorsOf(array $subjects): array;
+
+    /**
      * The subjects among these that a turn works for now.
      *
      * @param  list<string>  $subjects

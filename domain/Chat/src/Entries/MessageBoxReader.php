@@ -49,11 +49,13 @@ final readonly class MessageBoxReader
             ->groupBy('subject');
 
         $read = [];
+        $members = [];
 
         foreach ($boxes as $box) {
             $next = $all[$box->subject]->first(static fn (ChatMark $other): bool => $other->id > $box->id);
+            $members[$box->subject] ??= $this->inboxes->memberActorIds($box->subject);
 
-            foreach ($this->boxOf($box, Option::fromValue($next)) as $held) {
+            foreach ($this->boxOf($box, Option::fromValue($next), $members[$box->subject]) as $held) {
                 $read[$box->id] = $held;
             }
         }
@@ -66,9 +68,10 @@ final readonly class MessageBoxReader
      *
      * @param  ChatMark  $box
      * @param  Option<ChatMark>  $next
+     * @param  list<string>  $memberIds  the actors in the box's inbox
      * @return Option<MessageBox>
      */
-    private function boxOf(ChatMark $box, Option $next): Option
+    private function boxOf(ChatMark $box, Option $next, array $memberIds): Option
     {
         $filters = MessageFilters::inInbox($box->subject);
 
@@ -93,7 +96,7 @@ final readonly class MessageBoxReader
             $message,
             Option::fromValue($held->count() > 1 ? $held->first() : null),
             $count,
-            $this->inboxes->memberActorIds($box->subject),
+            $memberIds,
             $next->isEmpty(),
         ));
     }

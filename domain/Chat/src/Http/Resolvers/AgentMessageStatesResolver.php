@@ -39,6 +39,6 @@ final readonly class AgentMessageStatesResolver implements PageResolver
             ->pluck('subject')
             ->unique();
 
-        return $inboxIds->flatMap(fn (string $inboxId): array => [...$this->states->stateOf($inboxId)])->values()->all();
+        return $this->states->statesOf($inboxIds->values()->all());
     }
 }
