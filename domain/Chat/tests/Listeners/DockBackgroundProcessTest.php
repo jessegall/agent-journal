@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
@@ -12,6 +18,7 @@ use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use Domain\Chat\Listeners\DockBackgroundProcess;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
@@ -62,6 +69,58 @@ final class DockBackgroundProcessTest extends EngineTestCase
 
         $this->assertSame(1, DockItem::query()->openIn($olderChatId)->count());
         $this->assertSame(0, DockItem::query()->openIn($newerChatId)->count());
+    }
+
+    public function test_a_shell_command_docks_only_once_its_driver_moved_it_to_the_background(): void
+    {
+        $chatId = $this->dockChat();
+        $run = $this->workInRun($this->current()->actor(), $chatId);
+
+        $this->requestShellCommand($run->id, 'call-1');
+        $this->finishShellCommand($run->id, 'call-1', 'done');
+        $this->requestShellCommand($run->id, 'call-2');
+
+        $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
+
+        $this->finishShellCommand($run->id, 'call-2', 'Command running in background with ID: b2');
+
+        $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
+    }
+
+    /**
+     * Records the run asking for a shell command under the driver's tool id.
+     */
+    private function requestShellCommand(string $runId, string $toolUseId): void
+    {
+        $call = new HookCall(
+            'PreToolUse',
+            ['tool_use_id' => $toolUseId],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some(ShellCall::requested($toolUseId, 'sleep')),
+        );
+
+        $recorded = $call->withHookId((string) Str::ulid());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $recorded, HookResponse::neutral()));
+    }
+
+    /**
+     * Records the shell tool of the run finishing with the answer.
+     */
+    private function finishShellCommand(string $runId, string $toolUseId, string $answer): void
+    {
+        $call = new HookCall(
+            'PostToolUse',
+            ['tool_use_id' => $toolUseId, 'tool_response' => $answer],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some(new ShellCall('sleep', new Some($answer))),
+        );
+
+        $recorded = $call->withHookId((string) Str::ulid());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $recorded, HookResponse::neutral()));
     }
 
     /**

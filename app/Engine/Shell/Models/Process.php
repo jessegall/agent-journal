@@ -193,6 +193,23 @@ final class Process extends RootModel
     }
 
     /**
+     * Marks the running shell command as background work under the name, as its driver moved it there; a process that
+     * is background work already, or ended, stays as it is.
+     */
+    public function moveToBackground(string $name): void
+    {
+        if ($this->name->isDefined() || $this->status !== ProcessStatus::Running) {
+            return;
+        }
+
+        $this->name = $name;
+
+        $this->save();
+
+        $this->raise(new BackgroundProcessCreated($this->id, $this->actor_id));
+    }
+
+    /**
      * Stops the process, with what it printed until then.
      */
     public function stop(StopProcessData $data): void

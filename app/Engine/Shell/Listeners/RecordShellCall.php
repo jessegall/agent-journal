@@ -8,7 +8,9 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Shell\BackgroundedAnswer;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
@@ -44,15 +46,18 @@ final readonly class RecordShellCall
     }
 
     /**
-     * Finishes the process of the one request the finish answers; no exit code is taken from the output.
+     * Finishes the process of the one request the finish answers; no exit code is taken from the output. A command its
+     * driver moved to the background goes on as background work instead, named by its command.
      */
     private function finish(HookCalled $call, ShellCall $shell): void
     {
+        $isBackgrounded = BackgroundedAnswer::isIn($call->response->getOrElse(''));
+
         foreach ($this->runs->requestFor($call) as $requestId) {
             foreach ($this->processes->findByToolCall($call->runId, $requestId) as $process) {
-                $data = FinishProcessData::new(output: $shell->output);
-
-                $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
+                $this->commands->dispatch($isBackgrounded
+                    ? new MoveProcessToBackgroundCommand($process->id, $shell->command)
+                    : new FinishProcessCommand($process->id, FinishProcessData::new(output: $shell->output)));
             }
         }
     }

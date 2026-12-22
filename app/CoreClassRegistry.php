@@ -57,6 +57,7 @@ use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
+use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
@@ -205,6 +206,7 @@ final class CoreClassRegistry
         RecordFileChangesCommand::class,
         RecordToolRefusalCommand::class,
         FinishProcessCommand::class,
+        MoveProcessToBackgroundCommand::class,
         CreateBackgroundProcessCommand::class,
         StopProcessCommand::class,
         RecordShellSegmentsCommand::class,

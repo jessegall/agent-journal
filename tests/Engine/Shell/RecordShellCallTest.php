@@ -62,6 +62,27 @@ final class RecordShellCallTest extends TestDomainTestCase
         $this->assertSame(__('core.engine.shell.unreported_end'), $process->output->get());
     }
 
+    public function test_a_command_its_driver_moved_to_the_background_goes_on_named_and_outlives_the_turn(): void
+    {
+        $runId = $this->workInRun($this->actor(), 'x')->id;
+        $requestId = $this->request($runId, ['tool_use_id' => 'call-1']);
+
+        $this->finish($runId, [
+            'tool_use_id' => 'call-1',
+            'tool_response' => 'Command did not complete in time and was moved to the background (ID: b1).',
+        ]);
+
+        $stop = new HookCall('Stop', [], ToolType::Other, toolName: None::create(), shellCall: None::create());
+        $recorded = $stop->withHookId((string) Str::ulid());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $recorded, HookResponse::neutral()));
+
+        $process = $this->processOf($runId, $requestId);
+
+        $this->assertSame(ProcessStatus::Running, $process->status);
+        $this->assertSame(self::COMMAND, $process->name->get());
+    }
+
     public function test_an_id_the_driver_repeats_in_a_run_gives_two_commands_and_its_finish_changes_neither(): void
     {
         $runId = $this->workInRun($this->actor(), 'x')->id;
