@@ -18,47 +18,47 @@ readonly added: string[],
 readonly removed: string[],
 };
 export type PluginAddFolderPage = {
-ways?: PluginWayData[],
-toReview?: PluginLineData[],
-stageHref?: string,
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+ways: PluginWayData[],
+toReview: PluginLineData[],
+stageHref: string,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginAddGitPage = {
-ways?: PluginWayData[],
-toReview?: PluginLineData[],
-stageHref?: string,
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+ways: PluginWayData[],
+toReview: PluginLineData[],
+stageHref: string,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginAddIncludedPage = {
-included?: PluginOfferData[],
-ways?: PluginWayData[],
-toReview?: PluginLineData[],
-stageHref?: string,
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+included: PluginOfferData[],
+ways: PluginWayData[],
+toReview: PluginLineData[],
+stageHref: string,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginAddListPage = {
-address?: string | null,
-listing?: PluginListingData,
-ways?: PluginWayData[],
-toReview?: PluginLineData[],
-stageHref?: string,
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+address: string | null,
+listing: PluginListingData,
+ways: PluginWayData[],
+toReview: PluginLineData[],
+stageHref: string,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginAddPageLayout = {
-ways?: PluginWayData[],
-toReview?: PluginLineData[],
-stageHref?: string,
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+ways: PluginWayData[],
+toReview: PluginLineData[],
+stageHref: string,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginApprovalData = {
 readonly href: string,
@@ -177,10 +177,10 @@ readonly href: string,
 readonly updateHref: string | null,
 };
 export type PluginProjectPage = {
-choice?: ProjectPluginPageData,
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+choice: ProjectPluginPageData,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginRecordData = {
 readonly name: string,
@@ -261,10 +261,10 @@ readonly settings: PluginFactData[],
 readonly approval: PluginApprovalData | null,
 };
 export type PluginReviewPage = {
-review?: PluginReviewData,
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+review: PluginReviewData,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginRightData = {
 readonly label: string,
@@ -294,10 +294,10 @@ readonly by: string,
 readonly href: string,
 };
 export type PluginRunPage = {
-run?: PluginRunPageData,
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+run: PluginRunPageData,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginRunPageData = {
 readonly outcome: PluginOutcomeData,
@@ -321,11 +321,11 @@ readonly choices: string[],
 };
 export type PluginSettingType = 'flag' | 'text' | 'number' | 'choice' | 'paths';
 export type PluginShowPage = {
-plugin?: PluginRecordData,
-addHref?: string,
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+plugin: PluginRecordData,
+addHref: string,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginSkippedRuleData = {
 readonly rule: string | null,
@@ -358,10 +358,10 @@ readonly misfits: string[],
 readonly settingsHref: string,
 };
 export type PluginUpdatePage = {
-update?: PluginUpdateData,
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+update: PluginUpdateData,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginUpdateProjectData = {
 readonly name: string,
@@ -375,20 +375,20 @@ readonly href: string,
 readonly isChosen: boolean,
 };
 export type PluginsIndexPage = {
-isOwner?: boolean,
-ownerName?: string | null,
-groups?: PluginGroupData[],
-included?: PluginOfferData[],
-stageHref?: string,
-addHref?: string,
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+isOwner: boolean,
+ownerName: string | null,
+groups: PluginGroupData[],
+included: PluginOfferData[],
+stageHref: string,
+addHref: string,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginsPageLayout = {
-title?: string,
-breadcrumbs?: BreadcrumbData[],
-hasTopBar?: boolean,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type ProjectPluginAccessData = {
 readonly managersMayUpdate: boolean,

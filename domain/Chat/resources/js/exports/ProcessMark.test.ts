@@ -2,8 +2,14 @@
 import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import ProcessMark from "./ProcessMark.vue";
 import type { ProcessMarkData } from "@generated/types/chat";
+
+vi.mock("@inertiajs/vue3", async (load) => ({
+    ...(await load<object>()),
+    usePage: () => ({ props: { shell } }),
+}));
 
 function contentOf(given: Partial<ProcessMarkData> = {}): ProcessMarkData {
     return {

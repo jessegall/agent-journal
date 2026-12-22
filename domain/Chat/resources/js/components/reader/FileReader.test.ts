@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { hosted } from "@shared/testing/pageActionHost";
 import { navigated } from "@shared/testing/recordNavigation";
 import { filePreview } from "../../testing/filePreview";
@@ -10,7 +11,7 @@ const visits: string[] = [];
 vi.mock("@inertiajs/vue3", () => ({
     Deferred: { props: ["data"], template: "<div><slot /></div>" },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     useProp: () => ({ value: { value: null } }),
     router: { visit: (url: string) => visits.push(url), reload: () => undefined, on: () => () => undefined },
 }));

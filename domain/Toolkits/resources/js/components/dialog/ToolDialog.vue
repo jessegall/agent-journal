@@ -39,7 +39,7 @@ const page = usePage();
 // ----------[ Computed ]----------
 
 const review = computed(() => (props.content && draft.value ? reviewOf(draft.value, props.content) : null));
-const refusal = computed(() => Object.values(page.props.errors ?? {})[0] ?? "");
+const refusal = computed(() => Object.values(page.props.errors)[0] ?? "");
 const line = computed(() => refusal.value || review.value?.line || "");
 const isBad = computed(() => refusal.value !== "" || review.value?.hasErrors === true);
 

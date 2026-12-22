@@ -9,7 +9,7 @@ import type { NewProjectSetupPage } from "@generated/types/projects";
 
 // ----------[ Setup ]----------
 
-defineProps<Required<NewProjectSetupPage>>();
+defineProps<NewProjectSetupPage>();
 </script>
 
 <template>

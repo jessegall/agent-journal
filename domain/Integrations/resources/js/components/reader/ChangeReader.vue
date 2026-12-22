@@ -9,7 +9,7 @@ import type { IntegrationChangePage } from "@generated/types/integrations";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<Required<IntegrationChangePage>, "reader" | "decision">>();
+defineProps<Pick<IntegrationChangePage, "reader" | "decision">>();
 
 defineOptions({
     inheritAttrs: false,

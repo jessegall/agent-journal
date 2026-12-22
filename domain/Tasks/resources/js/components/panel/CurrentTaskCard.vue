@@ -23,8 +23,8 @@ const REST = 3000;
 
 // ----------[ State ]----------
 
-const page = usePage<Partial<Pick<ChatShowPage, "agentBar">>>();
-const isWorking = computed(() => page.props.agentBar?.isWorking === true);
+const page = usePage<Pick<ChatShowPage, "agentBar">>();
+const isWorking = computed(() => page.props.agentBar.isWorking);
 const isAlive = ref(isWorking.value);
 
 let timer: number | undefined;

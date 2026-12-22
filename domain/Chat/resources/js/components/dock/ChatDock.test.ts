@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import type { ChatDockData, DockItemData } from "@generated/types/chat";
 import { hosted } from "@shared/testing/pageActionHost";
 
@@ -9,7 +10,7 @@ const visit = vi.fn();
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     useProp: () => ({ value: { value: null } }),
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     router: {
         visit: (href: string, options: { onFinish?: () => void }) => {
             visit(href, options);

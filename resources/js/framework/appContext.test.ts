@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
-import type { AppContextData, InstallationData, NavigationData, ViewerData } from "@/generated/types/all";
+import { shell } from "@shared/testing/shellTesting";
+import type { AppContextData } from "@/generated/types/all";
 import { useAppContext } from "./appContext";
 
 // The page's props as Inertia changes them between visits, which the generated read-only shape does not allow.
@@ -8,12 +9,7 @@ type ChangingProps<T> = { -readonly [Key in keyof T]: T[Key] };
 
 const page = reactive<{
     flash: Record<string, unknown>;
-    props: ChangingProps<Omit<AppContextData, "navigation" | "navigationCurrent" | "searchResults">> & {
-        installation: InstallationData;
-        viewer: ViewerData;
-        navigation?: NavigationData;
-        navigationCurrent?: string[];
-    };
+    props: ChangingProps<AppContextData>;
 }>({
     flash: {},
     props: {
@@ -25,7 +21,11 @@ const page = reactive<{
             isHosted: true,
             isDevelopment: false,
         },
-        viewer: { type: "guest", id: "", name: "", canShare: false },
+        viewer: { type: "member", id: "user-2", name: "Ada", canShare: false },
+        shell,
+        navigation: { items: [], groups: [] },
+        navigationCurrent: ["tasks"],
+        system: { version: "012345678", isUpdating: false },
         updateBar: null,
     },
 });
@@ -33,15 +33,15 @@ const page = reactive<{
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => page }));
 
 describe("the app context", () => {
-    it("reads a guest, who has no navigation", () => {
+    it("reads the props of the page", () => {
         const context = useAppContext();
 
         expect(context.installation.value.version).toBe("012345678");
-        expect(context.viewer.value.type).toBe("guest");
-        expect(context.navigation.value).toBeUndefined();
+        expect(context.viewer.value.type).toBe("member");
+        expect(context.navigationCurrent.value).toEqual(["tasks"]);
     });
 
-    it("follows the page props when the viewer signs in", () => {
+    it("follows the page props when they change", () => {
         const context = useAppContext();
 
         page.props.viewer = { type: "owner", id: "user-1", name: "Owner", canShare: true };
@@ -59,8 +59,8 @@ describe("the app context", () => {
 
         expect(context.viewer.value.id).toBe("user-1");
         expect(context.installation.value.name).toBe("Renamed journal");
-        expect(context.navigation.value?.items).toEqual([]);
+        expect(context.navigation.value.items).toEqual([]);
         expect(context.navigationCurrent.value).toEqual(["settings"]);
-        expect(context.system.value?.isUpdating).toBe(true);
+        expect(context.system.value.isUpdating).toBe(true);
     });
 });

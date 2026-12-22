@@ -13,7 +13,7 @@ import type { AccountSignInPage } from "@generated/types/agents";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<AccountSignInPage>>();
+const props = defineProps<AccountSignInPage>();
 
 // ----------[ Watchers ]----------
 

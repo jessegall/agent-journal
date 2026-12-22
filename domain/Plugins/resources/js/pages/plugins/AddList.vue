@@ -16,7 +16,7 @@ import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<PluginAddListPage>>();
+const props = defineProps<PluginAddListPage>();
 
 const SCHEME = "https://";
 

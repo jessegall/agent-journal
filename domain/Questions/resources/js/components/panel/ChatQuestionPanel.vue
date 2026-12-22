@@ -8,7 +8,7 @@ import type { ChatQuestionPage } from "@generated/types/questions";
 
 // ----------[ Setup ]----------
 
-defineProps<Partial<Pick<ChatQuestionPage, "record" | "question">>>();
+defineProps<Pick<ChatQuestionPage, "record" | "question">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -16,5 +16,5 @@ defineOptions({
 </script>
 
 <template>
-    <template v-if="record && question"><QuestionReader :reader="record" :question="question" /></template>
+    <QuestionReader :reader="record" :question="question" />
 </template>

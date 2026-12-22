@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { draftFor, keepDraft } from "../../scriptDrafts";
 import { EditorView } from "@codemirror/view";
 import type { ScriptTestPanelData } from "@generated/types/scripts";
@@ -12,7 +13,7 @@ let holdUpdates = false;
 let checkedFlows: unknown[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: { viewer: { id: "ann", type: "user" } } }),
+    usePage: () => ({ props: { shell, viewer: { id: "ann", type: "user" } } }),
     useForm: (data: unknown) => ({
         post: (
             url: string,

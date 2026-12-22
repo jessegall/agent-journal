@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { fileTile } from "../../testing/filePreview";
 
 const visits: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href' tabindex='0'><slot /></a>" },
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     router: { visit: (url: string) => visits.push(url), reload: () => undefined },
 }));
 

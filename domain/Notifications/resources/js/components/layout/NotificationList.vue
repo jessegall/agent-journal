@@ -12,8 +12,8 @@ import type { NotificationBellPropsData } from "@generated/types/notifications";
 // ----------[ Setup ]----------
 
 defineProps<{
-    recent: NonNullable<NotificationBellPropsData["recentNotificationItems"]>;
-    bell: NonNullable<NotificationBellPropsData["notificationBell"]>;
+    recent: NotificationBellPropsData["recentNotificationItems"];
+    bell: NotificationBellPropsData["notificationBell"];
 }>();
 
 const isOpen = defineModel<boolean>("isOpen", { required: true });

@@ -14,24 +14,27 @@ import type { ChatShowPage } from "@generated/types/chat";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<
-    Required<Pick<ChatShowPage, "layout" | "panel" | "openPanel" | "conversation" | "entries">> &
-        Partial<
-            Pick<
-                ChatShowPage,
-                | "newestEntries"
-                | "agentBar"
-                | "agentMenu"
-                | "agentActivity"
-                | "agentText"
-                | "agentStarts"
-                | "subagentStates"
-                | "dock"
-                | "pins"
-                | "agentMessageStates"
-            >
+const props =
+    defineProps<
+        Pick<
+            ChatShowPage,
+            | "layout"
+            | "panel"
+            | "openPanel"
+            | "conversation"
+            | "entries"
+            | "newestEntries"
+            | "agentBar"
+            | "agentMenu"
+            | "agentActivity"
+            | "agentText"
+            | "agentStarts"
+            | "subagentStates"
+            | "dock"
+            | "pins"
+            | "agentMessageStates"
         >
->();
+    >();
 
 defineOptions({
     inheritAttrs: false,
@@ -59,7 +62,7 @@ function followStartShow(isAlone: boolean): void {
 <template>
     <ChatPageLayout :layout="layout" :panel="panel" :is-alone="isStartAlone">
         <template #pins>
-            <ChatPins :pins="pins ?? []" :chat-key="conversation.key" @emptied="conversationView?.focusMessageBox()" />
+            <ChatPins :pins="pins" :chat-key="conversation.key" @emptied="conversationView?.focusMessageBox()" />
         </template>
         <ChatConversation
             ref="conversationView"

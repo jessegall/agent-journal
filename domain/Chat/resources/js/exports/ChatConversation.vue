@@ -95,23 +95,23 @@ type Turn = {
 
 // ----------[ Setup ]----------
 
-const props = defineProps<
-    Required<Pick<ChatShowPage, "conversation" | "entries">> &
-        Partial<
-            Pick<
-                ChatShowPage,
-                | "newestEntries"
-                | "agentBar"
-                | "agentMenu"
-                | "agentActivity"
-                | "agentText"
-                | "agentStarts"
-                | "dock"
-                | "agentMessageStates"
-                | "subagentStates"
-            >
+const props =
+    defineProps<
+        Pick<
+            ChatShowPage,
+            | "conversation"
+            | "entries"
+            | "newestEntries"
+            | "agentBar"
+            | "agentMenu"
+            | "agentActivity"
+            | "agentText"
+            | "agentStarts"
+            | "dock"
+            | "agentMessageStates"
+            | "subagentStates"
         >
->();
+    >();
 
 defineOptions({
     inheritAttrs: false,
@@ -288,7 +288,7 @@ function isAnswering(): boolean {
 
 /** The first start of the chat's agent, which plays from the first frame until the agent answers. */
 function startsToShow(): AgentStartsData | null {
-    return isAnswering() ? null : (props.agentStarts ?? null);
+    return isAnswering() ? null : props.agentStarts;
 }
 
 /** Tells the page whether the start show stands alone, so it hides what stands around the chat too. */
@@ -609,7 +609,7 @@ function putBackRefused(key: string): void {
 function stopTurn(): void {
     const bar = props.agentBar;
 
-    if (!bar?.stop) return;
+    if (!bar.stop) return;
 
     const stopping = { ...bar, stop: { ...bar.stop, isRequested: true } };
     useForm({})
@@ -891,7 +891,7 @@ defineExpose({
                             :class="pending?.isUnderReply ? 'mb-2' : 'mb-9'"
                             data-turn-writing
                         >
-                            <ChatAgentText :label="agentBar?.thinkingLabel ?? ''" :thought="thought" :reply="reply" />
+                            <ChatAgentText :label="agentBar.thinkingLabel" :thought="thought" :reply="reply" />
                         </div>
                     </Transition>
                     <template v-if="pending?.isUnderReply">
@@ -949,11 +949,8 @@ defineExpose({
             </div>
         </template>
         <div
-            class="relative flex flex-col gap-1.5 transition-opacity duration-[600ms]"
-            :class="[
-                agentBar || agentMenu ? 'pb-1.5' : 'pb-3.5',
-                isStartAlone ? 'invisible opacity-0' : 'opacity-100',
-            ]"
+            class="relative flex flex-col gap-1.5 pb-1.5 transition-opacity duration-[600ms]"
+            :class="isStartAlone ? 'invisible opacity-0' : 'opacity-100'"
             data-chat-footer
         >
             <template v-if="!isFollowing && !isBlank">
@@ -971,9 +968,7 @@ defineExpose({
                     </SecondaryButton>
                 </div>
             </template>
-            <template v-if="dock">
-                <ChatDock :key="dock.chatKey" :dock="dock" @emptied="composer?.focus()" />
-            </template>
+            <ChatDock :key="dock.chatKey" :dock="dock" @emptied="composer?.focus()" />
             <template v-if="conversation.mayWrite">
                 <ChatComposer
                     ref="composer"
@@ -983,7 +978,7 @@ defineExpose({
                     :send-label="conversation.sendLabel"
                     :is-sending="false"
                     :reply-to="replyingTo"
-                    :stop="agentBar?.stop ?? null"
+                    :stop="agentBar.stop"
                     @send="writeMessage"
                     :is-editing="editing !== null"
                     @cancel-reply="replyingTo = null"
@@ -992,14 +987,12 @@ defineExpose({
                     @stop="stopTurn"
                 />
             </template>
-            <template v-if="agentBar || agentMenu">
-                <ChatAgentLine
-                    :bar="agentBar"
-                    :activity="activity"
-                    :menu="agentMenu"
-                    :is-start-in-sight="areStartsInSight"
-                />
-            </template>
+            <ChatAgentLine
+                :bar="agentBar"
+                :activity="activity"
+                :menu="agentMenu"
+                :is-start-in-sight="areStartsInSight"
+            />
         </div>
     </div>
 </template>

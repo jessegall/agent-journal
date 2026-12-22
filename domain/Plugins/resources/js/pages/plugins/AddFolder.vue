@@ -14,7 +14,7 @@ import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<PluginAddFolderPage>>();
+const props = defineProps<PluginAddFolderPage>();
 
 // ----------[ State ]----------
 

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { h } from "vue";
 import type { ChatLayoutData } from "@generated/types/chat";
 import type { PagePanelData } from "@generated/types/core";
@@ -18,7 +19,7 @@ const optimistic = vi.fn((_update: (props: { layout: ChatLayoutData }) => { layo
 let currentLayout: ChatLayoutData | undefined;
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
-    usePage: () => ({ props: { layout: currentLayout }, url: "/chats/1" }),
+    usePage: () => ({ props: { shell, layout: currentLayout }, url: "/chats/1" }),
     router: { visit, optimistic, on: () => () => undefined },
     useForm: (data: unknown) => ({
         post: (url: string, options: Answers) => post(url, data, options),

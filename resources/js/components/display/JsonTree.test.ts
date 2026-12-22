@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
 import JsonTree from "@components/display/JsonTree.vue";
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
+
+vi.mock("@inertiajs/vue3", async (load) => ({
+    ...(await load<object>()),
+    usePage: () => ({ props: { shell } }),
+}));
 
 describe("JsonTree", () => {
     it("shows the top level open and folds a nested object open and shut", async () => {

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { composer } from "../../testing/composer";
 
 const page = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
 
@@ -11,9 +12,12 @@ const { default: ComposerAttach } = await import("./ComposerAttach.vue");
 
 const props = { modelValue: "", placeholder: "Write a message", sendLabel: "Send", isSending: false };
 
+beforeEach(() => {
+    page.props = { composer };
+});
+
 afterEach(() => {
     document.body.innerHTML = "";
-    page.props = {};
 });
 
 it("takes the keyboard when it is shown", async () => {
@@ -165,7 +169,6 @@ it("keeps the send button at the right, below a message of more lines", async ()
 
 it("holds a message with a key back until the key is taken out", async () => {
     const key = "ghp_" + "a".repeat(24);
-    page.props = { composer: { keyPattern: "ghp_[A-Za-z0-9_-]{20,}", insertion: null } };
     const view = mount(ChatComposer, { props: { ...props, modelValue: `use ${key} here` } });
 
     await view.get("textarea").trigger("keydown", { key: "Enter" });

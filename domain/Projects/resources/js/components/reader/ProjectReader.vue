@@ -18,7 +18,7 @@ import type { ProjectShowPage } from "@generated/types/projects";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<Required<ProjectShowPage>, "reader" | "sections">>();
+const props = defineProps<Pick<ProjectShowPage, "reader" | "sections">>();
 
 defineOptions({
     inheritAttrs: false,

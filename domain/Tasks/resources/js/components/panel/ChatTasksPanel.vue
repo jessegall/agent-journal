@@ -15,7 +15,7 @@ import CurrentTaskCard from "./CurrentTaskCard.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<
-    Partial<Pick<ChatTasksPage, "items" | "currentTask">> & {
+    Pick<ChatTasksPage, "items" | "currentTask"> & {
         panel: Pick<ChatPanelData, "emptyNotice" | "endedNotice">;
     }
 >();
@@ -26,10 +26,10 @@ defineOptions({
 
 // ----------[ Computed ]----------
 
-const isAlone = computed(() => Boolean(props.currentTask) && props.items?.length === 0);
+const isAlone = computed(() => Boolean(props.currentTask) && props.items.length === 0);
 
 const endedNotice = computed(() => {
-    const hasAllEnded = props.items?.every(({ group }) => group?.isFolded === true);
+    const hasAllEnded = props.items.every(({ group }) => group?.isFolded === true);
 
     return hasAllEnded && !props.currentTask ? props.panel.endedNotice : null;
 });

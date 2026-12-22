@@ -12,7 +12,7 @@ import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 // ----------[ Setup ]----------
 
-defineProps<Required<PluginAddIncludedPage>>();
+defineProps<PluginAddIncludedPage>();
 
 // ----------[ Composables ]----------
 

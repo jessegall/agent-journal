@@ -23,7 +23,6 @@ import type { CreateToolkitDialog, ToolkitEditorData } from "@generated/types/to
 // ----------[ Types ]----------
 
 type Step = "toolkit" | "tool";
-type ToolkitDialogValues = Required<Omit<CreateToolkitDialog, "review">> & Pick<CreateToolkitDialog, "review">;
 
 type MadeTool = {
     name: string;
@@ -33,7 +32,7 @@ type MadeTool = {
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    content?: ToolkitDialogValues;
+    content?: CreateToolkitDialog;
 }>();
 
 defineOptions({
@@ -81,7 +80,7 @@ const editor = computed(() => props.content?.editor);
 const toolEditor = computed(() => props.content?.tool);
 const requested = computed(() => [name.value.trim(), ...chosen.value].join(" "));
 const review = computed(() => (props.content?.review?.requested === requested.value ? props.content.review : null));
-const refusal = computed(() => Object.values(page.props.errors ?? {})[0] ?? "");
+const refusal = computed(() => Object.values(page.props.errors)[0] ?? "");
 const problem = computed(() => review.value?.problem || refusal.value);
 const isToolStep = computed(() => step.value === "tool");
 const title = computed(titleOfStep);

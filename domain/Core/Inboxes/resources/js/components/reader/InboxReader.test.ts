@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import InboxReader from "./InboxReader.vue";
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     router: { on: () => () => undefined },
     InfiniteScroll: { template: "<div><slot /></div>" },
 }));
