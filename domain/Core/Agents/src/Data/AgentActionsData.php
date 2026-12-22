@@ -91,7 +91,7 @@ final class AgentActionsData extends RecordActionsData
     private static function withGoOffline(Agent $agent, self $actions): self
     {
         $isOnline = Container::getInstance()->make(PresenceReader::class)->isOnline($agent->actor_id);
-        $canGoOffline = $isOnline && $agent->driver::worksInAgentContainer();
+        $canGoOffline = $isOnline && $agent->worksInAgentContainer();
 
         if (! $canGoOffline) {
             return $actions;

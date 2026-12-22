@@ -214,7 +214,7 @@ final readonly class SubagentProgressReader
     {
         foreach ($this->frames->statesOf($child) as $state) {
             if ($state instanceof WaitingState && $state->isWaitingIn($assignment->inbox_id)) {
-                return new Some(__('agents.subagent_status.wait.command'));
+                return new Some(__('agents.subagent_status.wait.process'));
             }
         }
 

@@ -8,37 +8,30 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
-use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Events\AgentWaitEnded;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Generator;
 use Override;
 
 /**
- * An agent waiting for a command it started: it may end its turn, and it gets a notice, or a new turn, when the command
- * ends.
+ * An agent waiting for a background process it started: it may end its turn until the process ends, and is told of
+ * that end as of the end of any process it started.
  */
-#[State(Actor::class, 'agents.waiting', uniqueBy: new Some(['segmentId']))]
+#[State(Actor::class, 'agents.waiting', uniqueBy: new Some(['processId']))]
 final class WaitingState extends ActorState
 {
     /**
-     * The id of the wrapped segment the agent waits for.
+     * The id of the process the agent waits for.
      */
-    public string $segmentId;
+    public string $processId;
 
     /**
-     * The command as the agent wrote it.
-     */
-    public string $command;
-
-    /**
-     * The agent's few words on what the command does.
+     * The name the agent gave the process.
      */
     public string $title;
 
@@ -50,22 +43,7 @@ final class WaitingState extends ActorState
     public Option $inboxId;
 
     /**
-     * Whether the agent's turn ended while it waited.
-     */
-    public bool $isTurnOver = false;
-
-    /**
-     * Whether the command ended.
-     */
-    public bool $hasStopped = false;
-
-    /**
-     * The command's exit code, once it ended.
-     */
-    public int $exitCode = 0;
-
-    /**
-     * Whether the wait is over.
+     * Whether the process ended.
      */
     public bool $isDone = false;
 
@@ -79,11 +57,11 @@ final class WaitingState extends ActorState
     }
 
     /**
-     * Whether the command in this inbox is still running.
+     * Whether the process the agent waits for in this inbox still runs.
      */
     public function isWaitingIn(string $inboxId): bool
     {
-        return ! $this->isDone && ! $this->hasStopped && $this->inboxId->select($inboxId)->isDefined();
+        return ! $this->isDone && $this->inboxId->select($inboxId)->isDefined();
     }
 
     // ----------[ Lifecycle ]----------
@@ -100,53 +78,7 @@ final class WaitingState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Ends the wait as a new turn begins: the command ended, or a message came in.
-     *
-     * @param  HookCall  $call
-     * @return iterable<never>
-     */
-    #[Hook(HookType::SessionStarted)]
-    public function onSessionStarted(HookCall $call): iterable
-    {
-        $this->isDone = true;
-
-        return [];
-    }
-
-    /**
-     * Ends the wait when the agent resumes its session for a new turn.
-     *
-     * @param  HookCall  $call
-     * @return list<never>
-     */
-    #[Hook(HookType::SessionResumed)]
-    public function onSessionResumed(HookCall $call): array
-    {
-        $this->isDone = true;
-
-        return [];
-    }
-
-    /**
-     * Adds a notice that the command ended to the next tool the agent uses while it still works.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine>
-     */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
-    public function onToolFinished(HookCall $call): Generator
-    {
-        if (! $this->hasStopped) {
-            return;
-        }
-
-        $this->isDone = true;
-
-        yield new ContextLine($this->notice());
-    }
-
-    /**
-     * Lets the agent end its turn while the command runs; once it ended, keeps the agent working to read it.
+     * Lets the agent end its turn while the process runs.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse>
@@ -154,60 +86,23 @@ final class WaitingState extends ActorState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        if ($this->hasStopped) {
-            $this->isDone = true;
-
-            yield StateResponse::deny($this->notice());
-
-            return;
-        }
-
-        $this->isTurnOver = true;
-
         yield StateResponse::allow();
     }
 
     // ----------[ Events ]----------
 
     /**
-     * Records that the command ended, and starts a new turn in the same inbox when the agent's turn is over.
+     * Ends the wait when the process ends.
      *
-     * @param  ShellSegmentStopped  $event
-     * @return Generator<mixed, ReplyToNotice>
+     * @param  BackgroundProcessEnded  $event
+     * @return list<never>
      */
-    public function onShellSegmentStopped(ShellSegmentStopped $event): Generator
+    public function onBackgroundProcessEnded(BackgroundProcessEnded $event): array
     {
-        $isAnotherSegment = $event->segmentId !== $this->segmentId;
-
-        if ($isAnotherSegment) {
-            return;
+        if ($event->processId === $this->processId) {
+            $this->isDone = true;
         }
 
-        $this->hasStopped = true;
-        $this->exitCode = $event->exitCode;
-
-        if (! $this->isTurnOver) {
-            return;
-        }
-
-        $this->isDone = true;
-
-        foreach ($this->inboxId as $inboxId) {
-            yield new ReplyToNotice($this->actorId, $inboxId, $this->notice());
-        }
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * What the agent reads when the command it waited for ended.
-     */
-    private function notice(): string
-    {
-        return __('agents.prompts.command_ended', [
-            'title' => $this->title,
-            'command' => $this->command,
-            'exit_code' => $this->exitCode,
-        ]);
+        return [];
     }
 }

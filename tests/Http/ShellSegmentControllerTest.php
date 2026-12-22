@@ -17,10 +17,13 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Http\Controllers\Hooks\ShellSegmentController;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\FindsShellSegments;
 
 #[Tests(ShellSegmentController::class)]
 final class ShellSegmentControllerTest extends EngineTestCase
 {
+    use FindsShellSegments;
+
     /**
      * The segment id.
      */
@@ -51,18 +54,17 @@ final class ShellSegmentControllerTest extends EngineTestCase
         $this->recordEvents();
 
         $actorId = $this->runWithSegment(self::SEGMENT_ID);
-        $segments = $this->app->make(ShellSegmentCache::class);
 
         $this->postJson('/shell-segments/'.self::SEGMENT_ID, ['signal' => 'started'], ['Authorization' => 'Bearer '.self::TOKEN])->assertNoContent();
 
-        $this->assertSame(self::SEGMENT_ID, $segments->awaitableSegmentOf($actorId, 'npm test')->get()->id);
+        $this->assertSame(self::SEGMENT_ID, $this->runningSegmentOf($actorId, 'npm test')->get()->id);
 
         $this->postJson('/shell-segments/'.self::SEGMENT_ID, [
             'signal' => 'stopped',
             'exitCode' => 3,
         ], ['Authorization' => 'Bearer '.self::TOKEN])->assertNoContent();
 
-        $this->assertTrue($segments->awaitableSegmentOf($actorId, 'npm test')->isEmpty());
+        $this->assertTrue($this->runningSegmentOf($actorId, 'npm test')->isEmpty());
         $this->assertRaised(ShellSegmentStarted::class);
         $this->assertRaised(ShellSegmentStopped::class, static fn (ShellSegmentStopped $event): bool => $event->exitCode === 3);
     }
@@ -83,7 +85,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
             'exitCode' => 0,
         ], ['Authorization' => 'Bearer '.self::TOKEN])->assertNoContent();
 
-        $this->assertTrue($segments->awaitableSegmentOf($actorId, 'npm test')->isEmpty());
+        $this->assertTrue($this->runningSegmentOf($actorId, 'npm test')->isEmpty());
     }
 
     public function test_a_report_without_the_run_token_is_refused(): void
@@ -145,7 +147,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
             'exitCode' => 0,
         ], ['Authorization' => 'Bearer '.self::TOKEN])->assertNoContent();
 
-        $stillRunning = $segments->awaitableSegmentOf($actorId, 'npm test')->get();
+        $stillRunning = $this->runningSegmentOf($actorId, 'npm test')->get();
 
         $this->assertSame([self::SECOND_SEGMENT_ID, self::SECOND_CALL_ID], [$stillRunning->id, $stillRunning->callId]);
     }

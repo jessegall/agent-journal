@@ -25,7 +25,6 @@ final class ProfileAccessData extends JournalData
      * The journal tools no profile takes away, or its agent could not talk to the user or wait.
      */
     private const array KEPT_JOURNAL_TOOLS = [
-        'agents_await',
         'chat_pins_create',
         'chat_pins_delete',
         'dock_items_close',
@@ -33,6 +32,7 @@ final class ProfileAccessData extends JournalData
         'message_reactions_add',
         'messages_create',
         'messages_read',
+        'processes_await',
     ];
 
     /**

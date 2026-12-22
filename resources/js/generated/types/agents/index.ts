@@ -227,6 +227,7 @@ readonly nativeOccurrence: NativeOccurrenceResource | null,
 readonly parent: AgentResource | null,
 readonly familyLabel: string,
 readonly isNative: boolean,
+readonly worksInAgentContainer: boolean,
 };
 export type AgentShowPage = {
 reader?: RecordReaderData,
@@ -400,10 +401,6 @@ readonly line: string,
 };
 export type RenameAccountMenuActionData = {
 type: string,
-};
-export type StartAgentWaitData = {
-readonly command: string,
-readonly title: string,
 };
 export type StartCause = 'first' | 'update' | 'again';
 export type StartConversationData = {

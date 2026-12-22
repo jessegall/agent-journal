@@ -50,7 +50,7 @@ final readonly class ProjectFolderPlaceholder implements InstructionPlaceholder
      */
     private static function worksInAgentContainer(DriverRun $run): bool
     {
-        return $run->driver::worksInAgentContainer();
+        return $run->worksInAgentContainer();
     }
 
     /**

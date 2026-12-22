@@ -36,14 +36,4 @@ interface ShellSegmentReader
      * @return Option<string>
      */
     public function actorWithProcessToken(string $processId, string $token): Option;
-
-    /**
-     * The newest of an actor's recent segments that reads as the command, or starts with it, such as the command with
-     * its redirections, and may still be waited for; none when no such segment runs.
-     *
-     * @param  string  $actorId
-     * @param  string  $command
-     * @return Option<ShellSegmentTime>
-     */
-    public function awaitableSegmentOf(string $actorId, string $command): Option;
 }

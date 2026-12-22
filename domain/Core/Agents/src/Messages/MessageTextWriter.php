@@ -204,13 +204,13 @@ final readonly class MessageTextWriter
     }
 
     /**
-     * Whether the reader opens files at their path in its container, as its driver says; a reader that is no agent does.
+     * Whether the reader opens files at their path in its container; a reader that is no agent does.
      */
     private static function readsUploadsInContainer(Actor $reader): bool
     {
         $agent = Agent::query()->forActor($reader)->option();
 
-        return $agent->map(static fn (Agent $found): bool => $found->driver::worksInAgentContainer())->getOrElse(true);
+        return $agent->map(static fn (Agent $found): bool => $found->worksInAgentContainer())->getOrElse(true);
     }
 
     /**

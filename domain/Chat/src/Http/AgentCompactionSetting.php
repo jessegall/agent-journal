@@ -32,7 +32,7 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
     #[Override]
     public function settingOf(AgentContract $agent): Option
     {
-        if (! $agent->driver::worksInAgentContainer()) {
+        if (! $agent->worksInAgentContainer) {
             return None::create();
         }
 

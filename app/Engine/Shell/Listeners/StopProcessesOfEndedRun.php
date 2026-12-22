@@ -25,7 +25,7 @@ final readonly class StopProcessesOfEndedRun
         $processes = Process::query()->forRun($ended->runId, $ended->actorId)->pendingInBackground()->oldest('status')->get();
 
         foreach ($processes as $process) {
-            if ($process->driver::worksInAgentContainer()) {
+            if ($process->worksInAgentContainer()) {
                 continue;
             }
 

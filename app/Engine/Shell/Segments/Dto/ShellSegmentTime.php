@@ -43,12 +43,4 @@ final class ShellSegmentTime extends JournalDto
 
         return $startedAt->isDefined() && $this->stoppedAt->isEmpty();
     }
-
-    /**
-     * Whether an agent may wait for it now: a command only while it still runs.
-     */
-    public function allowsAwait(): bool
-    {
-        return $this->startedAt->isDefined() && $this->stoppedAt->isEmpty();
-    }
 }

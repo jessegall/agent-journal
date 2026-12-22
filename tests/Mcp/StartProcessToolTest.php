@@ -15,17 +15,19 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\StartProcessTool;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\ToolTest;
+use Tests\Support\FindsShellSegments;
 
 #[ToolTest(StartProcessTool::class)]
 final class StartProcessToolTest extends AgentContainerTestCase
 {
+    use FindsShellSegments;
+
     /**
      * The command.
      */
@@ -43,11 +45,10 @@ final class StartProcessToolTest extends AgentContainerTestCase
         ])->assertHasNoErrors();
 
         $process = Process::query()->runningInBackground()->forActor($actorId)->firstOrFail();
-        $segments = $this->app->make(ShellSegmentCache::class);
 
         $this->assertSame(ProcessStatus::Running, $process->status);
         $this->assertContains($process->id, $this->lastExec()->command);
-        $this->assertSame($process->id, $segments->awaitableSegmentOf($actorId, self::COMMAND)->get()->id);
+        $this->assertSame($process->id, $this->runningSegmentOf($actorId, self::COMMAND)->get()->id);
 
         $this->assertRaised(
             ProcessCreated::class,

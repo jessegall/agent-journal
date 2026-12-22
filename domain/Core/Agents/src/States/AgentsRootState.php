@@ -200,7 +200,7 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Puts a waiting state on the stack when the actor says it waits for one of its running commands.
+     * Puts a waiting state on the stack when the actor says it waits for one of its background processes.
      *
      * @param  AgentWaitStarted  $event
      * @return Generator<mixed, ActorState>
@@ -215,8 +215,7 @@ final class AgentsRootState extends ActorState
         }
 
         yield $this->states->build(WaitingState::class, [
-            'segmentId' => $event->segmentId,
-            'command' => $event->command,
+            'processId' => $event->processId,
             'title' => $event->title,
             'inboxId' => $event->inboxId,
         ], $this->actorId);
@@ -261,7 +260,7 @@ final class AgentsRootState extends ActorState
     private function modelChangeOf(HookCall $call): array
     {
         $agent = Agent::query()->forActorIds([$this->actorId])->option()
-            ->filterNot(static fn (Agent $agent): bool => $agent->driver::worksInAgentContainer());
+            ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer());
 
         $command = $agent->flatMap(static fn (Agent $agent): Option => $call->reportedModel()
             ->flatMap(new ($agent->driver::provider())()->modelReportedAs(...))

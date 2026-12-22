@@ -60,7 +60,7 @@ final readonly class ChatAgentMarkReader
             $subject = InboxSubject::of($inboxId);
             $isWorking = in_array($subject, $workingSubjects, true);
             $isConnected = in_array($subject, $connectedSubjects, true);
-            $isHere = $agent->driver::worksInAgentContainer() || $isConnected;
+            $isHere = $agent->worksInAgentContainer || $isConnected;
 
             $statuses[$inboxId] = self::statusOf($isWorking, $isHere);
         }

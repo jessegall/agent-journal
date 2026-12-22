@@ -29,9 +29,6 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
-use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
-use App\Engine\Shell\Data\RecordShellSegmentSignalData;
-use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
@@ -62,15 +59,15 @@ use Domain\Chat\Tests\Fixtures\NotesPanelDomain;
 use Domain\Chat\Tests\Fixtures\NotesPanelPage;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
-use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -90,6 +87,7 @@ final class ChatShowPageTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsDockItems;
     use SeedsStarts;
+    use StartsBackgroundProcesses;
     use SeedsToolCalls;
 
     public function test_messages_and_marks_show_in_the_order_they_happened(): void
@@ -278,29 +276,18 @@ final class ChatShowPageTest extends EngineTestCase
 
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
 
-        $segments = [WrappedSegmentData::from([
-            'id' => '01JSEGMENTAAAAAAAAAAAAAAAA',
-            'text' => 'npm test',
-        ])];
-
-        $data = StartAgentWaitData::new('npm test', 'the test suite');
-
-        $startedData = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, 1.0);
-
-        $this->dispatch(
-            new RecordShellSegmentsCommand($participant->actorId(), 'toolu_1', 'npm test', 'npm test', $segments),
-        );
-
-        $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTAAAAAAAAAAAAAAAA', $startedData));
+        $processId = $this->backgroundProcessOf($participant, $chat->id, 'the test suite', 'npm test');
 
         $this->asActor(
             $participant,
-            fn (): mixed => $this->dispatch(new StartAgentWaitCommand($data, Some::create($chat->id))),
+            fn (): mixed => $this->dispatch(new AwaitProcessCommand($processId, Some::create($chat->id))),
         );
 
         $this->get("/chats/{$chat->id}")->assertInertia(
             fn (AssertableInertia $page) => $page->where('agentBar.waitingFor', 'the test suite'),
         );
+
+        $this->finishProcess($processId, 0);
 
         $call = HookCall::ofHookType(HookType::SessionStarted);
 

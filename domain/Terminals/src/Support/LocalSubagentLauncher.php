@@ -45,7 +45,7 @@ final readonly class LocalSubagentLauncher
     ) {}
 
     /**
-     * Opens the run the subagent's hooks and tools report to.
+     * Opens the run the subagent's hooks and tools report to, on the provider's headless driver.
      */
     public function openRun(
         string $agentActorId,
@@ -59,7 +59,7 @@ final readonly class LocalSubagentLauncher
             $agentActorId,
             $inboxId,
             DriverRun::hashOf($token),
-            $provider->terminalDriver(),
+            $provider->agentDriver(),
             DriverRunType::Terminal,
             workingFolder: $project->folderLocation,
         ));

@@ -62,7 +62,7 @@ final readonly class StartProcess implements Job
             return true;
         }
 
-        if (! $process->driver::worksInAgentContainer() && $process->getRun()->is_ended) {
+        if (! $process->worksInAgentContainer() && $process->getRun()->is_ended) {
             return false;
         }
 
@@ -71,6 +71,6 @@ final readonly class StartProcess implements Job
 
         $segments->registerProcess($process->actor_id, $this->processId, $process->command, $token);
 
-        return $drivers->processLauncherFor($process->driver)->start($start);
+        return $drivers->processLauncherFor($process->processDriver())->start($start);
     }
 }

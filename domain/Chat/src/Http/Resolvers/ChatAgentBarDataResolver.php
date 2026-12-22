@@ -190,7 +190,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             static fn (): ChatAgentChoicesData => ChatAgentChoicesData::of($agent, $inboxId, $accounts),
         );
 
-        $isLocal = ! $agent->driver::worksInAgentContainer();
+        $isLocal = ! $agent->worksInAgentContainer;
         $lineKey = $isLocal ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line';
 
         $line = __($lineKey, [

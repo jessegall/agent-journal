@@ -31,10 +31,10 @@ final readonly class StopProcessesOfContainer
     }
 
     /**
-     * Whether the process ran in the agent's container, as its driver says.
+     * Whether the process ran in the agent's container, as its run says.
      */
     private static function endsWithContainer(Process $process): bool
     {
-        return $process->driver::worksInAgentContainer();
+        return $process->worksInAgentContainer();
     }
 }

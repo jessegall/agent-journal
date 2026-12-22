@@ -54,7 +54,7 @@ final readonly class AbandonedTurnCleaner
     private function endIfStillAbandoned(string $runId, CarbonInterface $started): void
     {
         foreach (DriverRun::query()->openTurnsStartedBefore($started)->whereKey($runId)->option() as $run) {
-            if ($run->driver::worksInAgentContainer()) {
+            if ($run->worksInAgentContainer()) {
                 $this->launcher->stopAgentContainer($run->actor_id);
             }
 

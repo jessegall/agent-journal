@@ -28,7 +28,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
     private const int KEPT_SECONDS_LIMIT = 86400;
 
     /**
-     * The most segments kept per actor for finding the one it waits for.
+     * The most segments kept per actor for telling whether one of them still runs.
      */
     private const int ACTOR_SEGMENTS_LIMIT = 50;
 
@@ -94,17 +94,6 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
     }
 
     /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function awaitableSegmentOf(string $actorId, string $command): Option
-    {
-        $ids = $this->searchedIdsOf($actorId);
-
-        return self::newestAwaitable($this->timesOf($ids), trim($command));
-    }
-
-    /**
      * Whether a command the actor started since the time still runs; one whose container is gone never reports its end.
      */
     public function hasRunningSegmentSince(string $actorId, CarbonInterface $since): bool
@@ -113,28 +102,6 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
         $times = $this->timesOf($recentIds);
 
         return array_any($times, static fn (ShellSegmentTime $time): bool => $time->isRunningSince($since));
-    }
-
-    /**
-     * The first of the segments, newest first, that reads as the text or starts with it as a whole word and may still be
-     * waited for; none when none does.
-     *
-     * @param  array<ShellSegmentTime>  $times
-     * @param  string  $text
-     * @return Option<ShellSegmentTime>
-     */
-    private static function newestAwaitable(array $times, string $text): Option
-    {
-        foreach ($times as $time) {
-            $isNamed = $time->text === $text || str_starts_with($time->text, "{$text} ");
-            $isAwaited = $isNamed && $time->allowsAwait();
-
-            if ($isAwaited) {
-                return new Some($time);
-            }
-        }
-
-        return None::create();
     }
 
     /**
@@ -190,12 +157,6 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
     public function start(string $segmentId, float $at): void
     {
         $this->change($segmentId, ['startedAt' => $at]);
-
-        foreach ($this->actorOf($segmentId) as $actorId) {
-            $running = $this->cache->get($this->runningKey($actorId), []);
-
-            $this->cache->put($this->runningKey($actorId), [...$running, $segmentId], self::KEPT_SECONDS_LIMIT);
-        }
     }
 
     /**
@@ -207,12 +168,6 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
             'stoppedAt' => $at,
             'exitCode' => $exitCode,
         ]);
-
-        foreach ($this->actorOf($segmentId) as $actorId) {
-            $left = $this->runningIdsWithout($actorId, $segmentId);
-
-            $this->cache->put($this->runningKey($actorId), $left, self::KEPT_SECONDS_LIMIT);
-        }
     }
 
     /**
@@ -282,45 +237,6 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
     private function actorKey(string $actorId): string
     {
         return "shell-actor-segments:{$actorId}";
-    }
-
-    /**
-     * The ids of the actor's segments a wait may name, newest first: those still running, then the last fifty shown.
-     *
-     * @param  string  $actorId
-     * @return list<string>
-     */
-    private function searchedIdsOf(string $actorId): array
-    {
-        $runningIds = array_reverse($this->cache->get($this->runningKey($actorId), []));
-        $recentIds = array_reverse($this->cache->get($this->actorKey($actorId), []));
-
-        $ids = [...$runningIds, ...$recentIds];
-
-        return array_values(array_unique($ids));
-    }
-
-    /**
-     * The ids of the actor's running segments without the one that stopped.
-     *
-     * @param  string  $actorId
-     * @param  string  $segmentId
-     * @return list<string>
-     */
-    private function runningIdsWithout(string $actorId, string $segmentId): array
-    {
-        $running = $this->cache->get($this->runningKey($actorId), []);
-        $left = array_diff($running, [$segmentId]);
-
-        return array_values($left);
-    }
-
-    /**
-     * The cache key of the ids of an actor's segments that started and did not stop, however many came after them.
-     */
-    private function runningKey(string $actorId): string
-    {
-        return "shell-actor-running:{$actorId}";
     }
 
     /**

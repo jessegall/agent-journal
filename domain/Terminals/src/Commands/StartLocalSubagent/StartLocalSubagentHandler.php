@@ -37,8 +37,8 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
     ) {}
 
     /**
-     * Starts the conversation on the user's own login of the driver, and the terminal chat of the subagent with the same
-     * answer to permission questions as its parent's.
+     * Starts the conversation on the user's own login, on the provider's headless driver, and the terminal chat of the
+     * subagent with the same answer to permission questions as its parent's.
      *
      * @param  StartLocalSubagentCommand  $command
      * @return Generator<int, PublishAgentFilesCommand, mixed, StartedConversationData>
@@ -52,7 +52,7 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
         $conversation = $this->agents->startConversation(
             $this->localAccountIdOf($parentChat->owner_id, $options->provider),
             label: $options->role,
-            driver: $options->provider->terminalDriver(),
+            driver: $options->provider->agentDriver(),
             model: $options->model,
             effort: $options->effort,
             role: $options->role,

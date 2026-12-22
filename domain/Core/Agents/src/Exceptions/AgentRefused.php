@@ -74,14 +74,22 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a wait for a command the agent has not started or that has ended.
+     * Refuses a wait for a process the agent has not started in the background or that has ended.
      */
-    public static function commandNotRunning(string $command): self
+    public static function processNotRunning(string $processId): self
     {
         return new self(
-            'agent.command_not_running',
-            __('agents.refused.command_not_running', ['command' => $command]),
+            'agent.process_not_running',
+            __('agents.refused.process_not_running', ['process' => $processId]),
         );
+    }
+
+    /**
+     * Refuses a wait that names a command line in place of a process.
+     */
+    public static function commandArgument(): self
+    {
+        return new self('agent.command_argument', __('agents.refused.command_argument'));
     }
 
     /**

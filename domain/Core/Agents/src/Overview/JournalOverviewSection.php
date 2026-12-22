@@ -29,7 +29,7 @@ final readonly class JournalOverviewSection implements OverviewSection
     public function linesFor(Actor $actor): array
     {
         $worksOnMachine = Agent::query()->forActor($actor)->option()
-            ->filterNot(static fn (Agent $agent): bool => $agent->driver::worksInAgentContainer());
+            ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer());
 
         return $worksOnMachine->flatMap(fn (): Option => $this->publishedText->textOf($actor->actorId()))->map(static fn (string $text): array => [$text])
             ->getOrElse([]);

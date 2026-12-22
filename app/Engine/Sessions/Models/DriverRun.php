@@ -508,6 +508,15 @@ final class DriverRun extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the run's agent works in its container: a turn on a driver that runs there. A run in a terminal of the
+     * user's machine works there, also one on a driver that runs headless.
+     */
+    public function worksInAgentContainer(): bool
+    {
+        return $this->type->is(DriverRunType::Turn) && $this->driver::worksInAgentContainer();
+    }
+
+    /**
      * Whether the run has not ended and nobody requested it to stop.
      */
     public function isActive(): bool
@@ -569,6 +578,23 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The driver whose launcher runs the run's background processes: its own in its agent's container, else the
+     * terminal driver of its provider, which runs them on the user's machine.
+     *
+     * @return class-string<Driver>
+     */
+    public function processDriver(): string
+    {
+        if ($this->worksInAgentContainer()) {
+            return $this->driver;
+        }
+
+        $providers = Container::getInstance()->make(AccountProviderRegistry::class);
+
+        return $providers->ofDriver($this->driver)->terminalDriver();
+    }
 
     /**
      * Where the run works: its own id, its actor and its subject.

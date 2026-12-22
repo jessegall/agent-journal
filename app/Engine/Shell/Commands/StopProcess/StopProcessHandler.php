@@ -43,7 +43,7 @@ final readonly class StopProcessHandler extends CommandHandler
             return $process;
         }
 
-        $launcher = $this->drivers->processLauncherFor($process->driver);
+        $launcher = $this->drivers->processLauncherFor($process->processDriver());
         $output = $launcher->outputOf($process->actor_id, $command->processId);
 
         $process->stop(StopProcessData::from(['output' => $output]));

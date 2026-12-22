@@ -150,6 +150,10 @@ return [
 
     // ----------[ Mcp ]----------
 
+    'mcp.tools.await_process.answer' => 'You are waiting for this process. End your turn when you have nothing else to do: you are told when it ends.',
+    'mcp.tools.await_process.description' => 'Says you wait for a process you started with processes_start, so you may end your turn while you hold a started task. The journal wakes you when the process ends.',
+    'mcp.tools.await_process.done' => 'Waits for a process',
+    'mcp.tools.await_process.process.description' => 'The id processes_start gave the process.',
     'mcp.tools.create.account.description' => 'The id of the account the agent runs on.',
     'mcp.tools.create.description' => 'Makes an existing actor an agent, with a name and the next agent number.',
     'mcp.tools.create.driver.description' => 'The driver the agent runs on.',
@@ -161,11 +165,6 @@ return [
     'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their id, number, name and model.',
     'mcp.tools.read_overview.description' => 'Gives everything you need to go on: how to work with the journal, the rules, your memories, tasks and waiting messages, and what to do next. Read it first when you start or when your context was compacted.',
     'mcp.tools.read_overview.done' => 'Read the overview',
-    'mcp.tools.start_wait.answer' => 'You are waiting for this command. End your turn when you have nothing else to do: you are told when it ends.',
-    'mcp.tools.start_wait.command.description' => 'The command as you wrote it, such as nohup npm test; its redirections may be left out.',
-    'mcp.tools.start_wait.description' => 'Says you wait for a command you started detached in the shell, such as nohup npm test > /tmp/test.log 2>&1 &, so you may end your turn while you hold a started task. The journal wakes you when the command ends. Start it with the shell, not as a background task of your own driver.',
-    'mcp.tools.start_wait.done' => 'Waits for a command',
-    'mcp.tools.start_wait.title.description' => 'A few words on what it does, such as the test suite.',
     'mcp.tools.update.agent.description' => 'The id of the agent.',
     'mcp.tools.update.description' => 'Changes an agent\'s name.',
     'mcp.tools.update.name.description' => 'The agent\'s new name.',
@@ -258,11 +257,12 @@ return [
     'refused.account_unusable' => ':name cannot work on :account where it works now. Choose another account.',
     'refused.busy' => ':name is busy. :reason Delete it with force to end its work.',
     'refused.cannot_dismiss' => 'Only a subagent whose work is over can be dismissed.',
-    'refused.command_not_running' => 'No command of yours that reads ":command" is running. Name one command of the line exactly as you wrote it.',
+    'refused.command_argument' => 'processes_await waits for a process, not a command. Start the command with processes_start and pass the id it gives as process.',
     'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
     'refused.invalid_parent' => 'This agent already belongs to a parent, or would be its own parent.',
     'refused.key_reused' => 'This key was used before for other work. Use a new key for new work.',
     'refused.observed_only' => ':name was started by its parent agent, which chose its name and settings. They cannot be changed here.',
+    'refused.process_not_running' => 'No process of yours with the id :process is running. Pass the id processes_start gave a process that still runs.',
     'refused.running_in_host' => ':name is still working for its parent agent. Stop the parent first, then delete it.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
     'refused.turn_broken' => 'Something went wrong and the agent stopped. The error is in the system log.',
@@ -307,7 +307,7 @@ return [
     'subagent_status.label.stopped' => 'Stopped · No report',
     'subagent_status.label.waiting' => 'Waiting',
     'subagent_status.wait.agent' => 'Waiting for :name',
-    'subagent_status.wait.command' => 'Waiting for a command',
+    'subagent_status.wait.process' => 'Waiting for a process',
     'subagent_status.wait.user' => 'Waiting for a user',
 
     // ----------[ Title ]----------

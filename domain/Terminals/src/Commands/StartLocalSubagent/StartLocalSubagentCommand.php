@@ -10,7 +10,7 @@ use Domain\Core\Agents\Dto\SubagentStartOptions;
 use Domain\Terminals\Commands\TerminalCommand;
 
 /**
- * Creates a subagent of an agent that works in a terminal, and has that terminal start it without a window.
+ * Creates a subagent of an agent that works in a terminal, and has that terminal start it on its headless driver.
  *
  * @extends TerminalCommand<StartedConversationData>
  */

@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Sessions;
 
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -42,6 +47,36 @@ final class DriverRunTest extends EngineTestCase
         $this->use($run, 'Bash', ToolType::Shell);
 
         $this->assertFalse($run->hasJustAnswered());
+    }
+
+    public function test_a_headless_turn_works_in_its_container_and_a_run_on_the_users_machine_does_not(): void
+    {
+        $actor = $this->actor();
+
+        $turn = $this->runOn($actor->actorId(), DriverRunType::Turn);
+        $onMachine = $this->runOn($actor->actorId(), DriverRunType::Terminal);
+
+        $this->assertSame([true, StreamJsonDriver::class], [$turn->worksInAgentContainer(), $turn->processDriver()]);
+        $this->assertSame(
+            [false, TerminalDriver::class],
+            [$onMachine->worksInAgentContainer(), $onMachine->processDriver()],
+        );
+    }
+
+    /**
+     * A run of the actor on Claude's headless driver.
+     */
+    private function runOn(string $actorId, DriverRunType $type): DriverRun
+    {
+        $command = new CreateDriverRunCommand(
+            $actorId,
+            self::INBOX_ID,
+            DriverRun::hashOf(Str::random()),
+            StreamJsonDriver::class,
+            $type,
+        );
+
+        return DriverRun::query()->whereKey($this->dispatch($command)->id)->firstOrFail();
     }
 
     /**

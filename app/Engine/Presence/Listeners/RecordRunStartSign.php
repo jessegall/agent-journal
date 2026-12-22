@@ -34,6 +34,6 @@ final readonly class RecordRunStartSign
      */
     private static function worksInAgentContainer(DriverRun $run): bool
     {
-        return $run->driver::worksInAgentContainer();
+        return $run->worksInAgentContainer();
     }
 }
