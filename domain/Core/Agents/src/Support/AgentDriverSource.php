@@ -22,4 +22,12 @@ final readonly class AgentDriverSource implements ActorDriverSource
 
         return $agent->map(static fn (Agent $found): string => $found->driver);
     }
+
+    #[Override]
+    public function worksInAgentContainer(Actor $actor): bool
+    {
+        $agent = Agent::query()->forActorIds([$actor->actorId()])->option();
+
+        return $agent->filter(static fn (Agent $found): bool => $found->worksInAgentContainer())->isDefined();
+    }
 }

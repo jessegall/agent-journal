@@ -226,6 +226,7 @@ readonly nativeOccurrence: NativeOccurrenceResource | null,
 readonly parent: AgentResource | null,
 readonly familyLabel: string,
 readonly isNative: boolean,
+readonly worksInAgentContainer: boolean,
 };
 export type AgentShowPage = {
 reader?: RecordReaderData,

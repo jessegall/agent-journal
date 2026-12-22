@@ -53,7 +53,7 @@ final readonly class UnreportedProcessFinisher
         $this->cache->forever(self::CURSOR_KEY, $running->count() < self::ROUND_LIMIT ? '' : (string) $running->last()?->id);
 
         foreach ($running as $process) {
-            $launcher = $this->drivers->processLauncherFor($process->driver);
+            $launcher = $this->drivers->processLauncherFor($process->processDriver());
 
             foreach ($launcher->unreportedEndOf($process->actor_id, $process->id) as $code) {
                 $data = FinishProcessData::new($code, $launcher->outputOf($process->actor_id, $process->id));

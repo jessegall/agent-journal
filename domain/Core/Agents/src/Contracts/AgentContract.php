@@ -89,6 +89,11 @@ interface AgentContract extends Actor, ApiRecord
      */
     public bool $isNative { get; }
 
+    /**
+     * Whether it works in its container; an agent on a local account works on the user's machine.
+     */
+    public bool $worksInAgentContainer { get; }
+
     public bool $isDismissed { get; }
 
     /**

@@ -86,6 +86,6 @@ final readonly class ProjectLineReader
      */
     private static function worksInContainer(DriverRun $run): bool
     {
-        return $run->driver::worksInAgentContainer();
+        return $run->worksInAgentContainer();
     }
 }

@@ -94,11 +94,11 @@ final class PublishedTextState extends ActorState
     }
 
     /**
-     * Whether the agent's driver works outside its container.
+     * Whether the agent works outside its container.
      */
     private static function worksOutsideAgentContainer(Agent $agent): bool
     {
-        return ! $agent->driver::worksInAgentContainer();
+        return ! $agent->worksInAgentContainer();
     }
 
     /**

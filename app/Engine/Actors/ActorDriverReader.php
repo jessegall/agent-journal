@@ -39,7 +39,7 @@ final readonly class ActorDriverReader implements Contracts\ActorDriverReader
     #[Override]
     public function containerProviderOf(Actor $actor): Option
     {
-        return $this->driverOf($actor)->filter(self::worksInAgentContainer(...))->map($this->providers->ofDriver(...));
+        return $this->providerOf($actor)->filter(fn (): bool => $this->worksInAgentContainer($actor));
     }
 
     /**
@@ -60,14 +60,14 @@ final readonly class ActorDriverReader implements Contracts\ActorDriverReader
     }
 
     /**
-     * Whether the driver's agent works in its container.
-     *
-     * @param  class-string<Driver>  $driver
-     * @return bool
+     * Whether a source says the actor works in its container.
      */
-    private static function worksInAgentContainer(string $driver): bool
+    private function worksInAgentContainer(Actor $actor): bool
     {
-        return $driver::worksInAgentContainer();
+        return array_any(
+            $this->sources(),
+            static fn (ActorDriverSource $source): bool => $source->worksInAgentContainer($actor),
+        );
     }
 
     /**

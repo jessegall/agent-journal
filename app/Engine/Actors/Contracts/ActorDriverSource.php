@@ -19,4 +19,9 @@ interface ActorDriverSource
      * @return Option<class-string<Driver>>
      */
     public function driverOf(Actor $actor): Option;
+
+    /**
+     * Whether the actor works in its container; false for an actor this source does not know.
+     */
+    public function worksInAgentContainer(Actor $actor): bool;
 }

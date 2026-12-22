@@ -265,11 +265,11 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Whether the agent works on the user's machine, as its driver says.
+     * Whether the agent works on the user's machine.
      */
     private static function isLocalAgent(AgentContract $agent): bool
     {
-        return ! $agent->driver::worksInAgentContainer();
+        return ! $agent->worksInAgentContainer;
     }
 
     /**

@@ -261,7 +261,7 @@ final class AgentsRootState extends ActorState
     private function modelChangeOf(HookCall $call): array
     {
         $agent = Agent::query()->forActorIds([$this->actorId])->option()
-            ->filterNot(static fn (Agent $agent): bool => $agent->driver::worksInAgentContainer());
+            ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer());
 
         $command = $agent->flatMap(static fn (Agent $agent): Option => $call->reportedModel()
             ->flatMap(new ($agent->driver::provider())()->modelReportedAs(...))

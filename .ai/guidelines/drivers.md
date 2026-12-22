@@ -20,6 +20,9 @@
   goes offline.
 - A terminal on the journal's page runs in a container of its own. One on someone's machine runs their own driver in the folder
   they are in, with the journal's instructions and tools beside it.
+- A subagent of an agent on someone's machine runs there too, headless, on its provider's headless driver, in its own
+  worktree when it may change files. Where an agent works comes from its run and its account, never from its driver alone:
+  a run in a terminal of the user's machine, and an agent on a local account, work on that machine.
 - Each driver declares the ways it can be woken in a terminal, and the user chooses one.
 
 ## Transcripts and context

@@ -26,7 +26,7 @@ final readonly class FinishBackgroundProcess
         $running = Process::query()->runningInBackground()->whereKey($stopped->segmentId)->option();
 
         foreach ($running as $process) {
-            $launcher = $this->drivers->processLauncherFor($process->driver);
+            $launcher = $this->drivers->processLauncherFor($process->processDriver());
             $output = $launcher->outputOf($process->actor_id, $process->id);
 
             $data = FinishProcessData::new($stopped->exitCode, $output);

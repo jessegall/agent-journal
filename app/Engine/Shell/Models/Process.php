@@ -244,6 +244,14 @@ final class Process extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the process runs in its agent's container, as the run it was started in says.
+     */
+    public function worksInAgentContainer(): bool
+    {
+        return $this->getRun()->worksInAgentContainer();
+    }
+
+    /**
      * Whether the process ended and ended well, with code 0.
      */
     public function hasSucceeded(): bool
@@ -252,6 +260,16 @@ final class Process extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The driver whose launcher runs the process, as the run it was started in says.
+     *
+     * @return class-string<Driver>
+     */
+    public function processDriver(): string
+    {
+        return $this->getRun()->processDriver();
+    }
 
     /**
      * {@inheritDoc}

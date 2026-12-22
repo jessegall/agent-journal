@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Runners;
 
+use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
@@ -54,10 +55,48 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $run = DriverRun::query()->withToken($start->token)->sole();
 
         $this->assertSame([$chat->driver_run_id, $child->actor_id, DriverRunType::Terminal], [$run->id, $run->actor_id, $run->type]);
-        $this->assertSame(TerminalDriver::class, $child->driver);
+        $this->assertSame([AppServerDriver::class, AppServerDriver::class], [$child->driver, $run->driver]);
         $this->assertSame($parent->agent_actor_id, $chat->parent_actor_id->get());
         $this->assertTrue($receipt->checkout->isEmpty());
         $this->assertSame([], $this->startsOf($parent));
+    }
+
+    public function test_a_subagent_runs_headless_on_the_users_machine_and_runs_its_processes_there(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $child = Agent::query()->findOrFail($receipt->agentId);
+        $run = DriverRun::query()->withToken($this->startsOf($parent)[0]->token)->sole();
+
+        $this->assertFalse($child->worksInAgentContainer());
+        $this->assertFalse($child->asResource()->worksInAgentContainer);
+        $this->assertFalse($run->worksInAgentContainer());
+        $this->assertSame(TerminalDriver::class, $run->processDriver());
+    }
+
+    public function test_a_subagent_is_free_between_its_turns(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $run = DriverRun::query()->withToken($this->startsOf($parent)[0]->token)->sole();
+
+        $this->assertTrue($run->busyNotice()->isEmpty());
+        $this->assertSame(AppServerDriver::class, Agent::query()->findOrFail($receipt->agentId)->driver);
+    }
+
+    public function test_a_subagent_started_again_stays_on_its_headless_driver(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $chat = TerminalChat::query()->forAgent(Agent::query()->findOrFail($receipt->agentId)->actor_id)->sole();
+
+        $this->startsOf($parent);
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->dispatch(new StartLocalSubagentAgainCommand($chat->id));
+
+        $run = DriverRun::query()->withToken($this->startsOf($parent)[0]->token)->sole();
+
+        $this->assertSame([AppServerDriver::class, DriverRunType::Terminal], [$run->driver, $run->type]);
     }
 
     public function test_a_subagent_that_may_change_files_gets_a_branch_of_its_own_and_keeps_it(): void

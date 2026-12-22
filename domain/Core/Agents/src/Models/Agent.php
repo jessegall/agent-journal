@@ -523,6 +523,15 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
+     * Whether the agent works in its container: on a driver that runs there, and on no local account, whose agents run
+     * on the user's machine.
+     */
+    public function worksInAgentContainer(): bool
+    {
+        return $this->driver::worksInAgentContainer() && ! $this->isLocal();
+    }
+
+    /**
      * Whether the agent's own driver started it, so the journal only observes it.
      */
     public function isNative(): bool
