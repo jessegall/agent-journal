@@ -48,6 +48,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  Carbon  $updatedAt
      * @param  bool  $isDockerAllowed
      * @param  Option<string>  $remote
+     * @param  Option<string>  $branch
      * @param  Option<Collection<int, ProjectBackupResource>>  $backups
      * @param  Option<Collection<int, ProjectCheckoutResource>>  $checkouts
      * @param  Option<Collection<int, FolderDockerResource>>  $dockerStores
@@ -84,6 +85,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         public readonly Carbon $updatedAt,
         public readonly bool $isDockerAllowed,
         public readonly Option $remote,
+        public readonly Option $branch,
         #[RelatedResourceOf(ProjectBackup::class)]
         public readonly Option $backups,
         #[RelatedResourceOf(ProjectCheckout::class)]

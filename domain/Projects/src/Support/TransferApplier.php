@@ -62,6 +62,11 @@ final readonly class TransferApplier
     private const int SECONDS_LIMIT = 600;
 
     /**
+     * The most seconds the remote's branches are read for.
+     */
+    private const int BRANCHES_SECONDS_LIMIT = 60;
+
+    /**
      * The writable by agents.
      */
     private const int WRITABLE_BY_AGENTS = 0666;
@@ -137,16 +142,21 @@ final readonly class TransferApplier
     }
 
     /**
-     * Whether the volume became a clone of the remote at the commit, or an empty repository when there is no remote.
-     * It is the one step with a network, and it sees no transfer.
+     * Whether the volume became a clone of the remote on the branch at the commit, or an empty repository when there is
+     * no remote. It is one of the steps with a network, and it sees no transfer.
      *
      * @param  string  $volume
      * @param  Option<string>  $remote
      * @param  Option<string>  $commit
+     * @param  Option<string>  $branch  the remote's default branch when none is given
      * @return bool
      */
-    public function cloneInto(string $volume, Option $remote = new None(), Option $commit = new None()): bool
-    {
+    public function cloneInto(
+        string $volume,
+        Option $remote = new None(),
+        Option $commit = new None(),
+        Option $branch = new None(),
+    ): bool {
         $environment = new EnvironmentVariableBag()->with('MODE', 'clone')->with('TARGET', self::TARGET_FOLDER);
 
         foreach ($remote as $address) {
@@ -157,10 +167,38 @@ final readonly class TransferApplier
             $environment = $environment->with('COMMIT', $sha);
         }
 
+        foreach ($branch as $name) {
+            $environment = $environment->with('BRANCH', $name);
+        }
+
         $mount = Mount::writable($volume, self::TARGET_FOLDER);
 
         return $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [$mount], self::SECONDS_LIMIT)
             ->hasExitedWith(0);
+    }
+
+    /**
+     * The branches of the remote, its default branch first, read over the same network as a clone; none when the remote
+     * could not be read.
+     *
+     * @param  string  $remote
+     * @return Option<list<string>>
+     */
+    public function branchesOf(string $remote): Option
+    {
+        $environment = new EnvironmentVariableBag()->with('MODE', 'branches')->with('REMOTE', $remote);
+
+        $result = $this->containers->result(
+            self::IMAGE,
+            self::DOCKERFILE,
+            $environment,
+            [],
+            self::BRANCHES_SECONDS_LIMIT,
+        );
+
+        $lines = preg_split('/\R/', $result->output, flags: PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return Option::when($result->hasExitedWith(0), array_values($lines));
     }
 
     /**

@@ -42,6 +42,20 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
         $this->assertTrue(Project::query()->withReadySource()->whereKey($project->id)->exists());
     }
 
+    public function test_a_project_with_a_remote_is_cloned_on_its_branch(): void
+    {
+        $remote = 'https://github.com/octo-test/atlas.git';
+        $project = $this->creatingFrom(CreateProjectData::new('Atlas', true, $remote, branch: 'version-6'));
+
+        $this->runJob($project);
+
+        $clones = $this->clonesInto($project->allVolumeStorages()->sole()->location);
+
+        $this->assertCount(1, $clones);
+        $this->assertSame($remote, $clones[0]->environment->valueOf('REMOTE')->get());
+        $this->assertSame('version-6', $clones[0]->environment->valueOf('BRANCH')->get());
+    }
+
     public function test_a_repository_that_could_not_be_made_fails_the_work_and_the_volume_stays_unready(): void
     {
         $project = $this->creating();
@@ -62,13 +76,21 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
      */
     private function creating(): Project
     {
+        return $this->creatingFrom(CreateProjectData::new('Garden planner', true));
+    }
+
+    /**
+     * A new project of the values whose volume and repository are written down and not made yet.
+     */
+    private function creatingFrom(CreateProjectData $data): Project
+    {
         $this->actor();
 
         $this->docker = $this->agentsDocker();
 
         Queue::fake([PrepareProjectRepository::class]);
 
-        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Garden planner', true)));
+        $created = $this->dispatch(new CreateProjectCommand($data));
 
         return Project::query()->findOrFail($created->id);
     }

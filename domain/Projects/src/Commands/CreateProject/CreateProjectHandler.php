@@ -36,7 +36,7 @@ final readonly class CreateProjectHandler extends CommandHandler
 
     /**
      * Creates the project with the next number; its folder, when given, is connected as Connect a folder connects one, and
-     * refused where the installation has no host folders.
+     * refused where the installation has no host folders. A new repository or a clone gets a volume at once.
      */
     public function handle(Actor $actor, CreateProjectData $data): Generator
     {
@@ -48,7 +48,7 @@ final readonly class CreateProjectHandler extends CommandHandler
             yield from $this->requestFolderAccess($project, $folder);
         }
 
-        if ($data->startsRepository) {
+        if ($data->makesVolume()) {
             $volume = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
 
             $operation = $project->startRepository(

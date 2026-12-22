@@ -119,6 +119,7 @@ use Override;
  * @property bool $is_docker_allowed
  * @property string|null $joined_project_id
  * @property ClearableOption<string> $remote
+ * @property ClearableOption<string> $branch
  * @property-read Collection<int, ProjectBackup> $backups
  * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
@@ -242,6 +243,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         return [
             'is_docker_allowed' => 'boolean',
             'remote' => ClearableOption::class,
+            'branch' => ClearableOption::class,
         ];
     }
 
@@ -1333,8 +1335,8 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Makes a volume for the project's files with an empty Git repository in it; the project's files are there from then
-     * on.
+     * Makes a volume for the project's files with a clone of its remote in it, or an empty Git repository without one;
+     * the project's files are there from then on.
      */
     public function startRepository(
         Installation $installation,

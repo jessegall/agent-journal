@@ -1,13 +1,14 @@
 #!/bin/sh
 # Moves the files of a transfer, by MODE: apply writes the chosen PATHS from ARCHIVE into TARGET, pack packs them from
-# SOURCE into ARCHIVE, clone makes TARGET a clone of REMOTE at COMMIT, and history fetches the git bundle BUNDLE into
-# TARGET. Each step says above it what it refuses.
+# SOURCE into ARCHIVE, clone makes TARGET a clone of REMOTE on BRANCH at COMMIT, branches prints the branches of REMOTE,
+# and history fetches the git bundle BUNDLE into TARGET. Each step says above it what it refuses.
 set -eu
 
 main() {
     case "${MODE:-apply}" in
         pack) pack_files ;;
         clone) clone_remote ;;
+        branches) list_branches ;;
         history) fetch_history ;;
         *) apply_files ;;
     esac
@@ -62,17 +63,34 @@ pack_files() {
     rm -f "$existing"
 }
 
-# A public repository over HTTPS only, with no prompt and no stored login; the commit when the remote has it.
+# A public repository over HTTPS only, with no prompt and no stored login, on BRANCH when given, else on its default
+# branch; the commit when the remote has it.
 clone_remote() {
     cd "$TARGET"
     if [ -z "${REMOTE:-}" ]; then
         git init -q .
         return 0
     fi
-    git_over https clone -q --no-recurse-submodules -- "$REMOTE" . || exit 1
+    set -- -q --no-recurse-submodules
+    if [ -n "${BRANCH:-}" ]; then
+        set -- "$@" --branch "$BRANCH"
+    fi
+    git_over https clone "$@" -- "$REMOTE" . || exit 1
     if [ -n "${COMMIT:-}" ]; then
         git_over https checkout -q "$COMMIT" 2> /dev/null || :
     fi
+}
+
+# The branch names of a public repository over HTTPS, one a line, its default branch first.
+list_branches() {
+    local symbolic heads default
+    symbolic=$(git_over https ls-remote --symref -- "$REMOTE" HEAD) || exit 1
+    heads=$(git_over https ls-remote --heads -- "$REMOTE") || exit 1
+    default=$(printf '%s\n' "$symbolic" | sed -n 's|^ref: refs/heads/\(.*\)[[:space:]]HEAD$|\1|p')
+    if [ -n "$default" ]; then
+        printf '%s\n' "$default"
+    fi
+    printf '%s\n' "$heads" | sed -n 's|^[^[:space:]]*[[:space:]]refs/heads/||p' | grep -vxF -e "$default" || :
 }
 
 # The machine's commits beside the journal's own branches, and the current branch moved to them when nothing is lost.

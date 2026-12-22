@@ -15,9 +15,9 @@ use Domain\Projects\Support\TransferApplier;
 use Override;
 
 /**
- * Sends the first files of a project that has none on the journal yet: makes a volume, fills it from the link's remote at
- * the machine's commit, or starts an empty repository without one, writes the chosen files and checks they arrived. The
- * project uses the volume once it is done.
+ * Sends the first files of a project that has none on the journal yet: makes a volume, fills it from the link's remote
+ * on the project's branch at the machine's commit, or starts an empty repository without one, writes the chosen files
+ * and checks they arrived. The project uses the volume once it is done.
  */
 final class SendFirstProjectTransfer extends SendProjectTransfer
 {
@@ -37,7 +37,8 @@ final class SendFirstProjectTransfer extends SendProjectTransfer
     }
 
     /**
-     * Fills the volume from the link's remote; cloned again over an empty volume after a stop halfway.
+     * Fills the volume from the link's remote on the project's branch; cloned again over an empty volume after a stop
+     * halfway.
      */
     private function cloneRemote(
         Project $project,
@@ -48,8 +49,9 @@ final class SendFirstProjectTransfer extends SendProjectTransfer
         $transfer = self::transferOf($project, $operation);
         $remote = $project->findLink()->flatMap(static fn ($link): Option => $link->remote);
         $commit = $transfer->machineFiles()->head;
+        $volume = self::volumeOf($project, $operation, $installationId);
 
-        if (! $applier->cloneInto(self::volumeOf($project, $operation, $installationId), $remote, $commit)) {
+        if (! $applier->cloneInto($volume, $remote, $commit, $project->branch)) {
             throw ProjectRefused::transferRemoteUnreachable();
         }
 

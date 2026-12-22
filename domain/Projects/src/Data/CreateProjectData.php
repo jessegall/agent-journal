@@ -22,6 +22,7 @@ final class CreateProjectData extends CommandData
      * @param  bool  $startsRepository
      * @param  string|Optional  $remote  the address of the Git repository the project is cloned from; left out for any other
      * @param  Option<string>  $folder  the folder on the host the project lives in; left out for a project without one
+     * @param  Option<string>  $branch  the branch of the remote it is cloned on; left out for the default branch
      */
     public function __construct(
         #[Trimmed]
@@ -34,6 +35,8 @@ final class CreateProjectData extends CommandData
         #[Max(400)]
         #[ChildValue]
         public readonly Option $folder = new None(),
+        #[Max(250)]
+        public readonly Option $branch = new None(),
     ) {}
 
     /**
@@ -43,6 +46,7 @@ final class CreateProjectData extends CommandData
      * @param  bool  $startsRepository
      * @param  string|Optional  $remote
      * @param  string|Option<string>|null  $folder
+     * @param  string|Option<string>|null  $branch
      * @return static
      */
     public static function new(
@@ -50,6 +54,7 @@ final class CreateProjectData extends CommandData
         bool $startsRepository = false,
         string|Optional $remote = new Optional(),
         string|Option|null $folder = null,
+        string|Option|null $branch = null,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
@@ -63,10 +68,20 @@ final class CreateProjectData extends CommandData
     }
 
     /**
-     * A project cloned from the Git repository at the address, named after it, with no folder of its own yet.
+     * A project cloned from the Git repository at the address on the branch, named after it, with no folder yet.
      */
-    public static function clonedFrom(string $remote): self
+    public static function clonedFrom(string $remote, string $branch): self
     {
-        return self::new(basename($remote, '.git'), remote: $remote);
+        return self::new(basename($remote, '.git'), remote: $remote, branch: $branch);
+    }
+
+    /**
+     * Whether the project gets a volume of its own at once: a new repository, or a clone of a remote without a folder.
+     */
+    public function makesVolume(): bool
+    {
+        $isClone = is_string($this->remote) && $this->folder->isEmpty();
+
+        return $this->startsRepository || $isClone;
     }
 }

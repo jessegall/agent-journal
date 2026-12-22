@@ -41,6 +41,44 @@ final class CreateNewProjectControllerTest extends EngineTestCase
         $this->assertSame(StorageOperationType::PrepareRepository, $project->allOperations()->sole()->type);
     }
 
+    public function test_a_remote_and_its_branch_make_a_clone_of_it(): void
+    {
+        $this->actor();
+
+        $this->agentsDocker();
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        $this->from(route('projects.index'))->post(route('projects.new.store'), [
+            'name' => 'Atlas',
+            'remote' => 'https://github.com/octo-test/atlas.git',
+            'branch' => 'version-6',
+            'nextDialog' => DialogReferenceData::to(ProjectAddedDialog::class)->key,
+        ]);
+
+        $project = Project::query()->newestNumberFirst()->option()->get();
+
+        $this->assertSame('https://github.com/octo-test/atlas.git', $project->remote->get());
+        $this->assertSame('version-6', $project->branch->get());
+        $this->assertSame(StorageOperationType::PrepareRepository, $project->allOperations()->sole()->type);
+    }
+
+    public function test_a_remote_without_a_branch_is_refused(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->from(route('projects.index'))
+            ->post(route('projects.new.store'), [
+                'name' => 'Atlas',
+                'remote' => 'https://github.com/octo-test/atlas.git',
+                'nextDialog' => DialogReferenceData::to(ProjectAddedDialog::class)->key,
+            ])
+            ->assertSessionHasErrors('branch');
+
+        $this->assertSame(0, Project::query()->count());
+    }
+
     public function test_without_a_dialog_the_step_goes_on_to_the_address_and_without_either_it_is_refused(): void
     {
         $this->actor();

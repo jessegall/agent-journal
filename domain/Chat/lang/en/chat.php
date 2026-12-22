@@ -491,7 +491,7 @@ return [
     'mcp.tools.start_chat.effort.description' => 'How hard the new agent thinks, such as medium; as hard as you when left out.',
     'mcp.tools.start_chat.message.description' => 'What the new agent is to do. It knows only what you write here.',
     'mcp.tools.start_chat.model.description' => 'The model of the new agent; yours when left out.',
-    'mcp.tools.start_chat.project.description' => 'The id of the project it works in, from projects_index; none when left out.',
+    'mcp.tools.start_chat.project.description' => 'The id of the project it works in, from projects_index, or from projects_create with a remote and branch for a project of a Git repository; none when left out.',
     'mcp.tools.start_chat.title.description' => 'The title of the chat, in a few words.',
 
     // ----------[ Message Delivery ]----------

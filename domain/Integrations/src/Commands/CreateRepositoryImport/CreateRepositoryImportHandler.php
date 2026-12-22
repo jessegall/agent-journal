@@ -51,7 +51,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
             return $import;
         }
 
-        $fill = $this->projects->startImport($preview->remote());
+        $fill = $this->projects->startImport($preview->remote(), $preview->branch);
         $import = RepositoryImport::create($account, $actor, $fill, $preview);
 
         yield new CloneRepository($import->id);

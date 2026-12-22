@@ -314,6 +314,7 @@ export type MoveProjectStorageData = {
 readonly location: string,
 };
 export type NewProjectDialog = {
+remoteBranches?: RemoteBranchesData,
 form?: NewProjectFormData,
 createHref: string,
 createdStep: NextStepData,
@@ -326,9 +327,15 @@ closeValues: Record<string, string>,
 export type NewProjectFormData = {
 nameLabel: string,
 nameHint: string,
+remoteLabel: string,
+remoteHint: string,
+branchLabel: string,
+branchSearchLabel: string,
+readingBranchesLabel: string,
 creatingLabel: string,
 };
 export type NewProjectSetupPage = {
+remoteBranches?: RemoteBranchesData,
 form?: NewProjectFormData,
 createHref: string,
 createdStep?: NextStepData,
@@ -760,6 +767,11 @@ readonly volumes: UnusedVolumeData[],
 };
 export type ReleaseProjectDockerData = {
 readonly container: string,
+};
+export type RemoteBranchesData = {
+readonly remote: string,
+readonly branches: string[],
+readonly failure: string | null,
 };
 export type RequestFolderAccessData = {
 readonly folder: string,

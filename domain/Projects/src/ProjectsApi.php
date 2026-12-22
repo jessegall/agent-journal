@@ -101,9 +101,11 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function startImport(string $remote): ImportOperation
+    public function startImport(string $remote, string $branch): ImportOperation
     {
-        return $this->commands->dispatch(new ImportProjectCommand(CreateProjectData::clonedFrom($remote)));
+        $data = CreateProjectData::clonedFrom($remote, $branch);
+
+        return $this->commands->dispatch(new ImportProjectCommand($data));
     }
 
     /**

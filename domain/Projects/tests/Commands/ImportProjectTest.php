@@ -22,6 +22,8 @@ final class ImportProjectTest extends EngineTestCase
 
     private const string REMOTE = 'https://github.com/octo-test/atlas.git';
 
+    private const string BRANCH = 'version-6';
+
     public function test_the_project_is_named_after_its_repository_and_waits_for_its_files(): void
     {
         $this->actor();
@@ -32,11 +34,12 @@ final class ImportProjectTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $fill = $this->dispatch(new ImportProjectCommand(CreateProjectData::clonedFrom(self::REMOTE)));
+        $fill = $this->dispatch(new ImportProjectCommand(CreateProjectData::clonedFrom(self::REMOTE, self::BRANCH)));
         $project = Project::query()->findOrFail($fill->projectId);
 
         $this->assertSame('atlas', $project->name);
         $this->assertSame(self::REMOTE, $project->remote->get());
+        $this->assertSame(self::BRANCH, $project->branch->get());
         $this->assertSame(ImportDestinationStatus::Preparing, $project->importDestination($fill->id)->status);
         $this->assertRaised(ProjectCreated::class);
 

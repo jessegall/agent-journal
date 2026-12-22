@@ -25,7 +25,9 @@ final class CreateProjectTool extends CommandTool
     {
         return [
             'name' => $schema->string()->description(__('projects.mcp.tools.create.name.description'))->required(),
-            'folder' => $schema->string()->description(__('projects.mcp.tools.create.folder.description'))->required(),
+            'folder' => $schema->string()->description(__('projects.mcp.tools.create.folder.description')),
+            'remote' => $schema->string()->description(__('projects.mcp.tools.create.remote.description')),
+            'branch' => $schema->string()->description(__('projects.mcp.tools.create.branch.description')),
         ];
     }
 }

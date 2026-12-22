@@ -48,6 +48,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $this->assertSame(1, Project::query()->findOrFail($project->id)->countVolumeStorages());
         $this->assertFalse(Project::query()->findOrFail($project->id)->hasLink());
         $this->assertSame('https://github.com/'.self::READABLE_REPOSITORY.'.git', $project->remote->get());
+        $this->assertSame(self::READABLE_BRANCH, $project->branch->get());
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(

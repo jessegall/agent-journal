@@ -6,11 +6,15 @@ namespace Domain\Projects\Http\Dialogs;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\StepComponent;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\NextStepData;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use Domain\Projects\Data\NewProjectFormData;
+use Domain\Projects\Data\RemoteBranchesData;
+use Domain\Projects\Http\Resolvers\RemoteBranchesResolver;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Lazy;
@@ -18,14 +22,21 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The add project dialog's step that names a new project, whose files the journal keeps in a Git repository of its own.
+ * The add project dialog's step that names a new project, whose files the journal keeps in a Git repository of its own
+ * or clones from a remote on the branch chosen.
  */
 #[TypeScript]
 #[StepComponent('components/setups/NewProjectStep')]
 final class NewProjectDialog extends AddProjectStepDialog
 {
     /**
-     * The name field's texts.
+     * The branches of the remote typed in the form, read only when a remote is typed.
+     */
+    #[DataResolver(RemoteBranchesResolver::class)]
+    public OptionalProp|RemoteBranchesData $remoteBranches;
+
+    /**
+     * The texts of the name, remote and branch fields.
      */
     #[Computed]
     public ClosureLazy|NewProjectFormData $form {

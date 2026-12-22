@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Jobs;
 
-use App\Engine\Options\None;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Dto\Installation;
@@ -15,7 +14,8 @@ use Domain\Projects\Support\TransferApplier;
 use Override;
 
 /**
- * Makes the volume of a new project and starts an empty Git repository in it before the volume is ready.
+ * Makes the volume of a new project and clones its remote on its branch into it, or starts an empty Git repository
+ * without a remote, before the volume is ready.
  */
 final class PrepareProjectRepository extends PrepareProjectVolume
 {
@@ -29,7 +29,8 @@ final class PrepareProjectRepository extends PrepareProjectVolume
     }
 
     /**
-     * Starts an empty Git repository in the volume; a repository already there is kept as it is.
+     * Clones the project's remote on its branch into the volume, or starts an empty Git repository without one; an
+     * empty repository already there is kept as it is.
      */
     private function initialiseRepository(
         Project $project,
@@ -41,7 +42,7 @@ final class PrepareProjectRepository extends PrepareProjectVolume
         $reservation = $storage->reservation(Installation::of($installationId));
         $volume = $reservation->name();
 
-        if (! $applier->cloneInto($volume, None::create(), None::create())) {
+        if (! $applier->cloneInto($volume, $project->remote, branch: $project->branch)) {
             throw ProjectRefused::repositoryNotStarted();
         }
 

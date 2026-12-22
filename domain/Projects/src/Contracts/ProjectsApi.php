@@ -67,9 +67,9 @@ interface ProjectsApi extends ResourceApi
     ): Option;
 
     /**
-     * Creates a project named after the repository at the remote, with the work of filling it from there.
+     * Creates a project named after the repository at the remote, on the branch, with the work of filling it.
      */
-    public function startImport(string $remote): ImportOperation;
+    public function startImport(string $remote, string $branch): ImportOperation;
 
     /**
      * Starts the work of filling a project from its repository once more, in a volume of its own.
