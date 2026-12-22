@@ -282,6 +282,10 @@ final class DriverRun extends RootModel
      */
     public function end(Option $contextPercent = new None()): void
     {
+        if ($this->is_ended) {
+            return;
+        }
+
         $this->is_ended = true;
         $this->context_percent = $contextPercent->orElse($this->context_percent);
 

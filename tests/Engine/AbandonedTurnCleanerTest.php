@@ -10,10 +10,13 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\TurnLock;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\EngineTest;
 
@@ -60,6 +63,34 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
         $lock->release(DriverRun::query()->findOrFail($runId)->actor_id);
 
         $this->assertFalse($this->isEnded($runId));
+    }
+
+    public function test_the_clean_up_leaves_the_agents_turn_lock_free_for_the_next_turn(): void
+    {
+        config(['database.connections.worker' => config('database.connections.'.config('database.default'))]);
+
+        $runId = $this->openRun(DriverRunType::Turn, TerminalDriver::class);
+        $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
+
+        $this->travel(1)->minutes();
+        $this->endAbandonedTurns();
+
+        $this->assertTrue($this->isEnded($runId));
+        $this->assertFalse(new TurnLock(DB::connection('worker'))->isTaken($actorId));
+    }
+
+    public function test_a_run_ended_twice_says_it_ended_once(): void
+    {
+        $runId = $this->openRun(DriverRunType::Turn, TerminalDriver::class);
+        $ends = 0;
+        Event::listen(DriverRunEnded::class, static function () use (&$ends): void {
+            $ends++;
+        });
+
+        $this->dispatch(new EndDriverRunCommand($runId));
+        $this->dispatch(new EndDriverRunCommand($runId));
+
+        $this->assertSame(1, $ends);
     }
 
     public function test_a_turn_that_just_started_and_a_driver_in_a_terminal_are_left_alone(): void

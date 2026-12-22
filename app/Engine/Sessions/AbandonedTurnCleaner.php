@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
+use Carbon\CarbonInterface;
 
 /**
  * Ends the turns whose worker died, so no page shows an agent at work that is not, and stops the agent's container, where
@@ -27,17 +28,32 @@ final readonly class AbandonedTurnCleaner
     ) {}
 
     /**
-     * Ends each open turn of an agent whose lock no worker holds, and stops its container when its driver works in one.
+     * Ends each open turn of an agent whose lock no worker holds, holding that lock itself meanwhile, and stops its
+     * container when its driver works in one.
      */
     public function __invoke(): void
     {
         $started = now()->subSeconds(self::SECONDS_OLD);
 
         foreach (DriverRun::query()->openTurnsStartedBefore($started)->lazy() as $run) {
-            if ($this->lock->isTaken($run->actor_id)) {
+            if (! $this->lock->hasTaken($run->actor_id)) {
                 continue;
             }
 
+            try {
+                $this->endIfStillAbandoned($run->id, $started);
+            } finally {
+                $this->lock->release($run->actor_id);
+            }
+        }
+    }
+
+    /**
+     * Ends the run once more found abandoned while the agent's turn lock is held, so no new turn can start in between.
+     */
+    private function endIfStillAbandoned(string $runId, CarbonInterface $started): void
+    {
+        foreach (DriverRun::query()->openTurnsStartedBefore($started)->whereKey($runId)->option() as $run) {
             if ($run->driver::worksInAgentContainer()) {
                 $this->launcher->stopAgentContainer($run->actor_id);
             }
