@@ -84,6 +84,19 @@ final class TerminalProjectAgentsTest extends EngineTestCase
         $this->assertTrue($working->projectOf($chat->agent_actor_id)->isEmpty());
     }
 
+    public function test_an_agent_works_in_the_linked_folder_unless_its_terminal_made_a_copy(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $working = $this->app->make(WorkingProjectReader::class);
+
+        $this->assertTrue($working->isInLinkedFolder($chat->agent_actor_id));
+
+        $this->seedAsCommand(static fn (): bool => $chat->forceFill(['is_in_copy' => true])->save());
+
+        $this->assertFalse($working->isInLinkedFolder($chat->agent_actor_id));
+    }
+
     public function test_a_terminal_that_waits_to_go_on_with_a_chat_can_be_allowed_on_the_page_of_its_project(): void
     {
         $run = $this->startedChat();

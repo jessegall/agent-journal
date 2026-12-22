@@ -61,6 +61,7 @@ use Override;
  * @property bool $is_continue_allowed
  * @property bool $skips_permissions
  * @property bool $can_type
+ * @property bool $is_in_copy
  * @property ClearableOption<string> $parent_actor_id
  * @property ClearableOption<string> $copy_branch
  * @property-read Models\Actor $agentActor
@@ -108,6 +109,7 @@ final class TerminalChat extends RootModel
         'is_continue_allowed' => false,
         'skips_permissions' => false,
         'can_type' => true,
+        'is_in_copy' => false,
     ];
 
     /**
@@ -132,6 +134,7 @@ final class TerminalChat extends RootModel
             'is_continue_allowed' => 'boolean',
             'skips_permissions' => 'boolean',
             'can_type' => 'boolean',
+            'is_in_copy' => 'boolean',
             'parent_actor_id' => ClearableOption::class,
             'copy_branch' => ClearableOption::class,
         ];
@@ -521,6 +524,18 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Keeps the chats whose terminal signed for a time that lasts until after the moment.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function signedAfter(Builder $query, CarbonInterface $time): void
+    {
+        $query->where('connected_until', '>', $time);
+    }
+
+    /**
      * Limits the chats to the one of the agent.
      *
      * @param  Builder<self>  $query
@@ -567,6 +582,17 @@ final class TerminalChat extends RootModel
     protected function forProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Keeps the chats whose agent works in the linked folder itself, without those in a copy of it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inLinkedFolder(Builder $query): void
+    {
+        $query->where('is_in_copy', false);
     }
 
     /**

@@ -50,6 +50,18 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
      * {@inheritDoc}
      */
     #[Override]
+    public function isInLinkedFolder(string $actorId): bool
+    {
+        $sources = $this->journal->extensions()->implementing(WorkingProjectSource::class)->make();
+        $isInFolder = static fn (WorkingProjectSource $source): bool => $source->isInLinkedFolder($actorId);
+
+        return array_any($sources, $isInFolder) || $this->linkedProjectOf($actorId)->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function projectOfRun(DriverRun $run): Option
     {
         return $this->elsewhere(static fn (WorkingProjectSource $source): Option => $source->projectIdOfRun($run))

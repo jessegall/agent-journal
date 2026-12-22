@@ -33,6 +33,11 @@ interface WorkingProjectReader
     public function checkoutOf(string $actorId): Option;
 
     /**
+     * Whether the agent works in the folder on a user's computer its project is linked to, and not in a copy of it.
+     */
+    public function isInLinkedFolder(string $actorId): bool;
+
+    /**
      * The id of the project the run works or worked in; none when that is not certain.
      *
      * @param  DriverRun  $run

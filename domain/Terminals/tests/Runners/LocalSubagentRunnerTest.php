@@ -116,6 +116,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
         $this->dispatch(new StartLocalSubagentAgainCommand($chat->id));
 
+        $this->assertTrue($chat->is_in_copy);
         $this->assertStringStartsWith('journal/ada-', $first);
         $this->assertSame($first, $this->startsOf($parent)[0]->branch);
     }
