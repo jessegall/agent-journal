@@ -3,8 +3,9 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
-import type { CreationFormData, ListLandingData, ListPageItemData } from "@/generated/types/core";
+import type { CreationFormData, ListLandingData, ListPageItemData, PageActionData } from "@/generated/types/core";
 import { listPageLayout } from "@shared/testing/listPage";
+import { rememberAsked } from "@shared/askedActions";
 
 const visits: string[] = [];
 const visitOptions: { only?: string[] }[] = [];
@@ -268,6 +269,27 @@ describe("ListPageLayout", () => {
         await nextTick();
 
         expect(view.find("[data-list-landing]").exists()).toBe(false);
+    });
+
+    it("closes the reader as soon as its own record is asked to be deleted", async () => {
+        const slotComponent = { owner: null, path: "components/list/ListLanding" };
+        const pageProps = { landing: { ...landing, line: "3 to review" } };
+        const view = mount(hosted(ListPage), {
+            props: {
+                ...listPageLayout({ ...notices, items: [...rows], slotComponent, selectedKey: "agent" }),
+                pageProps,
+            },
+        });
+        await vi.dynamicImportSettled();
+        await flushPromises();
+
+        const deleting = { label: "Delete", href: "/actions/DeleteRowCommand/agent", method: "post" };
+        const { onFinish } = rememberAsked(deleting as unknown as PageActionData);
+        await nextTick();
+
+        expect(view.find("[data-list-landing]").exists()).toBe(false);
+
+        onFinish?.({} as never);
     });
 
     it("gives a record that needs the width the whole page, with the list hidden", async () => {

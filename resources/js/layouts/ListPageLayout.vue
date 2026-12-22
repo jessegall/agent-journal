@@ -20,6 +20,7 @@ import type {
 import { provideActionScope } from "@shared/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import { addressOf, usePageVisit, usePageVisitAddress } from "@shared/usePageVisit";
+import { isBeingDeleted } from "@shared/askedActions";
 import Tabs from "@components/tabs/Tabs.vue";
 import LoadingFade from "@components/feedback/LoadingFade.vue";
 import { provideRecordNavigation, type RecordNavigation } from "@components/reader/recordNavigation";
@@ -95,9 +96,11 @@ const slotComponent = computed(() => {
 });
 
 const back = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
-/** Whether the visit under way goes back to the list alone, so its reader closes at once. */
+/** Whether the reader closes at once: the visit goes back to the list alone, or its record is being deleted. */
 const isClosingReader = computed(
-    () => visitAddress.value !== null && visitAddress.value === addressOf(props.filters.listHref),
+    () =>
+        (visitAddress.value !== null && visitAddress.value === addressOf(props.filters.listHref)) ||
+        (props.selectedKey !== null && isBeingDeleted(props.selectedKey)),
 );
 const isReaderShown = computed(() => slotComponent.value !== null && !isClosingReader.value);
 
