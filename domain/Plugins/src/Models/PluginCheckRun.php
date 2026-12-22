@@ -1,0 +1,177 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Models;
+
+use App\Engine\Domains\ChildModel;
+use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
+use Domain\Plugins\Dto\CheckoutSnapshot;
+use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Resources\PluginCheckRunResource;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
+use Override;
+
+/**
+ * A manual check of a plugin on one project's checkout. Each change of state is one conditional update, so a job
+ * delivered twice or a claim that ran out never gives a run a second outcome.
+ */
+#[Table('plugin_check_runs')]
+final class PluginCheckRun extends ChildModel
+{
+    protected $attributes = ['state' => CheckRunState::Queued];
+
+    /**
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'state' => CheckRunState::class,
+            'grant_revision' => 'integer',
+            'claimed_until' => 'immutable_datetime',
+            'ended_at' => 'immutable_datetime',
+            'findings' => 'array',
+            'coverage' => 'array',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A queued run of the choice's release on its project and checkout, under its current grant revision.
+     */
+    public static function queuedFor(ProjectPlugin $choice, string $actorId): self
+    {
+        $run = new self();
+
+        $run->plugin_id = $choice->plugin_id;
+        $run->release_id = $choice->release_id;
+        $run->project_id = $choice->project_id;
+        $run->checkout_id = $choice->checkout_id;
+        $run->actor_id = $actorId;
+        $run->grant_revision = $choice->grant_revision;
+
+        $run->save();
+
+        return $run;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Claims the queued run, or one whose claim ran out, for the seconds given; the claim, or none when another
+     * holds it or it ended.
+     *
+     * @return Option<string>
+     */
+    public function claimFor(int $seconds): Option
+    {
+        $claim = strtolower((string) Str::ulid());
+        $now = CarbonImmutable::now();
+
+        $claimed = self::queryUnder(Plugin::query())->whereKey($this->id)
+            ->where(static fn ($query) => $query->where('state', CheckRunState::Queued)
+                ->orWhere(static fn ($running) => $running->where('state', CheckRunState::Running)
+                    ->where('claimed_until', '<', $now)))
+            ->update([
+                'state' => CheckRunState::Running,
+                'claim' => $claim,
+                'claimed_until' => $now->addSeconds($seconds),
+            ]);
+
+        return Option::fromValue($claim)->filter(static fn (): bool => $claimed === 1);
+    }
+
+    /**
+     * Ends the run held by the claim with its one outcome from the snapshot it read, only while the plugin is still on
+     * for the project under the grant revision the run started with; whether it ended.
+     *
+     * @param  list<array{rule: string, path: string, line: int}>  $findings
+     * @param  array<string, mixed>  $coverage
+     */
+    public function endWith(
+        string $claim,
+        CheckRunState $state,
+        CheckoutSnapshot $snapshot,
+        array $findings,
+        array $coverage,
+    ): bool {
+        $stillGranted = ProjectPlugin::queryUnder(Plugin::query())
+            ->where('plugin_id', $this->plugin_id)
+            ->where('project_id', $this->project_id)
+            ->where('grant_revision', $this->grant_revision)
+            ->where('state', ProjectPluginState::On)
+            ->exists();
+
+        return $stillGranted && $this->endHeld($claim, [
+            'state' => $state,
+            'snapshot_folder' => $snapshot->folder,
+            'snapshot_digest' => $snapshot->digest(),
+            'head' => $snapshot->head,
+            'findings' => json_encode($findings),
+            'coverage' => json_encode($coverage),
+        ]);
+    }
+
+    /**
+     * Ends the run held by the claim as failed for the reason; whether it ended.
+     */
+    public function failWith(string $claim, string $reason): bool
+    {
+        return $this->endHeld($claim, ['state' => CheckRunState::Failed, 'reason' => $reason]);
+    }
+
+    /**
+     * Cancels the run while it has not ended; whether it was cancelled.
+     */
+    public function cancel(): bool
+    {
+        return self::queryUnder(Plugin::query())->whereKey($this->id)
+            ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])
+            ->update([
+                'state' => CheckRunState::Cancelled,
+                'claim' => null,
+                'ended_at' => CarbonImmutable::now(),
+            ]) === 1;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Plugin, $this>
+     */
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Plugin::class, 'plugin_id');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): PluginCheckRunResource
+    {
+        return PluginCheckRunResource::from($this);
+    }
+
+    // ----------[ Helpers ]----------
+
+    /**
+     * Ends the running run the claim holds with the values; whether it did.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    private function endHeld(string $claim, array $values): bool
+    {
+        return self::queryUnder(Plugin::query())->whereKey($this->id)
+            ->where('state', CheckRunState::Running)
+            ->where('claim', $claim)
+            ->update([...$values, 'claim' => null, 'ended_at' => CarbonImmutable::now()]) === 1;
+    }
+}

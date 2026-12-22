@@ -142,6 +142,16 @@ final class Plugin extends RootModel
         return $this->hasMany(ProjectPlugin::class, 'plugin_id');
     }
 
+    /**
+     * The manual check runs of the plugin.
+     *
+     * @return HasMany<PluginCheckRun, $this>
+     */
+    public function checkRuns(): HasMany
+    {
+        return $this->hasMany(PluginCheckRun::class, 'plugin_id');
+    }
+
     // ----------[ Getters ]----------
 
     /**

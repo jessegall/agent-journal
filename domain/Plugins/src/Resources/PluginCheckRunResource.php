@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Resources;
+
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
+use App\Engine\Data\JournalResource;
+use App\Engine\Options\Option;
+use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Models\Plugin;
+use Illuminate\Support\Carbon;
+
+/**
+ * A manual check run of a plugin on one project's checkout.
+ */
+#[Generated('resource-shapes')]
+final class PluginCheckRunResource extends JournalResource
+{
+    /**
+     * @param  Option<string>  $claim
+     * @param  Option<Carbon>  $claimedUntil
+     * @param  Option<string>  $snapshotFolder
+     * @param  Option<string>  $snapshotDigest
+     * @param  Option<string>  $head
+     * @param  Option<array<array-key, mixed>>  $findings
+     * @param  Option<array<array-key, mixed>>  $coverage
+     * @param  Option<string>  $reason
+     * @param  Option<Carbon>  $endedAt
+     * @param  Option<PluginResource>  $root
+     */
+    public function __construct(
+        public readonly string $id,
+        public readonly string $pluginId,
+        public readonly string $releaseId,
+        public readonly string $projectId,
+        public readonly string $checkoutId,
+        public readonly string $actorId,
+        public readonly int $grantRevision,
+        public readonly CheckRunState $state,
+        public readonly Option $claim,
+        public readonly Option $claimedUntil,
+        public readonly Option $snapshotFolder,
+        public readonly Option $snapshotDigest,
+        public readonly Option $head,
+        public readonly Option $findings,
+        public readonly Option $coverage,
+        public readonly Option $reason,
+        public readonly Option $endedAt,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(Plugin::class)]
+        public readonly Option $root,
+    ) {}
+}

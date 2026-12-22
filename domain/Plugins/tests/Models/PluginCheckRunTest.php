@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Tests\Models;
+
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
+use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
+use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
+use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Dto\CheckoutSnapshot;
+use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Projects\Contracts\ProjectsApi;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(PluginCheckRun::class)]
+final class PluginCheckRunTest extends EngineTestCase
+{
+    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+
+    private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
+
+    private const string CAPTURED = "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n";
+
+    public function test_a_run_ends_once_and_a_second_delivery_of_its_job_can_neither_claim_nor_end_it(): void
+    {
+        $run = $this->queuedRun();
+        $claim = $run->claimFor(60)->get();
+
+        $this->assertTrue($run->claimFor(60)->isEmpty());
+        $this->assertTrue($run->endWith($claim, CheckRunState::Findings, $this->snapshot(), [
+            ['rule' => 'line-width', 'path' => 'a.php', 'line' => 3],
+        ], ['checked' => ['line-width'], 'skipped' => []]));
+        $this->assertFalse($run->endWith($claim, CheckRunState::Passed, $this->snapshot(), [], []));
+        $this->assertFalse($run->cancel());
+
+        $ended = $run->fresh();
+
+        $this->assertSame(CheckRunState::Findings, $ended->state);
+        $this->assertSame('abc', $ended->head);
+        $this->assertSame($this->snapshot()->digest(), $ended->snapshot_digest);
+        $this->assertSame('line-width', $ended->findings[0]['rule']);
+    }
+
+    public function test_an_expired_claim_is_taken_over_and_the_old_holder_cannot_end_the_run(): void
+    {
+        $run = $this->queuedRun();
+        $old = $run->claimFor(60)->get();
+
+        CarbonImmutable::setTestNow(CarbonImmutable::now()->addMinutes(2));
+
+        $new = $run->claimFor(60)->get();
+
+        $this->assertFalse($run->failWith($old, 'timeout'));
+        $this->assertTrue($run->failWith($new, 'timeout'));
+        $this->assertSame(CheckRunState::Failed, $run->fresh()->state);
+    }
+
+    public function test_work_whose_release_was_revoked_cannot_publish_findings(): void
+    {
+        $run = $this->queuedRun();
+        $claim = $run->claimFor(60)->get();
+
+        $this->dispatch(new RevokePluginReleaseCommand($run->plugin_id, $run->release_id));
+
+        $this->assertFalse($run->endWith($claim, CheckRunState::Findings, $this->snapshot(), [], []));
+        $this->assertSame(CheckRunState::Running, $run->fresh()->state);
+        $this->assertNull($run->fresh()->findings);
+    }
+
+    private function snapshot(): CheckoutSnapshot
+    {
+        return CheckoutSnapshot::fromPrinted('folder', self::CAPTURED);
+    }
+
+    /**
+     * A run queued for the shipped plugin, switched on by an owner for the project in its checkout.
+     */
+    private function queuedRun(): PluginCheckRun
+    {
+        $owner = $this->actor();
+
+        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+
+        $projects = $this->createStub(ProjectsApi::class);
+        $projects->method('isCheckoutOf')->willReturn(true);
+        $this->app->instance(ProjectsApi::class, $projects);
+
+        $release = $this->dispatch(new StagePluginReleaseCommand('code-commandments'));
+
+        $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
+        $this->dispatch(new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, self::CHECKOUT, 0));
+
+        $choice = Plugin::query()->findOrFail($release->pluginId)->projectPlugins()->firstOrFail();
+
+        return PluginCheckRun::queuedFor($choice, $owner->actorId());
+    }
+}

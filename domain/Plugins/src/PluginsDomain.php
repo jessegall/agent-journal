@@ -17,6 +17,7 @@ use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Publishing\PluginSkillSource;
@@ -33,6 +34,7 @@ use Override;
         'plugin' => Plugin::class,
         'plugin-release' => PluginRelease::class,
         'project-plugin' => ProjectPlugin::class,
+        'plugin-check-run' => PluginCheckRun::class,
     ],
     commands: [
         StagePluginReleaseCommand::class,
