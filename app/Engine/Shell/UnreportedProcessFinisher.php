@@ -9,6 +9,7 @@ use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Finishes the processes agents started whose end never reached the journal, such as while the signals were away, so none
@@ -26,19 +27,30 @@ final readonly class UnreportedProcessFinisher
      */
     private const int REPORT_SECONDS = 30;
 
-    public function __construct(private DriverRegistry $drivers, private CommandBus $commands) {}
+    /**
+     * The cache key of the last process the previous round looked at.
+     */
+    private const string CURSOR_KEY = 'unreported-processes:cursor';
+
+    public function __construct(private DriverRegistry $drivers, private CommandBus $commands, private Repository $cache) {}
 
     /**
      * Finishes each process that ended, with its code and what it printed.
      */
     public function __invoke(): void
     {
+        // Each round goes on after the last process the round before looked at, so processes that never end cannot keep
+        // newer ones from being looked at; past the newest it starts over.
+        $after = (string) $this->cache->get(self::CURSOR_KEY, '');
         $running = Process::query()
             ->runningInBackground()
             ->where('updated_at', '<', now()->subSeconds(self::REPORT_SECONDS))
+            ->where('id', '>', $after)
             ->oldest('id')
             ->limit(self::ROUND_LIMIT)
             ->get();
+
+        $this->cache->forever(self::CURSOR_KEY, $running->count() < self::ROUND_LIMIT ? '' : (string) $running->last()?->id);
 
         foreach ($running as $process) {
             $launcher = $this->drivers->processLauncherFor($process->driver);
