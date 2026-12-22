@@ -22,6 +22,8 @@ use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Mcp\ToolUseReader;
+use Closure;
+use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,6 +38,21 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class HookController
 {
+    /**
+     * The header the hook script names a call with, the same each time it sends that call again.
+     */
+    public const string KEY_HEADER = 'Journal-Hook-Key';
+
+    /**
+     * How long a call sent again waits for the first to be answered, as long as the driver waits for a hook.
+     */
+    private const int REPLY_WAIT_SECONDS = 600;
+
+    /**
+     * How long the reply of a named call is kept for a call sent again.
+     */
+    private const int REPLY_KEPT_SECONDS = 900;
+
     public function __construct(
         private AccountProviderRegistry $providers,
         private CommandBus $commands,
@@ -44,6 +61,7 @@ final readonly class HookController
         private Dispatcher $events,
         private ToolUseReader $toolUses,
         private Settings $settings,
+        private CacheManager $cache,
     ) {}
 
     /**
@@ -51,23 +69,62 @@ final readonly class HookController
      */
     public function __invoke(Request $request, string $provider): JsonResponse
     {
-        $hooks = $this->providers->hooksFor($provider)->getOrThrow(new NotFoundHttpException());
         $run = ActAsDriverRun::runOf($request);
+
+        foreach (Option::fromValue($request->header(self::KEY_HEADER)) as $key) {
+            return $this->onceFor($run, (string) $key, fn (): array => $this->replyTo($request, $provider, $run));
+        }
+
+        return new JsonResponse($this->replyTo($request, $provider, $run));
+    }
+
+    /**
+     * The reply to a call the hook script named with a key: the call is answered once, and a call sent again with the
+     * same key, as after a lost reply, gets that first reply without being answered again.
+     *
+     * @param  Closure(): array<string, mixed>  $answer
+     */
+    private function onceFor(DriverRun $run, string $key, Closure $answer): JsonResponse
+    {
+        $replyKey = "hook-reply:{$run->id}:{$key}";
+        $lock = $this->cache->lock("{$replyKey}:lock", self::REPLY_WAIT_SECONDS);
+
+        return $lock->block(self::REPLY_WAIT_SECONDS, function () use ($replyKey, $answer): JsonResponse {
+            $reply = $this->cache->get($replyKey);
+
+            if (! is_array($reply)) {
+                $reply = $answer();
+
+                $this->cache->put($replyKey, $reply, self::REPLY_KEPT_SECONDS);
+            }
+
+            return new JsonResponse($reply);
+        });
+    }
+
+    /**
+     * Answers a hook call of the run that makes it.
+     *
+     * @return array<string, mixed>
+     */
+    private function replyTo(Request $request, string $provider, DriverRun $run): array
+    {
+        $hooks = $this->providers->hooksFor($provider)->getOrThrow(new NotFoundHttpException());
         $hookId = (string) Str::ulid();
         $reported = $hooks->callOf($request->json()->all(), $run->working_folder);
         $call = $this->toolUses->withToolUse($reported)->withHookId($hookId);
 
         if ($call->isSubagentStart()) {
-            return new JsonResponse(['exitCode' => 0]);
+            return ['exitCode' => 0];
         }
 
         if ($call->isOf(HookType::SessionStarted)) {
-            return new JsonResponse($this->replyToStart($hooks, $run, $call, $hookId));
+            return $this->replyToStart($hooks, $run, $call, $hookId);
         }
 
         $response = $this->responseTo($run, $call);
 
-        return new JsonResponse($this->shownReplyOf($hooks, $run, $call, $response, $hooks->replyOf($call, $response)));
+        return $this->shownReplyOf($hooks, $run, $call, $response, $hooks->replyOf($call, $response));
     }
 
     /**

@@ -94,6 +94,33 @@ final class HookControllerTest extends EngineTestCase
         );
     }
 
+    public function test_a_call_sent_again_under_its_key_gets_the_first_reply_and_is_handled_once(): void
+    {
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $this->actor()->actorId(),
+                '01JAAAAAAAAAAAAAAAAAAAAAAA',
+                DriverRun::hashOf(self::TOKEN),
+                driver: StreamJsonDriver::class,
+                workingFolder: None::create(),
+            ),
+        );
+
+        $headers = [HookController::KEY_HEADER => 'tmp.call-1'];
+
+        foreach ([1, 2] as $attempt) {
+            $this->withToken(self::TOKEN)->withHeaders($headers)->postJson('/hooks/claude', $this->recorded('shell command'))
+                ->assertOk()
+                ->assertExactJson(['exitCode' => 0]);
+        }
+
+        $this->withToken(self::TOKEN)->withHeaders([HookController::KEY_HEADER => 'tmp.call-2'])
+            ->postJson('/hooks/claude', $this->recorded('shell command'))
+            ->assertOk();
+
+        $this->assertSame(2, DriverRun::query()->sole()->hookCalls()->count());
+    }
+
     public function test_a_subagent_that_starts_again_after_its_compaction_is_no_start_of_the_agent(): void
     {
         $this->dispatch(

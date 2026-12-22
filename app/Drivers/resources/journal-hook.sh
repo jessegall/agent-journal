@@ -312,10 +312,12 @@ follow_shell_changes() {
     esac
 }
 
-# The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
+# The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc. The call's own
+# folder names it, the same each time it is sent again, so the journal answers it once.
 relay_hook() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
         --max-time "$4" --connect-timeout 10 --max-redirs 0 --header 'Content-Type: application/json' \
+        --header "Journal-Hook-Key: ${3##*/}" \
         --data-binary "@$3/payload" --output "$3/reply" --write-out '%{http_code}' "$1/hooks/$2"
 }
 
