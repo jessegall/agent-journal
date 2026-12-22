@@ -65,6 +65,10 @@ final class SwitchPluginTest extends EngineTestCase
         $this->assertSame(ProjectPluginState::Off, $choice->state);
         $this->assertSame(2, $choice->grant_revision);
         $this->assertThrows(
+            fn () => $this->dispatch(new SwitchPluginOffCommand($pluginId, self::PROJECT, 1)),
+            PluginRefused::class,
+        );
+        $this->assertThrows(
             fn () => $this->dispatch(
                 new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, self::CHECKOUT, 2),
             ),
