@@ -36,7 +36,7 @@ final class WriteShippedSkillsTest extends EngineTestCase
 
         $skill = Skill::query()->sole();
 
-        $this->assertSame(['Memory', 'memory', true], [$skill->name, $skill->folder_name, $skill->is_required]);
+        $this->assertSame(['Memory', 'journal-memory', true], [$skill->name, $skill->folder_name, $skill->is_required]);
         $this->assertStringStartsWith('# Memory', $skill->body);
     }
 

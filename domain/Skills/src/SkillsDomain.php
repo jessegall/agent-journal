@@ -25,6 +25,7 @@ use Domain\Skills\Commands\DraftSkill\DraftSkillCommand;
 use Domain\Skills\Commands\PublishSkill\PublishSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
+use Domain\Skills\Commands\RemoveShippedSkill\RemoveShippedSkillCommand;
 use Domain\Skills\Commands\RestoreSkill\RestoreSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
@@ -79,6 +80,7 @@ use Override;
         RestoreSkillCommand::class,
         ReadSkillCommand::class,
         WriteShippedSkillCommand::class,
+        RemoveShippedSkillCommand::class,
         RecordSkillReadingCommand::class,
         UpdateSkillCommand::class,
         DeleteSkillCommand::class,
