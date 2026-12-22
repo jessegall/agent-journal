@@ -1,5 +1,5 @@
 import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, BreadcrumbData, ReaderSectionData, RecordReaderData, PanelItemData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
-import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type ActorTasksPage = {
 results?: ListResultsData,
@@ -25,7 +25,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
-newestEntries?: ChatEntryListData | null,
+newestEntries?: ChatEntryChangesData | null,
 agentMessageStates: AgentMessageStateData[],
 subagentStates: SubagentStateData[],
 agentActivity: ChatAgentActivityData[],
@@ -45,7 +45,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
-newestEntries?: ChatEntryListData | null,
+newestEntries?: ChatEntryChangesData | null,
 agentMessageStates: AgentMessageStateData[],
 subagentStates: SubagentStateData[],
 agentActivity: ChatAgentActivityData[],

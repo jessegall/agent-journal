@@ -619,5 +619,5 @@ export const texts = {
     "toolkits.frontend.tool.step_placeholder": "Choose an install step",
     "toolkits.frontend.tool.taken": ":name belongs to another tool · Choose another command",
     "toolkits.frontend.tool.title": "New tool",
-    "toolkits.frontend.tool.twice": "Duplicate command :name · Choose another command",
+    "toolkits.frontend.tool.twice": "Duplicate command :name · Choose another command"
 } as const;

@@ -1,5 +1,5 @@
 import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, BreadcrumbData, SetupStepLayoutData, NextStepData, SetupHeaderData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
-import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type AccountTokenDialog = {
 tokenForm?: IntegrationTokenFormData,
@@ -74,7 +74,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
-newestEntries?: ChatEntryListData | null,
+newestEntries?: ChatEntryChangesData | null,
 agentMessageStates: AgentMessageStateData[],
 subagentStates: SubagentStateData[],
 agentActivity: ChatAgentActivityData[],

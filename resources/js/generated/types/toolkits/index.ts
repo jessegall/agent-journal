@@ -1,4 +1,4 @@
-import { PageActionData, ReaderStateData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { PageActionData, ReaderStateData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, RecordReaderData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
 export type ArchiveDialog = {
 archive?: ToolkitArchiveFormData,
 };
@@ -251,6 +251,17 @@ readonly isCustom: boolean,
 readonly isAdded: boolean,
 };
 export type ImagesIndexPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ImagesPageLayout = {
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,

@@ -1,5 +1,5 @@
 import { PanelItemData, BreadcrumbData, RecordReaderData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
-import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type ChatMemoriesPage = {
 items: PanelItemData[],
@@ -9,7 +9,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
-newestEntries?: ChatEntryListData | null,
+newestEntries?: ChatEntryChangesData | null,
 agentMessageStates: AgentMessageStateData[],
 subagentStates: SubagentStateData[],
 agentActivity: ChatAgentActivityData[],
@@ -28,7 +28,7 @@ layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
-newestEntries?: ChatEntryListData | null,
+newestEntries?: ChatEntryChangesData | null,
 agentMessageStates: AgentMessageStateData[],
 subagentStates: SubagentStateData[],
 agentActivity: ChatAgentActivityData[],
