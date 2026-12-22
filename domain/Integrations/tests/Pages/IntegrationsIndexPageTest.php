@@ -78,9 +78,9 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('integrations.actions.label'))
-            ->has('landing.ways', 4)
-            ->where('landing.ways.2.title', IntegrationSource::OpenApi->label())
-            ->where('landing.ways.3.title', IntegrationSource::Mcp->label())
+            ->has('landing.ways', 3)
+            ->where('landing.ways.1.title', IntegrationSource::OpenApi->label())
+            ->where('landing.ways.2.title', IntegrationSource::Mcp->label())
             ->where('landing.sections', []));
     }
 }

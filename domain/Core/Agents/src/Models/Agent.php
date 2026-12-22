@@ -100,6 +100,7 @@ use Override;
  * @property ClearableOption<string> $branch
  * @property ClearableOption<string> $role
  * @property bool $is_dismissed
+ * @property string|null $owner_actor_id
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read Collection<int, Agent> $children
@@ -204,14 +205,17 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
 
     /**
      * A new agent on the account, with the next agent number and an actor of its own.
+     *
+     * @param  Option<string>  $owner  the person it works for; none for an agent nobody stands behind
      */
-    public static function create(Account $account, CreateAgentData $data): self
+    public static function create(Account $account, CreateAgentData $data, Option $owner = new None()): self
     {
         $agent = new self();
 
         $agent->setAccount($account);
 
         $agent->fillFromData($data);
+        $agent->owner_actor_id = $owner->getOrElse(null);
 
         $agent->save();
 

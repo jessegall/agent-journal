@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Policies;
 
 use App\Engine\Actors\Contracts\Actor;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
@@ -12,12 +13,24 @@ use Domain\Integrations\Models\IntegrationAccount;
  */
 final class IntegrationAccountPolicy
 {
+    public function __construct(private InboxesApi $inboxes) {}
+
     /**
      * Whether the actor may read what the service gives with the account.
      */
     public function view(Actor $actor, IntegrationAccount $account): bool
     {
         return $account->actor_id === $actor->actorId();
+    }
+
+    /**
+     * Whether the actor may call the account's service: its own account, or the account of the person who owns a chat
+     * the actor is in, so an agent works with what its user connected.
+     */
+    public function use(Actor $actor, IntegrationAccount $account): bool
+    {
+        return $this->view($actor, $account)
+            || in_array($account->owner_actor_id, $this->inboxes->ownersOfChatsWith($actor), true);
     }
 
     /**

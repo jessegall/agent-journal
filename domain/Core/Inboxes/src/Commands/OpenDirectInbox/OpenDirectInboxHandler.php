@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models\Actor as ActorRecord;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Models\Inbox;
 
@@ -28,8 +29,8 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
         ActorRecord::query()->whereKey([$actor->actorId(), $other->actorId()])->orderBy('id')->lockForUpdate()->pluck('id');
 
         return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
-            ->getOrCall(static function () use ($data, $members): Inbox {
-                $inbox = Inbox::create($data);
+            ->getOrCall(static function () use ($data, $members, $actor): Inbox {
+                $inbox = Inbox::create($data, new Some($actor->actorId()));
 
                 foreach ($members as $member) {
                     $inbox->addMember($member);

@@ -96,13 +96,14 @@ final class AllowIntegrationChangeTest extends EngineTestCase
         Http::assertNothingSent();
     }
 
-    public function test_an_action_taken_from_the_agents_profile_meanwhile_is_not_sent(): void
+    public function test_an_action_the_agent_may_no_longer_use_meanwhile_is_not_sent(): void
     {
         Http::fake();
 
         $change = $this->preparedChange();
 
         $this->offer($this->agent);
+        $this->domain(InboxesApi::class)->delete($this->chatId);
         $this->dispatch(new AllowIntegrationChangeCommand($change->id));
 
         $this->assertSame(IntegrationChangeStatus::NotSent, $change->fresh()->status);

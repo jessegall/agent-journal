@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Actions;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\ChatOwnerAccounts;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
 
@@ -24,7 +26,11 @@ final readonly class OfferedActionReader
      */
     public const string TOOL = 'integration_actions_call';
 
-    public function __construct(private ProfilesApi $profiles) {}
+    public function __construct(
+        private ProfilesApi $profiles,
+        private ChatOwnerAccounts $ownerAccounts,
+        private ActorResolver $actors,
+    ) {}
 
     /**
      * Every action the agent may use.
@@ -40,11 +46,17 @@ final readonly class OfferedActionReader
 
         foreach (array_unique([...$approved, ...$read]) as $text) {
             foreach ($this->offerOf($text, in_array($text, $approved, true)) as $offer) {
-                $offers[] = $offer;
+                $offers[$offer->reference()] = $offer;
             }
         }
 
-        return $offers;
+        foreach ($this->ownerAccounts->usableBy($this->actors->actorOf($actorId)) as $account) {
+            foreach ($account->offersToHelpers() as $offer) {
+                $offers[$offer->reference()] ??= $offer;
+            }
+        }
+
+        return array_values($offers);
     }
 
     /**

@@ -68,6 +68,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_archived
+ * @property string|null $owner_actor_id
  * @property-read Collection<int, InboxMember> $members
  * @property-read int|null $members_count
  * @property-read Collection<int, Message> $messages
@@ -133,11 +134,12 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     /**
      * A new inbox with no members yet.
      */
-    public static function create(CreateInboxData $data): self
+    public static function create(CreateInboxData $data, Option $ownerId): self
     {
         $inbox = new self();
 
         $inbox->fillFromData($data);
+        $inbox->owner_actor_id = $ownerId->getOrElse(null);
         $inbox->save();
         $inbox->raise(new InboxCreated($inbox->id));
 

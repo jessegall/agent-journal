@@ -49,10 +49,9 @@ final class IntegrationManifestReaderTest extends EngineTestCase
     {
         $reading = $this->app->make(IntegrationManifestReader::class)->readFolder(IntegrationRegistry::FOLDER);
 
-        $this->assertSame(['github', 'linear'], array_keys($reading->services));
+        $this->assertSame(['github'], array_keys($reading->services));
         $this->assertSame([], $reading->diagnostics);
         $this->assertTrue($reading->services['github']->offersProjects());
-        $this->assertFalse($reading->services['linear']->offersProjects());
     }
 
     public function test_the_shipped_github_file_grants_exactly_what_existing_accounts_were_upgraded_to(): void
@@ -170,7 +169,7 @@ final class IntegrationManifestReaderTest extends EngineTestCase
 
     public function test_a_third_service_works_from_one_file_but_never_takes_githubs_command_line_or_projects(): void
     {
-        $linear = json_decode($this->files->get(IntegrationRegistry::FOLDER.'/linear.json'), true);
+        $linear = json_decode($this->files->get(__DIR__.'/../Fixtures/manifests/linear.json'), true);
 
         $atlas = [
             ...$linear,

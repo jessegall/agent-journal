@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Integrations\Actions\OfferedAction;
+use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Mcp\Tools\IndexIntegrationActionsTool;
+use Domain\Integrations\Mcp\Tools\IndexIntegrationsTool;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -36,6 +40,38 @@ final class IndexIntegrationActionsToolTest extends EngineTestCase
             ->assertSee('createAlert')
             ->assertSee('"needsApproval":true')
             ->assertDontSee('forecast'));
+    }
+
+    public function test_an_agent_finds_the_actions_of_its_chats_owner_without_a_profile_naming_them(): void
+    {
+        $this->fakeSecrets();
+        $starter = $this->newActor();
+        $agent = $this->newActor();
+        $joiner = $this->newActor();
+        $owned = $this->weatherAccount($starter);
+        $joined = $this->weatherAccount($joiner);
+        $this->weatherAccount($this->newActor());
+        $this->offer($agent, reads: []);
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes->createFor($starter, 'Weather', [$agent, $joiner, $starter]);
+
+        $this->asActor($agent, fn () => JournalServer::tool(IndexIntegrationActionsTool::class)
+            ->assertSee('forecast')
+            ->assertSee('createAlert')
+            ->assertSee('"needsApproval":true')
+            ->assertSee('"needsApproval":false'));
+        $this->asActor($agent, fn () => JournalServer::tool(IndexIntegrationsTool::class)
+            ->assertSee('Weather · For '.$starter->name())
+            ->assertSee($owned->id)
+            ->assertDontSee($joined->id));
+
+        $offered = $this->app->make(OfferedActionReader::class)->all($agent->actorId());
+        $this->assertNotEmpty($offered);
+        $this->assertSame([$owned->id], array_values(array_unique(array_map(
+            static fn (OfferedAction $offer): string => $offer->accountId,
+            $offered,
+        ))));
     }
 
     public function test_an_agent_without_a_profile_or_with_the_tool_refused_finds_nothing(): void

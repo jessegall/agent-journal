@@ -223,10 +223,27 @@ trait SeedsIntegrations
     }
 
     /**
+     * The folder of service files for tests: the shipped GitHub file beside Linear, a service the release no longer ships.
+     */
+    protected const string TEST_MANIFESTS = __DIR__.'/../Fixtures/manifests';
+
+    /**
+     * Offers Linear beside GitHub, as a second service of the same kind for the tests.
+     */
+    protected function offerLinearToo(): void
+    {
+        $this->app->instance(IntegrationRegistry::class, new IntegrationRegistry(
+            $this->app->make(IntegrationManifestReader::class),
+            self::TEST_MANIFESTS,
+        ));
+    }
+
+    /**
      * Plays Linear's GraphQL API: the key belongs to the fake user, who sees one issue.
      */
     protected function fakeLinear(): void
     {
+        $this->offerLinearToo();
         Http::fake([
             'api.linear.app/graphql' => static fn (Request $request) => str_contains(
                 (string) $request['query'],

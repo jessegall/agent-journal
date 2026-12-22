@@ -159,6 +159,7 @@ final class IntegrationClientTest extends EngineTestCase
 
     public function test_graphql_errors_refuse_even_beside_data(): void
     {
+        $this->offerLinearToo();
         $linear = $this->app->make(IntegrationRegistry::class)->get('linear');
 
         Http::fake([

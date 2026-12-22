@@ -27,10 +27,6 @@ final class ServiceTokenDialogTest extends EngineTestCase
 
         $dialog = DialogReferenceData::forRecord(ServiceTokenDialog::class, 'linear');
 
-        $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('landing.ways.1.action.dialog.key', $dialog->key)
-            ->where('landing.ways.1.action.dialog.recordId', 'linear'));
-
         $form = $this->assertDialog(route('integrations.index'), $dialog, fn (AssertableInertia $page) => $page
             ->has('dialog.tokenForm.reads.0.text'))['tokenForm'];
 

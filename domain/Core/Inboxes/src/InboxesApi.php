@@ -121,6 +121,19 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
+    public function createFor(Actor $owner, string $label, Actor|array ...$members): InboxContract
+    {
+        $actors = ArgumentReader::itemsOf($members);
+        $memberIds = array_map(static fn (Actor $member): string => $member->actorId(), $actors);
+        $command = new CreateInboxCommand(CreateInboxData::new($label), $memberIds, new Some($owner->actorId()));
+
+        return $this->commands->dispatch($command);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function rename(string $inboxId, string $label): void
     {
         $this->commands->dispatch(new RenameInboxCommand($inboxId, RenameInboxData::new($label)));
@@ -221,6 +234,21 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     public function read(string $inboxId, array $versions): void
     {
         $this->commands->dispatch(new ReadMessagesCommand([$inboxId], $versions));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function ownersOfChatsWith(Actor $actor): array
+    {
+        return Inbox::query()->withMember($actor)
+            ->whereNotNull('owner_actor_id')
+            ->where('owner_actor_id', '!=', $actor->actorId())
+            ->distinct()
+            ->pluck('owner_actor_id')
+            ->values()
+            ->all();
     }
 
     /**

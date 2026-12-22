@@ -62,6 +62,13 @@ interface InboxesApi extends ResourceApi
     public function create(string $label, Actor|array ...$members): InboxContract;
 
     /**
+     * Opens a chat for the owner, the person it is for, with the members in it.
+     *
+     * @param  Actor|list<Actor>  ...$members
+     */
+    public function createFor(Actor $owner, string $label, Actor|array ...$members): InboxContract;
+
+    /**
      * Gives the inbox another label.
      */
     public function rename(string $inboxId, string $label): void;
@@ -134,6 +141,13 @@ interface InboxesApi extends ResourceApi
      * shows its newest and takes the rest as read.
      */
     public function readEverything(string $inboxId): void;
+
+    /**
+     * The owners of the chats the actor is in, other than the actor itself: the people the chats are for.
+     *
+     * @return list<string>
+     */
+    public function ownersOfChatsWith(Actor $actor): array;
 
     /**
      * Writes a message of the acting actor under the key its browser gave it: once, however often it is sent, and with

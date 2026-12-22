@@ -633,18 +633,22 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function offer(ActionReference $reference, bool $needsApproval): Option
     {
-        $definition = $this->describedDefinition();
+        return $this->describedDefinition()->find($reference->key, $reference->version)->map(
+            fn (IntegrationActionData $action): OfferedAction => $this->offerOf($action, $needsApproval),
+        );
+    }
 
-        return $definition->find($reference->key, $reference->version)->map(
-            fn (IntegrationActionData $action): OfferedAction => new OfferedAction(
-                $this->id,
-                $this->service_name,
-                $definition,
-                $action,
-                Option::fromOption($this->secret_reference),
-                $this->secretOwner(),
-                $needsApproval || ! $action->isRead,
-            ),
+    /**
+     * Every action of the described service, as an agent that works for the account's owner may use them: reads at
+     * once, anything more only once the owner allows the request.
+     *
+     * @return list<OfferedAction>
+     */
+    public function offersToHelpers(): array
+    {
+        return array_map(
+            fn (IntegrationActionData $action): OfferedAction => $this->offerOf($action, needsApproval: false),
+            $this->describedDefinition()->actions,
         );
     }
 
@@ -940,6 +944,22 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         }
 
         return $unused;
+    }
+
+    /**
+     * The action as an agent may use it; one that does more than read always waits for the owner's allowance.
+     */
+    private function offerOf(IntegrationActionData $action, bool $needsApproval): OfferedAction
+    {
+        return new OfferedAction(
+            $this->id,
+            $this->service_name,
+            $this->describedDefinition(),
+            $action,
+            Option::fromOption($this->secret_reference),
+            $this->secretOwner(),
+            $needsApproval || ! $action->isRead,
+        );
     }
 
     /**

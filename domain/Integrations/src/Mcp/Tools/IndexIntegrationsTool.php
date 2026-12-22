@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\JournalTool;
@@ -11,6 +12,7 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\IntegrationOffer;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\ChatOwnerAccounts;
 use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
@@ -29,6 +31,8 @@ final class IndexIntegrationsTool extends JournalTool
     public function __construct(
         private readonly IntegrationRegistry $services,
         private readonly InstallationAddress $address,
+        private readonly ChatOwnerAccounts $ownerAccounts,
+        private readonly ActorResolver $actors,
     ) {}
 
     /**
@@ -46,6 +50,10 @@ final class IndexIntegrationsTool extends JournalTool
 
         foreach ($this->services->all() as $service) {
             $offers[] = $this->offerOf($service, $accounts);
+        }
+
+        foreach ($this->ownerAccounts->usableBy($current->actor()) as $account) {
+            $offers[] = $this->ownerOfferOf($account);
         }
 
         return Response::json(['services' => $offers]);
@@ -87,5 +95,22 @@ final class IndexIntegrationsTool extends JournalTool
         }
 
         return IntegrationOffer::from($values);
+    }
+
+    /**
+     * An account of the person a chat is for, which the agent may use: its actions are in integration_actions_index.
+     */
+    private function ownerOfferOf(IntegrationAccount $account): IntegrationOffer
+    {
+        $owner = $this->actors->actorOf($account->owner_actor_id)->name();
+
+        return IntegrationOffer::from([
+            'provider' => $account->provider,
+            'name' => __('integrations.mcp.tools.index.for_owner', ['service' => $account->service_name, 'owner' => $owner]),
+            'state' => $account->readiness()->value,
+            'account' => $account->id,
+            'accountHref' => Optional::create(),
+            'reads' => [],
+        ]);
     }
 }
