@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { router, usePage } from "@inertiajs/vue3";
-import { computed, onMounted, reactive, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, onMounted, reactive, ref, shallowRef, watch } from "vue";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
-import { useFollowBottom } from "@shared/useFollowBottom";
 import ChatEditedFile from "./ChatEditedFile.vue";
 import type { ChatEditedFileData, ChatFileEditDetailsData } from "@generated/types/chat";
 
 /**
- * The expandable files changed by a chat's agent, with optional scrolling to the newest change.
+ * The expandable files changed by a chat's agent, in the order they are given.
  */
 
 // ----------[ Setup ]----------
@@ -16,13 +15,10 @@ const props = defineProps<{
     files: ChatEditedFileData[];
     openByDefault: boolean;
     showsWholeFile: boolean;
-    followsNewest?: boolean;
 }>();
 
 // ----------[ State ]----------
 
-const list = useTemplateRef<HTMLElement>("list");
-const pane = shallowRef<HTMLElement | null>(null);
 const choices = shallowRef(new Map<string, boolean>());
 const details = reactive(new Map<string, ChatFileEditDetailsData>());
 const failed = reactive(new Set<string>());
@@ -37,9 +33,11 @@ const page = usePage<{ fileEditDetails?: ChatFileEditDetailsData[] }>();
 
 const storageKey = computed(() => `journal.file-edits:${page.url.split(/[?#]/, 1)[0]}`);
 
-const needed = computed(() => props.files.filter((file) => (
-    isOpen(file) && details.get(file.path)?.editKey !== file.editKey && !failed.has(file.editKey)
-)));
+const needed = computed(() =>
+    props.files.filter(
+        (file) => isOpen(file) && details.get(file.path)?.editKey !== file.editKey && !failed.has(file.editKey),
+    ),
+);
 
 // ----------[ Watchers ]----------
 
@@ -50,16 +48,17 @@ watch(storageKey, () => {
     loading.value = false;
 });
 
-watch([needed, ready, loading], () => {
-    if (ready.value && !loading.value && needed.value.length > 0) loadDetails(needed.value);
-}, { flush: "post" });
+watch(
+    [needed, ready, loading],
+    () => {
+        if (ready.value && !loading.value && needed.value.length > 0) loadDetails(needed.value);
+    },
+    { flush: "post" },
+);
 
 // ----------[ Lifecycle ]----------
 
-useFollowBottom(pane, () => props.files.at(-1)?.editKey);
-
 onMounted(() => {
-    if (props.followsNewest) pane.value = list.value?.closest<HTMLElement>("[scroll-region]") ?? null;
     readChoices();
     ready.value = true;
 });
@@ -71,11 +70,14 @@ function isOpen(file: ChatEditedFileData): boolean {
 }
 
 function readChoices(): void {
-    choices.value = readStoredJson("session", storageKey.value, (value) => {
-        if (!value || typeof value !== "object") return null;
+    choices.value =
+        readStoredJson("session", storageKey.value, (value) => {
+            if (!value || typeof value !== "object") return null;
 
-        return new Map(Object.entries(value).filter((entry): entry is [string, boolean] => typeof entry[1] === "boolean"));
-    }) ?? new Map();
+            return new Map(
+                Object.entries(value).filter((entry): entry is [string, boolean] => typeof entry[1] === "boolean"),
+            );
+        }) ?? new Map();
 }
 
 function setOpen(file: ChatEditedFileData, open: boolean): void {
@@ -115,7 +117,7 @@ function loadDetails(files: ChatEditedFileData[]): void {
 </script>
 
 <template>
-    <ol ref="list" class="min-w-0 border-t border-line" data-chat-file-edits>
+    <ol class="min-w-0 border-t border-line" data-chat-file-edits>
         <template v-for="file in files" :key="file.path">
             <ChatEditedFile
                 :file="file"

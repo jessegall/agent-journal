@@ -23,21 +23,20 @@ final readonly class ChatFileEditsDataResolver implements PageResolver
     public function __construct(private ChatRequest $request, private DriverRunStore $runs) {}
 
     /**
-     * The files of the project the chat's agents changed, the newest last.
+     * The files of the project the chat's agents changed, the newest first.
      *
      * @return list<ChatEditedFileData>
      */
     #[Override]
     public function resolve(): array
     {
-        $files = array_reverse($this->changes()->rows());
         $inboxId = $this->request->recordId();
 
         return array_map(
             static fn (ChatEditedFileData $file): ChatEditedFileData => $file->withContextMenu(
                 ChangedFileMenu::referenceTo($inboxId, $file->editKey),
             ),
-            $files,
+            $this->changes()->rows(),
         );
     }
 

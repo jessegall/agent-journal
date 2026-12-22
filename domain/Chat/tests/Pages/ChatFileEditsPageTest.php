@@ -58,9 +58,9 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $address = ['inbox' => $chat->id];
         $response = $this->get(route('chats.file-edits', $address));
         $response->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', ChildScreen::of(ChatFileEditsPage::class)->key)
-            ->where('layout.panel.menu.key', 'panel')
-            ->where('layout.panel.menu.groups.0.items.0.action.page.href', route('chats.show', ['inbox' => $chat->id]))
+            ->where('panel.openKey', ChildScreen::of(ChatFileEditsPage::class)->key)
+            ->where('panel.menu.key', 'panel')
+            ->where('panel.menu.groups.0.items.0.action.page.href', route('chats.show', ['inbox' => $chat->id]))
             ->has('items', 2)
             ->where('items.0.added', 1)
             ->where('items.0.removed', 1)
@@ -79,7 +79,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
             ->where('fileEditDetails.0.edits.0.entries.1.type', FileChangeEntryData::REMOVED));
     }
 
-    public function test_the_panel_groups_repeated_edits_and_orders_files_by_their_latest_change(): void
+    public function test_the_panel_groups_repeated_edits_and_puts_the_newest_change_first(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
@@ -106,15 +106,15 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $response = $this->get(route('chats.file-edits', $address));
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items', 3)
-            ->where('items.0.path', 'second.md')
-            ->where('items.0.copy', null)
+            ->where('items.0.path', 'first.md')
+            ->where('items.0.added', 2)
+            ->missing('items.0.edits')
             ->where('items.1.displayPath', 'src/third.md')
             ->where('items.1.copy', 'menus')
-            ->where('items.2.path', 'first.md')
-            ->where('items.2.added', 2)
-            ->missing('items.2.edits'));
+            ->where('items.2.path', 'second.md')
+            ->where('items.2.copy', null));
 
-        $address['fileEdits'] = $response->inertiaProps('items.2.editKey');
+        $address['fileEdits'] = $response->inertiaProps('items.0.editKey');
         $page = $response->viewData('page');
         $reload = new ReloadRequest(route('chats.file-edits', $address), $page['component'], $page['version'], only: 'fileEditDetails');
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
@@ -171,9 +171,9 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->has('items', 2)
-                ->where('items.0.path', 'app/current.md')
-                ->where('items.1.displayPath', 'app/live.md')
-                ->where('items.1.copy', 'agent-a1b2'));
+                ->where('items.0.displayPath', 'app/live.md')
+                ->where('items.0.copy', 'agent-a1b2')
+                ->where('items.1.path', 'app/current.md'));
 
         $this->play($runId, 'claude', 'subagent stop', 'a1b2');
 

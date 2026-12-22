@@ -39,7 +39,9 @@ function deliver(options: ReloadOptions, files = [file]): void {
         editKey,
         edits: [{ key: editKey, entries: rows }],
     }));
-    options.onSuccess?.({ props: { fileEditDetails } } as unknown as Parameters<NonNullable<ReloadOptions["onSuccess"]>>[0]);
+    options.onSuccess?.({ props: { fileEditDetails } } as unknown as Parameters<
+        NonNullable<ReloadOptions["onSuccess"]>
+    >[0]);
     options.onFinish?.({} as Parameters<NonNullable<ReloadOptions["onFinish"]>>[0]);
 }
 
@@ -63,10 +65,12 @@ describe("ChatFileEditList", () => {
 
         const toggle = view.get("[data-chat-edited-file] [aria-expanded]");
         await toggle.trigger("click");
-        expect(reload).toHaveBeenCalledWith(expect.objectContaining({
-            only: ["fileEditDetails"],
-            data: { fileEdits: "c1" },
-        }));
+        expect(reload).toHaveBeenCalledWith(
+            expect.objectContaining({
+                only: ["fileEditDetails"],
+                data: { fileEdits: "c1" },
+            }),
+        );
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
 
         await view.setProps({ openByDefault: true });
@@ -116,30 +120,6 @@ describe("ChatFileEditList", () => {
         expect(reopened.get("[aria-expanded]").attributes("aria-expanded")).toBe("true");
         expect(reopened.findAll("[data-chat-diff-row]")).toHaveLength(8);
         reopened.unmount();
-    });
-
-    it("keeps the pane it scrolls in at the newest change", async () => {
-        const Pane = defineComponent({
-            props: { files: { type: Array<ChatEditedFileData>, required: true } },
-            setup: (props) => () => h("div", { "scroll-region": "" }, h(ChatFileEditList, {
-                files: props.files,
-                followsNewest: true,
-                openByDefault: false,
-                showsWholeFile: false,
-            })),
-        });
-        const view = mount(menuHosted(Pane), { props: { files: [file] }, attachTo: document.body });
-        await flushPromises();
-        const pane = view.get("[scroll-region]").element as HTMLElement;
-        pane.scrollTo = vi.fn();
-        Object.defineProperty(pane, "scrollHeight", { value: 900, configurable: true });
-
-        await view.setProps({ files: [{ ...file, editKey: "c2" }] });
-        await flushPromises();
-
-        expect(pane.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 900 }));
-
-        view.unmount();
     });
 
     it("anchors the shared disclosure header while its detail is open", async () => {

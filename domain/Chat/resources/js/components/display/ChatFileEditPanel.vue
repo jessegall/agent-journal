@@ -28,6 +28,6 @@ const { openByDefault, showsWholeFile, options } = useFileEditViewOptions("panel
 <template>
     <PanelViewMenu :options="options" />
     <LoadedList v-slot="{ items: files }" :items="items" :empty="panel.emptyNotice">
-        <ChatFileEditList :files="files" :open-by-default="openByDefault" :shows-whole-file="showsWholeFile" follows-newest />
+        <ChatFileEditList :files="files" :open-by-default="openByDefault" :shows-whole-file="showsWholeFile" />
     </LoadedList>
 </template>

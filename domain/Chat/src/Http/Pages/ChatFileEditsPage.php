@@ -36,7 +36,7 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     public ChatFileEditsDataResolver $fileEdits;
 
     /**
-     * The files of the project the chat's agents changed, the newest last.
+     * The files of the project the chat's agents changed, the newest first.
      *
      * @var list<ChatEditedFileData>
      */
