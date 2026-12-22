@@ -20,11 +20,10 @@ use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Profiles\Data\ProfilePageData;
 use Domain\Profiles\Events\ProfileEvent;
-use Domain\Profiles\Events\ToolkitSelectionEvent;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Domain\Profiles\Http\Support\ProfilePageReader;
-use Domain\Toolkits\Events\ToolkitBuildEvent;
+use Domain\Toolkits\Events\ToolkitImageEvent;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -57,14 +56,13 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     public LiveProp|RecordReaderData $reader;
 
     /**
-     * What the page shows and changes of the profile, read again after each change of it or of its image.
+     * What the page shows and changes of the profile, read again after each change of it or of an image.
      */
     #[Computed]
     public LiveProp|ProfilePageData $profile {
         get => DataResolver::liveReadOf($this->readProfile(...), [
             ProfileEvent::class,
-            ToolkitSelectionEvent::class,
-            ToolkitBuildEvent::class,
+            ToolkitImageEvent::class,
         ]);
     }
 

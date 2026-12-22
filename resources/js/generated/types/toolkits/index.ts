@@ -1,9 +1,4 @@
 import { PageActionData, ReaderStateData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
-export type AddableToolkitsData = {
-readonly title: string,
-readonly openToolkits: PageActionData,
-readonly items: ToolkitEntryListItemData[],
-};
 export type ArchiveDialog = {
 archive?: ToolkitArchiveFormData,
 };
@@ -88,6 +83,7 @@ readonly release: string,
 readonly provider: string,
 readonly platform: string,
 readonly steps: FrozenEntryData[],
+readonly lineSteps: FrozenEntryData[],
 readonly exports: Record<string, string>,
 readonly programs: AvailableProgram[],
 readonly baseCommands: string[],
@@ -96,6 +92,10 @@ readonly deadline: string,
 export type CatalogueChange = {
 readonly previous: undefined | null,
 readonly review: EntryReview,
+};
+export type CatalogueGroupData = {
+readonly label: string,
+readonly toolkits: ImageToolkitData[],
 };
 export type CopyToolkitDialog = {
 mode: ToolkitEditorMode,
@@ -109,6 +109,11 @@ readonly commands: Record<string, string>,
 readonly revision?: number,
 readonly preview?: string,
 };
+export type CreateCustomToolData = {
+readonly name: string,
+readonly lines: string,
+readonly check: string,
+};
 export type CreateToolkitDialog = {
 mode: ToolkitEditorMode,
 editor?: ToolkitEditorData,
@@ -120,6 +125,10 @@ readonly name: string,
 readonly contents: string[],
 readonly tool?: NewToolData,
 readonly preview?: string,
+};
+export type CreateToolkitImageData = {
+readonly name: string,
+readonly toolkits: string[],
 };
 export type EditToolkitDialog = {
 mode: ToolkitEditorMode,
@@ -194,23 +203,63 @@ readonly newerVersion?: number,
 readonly href: string | null,
 readonly note: string | null,
 };
-export type ImageBuild = {
-readonly id: string,
-readonly version: number,
-readonly status: BuildStatus,
-readonly finishedSteps: string[],
-readonly leftOutCommands: string[],
-readonly problem: string | null,
-};
 export type ImageCommandData = {
 readonly name: string,
 readonly isLeftOut: boolean,
 readonly isClashing: boolean,
 };
-export type ImageRepairData = {
-readonly retry: PageActionData,
-readonly previousSave?: number,
-readonly output: string,
+export type ImagePageData = {
+readonly name: string,
+readonly state: ReaderStateData,
+readonly facts: string,
+readonly usedBy: string[],
+readonly toolkits: ImageToolkitData[],
+readonly changes: string[],
+readonly canBuild: boolean,
+readonly isBuilding: boolean,
+readonly catalogue: CatalogueGroupData[],
+readonly updateHref: string,
+readonly buildHref: string,
+readonly customToolHref: string,
+readonly failure: string | null,
+readonly retryHref: string | null,
+};
+export type ImageShowPage = {
+image?: ImagePageData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ImageStatus = 'not_built' | 'building' | 'ready' | 'failed';
+export type ImageToolData = {
+readonly name: string,
+readonly commands: string,
+readonly recipe: string,
+};
+export type ImageToolkitData = {
+readonly key: string,
+readonly name: string,
+readonly commands: string,
+readonly tools: ImageToolData[],
+readonly isCustom: boolean,
+readonly isAdded: boolean,
+};
+export type ImagesIndexPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type InstallStepChoiceData = {
 readonly key: string,
@@ -282,7 +331,7 @@ readonly dockerfile: string,
 readonly reviewedFiles: StagedFile[],
 readonly releaseFiles: ReleaseFile[],
 };
-export type StepSource = 'shipped' | 'archive' | 'base';
+export type StepSource = 'shipped' | 'archive' | 'base' | 'lines';
 export type TarHeader = {
 readonly path: string,
 readonly bytes: number,
@@ -398,6 +447,7 @@ readonly rivalName: string,
 export type ToolkitDefinitionData = {
 readonly tools: EntryReferenceData[],
 readonly includes: EntryReferenceData[],
+readonly group: ToolkitGroup,
 };
 export type ToolkitDialog = {
 mode: ToolkitEditorMode,
@@ -500,11 +550,21 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type ToolkitImage = {
-readonly stack: FrozenEntryData[],
-readonly tree: EntryTree,
-readonly baseCommands: string[],
-readonly build: ImageBuild | null,
+export type ToolkitGroup = 'languages' | 'databases' | 'cloud' | 'build' | 'containers' | 'custom';
+export type ToolkitImageResource = {
+readonly id: string,
+readonly name: string,
+readonly toolkits: string[],
+readonly status: ImageStatus,
+readonly version: number,
+readonly buildPins: string[],
+readonly buildDigest: string | null,
+readonly livePins: string[],
+readonly liveKeys: string[],
+readonly liveDigest: string | null,
+readonly builtAt: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type ToolkitListFilter = 'toolkits' | 'tools' | 'local';
 export type ToolkitManifestData = {
@@ -606,6 +666,10 @@ readonly version: number,
 readonly contents: string[],
 readonly name?: string,
 readonly preview?: string,
+};
+export type UpdateToolkitImageData = {
+readonly name?: string,
+readonly toolkits?: string[],
 };
 export type VerifyToolkitArchiveData = {
 readonly name: string,

@@ -11,11 +11,12 @@ use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Models\ToolkitBuild;
+use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Support\ToolkitChoiceReader;
 use Override;
 
 /**
- * Gives an agent the checked image with the programs of the toolkits chosen for it.
+ * Gives an agent the checked image of the last good build of the image its record picked.
  */
 final readonly class ToolkitImageSource implements AgentImageSource
 {
@@ -24,7 +25,8 @@ final readonly class ToolkitImageSource implements AgentImageSource
     /**
      * {@inheritDoc}
      *
-     * A session that ran on an image keeps it, whatever is chosen for the agent now.
+     * A session that ran on an image keeps it, whatever is chosen for the agent now; an agent whose image has no good
+     * build yet starts on the driver's own image.
      */
     #[Override]
     public function imageFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option
@@ -33,7 +35,10 @@ final readonly class ToolkitImageSource implements AgentImageSource
             return $pin->filter(self::isMadeHere(...));
         }
 
-        return $this->choices->pinsOfActor($actor->actorId())->flatMap($this->programs->imageOf(?, $provider));
+        return $this->choices
+            ->imageOfActor($actor->actorId())
+            ->filter(static fn (ToolkitImage $image): bool => $image->isLive())
+            ->flatMap(fn (ToolkitImage $image): Option => $this->programs->imageOf($image->live_pins, $provider));
     }
 
     /**
@@ -44,9 +49,15 @@ final readonly class ToolkitImageSource implements AgentImageSource
     {
         $images = [];
 
-        $applied = $this->choices->appliedDigests();
+        $live = [];
 
-        foreach (ToolkitBuild::query()->forSelections($applied)->publishing($digests)->get() as $build) {
+        foreach (ToolkitImage::query()->live()->get() as $image) {
+            foreach ($image->live_digest as $digest) {
+                $live[] = $digest;
+            }
+        }
+
+        foreach (ToolkitBuild::query()->forSelections($live)->publishing($digests)->get() as $build) {
             foreach ($build->publishedImage() as $image) {
                 $images[$image->imageDigest] = $image->imageDigest;
             }

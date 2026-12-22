@@ -13,14 +13,14 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\IdleImageCleaner;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
-use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Support\ProfileToolkitChoiceSource;
-use Domain\Profiles\Tests\Support\SavesToolkitChoices;
+use Domain\Profiles\Tests\Support\PicksImages;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Enums\BuildStatus;
+use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
@@ -38,7 +38,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(ProfileToolkitChoiceSource::class)]
 final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 {
-    use SavesToolkitChoices;
+    use PicksImages;
     use SeedsProfiles;
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
@@ -67,25 +67,25 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->dispatch(new AddProfileAgentCommand($this->profile->id, $this->agent->actorId()));
     }
 
-    public function test_an_agent_starts_on_the_checked_image_of_its_profile_with_the_names_that_passed(): void
+    public function test_an_agent_starts_on_the_checked_image_its_profile_picked_with_the_names_that_passed(): void
     {
         $this->docker()->containerExitCodes = [0, 0, 127];
 
-        $this->saveKits($this->profile, 0, ['both-kit@1']);
+        $image = $this->pickBuiltImage($this->profile, ['both-kit']);
 
-        $build = $this->buildsOf($this->profile)->sole();
-        $image = $this->imageFor()->get();
+        $build = $this->buildsOfImage($image)->sole();
+        $started = $this->imageFor()->get();
 
         $this->assertTrue($build->status->is(BuildStatus::Partial));
-        $this->assertSame(['demo'], $image->commands);
-        $this->assertSame($build->firstAttemptsNumbered(1)->get()->image_digest->get(), $image->imageDigest);
+        $this->assertSame(['demo'], $started->commands);
+        $this->assertSame($build->firstAttemptsNumbered(1)->get()->image_digest->get(), $started->imageDigest);
 
-        $actual = $this->source()->protectedImages([$image->imageDigest, 'sha256:other']);
+        $actual = $this->source()->protectedImages([$started->imageDigest, 'sha256:other']);
 
-        $this->assertSame([$image->imageDigest], $actual);
+        $this->assertSame([$started->imageDigest], $actual);
     }
 
-    public function test_a_profile_without_toolkits_and_an_agent_without_a_profile_get_no_toolkit_image(): void
+    public function test_a_profile_without_an_image_and_an_agent_without_a_profile_get_no_toolkit_image(): void
     {
         $this->assertTrue($this->imageFor()->isEmpty());
 
@@ -94,19 +94,17 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->assertTrue($loose->isEmpty());
     }
 
-    public function test_a_start_waits_while_the_image_is_built(): void
+    public function test_an_image_still_in_its_first_build_starts_agents_on_the_agent_image(): void
     {
         $this->holdBuilds();
-        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+        $this->pickBuiltImage($this->profile, ['demo-kit']);
 
-        $this->expectException(ToolkitBuildPending::class);
-
-        $this->imageFor();
+        $this->assertTrue($this->imageFor()->isEmpty());
     }
 
     public function test_a_start_after_the_agent_image_changed_waits_and_requests_a_build_on_the_new_one(): void
     {
-        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+        $this->pickBuiltImage($this->profile, ['demo-kit']);
 
         Queue::fake([ObserveToolkitTarget::class]);
 
@@ -121,7 +119,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 
     public function test_a_start_whose_image_docker_lost_waits_while_it_is_built_again(): void
     {
-        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+        $image = $this->pickBuiltImage($this->profile, ['demo-kit']);
 
         $lost = $this->imageFor()->get();
 
@@ -129,65 +127,63 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->imageFor(), ToolkitBuildPending::class);
 
-        $image = $this->imageFor()->get();
+        $started = $this->imageFor()->get();
 
-        $this->assertContains($image->imageDigest, $this->docker()->heldImages);
-        $this->assertCount(2, $this->buildsOf($this->profile)->sole()->attempts);
+        $this->assertContains($started->imageDigest, $this->docker()->heldImages);
+        $this->assertCount(2, $this->buildsOfImage($image)->sole()->attempts);
     }
 
     public function test_the_image_of_a_profile_stays_however_long_no_agent_starts(): void
     {
-        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+        $this->pickBuiltImage($this->profile, ['demo-kit']);
 
-        $image = $this->imageFor()->get();
+        $started = $this->imageFor()->get();
 
         $this->travel(30)->days();
 
         $this->app->call(IdleImageCleaner::class);
 
-        $this->assertContains($image->imageDigest, $this->docker()->heldImages);
+        $this->assertContains($started->imageDigest, $this->docker()->heldImages);
     }
 
-    public function test_a_start_on_a_profile_whose_build_failed_is_refused_for_good(): void
+    public function test_a_failed_build_leaves_agents_on_the_last_good_build(): void
     {
+        $image = $this->pickBuiltImage($this->profile, ['demo-kit']);
+        $good = $this->imageFor()->get();
+
         $this->docker()->exitCode = 1;
 
-        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+        $this->changeToolkits($image, ['both-kit']);
+        $this->buildImage($image);
 
-        $this->expectException(ToolkitRefused::class);
-
-        $this->imageFor();
+        $this->assertTrue($this->storedImage($image)->status->is(ImageStatus::Failed));
+        $this->assertEquals($good, $this->imageFor()->get());
     }
 
-    public function test_a_toolkit_a_profile_uses_cannot_be_archived_until_that_profile_is_deleted(): void
+    public function test_a_toolkit_an_image_holds_cannot_be_archived_until_the_image_lets_it_go(): void
     {
-        $writer = $this->profile(['name' => 'Writer']);
         $kit = $this->createEntry('my-kit', $this->kitValue([], ['demo-kit@1']));
         $archive = new ArchiveToolkitEntryCommand($kit->id, ToolkitVersionData::new(1));
+        $image = $this->createImage('Writer', ['my-kit']);
 
-        $this->saveKits($writer, 0, ['my-kit@1']);
+        $expectedMessage = ToolkitRefused::inUse(1, ['Writer'])->getMessage();
 
-        $expectedMessage = ToolkitRefused::inUse(1, [$writer->name])->getMessage();
+        $this->assertThrows(fn () => $this->dispatch($archive), ToolkitRefused::class, $expectedMessage);
 
-        $this->assertThrows(
-            fn () => $this->dispatch($archive),
-            ToolkitRefused::class,
-            $expectedMessage,
-        );
-
-        $this->dispatch(new DeleteProfileCommand($writer->id));
+        $this->changeToolkits($image, []);
         $this->dispatch($archive);
 
         $this->assertTrue($kit->refresh()->archived_at->isDefined());
     }
 
-    public function test_an_older_session_keeps_the_image_it_ran_on_after_its_profile_changed(): void
+    public function test_an_older_session_keeps_the_image_it_ran_on_after_the_image_was_built_again(): void
     {
-        $this->saveKits($this->profile, 0, ['both-kit@1']);
+        $image = $this->pickBuiltImage($this->profile, ['both-kit']);
 
         $first = $this->imageFor();
 
-        $this->saveKits($this->profile, 1, ['demo-kit@1']);
+        $this->changeToolkits($image, ['demo-kit']);
+        $this->buildImage($image);
 
         $this->assertEquals($first, $this->imageFor($first));
         $this->assertSame(['demo'], $this->imageFor()->get()->commands);
@@ -195,7 +191,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 
     public function test_a_session_of_an_image_nothing_here_made_is_not_resolved(): void
     {
-        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+        $this->pickBuiltImage($this->profile, ['demo-kit']);
 
         $strange = DriverImageData::from([
             ...$this->imageFor()->get()->toArray(),
@@ -203,6 +199,20 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         ]);
 
         $this->assertTrue($this->imageFor(new Some($strange))->isEmpty());
+    }
+
+    public function test_the_source_names_the_profiles_and_drivers_that_picked_an_image(): void
+    {
+        $image = $this->createImage('Shared');
+
+        $this->pick($this->profile, $image);
+        $this->pick($this->profile(['name' => 'Another']), $image);
+
+        $source = $this->app->make(ProfileToolkitChoiceSource::class);
+
+        $this->assertSame(['Another', $this->profile->name], $source->usersOfImage($image->id));
+        $this->assertSame(['claude'], $source->driversOfImage($image->id));
+        $this->assertSame($image->id, $source->imageOfActor($this->agent->actorId())->get());
     }
 
     /**
@@ -232,14 +242,14 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         return $this->app->make(DockerService::class);
     }
 
-    public function test_a_toolkit_page_lists_the_profiles_that_use_it(): void
+    public function test_a_toolkit_page_lists_the_images_that_hold_it(): void
     {
-        $this->saveKits($this->profile, 0, ['demo-kit@1']);
+        $image = $this->createImage('Writer', ['demo-kit']);
 
         $address = ToolkitListFilter::addressOf($this->entryWithKey('demo-kit'));
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.sections.1.lines.0.text', $this->profile->name)
-            ->where('reader.sections.1.lines.0.href', route('profiles.toolkits', $this->profile->id)));
+            ->where('reader.sections.1.lines.0.text', 'Writer')
+            ->where('reader.sections.1.lines.0.href', route('toolkits.images.show', $image->id)));
     }
 }

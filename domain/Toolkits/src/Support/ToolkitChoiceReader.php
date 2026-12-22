@@ -9,17 +9,17 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
 use Domain\Toolkits\Contracts\ToolkitChoiceSource;
-use Domain\Toolkits\Contracts\ToolkitHolder;
+use Domain\Toolkits\Models\ToolkitImage;
 
 /**
- * Reads what the running domains have chosen of the catalogue for their records.
+ * Reads which images use the entries of the catalogue, and which image the running domains picked for their records.
  */
 final readonly class ToolkitChoiceReader
 {
     public function __construct(private Journal $journal) {}
 
     /**
-     * How many records use each of the entries, by key.
+     * How many images use each of the entries, by key.
      *
      * @param  list<string>  $keys
      * @return array<string, int>
@@ -28,9 +28,11 @@ final readonly class ToolkitChoiceReader
     {
         $counts = array_fill_keys($keys, 0);
 
-        foreach ($this->sources() as $source) {
-            foreach ($source->countsOf($keys) as $key => $count) {
-                $counts[$key] += $count;
+        foreach (ToolkitImage::query()->usingAnyKey($keys)->get() as $image) {
+            $held = [...$image->toolkits, ...$image->live_keys];
+
+            foreach (array_intersect($keys, array_unique($held)) as $key) {
+                $counts[$key]++;
             }
         }
 
@@ -38,7 +40,7 @@ final readonly class ToolkitChoiceReader
     }
 
     /**
-     * Whether any record uses the entry.
+     * Whether any image uses the entry.
      */
     public function isInUse(string $key): bool
     {
@@ -46,7 +48,7 @@ final readonly class ToolkitChoiceReader
     }
 
     /**
-     * The names of the first records that use the entry, at most the limit.
+     * The names of the first images that use the entry, at most the limit.
      *
      * @param  string  $key
      * @param  int  $limit
@@ -54,17 +56,13 @@ final readonly class ToolkitChoiceReader
      */
     public function usersOf(string $key, int $limit): array
     {
-        $names = [];
+        $images = ToolkitImage::query()->usingKey($key)->orderedByName()->take($limit);
 
-        foreach ($this->sources() as $source) {
-            $names = [...$names, ...$source->usersOf($key, $limit)];
-        }
-
-        return array_slice($names, 0, $limit);
+        return $images->pluck('name')->values()->all();
     }
 
     /**
-     * Each record that uses the entry as a line of the entry's page.
+     * Each image that uses the entry as a line of the entry's page.
      *
      * @param  string  $key
      * @return list<ReaderLineData>
@@ -73,48 +71,30 @@ final readonly class ToolkitChoiceReader
     {
         $lines = [];
 
-        foreach ($this->holders() as $holder) {
-            if ($holder->image()->holds($key)) {
-                $lines[] = ReaderLineData::from([
-                    'text' => $holder->name(),
-                    'note' => $holder->image()->state()->label,
-                    'href' => $holder->href(),
-                ]);
-            }
+        foreach (ToolkitImage::query()->usingKey($key)->orderedByName()->get() as $image) {
+            $lines[] = ReaderLineData::from([
+                'text' => $image->name,
+                'note' => $image->status->label(),
+                'href' => route('toolkits.images.show', $image->id),
+            ]);
         }
 
         return $lines;
     }
 
     /**
-     * Every record with an image of toolkits, by name.
-     *
-     * @return list<ToolkitHolder>
-     */
-    public function holders(): array
-    {
-        $holders = [];
-
-        foreach ($this->sources() as $source) {
-            $holders = [...$holders, ...$source->holders()];
-        }
-
-        return $holders;
-    }
-
-    /**
-     * The toolkits the actor's record has applied, from the first source that has them.
+     * The image the actor's record picked, from the first source that has one.
      *
      * @param  string  $actorId
-     * @return Option<list<string>>
+     * @return Option<ToolkitImage>
      */
-    public function pinsOfActor(string $actorId): Option
+    public function imageOfActor(string $actorId): Option
     {
         foreach ($this->sources() as $source) {
-            $pins = $source->pinsOfActor($actorId);
+            $imageId = $source->imageOfActor($actorId);
 
-            if ($pins->isDefined()) {
-                return $pins;
+            if ($imageId->isDefined()) {
+                return ToolkitImage::query()->whereKey($imageId->get())->option();
             }
         }
 
@@ -122,19 +102,37 @@ final readonly class ToolkitChoiceReader
     }
 
     /**
-     * The digests of the toolkits records have applied now.
+     * The names of the records that picked the image, of every source.
      *
+     * @param  string  $imageId
      * @return list<string>
      */
-    public function appliedDigests(): array
+    public function usersOfImage(string $imageId): array
     {
-        $digests = [];
+        $names = [];
 
         foreach ($this->sources() as $source) {
-            $digests = [...$digests, ...$source->appliedDigests()];
+            $names = [...$names, ...$source->usersOfImage($imageId)];
         }
 
-        return array_values(array_unique($digests));
+        return $names;
+    }
+
+    /**
+     * The keys of the drivers the records that picked the image run on, of every source, each once.
+     *
+     * @param  string  $imageId
+     * @return list<string>
+     */
+    public function driversOfImage(string $imageId): array
+    {
+        $drivers = [];
+
+        foreach ($this->sources() as $source) {
+            $drivers = [...$drivers, ...$source->driversOfImage($imageId)];
+        }
+
+        return array_values(array_unique($drivers));
     }
 
     /**

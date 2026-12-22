@@ -69,7 +69,7 @@ final class RenderPageControllerTest extends EngineTestCase
         $this->actor();
 
         $profileId = $this->profile()->id;
-        $kept = $this->assertWholeFrom(route('profiles.show', $profileId), route('profiles.toolkits', $profileId));
+        $kept = $this->assertWholeFrom(route('profiles.show', $profileId), route('profiles.agents', $profileId));
 
         $this->assertContains('reader', $kept);
         $this->assertContains('results', $kept);

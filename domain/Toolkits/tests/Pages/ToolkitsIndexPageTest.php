@@ -49,8 +49,8 @@ final class ToolkitsIndexPageTest extends EngineTestCase
 
     public function test_the_menu_offers_the_catalogue(): void
     {
-        $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('navigationCurrent.0', 'toolkits.index'));
+        $this->get(route('toolkits.images.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('navigationCurrent.0', 'toolkits.images.index'));
     }
 
     public function test_the_shipped_kits_show_by_name_with_what_each_holds_and_the_tabs_count_what_they_hold(): void
@@ -74,7 +74,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
             ->where('frame.menu.groups', static function (Collection $groups): bool {
                 $views = $groups->firstWhere('key', 'views')['items'];
 
-                return array_column($views, 'label') === [__('toolkits.views.tools')];
+                return array_column($views, 'label') === [__('toolkits.views.images'), __('toolkits.views.tools')];
             })
             ->where('frame.actions.primary.label', __('toolkits.actions.create'))
             ->has('landing.ways', 2)

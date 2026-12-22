@@ -4,35 +4,43 @@ import TitledSection from "@components/display/TitledSection.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
-import type { ProfileImageLineData } from "@generated/types/profiles";
+import type { ProfileImageData } from "@generated/types/profiles";
+import ProfilePick from "./ProfilePick.vue";
 
 /**
- * The image a profile's agents start in, read only: its toolkits and its build state, with the way to its Toolkits.
+ * The image a profile's agents start on, picked from the named images; choosing another saves it at once. Images are
+ * made and built on the Toolkits page.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
-    image: ProfileImageLineData;
+    image: ProfileImageData;
 }>();
 </script>
 
 <template>
     <div class="px-6 py-4" data-profile-image>
         <TitledSection :title="translate('profiles.frontend.profile_image.title')" :level="3" compact>
-            <div class="flex items-center gap-3 rounded-card border border-line px-3 py-2.5">
-                <Icon name="toolbox" :size="16" class="flex-none text-text-3" />
-                <span class="min-w-0 flex-1 truncate text-field text-text">{{ image.name }}</span>
-                <StateBadge :label="image.state.label" :tone="image.state.tone" is-still />
+            <div class="-mx-2 flex flex-col">
+                <ProfilePick
+                    name="toolkitImageId"
+                    :label="translate('profiles.frontend.profile_image.pick')"
+                    :value="image.value"
+                    :options="image.options"
+                />
             </div>
-            <Link
-                :href="image.toolkitsHref"
-                class="inline-flex items-center gap-1 self-start text-small text-text-2 hover:text-text hover:underline"
-                data-profile-toolkits
-            >
-                {{ translate("profiles.frontend.profile_image.toolkits") }}
-                <Icon name="arrow" :size="12" />
-            </Link>
+            <div class="flex items-center gap-3">
+                <StateBadge v-if="image.state" :label="image.state.label" :tone="image.state.tone" is-still />
+                <Link
+                    :href="image.imagesHref"
+                    class="inline-flex items-center gap-1 text-small text-text-2 hover:text-text hover:underline"
+                    data-profile-images
+                >
+                    {{ translate("profiles.frontend.profile_image.images") }}
+                    <Icon name="arrow" :size="12" />
+                </Link>
+            </div>
         </TitledSection>
     </div>
 </template>

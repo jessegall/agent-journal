@@ -28,6 +28,7 @@ final class UpdateProfileData extends CommandData
      * @param  ProfileAccessData|Optional  $access
      * @param  list<ProfileRequirementData>|Optional  $requirements
      * @param  list<string>|Optional  $excludedInstructions
+     * @param  string|Optional  $toolkitImageId  the image the agents start on; blank for the bare agent image
      */
     public function __construct(
         #[Trimmed]
@@ -45,6 +46,8 @@ final class UpdateProfileData extends CommandData
         #[DataCollectionOf(ProfileRequirementData::class)]
         public readonly array|Optional $requirements = new Optional(),
         public readonly array|Optional $excludedInstructions = new Optional(),
+        #[Max(26)]
+        public readonly string|Optional $toolkitImageId = new Optional(),
     ) {}
 
     /**
@@ -58,6 +61,7 @@ final class UpdateProfileData extends CommandData
      * @param  ProfileAccessData|Optional  $access
      * @param  list<ProfileRequirementData>|Optional  $requirements
      * @param  list<string>|Optional  $excludedInstructions
+     * @param  string|Optional  $toolkitImageId
      * @return static
      */
     public static function new(
@@ -69,6 +73,7 @@ final class UpdateProfileData extends CommandData
         ProfileAccessData|Optional $access = new Optional(),
         array|Optional $requirements = new Optional(),
         array|Optional $excludedInstructions = new Optional(),
+        string|Optional $toolkitImageId = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

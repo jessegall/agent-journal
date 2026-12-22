@@ -5,7 +5,6 @@ declare(strict_types=1);
 return [
     // ----------[ Actions ]----------
 
-    'actions.choose_toolkits' => 'Choose toolkits',
     'actions.deleted' => 'Profile deleted',
     'actions.duplicate' => 'Duplicate',
     'actions.duplicated' => 'Profile duplicated',
@@ -80,33 +79,6 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.image.adds' => 'Adds',
-    'frontend.image.base' => 'Base image',
-    'frontend.image.base_only' => 'None yet',
-    'frontend.image.commands' => ':count commands',
-    'frontend.image.details' => 'Details',
-    'frontend.image.discard' => 'Discard',
-    'frontend.image.drop' => 'Drop to add :name',
-    'frontend.image.drop_line' => 'Added on top',
-    'frontend.image.earlier' => 'Go back to build :number',
-    'frontend.image.empty' => 'Drag toolkits here',
-    'frontend.image.empty_line' => 'Or add a toolkit',
-    'frontend.image.in_use' => 'in use',
-    'frontend.image.on_image' => 'Toolkits',
-    'frontend.image.one_command' => '1 command',
-    'frontend.image.one_toolkit' => '1 toolkit',
-    'frontend.image.order' => 'Order does not affect agents',
-    'frontend.image.put_back' => 'Put back',
-    'frontend.image.restore' => 'Restore',
-    'frontend.image.restore_named' => 'Restore build :number',
-    'frontend.image.same' => 'Commands unchanged',
-    'frontend.image.save' => 'Save',
-    'frontend.image.saves' => 'Builds',
-    'frontend.image.slot' => 'Drag another toolkit here',
-    'frontend.image.stack_count' => ':toolkits · :commands',
-    'frontend.image.taken_out' => 'Taken out',
-    'frontend.image.takes_away' => 'Takes away',
-    'frontend.image.toolkits' => ':count toolkits',
     'frontend.profile_reader.kind' => 'Profile',
     'frontend.profile_save.saving' => 'Saving',
     'frontend.profile_save.saved' => 'Saved',
@@ -139,8 +111,9 @@ return [
     'frontend.profile_agent.driver' => 'Driver',
     'frontend.profile_agent.model' => 'Model',
     'frontend.profile_agent.effort' => 'Effort',
+    'frontend.profile_image.images' => 'Images',
+    'frontend.profile_image.pick' => 'Image',
     'frontend.profile_image.title' => 'Image',
-    'frontend.profile_image.toolkits' => 'Toolkits',
     'frontend.profile_subagents.title' => 'Subagents',
     'frontend.profile_subagents.journal' => 'Journal subagents',
     'frontend.profile_subagents.native' => 'Native subagents',
@@ -155,11 +128,8 @@ return [
 
     // ----------[ Image ]----------
 
-    'image.base' => 'Always there',
-    'image.keeping' => '{0} |{1} 1 running agent keeps what it started with.|[2,*] :count running agents keep what they started with.',
-    'image.save' => 'Build :number · :toolkits',
-    'image.saved' => 'Saved · Building image',
-    'image.step' => 'Step :step of :count',
+    'image.bare' => 'Agent image only',
+    'image.label' => 'Image',
 
     // ----------[ Instructions ]----------
 
@@ -197,12 +167,7 @@ return [
     'mcp.tools.create.name.description' => 'What the profile is for, in a few words.',
     'mcp.tools.delete.description' => 'Deletes a profile.',
     'mcp.tools.delete.profile.description' => 'The id of the profile.',
-    'mcp.tools.images.description' => 'Lists the image of every profile: the toolkits on it, the commands they add to those every image has, and whether it is ready.',
     'mcp.tools.index.description' => 'Lists the profiles a page at a time, newest first, with their id, number, name and brief.',
-    'mcp.tools.save.description' => 'Puts exactly these toolkits on the image of a profile and builds it. New agents of the profile start on it once it is ready; running agents keep what they started with.',
-    'mcp.tools.save.profile' => 'The id of the profile.',
-    'mcp.tools.save.toolkits' => 'Every toolkit on the image after the save, each by its key, or as key@version to keep an older one.',
-    'mcp.tools.save.version' => 'The version of the image you read in toolkit_images_index; 0 for one that was never saved.',
     'mcp.tools.update.brief.description' => 'The text the agent starts from.',
     'mcp.tools.update.description' => 'Changes a profile; what is left out stays.',
     'mcp.tools.update.name.description' => 'What the profile is for, in a few words.',
@@ -270,11 +235,6 @@ return [
     'refused.hidden' => 'There is no such profile.',
     'refused.shipped' => ':name comes with the journal and cannot be changed or deleted. Duplicate it to make your own.',
     'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
-    'refused.no_toolkit_choice' => 'This profile has no saved choice :number. Pick one from its history.',
-    'refused.no_toolkit_draft' => 'There is no draft to discard. Reload to see the profile as it is.',
-    'refused.toolkit_preview_changed' => 'The catalogue changed since you reviewed this. Review it again, then save.',
-    'refused.toolkits_stale' => 'These toolkits changed since you opened them. Look again, then save.',
-    'refused.toolkits_unavailable' => 'This profile is not available. Choose another profile.',
 
     // ----------[ Resource ]----------
 
@@ -289,10 +249,6 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Profiles',
-
-    // ----------[ Toolkits ]----------
-
-    'toolkits.label' => 'Toolkits',
 
     // ----------[ Profile Page ]----------
 

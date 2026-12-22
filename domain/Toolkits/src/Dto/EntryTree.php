@@ -97,6 +97,16 @@ final class EntryTree extends JournalDto
     }
 
     /**
+     * The install step that puts the tool on an image.
+     */
+    public function stepOf(FrozenEntryData $tool): FrozenEntryData
+    {
+        $pins = array_keys($tool->linkedPins());
+
+        return $this->entries[$pins[0]];
+    }
+
+    /**
      * The name of the install step that puts the tool on an image.
      */
     public function stepNameOf(FrozenEntryData $tool): string

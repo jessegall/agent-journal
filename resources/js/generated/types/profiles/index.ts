@@ -1,5 +1,4 @@
 import { ReaderStateData, ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData, Icon, IconStatus, MenuReferenceData, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
-import { ImageRepairData, ImageBlockData, ToolkitImage, AddableToolkitsData, ToolkitManifestData } from '../toolkits';
 export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
@@ -7,9 +6,6 @@ readonly actorId: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: ProfileResource | null,
-};
-export type ArrangeToolkitSelectionData = {
-readonly arrangement: string[],
 };
 export type CreateHiddenProfileData = {
 readonly key: string,
@@ -25,50 +21,6 @@ readonly isMainAgent: boolean,
 readonly access?: ProfileAccessData,
 readonly requirements?: ProfileRequirementData[],
 readonly excludedInstructions?: string[],
-};
-export type ImageData = {
-readonly profileId: string,
-readonly state: ReaderStateData,
-readonly runningLine: string,
-readonly steps?: ImageStepsData,
-readonly repair?: ImageRepairData,
-readonly blocks: ImageBlockData[],
-readonly baseLine: string,
-readonly baseCommands: string[],
-readonly saves: ImageSaveData[],
-readonly version: number,
-readonly saveHref: string,
-readonly arrangeHref: string,
-readonly statusLine: string | null,
-};
-export type ImageDraftData = {
-readonly chosen: string[],
-readonly blocks: ImageBlockData[],
-readonly added: string[],
-readonly removed: string[],
-readonly problem: string | null,
-readonly preview: string | null,
-};
-export type ImageSaveData = {
-readonly number: number,
-readonly title: string,
-readonly savedAt: string,
-readonly savedBy: string,
-readonly isInUse: boolean,
-readonly blocks: ImageBlockData[],
-};
-export type ImageStepsData = {
-readonly count: number,
-readonly done: number,
-readonly line: string,
-};
-export type NamedImage = {
-readonly profileId: string,
-readonly profileNumber: number,
-readonly name: string,
-readonly href: string,
-readonly version: number,
-readonly image: ToolkitImage,
 };
 export type ProfileAccessChoicesData = {
 readonly tools: ProfileChoiceData[],
@@ -121,10 +73,11 @@ readonly key: string,
 readonly label: string,
 readonly options: ProfileChoiceData[],
 };
-export type ProfileImageLineData = {
-readonly name: string,
-readonly state: ReaderStateData,
-readonly toolkitsHref: string,
+export type ProfileImageData = {
+readonly value: string,
+readonly options: ProfileChoiceData[],
+readonly imagesHref: string,
+readonly state: ReaderStateData | null,
 };
 export type ProfileListFilter = 'all' | 'main-agent';
 export type ProfileListItemData = {
@@ -144,7 +97,7 @@ readonly section: string | null,
 export type ProfilePageData = {
 readonly top: ProfileTopData,
 readonly agent: ProfileAgentData,
-readonly image: ProfileImageLineData,
+readonly image: ProfileImageData,
 readonly access: ProfileAccessData,
 readonly choices: ProfileAccessChoicesData,
 readonly requirements: ProfileRequirementData[],
@@ -216,8 +169,8 @@ readonly key: string | null,
 readonly textDigest: string | null,
 readonly effort: string,
 readonly excludedInstructions: string[],
+readonly toolkitImageId: string | null,
 readonly agents: AgentProfileResource[] | null,
-readonly toolkitSelection: ToolkitSelectionResource | null,
 };
 export type ProfileShowPage = {
 reader?: RecordReaderData,
@@ -234,23 +187,6 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ProfileShowPageLayout = {
-reader?: RecordReaderData,
-profile?: ProfilePageData,
-panel?: PagePanelData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
-};
-export type ProfileToolkitsPage = {
-image?: ImageData,
-draft?: ImageDraftData,
-addable?: AddableToolkitsData,
 reader?: RecordReaderData,
 profile?: ProfilePageData,
 panel?: PagePanelData,
@@ -293,58 +229,9 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type SaveToolkitSelectionData = {
-readonly version: number,
-readonly mode: SelectionMode,
-readonly chosen: string[],
-readonly preview?: string,
-readonly restoreVersion: number,
-};
-export type SelectionMode = 'save' | 'draft' | 'discard' | 'restore';
-export type SelectionReview = {
-readonly profileId: string,
-readonly profileName: string,
-readonly mode: SelectionMode,
-readonly expectedVersion: number,
-readonly manifest: ToolkitManifestData,
-readonly arrangement: string[],
-readonly restoreVersion: number,
-readonly fingerprint: string,
-readonly givenFingerprint: string,
-};
 export type SwitchProfileInstructionData = {
 readonly instructionKey: string,
 readonly isGiven: boolean,
-};
-export type ToolkitChoiceResource = {
-readonly id: string,
-readonly toolkitSelectionId: string,
-readonly actorId: string,
-readonly number: number,
-readonly profileName: string,
-readonly manifest: ToolkitManifestData,
-readonly digest: string,
-readonly restoredFrom: number | null,
-readonly createdAt: string,
-readonly updatedAt: string,
-readonly root: ToolkitSelectionResource | null,
-};
-export type ToolkitSelectionResource = {
-readonly id: string,
-readonly profileId: string,
-readonly draftActorId: string | null,
-readonly version: number,
-readonly appliedVersion: number,
-readonly appliedKeys: string[],
-readonly draft: ToolkitManifestData | null,
-readonly draftAt: string | null,
-readonly createdAt: string,
-readonly updatedAt: string,
-readonly arrangement: string[],
-readonly appliedDigest: string | null,
-readonly choices: ToolkitChoiceResource[],
-readonly latestChoice: ToolkitChoiceResource | null,
-readonly profile: ProfileResource | null,
 };
 export type UpdateProfileData = {
 readonly name?: string,
@@ -355,4 +242,5 @@ readonly brief?: string,
 readonly access?: ProfileAccessData,
 readonly requirements?: ProfileRequirementData[],
 readonly excludedInstructions?: string[],
+readonly toolkitImageId?: string,
 };

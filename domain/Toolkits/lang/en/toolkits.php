@@ -39,25 +39,6 @@ return [
     'archive_refused.unreachable' => 'The link gives no file. Check it in a browser.',
     'archive_refused.unreadable' => 'This is no ZIP or tar.gz file, or it is damaged or locked with a password.',
 
-    // ----------[ Blocks ]----------
-
-    'blocks.clash' => ':command also comes from :name · Keep one',
-    'blocks.includes' => 'Includes :names',
-    'blocks.installed' => 'Installed',
-    'blocks.installing' => 'Installing',
-    'blocks.left_out' => ':commands left out',
-    'blocks.newer' => 'Version :version updates installed tools',
-    'blocks.newer_adds' => 'Version :version adds :added',
-    'blocks.newer_changes' => 'Version :version adds :added · Removes :removed',
-    'blocks.newer_removes' => 'Version :version removes :removed',
-    'blocks.not_installed' => 'Not installed',
-    'blocks.shared' => '{1} :commands also in :name · Installed once|[2,*] :commands also in :name · Installed once',
-
-    // ----------[ Chooser ]----------
-
-    'chooser.title' => 'Toolkits',
-    'chooser.open_toolkits' => 'Open Toolkits',
-
     // ----------[ Domain ]----------
 
     'domain.description' => 'Choose the command-line programs agents start with.',
@@ -123,30 +104,31 @@ return [
     'frontend.editor.save' => 'Save',
     'frontend.editor.search_tools' => 'Search tools',
     'frontend.editor.take_out' => 'Take out :name',
-    'frontend.image.add' => 'Add',
-    'frontend.image.add_named' => 'Add :name',
-    'frontend.image.add_toolkit' => 'Add toolkit',
-    'frontend.image.added' => 'Added',
-    'frontend.image.all' => 'All',
-    'frontend.image.down' => 'Move down',
-    'frontend.image.drag_add' => '+ Add',
-    'frontend.image.drag_hint' => 'Drag to add',
-    'frontend.image.drag_out' => 'Take out',
-    'frontend.image.drop_out' => 'Drop here to take it out',
-    'frontend.image.grip' => 'Move :name with the arrow keys',
-    'frontend.image.held' => 'Chosen',
-    'frontend.image.in_base' => 'Always there',
-    'frontend.image.leave_line' => 'Unsaved toolkit choices will be lost',
-    'frontend.image.leave_title' => 'Leave without saving?',
-    'frontend.image.more' => 'More for :name',
-    'frontend.image.not_added' => 'Not added',
-    'frontend.image.open' => 'Open toolkit',
-    'frontend.image.remove' => 'Remove',
-    'frontend.image.renew' => 'Update',
-    'frontend.image.search' => 'Search toolkits',
-    'frontend.image.show' => 'Show',
-    'frontend.image.take_out' => 'Take out :name',
-    'frontend.image.up' => 'Move up',
+    'frontend.image_editor.add' => 'Add',
+    'frontend.image_editor.added' => 'Added',
+    'frontend.image_editor.build' => 'Build',
+    'frontend.image_editor.building' => 'Building',
+    'frontend.image_editor.cancel' => 'Cancel',
+    'frontend.image_editor.catalogue' => 'Catalogue',
+    'frontend.image_editor.check' => 'Check',
+    'frontend.image_editor.check_hint' => 'kubectx --help',
+    'frontend.image_editor.custom' => 'Custom',
+    'frontend.image_editor.dockerfile' => 'Dockerfile',
+    'frontend.image_editor.drop' => 'Drop or pick a toolkit',
+    'frontend.image_editor.failed' => 'Build failed',
+    'frontend.image_editor.keeps' => 'Profiles keep the last good build.',
+    'frontend.image_editor.name' => 'Image name',
+    'frontend.image_editor.new_tool' => 'New tool',
+    'frontend.image_editor.no_match' => 'No match. Make it a new tool.',
+    'frontend.image_editor.no_profiles' => 'No profiles',
+    'frontend.image_editor.rebuild' => 'Rebuild',
+    'frontend.image_editor.remove' => 'Remove',
+    'frontend.image_editor.retry' => 'Retry',
+    'frontend.image_editor.save' => 'Save',
+    'frontend.image_editor.search' => 'Search tools',
+    'frontend.image_editor.tool_name' => 'Name',
+    'frontend.image_editor.toolkits' => 'Toolkits',
+    'frontend.image_editor.used_by' => 'Used by',
     'frontend.tool.add' => 'Add to toolkit',
     'frontend.tool.add_command' => 'Add command',
     'frontend.tool.back' => 'Back',
@@ -177,6 +159,9 @@ return [
     'frontend.tool.taken' => ':name belongs to another tool · Choose another command',
     'frontend.tool.title' => 'New tool',
     'frontend.tool.twice' => 'Duplicate command :name · Choose another command',
+
+    // ----------[ Groups ]----------
+
     'groups.build' => 'Build',
     'groups.cloud' => 'Cloud',
     'groups.containers' => 'Containers',
@@ -184,20 +169,32 @@ return [
     'groups.databases' => 'Databases',
     'groups.languages' => 'Languages',
 
-    // ----------[ Image ]----------
+    // ----------[ Image States ]----------
 
-    'image.building' => 'Building image · New agents waiting',
-    'image.clash' => '{1} :commands in two toolkits · Remove one|[2,*] :commands in two toolkits · Remove one',
-    'image.failed' => 'New agents can\'t start. The image couldn\'t be built.',
-    'image.installing' => 'Installing :name · New agents waiting',
-    'image.not_installed' => 'New agents can\'t start. :name couldn\'t be installed.',
-    'image.retried' => 'Building again',
-    'image.retry' => 'Retry',
+    'image_states.building' => 'Building',
+    'image_states.failed' => 'Failed',
+    'image_states.not_built' => 'Not built',
+    'image_states.ready' => 'Ready',
 
     // ----------[ Images ]----------
 
     'images.bare' => 'No toolkits',
-    'images.not_installed' => ':name couldn\'t be installed',
+
+    // ----------[ Images Page ]----------
+
+    'images_page.added' => '+ :name',
+    'images_page.built' => 'Built :when',
+    'images_page.empty_text' => 'An image is a set of toolkits agents start on. Make one with New image.',
+    'images_page.empty_title' => 'No images yet',
+    'images_page.from_archive' => 'From a release archive',
+    'images_page.from_journal' => 'Shipped with the journal',
+    'images_page.in_base' => 'In the agent image',
+    'images_page.line' => '{0} :state · No toolkits|{1} :state · 1 toolkit|[2,*] :state · :count toolkits',
+    'images_page.new' => 'New image',
+    'images_page.new_name' => 'New image',
+    'images_page.not_built' => 'Not built',
+    'images_page.removed' => '− :name',
+    'images_page.tab_line' => 'Images of toolkits that profiles pick',
 
     // ----------[ Landing ]----------
 
@@ -222,7 +219,7 @@ return [
     'mcp.tools.copy.name' => 'The name of the copy.',
     'mcp.tools.copy.toolkit' => 'The key of the toolkit or tool to copy.',
     'mcp.tools.create.contents' => 'The tools and toolkits in it, each by its key from toolkits_index.',
-    'mcp.tools.create.description' => 'Makes a toolkit of tools and other toolkits. It is on no image until you put it on one with toolkits_save.',
+    'mcp.tools.create.description' => 'Makes a toolkit of tools and other toolkits. It is on no image until one adds it on the Toolkits page.',
     'mcp.tools.create.name' => 'What a user calls it, such as Data work.',
     'mcp.tools.index.description' => 'Lists the toolkits, or the tools that can go in one, with the commands each gives and what is in it.',
     'mcp.tools.retry.build' => 'The id of the build, as the list of images gives it.',
@@ -273,6 +270,7 @@ return [
     'refused.catalog_damaged' => 'The catalogue this release ships is damaged at :key. Install the release again.',
     'refused.cycle' => ':path names itself again. Take the last link out.',
     'refused.definition_keys' => 'This definition holds keys its type does not have, or misses some.',
+    'refused.empty_image' => 'Add a toolkit before you build this image.',
     'refused.exports' => 'Give every program of the tool a new name, and only those.',
     'refused.in_use' => '{1} :names still uses this entry. Remove it there first.|[2,*] :count kits and tools still use this entry, such as :names. Remove it there first.',
     'refused.key_taken' => 'The key :key is taken. Choose another key.',
@@ -296,6 +294,7 @@ return [
     // ----------[ Resource ]----------
 
     'resource.created_notice' => ':name created',
+    'resource.image_created' => ':name created',
 
     // ----------[ Running Work ]----------
 
@@ -339,6 +338,7 @@ return [
 
     // ----------[ Views ]----------
 
+    'views.images' => 'Images',
     'views.toolkits' => 'Toolkits',
     'views.tools' => 'Tools',
 ];

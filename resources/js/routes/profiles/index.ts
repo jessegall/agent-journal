@@ -237,64 +237,6 @@ agents.head = (args: { profile: string | number } | [profile: string | number ] 
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/profiles/{profile}/toolkits'
-*/
-export const toolkits = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: toolkits.url(args, options),
-    method: 'get',
-})
-
-toolkits.definition = {
-    methods: ["get","head"],
-    url: '/profiles/{profile}/toolkits',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/profiles/{profile}/toolkits'
-*/
-toolkits.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { profile: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            profile: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        profile: args.profile,
-    }
-
-    return toolkits.definition.url
-            .replace('{profile}', parsedArgs.profile.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/profiles/{profile}/toolkits'
-*/
-toolkits.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: toolkits.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/profiles/{profile}/toolkits'
-*/
-toolkits.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: toolkits.url(args, options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/profiles/{profile}/scripts'
 */
 export const scripts = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -357,7 +299,6 @@ const profiles = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     agents: Object.assign(agents, agents),
-    toolkits: Object.assign(toolkits, toolkits),
     scripts: Object.assign(scripts, scripts),
 }
 

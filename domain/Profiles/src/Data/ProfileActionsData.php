@@ -17,8 +17,8 @@ use Domain\Profiles\Models\Profile;
 final class ProfileActionsData extends RecordActionsData
 {
     /**
-     * Choosing its toolkits, reading what its agents read, duplicating it and showing its agents; the profile's own page
-     * changes and deletes it in place.
+     * Reading what its agents read, duplicating it and showing its agents; the profile's own page changes and deletes
+     * it in place, and picks its image.
      */
     public static function fromProfile(Profile $profile): self
     {
@@ -32,15 +32,6 @@ final class ProfileActionsData extends RecordActionsData
         $duplicate = PageActionData::ofCommand($label, DuplicateProfileCommand::class, $profile->id, $values);
         $agents = PageActionData::visit(__('profiles.actions.show_agents'), route('profiles.agents', $profile->id));
 
-        $toolkits = PageActionData::visit(
-            __('profiles.actions.choose_toolkits'),
-            route('profiles.toolkits', $profile->id),
-        );
-
-        if ($profile->isShipped()) {
-            return self::of([$preview, $duplicate, $agents]);
-        }
-
-        return self::of([$toolkits, $preview, $duplicate, $agents]);
+        return self::of([$preview, $duplicate, $agents]);
     }
 }

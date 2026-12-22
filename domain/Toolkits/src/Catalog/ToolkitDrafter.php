@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Toolkits\Data\CopyToolkitEntryData;
+use Domain\Toolkits\Data\CreateCustomToolData;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\EntryReferenceData;
@@ -15,12 +16,14 @@ use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\InstallStepData;
 use Domain\Toolkits\Data\NewToolData;
 use Domain\Toolkits\Data\ToolDefinitionData;
+use Domain\Toolkits\Data\ToolkitDefinitionData;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Dto\EntryChange;
 use Domain\Toolkits\Dto\EntryCopy;
 use Domain\Toolkits\Dto\EntryCreation;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
+use Domain\Toolkits\Enums\ToolkitGroup;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Resources\ToolkitArchiveResource;
@@ -173,6 +176,52 @@ final readonly class ToolkitDrafter
 
             yield FrozenEntryData::at($key, 1, $program->command, EntryOrigin::Local, EntryDefinitionData::of($tool));
         }
+    }
+
+    /**
+     * The entries a custom tool becomes: the step of its Dockerfile lines, the tool of its command on that step, and a
+     * toolkit of that tool under Custom.
+     *
+     * @param  CreateCustomToolData  $data
+     * @return Generator<int, FrozenEntryData>
+     */
+    public function entriesOfCustomTool(CreateCustomToolData $data): Generator
+    {
+        $name = $data->name;
+        $command = $data->command();
+        $stepKey = $this->freeKeyFor("{$name}-install");
+        $step = InstallStepData::ofLines($data->lines, [$command]);
+
+        yield FrozenEntryData::at($stepKey, 1, $name, EntryOrigin::Local, EntryDefinitionData::of($step));
+
+        $toolKey = $this->freeKeyFor($command);
+
+        $tool = ToolDefinitionData::from([
+            'step' => [
+                'key' => $stepKey,
+                'version' => 1,
+            ],
+            'programs' => [$command => $command],
+            'arguments' => $data->arguments(),
+            'group' => $name,
+        ]);
+
+        yield FrozenEntryData::at($toolKey, 1, $command, EntryOrigin::Local, EntryDefinitionData::of($tool));
+
+        $toolkit = ToolkitDefinitionData::from([
+            'tools' => [
+                [
+                    'key' => $toolKey,
+                    'version' => 1,
+                ],
+            ],
+            'includes' => [],
+            'group' => ToolkitGroup::Custom,
+        ]);
+
+        $toolkitKey = $this->freeKeyFor("{$name}-toolkit");
+
+        yield FrozenEntryData::at($toolkitKey, 1, $name, EntryOrigin::Local, EntryDefinitionData::of($toolkit));
     }
 
     /**
