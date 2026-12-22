@@ -14,6 +14,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\States\Enums\HookType;
+use Override;
 
 /**
  * A running driver called one of its hooks: the run, its actor, the record it works for, the hook, its tool, the
@@ -80,6 +81,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
     /**
      * Joins the group of changes that show of the agent only when the call changes what shows; every other group always.
      */
+    #[Override]
     public function isInGroup(string $group): bool
     {
         return $group !== DriverRunShownEvent::class || $this->changesWhatShows;
