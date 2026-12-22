@@ -31,6 +31,11 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 abstract class AccountsPageLayout extends PageObject implements Screen
 {
     /**
+     * The least time between two reloads of the cards: every use of tokens changes them while agents work.
+     */
+    private const int RELOAD_PAUSE_MILLISECONDS = 10_000;
+
+    /**
      * @var list<AccountCardData>
      */
     #[DataCollectionOf(AccountCardData::class)]
@@ -38,7 +43,7 @@ abstract class AccountsPageLayout extends PageObject implements Screen
         AccountEvent::class,
         AgentEvent::class,
         DriverRunEvent::class,
-    ])]
+    ], reloadPauseMilliseconds: self::RELOAD_PAUSE_MILLISECONDS)]
     public LiveProp|array $accounts;
 
     #[Computed]

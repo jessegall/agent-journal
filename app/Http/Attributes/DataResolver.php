@@ -58,11 +58,13 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  class-string<PageResolver<mixed>>  $resolver
      * @param  list<class-string>  $reloadSignals  the event groups whose changes reload a LiveProp
      * @param  array<string, mixed>  $parameters  the values the resolver's constructor takes by name beside its services
+     * @param  int|null  $reloadPauseMilliseconds  the least time between two reloads of a LiveProp; none waits for none
      */
     public function __construct(
         public string $resolver,
         public array $reloadSignals = [],
         public array $parameters = [],
+        public int|null $reloadPauseMilliseconds = null,
     ) {}
 
     /**
@@ -110,15 +112,18 @@ final readonly class DataResolver implements InjectsPropertyValue
      *
      * @param  Closure  $read
      * @param  list<class-string>  $reloadSignals
+     * @param  int|null  $pauseMilliseconds  the least time between two reloads; none waits for none
      * @return LiveProp
      */
-    public static function liveReadOf(Closure $read, array $reloadSignals): LiveProp
+    public static function liveReadOf(Closure $read, array $reloadSignals, int|null $pauseMilliseconds = null): LiveProp
     {
         $guard = Container::getInstance()->make(Guard::class);
         $channel = ViewerChannel::of((string) $guard->id());
         $events = array_map(self::broadcastNameOf(...), $reloadSignals);
 
-        return new LiveProp(static fn (): mixed => Option::plainValueOf($read()), $events, $channel);
+        $value = static fn (): mixed => Option::plainValueOf($read());
+
+        return new LiveProp($value, $events, $channel, $pauseMilliseconds);
     }
 
     /**
@@ -134,7 +139,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     private function liveProperty(Closure $read): LiveProp
     {
-        return self::liveReadOf($read, $this->reloadSignals);
+        return self::liveReadOf($read, $this->reloadSignals, $this->reloadPauseMilliseconds);
     }
 
     /**

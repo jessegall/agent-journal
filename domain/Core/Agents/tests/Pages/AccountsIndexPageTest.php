@@ -48,6 +48,15 @@ final class AccountsIndexPageTest extends EngineTestCase
             ->where('dialog.logins', []));
     }
 
+    public function test_the_cards_reload_at_most_once_in_ten_seconds_while_agents_work(): void
+    {
+        $this->actor();
+
+        $page = $this->withHeaders(['X-Inertia' => 'true'])->get('/accounts')->json();
+
+        $this->assertSame(10_000, $page['liveProps']['accounts']['throttle']);
+    }
+
     public function test_a_card_shows_the_subscription_and_how_much_of_each_limit_is_used(): void
     {
         $this->actor();
