@@ -23,13 +23,13 @@ use Domain\Scripts\Contracts\ScriptRecipient;
 use Domain\Scripts\Contracts\ScriptScope;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Domain\Scripts\Exceptions\ScriptKeywordRefused;
-use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Every word, comparison, trigger, scope and type of actor of the script language the enabled domains add. The triggers
- * are read once, as every command requests them.
+ * are made once per request: they hold the actor and command bus of the request that made them.
  */
-#[Singleton]
+#[Scoped]
 final class ScriptRegistry
 {
     /**

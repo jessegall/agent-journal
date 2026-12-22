@@ -15,6 +15,7 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptRevision;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Contracts\Container\Container;
 
 /**
  * The newest version of every saved script whose words the journal holds, compiled, kept in the memory of one process.
@@ -43,7 +44,7 @@ final class CompiledScriptCache
      */
     private array $scripts = [];
 
-    public function __construct(private readonly Repository $cache, private readonly ScriptRegistry $registry)
+    public function __construct(private readonly Repository $cache, private readonly Container $container)
     {
         $this->loadedVersion = None::create();
     }
@@ -77,7 +78,8 @@ final class CompiledScriptCache
         }
 
         $scripts = [];
-        $vocabulary = ScriptVocabulary::of($this->registry);
+        // The registry belongs to the request: its triggers hold the actor and bus of the request that made them.
+        $vocabulary = ScriptVocabulary::of($this->container->make(ScriptRegistry::class));
 
         foreach (Script::query()->newestFirst()->get()->load('newestRevision') as $script) {
             foreach (Option::fromValue($script->newestRevision) as $revision) {

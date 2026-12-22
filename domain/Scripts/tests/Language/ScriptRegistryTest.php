@@ -27,6 +27,20 @@ final class ScriptRegistryTest extends EngineTestCase
      */
     private const string NO_CORE_DOMAINS = __DIR__.'/../../../../tests/Engine/Fixtures/NoCoreDomains';
 
+    public function test_each_request_of_one_worker_gets_its_own_triggers(): void
+    {
+        $first = $this->app->make(ScriptRegistry::class);
+        $sameRequest = $this->app->make(ScriptRegistry::class);
+
+        $this->app->forgetScopedInstances();
+
+        $nextRequest = $this->app->make(ScriptRegistry::class);
+
+        $this->assertSame($first, $sameRequest);
+        $this->assertNotSame($first, $nextRequest);
+        $this->assertNotSame($first->triggers()[0] ?? null, $nextRequest->triggers()[0] ?? null);
+    }
+
     public function test_a_word_a_domain_adds_is_found_by_its_words(): void
     {
         $registry = $this->registryOf(EchoWordsDomain::class);

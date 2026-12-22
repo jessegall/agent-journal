@@ -10,7 +10,6 @@ use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
-use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Nodes\SendNode;
 use Domain\Scripts\Runs\CachedBlock;
 use Domain\Scripts\Runs\CompiledScriptCache;
@@ -61,7 +60,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
 
         $secondProcess = new CompiledScriptCache(
             $this->domain(Repository::class),
-            $this->domain(ScriptRegistry::class),
+            $this->app,
         );
 
         $this->assertSame([], $secondProcess->blocksOf(self::TRIGGER));
