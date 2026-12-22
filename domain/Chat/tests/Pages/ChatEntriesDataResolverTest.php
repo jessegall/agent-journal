@@ -110,31 +110,22 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->assertCount(ChatEntryPager::PAGE_SIZE + 6, array_unique($ids));
     }
 
-    public function test_a_chat_opens_at_the_first_message_the_viewer_has_not_read_and_goes_on_to_the_end(): void
+    public function test_a_chat_with_many_unread_messages_opens_at_its_newest_and_takes_all_of_them_as_read(): void
     {
         $writer = $this->newActor();
         $viewer = $this->actor();
         $chatId = $this->chatWith($viewer, $writer);
 
-        $this->asActor($writer, fn () => $this->writeMessages($chatId, 30));
-
-        $inboxes = $this->domain(InboxesApi::class);
-
-        $inboxes->findMessages(MessageFilters::inInbox($chatId)->unreadBy($viewer));
-
-        $this->asActor($writer, fn () => $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE + 10, 'New'));
+        $this->asActor($writer, fn () => $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE * 3, 'New'));
 
         $first = $this->entriesOf($chatId);
-        $newer = $this->entriesOf($chatId, ChatEntryCursor::newerThan(end($first['items'])['position']));
-        $texts = array_column($first['items'], 'text');
+        $lastUnread = self::messageTexts(ChatEntryPager::PAGE_SIZE * 3, 'New');
+        $stillUnread = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($chatId)->unreadBy($viewer));
 
-        $firstUnread = self::messageTexts(1, 'New')[0];
-        $lastUnread = self::messageTexts(ChatEntryPager::PAGE_SIZE + 10, 'New');
-
-        $this->assertGreaterThan(0, array_search($firstUnread, $texts, true));
-        $this->assertFalse($first['isAtEnd']);
-        $this->assertTrue($newer['isAtEnd']);
-        $this->assertSame(end($lastUnread), end($newer['items'])['text']);
+        $this->assertTrue($first['isAtEnd']);
+        $this->assertSame(end($lastUnread), end($first['items'])['text']);
+        $this->assertNull($first['firstUnreadKey']);
+        $this->assertCount(0, $stillUnread);
     }
 
     public function test_a_chat_opens_around_a_message_named_in_its_address_and_not_around_one_of_another_chat(): void

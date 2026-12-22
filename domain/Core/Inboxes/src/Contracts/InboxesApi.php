@@ -130,6 +130,12 @@ interface InboxesApi extends ResourceApi
     public function read(string $inboxId, array $versions): void;
 
     /**
+     * Records the acting actor as a reader of every message of the inbox it has not read yet, as a chat that is opened
+     * shows its newest and takes the rest as read.
+     */
+    public function readEverything(string $inboxId): void;
+
+    /**
      * Writes a message of the acting actor under the key its browser gave it: once, however often it is sent, and with
      * the words of a newer version when the browser sends one; an older copy that arrives late changes nothing.
      *

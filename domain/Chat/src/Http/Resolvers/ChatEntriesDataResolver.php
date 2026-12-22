@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatEntryListData;
@@ -30,7 +29,6 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         private ChatEntryPager $pager,
         private ChatEntryReader $reader,
         private InboxesApi $inboxes,
-        private CurrentActor $current,
     ) {}
 
     /**
@@ -67,16 +65,12 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     }
 
     /**
-     * The page a chat opens with: around the first message the viewer has not read, or the newest. That message is looked
-     * up first, as reading the page opens it.
+     * The page a chat opens with: its newest messages, with every message the viewer had not read taken as read, so a
+     * chat left for a night opens at its end instead of hundreds of messages back.
      */
     private function firstPageOf(InboxContract $inbox): ChatEntryListData
     {
-        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($this->current->actor());
-
-        foreach ($this->inboxes->messageHeaders($filters->first(1)) as $firstUnread) {
-            return $this->pageAround($inbox, $firstUnread);
-        }
+        $this->inboxes->readEverything($inbox->id);
 
         return $this->reader->listOf($inbox, $this->pager->newest($inbox));
     }

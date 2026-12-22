@@ -227,6 +227,22 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
+    public function readEverything(string $inboxId): void
+    {
+        foreach ($this->current->acting() as $actor) {
+            $filters = MessageFilters::inInbox($inboxId)->unreadBy($actor);
+            $unread = $filters->recordsOf(Message::queryUnder(Inbox::query())->onlyVersionColumns());
+
+            if ($unread->isNotEmpty()) {
+                $this->commands->dispatch(new ReadMessagesCommand([$inboxId], $unread->pluck('version', 'id')->all()));
+            }
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function send(
         string $recipient,
         string $body,

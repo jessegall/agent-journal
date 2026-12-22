@@ -90,6 +90,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> notReplying()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyHeaderColumns()
+ * @method static \App\Engine\Domains\ModelQuery<static> onlyVersionColumns()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
@@ -796,6 +797,17 @@ final class Message extends ChildModel implements ApiRecordProvider
     protected function onlyHeaderColumns(Builder $query): void
     {
         $query->select(['id', 'inbox_id', 'actor_id', 'number', 'created_at']);
+    }
+
+    /**
+     * Reads only what marking the messages read needs: which message, and in which version.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onlyVersionColumns(Builder $query): void
+    {
+        $query->select(['id', 'inbox_id', 'number', 'created_at', 'version']);
     }
 
     /**
