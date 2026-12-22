@@ -8,6 +8,8 @@ use App\Http\Dialogs\OpenDialogReader;
 use App\Http\Middleware\LoadChildPage;
 use App\Http\Pages\Contracts\RedirectingPage;
 use App\Http\Pages\PageObject;
+use App\Http\Support\EndpointRequestReader;
+use Illuminate\Container\Container;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
@@ -28,10 +30,14 @@ final readonly class RenderPageController
      */
     private const string CHILD_PAGE = 'childPage';
 
-    public function __construct(private ResponseFactory $inertia) {}
+    public function __construct(
+        private ResponseFactory $inertia,
+        private EndpointRequestReader $requests,
+        private Container $app,
+    ) {}
 
     /**
-     * Makes the route's page object for the request and renders its component with it, or redirects when the page says so.
+     * Validates the page's own request, makes the route's page object and renders its component with it, or redirects when the page says so.
      */
     public function __invoke(Request $request, OpenDialogReader $dialogs): Response|RedirectResponse
     {
@@ -39,6 +45,11 @@ final readonly class RenderPageController
          * @var class-string<PageObject> $class
          */
         $class = $request->route()->defaults[self::PAGE];
+
+        foreach ($this->requests->requestOf($request->route()) as $own) {
+            $this->app->make($own);
+        }
+
         $page = $class::from([]);
 
         if ($page instanceof RedirectingPage) {
