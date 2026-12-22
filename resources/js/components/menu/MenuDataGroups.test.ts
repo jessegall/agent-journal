@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { ref } from "vue";
 import type { MenuData, MenuItemData, PageActionData } from "@/generated/types/core";
 import { useMenuKeys } from "@/composables/useMenuKeys";
@@ -12,7 +13,7 @@ const visit = vi.fn();
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     useProp: () => ({ value: { value: null } }),
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     router: { visit: (...visited: unknown[]) => visit(...visited), on: () => () => undefined },
 }));
 

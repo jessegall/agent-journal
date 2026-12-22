@@ -8,6 +8,7 @@ import type { NavigationItemData } from "@/generated/types/all";
 const page = reactive({
     url: "/boards?state=open",
     props: {
+        shell,
         viewer: { type: "owner", name: "Sam Rivers", canShare: true },
         installation: {
             name: "Journal",
@@ -109,7 +110,7 @@ describe("the sidebar", () => {
         };
         page.props.navigationCurrent = ["boards.list", "boards.open"];
 
-        const view = mount(AppSidebar);
+        const view = mount(menuHosted(AppSidebar), { props: { shell } });
         const headings = view
             .find("aside")
             .findAll("h2")
@@ -138,7 +139,7 @@ describe("the sidebar", () => {
         };
         page.props.navigationCurrent = ["web.home"];
 
-        const view = mount(AppSidebar);
+        const view = mount(menuHosted(AppSidebar), { props: { shell } });
 
         expect(view.find('a[href="/"]').exists()).toBe(true);
         expect(view.find('a[href="/rules"]').exists()).toBe(false);
@@ -197,7 +198,7 @@ describe("the sidebar", () => {
         };
         page.props.navigationCurrent = [];
 
-        const icon = mount(AppSidebar).get('a[href="/boards"] svg');
+        const icon = mount(menuHosted(AppSidebar), { props: { shell } }).get('a[href="/boards"] svg');
 
         expect(icon.attributes("style")).toContain("width: 16px");
     });

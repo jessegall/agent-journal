@@ -2,13 +2,14 @@
 import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
 import { panelHosted, panelViewOptions } from "@shared/testing/panelHost";
 
 let url = "/list";
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: {}, url }),
+    usePage: () => ({ props: { shell }, url }),
     router: { on: () => () => undefined },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));

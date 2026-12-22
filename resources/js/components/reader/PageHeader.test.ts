@@ -8,10 +8,10 @@ vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/inertiaPag
 it("shows the title, how many there are and the buttons on one line", () => {
     const header = mount(PageHeader, {
         props: { title: "Script", count: 3 },
-        slots: { actions: "<button>Save</button>" },
+        slots: { actions: "<button data-save>Save</button>" },
     });
 
     expect(header.get("header h1").text()).toBe("Script");
     expect(header.get("header").text()).toContain("3");
-    expect(header.get("header button").text()).toBe("Save");
+    expect(header.get("header [data-save]").text()).toBe("Save");
 });

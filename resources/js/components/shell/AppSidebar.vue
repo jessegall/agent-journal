@@ -16,7 +16,7 @@ import { translate } from "@shared/translate";
 // ----------[ Setup ]----------
 
 defineProps<{
-    shell?: ShellData;
+    shell: ShellData;
 }>();
 
 // ----------[ State ]----------
@@ -68,44 +68,34 @@ function closeSheet(): void {
             <template v-if="!isMini">
                 <span class="min-w-0 flex-1 truncate font-semibold">{{ installation.name }}</span>
             </template>
-            <template v-if="shell && !isMini">
+            <template v-if="!isMini">
                 <SidebarActions :shell="shell" />
             </template>
-            <template v-if="shell">
-                <IconButton
-                    :icon="isMini ? 'sidebar-expand' : 'sidebar-collapse'"
-                    :label="isMini ? shell.expandSidebar : shell.collapseSidebar"
-                    dense
-                    :class="isMini ? 'h-7 w-8' : 'size-6'"
-                    @click="changeSidebar"
-                />
-            </template>
-            <template v-if="shell && isMini">
+            <IconButton
+                :icon="isMini ? 'sidebar-expand' : 'sidebar-collapse'"
+                :label="isMini ? shell.expandSidebar : shell.collapseSidebar"
+                dense
+                :class="isMini ? 'h-7 w-8' : 'size-6'"
+                @click="changeSidebar"
+            />
+            <template v-if="isMini">
                 <SidebarActions :shell="shell" is-mini />
             </template>
         </div>
         <NavigationList :is-mini="isMini" />
         <footer class="mt-auto flex flex-col gap-1 border-t border-line pt-2">
-            <template v-if="shell">
-                <ConnectionIndicator :shell="shell" :is-mini="isMini" class="justify-center px-2" />
-            </template>
-            <template v-if="shell">
-                <SidebarUserCard v-model:open="isAccountOpen" :shell="shell" :is-mini="isMini" />
-            </template>
+            <ConnectionIndicator :shell="shell" :is-mini="isMini" class="justify-center px-2" />
+            <SidebarUserCard v-model:open="isAccountOpen" :shell="shell" :is-mini="isMini" />
         </footer>
     </aside>
-    <Sheet :is-open="isOpenOnPhone" :label="shell?.pagesLabel ?? 'Pages'" @close="closeSheet">
+    <Sheet :is-open="isOpenOnPhone" :label="shell.pagesLabel" @close="closeSheet">
         <template v-if="isOpenOnPhone">
             <div class="flex h-full flex-col p-3">
-                <template v-if="shell">
-                    <SidebarActions :shell="shell" class="px-2 pb-2" />
-                </template>
+                <SidebarActions :shell="shell" class="px-2 pb-2" />
                 <NavigationList :is-mini="false" />
-                <template v-if="shell">
-                    <footer class="mt-auto border-t border-line pt-2">
-                        <SidebarUserCard v-model:open="isPhoneAccountOpen" :shell="shell" />
-                    </footer>
-                </template>
+                <footer class="mt-auto border-t border-line pt-2">
+                    <SidebarUserCard v-model:open="isPhoneAccountOpen" :shell="shell" />
+                </footer>
             </div>
         </template>
     </Sheet>

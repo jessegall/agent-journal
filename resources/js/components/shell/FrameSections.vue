@@ -2,7 +2,6 @@
 import { computed } from "vue";
 import { usePage } from "@inertiajs/vue3";
 import { sectionsFor } from "@layouts/domainSections";
-import type { ShellData } from "@/generated/types/all";
 
 /**
  * The parts installed domains add to the frame around every page, such as windows that stay with you.
@@ -10,11 +9,11 @@ import type { ShellData } from "@/generated/types/all";
 
 // ----------[ Composables ]----------
 
-const page = usePage<{ shell?: ShellData }>();
+const page = usePage();
 
 // ----------[ Computed ]----------
 
-const sections = computed(() => sectionsFor("frame", page.props.shell?.menuOwners ?? []));
+const sections = computed(() => sectionsFor("frame", page.props.shell.menuOwners));
 </script>
 
 <template>

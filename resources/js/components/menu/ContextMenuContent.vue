@@ -6,7 +6,7 @@ import MenuDataGroups from "@components/menu/MenuDataGroups.vue";
 import MenuLoadingItems from "@components/menu/MenuLoadingItems.vue";
 import MenuNotice from "@components/menu/MenuNotice.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import type { MenuData, MenuItemData, ShellData } from "@/generated/types/core";
+import type { MenuData, MenuItemData } from "@/generated/types/core";
 import { isItemShown } from "@shared/menuActions";
 import { useMenuHost } from "@shared/useContextMenu";
 
@@ -37,11 +37,11 @@ const drilled = shallowRef<MenuItemData | null>(null);
 // ----------[ Composables ]----------
 
 const host = useMenuHost();
-const page = usePage<{ shell?: ShellData }>();
+const page = usePage();
 
 // ----------[ Computed ]----------
 
-const texts = computed(() => page.props.shell?.menu ?? null);
+const texts = computed(() => page.props.shell.menu);
 const hasItems = computed(() => shownMenu.value?.groups.some((group) => group.items.length > 0) ?? false);
 const shownMenu = computed(() => shownMenuOf(host.menu.value));
 
@@ -60,10 +60,10 @@ const shownCase = computed(() => {
 });
 
 const statusText = computed(() => {
-    if (shownCase.value === "failed") return texts.value?.failed ?? "";
-    if (shownCase.value === "unavailable") return texts.value?.unavailable ?? "";
+    if (shownCase.value === "failed") return texts.value.failed;
+    if (shownCase.value === "unavailable") return texts.value.unavailable;
 
-    return texts.value?.empty ?? "";
+    return texts.value.empty;
 });
 
 // ----------[ Watchers ]----------
@@ -98,14 +98,14 @@ function shownMenuOf(menu: MenuData | null): MenuData | null {
             />
         </template>
         <template #choices>
-            <GhostButton data-menu-back @click="drilled = null">{{ texts?.back }}</GhostButton>
+            <GhostButton data-menu-back @click="drilled = null">{{ texts.back }}</GhostButton>
             <MenuDataGroups :menu="choices!" drills-down @choose="emit('choose', $event)" />
         </template>
         <template #loading>
-            <MenuLoadingItems :label="texts?.loading ?? ''" />
+            <MenuLoadingItems :label="texts.loading" />
         </template>
         <template #failed>
-            <MenuNotice :text="statusText" :retry-label="page.props.shell?.retry" @retry="host.read" />
+            <MenuNotice :text="statusText" :retry-label="page.props.shell.retry" @retry="host.read" />
         </template>
         <template #default>
             <MenuNotice :text="statusText" />

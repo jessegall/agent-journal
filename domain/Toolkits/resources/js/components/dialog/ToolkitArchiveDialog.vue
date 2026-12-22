@@ -20,7 +20,7 @@ import type { ArchiveDialog, ToolkitArchiveFormData } from "@generated/types/too
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    content?: Required<ArchiveDialog>;
+    content?: ArchiveDialog;
 }>();
 
 defineOptions({
@@ -65,7 +65,7 @@ const platforms = computed(() =>
     (props.content?.archive.platforms ?? []).map((platform) => ({ value: platform, label: platform })),
 );
 
-const errors = computed(() => (page.props.errors ?? {}) as Record<string, string>);
+const errors = computed<Record<string, string>>(() => page.props.errors);
 const programsError = computed(() => Object.entries(errors.value).find(([field]) => field.startsWith("programs"))?.[1]);
 
 const verification = computed(() => {

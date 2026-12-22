@@ -2,7 +2,7 @@
 import { usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 import IconButton from "@components/button/IconButton.vue";
-import type { MenuData, ShellData } from "@/generated/types/core";
+import type { MenuData } from "@/generated/types/core";
 import { useMenuHost } from "@shared/useContextMenu";
 
 /**
@@ -28,11 +28,11 @@ const props = withDefaults(
 // ----------[ Composables ]----------
 
 const host = useMenuHost();
-const page = usePage<{ shell?: ShellData }>();
+const page = usePage();
 
 // ----------[ Computed ]----------
 
-const label = computed(() => page.props.shell?.menu.moreActionsFor.replace(":subject", props.subject) ?? props.subject);
+const label = computed(() => page.props.shell.menu.moreActionsFor.replace(":subject", props.subject));
 const isOpen = computed(() => host.opened.value?.target.mark === props.mark);
 
 // ----------[ Methods ]----------
