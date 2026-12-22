@@ -122,6 +122,23 @@ final class SubagentStateTest extends EngineTestCase
         }
     }
 
+    public function test_more_work_in_answer_to_a_report_wakes_the_subagent_and_a_plain_answer_does_not(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $workId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Write about my animal.'));
+        $report = $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $workId));
+
+        $thanks = $this->asActor($parent, fn (): MessageContract => $this->reply($inboxId, $report->id));
+        $moreWork = $this->asActor($parent, fn (): MessageContract => $this->ask($inboxId, $report->id));
+
+        $startedIds = Queue::pushed(ReplyToMessage::class)
+            ->filter(static fn (ReplyToMessage $reply): bool => $reply->actorId === $child->actorId())
+            ->map(static fn (ReplyToMessage $reply): string => $reply->messageId);
+
+        $this->assertContains($moreWork->id, $startedIds);
+        $this->assertNotContains($thanks->id, $startedIds);
+    }
+
     public function test_a_reply_to_the_newest_message_ends_the_assignment_and_starts_a_turn_of_the_parent(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();

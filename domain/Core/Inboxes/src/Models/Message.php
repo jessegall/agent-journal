@@ -711,7 +711,8 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Limits the messages to those that answer nothing or answer a message that the actor wants to hear back about.
+     * Limits the messages to those that answer nothing, answer a message that the actor wants to hear back about, or
+     * answer any message of the actor and request an answer themselves.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
@@ -720,12 +721,16 @@ final class Message extends ChildModel implements ApiRecordProvider
     protected function addressedTo(Builder $query, Actor $actor): void
     {
         $targets = self::replyTargetsOf(?, $actor);
+        $written = static fn (Builder $quoted): Builder => $quoted->forActor($actor);
+        $requesting = static fn (Builder $message): Builder => $message
+            ->where('requests_answer', true)
+            ->whereHas('repliesToMessage', $written);
 
         $query->where(
-            static fn (Builder $message): Builder => $message->notReplying()->orWhereHas(
-                'repliesToMessage',
-                $targets,
-            ),
+            static fn (Builder $message): Builder => $message
+                ->notReplying()
+                ->orWhereHas('repliesToMessage', $targets)
+                ->orWhere($requesting),
         );
     }
 
