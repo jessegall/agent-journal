@@ -44,7 +44,9 @@ const COMMAND: SubagentActivityData = {
         output: "42",
         refusal: null,
         contextMenu: null,
+        isOutputLeftOut: false,
     },
+    opensToCall: false,
     failure: null,
     startedAt: "2026-12-21T10:00:00Z",
     finishedAt: "2026-12-21T10:00:05Z",
@@ -122,7 +124,11 @@ const TAB_DATA = {
     commands: COMMAND.command === null ? [] : [COMMAND.command],
 };
 
-function draw(overview: Partial<SubagentOverviewData> = {}, activeTab = "overview", now: ChatSubagentData["now"] = null) {
+function draw(
+    overview: Partial<SubagentOverviewData> = {},
+    activeTab = "overview",
+    now: ChatSubagentData["now"] = null,
+) {
     return mount(menuHosted(SubagentReader), {
         props: {
             subagent: { ...SUBAGENT, now },
@@ -147,6 +153,7 @@ function task(key: string, isFinished: boolean): PanelItemData {
         note: null,
         href: null,
         contextMenu: null,
+        isOutputLeftOut: false,
         settings: [],
         group: { key: "status", label: "", isFolded: isFinished },
     } as unknown as PanelItemData;
@@ -289,13 +296,14 @@ it("keeps its header and tabs and changes only what is below them while another 
         setup(props) {
             provideRecordPageVisit({ visit: computed(() => asked.value), tryAgain });
 
-            return () => h(SubagentReader, {
-                subagent: SUBAGENT,
-                tabs: TABS,
-                activeTab: props.activeTab,
-                overview: OVERVIEW,
-                ...TAB_DATA,
-            });
+            return () =>
+                h(SubagentReader, {
+                    subagent: SUBAGENT,
+                    tabs: TABS,
+                    activeTab: props.activeTab,
+                    overview: OVERVIEW,
+                    ...TAB_DATA,
+                });
         },
     });
     const view = mount(menuHosted(Panel), { props: { activeTab: "overview" } });

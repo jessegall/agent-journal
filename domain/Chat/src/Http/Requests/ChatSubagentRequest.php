@@ -33,6 +33,14 @@ final class ChatSubagentRequest extends RecordRequest
     }
 
     /**
+     * The key of the tool call whose line the viewer opened.
+     */
+    public function callKey(): string
+    {
+        return $this->string('call')->toString();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

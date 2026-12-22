@@ -49,6 +49,7 @@ final readonly class SafeMarkdown
             new HeadingPermalinkExtension(),
             new ExternalLinkExtension(),
             new OutsideImageExtension(self::journalHost()),
+            new ScrollingTableExtension(),
         ]);
     }
 
@@ -190,6 +191,7 @@ final readonly class SafeMarkdown
         $environment->addExtension(new HeadingPermalinkExtension());
         $environment->addExtension(new ExternalLinkExtension());
         $environment->addExtension(new OutsideImageExtension(self::journalHost()));
+        $environment->addExtension(new ScrollingTableExtension());
 
         return $environment;
     }

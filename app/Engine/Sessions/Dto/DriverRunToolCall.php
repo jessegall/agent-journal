@@ -20,6 +20,11 @@ use Closure;
 final class DriverRunToolCall extends JournalDto
 {
     /**
+     * The input of a call that was given nothing, or of which nothing may be kept.
+     */
+    private const string NO_INPUT = 'null';
+
+    /**
      * @param  DriverRunHookCallResource  $request
      * @param  string  $input  everything the tool was given, as JSON text
      * @param  Option<string>  $output  everything the tool answered, as JSON text; none while it has not finished
@@ -69,6 +74,14 @@ final class DriverRunToolCall extends JournalDto
             ->map($this->request->withDetail(...))
             ->map(fn (DriverRunHookCallResource $request): self => clone ($this, ['request' => $request]))
             ->getOrElse($this);
+    }
+
+    /**
+     * Whether it is known what the tool was given; nothing is kept of one that carries a key or a sign-in.
+     */
+    public function hasInput(): bool
+    {
+        return $this->input !== self::NO_INPUT;
     }
 
     /**

@@ -23,6 +23,7 @@ final class SubagentActivityData extends JournalData
      * @param  bool  $isRawCommand  whether the words are the command itself, as the agent wrote none for it
      * @param  list<string>  $names  the files of a line that stands for several
      * @param  Option<ChatTerminalLineData>  $command
+     * @param  bool  $opensToCall  whether it opens to what the tool was given and answered
      * @param  Option<string>  $failure  the word for how it went wrong; none for what went well or still runs
      * @param  CarbonImmutable  $startedAt
      * @param  Option<string>  $finishedAt
@@ -34,6 +35,7 @@ final class SubagentActivityData extends JournalData
         public readonly bool $isRawCommand,
         public readonly array $names,
         public readonly Option $command,
+        public readonly bool $opensToCall,
         public readonly Option $failure,
         public readonly CarbonImmutable $startedAt,
         public readonly Option $finishedAt,

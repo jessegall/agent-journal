@@ -33,6 +33,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
      * @param  Option<string>  $output  none while the command runs, when it printed nothing, and for a file
      * @param  Option<string>  $refusal
      * @param  Option<MenuReferenceData>  $contextMenu
+     * @param  bool  $isOutputLeftOut  whether it printed something that is read when the line opens
      */
     public function __construct(
         #[Ulid]
@@ -42,6 +43,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
         public readonly Option $output,
         public readonly Option $refusal,
         public readonly Option $contextMenu = new None(),
+        public readonly bool $isOutputLeftOut = false,
     ) {}
 
     /**
@@ -73,6 +75,14 @@ final class ChatTerminalLineData extends JournalData implements Contextual
         });
 
         return clone ($this, ['output' => $output]);
+    }
+
+    /**
+     * The line without what it printed, which says so when there was any.
+     */
+    public function withoutOutput(): self
+    {
+        return clone ($this, ['output' => None::create(), 'isOutputLeftOut' => $this->output->isDefined()]);
     }
 
     /**

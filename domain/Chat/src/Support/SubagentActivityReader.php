@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Data\SubagentActivityData;
+use Domain\Chat\Data\SubagentCallData;
 use Domain\Chat\Data\SubagentNowData;
 use Domain\Core\Agents\Enums\SubagentStatus;
 
@@ -67,6 +68,23 @@ final readonly class SubagentActivityReader
     }
 
     /**
+     * What the line with the key shows once it is open; empty when the key is of no call, or of one about a file.
+     *
+     * @param  list<DriverRunToolCall>  $calls
+     * @param  string  $key
+     * @return list<SubagentCallData>
+     */
+    public function callOf(array $calls, string $key): array
+    {
+        $asked = array_find($calls, static fn (DriverRunToolCall $call): bool => $call->request->id === $key);
+
+        return Option::fromValue($asked)
+            ->filterNot(self::isAboutFile(...))
+            ->map(static fn (DriverRunToolCall $call): array => [self::openedCallOf($call)])
+            ->getOrElse([]);
+    }
+
+    /**
      * What it does with a tool that still runs, in the words the agent's own status line uses.
      *
      * @param  DriverRunToolCall  $newest
@@ -105,6 +123,7 @@ final readonly class SubagentActivityReader
             $command->isDefined() && $newest->purpose->isEmpty(),
             count($names) > 1 ? $names : [],
             $command,
+            $command->isEmpty() && $names === [] && $newest->hasInput(),
             self::failureOf($newest),
             CarbonImmutable::parse($request->createdAt),
             $newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String()),
@@ -120,11 +139,25 @@ final readonly class SubagentActivityReader
     }
 
     /**
-     * The command with the end of what it printed.
+     * The command with the end of what it printed, or any other tool with all it was given and answered.
+     */
+    private static function openedCallOf(DriverRunToolCall $call): SubagentCallData
+    {
+        if (! self::isCommand($call)) {
+            return SubagentCallData::ofToolCall($call);
+        }
+
+        $line = ChatTerminalLineData::fromDriverRunToolCall($call)->withOutputEnd(self::OUTPUT_LIMIT);
+
+        return SubagentCallData::ofCommand($call, $line->output);
+    }
+
+    /**
+     * The command, without what it printed.
      */
     private static function commandOf(DriverRunToolCall $call): ChatTerminalLineData
     {
-        return ChatTerminalLineData::fromDriverRunToolCall($call)->withOutputEnd(self::OUTPUT_LIMIT);
+        return ChatTerminalLineData::fromDriverRunToolCall($call)->withoutOutput();
     }
 
     /**

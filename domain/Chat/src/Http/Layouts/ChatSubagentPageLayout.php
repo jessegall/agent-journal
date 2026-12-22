@@ -12,11 +12,15 @@ use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Closure;
 use Domain\Chat\Data\ChatSubagentData;
+use Domain\Chat\Data\SubagentCallData;
 use Domain\Chat\Http\Pages\ChatSubagentOverviewPage;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Http\Resolvers\ChatSubagentDataResolver;
+use Domain\Chat\Http\Resolvers\SubagentCallResolver;
+use Inertia\Inertia;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -45,6 +49,9 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     #[Hidden, FromContainer(ChatSubagentRequest::class)]
     public ChatSubagentRequest $subagentRequest;
 
+    #[Hidden, FromContainer(SubagentCallResolver::class)]
+    public SubagentCallResolver $openedCall;
+
     /**
      * The head of the subagent, kept current as its agent's status changes.
      */
@@ -72,6 +79,16 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     #[Computed]
     public string $subagentTab {
         get => ChildScreen::of($this->tabPage())->key;
+    }
+
+    /**
+     * What the opened line of the subagent's work stands for, on any tab that shows its work.
+     *
+     * @var OptionalProp|list<SubagentCallData>
+     */
+    #[Computed, DataCollectionOf(SubagentCallData::class)]
+    public OptionalProp|array $subagentCalls {
+        get => Inertia::optional($this->openedCall->resolve(...));
     }
 
     /**

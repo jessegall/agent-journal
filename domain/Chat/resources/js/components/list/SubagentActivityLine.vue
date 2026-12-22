@@ -7,10 +7,11 @@ import { useNow } from "@shared/useNow";
 import { useShownPaths } from "@shared/shownPath";
 import type { SubagentActivityData } from "@generated/types/chat";
 import ChatTerminalLine from "../display/ChatTerminalLine.vue";
+import SubagentCallDetail from "./SubagentCallDetail.vue";
 
 /**
  * One thing a subagent did, on one line with how long it took or how it went wrong, and when; a command opens to what it
- * printed, and several files to their names.
+ * printed, several files to their names, and any other tool to what it was given and answered.
  */
 
 // ----------[ Setup ]----------
@@ -32,7 +33,7 @@ const { shown } = useShownPaths();
 
 // ----------[ Computed ]----------
 
-const canOpen = computed(() => props.line.command !== null || props.line.names.length > 0);
+const canOpen = computed(() => props.line.command !== null || props.line.opensToCall || props.line.names.length > 0);
 const time = computed(() => messageTime(props.line.startedAt, now.value));
 
 const length = computed(() => {
@@ -77,6 +78,7 @@ const length = computed(() => {
                     <ChatTerminalLine :line="line.command" is-open @turn="isOpen = false" />
                 </ol>
             </template>
+            <template v-else-if="line.opensToCall"><SubagentCallDetail :call-key="line.key" /></template>
             <template v-else>
                 <ul class="grid gap-0.75 pr-6 pb-2 pl-14 text-small text-text-2" data-subagent-activity-names>
                     <template v-for="name in line.names" :key="name">

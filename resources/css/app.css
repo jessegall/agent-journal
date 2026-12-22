@@ -476,7 +476,7 @@
         @apply text-card leading-[1.65] text-text;
     }
 
-    .rich-text :where(p, ul, ol, pre, blockquote, table) {
+    .rich-text :where(p, ul, ol, pre, blockquote, .tableWrapper) {
         @apply mb-2.5;
     }
 
@@ -485,7 +485,7 @@
         @apply text-[15px];
     }
 
-    .editor-text :where(p, ul, ol, pre, blockquote, table) {
+    .editor-text :where(p, ul, ol, pre, blockquote, .tableWrapper) {
         @apply mb-3.5;
     }
 
@@ -505,12 +505,17 @@
         @apply relative flex h-[1.65em] items-center;
     }
 
+    /* A table wider than its text scrolls sideways, as its words are never cut in two. */
+    .rich-text :where(.tableWrapper) {
+        @apply overflow-x-auto;
+    }
+
     .rich-text :where(table) {
         @apply w-full border-collapse text-field;
     }
 
     .rich-text :where(th, td) {
-        @apply border border-line px-2.5 py-1.5 text-left align-top;
+        @apply border border-line px-2.5 py-1.5 text-left align-top [overflow-wrap:break-word];
     }
 
     .rich-text :where(th) {

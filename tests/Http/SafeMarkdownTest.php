@@ -34,6 +34,16 @@ final class SafeMarkdownTest extends EngineTestCase
         $this->assertSame(['php', ''], array_map(static fn (MarkdownBlock $block): string => $block->language, $blocks));
     }
 
+    public function test_a_table_stands_in_a_box_that_can_scroll(): void
+    {
+        $markdown = implode("\n", ['| Name |', '|---|', '| Ada |']);
+
+        foreach ([SafeMarkdown::htmlOf($markdown), SafeMarkdown::blocksOf($markdown)[0]->html->get()] as $html) {
+            $this->assertStringStartsWith('<div class="tableWrapper"><table>', $html);
+            $this->assertStringContainsString('<td>Ada</td>', $html);
+        }
+    }
+
     public function test_an_image_of_another_site_is_a_link_to_it_and_never_loaded(): void
     {
         $outside = '![a chart](https://elsewhere.example/seen.png)';

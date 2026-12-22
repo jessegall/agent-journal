@@ -11,7 +11,7 @@ import StarterKit from "@tiptap/starter-kit";
 export const TEXT_EXTENSIONS: AnyExtension[] = [
     StarterKit.configure({ link: { openOnClick: false } }),
     Markdown,
-    TableKit,
+    TableKit.configure({ table: { renderWrapper: true } }),
     TaskList,
     TaskItem.configure({ nested: true }),
     Image,

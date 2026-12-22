@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import CommandOutput from "./CommandOutput.vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatTerminalLineData } from "@generated/types/chat";
@@ -7,6 +8,7 @@ import { expandable, provideMenuCapability } from "@shared/menuActions";
 import { translate } from "@shared/translate";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 import { useShownPaths } from "@shared/shownPath";
+import { useSubagentCall } from "../../composables/useSubagentCall";
 
 /**
  * One command in the terminal beside a chat, opening to the whole command with what it printed; its menu does the same
@@ -27,6 +29,15 @@ const emit = defineEmits<{
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
+
+const { call, isReading, hasFailed, readCall } = useSubagentCall(
+    () => props.line.key,
+    () => props.isOpen && props.line.isOutputLeftOut,
+);
+
+// ----------[ Computed ]----------
+
+const output = computed(() => props.line.output ?? call.value?.printed ?? null);
 
 const lineTarget = useMenuTarget(() => ({
     ...splitMark(props.line.contextMenu?.mark ?? ""),
@@ -66,13 +77,24 @@ const lineTarget = useMenuTarget(() => ({
                 <ItemMenuButton :mark="lineTarget.mark" :subject="shown(line.text)" />
             </span>
         </template>
-        <template v-if="isOpen && (line.refusal ?? line.output)">
+        <template v-if="isOpen && (line.refusal ?? output)">
             <CommandOutput
                 class="pl-7 text-term-out"
-                :text="line.refusal ?? line.output"
+                :text="line.refusal ?? output"
                 empty-text=""
                 data-chat-terminal-output
             />
+        </template>
+        <template v-else-if="isOpen && (isReading || hasFailed)">
+            <p class="flex gap-2 pr-3 pb-1 pl-10 text-term-dim" role="status" data-chat-terminal-reading>
+                <template v-if="hasFailed">
+                    {{ translate("chat.frontend.display.terminal_line.load_failed") }}
+                    <BaseButton class="font-[inherit] underline" @click="readCall">
+                        {{ translate("chat.frontend.display.terminal_line.retry") }}
+                    </BaseButton>
+                </template>
+                <template v-else>{{ translate("chat.frontend.display.terminal_line.loading") }}</template>
+            </p>
         </template>
     </li>
 </template>

@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use Inertia\Testing\ReloadRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\Attributes\PageTest;
@@ -220,12 +221,76 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagentActivity.1.words', 'Search the routes')
             ->where('subagentActivity.1.isRawCommand', false)
             ->where('subagentActivity.1.failure', null)
-            ->where('subagentActivity.1.command.output', 'ten'));
+            ->where('subagentActivity.1.command.output', null)
+            ->where('subagentActivity.1.command.isOutputLeftOut', true)
+            ->missing('subagentCalls'));
 
-        $this->open($chatId, $child, 'chats.subagents.terminal')->assertInertia(fn (AssertableInertia $page) => $page
+        $terminal = $this->open($chatId, $child, 'chats.subagents.terminal');
+        $terminal->assertInertia(fn (AssertableInertia $page) => $page
             ->has('subagentCommands', 2)
-            ->where('subagentCommands.0.output', 'ten')
+            ->where('subagentCommands.0.output', null)
+            ->where('subagentCommands.0.isOutputLeftOut', true)
+            ->where('subagentCommands.1.isOutputLeftOut', false)
             ->where('subagentCommands.1.text', 'php artisan test'));
+
+        $address = [
+            'inbox' => $chatId,
+            'record' => $child->id,
+            'call' => $terminal->inertiaProps('subagentCommands.0.key'),
+        ];
+        $page = $terminal->viewData('page');
+        $reload = new ReloadRequest(route('chats.subagents.terminal', $address), $page['component'], $page['version'], only: 'subagentCalls');
+        $reload()->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('subagentCalls', 1)
+            ->where('subagentCalls.0.key', $address['call'])
+            ->where('subagentCalls.0.printed', 'ten'));
+    }
+
+    public function test_a_journal_tool_opens_to_what_it_was_given_and_answered(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId, $chatId] = $this->familyInChat();
+
+        $runId = $this->startChatRun($child, $inboxId);
+        $input = ['query' => 'routes'];
+        $answer = ['title' => 'Read the routes'];
+
+        $this->finishTool($runId, 'call-1', $input, $answer, 'mcp__journal__search', ToolType::Journal);
+
+        $activity = $this->open($chatId, $child, 'chats.subagents.activity');
+        $activity->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagentActivity.0.opensToCall', true)
+            ->where('subagentActivity.0.command', null)
+            ->missing('subagentActivity.0.input')
+            ->missing('subagentCalls'));
+
+        $address = [
+            'inbox' => $chatId,
+            'record' => $child->id,
+            'call' => $activity->inertiaProps('subagentActivity.0.key'),
+        ];
+        $page = $activity->viewData('page');
+        $reload = new ReloadRequest(route('chats.subagents.activity', $address), $page['component'], $page['version'], only: 'subagentCalls');
+        $reload()->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('subagentCalls', 1)
+            ->where('subagentCalls.0.input', json_encode($input, JSON_PRETTY_PRINT))
+            ->where('subagentCalls.0.output', static fn (string $text): bool => str_contains($text, 'Read the routes')));
+    }
+
+    public function test_a_tool_of_which_nothing_is_kept_does_not_open(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId, $chatId] = $this->familyInChat();
+
+        $runId = $this->startChatRun($child, $inboxId);
+
+        $this->finishTool($runId, 'call-1', ['key' => 'hidden'], [], 'mcp__journal__no_such_tool', ToolType::Journal);
+
+        $this->open($chatId, $child, 'chats.subagents.activity')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('subagentActivity', 1)
+            ->where('subagentActivity.0.opensToCall', false));
     }
 
     public function test_files_read_in_a_row_are_one_line(): void
