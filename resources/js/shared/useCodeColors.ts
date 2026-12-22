@@ -7,7 +7,7 @@ import { useStoredChoice } from "@shared/useStoredChoice";
 export const COLOR_SCHEME_CHOICES = colorSchemes.map((scheme) => ({ value: scheme.key, label: scheme.label }));
 
 /** The scheme's own variables the code of a text takes, under the names its blocks read. */
-const CODE_VARIABLES: Readonly<Record<string, string>> = { "--bg": "--code-bg", "--text": "--code-text" };
+const CODE_VARIABLES: Readonly<Record<string, string>> = { "--bg": "--scheme-code-bg", "--text": "--scheme-code-text" };
 
 function codeVariablesOf(variables: Record<string, string>): Record<string, string> {
     const kept = Object.entries(variables).flatMap(([name, value]): [string, string][] => {

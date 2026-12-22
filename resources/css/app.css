@@ -523,8 +523,8 @@
 
     /* The code of a text in a chosen colour scheme takes its background and text. */
     [data-code-scheme] :where(pre) {
-        background: var(--code-bg);
-        color: var(--code-text);
+        background: var(--scheme-code-bg);
+        color: var(--scheme-code-text);
     }
 
     /* The words of coloured code: those of the chosen scheme, or else the theme's own tones, as in a script. */

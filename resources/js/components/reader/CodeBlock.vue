@@ -39,7 +39,7 @@ const blockTarget = useMenuTarget(() => ({
 <template>
     <div ref="element" class="group/code relative my-2" :data-context-menu="blockTarget.mark" data-code-block>
         <pre
-            class="overflow-x-auto rounded-md bg-(--code-bg,var(--color-bg-2)) px-3 py-2 font-mono text-[12px] leading-[1.6] text-(--code-text,inherit)"
+            class="overflow-x-auto rounded-md bg-(--scheme-code-bg,var(--color-bg-2)) px-3 py-2 font-mono text-[12px] leading-[1.6] text-(--scheme-code-text,inherit)"
         ><code :class="block.language ? `language-${block.language}` : undefined" v-text="block.code" /></pre>
         <span
             class="absolute top-1 right-1 hidden items-center gap-1 group-focus-within/code:inline-flex group-hover/code:inline-flex pointer-coarse:inline-flex"
