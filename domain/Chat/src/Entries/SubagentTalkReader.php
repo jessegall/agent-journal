@@ -12,6 +12,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Enums\SubagentMessageType;
+use Domain\Core\Agents\SubagentMessageFilters;
 use Illuminate\Support\Collection;
 
 /**
@@ -37,7 +38,7 @@ final readonly class SubagentTalkReader
         }
 
         $contents = array_filter(
-            $this->agents->subagentMessagesOf($shown->pluck('subject')->values()->all()),
+            $this->agents->findSubagentMessages(SubagentMessageFilters::all()->only($shown->pluck('subject')->values()->all())),
             static fn (SubagentMessageContent $content): bool => $content->type->isNot(SubagentMessageType::End),
         );
 

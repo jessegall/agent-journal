@@ -32,6 +32,7 @@ use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\SubagentMessageFilters;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -71,7 +72,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         $progress = $this->agents->subagentProgressOf([$agent->id])[$agent->id] ?? throw new NotFoundHttpException();
         $activity = $this->agents->subagentActivityOf($agent->id);
         $changes = new ChatFileChanges($activity->fileChanges);
-        $messages = $this->agents->conversationWithSubagent($agent->id);
+        $messages = $this->agents->findSubagentMessages(SubagentMessageFilters::withSubagent($agent->id));
         $inboxId = (string) $this->request->route('inbox');
         $parent = $this->parentNameOf($agent);
         $run = $this->runOf($agent, $progress);

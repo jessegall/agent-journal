@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -56,16 +55,6 @@ final readonly class SubagentProgressReader
         }
 
         return [...$this->nativeProgressOf($agents), ...$this->journalProgressOf($agents)];
-    }
-
-    /**
-     * Events that can change the wait reason from another domain.
-     *
-     * @return list<class-string<BusMessage>>
-     */
-    public function waitSignals(): array
-    {
-        return array_merge(...array_map(static fn (SubagentWaitSource $source): array => $source->reloadSignals(), $this->waitSources()));
     }
 
     /**

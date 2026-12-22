@@ -40,6 +40,7 @@ use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentStatesResolver;
 use Domain\Chat\Support\ChatAccess;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Chat\Support\SubagentReloadSignals;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AgentStartsData;
 use Domain\Core\Agents\Events\AgentEvent;
@@ -113,6 +114,9 @@ trait HasConversation
     #[Hidden, FromContainer(AgentsApi::class)]
     public AgentsApi $agents;
 
+    #[Hidden, FromContainer(SubagentReloadSignals::class)]
+    public SubagentReloadSignals $subagentSignals;
+
     #[Hidden, FromContainer(SubagentStatesResolver::class)]
     public SubagentStatesResolver $subagentsInChat;
 
@@ -160,7 +164,7 @@ trait HasConversation
     #[DataCollectionOf(SubagentStateData::class)]
     #[TypeScriptType('list<'.SubagentStateData::class.'>')]
     public LiveProp|array $subagentStates {
-        get => DataResolver::liveReadOf($this->subagentsInChat->resolve(...), $this->agents->subagentProgressSignals());
+        get => DataResolver::liveReadOf($this->subagentsInChat->resolve(...), $this->subagentSignals->all());
     }
 
     /**

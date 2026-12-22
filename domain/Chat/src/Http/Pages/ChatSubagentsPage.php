@@ -32,7 +32,7 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
      */
     #[Computed]
     public LiveProp|ChatSubagentsData $items {
-        get => DataResolver::liveReadOf($this->subagentItems->resolve(...), $this->agents->subagentProgressSignals());
+        get => DataResolver::liveReadOf($this->subagentItems->resolve(...), $this->subagentSignals->all());
     }
 
     #[Hidden, FromContainer(ChatSubagentsDataResolver::class)]

@@ -9,6 +9,7 @@ use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\RecordSubagentJob;
 use Domain\Core\Agents\Models\SubagentMessage;
+use Domain\Core\Agents\SubagentMessageFilters;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -41,7 +42,7 @@ final class RecordSubagentJobTest extends EngineTestCase
         $this->assertSame(SubagentMessageType::Job, $job->type);
         $this->assertSame([$child->id, $briefId], [$job->agent_id, $job->message_id->get()]);
 
-        $content = $this->domain(AgentsApi::class)->subagentMessagesOf([$job->id])[$job->id];
+        $content = $this->domain(AgentsApi::class)->findSubagentMessages(SubagentMessageFilters::all()->only([$job->id]))[$job->id];
 
         $this->assertSame('Read the routes.', $content->text->get());
     }

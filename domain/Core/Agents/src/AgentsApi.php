@@ -15,7 +15,6 @@ use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
@@ -35,9 +34,6 @@ use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
-use Domain\Core\Agents\Events\AgentEvent;
-use Domain\Core\Agents\Events\AgentStartEvent;
-use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
@@ -51,7 +47,6 @@ use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Support\UserChatReader;
-use Domain\Core\Inboxes\Events\MessageEvent;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Collection;
 use Override;
@@ -293,34 +288,9 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function subagentProgressSignals(): array
+    public function findSubagentMessages(SubagentMessageFilters $filters): array
     {
-        return [
-            AgentEvent::class,
-            AgentStartEvent::class,
-            AgentWaitEvent::class,
-            DriverRunEvent::class,
-            MessageEvent::class,
-            ...$this->subagents->waitSignals(),
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function subagentMessagesOf(array $ids): array
-    {
-        return $this->subagentMessages->contentsOf($ids);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function conversationWithSubagent(string $agentId): array
-    {
-        return $this->subagentMessages->contentsWith($agentId);
+        return $this->subagentMessages->contentsFound($filters);
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Models\SubagentMessage;
+use Domain\Core\Agents\SubagentMessageFilters;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
@@ -21,25 +22,14 @@ final readonly class SubagentMessageReader
     public function __construct(private InboxesApi $inboxes, private CurrentActor $current) {}
 
     /**
-     * What was written, by its id; one whose message was deleted is left out.
+     * What the filters find, by its id, in their order; one whose message was deleted is left out.
      *
-     * @param  list<string>  $ids
+     * @param  SubagentMessageFilters  $filters
      * @return array<string, SubagentMessageContent>
      */
-    public function contentsOf(array $ids): array
+    public function contentsFound(SubagentMessageFilters $filters): array
     {
-        return $this->contentsAmong(SubagentMessage::query()->whereKey($ids)->get());
-    }
-
-    /**
-     * What the subagent and its agent wrote each other, by its id, the first written first.
-     *
-     * @param  string  $agentId
-     * @return array<string, SubagentMessageContent>
-     */
-    public function contentsWith(string $agentId): array
-    {
-        return $this->contentsAmong(SubagentMessage::query()->withSubagent($agentId)->oldest('id')->get());
+        return $this->contentsAmong($filters->recordsOf(SubagentMessage::query())->values());
     }
 
     /**

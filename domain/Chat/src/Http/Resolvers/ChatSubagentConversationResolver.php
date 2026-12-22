@@ -14,6 +14,7 @@ use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\SubagentMessageFilters;
 use Override;
 
 /**
@@ -41,7 +42,7 @@ final readonly class ChatSubagentConversationResolver implements PageResolver
     {
         $inbox = $this->chat->record();
         $agent = $this->subagent->record();
-        $messages = $this->agents->conversationWithSubagent($agent->id);
+        $messages = $this->agents->findSubagentMessages(SubagentMessageFilters::withSubagent($agent->id));
         $ids = array_keys($messages);
 
         if ($ids === []) {

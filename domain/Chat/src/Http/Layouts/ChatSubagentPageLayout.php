@@ -38,7 +38,7 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     #[Computed]
     public LiveProp|ChatSubagentData $subagent {
         get => DataResolver::liveReadOf($this->subagents->resolve(...), [
-            ...$this->agents->subagentProgressSignals(),
+            ...$this->subagentSignals->all(),
             ...$this->subagents->reloadSignals(),
         ]);
     }

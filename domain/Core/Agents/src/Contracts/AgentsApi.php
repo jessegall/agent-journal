@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -20,6 +19,7 @@ use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Dto\SubagentProgress;
+use Domain\Core\Agents\SubagentMessageFilters;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Support\Collection;
 
@@ -155,28 +155,13 @@ interface AgentsApi extends ResourceApi
     public function subagentProgressOf(array $agentIds): array;
 
     /**
-     * The events that can change the progress shown for a subagent.
+     * What agents and their subagents wrote each other, by its id, in the order of the filters; one whose message was
+     * deleted is left out.
      *
-     * @return list<class-string<BusMessage>>
-     */
-    public function subagentProgressSignals(): array;
-
-    /**
-     * What agents and their subagents wrote each other, by its id; one whose message was deleted is left out.
-     *
-     * @param  list<string>  $ids
+     * @param  SubagentMessageFilters  $filters
      * @return array<string, SubagentMessageContent>
      */
-    public function subagentMessagesOf(array $ids): array;
-
-    /**
-     * What the subagent and the agent that started it wrote each other, by its id, the first written first; one whose
-     * message was deleted is left out.
-     *
-     * @param  string  $agentId
-     * @return array<string, SubagentMessageContent>
-     */
-    public function conversationWithSubagent(string $agentId): array;
+    public function findSubagentMessages(SubagentMessageFilters $filters): array;
 
     /**
      * The newest tools the subagent used and files it changed.
