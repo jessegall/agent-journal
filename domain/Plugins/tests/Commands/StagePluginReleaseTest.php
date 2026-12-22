@@ -4,13 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Commands;
 
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Options\Some;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
+use Domain\Plugins\Data\PluginReleasePreviewData;
+use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Enums\PluginReleaseStatus;
+use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Support\PluginPackage;
+use Domain\Plugins\Tests\Support\StagesPluginReleases;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
+use Override;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -18,45 +31,224 @@ use Tests\Support\EngineTestCase;
 final class StagePluginReleaseTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use StagesPluginReleases;
 
-    public function test_an_owner_stages_the_shipped_package_once_off_and_approves_that_exact_copy(): void
+    /**
+     * The repository the Git source names.
+     */
+    private const string REPOSITORY = 'https://git.example/plugins/code-commandments.git';
+
+    /**
+     * The commit the owner approves.
+     */
+    private const string COMMIT = '0123456789abcdef0123456789abcdef01234567';
+
+    private string $root;
+
+    private Filesystem $disk;
+
+    private string $printed = '';
+
+    /**
+     * @var list<array{EnvironmentVariableBag, list<mixed>}>
+     */
+    private array $containerCalls = [];
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
     {
+        parent::setUp();
+
+        $this->disk = new Filesystem();
+        $this->root = sys_get_temp_dir().'/plugin-sources-'.Str::random(8);
+
+        config([
+            'plugins.releases_folder' => "{$this->root}/releases",
+            'plugins.imports_folder' => "{$this->root}/imports",
+        ]);
+
         $owner = $this->actor();
 
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+    }
 
-        $staged = $this->dispatch(new StagePluginReleaseCommand('code-commandments'));
-        $again = $this->dispatch(new StagePluginReleaseCommand('code-commandments'));
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->disk->deleteDirectory($this->root);
+
+        parent::tearDown();
+    }
+
+    public function test_an_owner_stages_the_shipped_package_once_off_and_approves_only_that_exact_copy(): void
+    {
+        $staged = $this->stageShipped();
+        $again = $this->stageShipped();
 
         $plugin = Plugin::query()->where('key', 'code-commandments')->firstOrFail();
 
         $this->assertSame($staged->id, $again->id);
-        $this->assertSame('1.0.0', $staged->version);
         $this->assertSame(1, $plugin->releases()->count());
         $this->assertSame(0, $plugin->projectPlugins()->where('state', ProjectPluginState::On)->count());
-
-        $this->dispatch(new ApprovePluginReleaseCommand($plugin->id, $staged->id, $staged->digest));
-
-        $this->assertNotNull($plugin->releases()->firstOrFail()->approved_at);
-    }
-
-    public function test_a_package_the_journal_does_not_ship_or_an_actor_who_is_no_owner_is_refused(): void
-    {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
-
         $this->assertThrows(
-            fn () => $this->dispatch(new StagePluginReleaseCommand('../code-commandments')),
+            fn () => $this->dispatch(new ApprovePluginReleaseCommand($plugin->id, $staged->id, 'sha256:other')),
             PluginRefused::class,
         );
-        $this->assertThrows(fn () => $this->dispatch(new StagePluginReleaseCommand('absent')), PluginRefused::class);
+
+        $approved = $this->dispatch(new ApprovePluginReleaseCommand($plugin->id, $staged->id, $staged->digest));
+
+        $this->assertSame(PluginReleaseStatus::Approved, PluginReleasePreviewData::from($approved)->status);
+    }
+
+    public function test_a_folder_a_git_commit_and_the_shipped_package_with_the_same_files_preview_the_same(): void
+    {
+        $shipped = PluginReleasePreviewData::from($this->stageShipped());
+
+        $this->disk->copyDirectory(base_path(self::SHIPPED_FOLDER), "{$this->root}/imports/commandments");
+
+        $folder = $this->stage(StagePluginReleaseData::new(PluginSourceType::Folder, 'commandments'));
+
+        $this->containerPrints($this->printedShippedPackage()."result\tstaged\n");
+
+        $git = $this->stage($this->gitSource('v1.0.0'));
+
+        foreach ([$folder, $git] as $preview) {
+            $this->assertSame($shipped->digest, $preview->digest);
+            $this->assertSame($shipped->files, $preview->files);
+            $this->assertSame($shipped->skills, $preview->skills);
+            $this->assertSame($shipped->permissions, $preview->permissions);
+            $this->assertSame(PluginReleaseStatus::Staged, $preview->status);
+        }
+
+        $package = PluginPackage::of(base_path(self::SHIPPED_FOLDER), $this->disk);
+
+        $this->assertSame($package->digest($this->disk), $shipped->digest);
+        $this->assertSame(['skills/code-commandments.md'], $shipped->skills);
+    }
+
+    public function test_a_git_source_is_fetched_without_a_login_or_a_mount_and_its_exact_commit_is_kept(): void
+    {
+        $this->containerPrints($this->printedShippedPackage()."result\tstaged\n");
+
+        $preview = $this->stage($this->gitSource('v1.0.0'));
+
+        [$environment, $mounts] = $this->containerCalls[0];
+
+        $this->assertSame([], $mounts);
+        $this->assertSame(self::COMMIT, $environment->valueOf('COMMIT')->get());
+        $this->assertSame('v1.0.0', $environment->valueOf('REVISION')->get());
+        $this->assertFalse($environment->has('LOGIN_TOKEN'));
+        $this->assertFalse($environment->has('LOGIN_URL'));
+        $this->assertSame(self::COMMIT, $preview->commit->get());
+        $this->assertSame(PluginSourceType::Git, $preview->source);
+    }
+
+    public function test_a_moved_tag_an_address_with_a_login_and_a_link_in_a_repository_are_refused(): void
+    {
+        $this->containerPrints("result\tmoved\n");
+
+        $this->assertRefused($this->gitSource('v1'));
+
+        $this->containerPrints("result\trefused\tnot-a-file\tskills/code-commandments.md\n");
+
+        $this->assertRefused($this->gitSource('v1'));
+
+        $this->containerPrints("result\tstaged\n");
+        $this->containerCalls = [];
+
+        $this->assertRefused(StagePluginReleaseData::new(
+            PluginSourceType::Git,
+            'https://user:token@git.example/plugins.git',
+            'v1',
+            self::COMMIT,
+        ));
+        $this->assertRefused(
+            StagePluginReleaseData::new(PluginSourceType::Git, 'file:///srv/plugins', 'v1', self::COMMIT),
+        );
+        $this->assertRefused(StagePluginReleaseData::new(PluginSourceType::Git, self::REPOSITORY, 'v1'));
+        $this->assertSame([], $this->containerCalls);
+        $this->assertSame(0, Plugin::query()->count());
+    }
+
+    public function test_a_folder_outside_the_imports_folder_or_with_a_link_and_an_unknown_package_are_refused(): void
+    {
+        $this->disk->copyDirectory(base_path(self::SHIPPED_FOLDER), "{$this->root}/imports/linked");
+        $this->disk->delete("{$this->root}/imports/linked/rules/rules.json");
+        $this->disk->link('/etc/hostname', "{$this->root}/imports/linked/rules/rules.json");
+
+        $this->assertRefused(StagePluginReleaseData::new(PluginSourceType::Folder, 'linked'));
+        $this->assertRefused(StagePluginReleaseData::new(PluginSourceType::Folder, '../releases'));
+        $this->assertRefused(StagePluginReleaseData::new(PluginSourceType::Folder, 'absent'));
+        $this->assertRefused(StagePluginReleaseData::new(PluginSourceType::Shipped, '../code-commandments'));
+        $this->assertRefused(StagePluginReleaseData::new(PluginSourceType::Shipped, 'absent'));
+        $this->assertSame([], $this->disk->directories("{$this->root}/releases/staging"));
+        $this->assertSame(0, Plugin::query()->count());
+    }
+
+    public function test_an_actor_who_is_no_owner_stages_nothing(): void
+    {
         $this->assertThrows(
-            fn () => $this->asActor($this->agentActor(), fn () => $this->dispatch(
-                new StagePluginReleaseCommand('code-commandments'),
-            )),
+            fn () => $this->asActor($this->agentActor(), fn () => $this->stageShipped()),
             PluginRefused::class,
         );
         $this->assertSame(0, Plugin::query()->count());
+    }
+
+    /**
+     * The preview of the release staged from the source.
+     */
+    private function stage(StagePluginReleaseData $source): PluginReleasePreviewData
+    {
+        return PluginReleasePreviewData::from($this->dispatch(new StagePluginReleaseCommand($source)));
+    }
+
+    /**
+     * Asserts that staging from the source is refused.
+     */
+    private function assertRefused(StagePluginReleaseData $source): void
+    {
+        $this->assertThrows(fn () => $this->dispatch(new StagePluginReleaseCommand($source)), PluginRefused::class);
+    }
+
+    /**
+     * The Git source of the repository's approved commit by the tag.
+     */
+    private function gitSource(string $tag): StagePluginReleaseData
+    {
+        return StagePluginReleaseData::new(PluginSourceType::Git, self::REPOSITORY, $tag, self::COMMIT);
+    }
+
+    /**
+     * Lets every container print the output, and keeps the environment and mounts of each.
+     */
+    private function containerPrints(string $output): void
+    {
+        $this->printed = $output;
+
+        $containers = $this->createStub(ShortLivedContainerRunner::class);
+        $containers->method('result')->willReturnCallback($this->resultOf(...));
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+    }
+
+    /**
+     * What a container printed, its environment and mounts kept.
+     *
+     * @param  list<mixed>  $mounts
+     */
+    private function resultOf(
+        string $image,
+        string $file,
+        EnvironmentVariableBag $environment,
+        array $mounts,
+    ): ContainerResult {
+        $this->containerCalls[] = [$environment, $mounts];
+
+        return new ContainerResult(new Some(0), $this->printed);
     }
 }

@@ -1,0 +1,180 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Tests\Scripts;
+
+use Illuminate\Process\ProcessResult;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use Override;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+
+/**
+ * The Git staging script for real on a repository in a temporary folder, reached through a Git that answers the https
+ * address from that folder: the files of a tagged commit, a moved tag, a link and an address that is not https.
+ */
+#[ScriptTest('domain/Plugins/resources/git-stage/fetch.sh')]
+final class GitStageScriptTest extends EngineTestCase
+{
+    /**
+     * The script.
+     */
+    private const string SCRIPT = 'domain/Plugins/resources/git-stage/fetch.sh';
+
+    /**
+     * The address the script is given, which the Git on the path answers from the repository folder.
+     */
+    private const string REPOSITORY = 'https://git.test/plugin.git';
+
+    /**
+     * The manifest of the repository's package.
+     */
+    private const string MANIFEST = '{"key":"example","version":"1.0.0","files":["skills/a.md"]}';
+
+    private string $root;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->root = sys_get_temp_dir().'/git-stage-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$this->root}/repository/skills");
+        File::put("{$this->root}/repository/manifest.json", self::MANIFEST);
+        File::put("{$this->root}/repository/skills/a.md", 'A skill');
+        File::put("{$this->root}/repository/setup.sh", 'echo never runs');
+        $this->git(['init', '-q', '-b', 'main']);
+        $this->commit('one');
+        $this->git(['tag', 'v1']);
+        $this->answerTheAddressFromTheFolder();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->root);
+
+        parent::tearDown();
+    }
+
+    public function test_the_manifest_and_the_files_it_names_of_the_tagged_commit_are_printed_and_nothing_else(): void
+    {
+        $lines = $this->fetch('v1', $this->head());
+
+        $this->assertSame([
+            "file\tmanifest.json\t".base64_encode(self::MANIFEST),
+            "file\tskills/a.md\t".base64_encode('A skill'),
+            "result\tstaged",
+        ], $lines);
+    }
+
+    public function test_a_tag_that_moved_to_another_commit_is_refused(): void
+    {
+        $approved = $this->head();
+
+        File::put("{$this->root}/repository/skills/a.md", 'Changed');
+        $this->commit('two');
+        $this->git(['tag', '-f', 'v1']);
+
+        $this->assertSame(["result\tmoved"], $this->fetch('v1', $approved));
+    }
+
+    public function test_a_named_file_that_is_a_link_is_refused_and_nothing_is_printed_of_it(): void
+    {
+        File::delete("{$this->root}/repository/skills/a.md");
+        File::link('/etc/hostname', "{$this->root}/repository/skills/a.md");
+        $this->commit('link');
+        $this->git(['tag', '-f', 'v1']);
+
+        $this->assertSame(["result\trefused\tnot-a-file\tskills/a.md"], $this->fetch('v1', $this->head()));
+    }
+
+    public function test_an_address_that_is_not_https_is_refused_before_any_fetch(): void
+    {
+        $result = Process::env(['REPOSITORY' => "file://{$this->root}/repository", 'COMMIT' => $this->head()])
+            ->run(['sh', base_path(self::SCRIPT)]);
+
+        $this->assertSame("result\trefused\tnot-https\n", $result->output());
+    }
+
+    /**
+     * The lines the script printed for the revision and commit.
+     *
+     * @return list<string>
+     */
+    private function fetch(string $revision, string $commit): array
+    {
+        $result = Process::env([
+            'PATH' => "{$this->root}/shims:".getenv('PATH'),
+            'REPOSITORY' => self::REPOSITORY,
+            'REVISION' => $revision,
+            'COMMIT' => $commit,
+            'MAX_FILES' => '10',
+            'MAX_FILE_BYTES' => '1024',
+            'MAX_TOTAL_BYTES' => '4096',
+        ])->run(['sh', base_path(self::SCRIPT)]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        return array_values(array_filter(explode("\n", $result->output()), strlen(...)));
+    }
+
+    /**
+     * Puts a Git on the path that answers the https address from the repository folder, and nothing else.
+     */
+    private function answerTheAddressFromTheFolder(): void
+    {
+        $real = trim(Process::run(['sh', '-c', 'command -v git'])->output());
+        $address = self::REPOSITORY;
+        $shim = <<<SH
+            #!/bin/sh
+            for argument do
+                shift
+                [ "\$argument" = "{$address}" ] && argument="file://{$this->root}/repository"
+                set -- "\$@" "\$argument"
+            done
+            exec {$real} -c protocol.file.allow=always "\$@"
+            SH;
+
+        File::ensureDirectoryExists("{$this->root}/shims");
+        File::put("{$this->root}/shims/git", $shim."\n");
+        File::chmod("{$this->root}/shims/git", 0755);
+    }
+
+    /**
+     * The commit the repository's branch points at.
+     */
+    private function head(): string
+    {
+        return trim($this->git(['rev-parse', 'HEAD'])->output());
+    }
+
+    /**
+     * Commits everything in the repository.
+     */
+    private function commit(string $message): void
+    {
+        $this->git(['add', '-A']);
+        $this->git(['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', $message]);
+    }
+
+    /**
+     * Runs Git in the repository.
+     *
+     * @param  list<string>  $arguments
+     */
+    private function git(array $arguments): ProcessResult
+    {
+        return Process::path("{$this->root}/repository")->run(['git', ...$arguments])->throw();
+    }
+}

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use Carbon\CarbonImmutable;
+use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginReleaseRelationApi;
@@ -33,6 +36,9 @@ final class PluginRelease extends ChildModel
         return [
             'manifest' => 'array',
             'capabilities' => 'array',
+            'commit' => ClearableOption::class,
+            'source_type' => PluginSourceType::class,
+            'source_revision' => ClearableOption::class,
             'approved_at' => 'immutable_datetime',
             'revoked_at' => 'immutable_datetime',
         ];
@@ -41,13 +47,21 @@ final class PluginRelease extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * The release of the plugin for the exact copy of the package, not approved yet.
+     * The release of the plugin for the exact copy of the package staged from the source, not approved yet.
      */
-    public static function stagedFor(Plugin $plugin, PluginPackage $package, string $digest): self
-    {
+    public static function stagedFor(
+        Plugin $plugin,
+        StagePluginReleaseData $source,
+        PluginPackage $package,
+        string $digest,
+    ): self {
         $release = new self();
 
         $release->plugin_id = $plugin->id;
+        $release->source_type = $source->source;
+        $release->source_location = $source->location;
+        $release->source_revision = $source->revision;
+        $release->commit = $source->commit;
         $release->version = $package->version();
         $release->manifest_version = $package->manifestVersion();
         $release->protocol_version = $package->protocolVersion();

@@ -12,9 +12,9 @@ use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Models\User;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
-use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Publishing\PluginSkillSource;
+use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
@@ -25,6 +25,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(PluginSkillSource::class)]
 final class PluginSkillSourceTest extends EngineTestCase
 {
+    use StagesPluginReleases;
     private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
 
     private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
@@ -109,7 +110,7 @@ final class PluginSkillSourceTest extends EngineTestCase
         $working->method('checkoutOf')->willReturnCallback(fn (): Option => $this->workingCheckout);
         $this->app->instance(WorkingProjectReader::class, $working);
 
-        $release = $this->dispatch(new StagePluginReleaseCommand('code-commandments'));
+        $release = $this->stageShipped();
         $pluginId = $release->pluginId;
 
         $this->dispatch(new ApprovePluginReleaseCommand($pluginId, $release->id, $release->digest));

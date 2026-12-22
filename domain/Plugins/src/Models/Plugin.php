@@ -7,6 +7,7 @@ namespace Domain\Plugins\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Enums\PluginStatus;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginRelationApi;
@@ -60,10 +61,10 @@ final class Plugin extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Stages the exact copy of the package as a release, not approved; the same copy staged again is the same release,
-     * another copy under a version that is there already is refused.
+     * Stages the exact copy of the package from the source as a release, not approved; the same copy staged again is
+     * the same release, another copy under a version that is there already is refused.
      */
-    public function stage(PluginPackage $package, string $digest): PluginRelease
+    public function stage(StagePluginReleaseData $source, PluginPackage $package, string $digest): PluginRelease
     {
         $known = $this->releases()->where('version', $package->version())->first();
 
@@ -71,7 +72,7 @@ final class Plugin extends RootModel
             return $known->digest === $digest ? $known : throw PluginRefused::digestChanged($package->version());
         }
 
-        return PluginRelease::stagedFor($this, $package, $digest);
+        return PluginRelease::stagedFor($this, $source, $package, $digest);
     }
 
     /**

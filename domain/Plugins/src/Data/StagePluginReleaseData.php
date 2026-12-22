@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Data;
+
+use App\Engine\Data\Attributes\Trimmed;
+use App\Engine\Data\CommandData;
+use App\Engine\Options\Option;
+use Domain\Plugins\Enums\PluginSourceType;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Regex;
+
+/**
+ * Where the files of a release to stage come from: the key of a shipped package, the name of a folder in the imports
+ * folder, or an https repository with the exact commit the owner approved and the tag or branch that points at it.
+ */
+final class StagePluginReleaseData extends CommandData
+{
+    /**
+     * @param  PluginSourceType  $source
+     * @param  string  $location  the package key, the folder name or the repository address
+     * @param  Option<string>  $revision  the tag or branch of a repository; none to fetch the commit itself
+     * @param  Option<string>  $commit  the full commit of a repository
+     */
+    public function __construct(
+        public readonly PluginSourceType $source,
+        #[Trimmed]
+        #[Max(380)]
+        public readonly string $location,
+        #[Max(120), Regex('/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/')]
+        public readonly Option $revision,
+        #[Regex('/^[0-9a-f]{40}$/')]
+        public readonly Option $commit,
+    ) {}
+
+    /**
+     * The values, checked by their rules.
+     *
+     * @param  PluginSourceType  $source
+     * @param  string  $location
+     * @param  string|Option<string>|null  $revision
+     * @param  string|Option<string>|null  $commit
+     * @return static
+     */
+    public static function new(
+        PluginSourceType $source,
+        string $location,
+        string|Option|null $revision = null,
+        string|Option|null $commit = null,
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
+}
