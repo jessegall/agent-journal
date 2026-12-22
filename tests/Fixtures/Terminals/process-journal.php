@@ -6,7 +6,8 @@ declare(strict_types=1);
  * A journal answering the waiter beside a terminal chat and its process runner: it adds one line per request to the file
  * REPORT_FILE names, answers the first ask for process work with the start of PROCESS_COMMAND, with its stop as well when
  * STOP_AT_ONCE is set, gives the subagent SUBAGENT_SESSION names, and has no work to wake
- * the driver with, or answers its ask for that work with the status WAKE_STATUS names. Every secret is the-value.
+ * the driver with, or answers its ask for that work with the status WAKE_STATUS names, and answers every report of a
+ * process with the status SEGMENT_STATUS names when it is set. Every secret is the-value.
  */
 $path = parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $line = [
@@ -48,6 +49,12 @@ if ($path === '/hooks/journal/wake') {
     } else {
         usleep(250_000);
     }
+}
+
+if (getenv('SEGMENT_STATUS') !== false && str_starts_with((string) $path, '/shell-segments/')) {
+    http_response_code((int) getenv('SEGMENT_STATUS'));
+
+    return;
 }
 
 if (str_starts_with((string) $path, '/secret-values/')) {

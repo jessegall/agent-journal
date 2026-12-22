@@ -61,6 +61,36 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.pid");
     }
 
+    public function test_an_end_the_journal_refuses_for_good_is_reported_once(): void
+    {
+        $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+
+        File::ensureDirectoryExists("{$folder}/chat");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'SEGMENT_STATUS' => '401',
+        ]);
+
+        $result = Process::timeout(20)->input(self::KEY."\n")->run([
+            'sh',
+            base_path('domain/Terminals/resources/terminal/run-process.sh'),
+            $journal->address(),
+            "{$folder}/chat",
+            'process-1',
+            'exit 0',
+        ]);
+
+        $journal->stop();
+
+        $ends = $this->requestsTo($report, '/shell-segments/process-1')
+            ->filter(static fn (array $request): bool => str_contains((string) $request['body'], '"stopped"'));
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertCount(1, $ends);
+    }
+
     public function test_a_process_with_a_secret_gets_its_value_prints_its_token_and_reports_its_end_once(): void
     {
         $folder = sys_get_temp_dir().'/process-'.Str::random(8);

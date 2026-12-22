@@ -76,14 +76,28 @@ post_signal() {
     post_with_key "$1/shell-segments/$2" "$3" "$4" 'application/json'
 }
 
-# The end is reported again until the journal takes it, for some ten minutes, as it may be away for an update.
+# The end is reported again until the journal takes it, for some ten minutes, as it may be away for an update. A refusal
+# that will not pass, such as a process the journal does not know, is not tried again.
 post_end() {
-    local attempt=0
+    local attempt status
+    attempt=0
     while [ "$attempt" -lt 120 ]; do
-        ! post_signal "$@" || return 0
+        status=$(post_status "$1/shell-segments/$2" "$3" "$4")
+        case "$status" in
+            2??) return 0 ;;
+            408 | 429) ;;
+            4??) return 0 ;;
+        esac
         attempt=$((attempt + 1))
         sleep 5
     done
+}
+
+# The status code of a report, or 000 when the journal was not reached; the key reaches curl on its standard input.
+post_status() {
+    printf 'header = "Authorization: Bearer %s"\n' "$2" | curl -q --config - --silent --max-time 10 \
+        --connect-timeout 5 --max-redirs 0 --header 'Content-Type: application/json' --data-binary "$3" \
+        --output /dev/null --write-out '%{http_code}' "$1" 2> /dev/null
 }
 
 # A report that fails never stops the process; the key reaches curl on its standard input.
