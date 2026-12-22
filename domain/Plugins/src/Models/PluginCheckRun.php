@@ -8,7 +8,10 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Dto\CheckoutSnapshot;
+use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Enums\CheckTrigger;
+use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Concerns\Api\PluginCheckRunRelationApi;
 use Domain\Plugins\Resources\PluginCheckRunResource;
@@ -26,7 +29,7 @@ final class PluginCheckRun extends ChildModel
 {
     use PluginCheckRunRelationApi;
 
-    protected $attributes = ['state' => CheckRunState::Queued];
+    protected $attributes = ['state' => CheckRunState::Queued, 'trigger' => CheckTrigger::Manual, 'check_key' => ''];
 
     /**
      * @return array<string, string>
@@ -41,6 +44,7 @@ final class PluginCheckRun extends ChildModel
             'ended_at' => 'immutable_datetime',
             'findings' => 'array',
             'coverage' => 'array',
+            'trigger' => CheckTrigger::class,
         ];
     }
 
@@ -59,6 +63,29 @@ final class PluginCheckRun extends ChildModel
         $run->checkout_id = $choice->checkout_id;
         $run->actor_id = $actorId;
         $run->grant_revision = $choice->grant_revision;
+
+        $run->save();
+
+        return $run;
+    }
+
+    /**
+     * A queued run of one check of the choice's release, started by an agent's edits in the checkout, with the id the
+     * state that waits for it chose.
+     */
+    public static function scheduledFor(ProjectPlugin $choice, ScheduleAdvisoryCheckData $data, string $actorId): self
+    {
+        $run = new self();
+
+        $run->id = strtolower($data->runId);
+        $run->plugin_id = $choice->plugin_id;
+        $run->release_id = $choice->release_id;
+        $run->project_id = $choice->project_id;
+        $run->checkout_id = $choice->checkout_id;
+        $run->actor_id = $actorId;
+        $run->grant_revision = $choice->grant_revision;
+        $run->check_key = $data->checkKey;
+        $run->trigger = CheckTrigger::Edits;
 
         $run->save();
 
@@ -149,13 +176,19 @@ final class PluginCheckRun extends ChildModel
      */
     public function cancel(): bool
     {
-        return self::queryUnder(Plugin::query())->whereKey($this->id)
+        $cancelled = self::queryUnder(Plugin::query())->whereKey($this->id)
             ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])
             ->update([
                 'state' => CheckRunState::Cancelled,
                 'claim' => null,
                 'ended_at' => CarbonImmutable::now(),
             ]) === 1;
+
+        if ($cancelled) {
+            $this->raise($this->refresh()->endedEvent());
+        }
+
+        return $cancelled;
     }
 
     // ----------[ Relations ]----------
@@ -174,6 +207,29 @@ final class PluginCheckRun extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Plugin::class, 'plugin_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * That the run ended, with its outcome, its findings counted and the snapshot it read, for the actor that started
+     * it.
+     */
+    public function endedEvent(): PluginCheckEnded
+    {
+        $snapshotDigest = Option::fromValue($this->snapshot_digest);
+        $findings = count($this->findings ?? []);
+
+        return new PluginCheckEnded(
+            $this->plugin_id,
+            $this->id,
+            $this->actor_id,
+            $this->checkout_id,
+            $this->grant_revision,
+            $this->state,
+            $findings,
+            $snapshotDigest,
+        );
     }
 
     /**

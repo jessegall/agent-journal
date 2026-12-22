@@ -9,11 +9,13 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Publishing\Attributes\Publishes;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\RestoreProjectPlugin\RestoreProjectPluginCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
+use Domain\Plugins\Commands\ScheduleAdvisoryCheck\ScheduleAdvisoryCheckCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
@@ -40,6 +42,8 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Publishing\PluginSkillSource;
+use Domain\Plugins\States\PluginCheckState;
+use Domain\Plugins\States\PluginRootState;
 use Domain\Projects\ProjectsDomain;
 use Override;
 
@@ -67,8 +71,10 @@ use Override;
         UpdateProjectPluginCommand::class,
         UpdateProjectPluginAccessCommand::class,
         RestoreProjectPluginCommand::class,
+        ScheduleAdvisoryCheckCommand::class,
     ],
     extensions: [PluginSkillSource::class, RecoverPluginCheckRuns::class],
+    states: [PluginRootState::class, PluginCheckState::class],
     tools: [
         IndexPluginsTool::class,
         StartPluginCheckTool::class,
@@ -100,7 +106,7 @@ final readonly class PluginsDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [ProjectsDomain::class]);
+        return new DependencyDeclaration(required: [ProjectsDomain::class, AgentsDomain::class]);
     }
 
     #[Override]

@@ -8,10 +8,13 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Plugins\Data\RestoreProjectPluginData;
+use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\PluginStatus;
+use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginRelationApi;
 use Domain\Plugins\Resources\PluginResource;
@@ -148,6 +151,44 @@ final class Plugin extends RootModel
         $choice->restorePrevious($data);
 
         $this->cancelChecksBefore($choice);
+    }
+
+    /**
+     * Schedules one check of the release the project uses, for the actor's edits in its checkout, and cancels the run
+     * of that check the actor's earlier edits started; refused when the plugin is no longer on there with the grant
+     * the check was planned on, or its release has no such check.
+     */
+    public function scheduleCheck(ScheduleAdvisoryCheckData $data, Actor $actor): PluginCheckRun
+    {
+        $choice = $this->projectPlugins()
+            ->where('project_id', $data->projectId)
+            ->where('checkout_id', $data->checkoutId)
+            ->where('state', ProjectPluginState::On)
+            ->where('grant_revision', $data->grantRevision)
+            ->with('release')
+            ->option()
+            ->getOrCall(static fn (): never => throw PluginRefused::grantMoved($data->grantRevision));
+
+        $checks = PluginManifest::of($choice->release->manifest)->checkIds();
+
+        if (! $choice->release->isUsable() || ! in_array($data->checkKey, $checks, true)) {
+            throw PluginRefused::invalidCheck();
+        }
+
+        $earlier = $this->checkRuns()
+            ->where('project_id', $data->projectId)
+            ->where('checkout_id', $data->checkoutId)
+            ->where('check_key', $data->checkKey)
+            ->where('actor_id', $actor->actorId())
+            ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])
+            ->limit(self::STALE_CHECKS_LIMIT)
+            ->get();
+
+        foreach ($earlier as $run) {
+            $run->cancel();
+        }
+
+        return PluginCheckRun::scheduledFor($choice, $data, $actor->actorId());
     }
 
     // ----------[ Relations ]----------
