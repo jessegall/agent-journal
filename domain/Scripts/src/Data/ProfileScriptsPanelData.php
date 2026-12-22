@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Profiles\ProfilesDomain;
 use App\Engine\Data\JournalData;
 use App\Http\Data\ListPageItemData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -14,6 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * that makes one.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 final class ProfileScriptsPanelData extends JournalData
 {
     /**

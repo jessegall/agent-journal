@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -12,6 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The integrations the agents of a chat may use: those of the chat's owner, and whether the viewer may change them.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class ChatIntegrationsData extends JournalData
 {
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors;
 
-use App\Engine\Actors\Contracts\UserBelongingsSource;
+use App\Engine\Actors\Contracts\ActorBelongingsSource;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\AccountBelongings;
 
@@ -24,7 +24,7 @@ final readonly class UserBelongingsReader
      */
     public function linesOf(array $userIds): array
     {
-        $sources = $this->journal->extensions()->implementing(UserBelongingsSource::class)->make();
+        $sources = $this->journal->extensions()->implementing(ActorBelongingsSource::class)->make();
         $lines = [];
 
         foreach ([$this->accounts, ...$sources] as $source) {

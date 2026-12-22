@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\AllowAllActionsInChat;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -16,6 +18,7 @@ use Domain\Integrations\Resources\IntegrationAccountResource;
  *
  * @extends IntegrationAccountCommand<IntegrationAccountResource>
  */
+#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class AllowAllActionsInChatCommand extends IntegrationAccountCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

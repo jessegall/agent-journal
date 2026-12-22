@@ -14,7 +14,6 @@ return [
 
     // ----------[ Belongings ]----------
 
-    'belongings' => '{1} :count chat|[2,*] :count chats',
 
     // ----------[ Domain ]----------
 

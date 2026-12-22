@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
+use Domain\Chat\Support\ChatBelongings;
+use Domain\Chat\Listeners\GiveChatsToHeir;
+use App\Events\ActorLeft;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -199,6 +202,7 @@ use Override;
         AgentTextFeed::class,
         SearchMark::class,
         StartedChatMark::class,
+        ChatBelongings::class,
     ],
 )]
 final readonly class ChatDomain implements Domain, SharedPropsProvider
@@ -239,6 +243,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     public function listeners(): array
     {
         return [
+            ActorLeft::class => [GiveChatsToHeir::class],
             HookCalled::class => [MarkToolUse::class, LogAgentToolCall::class, MarkPanic::class],
             DriverRunStarted::class => [ClearAgentActivity::class],
             ShellSegmentStarted::class => [LogAgentShellSegment::class],

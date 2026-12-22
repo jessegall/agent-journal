@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
@@ -20,6 +22,7 @@ use Override;
 /**
  * The integrations of the chat's owner, as the chat's Integrations tab lists them.
  */
+#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatIntegrationsResolver implements PageResolver
 {
     public function __construct(

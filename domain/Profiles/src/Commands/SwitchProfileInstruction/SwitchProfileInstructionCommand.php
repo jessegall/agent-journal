@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\SwitchProfileInstruction;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Instructions\InstructionsDomain;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Profiles\Commands\ProfileCommand;
 use Domain\Profiles\Data\SwitchProfileInstructionData;
@@ -15,6 +17,7 @@ use Domain\Profiles\Resources\ProfileResource;
  *
  * @extends ProfileCommand<ProfileResource>
  */
+#[RequiresOptionalDomain(InstructionsDomain::class)]
 final readonly class SwitchProfileInstructionCommand extends ProfileCommand
 {
     public function __construct(

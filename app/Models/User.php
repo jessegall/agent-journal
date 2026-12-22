@@ -13,7 +13,7 @@ use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
 use App\Engine\Options\Option;
 use App\Events\UserCreated;
-use App\Events\UserDeleted;
+use App\Events\ActorLeft;
 use App\Events\UserTwoStepConfirmed;
 use App\Events\UserUpdated;
 use Carbon\CarbonImmutable;
@@ -215,7 +215,7 @@ final class User extends Auth\User implements Actor, EventRaiser
 
         $this->delete();
 
-        $this->raise(new UserDeleted($this->actorId(), $owner->actorId()));
+        $this->raise(new ActorLeft($this->actorId(), $owner->actorId()));
     }
 
     /**

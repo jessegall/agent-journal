@@ -13,7 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
-use App\Events\UserDeleted;
+use App\Events\ActorLeft;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -190,7 +190,7 @@ final readonly class TasksDomain implements Domain
             TaskEnded::class => [WithdrawTaskNotice::class, TellHolderOfNextTask::class],
             TaskHolderChanged::class => [WithdrawTaskNotice::class, TellWorkerOfComments::class],
             TaskLogCreated::class => [TellWorkerOfComments::class],
-            UserDeleted::class => [ReleaseTasksOfDeletedHolder::class],
+            ActorLeft::class => [ReleaseTasksOfDeletedHolder::class],
         ];
     }
 

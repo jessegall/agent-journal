@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
@@ -13,6 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One integration of a chat's owner as the chat's Integrations tab shows it.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class ChatIntegrationData extends JournalData
 {
     /**

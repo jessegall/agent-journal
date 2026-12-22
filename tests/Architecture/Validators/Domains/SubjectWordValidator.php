@@ -22,7 +22,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * Finds a class of a domain that names the subject of another domain it does not require: in the name of the class or
  * of a method, property, parameter or variable. A domain that is only optional opens its words to the classes marked
- * with RequiresOptionalDomain for it. What a domain requires counts with all that domain requires in turn.
+ * with RequiresOptionalDomain for it, and to the domain's own class, which declares it and registers its parts. What a
+ * domain requires counts with all that domain requires in turn.
  *
  * @phpstan-type NameFact array{name: string, place: string}
  * @phpstan-type ClassFact array{domain: string, class: string, isDomain: bool, required: list<string>,
@@ -161,6 +162,10 @@ final readonly class SubjectWordValidator extends CodeValidator
 
             foreach (self::foreignNamesOf($class, $allowed) as $owner => $named) {
                 $isOptional = in_array($owner, $optionalOfDomain, true);
+
+                if ($isOptional && $class['isDomain']) {
+                    continue;
+                }
 
                 $findings[] = $isOptional
                     ? self::unmarkedFindingFor($class, $owner, $named)

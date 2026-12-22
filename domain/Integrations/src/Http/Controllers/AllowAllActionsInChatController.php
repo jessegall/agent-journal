@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use App\Engine\Bus\CommandBus;
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class AllowAllActionsInChatController
 {
     public function __construct(

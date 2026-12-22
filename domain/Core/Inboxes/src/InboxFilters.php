@@ -35,6 +35,17 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * The inboxes the actors own, the newest first.
+     *
+     * @param  list<string>  $actorIds
+     * @return self
+     */
+    public static function ownedBy(array $actorIds): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->ownedBy($actorIds));
+    }
+
+    /**
      * The inboxes the actor may see, the newest first: those it is a member of, and every one for the owner of the
      * journal.
      */

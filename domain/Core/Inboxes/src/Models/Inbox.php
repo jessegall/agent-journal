@@ -624,6 +624,18 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
+     * Limits the query to the inboxes the actors own.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function ownedBy(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('owner_actor_id', $actorIds);
+    }
+
+    /**
      * Limits the query to the inboxes the actor is a member of.
      *
      * @param  Builder<self>  $query

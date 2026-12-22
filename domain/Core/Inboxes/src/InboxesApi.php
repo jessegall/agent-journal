@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes;
 
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -291,6 +292,15 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
         $command = new CreateMessageCommand($inboxId, CreateMessageData::new($body), writtenAt: $writtenAt);
 
         return MessageHeaderData::from($this->commands->dispatch($command));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addMember(string $inboxId, string $memberId): void
+    {
+        $this->commands->dispatch(new AddInboxMemberCommand($inboxId, $memberId));
     }
 
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Events\UserDeleted;
+use App\Events\ActorLeft;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
@@ -21,10 +21,10 @@ final readonly class ReleaseTasksOfDeletedHolder
     /**
      * Takes them away from who was deleted.
      */
-    public function handle(AgentDeleted|UserDeleted $deleted): void
+    public function handle(AgentDeleted|ActorLeft $deleted): void
     {
-        if ($deleted instanceof UserDeleted) {
-            $this->commands->dispatch(new ReleaseTasksCommand($deleted->userId));
+        if ($deleted instanceof ActorLeft) {
+            $this->commands->dispatch(new ReleaseTasksCommand($deleted->actorId));
 
             return;
         }

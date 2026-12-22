@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Dto;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use App\Engine\Data\JournalDto;
 use Domain\Scripts\Attributes\Help;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -11,6 +13,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 /**
  * What a script gives REDIRECT Chat: the chat to open.
  */
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class ChatPageInput extends JournalDto
 {
     public function __construct(

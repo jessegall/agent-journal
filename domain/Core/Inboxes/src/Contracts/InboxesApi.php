@@ -185,6 +185,11 @@ interface InboxesApi extends ResourceApi
     public function sendWritten(string $inboxId, string $body, Option $writtenAt): MessageHeader;
 
     /**
+     * Adds the actor to the inbox as a member with full access.
+     */
+    public function addMember(string $inboxId, string $memberId): void;
+
+    /**
      * Gives a message the acting actor's reaction.
      */
     public function addReaction(string $inboxId, string $messageId, Reaction $reaction): MessageHeader;
