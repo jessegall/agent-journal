@@ -133,6 +133,20 @@ final readonly class RecordCardRegistry
     }
 
     /**
+     * The event groups after which a card of one of the records is read again: only those of the records' types.
+     *
+     * @param  list<RecordReference>  $records
+     * @return list<class-string>
+     */
+    public function eventGroupsOf(array $records): array
+    {
+        $types = array_unique(array_map(static fn (RecordReference $record): string => $record->type, $records));
+        $cards = array_intersect_key($this->cards, array_flip($types));
+
+        return $cards === [] ? [] : $this->reloadSignals->signalsOf(...array_column($cards, 'name'));
+    }
+
+    /**
      * What the card of the record's type says about itself; none for a type without a card.
      *
      * @param  RecordReference  $record

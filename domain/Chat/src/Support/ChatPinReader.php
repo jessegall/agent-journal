@@ -7,6 +7,7 @@ namespace Domain\Chat\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\ChatPinData;
 use Domain\Chat\Dto\PinDestination;
 use Domain\Chat\Models\ChatPin;
@@ -33,6 +34,24 @@ final readonly class ChatPinReader
     public function pinsIn(string $inboxId): array
     {
         return $this->itemsOf($inboxId, ChatPin::query()->inInbox($inboxId)->lastPinnedFirst()->get());
+    }
+
+    /**
+     * The records the chat's pins open, so a page reloads its pins only after changes of those records' types.
+     *
+     * @return list<RecordReference>
+     */
+    public function pinnedRecordsIn(string $inboxId): array
+    {
+        $records = [];
+
+        foreach (ChatPin::query()->inInbox($inboxId)->get() as $pin) {
+            foreach ($pin->opened()->reference() as $record) {
+                $records[] = $record;
+            }
+        }
+
+        return $records;
     }
 
     /**

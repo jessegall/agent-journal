@@ -110,7 +110,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         get => DataResolver::liveReadOf($this->pinsResolver->resolve(...), [
             ChatPinEvent::class,
             MessageContentEvent::class,
-            ...$this->recordCards->eventGroups(),
+            ...$this->recordCards->eventGroupsOf($this->pinsResolver->pinnedRecords()),
         ]);
     }
 

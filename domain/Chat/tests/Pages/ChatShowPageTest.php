@@ -537,7 +537,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringContainsString('.ProcessEvent', $listeners);
     }
 
-    public function test_the_pins_reload_when_a_message_s_words_change_and_not_on_every_message(): void
+    public function test_pins_with_no_record_reload_when_a_message_s_words_change_and_not_on_other_changes(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
@@ -548,6 +548,8 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringContainsString('.MessageContentEvent', $listeners);
         $this->assertStringContainsString('.ChatPinEvent', $listeners);
         $this->assertStringNotContainsString('.MessageEvent"', $listeners);
+        $this->assertStringNotContainsString('.ProcessEvent', $listeners);
+        $this->assertStringNotContainsString('.TaskEvent', $listeners);
     }
 
     public function test_someone_removed_from_a_chat_no_longer_reads_it_at_its_address(): void
