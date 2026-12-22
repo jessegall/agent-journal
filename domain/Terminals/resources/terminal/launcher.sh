@@ -733,6 +733,7 @@ make_copy_folder() {
     copy="$parent/$(basename "$JOURNAL_PROJECT_ROOT")"
     mkdir -p "$parent" || return 1
     git -C "$JOURNAL_PROJECT_ROOT" worktree add --detach "$copy" HEAD > /dev/null 2>&1 || return 1
+    copy_agent_guides "$JOURNAL_PROJECT_ROOT" "$copy"
     printf '%s\n' "$copy"
 }
 

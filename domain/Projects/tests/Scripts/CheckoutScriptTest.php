@@ -79,6 +79,23 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::BRANCH, $branches);
     }
 
+    public function test_a_worktree_gets_the_instructions_and_skills_for_agents_that_git_leaves_out(): void
+    {
+        File::put("{$this->root}/project/.git/info/exclude", "AGENTS.md\n/.claude\n");
+        File::put("{$this->root}/project/AGENTS.md", "the guidelines\n");
+        File::put("{$this->root}/project/NOTES.md", "the user's own work\n");
+        File::ensureDirectoryExists("{$this->root}/project/.claude/skills/memory");
+        File::put("{$this->root}/project/.claude/skills/memory/SKILL.md", "a skill\n");
+        File::put("{$this->root}/project/.claude/settings.local.json", "{}\n");
+
+        $this->runScript('worktree', self::LOCK_REASON)->throw();
+
+        $this->assertSame("the guidelines\n", File::get("{$this->root}/tree/AGENTS.md"));
+        $this->assertFileExists("{$this->root}/tree/.claude/skills/memory/SKILL.md");
+        $this->assertFileDoesNotExist("{$this->root}/tree/.claude/settings.local.json");
+        $this->assertFileDoesNotExist("{$this->root}/tree/NOTES.md");
+    }
+
     public function test_a_separate_copy_starts_from_the_branch_the_project_stands_on(): void
     {
         $this->git(['checkout', '-q', '-b', 'version-6']);

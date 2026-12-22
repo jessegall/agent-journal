@@ -76,6 +76,34 @@ make_copy() {
         git -C "$COPY" checkout --quiet -b "$(free_branch)"
         git -C "$COPY" update-ref "$COPY_START" HEAD
     fi
+    copy_agent_guides "$SOURCE" "$COPY"
+}
+
+# The project's instructions and skills for agents that git leaves out (AGENTS.md that CLAUDE.md names, and the folders
+# .claude, .agents and .codex), but not the worktrees, the local approvals or locks of this computer; a worktree or copy
+# lacks them otherwise, and its agent would work without the user's instructions.
+copy_agent_guides() {
+    local item
+    for item in AGENTS.md CLAUDE.md CLAUDE.local.md .agents .codex; do
+        copy_missing "$1" "$item" "$2"
+    done
+    [ -d "$1/.claude" ] || return 0
+    mkdir -p "$2/.claude"
+    for item in "$1"/.claude/*; do
+        case "${item##*/}" in
+            worktrees | settings.local.json | *.lock) ;;
+            *) copy_missing "$1" ".claude/${item##*/}" "$2" ;;
+        esac
+    done
+    return 0
+}
+
+# Copies a file or folder of the project that git ignores to where none stands yet; one git does not ignore is the user's
+# own work, which an agent could commit.
+copy_missing() {
+    if [ -e "$1/$2" ] && [ ! -e "$3/$2" ] && git -C "$1" check-ignore -q "$2"; then
+        cp -R "$1/$2" "$3/$2"
+    fi
 }
 
 # A worktree of the repository in the empty SOURCE on BRANCH at BASE, locked so no prune removes it; one added before
@@ -89,6 +117,7 @@ add_worktree() {
         git --git-dir="$COMMON" worktree add --quiet \
             --lock --reason "$LOCK_REASON" -b "$BRANCH" "$SOURCE" "$BASE" || exit 5
     fi
+    copy_agent_guides "$(dirname "$COMMON")" "$SOURCE"
     verify_worktree
 }
 

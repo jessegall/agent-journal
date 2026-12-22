@@ -14,13 +14,21 @@ cd "$JOURNAL_PROJECT_ROOT" || exit 1
 git init -q
 git config user.email ada@example.com
 git config user.name Ada
-git commit -q --allow-empty -m start
+printf 'AGENTS.md\n/.claude\n' > .gitignore
+git add .gitignore
+git commit -q -m start
+printf 'the guidelines\n' > AGENTS.md
+mkdir -p .claude/skills/memory .claude/worktrees/other
+printf 'a skill\n' > .claude/skills/memory/SKILL.md
+printf '{}\n' > .claude/settings.local.json
 
 . "$2/domain/Terminals/resources/terminal/lib/headless.sh"
 
 JOURNAL_PROJECT_ROOT=$(prepare_subagent_folder "$SUBAGENT_BRANCH") || exit 1
 cd "$JOURNAL_PROJECT_ROOT" || exit 1
 printf 'on %s\n' "$(git branch --show-current)"
+[ -f AGENTS.md ] && [ -f .claude/skills/memory/SKILL.md ] && echo 'guides copied'
+[ -e .claude/worktrees ] || [ -e .claude/settings.local.json ] && echo 'local files copied'
 case "$3" in
     'a file') echo work > work.txt ;;
     'a commit') git commit -q --allow-empty -m work ;;

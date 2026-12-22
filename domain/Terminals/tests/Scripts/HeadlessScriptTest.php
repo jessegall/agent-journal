@@ -96,9 +96,9 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertSame("{\"session\":\"run9\"} token= parent=known\n", File::get("{$folder}/result"));
     }
 
-    #[TestWith(['nothing', ['on journal/ada-1', 'again on journal/ada-1']])]
-    #[TestWith(['a file', ['on journal/ada-1', 'copy kept', 'branch kept', 'again on journal/ada-1']])]
-    #[TestWith(['a commit', ['on journal/ada-1', 'copy kept', 'branch kept', 'again on journal/ada-1']])]
+    #[TestWith(['nothing', ['on journal/ada-1', 'guides copied', 'again on journal/ada-1']])]
+    #[TestWith(['a file', ['on journal/ada-1', 'guides copied', 'copy kept', 'branch kept', 'again on journal/ada-1']])]
+    #[TestWith(['a commit', ['on journal/ada-1', 'guides copied', 'copy kept', 'branch kept', 'again on journal/ada-1']])]
     /**
      * @param  list<string>  $expected
      */
