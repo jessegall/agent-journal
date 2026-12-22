@@ -1,3 +1,26 @@
+export type CheckRunState = 'queued' | 'running' | 'passed' | 'findings' | 'incomplete' | 'failed' | 'cancelled';
+export type PluginCheckRunResource = {
+readonly id: string,
+readonly pluginId: string,
+readonly releaseId: string,
+readonly projectId: string,
+readonly checkoutId: string,
+readonly actorId: string,
+readonly grantRevision: number,
+readonly state: CheckRunState,
+readonly claim: string | null,
+readonly claimedUntil: undefined | null,
+readonly snapshotFolder: string | null,
+readonly snapshotDigest: string | null,
+readonly head: string | null,
+readonly findings: Record<string | number, any> | null,
+readonly coverage: Record<string | number, any> | null,
+readonly reason: string | null,
+readonly endedAt: undefined | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: PluginResource | null,
+};
 export type PluginReleaseResource = {
 readonly id: string,
 readonly pluginId: string,
@@ -38,3 +61,4 @@ readonly updatedAt: string,
 readonly root: PluginResource | null,
 };
 export type ProjectPluginState = 'off' | 'on';
+export type SnapshotResult = 'captured' | 'changing' | 'unsupported-source' | 'unavailable';

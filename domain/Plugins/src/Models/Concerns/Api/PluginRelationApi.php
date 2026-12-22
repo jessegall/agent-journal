@@ -14,4 +14,5 @@ trait PluginRelationApi
 {
     use PluginReleasesApi;
     use PluginProjectPluginsApi;
+    use PluginCheckRunsApi;
 }

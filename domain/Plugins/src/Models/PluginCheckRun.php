@@ -10,6 +10,7 @@ use Carbon\CarbonImmutable;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Models\Concerns\Api\PluginCheckRunRelationApi;
 use Domain\Plugins\Resources\PluginCheckRunResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,6 +24,8 @@ use Override;
 #[Table('plugin_check_runs')]
 final class PluginCheckRun extends ChildModel
 {
+    use PluginCheckRunRelationApi;
+
     protected $attributes = ['state' => CheckRunState::Queued];
 
     /**
