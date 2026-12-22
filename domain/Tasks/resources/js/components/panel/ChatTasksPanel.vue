@@ -26,10 +26,10 @@ defineOptions({
 
 // ----------[ Computed ]----------
 
-const isAlone = computed(() => Boolean(props.currentTask) && props.items?.length === 0);
+const isAlone = computed(() => Boolean(props.currentTask) && props.items?.items.length === 0);
 
 const endedNotice = computed(() => {
-    const hasAllEnded = props.items?.every(({ group }) => group?.isFolded === true);
+    const hasAllEnded = props.items?.items.every(({ group }) => group?.isFolded === true);
 
     return hasAllEnded && !props.currentTask ? props.panel.endedNotice : null;
 });
@@ -40,7 +40,7 @@ const endedNotice = computed(() => {
         <CurrentTaskCard :task="currentTask" />
     </template>
     <template v-if="!isAlone">
-        <LoadedList v-slot="{ items: loaded }" :items="items" :empty="panel.emptyNotice">
+        <LoadedList v-slot="{ items: loaded }" :items="items?.items" :empty="panel.emptyNotice">
             <template v-if="endedNotice">
                 <EmptyState
                     density="panel"
@@ -49,7 +49,7 @@ const endedNotice = computed(() => {
                     :text="endedNotice.text"
                 />
             </template>
-            <PanelList :items="loaded" />
+            <PanelList :items="loaded" :older-counts="items?.olderCounts ?? {}" />
         </LoadedList>
     </template>
 </template>

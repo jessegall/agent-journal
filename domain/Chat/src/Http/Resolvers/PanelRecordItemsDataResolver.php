@@ -10,20 +10,21 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PanelItemData;
+use App\Http\Data\PanelListData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Support\PanelListReader;
 use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Contracts\ChatRecordSource;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\PanelItemSourceRegistry;
 use Domain\Chat\Support\RecordPanelRegistry;
-use Illuminate\Support\Collection;
 use Override;
 
 /**
  * The records the open tab of a chat lists, each opening in the panel.
  *
- * @implements PageResolver<list<PanelItemData>>
+ * @implements PageResolver<PanelListData>
  */
 final readonly class PanelRecordItemsDataResolver implements PageResolver
 {
@@ -32,21 +33,23 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
         private RecordPanelRegistry $panels,
         private PanelItemSourceRegistry $sources,
         private Journal $journal,
+        private PanelListReader $lists,
     ) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function resolve(): array
+    public function resolve(): PanelListData
     {
         $routeName = $this->chat->routeName();
+        $items = $this->panels->listPageOfRoute($routeName)->map($this->itemsOfPage(...))->getOrElse([]);
 
-        return $this->panels->listPageOfRoute($routeName)->map($this->itemsOfPage(...))->getOrElse([]);
+        return $this->lists->listOf($items);
     }
 
     /**
-     * The records of the tab as items that open in the panel, group by group.
+     * The records of the tab as items that open in the panel.
      *
      * @param  class-string  $page
      * @return list<PanelItemData>
@@ -64,9 +67,7 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
             }
         }
 
-        return new Collection($items)->sortBy(
-            static fn (PanelItemData $item): int => $item->groupPosition(),
-        )->values()->all();
+        return $items;
     }
 
     /**

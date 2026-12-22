@@ -110,6 +110,14 @@ class PanelItemData extends ListPageItemData
     }
 
     /**
+     * The key of the group it stands in, which is empty in a list without groups.
+     */
+    public function groupKey(): string
+    {
+        return $this->group->map(static fn (ListItemGroupData $group): string => $group->key)->getOrElse('');
+    }
+
+    /**
      * Where its group stands among the groups of the list; an item in no group stands first.
      */
     public function groupPosition(): int

@@ -1623,6 +1623,11 @@ readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
 };
+export type PanelListData = {
+readonly items: PanelItemData[],
+readonly olderCounts: Record<string, number>,
+readonly pager: ListPagePagerData | null,
+};
 export type PasswordSetupPage = {
 passwordLabel?: string,
 passwordHint?: string,
