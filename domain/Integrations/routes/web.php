@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 use App\Http\Middleware\SensitiveRoute;
+use Domain\Integrations\Http\Controllers\AllowAllActionsInChatController;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
@@ -17,6 +18,7 @@ use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Http\Controllers\ShowPushCredentialsController;
 use Domain\Integrations\Http\Controllers\StartRemoteSignInController;
+use Domain\Integrations\Http\Controllers\StopAllowingAllActionsInChatController;
 use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
 use Domain\Integrations\Http\Controllers\StoreServiceSignInController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
@@ -110,3 +112,9 @@ Route::post('/actions/RenewConnectCodeCommand/{target}', RenewConnectCodeControl
     ->missing(static fn () => throw new NotFoundHttpException());
 Route::post('/actions/DeleteIntegrationAccountCommand/{target}', DeleteIntegrationAccountController::class)
     ->missing(static fn () => throw new NotFoundHttpException());
+
+// The owner of a chat lets its agents do everything with one of their integrations, or makes them ask again.
+Route::post('/chats/{inbox}/integrations/{integration}/allow-all', AllowAllActionsInChatController::class)
+    ->name('chats.integrations.allow');
+Route::post('/chats/{inbox}/integrations/{integration}/ask-owner', StopAllowingAllActionsInChatController::class)
+    ->name('chats.integrations.stop');

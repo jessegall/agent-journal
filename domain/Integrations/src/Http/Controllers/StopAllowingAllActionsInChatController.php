@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Controllers;
+
+use App\Engine\Bus\CommandBus;
+use Domain\Integrations\Commands\StopAllowingAllActionsInChat\StopAllowingAllActionsInChatCommand;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
+
+final readonly class StopAllowingAllActionsInChatController
+{
+    public function __construct(
+        private CommandBus $commands,
+        private Redirector $redirect,
+    ) {}
+
+    /**
+     * Makes the chat's agents ask the owner again, and goes back to the tab.
+     */
+    public function __invoke(string $inbox, string $integration): RedirectResponse
+    {
+        $this->commands->dispatch(new StopAllowingAllActionsInChatCommand($integration, $inbox));
+
+        return $this->redirect->route('chats.integrations', ['inbox' => $inbox]);
+    }
+}

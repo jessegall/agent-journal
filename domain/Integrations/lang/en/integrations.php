@@ -88,6 +88,22 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.exports.card_body.request' => 'Request',
+    'frontend.chat_panel.owner' => 'Owner',
+    'frontend.chat_panel.you' => 'You',
+    'frontend.chat_panel.read_only' => 'Read only',
+    'frontend.chat_panel.allow_all' => 'Allow all',
+    'frontend.chat_panel.owner_only' => 'Owner only',
+    'frontend.chat_panel.built_in' => 'Built in',
+    'frontend.chat_panel.reads' => 'Reads :count',
+    'frontend.chat_panel.at_once' => 'At once',
+    'frontend.chat_panel.changes' => 'Changes :count',
+    'frontend.chat_panel.ask_owner' => 'Ask owner',
+    'frontend.chat_panel.allowed' => 'Allowed',
+    'frontend.chat_panel.sign_in' => 'Sign in',
+    'frontend.chat_panel.manage' => 'Manage integrations',
+    'frontend.chat_panel.empty.title' => 'No integrations',
+    'frontend.chat_panel.empty.text' => 'Connect one to let agents use it.',
+    'frontend.chat_panel.empty.action' => 'Open Integrations',
 
     // ----------[ Change Message ]----------
 
@@ -224,6 +240,10 @@ return [
     'mcp.tools.read_action.description' => 'Gives the JSON schema of what one action takes. Read it before you call the action.',
     'mcp.tools.read_change.change.description' => 'The id integration_actions_call gave.',
     'mcp.tools.read_change.description' => 'Says how far a change you prepared is, with the answer of the service once it was sent. Unknown means it may have been done: check that at the service before you prepare it again.',
+
+    // ----------[ Chat Panel ]----------
+
+    'chat_panel.label' => 'Integrations',
 
     // ----------[ Navigation ]----------
 

@@ -150,6 +150,20 @@ interface InboxesApi extends ResourceApi
     public function ownersOfChatsWith(Actor $actor): array;
 
     /**
+     * The ids of the chats the actor is in.
+     *
+     * @return list<string>
+     */
+    public function chatIdsWith(Actor $actor): array;
+
+    /**
+     * The person the chat is for; none for a chat nobody owns.
+     *
+     * @return Option<string>
+     */
+    public function ownerOf(string $inboxId): Option;
+
+    /**
      * Writes a message of the acting actor under the key its browser gave it: once, however often it is sent, and with
      * the words of a newer version when the browser sends one; an older copy that arrives late changes nothing.
      *

@@ -240,6 +240,24 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
+    public function ownerOf(string $inboxId): Option
+    {
+        return Option::fromValue(Inbox::query()->whereKey($inboxId)->value('owner_actor_id'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function chatIdsWith(Actor $actor): array
+    {
+        return Inbox::query()->withMember($actor)->pluck('id')->values()->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function ownersOfChatsWith(Actor $actor): array
     {
         return Inbox::query()->withMember($actor)

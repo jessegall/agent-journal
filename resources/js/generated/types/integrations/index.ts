@@ -1,5 +1,6 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, SetupStepLayoutData, PageActionData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
-import { RecordCardStatus, RecordCardValueData } from '../chat';
+import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, BreadcrumbData, SetupStepLayoutData, NextStepData, SetupHeaderData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
+import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { AgentStartsData } from '../agents';
 export type AccountTokenDialog = {
 tokenForm?: IntegrationTokenFormData,
 dialogTitle: string,
@@ -46,6 +47,43 @@ export type BranchPickerData = {
 label: string,
 searchLabel: string,
 readonly branches: RepositoryBranchData[],
+};
+export type ChatIntegrationData = {
+readonly key: string,
+readonly name: string,
+readonly state: string,
+readonly needsSignIn: boolean,
+readonly isBuiltIn: boolean,
+readonly reads: number,
+readonly changes: number,
+readonly allowsAll: boolean,
+readonly href: string,
+readonly switch: PageActionData | null,
+};
+export type ChatIntegrationsData = {
+readonly ownerName: string,
+readonly isOwner: boolean,
+readonly items: ChatIntegrationData[],
+readonly manageHref: string,
+};
+export type ChatIntegrationsPage = {
+integrations?: ChatIntegrationsData,
+chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+agentStarts?: AgentStartsData | null,
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
+agentMessageStates: AgentMessageStateData[],
+subagentStates: SubagentStateData[],
+agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
+dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
+conversation?: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type CloneAttempt = {
 readonly containerName: string,

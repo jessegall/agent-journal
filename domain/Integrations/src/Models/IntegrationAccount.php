@@ -91,6 +91,7 @@ use Override;
  * @property ClearableOption<string> $connection_hash
  * @property ClearableOption<string> $reads_hash
  * @property string $owner_actor_id
+ * @property list<string> $allowed_chats
  * @property int $version
  * @property ClearableOption<string> $name
  * @property ClearableOption<IntegrationDefinitionData> $definition
@@ -198,6 +199,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
             'reads_hash' => ClearableOption::class,
             'name' => ClearableOption::class,
             'definition' => ClearableOption::asCast(IntegrationDefinitionData::class),
+            'allowed_chats' => 'array',
         ];
     }
 
@@ -326,6 +328,44 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->raise(new IntegrationAccountReviewed($this->id, $this->number, $this->actor_id));
 
         return $unused;
+    }
+
+    /**
+     * Lets the agents of the chat do everything with the account without asking each time; only the owner may.
+     */
+    public function allowAllIn(string $inboxId, Actor $actor): void
+    {
+        $this->assertHeldBy($this->owner_actor_id, $actor);
+
+        $this->allowed_chats = array_values(array_unique([...$this->allowed_chats, $inboxId]));
+
+        $this->save();
+
+        $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
+    }
+
+    /**
+     * Makes the agents of the chat ask the owner again before anything that does more than read; only the owner may.
+     */
+    public function stopAllowingAllIn(string $inboxId, Actor $actor): void
+    {
+        $this->assertHeldBy($this->owner_actor_id, $actor);
+
+        $this->allowed_chats = array_values(array_diff($this->allowed_chats, [$inboxId]));
+
+        $this->save();
+
+        $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
+    }
+
+    /**
+     * Whether the agents of one of the chats may do everything with the account without asking.
+     *
+     * @param  list<string>  $inboxIds
+     */
+    public function allowsAllIn(array $inboxIds): bool
+    {
+        return array_intersect($this->allowed_chats, $inboxIds) !== [];
     }
 
     /**
@@ -648,6 +688,19 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     {
         return array_map(
             fn (IntegrationActionData $action): OfferedAction => $this->offerOf($action, needsApproval: false),
+            $this->describedDefinition()->actions,
+        );
+    }
+
+    /**
+     * Every action of the described service with nothing to ask: the owner allowed all of it in a chat of the agent.
+     *
+     * @return list<OfferedAction>
+     */
+    public function offersAllowedOutright(): array
+    {
+        return array_map(
+            fn (IntegrationActionData $action): OfferedAction => $this->offerOf($action, false)->withoutApproval(),
             $this->describedDefinition()->actions,
         );
     }

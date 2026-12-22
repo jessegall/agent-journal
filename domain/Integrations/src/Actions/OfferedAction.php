@@ -37,6 +37,22 @@ final class OfferedAction extends JournalDto
     ) {}
 
     /**
+     * The same action with nothing to ask: its owner allowed all of it where the agent works.
+     */
+    public function withoutApproval(): self
+    {
+        return new self(
+            $this->accountId,
+            $this->service,
+            $this->definition,
+            $this->action,
+            $this->signInReference,
+            $this->signInOwner,
+            needsApproval: false,
+        );
+    }
+
+    /**
      * The name agents and profiles know the action by.
      */
     public function reference(): string

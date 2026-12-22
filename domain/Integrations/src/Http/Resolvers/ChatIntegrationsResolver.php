@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Resolvers;
+
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
+use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Integrations\Data\ChatIntegrationData;
+use Domain\Integrations\Data\ChatIntegrationsData;
+use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Models\IntegrationAccount;
+use Override;
+
+/**
+ * The integrations of the chat's owner, as the chat's Integrations tab lists them.
+ */
+final readonly class ChatIntegrationsResolver implements PageResolver
+{
+    public function __construct(
+        private ChatRequest $request,
+        private InboxesApi $inboxes,
+        private ActorResolver $actors,
+        private CurrentActor $current,
+    ) {}
+
+    /**
+     * The owner's accounts, the described ones with their switch; nothing for a chat nobody owns.
+     */
+    #[Override]
+    public function resolve(): ChatIntegrationsData
+    {
+        $chatId = $this->request->record()->id;
+        $ownerId = $this->inboxes->ownerOf($chatId)->getOrElse('');
+        $accounts = $ownerId === ''
+            ? collect()
+            : IntegrationAccount::query()->where('owner_actor_id', $ownerId)->orderBy('number')->get();
+
+        return new ChatIntegrationsData(
+            ownerName: $ownerId === '' ? '' : $this->actors->actorOf($ownerId)->name(),
+            isOwner: $ownerId !== '' && $ownerId === $this->current->actor()->actorId(),
+            items: $accounts->map(fn (IntegrationAccount $account): ChatIntegrationData => $this->itemOf(
+                $account,
+                $chatId,
+                $ownerId === $this->current->actor()->actorId(),
+            ))->values()->all(),
+            manageHref: route('integrations.index'),
+        );
+    }
+
+    /**
+     * The account as a row, with how many of its actions read and how many do more.
+     */
+    private function itemOf(IntegrationAccount $account, string $chatId, bool $isOwner): ChatIntegrationData
+    {
+        $allowsAll = $account->allowsAllIn([$chatId]);
+        $actions = $account->definition->map(static fn ($definition): array => $definition->actions)->getOrElse([]);
+        $reads = count(array_filter($actions, static fn ($action): bool => $action->isRead));
+
+        return new ChatIntegrationData(
+            key: $account->id,
+            name: $account->service_name,
+            state: $account->readiness()->label(),
+            needsSignIn: $account->status->isNot(IntegrationAccountStatus::Connected),
+            isBuiltIn: $account->definition->isEmpty(),
+            reads: $reads,
+            changes: count($actions) - $reads,
+            allowsAll: $allowsAll,
+            href: route('integrations.show', ['integration' => $account->id]),
+            switch: Option::when(
+                $account->definition->isDefined(),
+                self::switchOf($account, $chatId, $allowsAll, $isOwner),
+            ),
+        );
+    }
+
+    /**
+     * The action the switch takes; for anyone but the owner it stays, held back with the reason.
+     */
+    private static function switchOf(IntegrationAccount $account, string $chatId, bool $allowsAll, bool $isOwner): PageActionData
+    {
+        $route = $allowsAll ? 'chats.integrations.stop' : 'chats.integrations.allow';
+        $href = route($route, ['inbox' => $chatId, 'integration' => $account->id]);
+        $action = PageActionData::post(__('integrations.frontend.chat_panel.allow_all'), $href, ['integrations']);
+
+        return $isOwner ? $action : $action->withDisabledReason(__('integrations.frontend.chat_panel.owner_only'));
+    }
+}

@@ -16,6 +16,8 @@ import ChooseGithubAccountSetupController from './ChooseGithubAccountSetupContro
 import ChooseGithubRepositorySetupController from './ChooseGithubRepositorySetupController'
 import RenewConnectCodeController from './RenewConnectCodeController'
 import DeleteIntegrationAccountController from './DeleteIntegrationAccountController'
+import AllowAllActionsInChatController from './AllowAllActionsInChatController'
+import StopAllowingAllActionsInChatController from './StopAllowingAllActionsInChatController'
 
 const Controllers = {
     ShowConnectScriptController: Object.assign(ShowConnectScriptController, ShowConnectScriptController),
@@ -36,6 +38,8 @@ const Controllers = {
     ChooseGithubRepositorySetupController: Object.assign(ChooseGithubRepositorySetupController, ChooseGithubRepositorySetupController),
     RenewConnectCodeController: Object.assign(RenewConnectCodeController, RenewConnectCodeController),
     DeleteIntegrationAccountController: Object.assign(DeleteIntegrationAccountController, DeleteIntegrationAccountController),
+    AllowAllActionsInChatController: Object.assign(AllowAllActionsInChatController, AllowAllActionsInChatController),
+    StopAllowingAllActionsInChatController: Object.assign(StopAllowingAllActionsInChatController, StopAllowingAllActionsInChatController),
 }
 
 export default Controllers

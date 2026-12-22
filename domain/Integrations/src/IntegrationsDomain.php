@@ -16,6 +16,7 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ReadActionsGrant;
+use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
 use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
@@ -32,6 +33,7 @@ use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
+use Domain\Integrations\Commands\StopAllowingAllActionsInChat\StopAllowingAllActionsInChatCommand;
 use Domain\Integrations\Commands\UpdateDescribedAccount\UpdateDescribedAccountCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
@@ -41,6 +43,7 @@ use Domain\Integrations\Http\IntegrationChangeCard;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
+use Domain\Integrations\Http\Pages\ChatIntegrationsPage;
 use Domain\Integrations\Http\Pages\IntegrationChangePage;
 use Domain\Integrations\Http\Pages\IntegrationListPage;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
@@ -83,6 +86,8 @@ use Override;
         'integration_change' => IntegrationChange::class,
     ],
     commands: [
+        AllowAllActionsInChatCommand::class,
+        StopAllowingAllActionsInChatCommand::class,
         CreateIntegrationAccountCommand::class,
         UpdateIntegrationAccountCommand::class,
         RenewConnectCodeCommand::class,
@@ -117,6 +122,7 @@ use Override;
     ],
     pages: [
         IntegrationsIndexPage::class,
+        ChatIntegrationsPage::class,
         IntegrationListPage::class,
         IntegrationShowPage::class,
         IntegrationChangePage::class,

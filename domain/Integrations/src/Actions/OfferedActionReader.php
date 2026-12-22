@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatOwnerAccounts;
@@ -30,6 +31,7 @@ final readonly class OfferedActionReader
         private ProfilesApi $profiles,
         private ChatOwnerAccounts $ownerAccounts,
         private ActorResolver $actors,
+        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -50,8 +52,13 @@ final readonly class OfferedActionReader
             }
         }
 
-        foreach ($this->ownerAccounts->usableBy($this->actors->actorOf($actorId)) as $account) {
-            foreach ($account->offersToHelpers() as $offer) {
+        $agent = $this->actors->actorOf($actorId);
+        $chatIds = $this->inboxes->chatIdsWith($agent);
+
+        foreach ($this->ownerAccounts->usableBy($agent) as $account) {
+            $helped = $account->allowsAllIn($chatIds) ? $account->offersAllowedOutright() : $account->offersToHelpers();
+
+            foreach ($helped as $offer) {
                 $offers[$offer->reference()] ??= $offer;
             }
         }

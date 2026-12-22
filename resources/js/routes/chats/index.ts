@@ -2,6 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 import uploads from './uploads'
 import messages from './messages'
 import agent from './agent'
+import integrations from './integrations'
 import subagents338ad0 from './subagents'
 import agentMessages from './agent-messages'
 import tasks4ff2c7 from './tasks'
@@ -1305,6 +1306,7 @@ const chats = {
     archive: Object.assign(archive, archive),
     unarchive: Object.assign(unarchive, unarchive),
     delete: Object.assign(deleteMethod, deleteMethod),
+    integrations: Object.assign(integrations, integrations),
     index: Object.assign(index, index),
     new: Object.assign(newMethod, newMethod),
     show: Object.assign(show, show),
