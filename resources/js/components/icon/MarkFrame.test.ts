@@ -3,11 +3,11 @@ import { mount } from "@vue/test-utils";
 import { expect, it } from "vitest";
 import MarkFrame from "./MarkFrame.vue";
 
-it("frames what it holds in a rounded square, or in a circle for a user", () => {
-    const square = mount(MarkFrame, { slots: { default: "C" } });
-    const round = mount(MarkFrame, { props: { isRound: true }, slots: { default: "JG" } });
+it("frames what it holds, with a dashed edge for something still to add", () => {
+    const frame = mount(MarkFrame, { slots: { default: "C" } });
+    const dashed = mount(MarkFrame, { props: { isDashed: true } });
 
-    expect(square.text()).toBe("C");
-    expect(square.classes()).not.toContain("rounded-full");
-    expect(round.classes()).toContain("rounded-full");
+    expect(frame.text()).toBe("C");
+    expect(frame.classes()).not.toContain("border-dashed");
+    expect(dashed.classes()).toContain("border-dashed");
 });

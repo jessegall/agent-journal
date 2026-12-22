@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import DriverMark from "@components/icon/DriverMark.vue";
+import InitialsAvatar from "@components/icon/InitialsAvatar.vue";
 import MarkFrame from "@components/icon/MarkFrame.vue";
 import type { ChatAuthorData } from "@generated/types/chat";
 
 /**
  * The author of a chat entry: an agent is a rounded square holding its driver's mark, a user a circle with their
- * initials. It is 16 px with an 11 px mark, beside the name that says who it is.
+ * initials. The square is 16 px with an 11 px mark; the circle is 18 px, so two wide letters fit, and takes the same
+ * room beside the name that says who it is.
  */
 
 // ----------[ Setup ]----------
@@ -16,12 +18,12 @@ defineProps<{
 </script>
 
 <template>
-    <MarkFrame :is-round="author.mark === null">
-        <template v-if="author.mark">
-            <DriverMark :mark="author.mark" :size="11" />
-        </template>
-        <template v-else>
-            <span class="text-meta font-semibold text-text-2">{{ author.initials }}</span>
-        </template>
+    <MarkFrame v-if="author.mark">
+        <DriverMark :mark="author.mark" :size="11" />
     </MarkFrame>
+    <InitialsAvatar
+        v-else
+        :initials="author.initials"
+        class="-mx-px size-4.5 bg-chip text-[9px] font-semibold text-text-2"
+    />
 </template>
