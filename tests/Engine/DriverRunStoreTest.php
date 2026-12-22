@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -20,6 +21,7 @@ use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Models\DriverRun;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -53,6 +55,7 @@ final class DriverRunStoreTest extends EngineTestCase
 
     public function test_a_run_left_open_works_no_longer_once_its_agent_is_offline(): void
     {
+        $this->app->instance(DockerService::class, new SeenDocker());
         $this->startRun('chat', 'lost');
 
         $this->travel(16)->minutes();
@@ -97,6 +100,7 @@ final class DriverRunStoreTest extends EngineTestCase
 
     public function test_a_stopping_run_is_no_longer_active(): void
     {
+        $this->app->instance(DockerService::class, new SeenDocker());
         $runId = $this->startRun('chat', 'token');
         $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
         $origin = new RunOrigin($runId, $actorId, 'inbox:chat');

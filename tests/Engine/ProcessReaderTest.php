@@ -82,8 +82,8 @@ final class ProcessReaderTest extends TestDomainTestCase
         $query = DB::getQueryLog()[0]['query'];
 
         $this->assertStringContainsString('right(output', $query);
-        $this->assertSame(end($lines), last(explode("\n", $process->output->get())));
-        $this->assertCount(200, explode("\n", $process->output->get()));
+        $this->assertSame(end($lines), last(explode("\n", $process->process->output->get())));
+        $this->assertCount(200, explode("\n", $process->process->output->get()));
     }
 
     /**

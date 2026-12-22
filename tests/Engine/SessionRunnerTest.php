@@ -9,6 +9,7 @@ use App\Drivers\Claude\Model;
 use App\Drivers\Claude\PrintDriver;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverConnection;
@@ -38,6 +39,7 @@ use Closure;
 use Override;
 use RuntimeException;
 use Tests\Drivers\CountedDelivery;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
@@ -155,6 +157,7 @@ final class SessionRunnerTest extends EngineTestCase
 
     public function test_a_turn_stopped_while_its_driver_starts_never_gets_the_prompt(): void
     {
+        $this->app->instance(DockerService::class, new SeenDocker());
         $recording = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
         $stopRun = fn () => $this->dispatch(new StopDriverRunCommand(DriverRun::query()->sole()->id));
 
