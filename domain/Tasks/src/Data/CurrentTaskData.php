@@ -23,8 +23,6 @@ final class CurrentTaskData extends JournalData
      * @param  string  $title
      * @param  string  $href
      * @param  Option<string>  $startedAt  none for one started before the journal kept it
-     * @param  Option<string>  $logText  the last line its agent wrote on it
-     * @param  Option<string>  $logAt
      * @param  list<CurrentTaskLineData>  $others
      */
     public function __construct(
@@ -34,8 +32,6 @@ final class CurrentTaskData extends JournalData
         public readonly string $title,
         public readonly string $href,
         public readonly Option $startedAt,
-        public readonly Option $logText,
-        public readonly Option $logAt,
         #[DataCollectionOf(CurrentTaskLineData::class)]
         public readonly array $others,
     ) {}

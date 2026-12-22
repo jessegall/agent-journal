@@ -44,6 +44,14 @@ enum TaskPriority: int
     }
 
     /**
+     * Whether it stands out enough to show beside a task in a list: high or critical.
+     */
+    public function isPressing(): bool
+    {
+        return $this === self::High || $this === self::Critical;
+    }
+
+    /**
      * The name as users read it.
      */
     public function label(): string

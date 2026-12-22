@@ -34,10 +34,8 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.panel.current_task.current' => 'Current task',
-    'frontend.panel.current_task.last' => 'Last task',
-    'frontend.panel.current_task.offline' => 'Last task · Agent offline',
-    'frontend.panel.current_task.started' => 'Started :time',
+    'frontend.panel.current_task.last_on' => 'last on',
+    'frontend.panel.current_task.working_on' => 'working on',
 
     // ----------[ Complexity ]----------
 

@@ -9,6 +9,7 @@ use App\Enums\Icon;
 use App\Http\Data\ListItemGroupData;
 use App\Http\Data\PanelItemData;
 use App\Http\Menus\RecordMenu;
+use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\TaskSettings;
 use Domain\Tasks\Models\Task;
@@ -30,8 +31,8 @@ final class TaskPanelItemData extends PanelItemData
     ];
 
     /**
-     * The task in the group of its status, with its number, and below its title who has it, with its last change while it
-     * is under way.
+     * The task in the group of its status, with its number and, when high or critical, its priority; below its title who
+     * has it, with its last change while it is under way.
      */
     public static function fromTask(Task $task): PanelItemData
     {
@@ -45,8 +46,8 @@ final class TaskPanelItemData extends PanelItemData
             return $item->withNote($task->status->label());
         }
 
-        if (! $task->hasEnded()) {
-            $item = $item->withSettings(TaskSettings::complexityOf($task), TaskSettings::priorityOf($task));
+        if (! $task->hasEnded() && TaskPriority::nearestTo($task->priority)->isPressing()) {
+            $item = $item->withSettings(TaskSettings::priorityOf($task));
         }
 
         if ($task->status->is(TaskStatus::Open) || $task->hasEnded()) {
@@ -67,12 +68,10 @@ final class TaskPanelItemData extends PanelItemData
     }
 
     /**
-     * Who has the task and when it last changed, with its newest log line when it has one.
+     * Who has the task and when it last changed.
      */
     private static function lineOf(Task $task): string
     {
-        $parts = [$task->holderName(), $task->lastChangeAt()->ago(), $task->lastLog?->text];
-
-        return implode(' · ', array_filter($parts));
+        return $task->holderName().' · '.$task->lastChangeAt()->ago();
     }
 }

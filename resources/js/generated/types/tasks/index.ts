@@ -81,8 +81,6 @@ readonly number: number,
 readonly title: string,
 readonly href: string,
 readonly startedAt: string | null,
-readonly logText: string | null,
-readonly logAt: string | null,
 readonly others: CurrentTaskLineData[],
 };
 export type CurrentTaskLineData = {
@@ -91,6 +89,7 @@ readonly agentName: string,
 readonly number: number,
 readonly title: string,
 readonly href: string,
+readonly startedAt: string | null,
 };
 export type MoveTaskData = {
 readonly project: string,

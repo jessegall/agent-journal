@@ -21,6 +21,7 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
@@ -49,10 +50,23 @@ final class ChatTasksPageTest extends EngineTestCase
             ->where('layout.panel.openKey', ChildScreen::of(ChatTasksPage::class)->key)
             ->has('items', 1)
             ->where('items.0.href', $panelAddress)
-            ->where('items.0.settings.0.mark', 'complexity')
-            ->where('items.0.settings.1.mark', 'priority')
+            ->where('items.0.settings', [])
             ->where('dock.items.0.card.href', $panelAddress)
             ->where('dock.items.0.card.contextMenu', null));
+    }
+
+    public function test_a_row_shows_the_priority_only_when_it_is_high_or_critical(): void
+    {
+        [$chatId] = $this->dockedChat();
+        $data = CreateTaskData::new(title: 'Outage', brief: 'Down.', priority: TaskPriority::Critical->value);
+        $critical = $this->dispatch(new CreateTaskCommand($data));
+
+        $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Task::class, $critical->id));
+
+        $items = collect($this->get(route('chats.tasks', ['inbox' => $chatId]))->inertiaProps('items'))->keyBy('label');
+
+        $this->assertSame(['priority'], array_column($items['Outage']['settings'], 'mark'));
+        $this->assertSame([], $items['Socket']['settings']);
     }
 
     public function test_the_started_task_the_agent_last_wrote_on_stands_above_the_list(): void
@@ -77,7 +91,8 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('currentTask.key', $written)
-            ->where('currentTask.logText', 'Half way')
+            ->missing('currentTask.logText')
+            ->has('currentTask.startedAt')
             ->where('currentTask.href', route('chats.tasks.show', ['inbox' => $chatId, 'record' => $written]))
             ->has('currentTask.others', 0));
     }
@@ -172,7 +187,8 @@ final class ChatTasksPageTest extends EngineTestCase
         );
 
         $this->assertSame([false, false, false, false, true, true], array_column($groups, 'isFolded'));
-        $this->assertStringContainsString('Half way.', $items[0]['line']);
+        $this->assertStringStartsWith('Tester · ', $items[0]['line']);
+        $this->assertStringNotContainsString('Half way.', $items[0]['line']);
         $this->assertSame('Tester', $items[3]['line']);
 
         $page->assertInertia(fn (AssertableInertia $inertia) => $inertia

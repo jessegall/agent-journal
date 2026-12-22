@@ -124,17 +124,13 @@ final readonly class CurrentTaskResolver implements PageResolver
      */
     private function dataOf(Task $task, Collection $others, Collection $names): CurrentTaskData
     {
-        $log = self::lastLogOf($task);
-
         return new CurrentTaskData(
             key: $task->id,
             agentName: $names->get(self::holderIdOf($task), ''),
             number: $task->number,
             title: $task->title,
             href: $this->addressOf($task),
-            startedAt: $task->started_at->map(static fn (string $at): string => Carbon::parse($at)->toIso8601String()),
-            logText: $log->map(static fn (TaskLog $line): string => $line->text),
-            logAt: $log->map(static fn (TaskLog $line): string => $line->created_at->toIso8601String()),
+            startedAt: self::startedAtOf($task),
             others: $others
                 ->take(self::OTHERS_SHOWN)
                 ->map(fn (Task $other): CurrentTaskLineData => $this->lineOf($other, $names))
@@ -154,7 +150,19 @@ final readonly class CurrentTaskResolver implements PageResolver
     {
         $agentName = $names->get(self::holderIdOf($task), '');
 
-        return new CurrentTaskLineData($task->id, $agentName, $task->number, $task->title, $this->addressOf($task));
+        $href = $this->addressOf($task);
+
+        return new CurrentTaskLineData($task->id, $agentName, $task->number, $task->title, $href, self::startedAtOf($task));
+    }
+
+    /**
+     * When the task was started, as the page reads it; none for one started before the journal kept it.
+     *
+     * @return Option<string>
+     */
+    private static function startedAtOf(Task $task): Option
+    {
+        return $task->started_at->map(static fn (string $at): string => Carbon::parse($at)->toIso8601String());
     }
 
     /**

@@ -20,9 +20,9 @@ const currentTask: CurrentTaskData = {
     title: "Build the card",
     href: "/chats/1/tasks/one",
     startedAt: "2026-12-21T12:20:00Z",
-    logText: "Half way",
-    logAt: "2026-12-21T12:40:00Z",
-    others: [{ key: "two", agentName: "Finch", number: 189, title: "Check it", href: "/chats/1/tasks/two" }],
+    others: [
+        { key: "two", agentName: "Finch", number: 189, title: "Check it", href: "/chats/1/tasks/two", startedAt: null },
+    ],
 };
 
 const panel = { emptyNotice: { icon: "todos", title: "None", text: "" }, endedNotice: null } as never;
@@ -41,13 +41,22 @@ function draw(items: string[], task: CurrentTaskData | null) {
     });
 }
 
-it("shows the current task and that of a subagent above the list, which holds them too", () => {
+it("shows one small line per working agent above the list, which holds their tasks too, and no log line", () => {
+    vi.setSystemTime(new Date("2026-12-21T12:45:00Z"));
     const shown = draw(["one", "two", "three"], currentTask);
+    const lines = shown.findAll("[data-current-task-line]");
 
-    expect(shown.get("[data-current-task]").text()).toContain("Current task");
-    expect(shown.get("[data-current-task-title]").text()).toContain("Build the card");
-    expect(shown.get("[data-current-task-other]").text()).toContain("Finch");
+    expect(lines).toHaveLength(2);
+    expect(lines[0].text()).toContain("Robin");
+    expect(lines[0].text()).toContain("working on");
+    expect(lines[0].text()).toContain("#188");
+    expect(lines[0].text()).toContain("Build the card");
+    expect(lines[0].get("[data-current-task-started]").text()).toBe("25 min");
+    expect(lines[1].text()).toContain("Finch");
+    expect(lines[1].find("[data-current-task-started]").exists()).toBe(false);
+    expect(shown.get("[data-current-task]").text()).not.toContain("Current task");
     expect(shown.get("[data-list]").text()).toBe("one,two,three");
+    vi.useRealTimers();
 });
 
 it("keeps the current task in the list when it is the only one", () => {
