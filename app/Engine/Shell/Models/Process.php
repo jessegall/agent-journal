@@ -76,6 +76,11 @@ use Override;
 #[Table('processes')]
 final class Process extends RootModel
 {
+    /**
+     * The most characters a process name holds, as its column does.
+     */
+    public const int NAME_CHARACTERS_LIMIT = 120;
+
     use BelongsToOneActor;
     use ProcessRelationApi;
 
@@ -202,7 +207,7 @@ final class Process extends RootModel
             return;
         }
 
-        $this->name = $name;
+        $this->name = mb_strimwidth($name, 0, self::NAME_CHARACTERS_LIMIT, '…');
 
         $this->save();
 

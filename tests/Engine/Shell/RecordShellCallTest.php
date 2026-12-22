@@ -81,6 +81,7 @@ final class RecordShellCallTest extends TestDomainTestCase
 
         $this->assertSame(ProcessStatus::Running, $process->status);
         $this->assertSame(self::COMMAND, $process->name->get());
+        $this->assertLessThanOrEqual(Process::NAME_CHARACTERS_LIMIT, mb_strlen($process->name->get()));
     }
 
     public function test_an_id_the_driver_repeats_in_a_run_gives_two_commands_and_its_finish_changes_neither(): void
