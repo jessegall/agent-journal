@@ -25,6 +25,14 @@ interface WorkingProjectReader
     public function projectOf(string $actorId): Option;
 
     /**
+     * The id of the checkout the agent works in now; none while it works in none.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function checkoutOf(string $actorId): Option;
+
+    /**
      * The id of the project the run works or worked in; none when that is not certain.
      *
      * @param  DriverRun  $run

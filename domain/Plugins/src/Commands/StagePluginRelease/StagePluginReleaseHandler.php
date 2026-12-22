@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Publishing\PluginSkillSource;
 use Domain\Plugins\Support\OwnerOnly;
 use Domain\Plugins\Support\PluginPackage;
 use Illuminate\Filesystem\Filesystem;
@@ -20,18 +21,13 @@ use Illuminate\Filesystem\Filesystem;
 #[Handles(StagePluginReleaseCommand::class)]
 final readonly class StagePluginReleaseHandler extends CommandHandler
 {
-    /**
-     * The folder of the packages the journal ships, one folder per key.
-     */
-    private const string PACKAGES_FOLDER = __DIR__.'/../../../resources/packages';
-
     public function __construct(private Filesystem $disk) {}
 
     public function handle(StagePluginReleaseCommand $command, Actor $actor): PluginRelease
     {
         OwnerOnly::assert($actor);
 
-        $folder = self::PACKAGES_FOLDER.'/'.$command->packageKey;
+        $folder = PluginSkillSource::PACKAGES_FOLDER.'/'.$command->packageKey;
 
         $isShipped = preg_match('/^[a-z0-9-]+$/', $command->packageKey) === 1
             && $this->disk->isFile("{$folder}/manifest.json");

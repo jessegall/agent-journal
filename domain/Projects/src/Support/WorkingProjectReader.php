@@ -38,6 +38,18 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
      * {@inheritDoc}
      */
     #[Override]
+    public function checkoutOf(string $actorId): Option
+    {
+        return ProjectCheckout::query()
+            ->activeOf($actorId)
+            ->option()
+            ->map(static fn (ProjectCheckout $checkout): string => $checkout->id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function projectOfRun(DriverRun $run): Option
     {
         return $this->elsewhere(static fn (WorkingProjectSource $source): Option => $source->projectIdOfRun($run))

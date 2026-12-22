@@ -1,3 +1,8 @@
+---
+name: code-commandments
+description: Check the project's PHP against its fixed Code Commandments rules before you hand in a change; read it before you hand in PHP.
+---
+
 # Code Commandments
 
 Check the project's PHP against its fixed rules before you hand in a change.

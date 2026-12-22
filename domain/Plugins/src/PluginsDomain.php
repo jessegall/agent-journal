@@ -16,6 +16,7 @@ use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
+use Domain\Plugins\Publishing\PluginSkillSource;
 use Domain\Projects\ProjectsDomain;
 use Override;
 
@@ -36,6 +37,7 @@ use Override;
         SwitchPluginOffCommand::class,
         RevokePluginReleaseCommand::class,
     ],
+    extensions: [PluginSkillSource::class],
 )]
 final readonly class PluginsDomain implements Domain
 {
