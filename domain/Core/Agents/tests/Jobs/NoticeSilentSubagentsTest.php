@@ -8,6 +8,7 @@ use App\Engine\Options\Some;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StateTypeRegistry;
 use Domain\Core\Agents\Jobs\NoticeSilentSubagents;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -49,6 +50,19 @@ final class NoticeSilentSubagentsTest extends EngineTestCase
         $this->asActor($child, fn (): mixed => $this->dispatch(
             new CreateMessageCommand($inboxId, CreateMessageData::new('Done.'), Some::create($briefId)),
         ));
+        $this->travel(11)->minutes();
+        $this->app->call([new NoticeSilentSubagents(), 'handle']);
+
+        $this->assertSame([], $this->noticesOf($parent->actorId()));
+    }
+
+    public function test_an_assignment_whose_subagent_is_gone_is_skipped(): void
+    {
+        Queue::fake();
+        [$parent, $child] = $this->assignedFamily();
+        $this->sessionStartOf($parent);
+
+        Agent::query()->whereKey($child->id)->delete();
         $this->travel(11)->minutes();
         $this->app->call([new NoticeSilentSubagents(), 'handle']);
 

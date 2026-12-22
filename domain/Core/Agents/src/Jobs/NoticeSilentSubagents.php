@@ -34,7 +34,7 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
      */
     public function handle(SubagentProgressReader $progress, CommandBus $commands, Settings $settings): void
     {
-        $assignments = AgentAssignment::query()->with('child')->get()->keyBy('child_id');
+        $assignments = AgentAssignment::query()->has('child')->with('child')->get()->keyBy('child_id');
         $children = $assignments->map(static fn (AgentAssignment $assignment): Agent => $assignment->child)->values();
         $minutes = $settings->numberOf(self::SILENT_AFTER_MINUTES);
 
