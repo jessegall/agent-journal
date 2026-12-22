@@ -271,6 +271,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function restore(Actor $actor, SkillRevision $revision): void
     {
+        $this->assertNotShipped();
         $this->setTextOf($revision);
         $this->setFolder();
 
@@ -290,6 +291,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function updateWith(Actor $actor, UpdateSkillData $data, bool $isNewRevision = false): void
     {
+        $this->assertNotShipped();
         $this->assertNewestText($data->textVersion);
 
         $this->fillFromData($data);
@@ -431,7 +433,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses to delete a skill the journal ships, which would be back after the next update.
+     * Refuses to change or delete a skill the journal ships, which the next update would bring back as it shipped it.
      */
     private function assertNotShipped(): void
     {

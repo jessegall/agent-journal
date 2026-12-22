@@ -41,6 +41,12 @@ abstract class SkillEditorPageLayout extends RecordEditorPageLayout
     }
 
     #[Override]
+    final protected function isLocked(): bool
+    {
+        return $this->request->record()->isShipped();
+    }
+
+    #[Override]
     final protected function commands(): EditorCommandSet
     {
         return new EditorCommandSet(UpdateSkillCommand::class, PublishSkillCommand::class, RestoreSkillCommand::class);

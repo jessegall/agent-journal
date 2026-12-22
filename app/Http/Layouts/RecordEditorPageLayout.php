@@ -85,6 +85,14 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
     }
 
     /**
+     * Whether the text can only be read here, such as one the journal ships; the page then offers no saving.
+     */
+    protected function isLocked(): bool
+    {
+        return false;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -109,7 +117,10 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->authorName($this->names->nameOf($writerId))
             ->authorLine($this->authorLineOf($text, $writerId))
             ->authorTime($authorTime)
-            ->saveHref(ReaderActionAddress::of($this->commands()->update, $text->id, ReaderActionAddress::QUIET))
+            ->saveHref(Option::when(
+                ! $this->isLocked(),
+                fn (): string => ReaderActionAddress::of($this->commands()->update, $text->id, ReaderActionAddress::QUIET),
+            ))
             ->filesHref(route('texts.files.add', [$reference->type, $reference->id]))
             ->contextMenu(RecordMenu::referenceOf($text))
             ->placeholders($this->placeholders())

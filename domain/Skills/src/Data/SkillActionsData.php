@@ -15,19 +15,17 @@ use Domain\Skills\Models\Skill;
 final class SkillActionsData extends RecordActionsData
 {
     /**
-     * Making the skill required or optional, then deleting it, unless the journal ships it.
+     * Making the skill required or optional, then deleting it; none for a skill the journal ships, which stays as it is.
      */
     public static function fromSkill(Skill $skill): self
     {
-        $toggle = SkillRequirement::of($skill->is_required)->toPageAction($skill->id);
-
-        $actions = self::of([])->withAction($toggle);
-
         if ($skill->isShipped()) {
-            return $actions;
+            return self::of([]);
         }
 
-        return $actions
+        $toggle = SkillRequirement::of($skill->is_required)->toPageAction($skill->id);
+
+        return self::of([])->withAction($toggle)
             ->withDelete(
                 DeleteSkillCommand::class,
                 $skill->id,

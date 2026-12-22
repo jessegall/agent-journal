@@ -63,22 +63,27 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $this->assertDatabaseCount('skills', 0);
     }
 
-    public function test_a_new_text_replaces_the_old_one_and_leaves_the_choice_and_the_text_of_a_user(): void
+    public function test_a_new_text_replaces_the_old_one(): void
+    {
+        $this->owner();
+        $this->ship('First.');
+        $this->ship('Second.');
+
+        $this->assertSame('Second.', Skill::query()->sole()->body);
+    }
+
+    public function test_a_skill_the_journal_ships_cannot_be_changed_or_made_optional(): void
     {
         $this->owner();
         $this->ship('First.');
 
-        $skill = Skill::query()->sole();
+        $skillId = Skill::query()->sole()->id;
 
-        $this->dispatch(new UpdateSkillCommand($skill->id, UpdateSkillData::new(isRequired: false)));
-        $this->ship('Second.');
+        foreach ([UpdateSkillData::new(body: 'Mine.'), UpdateSkillData::new(isRequired: false)] as $data) {
+            $this->assertThrows(fn () => $this->dispatch(new UpdateSkillCommand($skillId, $data)), SkillRefused::class);
+        }
 
-        $this->assertSame(['Second.', false], [$skill->refresh()->body, $skill->is_required]);
-
-        $this->dispatch(new UpdateSkillCommand($skill->id, UpdateSkillData::new(body: 'Mine.')));
-        $this->ship('Third.');
-
-        $this->assertSame('Mine.', $skill->refresh()->body);
+        $this->assertSame(['First.', true], [Skill::query()->sole()->body, Skill::query()->sole()->is_required]);
     }
 
     public function test_a_skill_the_journal_ships_cannot_be_deleted(): void
