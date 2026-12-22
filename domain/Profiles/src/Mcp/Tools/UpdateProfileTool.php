@@ -34,6 +34,7 @@ final class UpdateProfileTool extends CommandTool
             'name' => $schema->string()->description(__('profiles.mcp.tools.update.name.description')),
             ...ProfileSchema::start($schema, $this->providers),
             'brief' => $schema->string()->description(__('profiles.mcp.tools.update.brief.description')),
+            'toolkitImageId' => ProfileSchema::image($schema),
             'access' => ProfileSchema::access($schema),
             'requirements' => ProfileSchema::requirements($schema),
         ];

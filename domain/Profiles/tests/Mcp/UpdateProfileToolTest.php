@@ -12,12 +12,15 @@ use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Tests\Support\PicksImages;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(UpdateProfileTool::class)]
 final class UpdateProfileToolTest extends EngineTestCase
 {
+    use PicksImages;
+
     public function test_the_profile_changes(): void
     {
         $profile = $this->profile();
@@ -51,6 +54,24 @@ final class UpdateProfileToolTest extends EngineTestCase
             'tools' => ['read'],
             'folders' => ['docs'],
         ]), $access);
+    }
+
+    public function test_the_profile_picks_an_image_and_a_blank_one_leaves_it_on_the_bare_image(): void
+    {
+        $profile = $this->profile();
+        $image = $this->createImage('Go', ['go-toolkit']);
+
+        JournalServer::tool(UpdateProfileTool::class, [
+            'profile' => $profile->id,
+            'toolkitImageId' => $image->id,
+        ])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'toolkit_image_id' => $image->id]);
+
+        JournalServer::tool(UpdateProfileTool::class, ['profile' => $profile->id, 'toolkitImageId' => ''])
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'toolkit_image_id' => null]);
     }
 
     private function profile(): ProfileResource

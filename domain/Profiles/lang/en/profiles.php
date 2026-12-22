@@ -144,6 +144,7 @@ return [
     'mcp.schema.access.journal_tools.description' => 'Names of the journal\'s tools it may use, such as scripts_update; empty for every one.',
     'mcp.schema.access.native_dispatch.description' => 'Whether agents on the profile may start a subagent of their own driver; it needs canDispatchSubagents too. Off when left out.',
     'mcp.schema.access.tools.description' => 'What the driver\'s own tools may do; empty for everything.',
+    'mcp.schema.image.description' => 'The id of the image its agents start on, from toolkit_images_index; blank for the bare agent image.',
     'mcp.schema.requirements.command.description' => 'One command, without && or a pipe.',
     'mcp.schema.requirements.description' => 'The commands that must pass before an agent that changed files stops.',
     'mcp.schema.requirements.name.description' => 'What it checks in a word or two, such as Tests.',

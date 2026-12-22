@@ -47,6 +47,14 @@ final class ProfileSchema
     }
 
     /**
+     * The image the agents start on as the argument of a tool.
+     */
+    public static function image(JsonSchema $schema): StringType
+    {
+        return $schema->string()->description(__('profiles.mcp.schema.image.description'));
+    }
+
+    /**
      * The access as the argument of a tool.
      */
     public static function access(JsonSchema $schema): ObjectType
