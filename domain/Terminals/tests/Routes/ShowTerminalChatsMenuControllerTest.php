@@ -117,6 +117,8 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
 
         $this->startChat($key, 'first-token', 'Grace', 'a1b2c3');
 
+        // The first read builds what the worker keeps for later requests, so the count is taken from the second.
+        $this->queriesOfScreen($key);
         $queriesOfOne = $this->queriesOfScreen($key);
 
         $this->startChat($key, 'second-token', 'Ada', 'd4e5f6');
