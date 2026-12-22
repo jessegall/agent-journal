@@ -397,6 +397,15 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function scheduledPromptsOf(string $toolName, array $payload): array
+    {
+        return [];
+    }
+
+    /**
      * Gives the stdout, stderr and exit code that answer a hook call.
      */
     #[Override]

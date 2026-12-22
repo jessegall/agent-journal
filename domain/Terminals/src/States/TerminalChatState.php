@@ -26,6 +26,18 @@ use Override;
 #[State(AgentActorType::class, 'terminals.root', isRoot: true)]
 final class TerminalChatState extends ActorState
 {
+    /**
+     * How many scheduled prompts are remembered, the newest ones.
+     */
+    private const int SCHEDULED_PROMPTS_LIMIT = 50;
+
+    /**
+     * The prompts the agent had its driver send itself on a schedule, which come in like typed ones.
+     *
+     * @var list<string>
+     */
+    public array $scheduledPrompts = [];
+
     public function __construct(
         private readonly StateBuilder $states,
         private readonly TypedPromptReader $prompts,
@@ -57,13 +69,35 @@ final class TerminalChatState extends ActorState
     {
         $prompt = trim((string) $call->promptText());
 
-        if ($call->isScheduledPrompt() || ! $this->prompts->isTyped($prompt, $this->actorId)) {
+        $isScheduled = $call->isScheduledPrompt() || in_array($prompt, $this->scheduledPrompts, true);
+
+        if ($isScheduled || ! $this->prompts->isTyped($prompt, $this->actorId)) {
             return;
         }
 
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
             yield new AtomicCommandBatch($this->writeOf($chat, $prompt));
         }
+    }
+
+    /**
+     * Remembers the prompts the agent schedules, so none of them is taken for what the user typed.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    public function onToolFinished(HookCall $call): array
+    {
+        $scheduled = $this->prompts->scheduledBy($call, $this->actorId);
+
+        if ($scheduled !== []) {
+            $prompts = array_values(array_unique([...$this->scheduledPrompts, ...$scheduled]));
+
+            $this->scheduledPrompts = array_slice($prompts, -self::SCHEDULED_PROMPTS_LIMIT);
+        }
+
+        return [];
     }
 
     // ----------[ Internals ]----------

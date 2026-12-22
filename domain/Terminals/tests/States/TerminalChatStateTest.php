@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
@@ -101,6 +102,23 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->assertSame([self::SAMPLE_TYPED], array_column($this->messagesOf($chat), 'body'));
     }
 
+    public function test_the_prompt_of_a_cron_job_the_agent_made_or_listed_is_not_written(): void
+    {
+        $run = $this->startedClaudeChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $made = ['cron' => '7 * * * *', 'prompt' => 'Wake up and go on.'];
+        $listed = ['jobs' => [['id' => 'c5186f29', 'prompt' => 'Look at the build.']]];
+
+        $this->usedTool($chat, 'CronCreate', ['tool_input' => $made]);
+        $this->usedTool($chat, 'CronList', ['tool_response' => $listed]);
+
+        foreach (['Wake up and go on.', self::SAMPLE_TYPED, 'Look at the build.'] as $prompt) {
+            $this->hook($chat, 'UserPromptSubmit', ['prompt' => $prompt]);
+        }
+
+        $this->assertSame([self::SAMPLE_TYPED], array_column($this->messagesOf($chat), 'body'));
+    }
+
     public function test_a_typed_prompt_that_quotes_the_journals_line_is_written_as_typed(): void
     {
         $chat = $this->chat();
@@ -181,6 +199,20 @@ final class TerminalChatStateTest extends EngineTestCase
     private function hook(TerminalChat $chat, string $event, array $payload): void
     {
         $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+
+        $this->dispatch(new ListenHookCommand($chat->agent_actor_id, $call));
+    }
+
+    /**
+     * Tells the journal that the agent used the tool.
+     *
+     * @param  TerminalChat  $chat
+     * @param  string  $toolName
+     * @param  array<string, mixed>  $payload
+     */
+    private function usedTool(TerminalChat $chat, string $toolName, array $payload): void
+    {
+        $call = new HookCall('PostToolUse', $payload, ToolType::Other, toolName: new Some($toolName));
 
         $this->dispatch(new ListenHookCommand($chat->agent_actor_id, $call));
     }

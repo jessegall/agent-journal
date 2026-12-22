@@ -7,6 +7,7 @@ namespace Domain\Terminals\Support;
 use App\Engine\Actors\Contracts\ActorDriverReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\Option;
 
@@ -29,5 +30,24 @@ final readonly class TypedPromptReader
         return $this->drivers->providerOf($this->actors->actorOf($actorId))
             ->filter(static fn (AccountProvider $provider): bool => $provider->hookProtocol()::isDriverFeedback($prompt))
             ->isEmpty();
+    }
+
+    /**
+     * The prompts the used tool has the agent's driver send itself later, which nobody types.
+     *
+     * @param  HookCall  $call
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function scheduledBy(HookCall $call, string $actorId): array
+    {
+        $toolName = $call->toolName->getOrElse('');
+
+        return $this->drivers->providerOf($this->actors->actorOf($actorId))
+            ->map(static fn (AccountProvider $provider): array => $provider->hookProtocol()::scheduledPromptsOf(
+                $toolName,
+                $call->payload,
+            ))
+            ->getOrElse([]);
     }
 }

@@ -122,4 +122,13 @@ interface ProviderHookProtocol
      * user typed.
      */
     public static function isDriverFeedback(string $prompt): bool;
+
+    /**
+     * The prompts a used tool has the driver send itself later, such as those of a cron job; none for any other tool.
+     *
+     * @param  string  $toolName
+     * @param  array<string, mixed>  $payload  what the driver told of the used tool
+     * @return list<string>
+     */
+    public static function scheduledPromptsOf(string $toolName, array $payload): array;
 }

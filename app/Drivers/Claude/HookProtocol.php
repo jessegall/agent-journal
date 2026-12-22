@@ -136,6 +136,21 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
+     * Claude schedules a prompt with a cron job or a wake-up, and tells of every cron job it has when it lists them.
+     */
+    #[Override]
+    public static function scheduledPromptsOf(string $toolName, array $payload): array
+    {
+        $prompts = match ($toolName) {
+            'CronCreate', 'ScheduleWakeup' => [data_get($payload, 'tool_input.prompt')],
+            'CronList' => (array) data_get($payload, 'tool_response.jobs.*.prompt', []),
+            default => [],
+        };
+
+        return array_values(array_map(trim(...), array_filter($prompts, is_string(...))));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
