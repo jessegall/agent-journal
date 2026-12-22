@@ -74,6 +74,19 @@ final class NoticeSilentSubagentsTest extends EngineTestCase
         $this->assertSame([], $this->noticesOf($parent->actorId()));
     }
 
+    public function test_a_dismissed_subagent_is_no_reason_for_a_notice(): void
+    {
+        Queue::fake();
+        [$parent, $child] = $this->assignedFamily();
+        $this->sessionStartOf($parent);
+
+        Agent::query()->whereKey($child->id)->update(['is_dismissed' => true]);
+        $this->travel(11)->minutes();
+        $this->app->call([new NoticeSilentSubagents(), 'handle']);
+
+        $this->assertSame([], $this->noticesOf($parent->actorId()));
+    }
+
     public function test_an_assignment_whose_subagent_is_gone_is_skipped(): void
     {
         Queue::fake();

@@ -17,6 +17,7 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Tells a parent when its subagent has gone silent on its work, or stopped without its report, so nobody waits for a
@@ -44,7 +45,11 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
         Settings $settings,
         Repository $cache,
     ): void {
-        $assignments = AgentAssignment::query()->has('child')->with('child')->get()->keyBy('child_id');
+        $assignments = AgentAssignment::query()
+            ->whereHas('child', static fn (Builder $child): Builder => $child->where('is_dismissed', false))
+            ->with('child')
+            ->get()
+            ->keyBy('child_id');
         $children = $assignments->map(static fn (AgentAssignment $assignment): Agent => $assignment->child)->values();
         $minutes = $settings->numberOf(self::SILENT_AFTER_MINUTES);
 
