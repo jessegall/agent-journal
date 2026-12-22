@@ -31,6 +31,9 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
      * @param  CreateMessageData  $data
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a message that answers none
      * @param  Option<CarbonInterface>  $writtenAt  when it was written, for a text that reaches the journal later; none for now
+     * @param  Option<string>  $sendKey  the name the writer's browser gave it, the same each time it sends it; written once
+     *                                   under that name, and changed only by a newer version; none for a message without one
+     * @param  int  $sendRevision  which version of the message under its key this is
      */
     public function __construct(
         #[Target(Inbox::class)]
@@ -39,5 +42,7 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
         #[Child(Message::class)]
         public Option $repliesToMessageId = new None(),
         public Option $writtenAt = new None(),
+        public Option $sendKey = new None(),
+        public int $sendRevision = 0,
     ) {}
 }

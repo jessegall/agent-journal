@@ -130,6 +130,27 @@ interface InboxesApi extends ResourceApi
     public function read(string $inboxId, array $versions): void;
 
     /**
+     * Writes a message of the acting actor under the key its browser gave it: once, however often it is sent, and with
+     * the words of a newer version when the browser sends one; an older copy that arrives late changes nothing.
+     *
+     * @param  string  $inboxId
+     * @param  string  $key
+     * @param  int  $revision  which version of the message this is
+     * @param  string  $body
+     * @param  Option<string>  $repliesToMessageId
+     * @param  list<UploadedFile>  $files
+     * @return MessageHeader
+     */
+    public function sendKeyed(
+        string $inboxId,
+        string $key,
+        int $revision,
+        string $body,
+        Option $repliesToMessageId,
+        array $files,
+    ): MessageHeader;
+
+    /**
      * Writes a message of the acting actor, as a reply or on its own, with the files sent with it. From a run it is the
      * reply its turn ended with, and replies to the messages its words name as well.
      *

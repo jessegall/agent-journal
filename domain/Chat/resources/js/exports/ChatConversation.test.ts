@@ -815,7 +815,7 @@ describe("arrow up while the newest message has no answer yet", () => {
 
         answer(0);
 
-        expect(transformed[1]()).toEqual({ ...(transformed[0]() as object), body: "Hello" });
+        expect(transformed[1]()).toEqual({ ...(transformed[0]() as object), body: "Hello", revision: 1 });
         expect(kept()).toHaveLength(1);
 
         answer(1);
@@ -885,6 +885,6 @@ describe("arrow up while the newest message has no answer yet", () => {
 
         expect(await change("Hello")).toBe("Helo");
         expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
-        expect(transformed[1]()).toEqual({ ...(transformed[0]() as object), body: "Hello" });
+        expect(transformed[1]()).toEqual({ ...(transformed[0]() as object), body: "Hello", revision: 1 });
     });
 });

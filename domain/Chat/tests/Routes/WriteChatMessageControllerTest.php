@@ -92,8 +92,9 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $chat = $this->chat();
         $actorId = $this->app->make(CurrentActor::class)->actor()->actorId();
 
-        foreach (['Helo', 'Hello', 'Hello'] as $body) {
-            $this->post("/chats/{$chat->id}/messages", ['body' => $body, 'key' => 'one'])->assertRedirect();
+        foreach (['Helo' => 0, 'Hello' => 1] as $body => $revision) {
+            $this->post("/chats/{$chat->id}/messages", ['body' => $body, 'key' => 'one', 'revision' => $revision])->assertRedirect();
+            $this->post("/chats/{$chat->id}/messages", ['body' => $body, 'key' => 'one', 'revision' => $revision])->assertRedirect();
         }
 
         $this->assertSame(['Hello'], $this->bodiesWrittenBy($chat->id, $actorId));
@@ -101,9 +102,21 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $message = $this->messagesWrittenBy($chat->id, $actorId)[0];
 
         $this->patch("/chats/{$chat->id}/messages/{$message->id}", ['body' => 'Hello there'])->assertRedirect();
-        $this->post("/chats/{$chat->id}/messages", ['body' => 'Hello', 'key' => 'one'])->assertRedirect();
+        $this->post("/chats/{$chat->id}/messages", ['body' => 'Hello', 'key' => 'one', 'revision' => 1])->assertRedirect();
 
         $this->assertSame(['Hello there'], $this->bodiesWrittenBy($chat->id, $actorId));
+    }
+
+    public function test_an_older_version_that_arrives_after_a_newer_one_changes_nothing(): void
+    {
+        $chat = $this->chat();
+        $actorId = $this->app->make(CurrentActor::class)->actor()->actorId();
+
+        foreach (['First' => 0, 'Third' => 2, 'Second' => 1] as $body => $revision) {
+            $this->post("/chats/{$chat->id}/messages", ['body' => $body, 'key' => 'one', 'revision' => $revision])->assertRedirect();
+        }
+
+        $this->assertSame(['Third'], $this->bodiesWrittenBy($chat->id, $actorId));
     }
 
     public function test_a_file_that_is_too_large_is_refused_with_the_limit(): void

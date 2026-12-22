@@ -54,6 +54,8 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property int $version
+ * @property string|null $send_key
+ * @property int $send_revision
  * @property-read Collection<int, InboxMember> $inboxMembers
  * @property-read int|null $inbox_members_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -204,6 +206,32 @@ final class Message extends ChildModel implements ApiRecordProvider
         $this->save();
 
         $this->raise(new MessageUpdated($this->inbox_id, $this->id, $this->actor_id));
+    }
+
+    /**
+     * Names the message by the key its browser gave it, at the version it was written in.
+     */
+    public function keepSendKey(string $key, int $revision): void
+    {
+        $this->send_key = $key;
+        $this->send_revision = $revision;
+
+        $this->save();
+    }
+
+    /**
+     * Gives the message the words of a newer version its browser sent under its key; an older or the same version
+     * changes nothing.
+     */
+    public function reviseFromBrowser(int $revision, UpdateMessageData $data): void
+    {
+        if ($revision <= $this->send_revision) {
+            return;
+        }
+
+        $this->send_revision = $revision;
+
+        $this->updateWith($data);
     }
 
     /**
@@ -601,6 +629,19 @@ final class Message extends ChildModel implements ApiRecordProvider
     protected function answering(Builder $query, string $messageId): void
     {
         $query->where('replies_to_message_id', $messageId);
+    }
+
+    /**
+     * Limits the query to the message the actor's browser sent under the key.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     * @param  string  $key
+     */
+    #[Scope]
+    protected function sentAs(Builder $query, string $actorId, string $key): void
+    {
+        $query->where('actor_id', $actorId)->where('send_key', $key);
     }
 
     /**

@@ -29,6 +29,7 @@ final class WriteChatMessageRequest extends FormRequest
             'body' => ['required_without:files', 'nullable', 'string'],
             'repliesToMessageId' => ['nullable', 'string', 'size:26'],
             'key' => ['nullable', 'string', 'max:64'],
+            'revision' => ['nullable', 'integer', 'min:0'],
             'files' => ['array', 'max:10'],
             'files.*' => ['file', 'max:20480'],
         ];
@@ -57,6 +58,14 @@ final class WriteChatMessageRequest extends FormRequest
     public function sendKey(): Option
     {
         return $this->optionalString('key');
+    }
+
+    /**
+     * Which version of the message this is: each change the browser makes to a message it sends again counts one up.
+     */
+    public function revision(): int
+    {
+        return $this->integer('revision');
     }
 
     /**

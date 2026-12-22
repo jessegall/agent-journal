@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -35,7 +36,21 @@ final readonly class CreateMessageHandler extends CommandHandler
         CreateMessageData $data,
         Option $repliesToMessage = new None(),
     ): Generator {
+        foreach ($command->sendKey as $key) {
+            $sent = $inbox->messages()->sentAs($actor->actorId(), $key)->lockForUpdate()->option();
+
+            foreach ($sent as $message) {
+                $message->reviseFromBrowser($command->sendRevision, UpdateMessageData::new($data->body));
+
+                return $message;
+            }
+        }
+
         $message = $inbox->addMessage($actor, $repliesToMessage, $data, $command->writtenAt);
+
+        foreach ($command->sendKey as $key) {
+            $message->keepSendKey($key, $command->sendRevision);
+        }
 
         yield new MentionLinker($command->inboxId, $message->id);
 

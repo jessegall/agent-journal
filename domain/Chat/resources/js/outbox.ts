@@ -9,6 +9,7 @@ export interface UnsentMessage {
     chat: string;
     body: string;
     replyTo: ChatReplyData | null;
+    revision?: number;
 }
 
 /** A key no other message has; also on a page without https, where the browser makes no UUID. */
@@ -26,8 +27,8 @@ export function unsentMessages(chat: string): UnsentMessage[] {
 }
 
 /** Keeps the message until it is sent, so a reload in between does not lose it. */
-export function keepUnsent({ key, chat, body, replyTo }: UnsentMessage): void {
-    write(chat, [...unsentMessages(chat).filter((kept) => kept.key !== key), { key, chat, body, replyTo }]);
+export function keepUnsent({ key, chat, body, replyTo, revision }: UnsentMessage): void {
+    write(chat, [...unsentMessages(chat).filter((kept) => kept.key !== key), { key, chat, body, replyTo, revision }]);
 }
 
 export function forgetUnsent({ key, chat }: Pick<UnsentMessage, "key" | "chat">): void {

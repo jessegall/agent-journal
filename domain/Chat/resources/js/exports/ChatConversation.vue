@@ -54,6 +54,7 @@ type SentMessage = {
     body: string;
     files: File[];
     replyTo: ChatReplyData | null;
+    revision?: number;
     isKept?: boolean;
 };
 
@@ -63,6 +64,7 @@ type PendingMessage = Pick<SentMessage, "chat" | "body" | "files" | "replyTo"> &
 
 type MessageValues = {
     key: string;
+    revision: number;
     body: string;
     files: File[];
     repliesToMessageId: string | null;
@@ -370,7 +372,8 @@ function saveEdit(entry: ChatEntryData, body: string): void {
 }
 
 function changeUnsent(key: string, body: string): void {
-    const change = (message: SentMessage): SentMessage => (message.key === key ? { ...message, body } : message);
+    const change = (message: SentMessage): SentMessage =>
+        message.key === key ? { ...message, body, revision: (message.revision ?? 0) + 1 } : message;
     const refusedMessage = refused.value?.sent;
 
     if (waiting.value.some((message) => message.key === key)) {
@@ -523,7 +526,13 @@ function isViewerMessage(entry: ChatEntryData): boolean {
 }
 
 function valuesOf(sent: SentMessage): MessageValues {
-    return { key: sent.key, body: sent.body, files: sent.files, repliesToMessageId: sent.replyTo?.id ?? null };
+    return {
+        key: sent.key,
+        revision: sent.revision ?? 0,
+        body: sent.body,
+        files: sent.files,
+        repliesToMessageId: sent.replyTo?.id ?? null,
+    };
 }
 
 function refuse(sent: SentMessage, reason: string | null): void {
@@ -539,6 +548,7 @@ function joinedMessage(first: SentMessage, second: SentMessage): SentMessage {
     return {
         ...first,
         body: `${first.body}\n\n${second.body}`,
+        revision: (first.revision ?? 0) + 1,
         files: [...first.files, ...second.files],
         replyTo: first.replyTo ?? second.replyTo,
     };

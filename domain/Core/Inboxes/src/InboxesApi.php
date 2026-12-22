@@ -15,6 +15,7 @@ use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
@@ -237,9 +238,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
         $inboxId = $this->shared->inboxIdOf($recipient);
         $repliesTo = Option::ensure($repliesToMessageId);
 
-        foreach ($this->journal->extensions()->implementing(MessagePreparation::class)->make() as $preparation) {
-            $preparation->prepare($inboxId);
-        }
+        $this->prepareFor($inboxId);
 
         $command = Option::ensure($origin)
             ->map(static fn (RunOrigin $run): WriteTurnReplyCommand => new WriteTurnReplyCommand(
@@ -249,6 +248,33 @@ final readonly class InboxesApi implements Contracts\InboxesApi
                 $repliesTo,
             ))
             ->getOrElse(new CreateMessageCommand($inboxId, $data, $repliesTo));
+
+        return MessageHeaderData::from($this->commands->dispatch($command));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sendKeyed(
+        string $inboxId,
+        string $key,
+        int $revision,
+        string $body,
+        Option $repliesToMessageId,
+        array $files,
+    ): MessageHeader {
+        $data = CreateMessageData::new($body, files: $files);
+
+        $this->prepareFor($inboxId);
+
+        $command = new CreateMessageCommand(
+            $inboxId,
+            $data,
+            $repliesToMessageId,
+            sendKey: new Some($key),
+            sendRevision: $revision,
+        );
 
         return MessageHeaderData::from($this->commands->dispatch($command));
     }
@@ -385,6 +411,16 @@ final readonly class InboxesApi implements Contracts\InboxesApi
 
                 $this->commands->dispatch(ReadMessagesCommand::ofMessages($shown));
             }
+        }
+    }
+
+    /**
+     * Lets the domains make the inbox ready before a message is written in it.
+     */
+    private function prepareFor(string $inboxId): void
+    {
+        foreach ($this->journal->extensions()->implementing(MessagePreparation::class)->make() as $preparation) {
+            $preparation->prepare($inboxId);
         }
     }
 }
