@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
+use Carbon\CarbonImmutable;
+use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginReleaseRelationApi;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -31,6 +33,26 @@ final class PluginRelease extends ChildModel
             'capabilities' => 'array',
             'approved_at' => 'immutable_datetime',
         ];
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Approves this exact copy: only with the digest the owner reviewed, and only once.
+     */
+    public function approve(string $reviewedDigest): void
+    {
+        if ($this->approved_at !== null) {
+            throw PluginRefused::alreadyApproved($this->version);
+        }
+
+        if (! hash_equals($this->digest, $reviewedDigest)) {
+            throw PluginRefused::digestChanged($this->version);
+        }
+
+        $this->approved_at = CarbonImmutable::now();
+
+        $this->save();
     }
 
     // ----------[ Relations ]----------
