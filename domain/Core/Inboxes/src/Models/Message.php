@@ -593,7 +593,18 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Limits the messages to those that answer another message.
+     * Limits the query to the messages that answer the message.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function answering(Builder $query, string $messageId): void
+    {
+        $query->where('replies_to_message_id', $messageId);
+    }
+
+    /**
+     * Limits the query to the messages that answer another one.
      *
      * @param  Builder<self>  $query
      */

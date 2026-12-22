@@ -71,6 +71,14 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the messages that answer the message.
+     */
+    public function answering(string $messageId): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->answering($messageId));
+    }
+
+    /**
      * Keeps the messages that answer another one.
      */
     public function replying(): self

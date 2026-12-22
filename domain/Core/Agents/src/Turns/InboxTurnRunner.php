@@ -31,7 +31,7 @@ use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Agents\Support\UserChatReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -39,11 +39,6 @@ use Domain\Core\Inboxes\MessageFilters;
  */
 final readonly class InboxTurnRunner
 {
-    /**
-     * How many of an inbox's newest messages are looked through for the agent's own answer.
-     */
-    private const int RECENT_MESSAGES = 20;
-
     public function __construct(
         private SessionRunner $sessions,
         private ActorResolver $actors,
@@ -199,10 +194,9 @@ final readonly class InboxTurnRunner
     private function hasAnswered(string $inboxId, Option $messageId, Actor $agent): bool
     {
         foreach ($messageId as $answeredId) {
-            $recent = $this->inboxes->findMessages(MessageFilters::inInbox($inboxId)->last(self::RECENT_MESSAGES));
+            $answers = $this->inboxes->messageHeaders(MessageFilters::inInbox($inboxId)->answering($answeredId));
 
-            return $recent->contains(static fn (MessageContract $message): bool => $message->actorId === $agent->actorId()
-                && $message->repliesToMessageId->getOrElse('') === $answeredId);
+            return $answers->contains(static fn (MessageHeader $answer): bool => $answer->actorId === $agent->actorId());
         }
 
         return false;
