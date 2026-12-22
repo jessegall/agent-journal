@@ -44,7 +44,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
 
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($running->id)->status);
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($queued->id)->status);
-        $this->assertSame([], $this->domain(TerminalProcessQueue::class)->take($actorId)->starts);
+        $this->assertSame([], $this->domain(TerminalProcessQueue::class)->take($actorId, [], [])->starts);
     }
 
     public function test_a_containers_process_can_outlive_its_drivers_turn(): void

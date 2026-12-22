@@ -8,6 +8,7 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Drivers\Data\TerminalProcessWorkData;
 use App\Engine\Options\Option;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Support\Facades\Date;
 use Override;
 
 /**
@@ -25,6 +26,17 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      * How long one change waits for the lock, in seconds.
      */
     private const int LOCK_SECONDS_LIMIT = 5;
+
+    /**
+     * How long a piece of work lent to the waiter waits for the terminal to show it has it before it goes again.
+     */
+    private const int LENT_SECONDS_LIMIT = 20;
+
+    /**
+     * The most times one piece of work goes to the waiter; a start that never arrives is then left to the lost process
+     * check.
+     */
+    private const int SENDS_LIMIT = 3;
 
     public function __construct(private CacheManager $cache) {}
 
@@ -55,11 +67,23 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      * {@inheritDoc}
      */
     #[Override]
-    public function take(string $actorId): TerminalProcessWorkData
+    public function take(string $actorId, array $liveIds, array $startedIds): TerminalProcessWorkData
     {
         $lock = $this->cache->lock($this->workKey($actorId).':lock', self::LOCK_SECONDS_LIMIT);
 
-        return $lock->block(self::LOCK_SECONDS_LIMIT, fn (): TerminalProcessWorkData => $this->pull($actorId));
+        return $lock->block(
+            self::LOCK_SECONDS_LIMIT,
+            fn (): TerminalProcessWorkData => $this->lend($actorId, $liveIds, $startedIds),
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitingStartsOf(string $actorId): array
+    {
+        return array_map(static fn (TerminalProcessStartData $start): string => $start->process, $this->workOf($actorId)->starts);
     }
 
     /**
@@ -104,15 +128,101 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     }
 
     /**
-     * The agent's waiting work, removed from the cache.
+     * Keeps the work the terminal does not have yet, and lends the waiter what of it is due.
+     *
+     * @param  list<string>  $liveIds
+     * @param  list<string>  $startedIds
      */
-    private function pull(string $actorId): TerminalProcessWorkData
+    private function lend(string $actorId, array $liveIds, array $startedIds): TerminalProcessWorkData
     {
         $work = $this->workOf($actorId);
+        $lent = $this->cache->get($this->lentKey($actorId), []);
+        $arrived = [...$liveIds, ...$startedIds];
 
-        $this->cache->forget($this->workKey($actorId));
+        $starts = array_values(array_filter(
+            $work->starts,
+            fn (TerminalProcessStartData $start): bool => ! in_array($start->process, $arrived, true)
+                && $this->isStillSent($lent["start:{$start->process}"] ?? null),
+        ));
+        $stops = array_values(array_filter(
+            $work->stops,
+            fn (string $processId): bool => ! (isset($lent["stop:{$processId}"]) && ! in_array($processId, $liveIds, true))
+                && $this->isStillSent($lent["stop:{$processId}"] ?? null),
+        ));
 
-        return $work;
+        $due = new TerminalProcessWorkData(
+            array_values(array_filter($starts, fn (TerminalProcessStartData $start): bool => $this->isDue($lent["start:{$start->process}"] ?? null))),
+            array_values(array_filter($stops, fn (string $processId): bool => $this->isDue($lent["stop:{$processId}"] ?? null))),
+        );
+
+        $this->keep($actorId, new TerminalProcessWorkData($starts, $stops), $this->lentAfter($lent, $starts, $stops, $due));
+
+        return $due;
+    }
+
+    /**
+     * Whether a piece of work lent as given may go to the waiter again, now or later.
+     *
+     * @param  array{at: int, times: int}|null  $lent
+     */
+    private function isStillSent(array|null $lent): bool
+    {
+        return $lent === null || $lent['times'] < self::SENDS_LIMIT || ! $this->isDue($lent);
+    }
+
+    /**
+     * Whether a piece of work lent as given goes to the waiter now: never lent, or lent too long ago.
+     *
+     * @param  array{at: int, times: int}|null  $lent
+     */
+    private function isDue(array|null $lent): bool
+    {
+        return $lent === null || Date::now()->getTimestamp() - $lent['at'] >= self::LENT_SECONDS_LIMIT;
+    }
+
+    /**
+     * When each kept piece of work was lent last and how often, with the pieces lent now counted.
+     *
+     * @param  array<string, array{at: int, times: int}>  $lent
+     * @param  list<TerminalProcessStartData>  $starts
+     * @param  list<string>  $stops
+     * @return array<string, array{at: int, times: int}>
+     */
+    private function lentAfter(array $lent, array $starts, array $stops, TerminalProcessWorkData $due): array
+    {
+        $keys = [
+            ...array_map(static fn (TerminalProcessStartData $start): string => "start:{$start->process}", $starts),
+            ...array_map(static fn (string $processId): string => "stop:{$processId}", $stops),
+        ];
+        $dueKeys = [
+            ...array_map(static fn (TerminalProcessStartData $start): string => "start:{$start->process}", $due->starts),
+            ...array_map(static fn (string $processId): string => "stop:{$processId}", $due->stops),
+        ];
+        $kept = array_intersect_key($lent, array_flip($keys));
+
+        foreach ($dueKeys as $key) {
+            $kept[$key] = ['at' => Date::now()->getTimestamp(), 'times' => ($kept[$key]['times'] ?? 0) + 1];
+        }
+
+        return $kept;
+    }
+
+    /**
+     * Stores the work still waiting and when each piece was lent; with none left, the agent has no work.
+     *
+     * @param  array<string, array{at: int, times: int}>  $lent
+     */
+    private function keep(string $actorId, TerminalProcessWorkData $work, array $lent): void
+    {
+        if ($work->isEmpty()) {
+            $this->cache->forget($this->workKey($actorId));
+            $this->cache->forget($this->lentKey($actorId));
+
+            return;
+        }
+
+        $this->cache->put($this->workKey($actorId), $work->toArray(), self::KEPT_SECONDS_LIMIT);
+        $this->cache->put($this->lentKey($actorId), $lent, self::KEPT_SECONDS_LIMIT);
     }
 
     /**
@@ -134,6 +244,14 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     private function workKey(string $actorId): string
     {
         return "terminal-processes:{$actorId}";
+    }
+
+    /**
+     * The cache key of when each piece of the agent's waiting work was lent to its waiter, and how often.
+     */
+    private function lentKey(string $actorId): string
+    {
+        return "terminal-processes:{$actorId}:lent";
     }
 
     /**

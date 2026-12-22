@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
+use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
@@ -23,27 +27,55 @@ final readonly class LostProcesses
 
     private const int ENDED_UNSEEN = 137;
 
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private TerminalProcessQueue $queue) {}
 
     /**
-     * Ends the agent's lost processes; a waiter that sends no list, such as one of an older bundle, ends none.
+     * The processes the waiter says live at the terminal; none from a waiter that sends no list, such as one of an older
+     * bundle.
+     *
+     * @return Option<list<string>>
      */
-    public function endFor(DriverRun $run, Request $request): void
+    public function liveIdsIn(Request $request): Option
     {
         $header = (string) $request->header(self::LIVE_HEADER, '');
 
         if (! str_starts_with($header, 'ids=')) {
-            return;
+            return None::create();
         }
 
-        $liveIds = array_values(array_filter(explode(',', substr($header, 4))));
-        $before = now()->subSeconds(self::SECONDS_TO_START);
-        $lost = Process::query()->runningUnseenBy($run->actor_id, $liveIds, $before)->pluck('id');
+        return new Some(array_values(array_filter(explode(',', substr($header, 4)))));
+    }
 
-        foreach ($lost as $processId) {
-            $data = FinishProcessData::new(self::ENDED_UNSEEN, __('terminals.lost_process_ended'));
+    /**
+     * Ends the agent's processes that no longer live at the terminal, leaving those whose start still waits to arrive
+     * there; without a list from the waiter it ends none.
+     */
+    public function endFor(DriverRun $run, Request $request): void
+    {
+        foreach ($this->liveIdsIn($request) as $live) {
+            $seen = [...$live, ...$this->queue->waitingStartsOf($run->actor_id)];
+            $before = now()->subSeconds(self::SECONDS_TO_START);
+            $lost = Process::query()->runningUnseenBy($run->actor_id, $seen, $before)->pluck('id');
 
-            $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
+            foreach ($lost as $processId) {
+                $data = FinishProcessData::new(self::ENDED_UNSEEN, __('terminals.lost_process_ended'));
+                $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
+            }
         }
+    }
+
+    /**
+     * Those of the processes whose start the terminal reported, or that ended.
+     *
+     * @param  list<string>  $processIds
+     * @return list<string>
+     */
+    public function startedAmong(array $processIds): array
+    {
+        if ($processIds === []) {
+            return [];
+        }
+
+        return Process::query()->whereKey($processIds)->reportedStarted()->pluck('id')->map(strval(...))->all();
     }
 }

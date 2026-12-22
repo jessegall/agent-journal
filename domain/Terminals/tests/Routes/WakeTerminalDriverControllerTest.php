@@ -166,7 +166,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
             $this->dispatch(new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('live', 'sleep 60'))),
         ]);
 
-        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, "ids={$lost->id},{$live->id}")
             ->post(route('terminals.processes'));
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
 
@@ -179,6 +179,27 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->assertNotSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($live->id)->status);
+    }
+
+    public function test_a_process_whose_start_never_arrived_is_sent_again_and_ended_only_once_the_sends_run_out(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
+        $process = $this->asActor($run->actorId, fn (): mixed => $this->dispatch(
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('lost answer', 'sleep 60')),
+        ));
+        $poll = fn () => $this->flushHeaders()->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+            ->post(route('terminals.processes'));
+
+        foreach (range(1, 3) as $send) {
+            $poll()->assertJsonPath('starts.0.process', $process->id);
+            $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($process->id)->status, "send {$send}");
+            $this->travel(21)->seconds();
+        }
+
+        $poll()->assertNoContent();
+
+        $this->assertNotSame(ProcessStatus::Running, Process::query()->findOrFail($process->id)->status);
     }
 
     public function test_the_waiter_gets_no_cookie_as_it_keeps_no_session(): void

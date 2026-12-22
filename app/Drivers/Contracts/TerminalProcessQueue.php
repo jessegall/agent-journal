@@ -19,9 +19,20 @@ interface TerminalProcessQueue
     public function hasWork(string $actorId): bool;
 
     /**
-     * Takes the work waiting for the agent's waiter, so the next take gives only what was added since.
+     * Lends the waiter the work that is due: each piece goes again after a while until the terminal shows it has it, a
+     * start once its process lives there or reported its start, a stop once its process no longer lives there.
+     *
+     * @param  list<string>  $liveIds  the processes that live at the terminal
+     * @param  list<string>  $startedIds  the processes whose start the terminal reported
      */
-    public function take(string $actorId): TerminalProcessWorkData;
+    public function take(string $actorId, array $liveIds, array $startedIds): TerminalProcessWorkData;
+
+    /**
+     * The processes whose start waits for the agent's terminal, sent or not.
+     *
+     * @return list<string>
+     */
+    public function waitingStartsOf(string $actorId): array;
 
     /**
      * Adds a start for the agent's waiter.

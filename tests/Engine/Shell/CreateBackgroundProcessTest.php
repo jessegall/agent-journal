@@ -91,8 +91,8 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Queued, $third->status);
         $this->assertSame(1, $read->read($second->id, 10)->queuePosition);
         $this->assertSame(2, $read->read($third->id, 10)->queuePosition);
-        $this->assertTrue($terminalWork->take($second->actorId)->isEmpty());
-        $this->assertTrue($terminalWork->take($third->actorId)->isEmpty());
+        $this->assertTrue($terminalWork->take($second->actorId, [], [])->isEmpty());
+        $this->assertTrue($terminalWork->take($third->actorId, [], [])->isEmpty());
 
         $this->travelTo(now()->addMinutes(5)->startOfSecond());
         $this->dispatch(new FinishProcessCommand($first->id, FinishProcessData::new(0, 'passed')));
@@ -101,9 +101,9 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
 
         $this->assertSame(ProcessStatus::Running, $running->process->status);
         $this->assertTrue($running->process->startedAt->isEmpty());
-        $this->assertSame($second->id, $terminalWork->take($second->actorId)->starts[0]->process);
+        $this->assertSame($second->id, $terminalWork->take($second->actorId, [], [])->starts[0]->process);
         $this->assertSame(1, $read->read($third->id, 10)->queuePosition);
-        $this->assertTrue($terminalWork->take($third->actorId)->isEmpty());
+        $this->assertTrue($terminalWork->take($third->actorId, [], [])->isEmpty());
 
         $this->travel(10)->seconds();
         $signal = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp());
@@ -116,7 +116,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->dispatch(new StopProcessCommand($second->id));
 
         $this->assertSame(ProcessStatus::Running, $read->read($third->id, 10)->process->status);
-        $this->assertSame($third->id, $terminalWork->take($third->actorId)->starts[0]->process);
+        $this->assertSame($third->id, $terminalWork->take($third->actorId, [], [])->starts[0]->process);
     }
 
     /**

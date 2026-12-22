@@ -14,10 +14,13 @@ main() {
     process=$3
     read -r key
     log=$(log_file "$folder" "$process")
+    # The journal sends a start again until it sees it arrived; one this terminal already has never runs twice.
+    [ ! -e "$log" ] && [ ! -e "$log.runner" ] || return 0
     # The waiter tells the journal this process lives for as long as this runner does, until its end is reported.
     printf '%s\n' "$$" > "$log.runner"
     post_signal "$origin" "$process" "$key" "{\"signal\":\"started\",\"at\":$(now)}"
     if [ -f "$log.stop" ]; then
+        : > "$log"
         post_end "$origin" "$process" "$key" "{\"signal\":\"stopped\",\"exitCode\":143,\"at\":$(now)}"
         rm -f -- "$log.stop" "$log.runner"
         return 0

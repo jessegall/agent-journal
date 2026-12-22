@@ -24,13 +24,14 @@ final readonly class TakeTerminalProcessWorkController
     public function __construct(private TerminalProcessQueue $queue, private LostProcesses $lost) {}
 
     /**
-     * The process starts and stops waiting for the run's agent, each given once, or no content.
+     * The process starts and stops due for the run's agent, lent until its terminal has them, or no content.
      */
     public function __invoke(Request $request): Response|JsonResponse
     {
         $run = ActAsDriverRun::runOf($request);
+        $startedIds = $this->lost->startedAmong($this->queue->waitingStartsOf($run->actor_id));
+        $work = $this->queue->take($run->actor_id, $this->lost->liveIdsIn($request)->getOrElse([]), $startedIds);
         $this->lost->endFor($run, $request);
-        $work = $this->queue->take($run->actor_id);
         $headers = $run->isWorkingOnTurn() ? [self::POLL_HEADER => 'yes'] : [];
 
         if ($work->isEmpty()) {

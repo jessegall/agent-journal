@@ -389,6 +389,18 @@ final class Process extends RootModel
     }
 
     /**
+     * Limits the processes to those whose start the terminal reported, or that ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function reportedStarted(Builder $query): void
+    {
+        $query->where(static fn (Builder $reported): Builder => $reported->whereNotNull('started_at')
+            ->orWhereIn('status', [ProcessStatus::Finished, ProcessStatus::Stopped]));
+    }
+
+    /**
      * Limits the processes to the actor's running background processes that began before the moment and are not among
      * the ones still alive on its computer.
      *

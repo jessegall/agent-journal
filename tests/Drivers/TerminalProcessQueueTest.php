@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Drivers;
+
+use App\Drivers\Data\TerminalProcessStartData;
+use App\Drivers\Data\TerminalProcessWorkData;
+use App\Drivers\TerminalProcessQueue;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(TerminalProcessQueue::class)]
+final class TerminalProcessQueueTest extends EngineTestCase
+{
+    private const string ACTOR = 'actor-1';
+
+    public function test_a_start_whose_answer_was_lost_goes_again_until_the_terminal_has_it(): void
+    {
+        $queue = $this->app->make(TerminalProcessQueue::class);
+        $queue->addStart(self::ACTOR, new TerminalProcessStartData('process-1', 'echo hi', 'key-1'));
+
+        $this->assertSame(['process-1'], $this->startsIn($queue->take(self::ACTOR, [], [])));
+        $this->assertSame([], $this->startsIn($queue->take(self::ACTOR, [], [])));
+
+        $this->travel(21)->seconds();
+
+        $this->assertSame(['process-1'], $this->startsIn($queue->take(self::ACTOR, [], [])));
+        $this->assertSame(['process-1'], $queue->waitingStartsOf(self::ACTOR));
+
+        $this->travel(21)->seconds();
+
+        $this->assertTrue($queue->take(self::ACTOR, ['process-1'], [])->isEmpty());
+        $this->assertSame([], $queue->waitingStartsOf(self::ACTOR));
+        $this->assertFalse($queue->hasWork(self::ACTOR));
+    }
+
+    public function test_a_start_the_terminal_reported_is_not_sent_again(): void
+    {
+        $queue = $this->app->make(TerminalProcessQueue::class);
+        $queue->addStart(self::ACTOR, new TerminalProcessStartData('process-1', 'echo hi', 'key-1'));
+        $queue->take(self::ACTOR, [], []);
+
+        $this->travel(21)->seconds();
+
+        $this->assertTrue($queue->take(self::ACTOR, [], ['process-1'])->isEmpty());
+        $this->assertFalse($queue->hasWork(self::ACTOR));
+    }
+
+    public function test_a_start_that_never_arrives_is_given_up_after_three_sends(): void
+    {
+        $queue = $this->app->make(TerminalProcessQueue::class);
+        $queue->addStart(self::ACTOR, new TerminalProcessStartData('process-1', 'echo hi', 'key-1'));
+
+        foreach (range(1, 3) as $send) {
+            $this->assertSame(['process-1'], $this->startsIn($queue->take(self::ACTOR, [], [])), "send {$send}");
+            $this->travel(21)->seconds();
+        }
+
+        $this->assertTrue($queue->take(self::ACTOR, [], [])->isEmpty());
+        $this->assertSame([], $queue->waitingStartsOf(self::ACTOR));
+    }
+
+    public function test_a_stop_goes_again_while_its_process_still_lives_at_the_terminal(): void
+    {
+        $queue = $this->app->make(TerminalProcessQueue::class);
+        $queue->addStop(self::ACTOR, 'process-1');
+
+        $this->assertSame(['process-1'], $queue->take(self::ACTOR, ['process-1'], [])->stops);
+
+        $this->travel(21)->seconds();
+
+        $this->assertSame(['process-1'], $queue->take(self::ACTOR, ['process-1'], [])->stops);
+        $this->assertTrue($queue->take(self::ACTOR, [], [])->isEmpty());
+        $this->assertFalse($queue->hasWork(self::ACTOR));
+    }
+
+    /**
+     * The processes the work starts.
+     *
+     * @return list<string>
+     */
+    private function startsIn(TerminalProcessWorkData $work): array
+    {
+        return array_map(static fn (TerminalProcessStartData $start): string => $start->process, $work->starts);
+    }
+}
