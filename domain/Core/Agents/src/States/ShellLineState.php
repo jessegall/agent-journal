@@ -88,6 +88,9 @@ final class ShellLineState extends ActorState
             }
 
             if ($call->isSubagentTool()) {
+                // A subagent is asked to classify the commands the journal does not know, as its parent is.
+                yield from $this->unclassifiedCommandsOf($line);
+
                 return;
             }
 

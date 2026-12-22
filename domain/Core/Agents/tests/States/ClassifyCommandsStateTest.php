@@ -59,6 +59,20 @@ final class ClassifyCommandsStateTest extends EngineTestCase
         $this->assertTrue($again->context->isEmpty());
     }
 
+    public function test_a_subagent_of_the_agent_is_asked_for_a_command_it_ran_as_its_parent_is(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+        $ofSubagent = ['agent_id' => 'child'];
+
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
+        $this->shellRequestOf($actorId, 'toolu_4', 'zork --fast build/out', $ofSubagent);
+
+        $told = $this->shellFinishOf($actorId, 'toolu_4', 'zork --fast build/out', $ofSubagent);
+
+        $this->assertStringContainsString(LearnShellClassificationTool::NAME, $told->context->getOrElse(''));
+    }
+
     public function test_tools_are_refused_once_the_allowed_uses_pass_without_a_classification(): void
     {
         $actorId = $this->agentActor()->actorId();
@@ -182,13 +196,16 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     /**
      * The answer to the actor's driver telling that a shell line finished.
      */
-    private function shellFinishOf(string $actorId, string $toolCallId, string $command): HookResponse
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function shellFinishOf(string $actorId, string $toolCallId, string $command, array $payload = []): HookResponse
     {
         $shell = ShellCall::requested($toolCallId, $command);
 
         $call = new HookCall(
             'PostToolUse',
-            [],
+            $payload,
             ToolType::Shell,
             toolName: new Some('Bash'),
             shellCall: new Some($shell),
@@ -201,13 +218,16 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     /**
      * The answer to the actor's driver asking to run a shell line.
      */
-    private function shellRequestOf(string $actorId, string $toolCallId, string $command): HookResponse
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function shellRequestOf(string $actorId, string $toolCallId, string $command, array $payload = []): HookResponse
     {
         $shell = ShellCall::requested($toolCallId, $command);
 
         $call = new HookCall(
             'PreToolUse',
-            [],
+            $payload,
             ToolType::Shell,
             toolName: new Some('Bash'),
             shellCall: new Some($shell),

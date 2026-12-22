@@ -102,7 +102,7 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
         $limit = $this->settings->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
