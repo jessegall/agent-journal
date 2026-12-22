@@ -21,6 +21,7 @@ vi.mock("@inertiajs/vue3", () => ({
     Link: { template: "<a><slot /></a>" },
     usePage: () => ({ props: {} }),
     router: { visit, reload, post, optimistic, on: () => () => undefined },
+    useHttp: (data: Record<string, unknown>) => ({ post: (url: string) => post(url, data, undefined) }),
     useForm: (data: Record<string, unknown>) =>
         reactive({
             ...data,
@@ -236,7 +237,7 @@ it("opens at the message the address names", async () => {
     window.history.replaceState({}, "", window.location.pathname);
 });
 
-it("opens the chat once, in the background, when it comes on the screen", async () => {
+it("opens the chat once, without reloading the page, when it comes on the screen", async () => {
     post.mockClear();
     const page = shallowMount(ChatConversation, {
         props: { conversation, entries: list([entry("a1", "message")]) },
@@ -246,7 +247,7 @@ it("opens the chat once, in the background, when it comes on the screen", async 
 
     expect(post).toHaveBeenCalledTimes(1);
     expect(post.mock.calls[0][0]).toContain(`/chats/${conversation.key}/open`);
-    expect(post.mock.calls[0][2]).toMatchObject({ async: true, only: ["layout"] });
+    expect(post.mock.calls[0][2]).toBeUndefined();
 });
 
 it("gives a reaction the viewer has not given, and takes back one the viewer gave", async () => {

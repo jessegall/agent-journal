@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, useForm } from "@inertiajs/vue3";
+import { router, useForm, useHttp } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { isBeingDeleted } from "@shared/askedActions";
 import { translate } from "@shared/translate";
@@ -143,6 +143,7 @@ const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
 const entriesBox = useTemplateRef<HTMLElement>("entriesBox");
 const startsBlock = useTemplateRef<HTMLElement>("startsBlock");
 
+const opening = useHttp({});
 const form = useForm({
     body: "",
     repliesToMessageId: null as string | null,
@@ -759,12 +760,7 @@ function isLit(turn: Turn): boolean {
 async function openChat(): Promise<void> {
     await openAtNewest();
     sendUnsent();
-    useForm({}).post(openedChat(props.conversation.key).url, {
-        async: true,
-        preserveScroll: true,
-        preserveState: true,
-        only: ["layout"],
-    });
+    void opening.post(openedChat(props.conversation.key).url);
 }
 
 function focusMessageBox(): void {

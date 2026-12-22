@@ -6,23 +6,23 @@ namespace Domain\Chat\Http\Controllers;
 
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
+use Illuminate\Http\Response;
 
 /**
- * Records that the viewer opened a chat.
+ * Opens a chat for the viewer as its page shows it; the tabs follow through the live update the open sends, so the
+ * answer carries nothing.
  */
 final readonly class OpenChatController
 {
-    public function __construct(private InboxesApi $inboxes, private Redirector $redirect) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
-     * Shows the chat among the viewer's open tabs, as the one opened last, and goes back.
+     * Opens the chat and answers with no content.
      */
-    public function __invoke(ChatRequest $request): RedirectResponse
+    public function __invoke(ChatRequest $request): Response
     {
         $this->inboxes->open($request->recordId());
 
-        return $this->redirect->back();
+        return new Response(status: Response::HTTP_NO_CONTENT);
     }
 }

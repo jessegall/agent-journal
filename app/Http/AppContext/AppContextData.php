@@ -25,6 +25,7 @@ use Inertia\ProvidesInertiaProperties;
 use Inertia\RenderContext;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -44,7 +45,7 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     public OnceProp|ShellData $shell;
 
     #[DataResolver(NavigationDataResolver::class)]
-    public NavigationData $navigation;
+    public ClosureLazy|NavigationData $navigation;
 
     /**
      * The journal's own version and whether an update works, read again whenever the updater reports a change.

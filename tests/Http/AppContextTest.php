@@ -36,6 +36,14 @@ final class AppContextTest extends TestDomainTestCase
             ->has('navigation.items'));
     }
 
+    public function test_a_partial_reload_of_another_prop_leaves_the_navigation_out(): void
+    {
+        $user = $this->user();
+
+        $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('system', fn (AssertableInertia $reload) => $reload->has('system')->missing('navigation')));
+    }
+
     public function test_a_page_below_an_item_keeps_that_item_current(): void
     {
         $user = $this->user();

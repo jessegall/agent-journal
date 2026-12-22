@@ -21,7 +21,7 @@ final class OpenChatControllerTest extends EngineTestCase
 
         $inboxes->hide($chat->id);
 
-        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/open")->assertRedirect("/chats/{$chat->id}");
+        $this->post("/chats/{$chat->id}/open")->assertNoContent();
 
         $this->assertTrue($inboxes->findMany(InboxFilters::shownTo($viewer)->only($chat->id))->isNotEmpty());
     }
