@@ -186,3 +186,10 @@ it("keeps a title on one line, with the whole title under the pointer", () => {
     expect(view.find(".line-clamp-2").exists()).toBe(false);
     expect(view.get("[data-panel-item] [title]").attributes("title")).toBe(itemIn(STARTED, "one").label);
 });
+
+it("draws its rows without a divider line between them, as the page lists do", () => {
+    const view = draw([itemIn(STARTED, "one"), itemIn(STARTED, "two")]);
+
+    expect(view.findAll("[data-panel-item]")).toHaveLength(2);
+    expect(view.find("[data-panel-item] .border-b, [data-panel-item].border-b").exists()).toBe(false);
+});

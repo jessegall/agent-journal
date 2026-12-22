@@ -56,7 +56,7 @@ const shape = computed(
             single: "flex items-center gap-2.5 py-1.5",
             two: "flex min-h-[53px] items-center gap-2.5 py-2",
             grid: "grid items-center gap-3 py-1",
-            panel: `relative isolate flex items-center border-b border-line px-4 ${PANEL_SHAPE[props.size]}`,
+            panel: `relative isolate flex items-center px-4 ${PANEL_SHAPE[props.size]}`,
         })[props.variant],
 );
 
