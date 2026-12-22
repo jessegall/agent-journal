@@ -350,7 +350,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->assertDatabaseHas('messages', [
             'body' => self::WORK."\n\nThis work is task {$first->number} \"Fix the socket\" (task:{$first->id})."
-                .' It is yours: start it with tasks_update, log on it and finish it. Do it well.',
+                .' It is yours: read it with tasks_read, start it with tasks_update, log on it and finish it.',
         ]);
 
         $this->dispatchAs($host, $runId, [...$arguments, 'task' => $first->id])->assertHasNoErrors();

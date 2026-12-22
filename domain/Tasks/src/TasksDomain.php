@@ -71,6 +71,7 @@ use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Mcp\Tools\MoveTaskTool;
+use Domain\Tasks\Mcp\Tools\ReadTaskTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskProjectChoice;
@@ -105,6 +106,7 @@ use Override;
     ],
     tools: [
         IndexTasksTool::class,
+        ReadTaskTool::class,
         CreateTaskTool::class,
         UpdateTaskTool::class,
         AssignTaskTool::class,

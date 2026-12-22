@@ -54,10 +54,7 @@ final readonly class DispatchedTasks implements DispatchedTaskSource
     {
         $task = Task::query()->findOrFail($taskId);
 
-        return __('tasks.prompts.dispatched', [
-            'task' => $task->nameForAgents(),
-            'brief' => $task->brief->getOrElse(''),
-        ]);
+        return __('tasks.prompts.dispatched', ['task' => $task->nameForAgents()]);
     }
 
     /**

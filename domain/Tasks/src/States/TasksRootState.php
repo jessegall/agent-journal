@@ -301,10 +301,7 @@ final class TasksRootState extends ActorState
         $started = yield new StartNextTaskCommand($this->actorId);
 
         foreach ($started->flatMap(self::taskOf(...)) as $task) {
-            return new ContextLine(__('tasks.prompts.next_task', [
-                'task' => $task->nameForAgents(),
-                'brief' => $task->brief->getOrElse(''),
-            ]));
+            return new ContextLine(__('tasks.prompts.next_task', ['task' => $task->nameForAgents()]));
         }
 
         return $this->tasksElsewhere();

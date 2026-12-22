@@ -95,7 +95,8 @@ final class TasksRootStateTest extends EngineTestCase
         $lines = $this->linesAfter($agent, ToolType::Journal);
 
         $this->assertStringContainsString('Fix the login', $lines);
-        $this->assertStringContainsString('Do it well.', $lines);
+        $this->assertStringContainsString('tasks_read', $lines);
+        $this->assertStringNotContainsString('Do it well.', $lines);
         $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($high->id)->status);
         $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($normal->id)->status);
         $this->assertSame('', $this->linesAfter($agent, ToolType::Journal));
