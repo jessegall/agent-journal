@@ -181,14 +181,6 @@ interface DriverRunStore
     public function wordsOfRefusedStop(RunOrigin $origin): Option;
 
     /**
-     * When the agent first wanted to stop in its current turn and the journal kept it working; none when it did not.
-     *
-     * @param  RunOrigin  $origin
-     * @return Option<CarbonInterface>
-     */
-    public function firstRefusedStopOfTurnAt(RunOrigin $origin): Option;
-
-    /**
      * Whether the origin names a run of that actor in that subject that nobody requested to stop, ended or not.
      */
     public function isUnstoppedRun(RunOrigin $origin): bool;

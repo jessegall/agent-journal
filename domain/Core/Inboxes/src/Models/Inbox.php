@@ -294,14 +294,9 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      * @param  CreateMessageData  $data
      * @return Message
      */
-    public function addTurnReply(
-        Actor $actor,
-        DriverRun $run,
-        Option $repliesTo,
-        CreateMessageData $data,
-        Option $writtenAt = new None(),
-    ): Message {
-        $message = $this->addMessage($actor, $repliesTo, $data, $writtenAt);
+    public function addTurnReply(Actor $actor, DriverRun $run, Option $repliesTo, CreateMessageData $data): Message
+    {
+        $message = $this->addMessage($actor, $repliesTo, $data);
 
         $this->raise(new TurnReplyWritten($this->id, $run->origin(), $message->id));
 

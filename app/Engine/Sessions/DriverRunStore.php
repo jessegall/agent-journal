@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
-use App\Engine\States\Enums\HookType;
 use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Enums\ToolType;
@@ -256,20 +255,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
             ->flatMap(static fn (DriverRun $run): Option => $run->firstNewestTurnBound())
             ->filter(static fn (DriverRunHookCall $bound): bool => $bound->refusal->isDefined())
             ->flatMap(static fn (DriverRunHookCall $bound): Option => $bound->asResource()->closingWords());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function firstRefusedStopOfTurnAt(RunOrigin $origin): Option
-    {
-        return DriverRun::findById($origin->runId)->flatMap(static function (DriverRun $run): Option {
-            $turnStart = $run->hookCalls()->where('event', HookType::PromptSubmitted->value)->max('number') ?? 0;
-
-            return Option::fromValue($run->refusedStops()->after((int) $turnStart)->first())
-                ->flatMap(static fn (DriverRunHookCall $stop): Option => Option::fromValue($stop->created_at));
-        });
     }
 
     /**

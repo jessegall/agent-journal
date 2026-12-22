@@ -36,7 +36,6 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
                 $command->data->body,
                 $command->repliesToMessageId,
                 origin: $turn,
-                writtenAt: $command->writtenAt,
                 files: $command->data->files,
             ),
         );

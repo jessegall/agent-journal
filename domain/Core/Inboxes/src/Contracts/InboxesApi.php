@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Contracts;
 
-use App\Engine\Options\None;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
@@ -161,7 +160,6 @@ interface InboxesApi extends ResourceApi
      * @param  string  $body
      * @param  string|Option<string>|null  $repliesToMessageId
      * @param  RunOrigin|Option<RunOrigin>|null  $origin
-     * @param  Option<CarbonInterface>  $writtenAt  when it was written, for words posted later
      * @param  UploadedFile|list<UploadedFile>  ...$files
      * @return MessageHeader
      */
@@ -170,7 +168,6 @@ interface InboxesApi extends ResourceApi
         string $body,
         string|Option|null $repliesToMessageId = null,
         RunOrigin|Option|null $origin = null,
-        Option $writtenAt = new None(),
         UploadedFile|array ...$files,
     ): MessageHeader;
 

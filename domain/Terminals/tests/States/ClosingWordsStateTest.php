@@ -373,30 +373,6 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(['Do the tests pass?', 'All of them.'], $answers->pluck('body')->values()->all());
     }
 
-    public function test_closing_words_of_a_stop_the_journal_refused_stand_before_a_message_that_came_in_meanwhile(): void
-    {
-        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
-
-        $run = $this->startedChat();
-        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
-        $inboxes = $this->domain(InboxesApi::class);
-
-        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Clean it up.']);
-        $refused = $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'It is clean.']);
-
-        $this->travel(5)->minutes();
-        $this->asActor($chat->owner_id, fn () => $inboxes->send($chat->inbox_id, 'Go on.'));
-        $this->travel(1)->minutes();
-
-        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => '']);
-
-        $this->assertSame(HookDecision::Deny, $refused->decision);
-        $this->assertSame(
-            ['Clean it up.', 'It is clean.', 'Go on.'],
-            array_column($this->messagesOf($chat), 'body'),
-        );
-    }
-
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void
     {
         $chat = $this->chat();

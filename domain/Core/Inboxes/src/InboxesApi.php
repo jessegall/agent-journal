@@ -232,7 +232,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
         string $body,
         string|Option|null $repliesToMessageId = null,
         RunOrigin|Option|null $origin = null,
-        Option $writtenAt = new None(),
         UploadedFile|array ...$files,
     ): MessageHeader {
         $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files));
@@ -247,9 +246,8 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
                 $run->runId,
                 $data,
                 $repliesTo,
-                $writtenAt,
             ))
-            ->getOrElse(new CreateMessageCommand($inboxId, $data, $repliesTo, $writtenAt));
+            ->getOrElse(new CreateMessageCommand($inboxId, $data, $repliesTo));
 
         return MessageHeaderData::from($this->commands->dispatch($command));
     }
