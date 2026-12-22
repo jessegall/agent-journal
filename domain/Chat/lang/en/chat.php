@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Belongings ]----------
+
     'belongings' => '{1} :count chat|[2,*] :count chats',
+
     // ----------[ Action Marks ]----------
 
     'action_marks.journal' => 'Journal request',

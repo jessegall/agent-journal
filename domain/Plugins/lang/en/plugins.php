@@ -82,61 +82,51 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.tools.approve_release.description' => 'Approves a staged release of a plugin with the digest you reviewed. '
-        .'Owners only.',
+    'mcp.tools.approve_release.description' => 'Approves a staged release of a plugin with the digest you reviewed. Owners only.',
     'mcp.tools.approve_release.plugin.description' => 'The id of the plugin.',
     'mcp.tools.approve_release.release.description' => 'The id of the release.',
     'mcp.tools.approve_release.reviewed_digest.description' => 'The digest the preview of the release showed.',
-    'mcp.tools.compare.description' => 'Compares a project\'s release of a plugin with another: digests, skills, '
-        .'permissions, checks, paths and settings.',
+    'mcp.tools.compare.description' => 'Compares a project\'s release of a plugin with another: digests, skills, permissions, checks, paths and settings.',
     'mcp.tools.compare.missing' => 'There is no such project or release of this plugin.',
     'mcp.tools.compare.plugin.description' => 'The id of the plugin.',
     'mcp.tools.compare.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.compare.release.description' => 'The id of the release to compare with.',
     'mcp.tools.index.description' => 'Lists the plugins the journal knows, with their key and status.',
-    'mcp.tools.index_sources.description' => 'Reads a list of plugins at an https address: each entry is a Git '
-        .'source to stage and review. Owners only.',
+    'mcp.tools.index_sources.description' => 'Reads a list of plugins at an https address: each entry is a Git source to stage and review. Owners only.',
     'mcp.tools.index_sources.list.description' => 'The https address of the list.',
-    'mcp.tools.read_check.description' => 'Reads one check run, which checkout it checked and what it found: owners, '
-        .'and the agent that started it while it still works there.',
+    'mcp.tools.read_check.description' => 'Reads one check run, which checkout it checked and what it found: owners, and the agent that started it while it still works there.',
     'mcp.tools.read_check.missing' => 'There is no such check run of this plugin.',
     'mcp.tools.read_check.plugin.description' => 'The id of the plugin.',
     'mcp.tools.read_check.run.description' => 'The id of the check run.',
-    'mcp.tools.read_release.description' => 'Reads the preview of one release of a plugin: its source, digest, files, '
-        .'skills and permissions. Owners only.',
+    'mcp.tools.read_release.description' => 'Reads the preview of one release of a plugin: its source, digest, files, skills and permissions. Owners only.',
     'mcp.tools.read_release.missing' => 'There is no such release of this plugin.',
     'mcp.tools.read_release.plugin.description' => 'The id of the plugin.',
     'mcp.tools.read_release.release.description' => 'The id of the release.',
-    'mcp.tools.restore.description' => 'Moves one project back to the release it used before its last update. '
-        .'Owners only.',
+    'mcp.tools.restore.description' => 'Moves one project back to the release it used before its last update. Owners only.',
     'mcp.tools.restore.plugin.description' => 'The id of the plugin.',
     'mcp.tools.restore.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.restore.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.stage_release.commit.description' => 'For git: the full commit you approve.',
-    'mcp.tools.stage_release.description' => 'Stages a release of a plugin from a shipped package, a folder in the '
-        .'imports folder or a Git commit, and gives its preview. Nothing is switched on. Owners only.',
+    'mcp.tools.stage_release.description' => 'Stages a release of a plugin from a shipped package, a folder in the imports folder or a Git commit, and gives its preview. Nothing is switched on. Owners only.',
     'mcp.tools.stage_release.location.description' => 'The package key, the folder name, or the https repository.',
     'mcp.tools.stage_release.revision.description' => 'For git: the tag or branch that points at the commit.',
     'mcp.tools.stage_release.source.description' => 'Where the release comes from.',
     'mcp.tools.start_check.description' => 'Starts a check of a plugin on a project it is on for. Owners only.',
     'mcp.tools.start_check.plugin.description' => 'The id of the plugin.',
     'mcp.tools.start_check.project.description' => 'The id of the project the plugin is on for.',
-    'mcp.tools.update.description' => 'Moves one project to a reviewed release of its plugin. Other projects keep '
-        .'theirs.',
+    'mcp.tools.update.description' => 'Moves one project to a reviewed release of its plugin. Other projects keep theirs.',
     'mcp.tools.update.plugin.description' => 'The id of the plugin.',
     'mcp.tools.update.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.update.release.description' => 'The id of the reviewed release.',
     'mcp.tools.update.reviewed_digest.description' => 'The digest the comparison showed for the release.',
     'mcp.tools.update.seen_revision.description' => 'The revision the comparison was read on.',
-    'mcp.tools.update_access.description' => 'Lets the owner of a project apply updates of its plugin within its '
-        .'access. Owners only.',
+    'mcp.tools.update_access.description' => 'Lets the owner of a project apply updates of its plugin within its access. Owners only.',
     'mcp.tools.update_access.managers_may_update.description' => 'Whether the owner of the project may apply updates.',
     'mcp.tools.update_access.plugin.description' => 'The id of the plugin.',
     'mcp.tools.update_access.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.update_access.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.update_settings.check_runs.description' => 'When the checks run.',
-    'mcp.tools.update_settings.description' => 'Sets a project\'s plugin settings: its values, the files its checks '
-        .'read and when they run.',
+    'mcp.tools.update_settings.description' => 'Sets a project\'s plugin settings: its values, the files its checks read and when they run.',
     'mcp.tools.update_settings.eligible_paths.description' => 'File patterns the checks are narrowed to.',
     'mcp.tools.update_settings.plugin.description' => 'The id of the plugin.',
     'mcp.tools.update_settings.project_plugin.description' => 'The id of the project\'s choice of the plugin.',

@@ -192,6 +192,7 @@ readonly name: string,
 readonly origin: EntryOrigin,
 readonly definition: EntryDefinitionData,
 };
+export type ImageListFilter = 'all' | 'failed';
 export type ImagePageData = {
 readonly name: string,
 readonly state: ReaderStateData,

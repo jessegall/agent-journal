@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plugins\Resources;
 
 use App\Engine\Attributes\Generated;
-use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
-use Domain\Plugins\Models\Plugin;
 use Illuminate\Support\Carbon;
 
 /**
@@ -21,6 +19,14 @@ use Illuminate\Support\Carbon;
 final class PluginCheckRunResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $pluginId
+     * @param  string  $releaseId
+     * @param  string  $projectId
+     * @param  string  $checkoutId
+     * @param  string  $actorId
+     * @param  int  $grantRevision
+     * @param  CheckRunState  $state
      * @param  Option<string>  $claim
      * @param  Option<Carbon>  $claimedUntil
      * @param  Option<string>  $snapshotFolder
@@ -30,7 +36,11 @@ final class PluginCheckRunResource extends JournalResource
      * @param  Option<array<array-key, mixed>>  $coverage
      * @param  Option<string>  $reason
      * @param  Option<Carbon>  $endedAt
-     * @param  Option<PluginResource>  $root
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     * @param  string  $checkKey
+     * @param  CheckTrigger  $trigger
+     * @param  CheckoutScope  $checkoutScope
      */
     public function __construct(
         public readonly string $id,
@@ -55,7 +65,5 @@ final class PluginCheckRunResource extends JournalResource
         public readonly string $checkKey,
         public readonly CheckTrigger $trigger,
         public readonly CheckoutScope $checkoutScope,
-        #[RelatedResourceOf(Plugin::class)]
-        public readonly Option $root,
     ) {}
 }

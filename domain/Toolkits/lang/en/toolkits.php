@@ -328,11 +328,14 @@ return [
     'states.queued' => 'Waiting to build',
     'states.ready' => 'Ready',
 
-    // ----------[ Title ]----------
+    // ----------[ Test States ]----------
 
     'test_states.failed' => 'Test failed',
     'test_states.passed' => 'Test passed',
     'test_states.running' => 'Test build…',
+
+    // ----------[ Title ]----------
+
     'title' => 'Toolkits',
 
     // ----------[ Tool Editor ]----------

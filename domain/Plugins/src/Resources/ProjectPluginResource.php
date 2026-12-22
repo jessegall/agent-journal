@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Resources;
 
 use App\Engine\Attributes\Generated;
-use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
-use Domain\Plugins\Models\Plugin;
 use Illuminate\Support\Carbon;
 
 /**
@@ -20,13 +18,23 @@ use Illuminate\Support\Carbon;
 final class ProjectPluginResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $pluginId
+     * @param  string  $releaseId
+     * @param  string  $projectId
+     * @param  string  $checkoutId
+     * @param  ProjectPluginState  $state
+     * @param  int  $grantRevision
      * @param  array<array-key, mixed>  $settings
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
      * @param  array<array-key, mixed>  $permissions
+     * @param  bool  $managersMayUpdate
      * @param  Option<string>  $previousReleaseId
      * @param  array<array-key, mixed>  $previousSettings
      * @param  array<array-key, mixed>  $previousPermissions
      * @param  array<array-key, mixed>  $eligiblePaths
-     * @param  Option<PluginResource>  $root
+     * @param  CheckRuns  $checkRuns
      */
     public function __construct(
         public readonly string $id,
@@ -46,7 +54,5 @@ final class ProjectPluginResource extends JournalResource
         public readonly array $previousPermissions,
         public readonly array $eligiblePaths,
         public readonly CheckRuns $checkRuns,
-        #[RelatedResourceOf(Plugin::class)]
-        public readonly Option $root,
     ) {}
 }
