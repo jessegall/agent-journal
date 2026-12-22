@@ -268,7 +268,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $this->assertSame(StorageOperationStatus::Done, $operation->status);
     }
 
-    public function test_a_git_lfs_pointer_is_named_and_the_backup_refused(): void
+    public function test_a_git_lfs_pointer_is_named_and_the_backup_refused_keeping_the_step_it_got_through(): void
     {
         $this->actor();
 
@@ -284,6 +284,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $this->assertSame(StorageOperationStatus::Failed, $operation->status);
         $this->assertSame(ProjectRefused::backupLfs('assets/video.mp4')->getMessage(), $operation->outcome->get());
         $this->assertTrue($project->getBackup($backup->id)->location->isEmpty());
+        $this->assertSame(1, $operation->progress);
     }
 
     public function test_a_backups_folder_the_journal_cannot_write_says_so(): void

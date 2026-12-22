@@ -29,6 +29,11 @@ final class SendIntegrationChange implements Job, ShouldQueue
      */
     public int $tries = 1;
 
+    /**
+     * A change waits on another service for up to its time limit: it runs on the worker for long jobs.
+     */
+    public string $connection = 'long';
+
     public function __construct(public readonly string $changeId) {}
 
     /**

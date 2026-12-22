@@ -143,6 +143,7 @@
         <env name="TURN_QUEUE_DRIVER" value="sync"/>
         <env name="IMAGE_QUEUE_DRIVER" value="sync"/>
         <env name="SIGNIN_QUEUE_DRIVER" value="sync"/>
+        <env name="LONG_QUEUE_DRIVER" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>

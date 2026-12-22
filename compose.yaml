@@ -242,6 +242,19 @@ services:
             timeout: 5s
             retries: 3
 
+    # Copies and backs up projects and sends changes to other services, so the short jobs never wait behind them.
+    long:
+        <<: *queue
+        labels:
+            journal.role: Long jobs
+        command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=1"]
+        stop_grace_period: 1890s
+        healthcheck:
+            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+
     # Signs agents' drivers in to their accounts, so a sign-in never waits for an image build.
     signins:
         <<: *queue

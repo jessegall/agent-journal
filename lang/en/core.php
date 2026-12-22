@@ -659,6 +659,7 @@ return [
     'pages.settings.services.roles.reverb' => 'Live updates',
     'pages.settings.services.roles.scheduler' => 'Scheduler',
     'pages.settings.services.roles.signins' => 'Sign-in worker',
+    'pages.settings.services.roles.long' => 'Long jobs',
     'pages.settings.services.roles.turns' => 'Turn worker',
     'pages.settings.services.roles.web' => 'Web server',
     'pages.settings.services.silent' => 'These statuses and logs may be out of date, as the updater stopped reporting.',

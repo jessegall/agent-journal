@@ -33,6 +33,11 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
 {
     public int $tries = 1;
 
+    /**
+     * Copying or backing up a project can take minutes: it runs on the worker for long jobs.
+     */
+    public string $connection = 'long';
+
     final public function __construct(
         public readonly string $projectId,
         public readonly string $operationId,
@@ -107,22 +112,25 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
         try {
             foreach (array_slice($steps, $progress, null, true) as $index => $step) {
                 $result = $step($project, $operation);
-                $progress = $index + 1;
-                $status = $progress === count($steps) ? StorageOperationStatus::Done : StorageOperationStatus::Running;
+                $reached = $index + 1;
+                $status = $reached === count($steps) ? StorageOperationStatus::Done : StorageOperationStatus::Running;
 
                 $state = StorageOperationStateData::from([
                     'status' => $status,
-                    'progress' => $progress,
+                    'progress' => $reached,
                 ]);
 
                 $this->record($commands, $state, $result);
+
+                $progress = $reached;
             }
         } catch (StorageWorkWaiting $waiting) {
             $this->recordNothing($commands, StorageOperationStatus::Running, $progress, $waiting->getMessage());
         } catch (DomainRefusal|VolumeRefused $failure) {
             $reason = $failure->getMessage();
 
-            $this->recordNothing($commands, StorageOperationStatus::Failed, $operation->progress, $reason);
+            // The steps recorded before the failure stay counted, so the operation shows how far it came.
+            $this->recordNothing($commands, StorageOperationStatus::Failed, $progress, $reason);
         }
     }
 

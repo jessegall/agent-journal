@@ -203,6 +203,7 @@ final readonly class ServicesDataResolver implements PageResolver
             'turns' => 'core.pages.settings.services.roles.turns',
             'images' => 'core.pages.settings.services.roles.images',
             'signins' => 'core.pages.settings.services.roles.signins',
+            'long' => 'core.pages.settings.services.roles.long',
             'credentials' => 'core.pages.settings.services.roles.credentials',
             'postgres' => 'core.pages.settings.services.roles.postgres',
             'redis' => 'core.pages.settings.services.roles.redis',
