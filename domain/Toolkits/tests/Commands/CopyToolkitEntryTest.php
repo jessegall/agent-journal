@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
+use Domain\Toolkits\Enums\ToolkitGroup;
 use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
@@ -42,7 +43,9 @@ final class CopyToolkitEntryTest extends EngineTestCase
 
         $this->assertSame(1, $copy->version);
         $this->assertTrue($copy->origin->is(EntryOrigin::Local));
-        $this->assertEquals($search->firstRevisionsNumbered(1)->get()->definition, $copy->definition);
+        $original = $search->firstRevisionsNumbered(1)->get()->definition->value;
+
+        $this->assertEquals([...$original, 'group' => ToolkitGroup::Custom->value], $copy->definition->value);
         $this->assertSame(2, $search->refresh()->version);
     }
 

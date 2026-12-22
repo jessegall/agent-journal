@@ -217,7 +217,7 @@ final class AppServerDriverTest extends EngineTestCase
             PromptDelivery::unfollowed(),
         );
 
-        $this->assertSame(['app-server', '--stdio'], $launcher->starts[1]->arguments);
+        $this->assertSame(['app-server', '--stdio', ...HookProtocol::REASONING_SUMMARY_ARGUMENTS], $launcher->starts[1]->arguments);
         $this->assertSame(['apple', 'apple'], $events->texts);
     }
 

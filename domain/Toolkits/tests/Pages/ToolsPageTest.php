@@ -47,7 +47,7 @@ final class ToolsPageTest extends EngineTestCase
         $this->get(route('toolkits.tools'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('breadcrumbs.0.href', route('toolkits.index'))
-            ->has('results.items', 10)
+            ->has('results.items', 30)
             ->where('results.items', fn ($items): bool => collect($items)->pluck('line', 'label')->only([
                 'ripgrep',
                 'Python',

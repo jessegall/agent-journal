@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
-use Illuminate\Support\Carbon;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Drivers\Contracts\HookLog;
@@ -268,8 +267,8 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
         return DriverRun::findById($origin->runId)->flatMap(static function (DriverRun $run): Option {
             $turnStart = $run->hookCalls()->where('event', HookType::PromptSubmitted->value)->max('number') ?? 0;
 
-            return Option::fromValue($run->refusedStops()->after((int) $turnStart)->value('created_at'))
-                ->map(static fn (string $moment): CarbonInterface => Carbon::parse($moment));
+            return Option::fromValue($run->refusedStops()->after((int) $turnStart)->first())
+                ->flatMap(static fn (DriverRunHookCall $stop): Option => Option::fromValue($stop->created_at));
         });
     }
 

@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Data\StartedConversationData;
@@ -33,7 +32,7 @@ final readonly class StartConversationHandler extends CommandHandler
     {
         $this->access->assertMayStart($account);
 
-        $owner = $this->ownerFor($actor);
+        $owner = $this->actors->actorOf(Agent::ownerIdFor($actor));
         $agent = Agent::create($account, $data->agent, new Some($owner->actorId()));
 
         return StartedConversationData::from([
@@ -42,14 +41,4 @@ final readonly class StartConversationHandler extends CommandHandler
         ]);
     }
 
-    /**
-     * The person a new chat is for: the one who starts it, or the person an agent works for when an agent starts it.
-     */
-    private function ownerFor(Actor $actor): Actor
-    {
-        $owner = Agent::query()->where('actor_id', $actor->actorId())->option()
-            ->flatMap(static fn (Agent $agent): Option => Option::fromValue($agent->owner_actor_id));
-
-        return $owner->map($this->actors->actorOf(...))->getOrElse($actor);
-    }
 }

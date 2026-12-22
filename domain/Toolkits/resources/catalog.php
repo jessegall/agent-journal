@@ -499,7 +499,7 @@ return [
         ],
     ],
     [
-        'key' => 'pg_restore',
+        'key' => 'pg-restore',
         'name' => 'pg_restore',
         'definition' => [
             'type' => 'tool',
@@ -1090,7 +1090,7 @@ return [
                         'version' => 1,
                     ],
                     [
-                        'key' => 'pg_restore',
+                        'key' => 'pg-restore',
                         'version' => 1,
                     ],
                 ],

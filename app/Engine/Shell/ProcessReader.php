@@ -71,7 +71,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         $ends = [];
 
         foreach ($processes as $process) {
-            $resource = $this->withOutputEnd($process->asResource());
+            $resource = $this->withOutputEnd($process);
 
             $ends[] = new ProcessObservation($resource, $process->tool_call_id, $process->queuePosition());
         }
@@ -87,7 +87,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     {
         $process = Process::query()->inBackgroundOf($subject)->whereKey($processId)->option();
 
-        return $process->map(fn (Process $found): ProcessResource => $this->withOutput($found->asResource()));
+        return $process->map(fn (Process $found): ProcessResource => $this->withOutput($found));
     }
 
     /**
@@ -122,7 +122,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             ->newestFirst()
             ->limit(self::PROCESSES_LIMIT)
             ->get()
-            ->map(fn (Process $process): ProcessResource => $this->withOutputEnd($process->asResource()))
+            ->map(fn (Process $process): ProcessResource => $this->withOutputEnd($process))
             ->map(fn (ProcessResource $process): ProcessResource => $process->withLastLines(self::LINES_LIMIT))
             ->values()
             ->all();
@@ -133,7 +133,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      */
     private function observationOf(Process $process, int $linesLimit = self::LINES_LIMIT): ProcessObservation
     {
-        $resource = $this->withOutputEnd($process->asResource())->withLastLines($linesLimit);
+        $resource = $this->withOutputEnd($process)->withLastLines($linesLimit);
 
         return new ProcessObservation($resource, $process->tool_call_id, $process->queuePosition());
     }
@@ -141,13 +141,15 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     /**
      * The process with what it printed until now, when it still runs; a process that ended holds its output.
      */
-    private function withOutput(ProcessResource $process): ProcessResource
+    private function withOutput(Process $found): ProcessResource
     {
+        $process = $found->asResource();
+
         if ($process->output->isDefined() || $process->status->is(ProcessStatus::Queued)) {
             return $process;
         }
 
-        $launcher = $this->drivers->processLauncherFor($process->processDriver());
+        $launcher = $this->drivers->processLauncherFor($found->processDriver());
 
         return $process->withOutput($launcher->outputOf($process->actorId, $process->id));
     }
@@ -156,13 +158,15 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      * The process with the end of what it printed: the end its row was read with once it ended, or the end of what it
      * printed until now while it runs.
      */
-    private function withOutputEnd(ProcessResource $process): ProcessResource
+    private function withOutputEnd(Process $found): ProcessResource
     {
+        $process = $found->asResource();
+
         if ($process->output->isDefined() || $process->status->is(ProcessStatus::Queued)) {
             return $process;
         }
 
-        $launcher = $this->drivers->processLauncherFor($process->processDriver());
+        $launcher = $this->drivers->processLauncherFor($found->processDriver());
         $printed = $launcher->outputOf($process->actorId, $process->id);
         $end = $printed->map(self::endOf(...));
 

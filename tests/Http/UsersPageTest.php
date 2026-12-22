@@ -100,8 +100,8 @@ final class UsersPageTest extends EngineTestCase
         $other = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
 
-        $inboxes->create(label: 'Theirs', members: [$other]);
-        $inboxes->create(label: 'Shared', members: [$other, $this->owner]);
+        $inboxes->createFor($other, 'Theirs', [$other]);
+        $inboxes->createFor($this->owner, 'Shared', [$other, $this->owner]);
 
         $page = $this->get(route('users.index'))->assertOk()->viewData('page');
         $deletes = array_column($page['props']['users']['users'], 'delete', 'id');

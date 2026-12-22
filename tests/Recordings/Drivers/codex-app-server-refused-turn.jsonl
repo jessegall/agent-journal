@@ -1,4 +1,4 @@
-{"direction": "argv", "generation": "refused", "line": "[\"app-server\", \"--stdio\"]"}
+{"direction": "argv", "generation": "refused", "line": "[\"app-server\", \"--stdio\", \"--config\", \"model_reasoning_summary=\\\"auto\\\"\"]"}
 {"direction": "pid", "generation": "refused", "line": "4242"}
 {"direction": "in", "generation": "refused", "line": "{\"id\": \"initialize\", \"method\": \"initialize\", \"params\": {\"clientInfo\": {\"name\": \"fake-name\", \"version\": \"fake-version\"}}}"}
 {"direction": "out", "generation": "refused", "line": "{\"id\": \"initialize\", \"result\": {\"userAgent\": \"fake-userAgent\", \"codexHome\": \"fake-codexHome\", \"platformFamily\": \"fake-platformFamily\", \"platformOs\": \"fake-platformOs\"}}"}

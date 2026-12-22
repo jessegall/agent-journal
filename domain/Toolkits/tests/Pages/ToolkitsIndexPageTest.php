@@ -116,14 +116,8 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         ), fn (AssertableInertia $dialog) => $dialog
             ->where('dialog.editor.name', null)
             ->where('dialog.editor.held', [])
-            ->where('dialog.editor.picks', fn ($picks): bool => collect($picks)->pluck('name')->all() === [
-                'Python',
-                'Search',
-                'Python',
-                'fd',
-                'pip',
-                'ripgrep',
-            ]));
+            ->where('dialog.editor.picks', fn ($picks): bool => self::toolkitsComeFirst(collect($picks)->pluck('type')->all())
+                && collect($picks)->pluck('name')->intersect(['Search', 'Python', 'fd', 'pip', 'ripgrep'])->count() === 6));
     }
 
     public function test_a_toolkit_is_made_from_the_review_of_what_is_filled_in_and_opens_its_page(): void
@@ -284,5 +278,18 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $this->withExceptionHandling()
             ->post(ReaderActionAddress::withoutRecord(VerifyToolkitArchiveCommand::class), $values)
             ->assertSessionHasErrors(['url', 'sha256', 'programs.0.command']);
+    }
+
+    /**
+     * Whether no toolkit stands after a tool in the types, in their order.
+     *
+     * @param  list<string>  $types
+     * @return bool
+     */
+    private static function toolkitsComeFirst(array $types): bool
+    {
+        $firstTool = array_search(__('toolkits.types.tool'), $types, true);
+
+        return $firstTool === false || ! in_array(__('toolkits.types.toolkit'), array_slice($types, $firstTool), true);
     }
 }

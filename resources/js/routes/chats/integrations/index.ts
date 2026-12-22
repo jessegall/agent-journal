@@ -95,9 +95,3 @@ stop.post = (args: { inbox: string | number, integration: string | number } | [i
     method: 'post',
 })
 
-const integrations = {
-    allow: Object.assign(allow, allow),
-    stop: Object.assign(stop, stop),
-}
-
-export default integrations

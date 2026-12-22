@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import images from './images'
 import toolsD59410 from './tools'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -139,6 +140,7 @@ show.head = (args: { entry: string | number } | [entry: string | number ] | stri
 })
 
 const toolkits = {
+    images: Object.assign(images, images),
     index: Object.assign(index, index),
     tools: Object.assign(tools, toolsD59410),
     show: Object.assign(show, show),

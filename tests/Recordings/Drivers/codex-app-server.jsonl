@@ -1,4 +1,4 @@
-{"direction": "argv", "generation": "first", "line": "[\"app-server\", \"--stdio\"]"}
+{"direction": "argv", "generation": "first", "line": "[\"app-server\", \"--stdio\", \"--config\", \"model_reasoning_summary=\\\"auto\\\"\"]"}
 {"direction": "pid", "generation": "first", "line": "4242"}
 {"direction": "in", "generation": "first", "line": "{\"id\": \"initialize\", \"method\": \"initialize\", \"params\": {\"clientInfo\": {\"name\": \"fake-name\", \"version\": \"fake-version\"}}}"}
 {"direction": "out", "generation": "first", "line": "{\"id\": \"initialize\", \"result\": {\"userAgent\": \"fake-userAgent\", \"codexHome\": \"fake-codexHome\", \"platformFamily\": \"fake-platformFamily\", \"platformOs\": \"fake-platformOs\"}}"}
@@ -73,7 +73,7 @@
 {"direction": "out", "generation": "first", "line": "{\"method\": \"thread/status/changed\", \"params\": {\"threadId\": \"00000000-0000-4000-8000-000000000002\", \"status\": {\"type\": \"idle\"}}, \"emittedAtMs\": 1796806935020}"}
 {"direction": "out", "generation": "first", "line": "{\"method\": \"turn/completed\", \"params\": {\"threadId\": \"00000000-0000-4000-8000-000000000002\", \"turn\": {\"id\": \"00000000-0000-4000-8000-000000000007\", \"rootTurnId\": \"00000000-0000-4000-8000-000000000007\", \"items\": [], \"itemsView\": \"fake-itemsView\", \"status\": \"interrupted\", \"error\": null, \"startedAt\": 1796806932, \"completedAt\": 1796806935, \"durationMs\": 2641}}, \"emittedAtMs\": 1796806935020}"}
 {"direction": "exit", "generation": "first", "line": "0"}
-{"direction": "argv", "generation": "resumed", "line": "[\"app-server\", \"--stdio\"]"}
+{"direction": "argv", "generation": "resumed", "line": "[\"app-server\", \"--stdio\", \"--config\", \"model_reasoning_summary=\\\"auto\\\"\"]"}
 {"direction": "pid", "generation": "resumed", "line": "4242"}
 {"direction": "in", "generation": "resumed", "line": "{\"id\": \"initialize\", \"method\": \"initialize\", \"params\": {\"clientInfo\": {\"name\": \"fake-name\", \"version\": \"fake-version\"}}}"}
 {"direction": "out", "generation": "resumed", "line": "{\"id\": \"initialize\", \"result\": {\"userAgent\": \"fake-userAgent\", \"codexHome\": \"fake-codexHome\", \"platformFamily\": \"fake-platformFamily\", \"platformOs\": \"fake-platformOs\"}}"}

@@ -35,13 +35,15 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
     private const array SHAPES = [
         'toolkit' => [
             'keys' => ['tools', 'includes'],
+            'optionalKeys' => ['group'],
             'referenceLists' => ['tools', 'includes'],
             'references' => [],
             'textLists' => [],
             'textMaps' => [],
         ],
         'tool' => [
-            'keys' => ['step', 'programs', 'arguments', 'group'],
+            'keys' => ['step', 'programs', 'arguments'],
+            'optionalKeys' => ['group'],
             'referenceLists' => [],
             'references' => ['step'],
             'textLists' => ['arguments'],
@@ -49,6 +51,7 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
         ],
         'step' => [
             'keys' => ['requires', 'platforms', 'source', 'recipeDigest', 'inputs'],
+            'optionalKeys' => [],
             'referenceLists' => ['requires'],
             'references' => [],
             'textLists' => ['platforms'],
@@ -155,7 +158,9 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
     {
         $shape = self::SHAPES[$type->value];
 
-        if (! self::hasExactly($value, $shape['keys'])) {
+        $optional = array_intersect($shape['optionalKeys'], array_keys($value));
+
+        if (! self::hasExactly($value, [...$shape['keys'], ...$optional])) {
             return false;
         }
 

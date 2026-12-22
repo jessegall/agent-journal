@@ -39,11 +39,11 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
         $this->dispatch(new ImportToolkitCatalogueCommand());
     }
 
-    public function test_a_toolkit_shows_the_toolkits_in_it_and_that_the_base_has_it_all(): void
+    public function test_a_toolkit_shows_the_toolkits_in_it_and_that_the_journal_ships_it(): void
     {
         $this->get($this->addressOf('web-development'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.title', self::WEB_DEVELOPMENT)
-            ->where('reader.subtitle', __('toolkits.reader.about_base'))
+            ->where('reader.subtitle', __('toolkits.reader.about_shipped'))
             ->where('reader.foldedFacts', __('toolkits.reader.details'))
             ->where('reader.fields.0.value', 'web-development')
             ->where('reader.fields.1.value', '1')
