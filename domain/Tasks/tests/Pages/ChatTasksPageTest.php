@@ -65,7 +65,8 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Task::class, $critical->id));
 
-        $items = collect($this->get(route('chats.tasks', ['inbox' => $chatId]))->inertiaProps('items.items'))->keyBy('label');
+        $page = $this->get(route('chats.tasks', ['inbox' => $chatId]));
+        $items = collect($page->inertiaProps('items.items'))->keyBy('label');
 
         $this->assertSame(['priority'], array_column($items['Outage']['settings'], 'mark'));
         $this->assertSame([], $items['Socket']['settings']);

@@ -9,8 +9,8 @@ import type { SubagentActivityData } from "@generated/types/chat";
 import SubagentCallDetail from "./SubagentCallDetail.vue";
 
 /**
- * One thing a subagent did, on one line with how long it took or how it went wrong, and when; several files open to their
- * names, and a command or any other tool to what it was given and answered, read again once it has finished.
+ * One thing a subagent did, on one line with how long it took or how it went wrong, and when; several files open to
+ * their names, and a command or any other tool to what it was given and answered, read again once it has finished.
  */
 
 // ----------[ Setup ]----------

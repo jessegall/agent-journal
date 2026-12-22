@@ -17,8 +17,8 @@ import { useSettledItems } from "@shared/useSettledItems";
 /**
  * The items of a panel under the groups they name, or in one list when they name none. Every group folds behind its count,
  * and stays the way a user left it, in the same panel of every chat. One that has ended is folded until a user opens it, or
- * while nothing else is there. The older items of a group are read a page at a time. The way back from an item leads back to
- * that item, with it selected.
+ * while nothing else is there. The older items of a group are read a page at a time. The way back from an item leads
+ * back to that item, with it selected.
  */
 
 // ----------[ Types ]----------

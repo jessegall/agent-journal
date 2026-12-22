@@ -46,7 +46,8 @@ final class PanelListRequest extends FormRequest
     private function pageCounts(): Collection
     {
         $header = Option::fromValue($this->header(self::PAGE_COUNTS));
+        $counts = $header->map(static fn (string $json): mixed => json_decode($json, true));
 
-        return new Collection($header->map(static fn (string $counts): mixed => json_decode($counts, true))->getOrElse([]));
+        return new Collection($counts->getOrElse([]));
     }
 }

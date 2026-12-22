@@ -31,7 +31,8 @@ final readonly class SubagentActivityReader
     private const int OUTPUT_LIMIT = 4000;
 
     /**
-     * The most characters of its words a line holds, which fill the widest panel, also after the folder a command starts in.
+     * The most characters of its words a line holds, which fill the widest panel, also after the folder a command
+     * starts in.
      */
     private const int WORDS_LIMIT = 240;
 

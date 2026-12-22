@@ -31,13 +31,15 @@ final class QuestionsChatPageTest extends EngineTestCase
 
         $this->question();
 
+        $address = route('chats.questions.show', ['inbox' => $chat->id, 'record' => $question->id]);
+
         $this->get(
             route('chats.questions', ['inbox' => $chat->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(QuestionsChatPage::class)->key)
             ->has('items.items', 1)
             ->where('items.items.0.key', $question->id)
-            ->where('items.items.0.href', route('chats.questions.show', ['inbox' => $chat->id, 'record' => $question->id]))
+            ->where('items.items.0.href', $address)
             ->where('items.items.0.group.key', QuestionStatus::Open->value)
             ->where('items.items.0.number', $question->number));
 

@@ -21,7 +21,7 @@ final class SubagentCallData extends JournalData
      * @param  string  $key  the key of the line
      * @param  string  $input  everything the tool was given, as JSON text; empty for a command
      * @param  Option<string>  $output  everything it answered, as JSON text; none while it has not finished, and for a command
-     * @param  Option<ChatTerminalLineData>  $command  the whole command with the end of what it printed; none for any other tool
+     * @param  Option<ChatTerminalLineData>  $command  the command and the end of what it printed; none for another tool
      * @param  Option<string>  $refusal  why the journal refused it; none when it let it through
      */
     public function __construct(

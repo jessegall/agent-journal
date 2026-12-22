@@ -6,8 +6,8 @@ import ChatTerminalLine from "../display/ChatTerminalLine.vue";
 import { useSubagentCall } from "../../composables/useSubagentCall";
 
 /**
- * What a tool of a subagent was given and what it answered, or the whole command with what it printed, read when its line
- * opens.
+ * What a tool of a subagent was given and what it answered, or the whole command with what it printed, read when its
+ * line opens.
  */
 
 // ----------[ Setup ]----------

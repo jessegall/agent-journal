@@ -270,7 +270,8 @@ final class ChatSubagentPageTest extends EngineTestCase
             'call' => $activity->inertiaProps('subagentActivity.0.key'),
         ];
         $page = $activity->viewData('page');
-        $reload = new ReloadRequest(route('chats.subagents.activity', $address), $page['component'], $page['version'], only: 'subagentCalls');
+        $href = route('chats.subagents.activity', $address);
+        $reload = new ReloadRequest($href, $page['component'], $page['version'], only: 'subagentCalls');
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->has('subagentCalls', 1)
             ->where('subagentCalls.0.input', json_encode($input, JSON_PRETTY_PRINT))
@@ -300,7 +301,8 @@ final class ChatSubagentPageTest extends EngineTestCase
             'call' => $line['key'],
         ];
         $page = $activity->viewData('page');
-        $reload = new ReloadRequest(route('chats.subagents.activity', $address), $page['component'], $page['version'], only: 'subagentCalls');
+        $href = route('chats.subagents.activity', $address);
+        $reload = new ReloadRequest($href, $page['component'], $page['version'], only: 'subagentCalls');
         $reload()->assertInertia(fn (AssertableInertia $page) => $page->where('subagentCalls.0.command.text', $command));
     }
 

@@ -10,8 +10,8 @@ export const PAGE_COUNTS_HEADER = "Journal-Panel-List-Pages";
 const LIST = "items";
 
 /**
- * How many pages the list of a panel shows of each group. Every read of the list says so, a live update too, so the older
- * items stay up to date, and the address of the page stays the same.
+ * How many pages the list of a panel shows of each group. Every read of the list says so, a live update too, so the
+ * older items stay up to date, and the address of the page stays the same.
  */
 export function usePanelListPages(): { showOlder: (group: string) => void } {
     const pageCounts = new Map<string, number>();

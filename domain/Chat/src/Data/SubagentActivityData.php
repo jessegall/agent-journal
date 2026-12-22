@@ -11,7 +11,8 @@ use Carbon\CarbonImmutable;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One thing a subagent did, in words that fill one line: a tool it used, or one or more files it read or changed in a row.
+ * One thing a subagent did, in words that fill one line: a tool it used, or one or more files it read or changed in a
+ * row.
  */
 #[TypeScript]
 final class SubagentActivityData extends JournalData
