@@ -1,4 +1,4 @@
-import { RecordReaderData, PagePanelData, BreadcrumbData, PanelListData, ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { RecordReaderData, PagePanelData, BreadcrumbData, PanelListData, ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, PanelItemSettingData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type ChatPlanPage = {
@@ -133,7 +133,7 @@ readonly section: string | null,
 export type PlanPanelItemData = {
 readonly group: ListItemGroupData | null,
 readonly note: string | null,
-readonly settings: ReaderSettingData[],
+readonly settings: PanelItemSettingData[],
 readonly number: number | null,
 readonly facts: string | null,
 readonly key: string,

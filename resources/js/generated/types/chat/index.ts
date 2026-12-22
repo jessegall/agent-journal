@@ -1,4 +1,4 @@
-import { DriverMarkData, RecordReaderData, PagePanelData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, RecordReaderData, PagePanelData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartsData, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 export type AgentAccountChoiceData = {
 readonly id: string,
@@ -1247,7 +1247,7 @@ readonly activity: SubagentActivityData[],
 export type SubagentPanelItemData = {
 readonly group: ListItemGroupData | null,
 readonly note: string | null,
-readonly settings: ReaderSettingData[],
+readonly settings: PanelItemSettingData[],
 readonly number: number | null,
 readonly facts: string | null,
 readonly key: string,

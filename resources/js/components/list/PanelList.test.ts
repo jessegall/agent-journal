@@ -45,7 +45,7 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
 }
 
 function settingOf(mark: "priority" | "complexity"): PanelItemData["settings"][number] {
-    return { title: mark, mark, choices: [] };
+    return { title: mark, mark, label: "High", level: 30, menu: { mark: `tasks.${mark}/one` } };
 }
 
 function draw(items: PanelItemData[], olderCounts: Record<string, number> = {}) {
