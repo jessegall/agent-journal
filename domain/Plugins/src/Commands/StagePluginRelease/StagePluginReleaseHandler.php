@@ -25,8 +25,9 @@ final readonly class StagePluginReleaseHandler extends CommandHandler
     {
         OwnerOnly::assert($actor);
 
-        $source = $command->data;
-        $package = $this->stager->stage($source);
+        $staged = $this->stager->stage($command->data);
+        $source = $staged->source;
+        $package = $staged->package;
         $origin = "{$source->source->value}:{$source->location}";
 
         $plugin = Plugin::query()->where('key', $package->key())->lockForUpdate()->first()

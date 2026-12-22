@@ -40,7 +40,7 @@ trait StagesPluginReleases
         $disk = new Filesystem();
         $folder = base_path(self::SHIPPED_FOLDER);
         $package = PluginPackage::of($folder, $disk);
-        $printed = '';
+        $printed = "commit\t0123456789abcdef0123456789abcdef01234567\n";
 
         foreach ([PluginPackage::MANIFEST, ...$package->files] as $path) {
             $bytes = base64_encode((string) $disk->get("{$folder}/{$path}"));

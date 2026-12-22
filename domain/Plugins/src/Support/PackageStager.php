@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Dto\StagedPackage;
 use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Illuminate\Container\Attributes\Config;
@@ -38,12 +39,12 @@ final readonly class PackageStager
     /**
      * The checked package of the source, kept in the folder of its digest.
      */
-    public function stage(StagePluginReleaseData $source): PluginPackage
+    public function stage(StagePluginReleaseData $source): StagedPackage
     {
         $staging = $this->releases->newStagingFolder();
 
         try {
-            $this->fill($source, $staging);
+            $filled = $this->fill($source, $staging);
 
             $staged = PluginPackage::of($staging, $this->disk);
             $kept = $this->releases->keep($staging, $staged->digest($this->disk));
@@ -51,19 +52,25 @@ final readonly class PackageStager
             $this->releases->forget($staging);
         }
 
-        return PluginPackage::of($kept, $this->disk);
+        return new StagedPackage(PluginPackage::of($kept, $this->disk), $filled);
     }
 
     /**
-     * Copies the files of the source into the staging folder.
+     * Copies the files of the source into the staging folder, and gives the source at the commit that was copied.
      */
-    private function fill(StagePluginReleaseData $source, string $staging): void
+    private function fill(StagePluginReleaseData $source, string $staging): StagePluginReleaseData
     {
-        match ($source->source) {
-            PluginSourceType::Shipped => $this->copy($this->shippedFolderOf($source->location), $staging),
-            PluginSourceType::Folder => $this->copy($this->importedFolderOf($source->location), $staging),
-            PluginSourceType::Git => $this->git->fetchInto($source, $staging),
-        };
+        if ($source->source->is(PluginSourceType::Git)) {
+            return $source->atCommit($this->git->fetchInto($source, $staging));
+        }
+
+        $folder = $source->source->is(PluginSourceType::Shipped)
+            ? $this->shippedFolderOf($source->location)
+            : $this->importedFolderOf($source->location);
+
+        $this->copy($folder, $staging);
+
+        return $source;
     }
 
     /**
