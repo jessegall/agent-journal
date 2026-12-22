@@ -25,7 +25,7 @@ final readonly class ListenHookHandler extends StateStackHandler
      */
     public function handle(ListenHookCommand $command, Actor $actor): Generator
     {
-        yield from $this->pushMissingRootStates($actor);
+        $frames = yield from $this->pushMissingRootStates($actor);
 
         $hookType = HookType::tryFrom($command->call->event);
 
@@ -33,7 +33,7 @@ final readonly class ListenHookHandler extends StateStackHandler
             return HookResponse::neutral();
         }
 
-        $result = yield from $this->walkStack($actor, $hookType, $command->call);
+        $result = yield from $this->walkFrames($actor, $frames, $hookType, $command->call);
 
         return $result->response();
     }

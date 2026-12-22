@@ -44,7 +44,20 @@ abstract readonly class StateStackHandler extends CommandHandler
     {
         $this->lock->acquire($actor);
 
-        $frames = $this->knownFrames->framesOf($actor);
+        return yield from $this->walkFrames($actor, $this->knownFrames->framesOf($actor), $handler, $input);
+    }
+
+    /**
+     * Walks the frames just read of the actor's stack, under its lock, as walkStack does.
+     *
+     * @param  Actor  $actor
+     * @param  list<ActorFrame>  $frames  the actor's known frames, bottom first, read under its lock
+     * @param  string|HookType  $handler
+     * @param  object  $input
+     * @return Generator<int, BusMessage|AtomicCommandBatch, mixed, WalkResult>
+     */
+    protected function walkFrames(Actor $actor, array $frames, string|HookType $handler, object $input): Generator
+    {
         $states = array_map($this->stateOf(...), $frames);
         $result = $this->walk->requestStates($states, $handler, $input);
         $reached = array_slice($frames, 0, $result->reachedFrames, true);
@@ -90,16 +103,18 @@ abstract readonly class StateStackHandler extends CommandHandler
 
     /**
      * Puts each root of the actor's type it does not hold yet under its stack, entering it, with the children it yields
-     * on top.
+     * on top; returns the actor's known frames as they then stand, read once when nothing was added.
      *
      * @param  Actor  $actor
-     * @return Generator<int, BusMessage|AtomicCommandBatch>
+     * @return Generator<int, BusMessage|AtomicCommandBatch, mixed, list<ActorFrame>>
      */
     protected function pushMissingRootStates(Actor $actor): Generator
     {
         $this->lock->acquire($actor);
 
-        $held = array_map(static fn (ActorFrame $frame): string => $frame->type, $this->knownFrames->framesOf($actor));
+        $frames = $this->knownFrames->framesOf($actor);
+        $held = array_map(static fn (ActorFrame $frame): string => $frame->type, $frames);
+        $pushedAny = false;
 
         foreach (array_reverse($this->types->rootsOf($actor)) as $class) {
             if (in_array(StateTypeRegistry::nameOfClass($class), $held, true)) {
@@ -107,9 +122,12 @@ abstract readonly class StateStackHandler extends CommandHandler
             }
 
             $root = $this->builder->build($class, [], $actor->actorId());
+            $pushedAny = true;
 
             yield from $this->enterState($actor, $root, $this->pushedUnder(...));
         }
+
+        return $pushedAny ? $this->knownFrames->framesOf($actor) : $frames;
     }
 
     /**
@@ -334,9 +352,10 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function removeFinishedStates(Actor $actor): Generator
     {
-        $childCounts = $this->knownFrames->childCountsOf($actor);
+        $stack = $this->knownFrames->stackOf($actor);
+        $childCounts = $stack->childCounts;
 
-        foreach ($this->knownFrames->framesOf($actor) as $frame) {
+        foreach ($stack->frames as $frame) {
             $state = $this->stateOf($frame);
             $isLeaf = $childCounts[$frame->id] === 0;
 

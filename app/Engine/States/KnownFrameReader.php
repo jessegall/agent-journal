@@ -7,6 +7,7 @@ namespace App\Engine\States;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\States\Dto\FramePosition;
+use App\Engine\States\Dto\KnownStack;
 use App\Engine\States\Models\ActorFrame;
 use Override;
 
@@ -35,6 +36,16 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     }
 
     /**
+     * The actor's known frames, bottom first, with how many frames came from each, read in one query.
+     */
+    public function stackOf(Actor $actor): KnownStack
+    {
+        $frames = ActorFrame::query()->forActor($actor->actorId())->topFirst()->get()->reverse()->values();
+
+        return new KnownStack($this->knownAmong($frames->all()), self::childCountsAmong($frames->all()));
+    }
+
+    /**
      * How many frames came from each frame of the actor's stack, whichever domain they belong to, by the frame's id; 0 for
      * a frame no other came from.
      *
@@ -43,11 +54,7 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
      */
     public function childCountsOf(Actor $actor): array
     {
-        $frames = ActorFrame::query()->forActor($actor->actorId())->get();
-        $parentIds = $frames->flatMap(self::parentIdsOf(...))->all();
-        $none = array_fill_keys($frames->modelKeys(), 0);
-
-        return [...$none, ...array_count_values($parentIds)];
+        return self::childCountsAmong(ActorFrame::query()->forActor($actor->actorId())->get()->all());
     }
 
     /**
@@ -112,6 +119,20 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
         $isFromPassedOver = $frame->parent_id->filter(in_array(?, $passedOver, true))->isDefined();
 
         return $isFromPassedOver || ! $this->types->knows($frame->type);
+    }
+
+    /**
+     * How many of the frames came from each of them, by id; 0 for a frame no other came from.
+     *
+     * @param  list<ActorFrame>  $frames
+     * @return array<string, int>
+     */
+    private static function childCountsAmong(array $frames): array
+    {
+        $parentIds = array_merge([], ...array_map(self::parentIdsOf(...), $frames));
+        $none = array_fill_keys(array_map(static fn (ActorFrame $frame): string => $frame->id, $frames), 0);
+
+        return [...$none, ...array_count_values($parentIds)];
     }
 
     /**
