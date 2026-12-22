@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Commands\OpenDirectInbox;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Models\Actor as ActorRecord;
+use App\Engine\Actors\Models;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
@@ -26,7 +26,7 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
     {
         [$actor, $other] = $members;
 
-        ActorRecord::query()->whereKey([$actor->actorId(), $other->actorId()])->orderBy('id')->lockForUpdate()->pluck('id');
+        Models\Actor::query()->whereKey([$actor->actorId(), $other->actorId()])->orderBy('id')->lockForUpdate()->pluck('id');
 
         return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
             ->getOrCall(static function () use ($data, $members, $actor): Inbox {
