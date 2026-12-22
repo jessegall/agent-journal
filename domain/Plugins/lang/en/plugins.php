@@ -80,6 +80,130 @@ return [
     'filters.list.label.all' => 'All',
     'filters.list.label.installed' => 'Installed',
 
+    // ----------[ Navigation ]----------
+
+    'navigation.label' => 'Plugins',
+
+    // ----------[ List ]----------
+
+    'list.installed' => 'Installed',
+    'list.needs_you' => 'Needs you',
+    'list.projects' => '{1} :count project|[2,*] :count projects',
+    'list.review' => 'Review',
+    'list.update' => 'Update',
+
+    // ----------[ Add ]----------
+
+    'add.commit_form' => 'The full commit',
+    'add.commit_needed' => 'Needed',
+    'add.location_needed' => 'Needed',
+    'add.revision_form' => 'A tag or branch',
+    'add.title' => 'Add plugin',
+
+    // ----------[ Review ]----------
+
+    'review.title' => 'Review',
+
+    // ----------[ Run ]----------
+
+    'run.title' => 'Check',
+
+    // ----------[ Sources ]----------
+
+    'sources.folder' => 'Folder',
+    'sources.git' => 'Git',
+    'sources.included' => 'Included',
+    'sources.list' => 'List',
+
+    // ----------[ Runs ]----------
+
+    'runs.after_edits' => 'After edits',
+    'runs.by_hand' => 'By hand',
+
+    // ----------[ Checkouts ]----------
+
+    'checkouts.own' => 'Own',
+    'checkouts.own_named' => 'Own · :name',
+    'checkouts.shared' => 'Shared · with subagents',
+
+    // ----------[ States ]----------
+
+    'states.approved' => 'Approved',
+    'states.cancelled' => 'Cancelled',
+    'states.failed' => 'Failed',
+    'states.findings' => '{0} No findings|{1} :count finding|[2,*] :count findings',
+    'states.incomplete' => 'Incomplete',
+    'states.no_checks' => 'No checks',
+    'states.not_approved' => 'Not approved',
+    'states.passed' => 'Passed',
+    'states.queued' => 'Queued',
+    'states.revoked' => 'Revoked',
+    'states.running' => 'Running',
+    'states.unavailable' => 'Unavailable',
+
+    // ----------[ Outcomes ]----------
+
+    'outcomes.in_files' => '{1} In :count file|[2,*] In :count files',
+    'outcomes.no_findings' => 'No findings',
+    'outcomes.rules_missed' => '{1} :count rule not checked|[2,*] :count rules not checked',
+    'outcomes.starts_soon' => 'Starts soon',
+
+    // ----------[ Values ]----------
+
+    'values.none' => 'None',
+    'values.off' => 'Off',
+    'values.on' => 'On',
+    'values.previous' => 'Previous',
+
+    // ----------[ Notices ]----------
+
+    'notices.restored' => 'Restored :version',
+
+    // ----------[ Rights ]----------
+
+    'rights.check' => 'Run checks',
+    'rights.check_line' => 'On a copy of the files',
+    'rights.read' => 'Read files',
+    'rights.read_line' => 'Projects it is on for',
+    'rights.share' => 'Share skills',
+    'rights.share_line' => 'With agents in the project',
+
+    // ----------[ Facts ]----------
+
+    'facts.check' => 'Check',
+    'facts.checkout' => 'Checkout',
+    'facts.commit' => 'Commit',
+    'facts.digest' => 'Digest',
+    'facts.files' => 'Files',
+    'facts.release' => 'Release',
+    'facts.revision' => 'Tag',
+    'facts.snapshot' => 'Snapshot',
+    'facts.source' => 'Source',
+    'facts.started_by' => 'Started by',
+    'facts.started_from' => 'Started from',
+
+    // ----------[ Refusals ]----------
+
+    'refusals.digest_changed' => 'Changed since review',
+    'refusals.duplicate_file' => 'File named twice',
+    'refusals.folder_refused' => 'Folder not found',
+    'refusals.grant_moved' => 'Access changed',
+    'refusals.invalid_list' => 'List refused',
+    'refusals.invalid_list_line' => 'Not a list of plugins',
+    'refusals.invalid_setting' => 'Setting refused',
+    'refusals.missing_file' => 'File missing',
+    'refusals.not_https' => 'Address refused',
+    'refusals.not_https_line' => 'Public https, no login',
+    'refusals.not_plain_file' => 'Link instead of a file',
+    'refusals.other' => 'Refused',
+    'refusals.redirected' => 'Address moved',
+    'refusals.revision_moved' => 'Tag or branch moved',
+    'refusals.too_large' => 'Package too large',
+    'refusals.unknown_field' => 'Unknown field',
+    'refusals.unknown_permission' => 'Unknown permission',
+    'refusals.unreachable' => 'Source not reached',
+    'refusals.unsafe_path' => 'Path outside the package',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.approve_release.description' => 'Approves a staged release of a plugin with the digest you reviewed. Owners only.',

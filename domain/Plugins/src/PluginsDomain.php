@@ -8,7 +8,10 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Publishing\Attributes\Publishes;
+use App\Enums\Icon;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
@@ -26,6 +29,15 @@ use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSetti
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
+use Domain\Plugins\Http\Pages\PluginAddFolderPage;
+use Domain\Plugins\Http\Pages\PluginAddGitPage;
+use Domain\Plugins\Http\Pages\PluginAddIncludedPage;
+use Domain\Plugins\Http\Pages\PluginAddListPage;
+use Domain\Plugins\Http\Pages\PluginProjectPage;
+use Domain\Plugins\Http\Pages\PluginReviewPage;
+use Domain\Plugins\Http\Pages\PluginRunPage;
+use Domain\Plugins\Http\Pages\PluginShowPage;
+use Domain\Plugins\Http\Pages\PluginsIndexPage;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
@@ -75,6 +87,17 @@ use Override;
         RestoreProjectPluginCommand::class,
         ScheduleAdvisoryCheckCommand::class,
         UpdateProjectPluginSettingsCommand::class,
+    ],
+    pages: [
+        PluginsIndexPage::class,
+        PluginAddIncludedPage::class,
+        PluginAddGitPage::class,
+        PluginAddFolderPage::class,
+        PluginAddListPage::class,
+        PluginReviewPage::class,
+        PluginShowPage::class,
+        PluginProjectPage::class,
+        PluginRunPage::class,
     ],
     extensions: [PluginSkillSource::class, RecoverPluginCheckRuns::class],
     states: [PluginRootState::class, PluginCheckState::class],
@@ -128,7 +151,7 @@ final readonly class PluginsDomain implements Domain
     #[Override]
     public function routes(): array
     {
-        return [];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]
@@ -140,6 +163,14 @@ final readonly class PluginsDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of();
+        return Navigation::of(
+            new NavigationItem(
+                'plugins.index',
+                __('plugins.navigation.label'),
+                Icon::Plug,
+                section: NavigationSection::Knowledge,
+                position: 55,
+            ),
+        );
     }
 }

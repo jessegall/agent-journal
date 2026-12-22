@@ -7,6 +7,7 @@ namespace Domain\Plugins\Exceptions;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Throwable;
 
 /**
@@ -14,6 +15,16 @@ use Throwable;
  */
 final class PluginRefused extends DomainRefusal
 {
+    /**
+     * The part of the package or the release the refusal is about, such as a path or a version, as plain text; none when
+     * it is about the whole change.
+     *
+     * @var Option<string>
+     */
+    public private(set) Option $subject {
+        get => $this->subject ??= new None();
+    }
+
     /**
      * The refusal for anyone but an owner of the journal, who alone approves a release or switches a plugin on.
      */
@@ -27,7 +38,11 @@ final class PluginRefused extends DomainRefusal
      */
     public static function digestChanged(string $version): self
     {
-        return new self('plugin.digest_changed', __('plugins.refused.digest_changed', ['version' => $version]));
+        return self::about(
+            $version,
+            'plugin.digest_changed',
+            __('plugins.refused.digest_changed', ['version' => $version]),
+        );
     }
 
     /**
@@ -35,7 +50,11 @@ final class PluginRefused extends DomainRefusal
      */
     public static function notApproved(string $version): self
     {
-        return new self('plugin.not_approved', __('plugins.refused.not_approved', ['version' => $version]));
+        return self::about(
+            $version,
+            'plugin.not_approved',
+            __('plugins.refused.not_approved', ['version' => $version]),
+        );
     }
 
     /**
@@ -67,7 +86,7 @@ final class PluginRefused extends DomainRefusal
      */
     public static function unknownPackage(string $key): self
     {
-        return new self('plugin.unknown_package', __('plugins.refused.unknown_package', ['key' => $key]));
+        return self::about($key, 'plugin.unknown_package', __('plugins.refused.unknown_package', ['key' => $key]));
     }
 
     /**
@@ -75,7 +94,7 @@ final class PluginRefused extends DomainRefusal
      */
     public static function unsafePath(string $path): self
     {
-        return new self('plugin.unsafe_path', __('plugins.refused.unsafe_path', ['path' => $path]));
+        return self::about($path, 'plugin.unsafe_path', __('plugins.refused.unsafe_path', ['path' => $path]));
     }
 
     /**
@@ -83,7 +102,7 @@ final class PluginRefused extends DomainRefusal
      */
     public static function duplicateFile(string $path): self
     {
-        return new self('plugin.duplicate_file', __('plugins.refused.duplicate_file', ['path' => $path]));
+        return self::about($path, 'plugin.duplicate_file', __('plugins.refused.duplicate_file', ['path' => $path]));
     }
 
     /**
@@ -91,7 +110,7 @@ final class PluginRefused extends DomainRefusal
      */
     public static function missingFile(string $path): self
     {
-        return new self('plugin.missing_file', __('plugins.refused.missing_file', ['path' => $path]));
+        return self::about($path, 'plugin.missing_file', __('plugins.refused.missing_file', ['path' => $path]));
     }
 
     /**
@@ -99,9 +118,11 @@ final class PluginRefused extends DomainRefusal
      */
     public static function unknownPermission(string $permission): self
     {
-        return new self('plugin.unknown_permission', __('plugins.refused.unknown_permission', [
-            'permission' => $permission,
-        ]));
+        return self::about(
+            $permission,
+            'plugin.unknown_permission',
+            __('plugins.refused.unknown_permission', ['permission' => $permission]),
+        );
     }
 
     /**
@@ -109,7 +130,11 @@ final class PluginRefused extends DomainRefusal
      */
     public static function alreadyApproved(string $version): self
     {
-        return new self('plugin.already_approved', __('plugins.refused.already_approved', ['version' => $version]));
+        return self::about(
+            $version,
+            'plugin.already_approved',
+            __('plugins.refused.already_approved', ['version' => $version]),
+        );
     }
 
     /**
@@ -117,7 +142,7 @@ final class PluginRefused extends DomainRefusal
      */
     public static function unknownField(string $field): self
     {
-        return new self('plugin.unknown_field', __('plugins.refused.unknown_field', ['field' => $field]));
+        return self::about($field, 'plugin.unknown_field', __('plugins.refused.unknown_field', ['field' => $field]));
     }
 
     /**
@@ -141,7 +166,7 @@ final class PluginRefused extends DomainRefusal
      */
     public static function notPlainFile(string $path): self
     {
-        return new self('plugin.not_plain_file', __('plugins.refused.not_plain_file', ['path' => $path]));
+        return self::about($path, 'plugin.not_plain_file', __('plugins.refused.not_plain_file', ['path' => $path]));
     }
 
     /**
@@ -149,7 +174,7 @@ final class PluginRefused extends DomainRefusal
      */
     public static function folderRefused(string $name): self
     {
-        return new self('plugin.folder_refused', __('plugins.refused.folder_refused', ['name' => $name]));
+        return self::about($name, 'plugin.folder_refused', __('plugins.refused.folder_refused', ['name' => $name]));
     }
 
     /**
@@ -205,7 +230,7 @@ final class PluginRefused extends DomainRefusal
      */
     public static function invalidSetting(string $key): self
     {
-        return new self('plugin.invalid_setting', __('plugins.refused.invalid_setting', ['key' => $key]));
+        return self::about($key, 'plugin.invalid_setting', __('plugins.refused.invalid_setting', ['key' => $key]));
     }
 
     /**
@@ -249,7 +274,11 @@ final class PluginRefused extends DomainRefusal
      */
     public static function sameRelease(string $version): self
     {
-        return new self('plugin.same_release', __('plugins.refused.same_release', ['version' => $version]));
+        return self::about(
+            $version,
+            'plugin.same_release',
+            __('plugins.refused.same_release', ['version' => $version]),
+        );
     }
 
     /**
@@ -266,5 +295,16 @@ final class PluginRefused extends DomainRefusal
     public static function invalidPaths(): self
     {
         return new self('plugin.invalid_paths', __('plugins.refused.invalid_paths'));
+    }
+
+    /**
+     * The refusal with what it is about.
+     */
+    private static function about(string $subject, string $refusal, string $message): self
+    {
+        $refused = new self($refusal, $message);
+        $refused->subject = new Some($subject);
+
+        return $refused;
     }
 }

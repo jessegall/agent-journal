@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Support;
+
+use Domain\Plugins\Exceptions\PluginRefused;
+use Illuminate\Filesystem\Filesystem;
+
+/**
+ * The packages the journal ships, each in the folder of its key.
+ */
+final readonly class ShippedPackages
+{
+    /**
+     * The folder of the packages, one folder per key.
+     */
+    private const string FOLDER = __DIR__.'/../../resources/packages';
+
+    public function __construct(private Filesystem $disk) {}
+
+    /**
+     * Every package the journal ships.
+     *
+     * @return list<PluginPackage>
+     */
+    public function all(): array
+    {
+        $folders = array_values($this->disk->directories(self::FOLDER));
+
+        return array_map(fn (string $folder): PluginPackage => PluginPackage::of($folder, $this->disk), $folders);
+    }
+
+    /**
+     * The folder of the package with the key; refused when the journal ships none.
+     */
+    public function folderOf(string $key): string
+    {
+        $folder = self::FOLDER.'/'.$key;
+
+        $isShipped = preg_match(PackageStager::FOLDER_NAME, $key) === 1
+            && $this->disk->isFile("{$folder}/".PluginPackage::MANIFEST);
+
+        if (! $isShipped) {
+            throw PluginRefused::unknownPackage($key);
+        }
+
+        return $folder;
+    }
+}

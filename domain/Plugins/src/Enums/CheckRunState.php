@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Plugins\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Where a manual check run stands; the last five are ends it never leaves.
  */
+#[TypeScript]
 enum CheckRunState: string
 {
     use ComparesSelf;

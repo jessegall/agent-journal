@@ -8,8 +8,11 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Enums\PluginReleaseStatus;
 use Domain\Plugins\Enums\PluginSourceType;
+use Domain\Plugins\Events\PluginReleaseApproved;
 use Domain\Plugins\Events\PluginReleaseRevoked;
+use Domain\Plugins\Events\PluginReleaseStaged;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginReleaseRelationApi;
 use Domain\Plugins\Resources\PluginReleaseResource;
@@ -73,6 +76,7 @@ final class PluginRelease extends ChildModel
         $release->capabilities = $package->permissions;
 
         $release->save();
+        $release->raise(new PluginReleaseStaged($plugin->id, $release->id));
 
         return $release;
     }
@@ -95,6 +99,8 @@ final class PluginRelease extends ChildModel
         $this->approved_at = CarbonImmutable::now();
 
         $this->save();
+
+        $this->raise(new PluginReleaseApproved($this->plugin_id, $this->id));
     }
 
     /**
@@ -131,7 +137,27 @@ final class PluginRelease extends ChildModel
         return $this->approved_at !== null && $this->revoked_at === null;
     }
 
+    /**
+     * Whether the release waits for the owner's approval.
+     */
+    public function isStaged(): bool
+    {
+        return $this->approved_at === null && $this->revoked_at === null;
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * Where the release stands.
+     */
+    public function status(): PluginReleaseStatus
+    {
+        return match (true) {
+            $this->isStaged() => PluginReleaseStatus::Staged,
+            $this->isUsable() => PluginReleaseStatus::Approved,
+            default => PluginReleaseStatus::Revoked,
+        };
+    }
 
     /**
      * {@inheritDoc}

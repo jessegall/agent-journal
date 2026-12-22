@@ -7,6 +7,7 @@ namespace Domain\Plugins\Support;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 
 /**
  * The files of a plugin as its manifest names them in a folder: checked to be whole, safe and small enough before the
@@ -50,6 +51,11 @@ final readonly class PluginPackage
     public const int TOTAL_BYTES_LIMIT = 1_048_576;
 
     /**
+     * The most characters of a plugin's name that are shown.
+     */
+    private const int NAME_LIMIT = 80;
+
+    /**
      * The name the manifest has in every package.
      */
     public const string MANIFEST = 'manifest.json';
@@ -77,6 +83,27 @@ final readonly class PluginPackage
     public function key(): string
     {
         return (string) $this->manifest['key'];
+    }
+
+    /**
+     * The name of the plugin, as its manifest gives it.
+     */
+    public function name(): string
+    {
+        return self::nameIn($this->manifest);
+    }
+
+    /**
+     * The name a manifest gives its plugin, cut to a short line of text, or else its key.
+     *
+     * @param  array<array-key, mixed>  $manifest
+     */
+    public static function nameIn(array $manifest): string
+    {
+        $key = (string) ($manifest['key'] ?? '');
+        $name = is_string($manifest['name'] ?? null) ? Str::squish($manifest['name']) : '';
+
+        return Str::limit($name === '' ? $key : $name, self::NAME_LIMIT);
     }
 
     /**

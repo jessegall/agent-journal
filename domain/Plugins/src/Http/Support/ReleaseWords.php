@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Http\Support;
+
+use App\Enums\Icon;
+use Domain\Plugins\Data\PluginCheckData;
+use Domain\Plugins\Data\PluginContentsData;
+use Domain\Plugins\Data\PluginFactData;
+use Domain\Plugins\Data\PluginRightData;
+use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Models\PluginRelease;
+use Illuminate\Support\Str;
+
+/**
+ * Puts what a release holds in the words and lines of a page. Everything the package wrote itself stays plain text.
+ */
+final readonly class ReleaseWords
+{
+    /**
+     * What the release brings: what it may do, its checks, its skills and its details.
+     */
+    public static function contentsOf(PluginRelease $release): PluginContentsData
+    {
+        $manifest = PluginManifest::of($release->manifest);
+        $checks = [];
+
+        foreach ($manifest->checks as $id => $paths) {
+            $checks[] = PluginCheckData::from(['id' => (string) $id, 'paths' => $paths]);
+        }
+
+        $rights = array_map(self::rightOf(...), array_values($release->capabilities));
+
+        return PluginContentsData::from([
+            'rights' => $rights,
+            'checks' => $checks,
+            'skills' => array_map(self::skillOf(...), $manifest->skills()),
+            'details' => self::detailsOf($release, $manifest->files),
+        ]);
+    }
+
+    /**
+     * The name of a skill file, without its folder and its ending.
+     */
+    public static function skillOf(string $path): string
+    {
+        return Str::of($path)->after('skills/')->chopEnd('.md')->chopEnd('/SKILL')->toString();
+    }
+
+    /**
+     * What a permission lets the release do.
+     */
+    public static function rightOf(string $permission): PluginRightData
+    {
+        return match ($permission) {
+            'project.read' => PluginRightData::from([
+                'label' => __('plugins.rights.read'),
+                'line' => __('plugins.rights.read_line'),
+                'icon' => Icon::Documents,
+            ]),
+            'checks.run' => PluginRightData::from([
+                'label' => __('plugins.rights.check'),
+                'line' => __('plugins.rights.check_line'),
+                'icon' => Icon::Done,
+            ]),
+            'skills.publish' => PluginRightData::from([
+                'label' => __('plugins.rights.share'),
+                'line' => __('plugins.rights.share_line'),
+                'icon' => Icon::Book,
+            ]),
+            default => PluginRightData::from(['label' => $permission, 'line' => '', 'icon' => Icon::Lock]),
+        };
+    }
+
+    /**
+     * The value of a setting in words.
+     *
+     * @return list<string>
+     */
+    public static function valueLines(mixed $value): array
+    {
+        return match (true) {
+            is_bool($value) => [$value ? __('plugins.values.on') : __('plugins.values.off')],
+            $value === '', $value === [] => [__('plugins.values.none')],
+            is_array($value) => array_values(array_map(strval(...), $value)),
+            default => [(string) $value],
+        };
+    }
+
+    /**
+     * Where the release came from, its exact copy and its files.
+     *
+     * @param  list<string>  $files
+     * @return list<PluginFactData>
+     */
+    private static function detailsOf(PluginRelease $release, array $files): array
+    {
+        return [
+            ...PluginFactData::listOf(__('plugins.facts.source'), [$release->source_location]),
+            ...PluginFactData::listOf(__('plugins.facts.digest'), [$release->digest]),
+            ...PluginFactData::listOf(__('plugins.facts.commit'), $release->commit),
+            ...PluginFactData::listOf(__('plugins.facts.revision'), $release->source_revision),
+            ...PluginFactData::listOf(__('plugins.facts.files'), $files),
+        ];
+    }
+}

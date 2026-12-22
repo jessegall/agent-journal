@@ -70,4 +70,11 @@ interface ProjectContract extends ApiRecord
      * The checkout it was found by; given for the project of an assignment.
      */
     public function checkout(): ProjectCheckoutContract;
+
+    /**
+     * The checkouts of it that have not ended, the oldest first; given with its working checkouts.
+     *
+     * @return list<ProjectCheckoutContract>
+     */
+    public function openCheckouts(): array;
 }

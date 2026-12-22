@@ -17,6 +17,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * What one actor works in for a project.
@@ -80,4 +81,22 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
         public readonly Option $storage,
         public readonly bool $isReadOnly = false,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isProjectFolder(): bool
+    {
+        return $this->mode->is(FolderMode::ProjectFolder);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function label(): string
+    {
+        return $this->branch->getOrElse($this->mode->label());
+    }
 }
