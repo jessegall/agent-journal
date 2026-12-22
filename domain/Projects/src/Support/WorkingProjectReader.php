@@ -77,7 +77,7 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
      */
     private static function holdingIdOf(string $projectId): Option
     {
-        return Project::query()->whereKey($projectId)->option()
+        return Project::findById($projectId)
             ->map(static fn (Project $project): string => $project->holdingProject()->id);
     }
 

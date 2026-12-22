@@ -22,7 +22,7 @@ final readonly class HandCommentToAgent
      */
     public function handle(CommentTold $told): void
     {
-        foreach (Comment::query()->whereKey($told->commentId)->option() as $comment) {
+        foreach (Comment::findById($told->commentId) as $comment) {
             $writerName = $this->names->nameOf($comment->actor_id);
 
             $this->agents->startWith(CommentNotice::of($told->actorId, $comment, $writerName));

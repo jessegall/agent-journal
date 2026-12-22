@@ -26,7 +26,7 @@ final readonly class DockMenuReader
      */
     public function cardOf(MenuRequest $request): Option
     {
-        $item = DockItem::query()->whereKey($request->subject)->option();
+        $item = DockItem::findById($request->subject);
 
         return $item->flatMap($this->withRecord(...));
     }

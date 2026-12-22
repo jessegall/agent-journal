@@ -28,6 +28,6 @@ final readonly class ActorResolver implements Contracts\ActorResolver
     #[Override]
     public function findActor(string $id): Option
     {
-        return Models\Actor::query()->whereKey($id)->option();
+        return Models\Actor::findById($id);
     }
 }

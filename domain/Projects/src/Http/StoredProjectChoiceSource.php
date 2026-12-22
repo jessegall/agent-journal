@@ -196,7 +196,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private static function projectOf(SetupProjectData $kept): Option
     {
-        return Project::query()->whereKey($kept->projectId)->option();
+        return Project::findById($kept->projectId);
     }
 
     /**

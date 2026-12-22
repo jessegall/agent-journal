@@ -22,7 +22,7 @@ final readonly class TaskMentionLinker implements Job, ShouldQueue
      */
     public function handle(NamedRecordLinker $mentions): void
     {
-        foreach (Task::query()->whereKey($this->taskId)->option() as $task) {
+        foreach (Task::findById($this->taskId) as $task) {
             $holder = RecordReference::to(Task::class, $task->id);
 
             foreach ([$task->brief, $task->outcome] as $text) {

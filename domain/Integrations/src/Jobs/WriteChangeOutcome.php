@@ -27,7 +27,7 @@ final readonly class WriteChangeOutcome implements Job
      */
     public function handle(ChatApi $chat, InboxesApi $inboxes, CurrentActor $current): void
     {
-        foreach (IntegrationChange::query()->whereKey($this->changeId)->option() as $change) {
+        foreach (IntegrationChange::findById($this->changeId) as $change) {
             foreach ($change->inbox_id->filter($inboxes->exists(...)) as $inboxId) {
                 $ownerId = $change->getAccount()->owner_actor_id;
 

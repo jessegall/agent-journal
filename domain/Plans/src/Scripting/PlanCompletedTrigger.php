@@ -33,6 +33,6 @@ final readonly class PlanCompletedTrigger implements ScriptTrigger
     #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option
     {
-        return Plan::query()->whereKey($occurrence->planId)->option()->map(PlanCompletedPayload::fromPlan(...));
+        return Plan::findById($occurrence->planId)->map(PlanCompletedPayload::fromPlan(...));
     }
 }

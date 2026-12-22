@@ -475,7 +475,7 @@ final class TerminalChat extends RootModel
     #[Scope]
     protected function named(Builder $query, string $id): void
     {
-        $inboxId = DriverRun::query()->whereKey($id)->option()
+        $inboxId = DriverRun::findById($id)
             ->flatMap(static fn (DriverRun $run): Option => InboxSubject::inboxIdOf($run->subject))
             ->getOrElse($id);
 

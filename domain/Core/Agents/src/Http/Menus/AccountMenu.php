@@ -42,7 +42,7 @@ final readonly class AccountMenu implements LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        return Account::query()->whereKey($request->subject)->option()
+        return Account::findById($request->subject)
             ->filter(static fn (Account $account): bool => $account->isOwnedBy($request->actor))
             ->map(self::ofAccount(...));
     }

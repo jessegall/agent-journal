@@ -30,7 +30,7 @@ final readonly class TellOfReminder implements Job
         Dispatcher $jobs,
         CurrentActor $current,
     ): void {
-        foreach (Reminder::query()->whereKey($this->reminderId)->option() as $reminder) {
+        foreach (Reminder::findById($this->reminderId) as $reminder) {
             $isAgent = $agents->findMany(AgentFilters::forActors($reminder->actor_id))->isNotEmpty();
 
             if (! $isAgent) {

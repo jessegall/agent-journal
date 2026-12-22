@@ -72,7 +72,7 @@ final readonly class AssignmentReader
      */
     private static function hasOriginalAgents(AgentAssignmentResource $assignment): bool
     {
-        return Agent::query()->whereKey($assignment->childId)->option()
+        return Agent::findById($assignment->childId)
             ->flatMap(static fn (Agent $child): Option => $child->parent_id)
             ->select($assignment->parentId)
             ->isDefined();

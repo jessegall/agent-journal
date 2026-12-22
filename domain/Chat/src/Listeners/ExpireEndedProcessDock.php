@@ -31,7 +31,7 @@ final readonly class ExpireEndedProcessDock
      */
     public function handle(ProcessFinished $finished): void
     {
-        $process = Process::query()->whereKey($finished->processId)->option();
+        $process = Process::findById($finished->processId);
         $record = RecordReference::to(Process::class, $finished->processId);
         $versions = DockItem::query()->openOfRecord($record)->pluck('version', 'id')->all();
 

@@ -37,7 +37,7 @@ final readonly class MarkNewDocument implements Job
     public function handle(ChatApi $chat): void
     {
         foreach ($this->origin as $origin) {
-            foreach (Document::query()->whereKey($this->documentId)->option() as $document) {
+            foreach (Document::findById($this->documentId) as $document) {
                 $chat->mark(
                     $origin,
                     self::class,

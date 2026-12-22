@@ -108,7 +108,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     public function subjectOfProcess(string $processId): Option
     {
         $runId = (string) Process::query()->runIdOf($processId)->value('run_id');
-        $run = DriverRun::query()->whereKey($runId)->option();
+        $run = DriverRun::findById($runId);
 
         return $run->map(static fn (DriverRun $found): string => $found->subject);
     }
@@ -121,7 +121,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     {
         $runId = (string) Process::query()->runIdOf($processId)->value('run_id');
 
-        return DriverRun::query()->whereKey($runId)->option()
+        return DriverRun::findById($runId)
             ->map(static fn (DriverRun $run): RunOrigin => $run->origin());
     }
 
@@ -230,7 +230,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     public function originOfCall(string $callId): Option
     {
         $processRunId = (string) Process::query()->runIdOf($callId)->value('run_id');
-        $processRun = DriverRun::query()->whereKey($processRunId)->option();
+        $processRun = DriverRun::findById($processRunId);
 
         return DriverRun::query()->withHookCall($callId)->option()->orElse($processRun)
             ->map(static fn (DriverRun $run): RunOrigin => $run->origin());
@@ -251,7 +251,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function wordsOfRefusedStop(RunOrigin $origin): Option
     {
-        return DriverRun::query()->whereKey($origin->runId)->option()
+        return DriverRun::findById($origin->runId)
             ->flatMap(static fn (DriverRun $run): Option => $run->firstNewestTurnBound())
             ->filter(static fn (DriverRunHookCall $bound): bool => $bound->refusal->isDefined())
             ->flatMap(static fn (DriverRunHookCall $bound): Option => $bound->asResource()->closingWords());

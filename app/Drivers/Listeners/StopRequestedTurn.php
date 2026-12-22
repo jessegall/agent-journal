@@ -22,7 +22,7 @@ final readonly class StopRequestedTurn
      */
     public function handle(DriverRunStopRequested $requested): void
     {
-        $runs = DriverRun::query()->whereKey($requested->runId)->option();
+        $runs = DriverRun::findById($requested->runId);
 
         foreach ($runs->filter(self::worksInAgentContainer(...)) as $run) {
             $this->processes->stop($run->actor_id, AgentContainer::TURN_PROCESS);

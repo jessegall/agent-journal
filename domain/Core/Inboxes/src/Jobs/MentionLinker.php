@@ -39,7 +39,7 @@ final readonly class MentionLinker implements Job, ShouldQueue
      */
     private function body(): Option
     {
-        return Inbox::query()->whereKey($this->inboxId)->option()
+        return Inbox::findById($this->inboxId)
             ->flatMap(fn (Inbox $inbox): Option => Option::fromValue($inbox->getMessages([$this->messageId])->first()))
             ->map(static fn (Message $message): string => $message->body);
     }

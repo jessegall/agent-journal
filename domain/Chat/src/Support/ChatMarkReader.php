@@ -25,7 +25,7 @@ final readonly class ChatMarkReader
      */
     public function find(string $markId, Actor $actor): Option
     {
-        return ChatMark::query()->whereKey($markId)->option()->flatMap($this->readableBy($actor, ?));
+        return ChatMark::findById($markId)->flatMap($this->readableBy($actor, ?));
     }
 
     /**

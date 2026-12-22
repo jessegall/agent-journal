@@ -37,7 +37,7 @@ final readonly class MarkNewTask implements Job
     public function handle(ChatApi $chat): void
     {
         foreach ($this->origin as $origin) {
-            foreach (Task::query()->whereKey($this->taskId)->option() as $task) {
+            foreach (Task::findById($this->taskId) as $task) {
                 $chat->mark(
                     $origin,
                     self::class,

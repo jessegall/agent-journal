@@ -21,7 +21,7 @@ final readonly class TellAgentsOfComment
      */
     public function handle(CommentCreated $created): void
     {
-        foreach (Comment::query()->whereKey($created->commentId)->option() as $comment) {
+        foreach (Comment::findById($created->commentId) as $comment) {
             $this->commands->dispatch(new TellAgentsOfCommentsCommand($comment->record));
         }
     }

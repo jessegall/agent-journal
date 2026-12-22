@@ -200,7 +200,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 
         $context = $this->runs->contextPercentOf([$agent->actorId])->map(UsageData::ofContext(...));
 
-        $account = Account::query()->whereKey($agent->accountId)->option();
+        $account = Account::findById($agent->accountId);
 
         $contextMenu = RecordMenu::referenceTo(RecordReference::to(Agent::class, $agent->id));
         $accountLimits = $account->flatMap(AccountLimitsData::ofAccount(...));

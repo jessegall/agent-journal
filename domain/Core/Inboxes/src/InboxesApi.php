@@ -102,7 +102,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function mayWrite(string $inboxId, string $actorId): bool
     {
-        return Inbox::query()->whereKey($inboxId)->option()
+        return Inbox::findById($inboxId)
             ->filter(static fn (Inbox $inbox): bool => $inbox->mayWrite($actorId))
             ->isDefined();
     }

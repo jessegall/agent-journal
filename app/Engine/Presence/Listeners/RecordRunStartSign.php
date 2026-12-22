@@ -22,7 +22,7 @@ final readonly class RecordRunStartSign
      */
     public function handle(DriverRunStarted $started): void
     {
-        $runs = DriverRun::query()->whereKey($started->runId)->option();
+        $runs = DriverRun::findById($started->runId);
 
         foreach ($runs->filter(self::worksInAgentContainer(...)) as $run) {
             $this->commands->dispatch(new RecordActorPresenceCommand($run->actor_id));

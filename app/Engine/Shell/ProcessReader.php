@@ -57,7 +57,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     #[Override]
     public function commandOf(string $processId): Option
     {
-        return Process::query()->whereKey($processId)->option()
+        return Process::findById($processId)
             ->map(static fn (Process $found): string => $found->command);
     }
 

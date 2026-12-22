@@ -37,7 +37,7 @@ final readonly class MarkNewPlan implements Job
     public function handle(ChatApi $chat): void
     {
         foreach ($this->origin as $origin) {
-            foreach (Plan::query()->whereKey($this->planId)->option() as $plan) {
+            foreach (Plan::findById($this->planId) as $plan) {
                 $chat->mark(
                     $origin,
                     self::class,

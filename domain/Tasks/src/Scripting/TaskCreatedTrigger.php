@@ -33,6 +33,6 @@ final readonly class TaskCreatedTrigger implements ScriptTrigger
     #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option
     {
-        return Task::query()->whereKey($occurrence->taskId)->option()->map(TaskCreatedPayload::fromTask(...));
+        return Task::findById($occurrence->taskId)->map(TaskCreatedPayload::fromTask(...));
     }
 }

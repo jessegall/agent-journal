@@ -154,7 +154,7 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
     #[Override]
     public function isCheckoutOf(string $projectId, string $checkoutId): bool
     {
-        return Project::query()->whereKey($projectId)->option()
+        return Project::findById($projectId)
             ->filter(static fn (Project $project): bool => $project->checkouts()->whereKey($checkoutId)->exists())
             ->isDefined();
     }
@@ -165,7 +165,7 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
     #[Override]
     public function checkoutSourceOf(string $projectId, string $checkoutId): Option
     {
-        return Project::query()->whereKey($projectId)->option()
+        return Project::findById($projectId)
             ->flatMap(static fn (Project $project): Option => $project->checkouts()->whereKey($checkoutId)->option())
             ->map(fn (ProjectCheckout $checkout): MountSource => $this->folderSources->sourceOf(
                 $checkout->storage->asResource(),
@@ -178,7 +178,7 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
     #[Override]
     public function holdingIdOf(string $projectId): Option
     {
-        return Project::query()->whereKey($projectId)->option()
+        return Project::findById($projectId)
             ->map(static fn (Project $project): string => $project->holdingProject()->id);
     }
 

@@ -65,7 +65,7 @@ final readonly class ConnectedAccountsResolver implements PageResolver
      */
     private static function madeAccountOf(AccountLogin $login): Option
     {
-        return Account::query()->whereKey($login->id)->option();
+        return Account::findById($login->id);
     }
 
     /**

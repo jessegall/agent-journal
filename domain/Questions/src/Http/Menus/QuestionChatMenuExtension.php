@@ -61,7 +61,7 @@ final readonly class QuestionChatMenuExtension implements MenuExtension
      */
     private static function questionOf(RecordReference $record): Option
     {
-        return Question::query()->whereKey($record->id)->option();
+        return Question::findById($record->id);
     }
 
     /**

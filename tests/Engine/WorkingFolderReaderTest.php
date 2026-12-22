@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Projects\WorkingFolderReader;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -131,10 +130,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
 
         $docker->output = 'commit '.str_repeat('a', 40)."\nbranch journal/1/copy\n";
 
-        new PrepareProjectCheckout(
-            $checkout->project_id,
-            $checkout->operation_id,
-        )->handle($this->app->make(CommandBus::class));
+        $this->app->call(new PrepareProjectCheckout($checkout->project_id, $checkout->operation_id)->handle(...));
 
         $docker->volumes = [];
 

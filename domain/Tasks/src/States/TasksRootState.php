@@ -424,6 +424,6 @@ final class TasksRootState extends ActorState
      */
     private static function taskOf(TaskResource $started): Option
     {
-        return Task::query()->whereKey($started->id)->option();
+        return Task::findById($started->id);
     }
 }
