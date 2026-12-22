@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\FileChangesRecorded;
@@ -35,20 +36,33 @@ trait DrivesEditingAgent
     private Actor $agent;
 
     /**
-     * The paths the agent's run changed so far.
+     * The native subagent that changed each path the agent's run changed so far, by the path; none for the agent
+     * itself.
      *
-     * @var list<string>
+     * @var array<string, Option<string>>
      */
     private array $changedPaths = [];
 
     /**
-     * Lets the agent work in the project's checkout, its run changing the paths the test records.
+     * The project the agent works in now.
+     */
+    private string $workingProjectId = '';
+
+    /**
+     * The checkout the agent works in now.
+     */
+    private string $workingCheckoutId = '';
+
+    /**
+     * Lets the agent work in the project's checkout, its run changing the paths the test records; it can move later.
      */
     private function workIn(string $projectId, string $checkoutId): void
     {
+        $this->moveTo($projectId, $checkoutId);
+
         $working = $this->createStub(WorkingProjectReader::class);
-        $working->method('projectOf')->willReturn(new Some($projectId));
-        $working->method('checkoutOf')->willReturn(new Some($checkoutId));
+        $working->method('projectOf')->willReturnCallback(fn (): Option => new Some($this->workingProjectId));
+        $working->method('checkoutOf')->willReturnCallback(fn (): Option => new Some($this->workingCheckoutId));
         $this->app->instance(WorkingProjectReader::class, $working);
 
         $runs = $this->createStub(DriverRunStore::class);
@@ -57,11 +71,38 @@ trait DrivesEditingAgent
     }
 
     /**
+     * The agent goes on in another project's checkout.
+     */
+    private function moveTo(string $projectId, string $checkoutId): void
+    {
+        $this->workingProjectId = $projectId;
+        $this->workingCheckoutId = $checkoutId;
+    }
+
+    /**
      * The agent's run changes the path, and its watcher records it.
      */
     private function edit(string $path): void
     {
-        $this->changedPaths[] = $path;
+        $this->record($path, new None());
+    }
+
+    /**
+     * A native subagent of the agent's run changes the path in the checkout they share, and the watcher records it.
+     */
+    private function editByNativeSubagent(string $path): void
+    {
+        $this->record($path, new Some('native-child'));
+    }
+
+    /**
+     * The watcher records that the path changed, by the native subagent when there is one.
+     *
+     * @param  Option<string>  $nativeSubagentKey
+     */
+    private function record(string $path, Option $nativeSubagentKey): void
+    {
+        $this->changedPaths[$path] = $nativeSubagentKey;
 
         $event = new FileChangesRecorded('run', $this->agent->actorId(), 'inbox:chat');
 
@@ -128,13 +169,17 @@ trait DrivesEditingAgent
      */
     private function recordedChanges(): array
     {
-        return array_map(self::changeOf(...), $this->changedPaths);
+        $paths = array_map(strval(...), array_keys($this->changedPaths));
+
+        return array_values(array_map(self::changeOf(...), $paths, $this->changedPaths));
     }
 
     /**
-     * A recorded change of the path by the run.
+     * A recorded change of the path by the run, made by the native subagent when there is one.
+     *
+     * @param  Option<string>  $nativeSubagentKey
      */
-    private static function changeOf(string $path): DriverRunFileChangeResource
+    private static function changeOf(string $path, Option $nativeSubagentKey): DriverRunFileChangeResource
     {
         return new DriverRunFileChangeResource(
             id: (string) Str::ulid(),
@@ -145,7 +190,7 @@ trait DrivesEditingAgent
             added: 1,
             removed: 0,
             entries: [],
-            nativeSubagentKey: new None(),
+            nativeSubagentKey: $nativeSubagentKey,
             createdAt: Carbon::now(),
             updatedAt: Carbon::now(),
             root: new None(),

@@ -9,6 +9,7 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Domain\Plugins\Dto\PlannedCheck;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
@@ -36,8 +37,8 @@ final readonly class AdvisoryCheckPlanner
 
         foreach ($this->working->projectOf($event->actorId) as $projectId) {
             foreach ($this->working->checkoutOf($event->actorId) as $checkoutId) {
-                $paths = $this->changedPathsOf($event);
-                $planned = [...$planned, ...$this->dueIn($projectId, $checkoutId, $paths)];
+                $changes = $this->changesOf($event);
+                $planned = [...$planned, ...$this->dueIn($projectId, $checkoutId, $changes)];
             }
         }
 
@@ -45,31 +46,36 @@ final readonly class AdvisoryCheckPlanner
     }
 
     /**
-     * The paths the run changed.
+     * The changes the run recorded.
      *
-     * @return list<string>
+     * @return list<DriverRunFileChangeResource>
      */
-    private function changedPathsOf(FileChangesRecorded $event): array
+    private function changesOf(FileChangesRecorded $event): array
     {
-        $paths = [];
+        $changes = [];
 
         foreach ($this->runs->fileChangesOf($event->subject) as $change) {
             if ($change->driverRunId === $event->runId) {
-                $paths[] = self::pathOf($change);
+                $changes[] = $change;
             }
         }
 
-        return array_values(array_unique($paths));
+        return $changes;
     }
 
     /**
-     * The checks of every plugin on for the project in the checkout whose patterns fit one of the paths.
+     * The checks of every plugin on for the project in the checkout that read one of the changed paths; a checkout a
+     * native subagent changed too is a shared one.
      *
-     * @param  list<string>  $paths
+     * @param  list<DriverRunFileChangeResource>  $changes
      * @return list<PlannedCheck>
      */
-    private function dueIn(string $projectId, string $checkoutId, array $paths): array
+    private function dueIn(string $projectId, string $checkoutId, array $changes): array
     {
+        $paths = array_values(array_unique(array_map(self::pathOf(...), $changes)));
+        $isShared = array_filter($changes, self::isByNativeSubagent(...)) !== [];
+        $scope = $isShared ? CheckoutScope::Shared : CheckoutScope::Own;
+
         $choices = ProjectPlugin::queryUnder(Plugin::query())
             ->where('project_id', $projectId)
             ->where('checkout_id', $checkoutId)
@@ -81,19 +87,19 @@ final readonly class AdvisoryCheckPlanner
         $planned = [];
 
         foreach ($choices as $choice) {
-            $planned = [...$planned, ...self::dueOf($choice, $paths)];
+            $planned = [...$planned, ...self::dueOf($choice, $paths, $scope)];
         }
 
         return $planned;
     }
 
     /**
-     * The checks of the choice's release whose patterns fit one of the paths; none for a release that is not usable.
+     * The checks of the choice's release that read one of the paths; none for a release that is not usable.
      *
      * @param  list<string>  $paths
      * @return list<PlannedCheck>
      */
-    private static function dueOf(ProjectPlugin $choice, array $paths): array
+    private static function dueOf(ProjectPlugin $choice, array $paths, CheckoutScope $scope): array
     {
         if (! $choice->release->isUsable()) {
             return [];
@@ -109,6 +115,7 @@ final readonly class AdvisoryCheckPlanner
                     $choice->checkout_id,
                     (string) $checkKey,
                     $choice->grant_revision,
+                    $scope,
                 );
             }
         }
@@ -131,6 +138,14 @@ final readonly class AdvisoryCheckPlanner
         }
 
         return false;
+    }
+
+    /**
+     * Whether a native subagent of the run made the change, in the checkout it shares with its agent.
+     */
+    private static function isByNativeSubagent(DriverRunFileChangeResource $change): bool
+    {
+        return $change->nativeSubagentKey->isDefined();
     }
 
     /**

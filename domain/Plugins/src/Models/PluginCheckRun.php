@@ -7,12 +7,13 @@ namespace Domain\Plugins\Models;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
-use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
+use Domain\Plugins\Dto\CheckoutSnapshot;
+use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
-use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Models\Concerns\Api\PluginCheckRunRelationApi;
 use Domain\Plugins\Resources\PluginCheckRunResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -29,7 +30,12 @@ final class PluginCheckRun extends ChildModel
 {
     use PluginCheckRunRelationApi;
 
-    protected $attributes = ['state' => CheckRunState::Queued, 'trigger' => CheckTrigger::Manual, 'check_key' => ''];
+    protected $attributes = [
+        'state' => CheckRunState::Queued,
+        'trigger' => CheckTrigger::Manual,
+        'check_key' => '',
+        'checkout_scope' => CheckoutScope::Own,
+    ];
 
     /**
      * @return array<string, string>
@@ -45,6 +51,7 @@ final class PluginCheckRun extends ChildModel
             'findings' => 'array',
             'coverage' => 'array',
             'trigger' => CheckTrigger::class,
+            'checkout_scope' => CheckoutScope::class,
         ];
     }
 
@@ -86,6 +93,7 @@ final class PluginCheckRun extends ChildModel
         $run->grant_revision = $choice->grant_revision;
         $run->check_key = $data->checkKey;
         $run->trigger = CheckTrigger::Edits;
+        $run->checkout_scope = $data->checkoutScope;
 
         $run->save();
 

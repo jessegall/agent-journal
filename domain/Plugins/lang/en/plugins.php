@@ -8,6 +8,11 @@ return [
     'domain.description' => 'Packages you approve to an exact release, switched on per project.',
     'domain.title' => 'Plugins',
 
+    // ----------[ Checkout ]----------
+
+    'checkout.own' => 'Checkout :checkout',
+    'checkout.shared' => 'Shared checkout',
+
     // ----------[ Panels ]----------
 
     'panels.coverage.empty' => 'Every promised rule checked every file.',
@@ -92,7 +97,8 @@ return [
     'mcp.tools.index_sources.description' => 'Reads a list of plugins at an https address: each entry is a Git '
         .'source to stage and review. Owners only.',
     'mcp.tools.index_sources.list.description' => 'The https address of the list.',
-    'mcp.tools.read_check.description' => 'Reads one check run and what it found. Owners only.',
+    'mcp.tools.read_check.description' => 'Reads one check run, which checkout it checked and what it found: owners, '
+        .'and the agent that started it while it still works there.',
     'mcp.tools.read_check.missing' => 'There is no such check run of this plugin.',
     'mcp.tools.read_check.plugin.description' => 'The id of the plugin.',
     'mcp.tools.read_check.run.description' => 'The id of the check run.',

@@ -18,12 +18,16 @@ use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Plugins\Commands\ScheduleAdvisoryCheck\ScheduleAdvisoryCheckCommand;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
+use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
+use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Support\ResultRecipients;
 use Generator;
 use Illuminate\Support\Str;
 use Override;
@@ -51,6 +55,11 @@ final class PluginCheckState extends ActorState
     public int $grantRevision = 0;
 
     /**
+     * Whether a native subagent shares the checkout, so a result names it a shared checkout and nobody's edits.
+     */
+    public bool $isShared = false;
+
+    /**
      * The run under way, chosen by this state when it scheduled it; none while none is.
      *
      * @var Option<string>
@@ -70,14 +79,22 @@ final class PluginCheckState extends ActorState
     public Option $report;
 
     /**
+     * The run the report is about; none while there is no report.
+     *
+     * @var Option<string>
+     */
+    public Option $reportedRunId;
+
+    /**
      * Whether the agent was told, or the check can no longer give it anything.
      */
     public bool $isDone = false;
 
-    public function __construct()
+    public function __construct(private readonly ResultRecipients $recipients)
     {
         $this->runId = new None();
         $this->report = new None();
+        $this->reportedRunId = new None();
     }
 
     /**
@@ -89,10 +106,12 @@ final class PluginCheckState extends ActorState
     {
         if ($incoming instanceof self) {
             $this->grantRevision = $incoming->grantRevision;
+            $this->isShared = $this->isShared || $incoming->isShared;
         }
 
         $this->isDue = true;
         $this->report = new None();
+        $this->reportedRunId = new None();
     }
 
     /**
@@ -174,6 +193,7 @@ final class PluginCheckState extends ActorState
 
         $this->isDone = $event->state->is(CheckRunState::Cancelled);
         $this->report = Option::when(! $this->isDone, $report);
+        $this->reportedRunId = Option::when(! $this->isDone, $event->runId);
     }
 
     /**
@@ -231,9 +251,31 @@ final class PluginCheckState extends ActorState
         }
 
         foreach ($this->report as $report) {
-            yield new ContextLine($report);
-            yield new OnDelivery($this->finish(...));
+            yield from $this->tell($report);
         }
+    }
+
+    /**
+     * Tells the report while the agent may still read the run; one that lost that access is told nothing, and the wait
+     * ends.
+     *
+     * @return Generator<mixed, ContextLine|OnDelivery>
+     */
+    private function tell(string $report): Generator
+    {
+        $runId = $this->reportedRunId->getOrElse('');
+        $run = Plugin::query()->whereKey($this->pluginId)->option()
+            ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option());
+        $mayRead = $run->filter(fn (PluginCheckRun $ended): bool => $this->recipients->mayRead($this->actorId, $ended));
+
+        if ($mayRead->isEmpty()) {
+            $this->isDone = true;
+
+            return;
+        }
+
+        yield new ContextLine($report);
+        yield new OnDelivery($this->finish(...));
     }
 
     /**
@@ -246,12 +288,14 @@ final class PluginCheckState extends ActorState
         $this->runId = new Some($runId);
         $this->isDue = false;
 
+        $scope = $this->scope();
         $data = ScheduleAdvisoryCheckData::new(
             $runId,
             $this->projectId,
             $this->checkoutId,
             $this->checkKey,
             $this->grantRevision,
+            $scope,
         );
 
         return new ScheduleAdvisoryCheckCommand($this->pluginId, $data);
@@ -286,11 +330,22 @@ final class PluginCheckState extends ActorState
      */
     private function reportOf(PluginCheckEnded $event): string
     {
+        $checkout = $this->scope()->labelFor($this->checkoutId);
+
         return trans_choice('plugins.prompts.check_ended', $event->findings, [
             'check' => $this->checkKey,
             'outcome' => $event->state->value,
+            'checkout' => $checkout,
             'run' => $event->runId,
             'plugin' => $this->pluginId,
         ]);
+    }
+
+    /**
+     * Whose checkout the check reads: one the agent shares with native subagents, or its own.
+     */
+    private function scope(): CheckoutScope
+    {
+        return $this->isShared ? CheckoutScope::Shared : CheckoutScope::Own;
     }
 }

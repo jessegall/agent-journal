@@ -8,11 +8,10 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use App\Mcp\JournalTool;
 use Domain\Plugins\Data\CheckPanelData;
-use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\CheckPanels;
-use Domain\Plugins\Support\OwnerOnly;
+use Domain\Plugins\Support\ResultRecipients;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -25,19 +24,20 @@ use Override;
 final class ReadPluginCheckTool extends JournalTool
 {
     /**
-     * One check run of a plugin for an owner: its state, checkout, baseline, snapshot, findings and coverage.
+     * One check run of a plugin for an actor who may read it now: its state, which checkout it checked, baseline,
+     * snapshot, findings, coverage and panels. A run the actor may not read is answered as one that is not there.
      */
-    public function handle(Request $request, CurrentActor $current, CheckPanels $panels): Response
-    {
-        try {
-            OwnerOnly::assert($current->actor());
-        } catch (PluginRefused $refused) {
-            return Response::error($refused->getMessage());
-        }
-
+    public function handle(
+        Request $request,
+        CurrentActor $current,
+        ResultRecipients $recipients,
+        CheckPanels $panels,
+    ): Response {
+        $actorId = $current->actor()->actorId();
         $runId = $request->string('run')->toString();
         $found = Plugin::query()->whereKey($request->string('plugin')->toString())->option()
-            ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option());
+            ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option())
+            ->filter(static fn (PluginCheckRun $run): bool => $recipients->mayRead($actorId, $run));
 
         foreach ($found as $run) {
             $shown = $panels->of($run);
@@ -49,7 +49,8 @@ final class ReadPluginCheckTool extends JournalTool
     }
 
     /**
-     * What an owner reads of the run, with its result panels.
+     * What is read of the run, with which checkout it checked and its result panels; a shared checkout names no one's
+     * edits.
      *
      * @param  list<CheckPanelData>  $panels
      */
@@ -59,6 +60,7 @@ final class ReadPluginCheckTool extends JournalTool
             'state' => $run->state->value,
             'project' => $run->project_id,
             'checkout' => $run->checkout_id,
+            'checkoutLabel' => $run->checkout_scope->labelFor($run->checkout_id),
             'baseline' => $run->head,
             'snapshot' => $run->snapshot_digest,
             'findings' => $run->findings ?? [],

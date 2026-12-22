@@ -8,7 +8,9 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Models\Plugin;
 use Illuminate\Support\Carbon;
 
@@ -50,6 +52,9 @@ final class PluginCheckRunResource extends JournalResource
         public readonly Option $endedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly string $checkKey,
+        public readonly CheckTrigger $trigger,
+        public readonly CheckoutScope $checkoutScope,
         #[RelatedResourceOf(Plugin::class)]
         public readonly Option $root,
     ) {}

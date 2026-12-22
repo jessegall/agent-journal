@@ -9,6 +9,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\ScheduleAdvisoryCheck\ScheduleAdvisoryCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
+use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -116,7 +117,14 @@ final class ScheduleAdvisoryCheckTest extends EngineTestCase
      */
     private function schedule(string $runId, string $checkKey, int $revision): mixed
     {
-        $data = ScheduleAdvisoryCheckData::new($runId, self::PROJECT, $this->choice->checkoutId, $checkKey, $revision);
+        $data = ScheduleAdvisoryCheckData::new(
+            $runId,
+            self::PROJECT,
+            $this->choice->checkoutId,
+            $checkKey,
+            $revision,
+            CheckoutScope::Own,
+        );
 
         return $this->dispatch(new ScheduleAdvisoryCheckCommand($this->choice->pluginId, $data));
     }
