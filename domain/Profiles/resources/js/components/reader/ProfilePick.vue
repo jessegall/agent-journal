@@ -3,6 +3,7 @@ import QuietSelect from "@components/form/QuietSelect.vue";
 import SettingLine from "@components/form/SettingLine.vue";
 import type { ProfileChoiceData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
+import ProfileError from "./ProfileError.vue";
 import ProfileSaveMark from "./ProfileSaveMark.vue";
 
 /**
@@ -21,7 +22,7 @@ const props = defineProps<{
 
 // ----------[ Composables ]----------
 
-const { status, save } = useProfileSave();
+const { status, error, save } = useProfileSave(props.name);
 
 // ----------[ Methods ]----------
 
@@ -35,4 +36,5 @@ function choose(value: string): void {
         <ProfileSaveMark :status="status" />
         <QuietSelect :label="label" :options="options" :model-value="value" @update:model-value="choose" />
     </SettingLine>
+    <ProfileError :text="error" class="px-2 text-right" />
 </template>

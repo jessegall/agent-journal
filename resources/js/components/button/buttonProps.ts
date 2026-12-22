@@ -1,12 +1,14 @@
 import type { UrlMethodPair } from "@inertiajs/core";
 
 /**
- * What every button takes: a button or a link when it has an address, with a spinner while it is pending.
+ * What every button takes: a button or a link when it has an address, with a spinner while it is pending, beside its
+ * pending label when it has one.
  */
 export type ButtonProps = {
     type?: "button" | "submit";
     href?: string | UrlMethodPair;
     pending?: boolean;
+    pendingLabel?: string;
     disabled?: boolean;
     download?: boolean;
 };

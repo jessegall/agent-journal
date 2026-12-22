@@ -6,17 +6,19 @@ import type { RequestPayload } from "@inertiajs/core";
 import { translate } from "@shared/translate";
 import type { ProfileChoiceData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
+import ProfileError from "./ProfileError.vue";
 import ProfileSaveMark from "./ProfileSaveMark.vue";
 
 /**
  * One list of what a profile allows, such as its journal tools, each with its remove, and the Add of its slot below;
  * every change saves at once. A list with an All switch allows everything while it is empty, so its last item stays
- * and turning All off opens an empty list to add to.
+ * and turning All off opens an empty list to add to; the note of its slot shows while not everything is allowed.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
+    field: string;
     title: string;
     chosen: readonly string[];
     options: readonly ProfileChoiceData[];
@@ -30,7 +32,7 @@ const isPicking = ref(false);
 
 // ----------[ Composables ]----------
 
-const { status, error, save } = useProfileSave();
+const { status, error, save } = useProfileSave(props.field);
 
 // ----------[ Computed ]----------
 
@@ -75,6 +77,7 @@ function flipAll(isOn: boolean): void {
             <span class="text-small text-text-3 tabular-nums" data-profile-count>{{ count }}</span>
             <span class="flex-1" />
             <ProfileSaveMark :status="status" />
+            <template v-if="!isAll"><slot name="note" /></template>
             <template v-if="allLabel">
                 <span class="flex items-center gap-2 text-small text-text-2">
                     <span aria-hidden="true">{{ translate("profiles.frontend.profile_names.all") }}</span>
@@ -101,13 +104,11 @@ function flipAll(isOn: boolean): void {
                     </li>
                 </template>
             </ul>
-            <template v-if="items.length === 0 && !hasAll">
+            <template v-if="items.length === 0">
                 <p class="text-small text-text-3">{{ translate("profiles.frontend.profile_names.none") }}</p>
             </template>
             <slot name="add" :add="add" />
         </template>
-        <template v-if="error">
-            <p role="alert" class="text-badge text-danger" data-profile-error>{{ error }}</p>
-        </template>
+        <ProfileError :text="error" />
     </div>
 </template>

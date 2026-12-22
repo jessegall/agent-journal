@@ -19,7 +19,7 @@ return [
 
     // ----------[ Controllers ]----------
 
-    'controllers.create.invoke.back_with_notice' => 'Profile created',
+    'controllers.create.notice' => 'Profile created',
 
     // ----------[ Domain ]----------
 
@@ -44,34 +44,13 @@ return [
     'filters.list.label.all' => 'All',
     'filters.list.label.main_agent' => 'Main agent',
 
-    // ----------[ Form ]----------
+    // ----------[ Reader Journal Dispatch ]----------
 
-    'form.access_fields.label.folders_it_may' => 'Editable folders',
-    'form.access_fields.label.journal_tools' => 'Journal tools',
-    'form.access_fields.label.tools' => 'Tools',
-    'form.every_folder' => "All folders. Or enter one per line, such as\ndocs",
-    'form.every_journal_tool' => 'None selected · All tools allowed',
-    'form.every_tool' => 'None selected · All tools allowed',
-    'form.folders_hint' => 'Shell can write anywhere · Remove the shell tool to enforce folder limits',
-    'form.for_new.submit' => 'Create profile',
-    'form.for_new.title' => 'New profile',
-    'form.journal_dispatch' => 'Journal subagents',
-    'form.journal_dispatch_hint' => 'Agents can start journal subagents on any offered profile · Readers can start writers',
-    'form.journal_tools_hint' => 'Reading and answering messages is always allowed',
-    'form.native_dispatch' => 'Native subagents',
-    'form.native_dispatch_hint' => 'Driver subagents share files · Journal subagents must be on',
-    'form.no_requirements' => 'None · Agent stops when done',
-    'form.requirements_field.add_label' => 'Add a check',
-    'form.requirements_field.label.checks_before_it' => 'Checks before stopping',
-    'form.requirements_field.label.command' => 'Command',
-    'form.requirements_field.label.name' => 'Name',
-    'form.requirements_field.placeholder.composer_test' => 'composer test',
-    'form.requirements_field.placeholder.tests' => 'Tests',
-    'form.requirements_hint' => 'After file changes, agents stop once all checks pass',
-    'form.start_fields.label.brief' => 'Brief',
-    'form.start_fields.label.name' => 'Name',
-    'form.start_fields.placeholder.how_an_agent' => 'Agent instructions',
-    'form.start_fields.placeholder.reviewer' => 'Reviewer',
+    'reader_journal_dispatch' => 'Journal subagents',
+
+    // ----------[ Reader Native Dispatch ]----------
+
+    'reader_native_dispatch' => 'Native subagents',
 
     // ----------[ From Profile ]----------
 
@@ -97,6 +76,16 @@ return [
     'frontend.profile_access.add_grant' => 'Add grant',
     'frontend.profile_access.folder' => 'Folder',
     'frontend.profile_access.folder_placeholder' => 'docs',
+    'frontend.profile_access.shell_note' => 'Shell ignores folders',
+    'frontend.new_profile.brief' => 'Brief',
+    'frontend.new_profile.cancel' => 'Cancel',
+    'frontend.new_profile.create' => 'Create',
+    'frontend.new_profile.creating' => 'Creating',
+    'frontend.new_profile.name' => 'Name',
+    'frontend.new_profile.name_needed' => 'Name needed',
+    'frontend.new_profile.placeholder' => 'Placeholder',
+    'frontend.new_profile.title' => 'New profile',
+    'frontend.new_profile.unsaved' => 'Unsaved',
     'frontend.profile_names.all' => 'All',
     'frontend.profile_names.remove' => 'Remove :name',
     'frontend.profile_names.search' => 'Search',
@@ -111,7 +100,8 @@ return [
     'frontend.profile_agent.driver' => 'Driver',
     'frontend.profile_agent.model' => 'Model',
     'frontend.profile_agent.effort' => 'Effort',
-    'frontend.profile_image.images' => 'Images',
+    'frontend.profile_image.images' => 'Toolkits',
+    'frontend.profile_image.pick_image' => 'Pick image',
     'frontend.profile_image.pick' => 'Image',
     'frontend.profile_image.title' => 'Image',
     'frontend.profile_subagents.title' => 'Subagents',
@@ -129,6 +119,8 @@ return [
     // ----------[ Image ]----------
 
     'image.bare' => 'Agent image only',
+    'image.base' => 'Base image',
+    'image.none' => 'None',
     'image.label' => 'Image',
 
     // ----------[ Instructions ]----------
@@ -239,12 +231,6 @@ return [
     // ----------[ Resource ]----------
 
     'resource.action_notice' => 'Profile :number saved',
-
-    // ----------[ Start Field ]----------
-
-    'start_field.fields.label.driver' => 'Driver',
-    'start_field.fields.label.effort' => 'Effort',
-    'start_field.fields.label.model' => 'Model',
 
     // ----------[ Title ]----------
 

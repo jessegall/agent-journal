@@ -9,7 +9,7 @@ import { CONTROL_ATTRIBUTE, pressedControlRegistry } from "@/framework/pressedCo
 /**
  * A button without a look, which every other button stands on. With an address it is a link: a page of the journal opens
  * in place and another site in a new tab. While the request its press sent is on its way, it shows its spinner and takes
- * no second press.
+ * no second press. A button with a pending label draws both itself.
  */
 
 // ----------[ Setup ]----------
@@ -51,7 +51,7 @@ const tag = computed(() => {
         :[CONTROL_ATTRIBUTE]="CONTROL_KEY"
     >
         <slot :is-busy="isBusy" />
-        <template v-if="isBusy">
+        <template v-if="isBusy && !pendingLabel">
             <Spinner class="absolute inset-0 m-auto" />
         </template>
     </component>

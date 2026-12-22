@@ -1,13 +1,20 @@
 import { router } from "@inertiajs/vue3";
 import type { RequestPayload } from "@inertiajs/core";
-import { inject, onBeforeUnmount, provide, ref, type InjectionKey, type Ref } from "vue";
+import { computed, inject, onBeforeUnmount, provide, ref, type ComputedRef, type InjectionKey, type Ref } from "vue";
 
 /** Where a save is: under way, just done, or neither. */
 export type SaveStatus = "idle" | "saving" | "saved";
 
-/** What a profile's page gives each part that saves: where a change goes, and how the latest save of the page went. */
+/** Why changes were refused, each by the field it is about, such as access.folders. */
+export type ProfileRefusals = Record<string, string>;
+
+/**
+ * What a page of a profile gives each part that changes it: what takes a change, why the last ones were refused, and how
+ * the latest save of the page went.
+ */
 type ProfileSaves = {
-    href: () => string;
+    take: (field: string, change: RequestPayload, show: (status: SaveStatus) => void) => void;
+    refusals: () => ProfileRefusals;
     latest: Ref<SaveStatus>;
 };
 
@@ -27,62 +34,89 @@ export class ProfileSavesMissing extends Error {
     }
 }
 
-/** Offers the parts of a profile's page where their changes go; gives back how the latest save went, for the bar. */
+/**
+ * Has the parts of a profile's page save each change at once at the address; gives back how the latest save went, for
+ * the bar.
+ */
 export function provideProfileSaves(href: () => string): Ref<SaveStatus> {
     const latest = ref<SaveStatus>("idle");
+    const refusals = ref<ProfileRefusals>({});
 
-    provide(profileSavesKey, { href, latest });
+    function take(field: string, change: RequestPayload, show: (status: SaveStatus) => void): void {
+        show("saving");
+        refusals.value = withoutField(refusals.value, field);
+
+        router.post(href(), change, {
+            only: RELOADED_PROPS,
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => show("saved"),
+            onError: (errors) => {
+                show("idle");
+                refusals.value = { ...refusals.value, [field]: Object.values(errors)[0] ?? "" };
+            },
+        });
+    }
+
+    provide(profileSavesKey, { take, refusals: () => refusals.value, latest });
 
     return latest;
 }
 
+/** Has the parts of a new profile's page change its draft, where nothing is saved until it is made. */
+export function provideProfileDraft(
+    take: (field: string, change: RequestPayload) => void,
+    refusals: () => ProfileRefusals,
+): void {
+    provide(profileSavesKey, { take, refusals, latest: ref<SaveStatus>("idle") });
+}
+
+/** The refusals that are not about the field or a part of it. */
+export function withoutField(refusals: ProfileRefusals, field: string): ProfileRefusals {
+    return Object.fromEntries(Object.entries(refusals).filter(([key]) => !isWithinField(key, field)));
+}
+
+/** Why the field, or a part of it, was refused; null when it was not. */
+export function refusalOf(refusals: ProfileRefusals, field: string): string | null {
+    const key = Object.keys(refusals).find((candidate) => isWithinField(candidate, field));
+
+    return key === undefined ? null : (refusals[key] ?? null);
+}
+
+function isWithinField(key: string, field: string): boolean {
+    return key === field || key.startsWith(`${field}.`);
+}
+
 /**
- * Saves a change of one part of a profile at once: its status shows the save under way and, for a moment, that it is
- * done, and so does the page's; a refused change comes back as the error.
+ * Changes one field of a profile: its status shows a save under way and, for a moment, that it is done, and so does the
+ * page's; a refusal of the field comes back as the error.
  */
-export function useProfileSave(): {
+export function useProfileSave(field: string): {
     status: Ref<SaveStatus>;
-    error: Ref<string | null>;
+    error: ComputedRef<string | null>;
     save: (change: RequestPayload) => void;
 } {
     const saves = inject(profileSavesKey);
 
     if (saves === undefined) throw new ProfileSavesMissing();
 
-    const { href, latest } = saves;
+    const { take, refusals, latest } = saves;
     const status = ref<SaveStatus>("idle");
-    const error = ref<string | null>(null);
+    const error = computed(() => refusalOf(refusals(), field));
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     onBeforeUnmount(() => clearTimeout(timer));
 
     function show(next: SaveStatus): void {
+        clearTimeout(timer);
         status.value = next;
         latest.value = next;
-    }
 
-    function showSaved(): void {
-        show("saved");
-        timer = setTimeout(() => show("idle"), SAVED_SHOWN_FOR);
-    }
-
-    function showRefusal(errors: Record<string, string>): void {
-        show("idle");
-        error.value = Object.values(errors)[0] ?? null;
+        if (next === "saved") timer = setTimeout(() => show("idle"), SAVED_SHOWN_FOR);
     }
 
     function save(change: RequestPayload): void {
-        clearTimeout(timer);
-        show("saving");
-        error.value = null;
-
-        router.post(href(), change, {
-            only: RELOADED_PROPS,
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: showSaved,
-            onError: showRefusal,
-        });
+        take(field, change, show);
     }
 
     return { status, error, save };

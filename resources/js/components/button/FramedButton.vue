@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
 import type { FramedButtonProps } from "@components/button/buttonProps";
+import Spinner from "@components/feedback/Spinner.vue";
 
 /**
- * A button with words in a frame, in the colours it is given. A pending one keeps its width, and a disabled one takes no
- * pointer, so its reason goes on a Tooltip around it.
+ * A button with words in a frame, in the colours it is given. A pending one keeps its width, or shows its pending label,
+ * and a disabled one takes no pointer, so its reason goes on a Tooltip around it.
  */
 
 // ----------[ Setup ]----------
@@ -28,13 +29,22 @@ const SIZE_CLASSES = {
         :type="type"
         :href="href"
         :pending="pending"
+        :pending-label="pendingLabel"
         :disabled="disabled"
         :download="download"
         class="relative inline-flex items-center justify-center rounded-button border whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-45"
         :class="[colors, SIZE_CLASSES[size], { 'w-full': isWide }]"
     >
         <template #default="{ isBusy }">
-            <span class="inline-flex items-center gap-1.5" :class="{ invisible: isBusy }"><slot /></span>
+            <template v-if="isBusy && pendingLabel">
+                <span class="inline-flex items-center gap-1.5">
+                    <Spinner />
+                    {{ pendingLabel }}
+                </span>
+            </template>
+            <template v-else>
+                <span class="inline-flex items-center gap-1.5" :class="{ invisible: isBusy }"><slot /></span>
+            </template>
         </template>
     </BaseButton>
 </template>

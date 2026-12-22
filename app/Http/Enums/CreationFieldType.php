@@ -7,7 +7,7 @@ namespace App\Http\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * How a field of a creation form is filled: typed, chosen from options, or as a list of entries.
+ * How a field of a creation form is filled: typed, chosen from options or picked.
  */
 enum CreationFieldType: string
 {
@@ -17,9 +17,7 @@ enum CreationFieldType: string
     case Multiline = 'multiline';
     case Choice = 'choice';
     case Choices = 'choices';
-    case Entries = 'entries';
     case Component = 'component';
-    case Markdown = 'markdown';
     case Files = 'files';
     case Toggle = 'toggle';
     case Time = 'time';
@@ -31,7 +29,7 @@ enum CreationFieldType: string
     {
         return match ($this) {
             self::Text, self::Choice, self::Choices => true,
-            self::Password, self::Multiline, self::Entries, self::Markdown, self::Files, self::Toggle, self::Component, self::Time => false,
+            self::Password, self::Multiline, self::Files, self::Toggle, self::Component, self::Time => false,
         };
     }
 }

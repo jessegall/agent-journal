@@ -13,19 +13,9 @@ use App\Http\Data\CreationOptionData;
 interface ProfileGrant
 {
     /**
-     * What is allowed, as the form names it.
+     * What is allowed, as the pages of a profile name it.
      */
     public function label(): string;
-
-    /**
-     * What it means that nothing is chosen.
-     */
-    public function emptyText(): string;
-
-    /**
-     * What an agent can do with what is chosen.
-     */
-    public function hint(): string;
 
     /**
      * Everything that can be chosen now.

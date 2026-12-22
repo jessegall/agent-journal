@@ -26,9 +26,6 @@ final class CreationFieldData extends JournalData
      * @param  list<CreationOptionData>  $options  what a field of one choice or of choices offers
      * @param  list<string>  $chosen  the options a field of choices starts with
      * @param  Option<string>  $hint  the line under the field; none for none
-     * @param  list<CreationFieldData>  $columns  the fields each entry of a field of entries has
-     * @param  list<array<string, string>>  $entries  the entries a field of entries starts with
-     * @param  Option<string>  $addLabel  the button that adds an entry
      * @param  Option<string>  $placeholder  the words an empty field shows; null for a field that is never empty
      * @param  Option<string>  $value  the text the field starts with; none for an empty field
      * @param  Option<string>  $parentName  the field whose choice decides which options are offered; null for none
@@ -44,22 +41,17 @@ final class CreationFieldData extends JournalData
         public readonly array $options = [],
         public readonly array $chosen = [],
         public readonly Option $hint = new None(),
-        #[DataCollectionOf(CreationFieldData::class)]
-        public readonly array $columns = [],
-        public readonly array $entries = [],
-        public readonly Option $addLabel = new None(),
         public readonly Option $parentName = new None(),
         public readonly Option $component = new None(),
     ) {}
 
     /**
-     * A switch that is on or off, sent as 1 or 0; with a parent, it can be on only while its parent switch is.
+     * A switch that is on or off, sent as 1 or 0.
      *
      * @param  string  $name
      * @param  string  $label
      * @param  bool  $isOn
      * @param  string  $hint
-     * @param  Option<string>  $parentName
      * @return self
      */
     public static function toggle(
@@ -67,7 +59,6 @@ final class CreationFieldData extends JournalData
         string $label,
         bool $isOn,
         string $hint,
-        Option $parentName = new None(),
     ): self {
         $value = $isOn ? '1' : '0';
 
@@ -78,7 +69,6 @@ final class CreationFieldData extends JournalData
             new None(),
             Option::fromValue($value),
             hint: Option::fromValue($hint),
-            parentName: $parentName,
         );
     }
 
@@ -149,33 +139,6 @@ final class CreationFieldData extends JournalData
             new Some($placeholder),
             $value,
             component: new Some($component),
-        );
-    }
-
-    /**
-     * A field of Markdown, which offers the placeholders given after {{, each a word and what it stands for.
-     *
-     * @param  string  $name
-     * @param  string  $label
-     * @param  string  $placeholder
-     * @param  Option<string>  $value
-     * @param  list<CreationOptionData>  $placeholders
-     * @return self
-     */
-    public static function markdown(
-        string $name,
-        string $label,
-        string $placeholder,
-        Option $value = new None(),
-        array $placeholders = [],
-    ): self {
-        return new self(
-            $name,
-            $label,
-            CreationFieldType::Markdown,
-            new Some($placeholder),
-            $value,
-            $placeholders,
         );
     }
 
@@ -275,39 +238,6 @@ final class CreationFieldData extends JournalData
             options: $options,
             chosen: $chosen,
             hint: $hint,
-        );
-    }
-
-    /**
-     * A field that holds any number of entries, each with the same few fields; its placeholder says what none means.
-     *
-     * @param  string  $name
-     * @param  string  $label
-     * @param  string  $placeholder
-     * @param  list<CreationFieldData>  $columns
-     * @param  list<array<string, string>>  $entries
-     * @param  string  $addLabel
-     * @param  Option<string>  $hint
-     * @return self
-     */
-    public static function entries(
-        string $name,
-        string $label,
-        string $placeholder,
-        array $columns,
-        array $entries,
-        string $addLabel,
-        Option $hint = new None(),
-    ): self {
-        return new self(
-            $name,
-            $label,
-            CreationFieldType::Entries,
-            new Some($placeholder),
-            hint: $hint,
-            columns: $columns,
-            entries: $entries,
-            addLabel: Option::fromValue($addLabel),
         );
     }
 }

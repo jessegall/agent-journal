@@ -31,6 +31,7 @@ use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileHiddenValuesUpdated;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Http\Pages\ProfileAgentsPage;
+use Domain\Profiles\Http\Pages\ProfileNewPage;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\Instructions\ProfileBriefSource;
@@ -80,7 +81,7 @@ use Override;
         AddProfileAgentTool::class,
     ],
     states: [ProfileRootState::class, ValidateChangesState::class],
-    pages: [ProfilesIndexPage::class, ProfileShowPage::class, ProfileAgentsPage::class],
+    pages: [ProfilesIndexPage::class, ProfileNewPage::class, ProfileShowPage::class, ProfileAgentsPage::class],
     extensions: [WriteShippedProfiles::class,
         ProfileBriefSource::class,
         ProfileDockerAccess::class,

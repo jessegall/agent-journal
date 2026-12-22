@@ -5,11 +5,12 @@ import Toggle from "@components/form/Toggle.vue";
 import { translate } from "@shared/translate";
 import type { ProfileAccessData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
+import ProfileError from "./ProfileError.vue";
 import ProfileSaveMark from "./ProfileSaveMark.vue";
 
 /**
  * Whether a profile's agents may start subagents of the journal, and of their own driver, which needs the journal's;
- * turning the journal's off turns the driver's off with it. Each switch saves at once.
+ * turning the journal's off turns the driver's off with it. Each switch changes the profile at once.
  */
 
 // ----------[ Setup ]----------
@@ -20,7 +21,7 @@ const props = defineProps<{
 
 // ----------[ Composables ]----------
 
-const { status, error, save } = useProfileSave();
+const { status, error, save } = useProfileSave("access.canDispatchSubagents");
 
 // ----------[ Methods ]----------
 
@@ -63,9 +64,7 @@ function flipNative(isOn: boolean): void {
                     />
                 </SettingLine>
             </div>
-            <template v-if="error">
-                <p role="alert" class="text-badge text-danger" data-profile-error>{{ error }}</p>
-            </template>
+            <ProfileError :text="error" />
         </TitledSection>
     </div>
 </template>

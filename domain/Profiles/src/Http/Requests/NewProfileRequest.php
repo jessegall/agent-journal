@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Http\Requests;
+
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Mcp\Contracts\ToolIndex;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Http\Requests\Concerns\ValidatesProfileSettings;
+use Domain\Profiles\Support\ProfileGrantRegistry;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Override;
+
+/**
+ * Everything filled in on the page of a new profile.
+ */
+final class NewProfileRequest extends FormRequest
+{
+    use ValidatesProfileSettings;
+
+    /**
+     * A new profile needs a name and what its agents run on; the page starts with a value for all but the name.
+     *
+     * @param  AccountProviderRegistry  $providers
+     * @param  ToolIndex  $tools
+     * @param  ProfileGrantRegistry  $grants
+     * @return array<string, mixed>
+     */
+    public function rules(AccountProviderRegistry $providers, ToolIndex $tools, ProfileGrantRegistry $grants): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:120'],
+            'brief' => ['nullable', 'string'],
+            'driver' => ['required', 'string', Rule::in($providers->keys())],
+            'model' => ['required', 'string', 'max:64'],
+            'effort' => ['sometimes', 'required', 'string', 'max:32'],
+            ...self::settingRules($tools, $grants),
+        ];
+    }
+
+    /**
+     * The words of a missing name, the same the page shows before it sends anything.
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    public function messages(): array
+    {
+        return ['name.required' => __('profiles.frontend.new_profile.name_needed')];
+    }
+
+    /**
+     * The new profile the page describes.
+     */
+    public function profile(): CreateProfileData
+    {
+        return CreateProfileData::validateAndCreate([
+            ...$this->validated(),
+            'brief' => $this->string('brief')->toString(),
+            'toolkitImageId' => $this->string('toolkitImageId')->toString(),
+        ]);
+    }
+}

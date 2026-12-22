@@ -442,13 +442,10 @@ readonly value: string | null,
 readonly options: CreationOptionData[],
 readonly chosen: string[],
 readonly hint: string | null,
-readonly columns: CreationFieldData[],
-readonly entries: Record<string, string>[],
-readonly addLabel: string | null,
 readonly parentName: string | null,
 readonly component: PageComponentData | null,
 };
-export type CreationFieldType = 'text' | 'password' | 'multiline' | 'choice' | 'choices' | 'entries' | 'component' | 'markdown' | 'files' | 'toggle' | 'time';
+export type CreationFieldType = 'text' | 'password' | 'multiline' | 'choice' | 'choices' | 'component' | 'files' | 'toggle' | 'time';
 export type CreationFormData = {
 readonly dialog: DialogReferenceData,
 readonly title: string,

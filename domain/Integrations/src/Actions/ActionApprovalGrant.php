@@ -31,18 +31,6 @@ final readonly class ActionApprovalGrant implements ProfileGrant
     }
 
     #[Override]
-    public function emptyText(): string
-    {
-        return __('integrations.grants.empty');
-    }
-
-    #[Override]
-    public function hint(): string
-    {
-        return __('integrations.grants.asks.hint');
-    }
-
-    #[Override]
     public function options(): array
     {
         return $this->actions->options(static fn (): bool => true);

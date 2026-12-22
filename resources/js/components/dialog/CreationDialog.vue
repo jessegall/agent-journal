@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { FIELD_DISABLED, type CreationValue } from "@components/dialog/creationValues";
+import type { CreationValue } from "@components/dialog/creationValues";
 import CreationField from "@components/dialog/CreationField.vue";
 import { useForm } from "@inertiajs/vue3";
-import { computed, provide, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
@@ -69,20 +69,7 @@ watch(() => props.draft, receive);
 
 // ----------[ Lifecycle ]----------
 
-provide(FIELD_DISABLED, isDisabled);
-
 for (const field of props.form.fields.filter((candidate) => candidate.parentName !== null)) {
-    if (field.type === "toggle") {
-        watch(
-            () => isDisabled(field),
-            (isOff) => {
-                if (isOff) values[field.name] = "0";
-            },
-            { immediate: true, flush: "sync" },
-        );
-        continue;
-    }
-
     watch(
         () => optionsOf(field).map((option) => option.value),
         (offered) => {
@@ -97,7 +84,7 @@ function startValueOf(field: CreationFieldData): CreationValue {
     if (field.type === "choices") return [...field.chosen];
     if (field.type === "files") return [];
 
-    return field.type === "entries" ? field.entries.map((entry) => ({ ...entry })) : (field.value ?? "");
+    return field.value ?? "";
 }
 
 function optionsOf(field: CreationFieldData): CreationFieldData["options"] {
@@ -106,10 +93,6 @@ function optionsOf(field: CreationFieldData): CreationFieldData["options"] {
     if (parentName === null) return field.options;
 
     return field.options.filter((option) => option.parentValue === values[parentName]);
-}
-
-function isDisabled(field: CreationFieldData): boolean {
-    return field.type === "toggle" && field.parentName !== null && values[field.parentName] !== "1";
 }
 
 function errorOf(name: string): string | undefined {

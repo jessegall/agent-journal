@@ -15,6 +15,7 @@ import { provideProfileSaves } from "../../composables/profileSaves";
 import ProfileAccess from "./ProfileAccess.vue";
 import ProfileAgent from "./ProfileAgent.vue";
 import ProfileChecks from "./ProfileChecks.vue";
+import ProfileColumns from "./ProfileColumns.vue";
 import ProfileDanger from "./ProfileDanger.vue";
 import ProfileImage from "./ProfileImage.vue";
 import ProfileSaveMark from "./ProfileSaveMark.vue";
@@ -35,9 +36,10 @@ defineOptions({
     inheritAttrs: false,
 });
 
+const latest = provideProfileSaves(() => props.profile.updateHref);
+
 // ----------[ Composables ]----------
 
-const latest = provideProfileSaves(() => props.profile.updateHref);
 const {
     isPending: isDeleting,
     start: startDelete,
@@ -77,21 +79,17 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
             <template v-else>
                 <fieldset :disabled="!profile.isEditable" class="min-w-0 pb-7" data-profile-page>
                     <ProfileTop :top="profile.top" />
-                    <div
-                        class="border-t border-line @min-[700px]:grid @min-[700px]:grid-cols-[minmax(0,1fr)_300px] @min-[1100px]:grid-cols-[minmax(0,1fr)_360px]"
-                    >
-                        <div class="min-w-0 divide-y divide-line">
+                    <ProfileColumns>
+                        <template #main>
                             <ProfileAccess :access="profile.access" :choices="profile.choices" />
                             <ProfileChecks :requirements="profile.requirements" />
-                        </div>
-                        <div
-                            class="min-w-0 divide-y divide-line border-t border-line @min-[700px]:border-t-0 @min-[700px]:border-l"
-                        >
+                        </template>
+                        <template #side>
                             <ProfileAgent :agent="profile.agent" />
                             <ProfileImage :image="profile.image" />
                             <ProfileSubagents :access="profile.access" />
-                        </div>
-                    </div>
+                        </template>
+                    </ProfileColumns>
                     <template v-if="profile.isEditable">
                         <div class="border-y border-line">
                             <ProfileDanger :name="profile.top.name" @delete="startDelete" />

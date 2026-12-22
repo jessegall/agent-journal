@@ -21,6 +21,16 @@ readonly isMainAgent: boolean,
 readonly access?: ProfileAccessData,
 readonly requirements?: ProfileRequirementData[],
 readonly excludedInstructions?: string[],
+readonly toolkitImageId?: string,
+};
+export type NewProfileData = {
+readonly meta: string,
+readonly agent: ProfileAgentData,
+readonly image: ProfileImageData,
+readonly access: ProfileAccessData,
+readonly choices: ProfileAccessChoicesData,
+readonly placeholders: ProfileChoiceData[],
+readonly createHref: string,
 };
 export type ProfileAccessChoicesData = {
 readonly tools: ProfileChoiceData[],
@@ -67,17 +77,23 @@ readonly value: string,
 readonly label: string,
 readonly models: ProfileChoiceData[],
 readonly efforts: ProfileChoiceData[],
+readonly defaultEffort: string,
 };
 export type ProfileGrantChoicesData = {
 readonly key: string,
 readonly label: string,
 readonly options: ProfileChoiceData[],
 };
+export type ProfileImageChoiceData = {
+readonly value: string,
+readonly label: string,
+readonly line: string | null,
+readonly state: ReaderStateData | null,
+};
 export type ProfileImageData = {
 readonly value: string,
-readonly options: ProfileChoiceData[],
+readonly options: ProfileImageChoiceData[],
 readonly imagesHref: string,
-readonly state: ReaderStateData | null,
 };
 export type ProfileListFilter = 'all' | 'main-agent';
 export type ProfileListItemData = {
@@ -93,6 +109,18 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+};
+export type ProfileNewPage = {
+newProfile?: NewProfileData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type ProfilePageData = {
 readonly top: ProfileTopData,

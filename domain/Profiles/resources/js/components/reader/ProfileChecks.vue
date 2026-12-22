@@ -5,6 +5,7 @@ import { translate } from "@shared/translate";
 import type { ProfileRequirementData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileEntry from "./ProfileEntry.vue";
+import ProfileError from "./ProfileError.vue";
 import ProfileSaveMark from "./ProfileSaveMark.vue";
 
 /**
@@ -31,7 +32,7 @@ const FIELDS = [
 
 // ----------[ Composables ]----------
 
-const { status, error, save } = useProfileSave();
+const { status, error, save } = useProfileSave("requirements");
 
 // ----------[ Methods ]----------
 
@@ -53,6 +54,9 @@ function remove(position: number): void {
             compact
         >
             <template #aside><ProfileSaveMark :status="status" /></template>
+            <template v-if="requirements.length === 0">
+                <p class="text-small text-text-3">{{ translate("profiles.frontend.profile_names.none") }}</p>
+            </template>
             <ul class="flex flex-col">
                 <template v-for="(requirement, position) in requirements" :key="requirement.name">
                     <li class="flex min-h-9 items-center gap-2 rounded-control px-1 hover:bg-hover" data-profile-check>
@@ -70,9 +74,7 @@ function remove(position: number): void {
                 </template>
             </ul>
             <ProfileEntry :label="translate('profiles.frontend.profile_checks.add')" :fields="FIELDS" @add="add" />
-            <template v-if="error">
-                <p role="alert" class="text-badge text-danger" data-profile-error>{{ error }}</p>
-            </template>
+            <ProfileError :text="error" />
         </TitledSection>
     </div>
 </template>

@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Pages;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Http\Data\CreationOptionData;
 use App\Http\Data\DialogReferenceData;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\Resources\ProfileResource;
-use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -55,34 +52,15 @@ final class ProfilesIndexPageTest extends EngineTestCase
 
         $this->get(route('profiles.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('landing.ways.0.line', __('profiles.landing.way_line'))
-            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(CreateProfileCommand::class)->key)
-            ->where('frame.forms.0.url', route('profiles.store')));
+            ->where('frame.actions.primary.href', route('profiles.new'))
+            ->where('frame.actions.primary.dialog', null)
+            ->where('frame.forms', []));
     }
 
-    public function test_the_form_offers_the_models_and_efforts_of_each_driver(): void
+    public function test_the_dialog_of_a_new_profile_is_gone(): void
     {
         $this->actor();
 
-        $providers = $this->app->make(AccountProviderRegistry::class)->all();
-        $models = [];
-
-        foreach ($providers as $provider) {
-            foreach ($provider->models() as $model) {
-                $models[] = CreationOptionData::under($provider->key(), $model->key(), $model->label())->toArray();
-            }
-        }
-
-        $this->get(route('profiles.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.forms.0.fields.1.type', 'choice')
-            ->where('frame.forms.0.fields.1.value', $providers[0]->key())
-            ->has('frame.forms.0.fields.1.options', count($providers))
-            ->where('frame.forms.0.fields.2.parentName', 'driver')
-            ->where('frame.forms.0.fields.2.options', $models)
-            ->where('frame.forms.0.fields.3.value', $providers[0]->defaultEffort()->key())
-            ->where('frame.forms.0.fields.4.type', 'markdown')
-            ->where(
-                'frame.forms.0.fields.4.options',
-                fn (Collection $options): bool => $options->contains('value', 'agent.name'),
-            ));
+        $this->assertDialogNotFound(route('profiles.index'), DialogReferenceData::to(CreateProfileCommand::class));
     }
 }

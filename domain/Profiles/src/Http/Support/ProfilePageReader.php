@@ -9,29 +9,32 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Http\Actions\ReaderActionAddress;
+use App\Engine\Instructions\Contracts\InstructionComposer;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationOptionData;
-use App\Http\Data\ReaderStateData;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
+use Domain\Profiles\Data\NewProfileData;
 use Domain\Profiles\Data\ProfileAccessChoicesData;
+use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileAgentData;
 use Domain\Profiles\Data\ProfileChoiceData;
 use Domain\Profiles\Data\ProfileDriverData;
 use Domain\Profiles\Data\ProfileGrantChoicesData;
+use Domain\Profiles\Data\ProfileImageChoiceData;
 use Domain\Profiles\Data\ProfileImageData;
 use Domain\Profiles\Data\ProfilePageData;
 use Domain\Profiles\Data\ProfileTopData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Support\ProfileGrantRegistry;
-use Domain\Toolkits\Contracts\ToolkitImageContract;
 use Domain\Toolkits\Contracts\ToolkitsApi;
 use Domain\Toolkits\ImageFilters;
 use Illuminate\Support\Str;
 
 /**
- * Reads what the page of a profile shows and changes in place.
+ * Reads what the page of a profile, and that of a new one, shows and changes in place.
  */
 final readonly class ProfilePageReader
 {
@@ -45,6 +48,7 @@ final readonly class ProfilePageReader
         private ToolIndex $tools,
         private ProfileGrantRegistry $grants,
         private ToolkitsApi $toolkits,
+        private InstructionComposer $composer,
     ) {}
 
     /**
@@ -55,7 +59,7 @@ final readonly class ProfilePageReader
         return ProfilePageData::from([
             'top' => self::topOf($profile),
             'agent' => $this->agentOf($profile),
-            'image' => $this->imageOf($profile),
+            'image' => $this->imageOf($profile->toolkit_image_id),
             'access' => $profile->access,
             'choices' => $this->choices(),
             'requirements' => $profile->requirements->items(),
@@ -68,6 +72,66 @@ final readonly class ProfilePageReader
     }
 
     /**
+     * The page of a new profile, which starts on the first driver with its first model and usual effort, on the bare
+     * agent image, and allowed everything but subagents and grants.
+     */
+    public function readNew(): NewProfileData
+    {
+        return NewProfileData::from([
+            'meta' => self::metaOf(Profile::upcomingNumber()),
+            'agent' => $this->agentOfNew(),
+            'image' => $this->imageOf(),
+            'access' => ProfileAccessData::from([]),
+            'choices' => $this->choices(),
+            'placeholders' => $this->placeholders(),
+            'createHref' => route('profiles.store'),
+        ]);
+    }
+
+    /**
+     * The line that names a profile by its number.
+     */
+    private static function metaOf(int $number): string
+    {
+        return __('profiles.from_profile.with_meta', ['number' => $number]);
+    }
+
+    /**
+     * What a new profile runs on: what the first driver starts with.
+     */
+    private function agentOfNew(): ProfileAgentData
+    {
+        $drivers = array_map(self::offeredDriverOf(...), $this->providers->all());
+        $first = $drivers[0];
+
+        return ProfileAgentData::from([
+            'driver' => $first->value,
+            'model' => $first->models[0]->value,
+            'effort' => $first->defaultEffort,
+            'drivers' => $drivers,
+        ]);
+    }
+
+    /**
+     * What a brief can name, which the journal fills in for each agent.
+     *
+     * @return list<ProfileChoiceData>
+     */
+    private function placeholders(): array
+    {
+        $placeholders = [];
+
+        foreach ($this->composer->placeholderDescriptions() as $name => $description) {
+            $placeholders[] = ProfileChoiceData::from([
+                'value' => $name,
+                'label' => $description,
+            ]);
+        }
+
+        return $placeholders;
+    }
+
+    /**
      * The name, the brief, the number and the agents of the profile.
      */
     private static function topOf(Profile $profile): ProfileTopData
@@ -77,7 +141,7 @@ final readonly class ProfilePageReader
         return ProfileTopData::from([
             'name' => $profile->name,
             'brief' => $profile->brief,
-            'meta' => __('profiles.from_profile.with_meta', ['number' => $profile->number]),
+            'meta' => self::metaOf($profile->number),
             'agentsLabel' => trans_choice('profiles.profile_page.agents', $agents, ['count' => $agents]),
             'agentsHref' => route('profiles.agents', $profile->id),
         ]);
@@ -143,6 +207,7 @@ final readonly class ProfilePageReader
             'label' => $provider->label(),
             'models' => $models,
             'efforts' => $efforts,
+            'defaultEffort' => $provider->defaultEffort()->key(),
         ]);
     }
 
@@ -181,37 +246,21 @@ final readonly class ProfilePageReader
     }
 
     /**
-     * The image the profile's agents start on, as a pick of every image; images are made on the Toolkits page.
+     * The image picked, as a pick of every image; images are made on the Toolkits page.
+     *
+     * @param  Option<string>  $picked
+     * @return ProfileImageData
      */
-    private function imageOf(Profile $profile): ProfileImageData
+    private function imageOf(Option $picked = new None()): ProfileImageData
     {
         $images = $this->toolkits->findMany(ImageFilters::all()->limit(self::IMAGE_LIMIT))->all();
-        $picked = $profile->toolkit_image_id->flatMap(Option::fromArraysValue($images, ?));
-        $bare = ProfileChoiceData::from(['value' => '', 'label' => __('profiles.image.bare')]);
-        $choices = array_map(self::imageChoiceOf(...), array_values($images));
+        $choices = ProfileImageChoiceData::collect(array_values($images));
 
         return ProfileImageData::from([
-            'value' => $profile->toolkit_image_id->getOrElse(''),
-            'options' => [$bare, ...$choices],
+            'value' => $picked->getOrElse(''),
+            'options' => [...$choices, ProfileImageChoiceData::bare()],
             'imagesHref' => route('toolkits.images.index'),
-            'state' => $picked->map(self::imageStateOf(...)),
         ]);
-    }
-
-    /**
-     * An image as a choice of the pick.
-     */
-    private static function imageChoiceOf(ToolkitImageContract $image): ProfileChoiceData
-    {
-        return ProfileChoiceData::from(['value' => $image->id, 'label' => $image->name]);
-    }
-
-    /**
-     * Where the build of the image stands.
-     */
-    private static function imageStateOf(ToolkitImageContract $image): ReaderStateData
-    {
-        return ReaderStateData::from(['label' => $image->status->label(), 'tone' => $image->status->tone()]);
     }
 
     /**

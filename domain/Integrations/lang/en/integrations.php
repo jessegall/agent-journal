@@ -165,10 +165,7 @@ return [
 
     // ----------[ Grants ]----------
 
-    'grants.asks.hint' => 'Agents prepare actions · Integration owner approves each one',
     'grants.asks.label' => 'Actions requiring approval',
-    'grants.empty' => 'None',
-    'grants.reads.hint' => 'Agents read without asking',
     'grants.reads.label' => 'Integration reads',
 
     // ----------[ Installation Address Refused ]----------
