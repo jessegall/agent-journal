@@ -9,7 +9,6 @@ use Domain\Projects\Exceptions\StorageWorkWaiting;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\FolderAccessGateway;
-use Illuminate\Container\Container;
 use Override;
 
 /**
@@ -44,9 +43,11 @@ final class UnlinkProjectFolder extends StorageJob
     /**
      * Drops a request that still waits and has the server take away a folder it gave.
      */
-    private function requestRemoval(Project $project, StorageOperation $operation): StorageStepResultData
-    {
-        $gateway = self::gateway();
+    private function requestRemoval(
+        Project $project,
+        StorageOperation $operation,
+        FolderAccessGateway $gateway,
+    ): StorageStepResultData {
         $grantId = $project->getStorage($operation->storage_id)->id;
 
         $gateway->cancel($grantId);
@@ -61,22 +62,17 @@ final class UnlinkProjectFolder extends StorageJob
     /**
      * Goes on once the server no longer gives the folder; waits while it does.
      */
-    private function awaitRemoval(Project $project, StorageOperation $operation): StorageStepResultData
-    {
+    private function awaitRemoval(
+        Project $project,
+        StorageOperation $operation,
+        FolderAccessGateway $gateway,
+    ): StorageStepResultData {
         $grantId = $project->getStorage($operation->storage_id)->id;
 
-        if (self::gateway()->isGiven($grantId)) {
+        if ($gateway->isGiven($grantId)) {
             throw StorageWorkWaiting::forServer();
         }
 
         return StorageStepResultData::nothing();
-    }
-
-    /**
-     * The files the installation and the server share about folder access.
-     */
-    private static function gateway(): FolderAccessGateway
-    {
-        return Container::getInstance()->make(FolderAccessGateway::class);
     }
 }

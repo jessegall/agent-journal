@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\Projects\Jobs;
 
 use App\Engine\Options\None;
+use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Dto\Installation;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\TransferApplier;
-use Illuminate\Container\Container;
 use Override;
 
 /**
@@ -30,12 +31,15 @@ final class PrepareProjectRepository extends PrepareProjectVolume
     /**
      * Starts an empty Git repository in the volume; a repository already there is kept as it is.
      */
-    private function initialiseRepository(Project $project, StorageOperation $operation): StorageStepResultData
-    {
+    private function initialiseRepository(
+        Project $project,
+        StorageOperation $operation,
+        TransferApplier $applier,
+        InstallationId $installationId,
+    ): StorageStepResultData {
         $storage = $project->getStorage($operation->storage_id);
-        $reservation = $storage->reservation(self::installation());
+        $reservation = $storage->reservation(Installation::of($installationId));
         $volume = $reservation->name();
-        $applier = Container::getInstance()->make(TransferApplier::class);
 
         if (! $applier->cloneInto($volume, None::create(), None::create())) {
             throw ProjectRefused::repositoryNotStarted();

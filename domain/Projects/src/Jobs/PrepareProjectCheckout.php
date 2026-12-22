@@ -21,7 +21,6 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\CheckoutGitRunner;
 use Domain\Projects\Support\FolderSourceResolver;
-use Illuminate\Container\Container;
 use Illuminate\Support\Str;
 use Override;
 
@@ -49,26 +48,33 @@ final class PrepareProjectCheckout extends StorageJob
      * Clones the source into the volume of a separate copy, or adds a worktree of it there; a checkout of the project
      * folder needs nothing here.
      */
-    private function makeCopy(Project $project, StorageOperation $operation): StorageStepResultData
-    {
+    private function makeCopy(
+        Project $project,
+        StorageOperation $operation,
+        DockerService $docker,
+        InstallationId $installationId,
+        FolderSourceResolver $folders,
+        CheckoutGitRunner $git,
+        ActorNameReader $names,
+    ): StorageStepResultData {
         $checkout = self::checkoutOf($project, $operation);
 
         if ($checkout->mode->is(FolderMode::Worktree)) {
             $storage = $project->getStorage($checkout->storage_id);
 
-            self::docker()->ensureVolume($storage->reservation(self::installation()));
+            $docker->ensureVolume($storage->reservation(Installation::of($installationId)));
 
-            $base = self::baseOf($checkout);
+            $base = self::baseOf($checkout, $folders, $git);
 
-            self::gitRunner()->addWorktree(self::folderSources()->gitFolderOf($storage->asResource()), $base);
+            $git->addWorktree($folders->gitFolderOf($storage->asResource()), $base);
         }
 
         if ($checkout->mode->is(FolderMode::SeparateCopy)) {
-            $reservation = $project->getStorage($checkout->storage_id)->reservation(self::installation());
-            $volume = self::docker()->ensureVolume($reservation);
-            $source = self::folderSources()->gitFolderOf($project->getStorage($checkout->source_id)->asResource());
+            $reservation = $project->getStorage($checkout->storage_id)->reservation(Installation::of($installationId));
+            $volume = $docker->ensureVolume($reservation);
+            $source = $folders->gitFolderOf($project->getStorage($checkout->source_id)->asResource());
 
-            self::gitRunner()->copy($source, $volume->name, self::branchOf($project, $checkout));
+            $git->copy($source, $volume->name, self::branchOf($project, $checkout, $names));
         }
 
         return StorageStepResultData::nothing();
@@ -77,11 +83,16 @@ final class PrepareProjectCheckout extends StorageJob
     /**
      * Reads where the checkout starts; a separate copy also gives the facts of its volume.
      */
-    private function readCheckout(Project $project, StorageOperation $operation): StorageStepResultData
-    {
+    private function readCheckout(
+        Project $project,
+        StorageOperation $operation,
+        FolderSourceResolver $folders,
+        CheckoutGitRunner $git,
+        DockerService $docker,
+    ): StorageStepResultData {
         $checkout = self::checkoutOf($project, $operation);
         $storage = $project->getStorage($checkout->storage_id);
-        $start = self::gitRunner()->read(self::folderSources()->gitFolderOf($storage->asResource()));
+        $start = $git->read($folders->gitFolderOf($storage->asResource()));
 
         $prepared = PreparedCheckoutData::from([
             'commit' => $start->commit,
@@ -92,7 +103,7 @@ final class PrepareProjectCheckout extends StorageJob
             return StorageStepResultData::ofPreparedCheckout($prepared, None::create());
         }
 
-        $volume = self::docker()
+        $volume = $docker
             ->inspectVolume($storage->location)
             ->getOrThrow(VolumeRefused::gone($storage->location));
 
@@ -111,57 +122,28 @@ final class PrepareProjectCheckout extends StorageJob
      * The commit a worktree starts from: the one it was made for, or else the one its repository stands on now;
      * refused while that repository has none.
      */
-    private static function baseOf(ProjectCheckout $checkout): string
-    {
+    private static function baseOf(
+        ProjectCheckout $checkout,
+        FolderSourceResolver $folders,
+        CheckoutGitRunner $git,
+    ): string {
         foreach ($checkout->start_commit as $commit) {
             return $commit;
         }
 
-        $repository = self::folderSources()->gitFolderOf($checkout->sharedStorage()->asResource());
+        $repository = $folders->gitFolderOf($checkout->sharedStorage()->asResource());
 
-        return self::gitRunner()->read($repository)->commit->getOrThrow(ProjectRefused::emptyRepository());
+        return $git->read($repository)->commit->getOrThrow(ProjectRefused::emptyRepository());
     }
 
     /**
      * The branch of a separate copy: journal, the project's number and the actor's name in small letters.
      */
-    private static function branchOf(Project $project, ProjectCheckout $checkout): string
+    private static function branchOf(Project $project, ProjectCheckout $checkout, ActorNameReader $names): string
     {
-        $names = Container::getInstance()->make(ActorNameReader::class)->namesOf([$checkout->actor_id]);
-        $name = Str::slug($names[$checkout->actor_id] ?? $checkout->actor_id);
+        $known = $names->namesOf([$checkout->actor_id]);
+        $name = Str::slug($known[$checkout->actor_id] ?? $checkout->actor_id);
 
         return implode('/', [self::BRANCH_PREFIX, $project->number, $name]);
-    }
-
-    /**
-     * The Docker that runs the agents.
-     */
-    private static function docker(): DockerService
-    {
-        return Container::getInstance()->make(DockerService::class);
-    }
-
-    /**
-     * The class that runs Git on a folder or volume of the agents' Docker.
-     */
-    private static function gitRunner(): CheckoutGitRunner
-    {
-        return Container::getInstance()->make(CheckoutGitRunner::class);
-    }
-
-    /**
-     * The class that gives where the agents' Docker finds a storage.
-     */
-    private static function folderSources(): FolderSourceResolver
-    {
-        return Container::getInstance()->make(FolderSourceResolver::class);
-    }
-
-    /**
-     * This installation.
-     */
-    private static function installation(): Installation
-    {
-        return Installation::of(Container::getInstance()->make(InstallationId::class));
     }
 }

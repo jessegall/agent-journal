@@ -6,10 +6,12 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
+use Domain\Projects\Support\TransferApplier;
 use Override;
 
 /**
@@ -37,13 +39,17 @@ final class SendFirstProjectTransfer extends SendProjectTransfer
     /**
      * Fills the volume from the link's remote; cloned again over an empty volume after a stop halfway.
      */
-    private function cloneRemote(Project $project, StorageOperation $operation): StorageStepResultData
-    {
+    private function cloneRemote(
+        Project $project,
+        StorageOperation $operation,
+        TransferApplier $applier,
+        InstallationId $installationId,
+    ): StorageStepResultData {
         $transfer = self::transferOf($project, $operation);
         $remote = $project->findLink()->flatMap(static fn ($link): Option => $link->remote);
         $commit = $transfer->machineFiles()->head;
 
-        if (! self::applier()->cloneInto(self::volumeOf($project, $operation), $remote, $commit)) {
+        if (! $applier->cloneInto(self::volumeOf($project, $operation, $installationId), $remote, $commit)) {
             throw ProjectRefused::transferRemoteUnreachable();
         }
 

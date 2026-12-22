@@ -16,7 +16,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\FolderCopier;
 use Domain\Projects\Support\FolderSourceResolver;
-use Illuminate\Container\Container;
 use Override;
 
 /**
@@ -37,11 +36,15 @@ class CopyFilesIntoVolume extends StorageJob
     /**
      * Requests the volume from Docker; a retry gets the one made before.
      */
-    protected function makeVolume(Project $project, StorageOperation $operation): StorageStepResultData
-    {
-        $reservation = $project->getStorage($operation->storage_id)->reservation(self::installation());
+    protected function makeVolume(
+        Project $project,
+        StorageOperation $operation,
+        DockerService $docker,
+        InstallationId $installationId,
+    ): StorageStepResultData {
+        $reservation = $project->getStorage($operation->storage_id)->reservation(Installation::of($installationId));
 
-        $reservation->assertMade(self::docker()->ensureVolume($reservation));
+        $reservation->assertMade($docker->ensureVolume($reservation));
 
         return StorageStepResultData::nothing();
     }
@@ -49,11 +52,16 @@ class CopyFilesIntoVolume extends StorageJob
     /**
      * Copies the folder into the volume; a copy that stopped halfway is copied again over it.
      */
-    protected function copyFiles(Project $project, StorageOperation $operation): StorageStepResultData
-    {
-        $volume = self::volumeOf($project, $operation);
+    protected function copyFiles(
+        Project $project,
+        StorageOperation $operation,
+        FolderCopier $copier,
+        FolderSourceResolver $folders,
+        InstallationId $installationId,
+    ): StorageStepResultData {
+        $volume = self::volumeOf($project, $operation, $installationId);
 
-        if (! self::copier()->copy(self::sourceOf($project, $operation), $volume)) {
+        if (! $copier->copy(self::sourceOf($project, $operation, $folders), $volume)) {
             throw ProjectRefused::copyFailed();
         }
 
@@ -63,23 +71,29 @@ class CopyFilesIntoVolume extends StorageJob
     /**
      * Compares the volume with the folder and gives the volume's facts once they hold the same files.
      */
-    protected function compareFiles(Project $project, StorageOperation $operation): StorageStepResultData
-    {
-        $volume = self::volumeOf($project, $operation);
+    protected function compareFiles(
+        Project $project,
+        StorageOperation $operation,
+        FolderCopier $copier,
+        FolderSourceResolver $folders,
+        InstallationId $installationId,
+        DockerService $docker,
+    ): StorageStepResultData {
+        $volume = self::volumeOf($project, $operation, $installationId);
 
-        if (! self::copier()->isEqual(self::sourceOf($project, $operation), $volume)) {
+        if (! $copier->isEqual(self::sourceOf($project, $operation, $folders), $volume)) {
             throw ProjectRefused::copyDiffers();
         }
 
-        return self::inspectionOf($volume);
+        return self::inspectionOf($volume, $docker);
     }
 
     /**
      * The facts Docker gives of the volume the work made.
      */
-    protected static function inspectionOf(string $volume): StorageStepResultData
+    protected static function inspectionOf(string $volume, DockerService $docker): StorageStepResultData
     {
-        $inspection = self::docker()->inspectVolume($volume)->getOrThrow(VolumeRefused::gone($volume));
+        $inspection = $docker->inspectVolume($volume)->getOrThrow(VolumeRefused::gone($volume));
 
         return StorageStepResultData::ofVolume(VolumeInspectionData::from($inspection));
     }
@@ -87,50 +101,24 @@ class CopyFilesIntoVolume extends StorageJob
     /**
      * The name of the volume the operation copies the files into.
      */
-    protected static function volumeOf(Project $project, StorageOperation $operation): string
-    {
-        return $project->getStorage($operation->storage_id)->volumeName(self::installation());
+    protected static function volumeOf(
+        Project $project,
+        StorageOperation $operation,
+        InstallationId $installationId,
+    ): string {
+        return $project->getStorage($operation->storage_id)->volumeName(Installation::of($installationId));
     }
 
     /**
      * Where the agents' Docker finds the files the operation copies.
      */
-    private static function sourceOf(Project $project, StorageOperation $operation): MountSource
-    {
+    private static function sourceOf(
+        Project $project,
+        StorageOperation $operation,
+        FolderSourceResolver $folders,
+    ): MountSource {
         $sourceId = $operation->source_id->getOrThrow(ProjectRefused::sourceUnreachable());
 
-        return self::folderSources()->sourceOf($project->getStorage($sourceId)->asResource());
-    }
-
-    /**
-     * The Docker that runs the agents.
-     */
-    protected static function docker(): DockerService
-    {
-        return Container::getInstance()->make(DockerService::class);
-    }
-
-    /**
-     * The class that copies and compares a folder and a volume.
-     */
-    private static function copier(): FolderCopier
-    {
-        return Container::getInstance()->make(FolderCopier::class);
-    }
-
-    /**
-     * The class that gives where the agents' Docker finds a storage.
-     */
-    protected static function folderSources(): FolderSourceResolver
-    {
-        return Container::getInstance()->make(FolderSourceResolver::class);
-    }
-
-    /**
-     * This installation.
-     */
-    protected static function installation(): Installation
-    {
-        return Installation::of(Container::getInstance()->make(InstallationId::class));
+        return $folders->sourceOf($project->getStorage($sourceId)->asResource());
     }
 }

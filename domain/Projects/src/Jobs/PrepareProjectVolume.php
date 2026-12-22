@@ -12,7 +12,6 @@ use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
-use Illuminate\Container\Container;
 use Override;
 
 /**
@@ -32,11 +31,15 @@ class PrepareProjectVolume extends StorageJob
     /**
      * Requests the volume from Docker; a retry gets the one made before.
      */
-    protected function makeVolume(Project $project, StorageOperation $operation): StorageStepResultData
-    {
+    protected function makeVolume(
+        Project $project,
+        StorageOperation $operation,
+        DockerService $docker,
+        InstallationId $installationId,
+    ): StorageStepResultData {
         $storage = $project->getStorage($operation->storage_id);
 
-        self::docker()->ensureVolume($storage->reservation(self::installation()));
+        $docker->ensureVolume($storage->reservation(Installation::of($installationId)));
 
         return StorageStepResultData::nothing();
     }
@@ -44,32 +47,20 @@ class PrepareProjectVolume extends StorageJob
     /**
      * Reads the volume back and gives its facts, once its name and labels are the ones it was made with.
      */
-    protected function verifyVolume(Project $project, StorageOperation $operation): StorageStepResultData
-    {
-        $reservation = $project->getStorage($operation->storage_id)->reservation(self::installation());
+    protected function verifyVolume(
+        Project $project,
+        StorageOperation $operation,
+        DockerService $docker,
+        InstallationId $installationId,
+    ): StorageStepResultData {
+        $reservation = $project->getStorage($operation->storage_id)->reservation(Installation::of($installationId));
 
-        $volume = self::docker()
+        $volume = $docker
             ->inspectVolume($reservation->name())
             ->getOrThrow(VolumeRefused::gone($reservation->name()));
 
         $reservation->assertMade($volume);
 
         return StorageStepResultData::ofVolume(VolumeInspectionData::from($volume));
-    }
-
-    /**
-     * The Docker that runs the agents.
-     */
-    protected static function docker(): DockerService
-    {
-        return Container::getInstance()->make(DockerService::class);
-    }
-
-    /**
-     * This installation.
-     */
-    protected static function installation(): Installation
-    {
-        return Installation::of(Container::getInstance()->make(InstallationId::class));
     }
 }
