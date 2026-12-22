@@ -123,16 +123,6 @@ final readonly class RecordCardRegistry
     }
 
     /**
-     * The event groups after which a card is read again.
-     *
-     * @return list<class-string>
-     */
-    public function eventGroups(): array
-    {
-        return $this->reloadSignals->signalsOf(...array_column($this->cards, 'name'));
-    }
-
-    /**
      * The event groups after which a card of one of the records is read again: only those of the records' types.
      *
      * @param  list<RecordReference>  $records

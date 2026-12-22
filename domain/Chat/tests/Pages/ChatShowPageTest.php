@@ -552,6 +552,19 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringNotContainsString('.TaskEvent', $listeners);
     }
 
+    public function test_an_empty_dock_reloads_when_a_card_is_docked_and_not_on_every_record_change(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+
+        $page = $this->get("/chats/{$chat->id}")->viewData('page');
+        $listeners = json_encode($page['liveProps']['dock'], JSON_THROW_ON_ERROR);
+
+        $this->assertStringContainsString('.DockItemEvent', $listeners);
+        $this->assertStringNotContainsString('.ProcessEvent', $listeners);
+        $this->assertStringNotContainsString('.TaskEvent', $listeners);
+    }
+
     public function test_someone_removed_from_a_chat_no_longer_reads_it_at_its_address(): void
     {
         $viewer = $this->actor();

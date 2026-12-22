@@ -193,7 +193,7 @@ trait HasConversation
     public LiveProp|ChatDockData $dock {
         get => DataResolver::liveReadOf($this->dockResolver->resolve(...), [
             DockItemEvent::class,
-            ...$this->recordCards->eventGroups(),
+            ...$this->recordCards->eventGroupsOf($this->dockResolver->dockedRecords()),
         ]);
     }
 

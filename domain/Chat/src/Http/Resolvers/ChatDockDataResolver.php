@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
@@ -52,6 +53,21 @@ final readonly class ChatDockDataResolver implements PageResolver
             'label' => __('chat.dock.label'),
             'closeFinished' => $this->closeFinishedOf($items, $shownItems),
         ]);
+    }
+
+    /**
+     * The records docked in the open chat, so a page reloads its dock only after changes of those records' types.
+     *
+     * @return list<RecordReference>
+     */
+    public function dockedRecords(): array
+    {
+        return DockItem::query()
+            ->openIn($this->request->recordId())
+            ->pluck('record')
+            ->map(static fn (string $record): RecordReference => RecordReference::fromText($record))
+            ->values()
+            ->all();
     }
 
     /**
