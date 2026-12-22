@@ -228,6 +228,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         $agent->setAccount($account);
 
         $agent->fillFromData($data);
+
         $agent->owner_actor_id = $owner->getOrElse(null);
 
         $agent->save();
@@ -256,6 +257,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         }
 
         $this->is_dismissed = true;
+
         $this->save();
 
         $this->raise(new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name));

@@ -142,6 +142,7 @@ final readonly class KeptDriverLauncher
 
         while ($this->isRunning($actorId, $driver) && $tries < self::GONE_TRIES) {
             clearstatcache();
+
             Sleep::for(self::GONE_MILLISECONDS)->milliseconds();
 
             $tries++;

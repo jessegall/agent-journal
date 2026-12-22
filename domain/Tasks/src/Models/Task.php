@@ -185,6 +185,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $task->setHolder($holder);
 
         $task->project_id = $projectId->getOrElse(null);
+
         $task->fillFromData($data);
 
         $task->save();

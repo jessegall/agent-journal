@@ -77,6 +77,7 @@ final class ShellLineState extends ActorState
         foreach ($call->shellCall as $shell) {
             $line = $this->reader->read($shell->command, ShellDialect::Bash);
             $classification = $this->classifier->classify($line);
+
             $refusal = $call->isSubagentTool()
                 ? ShellLineRefusal::processReasonFor($classification)
                 : ShellLineRefusal::reasonFor($line, $classification);

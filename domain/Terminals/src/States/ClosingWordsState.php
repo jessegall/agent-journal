@@ -206,6 +206,7 @@ final class ClosingWordsState extends ActorState
         $messages = $this->inboxes->findMessages(
             MessageFilters::inInbox($chat->inbox_id)->last(self::SEARCHED_MESSAGES_LIMIT),
         );
+
         $bodies = $messages->values()
             ->filter(fn (MessageContract $message): bool => $message->actorId === $this->actorId)
             ->map(static fn (MessageContract $message): string => $message->body)
@@ -224,6 +225,7 @@ final class ClosingWordsState extends ActorState
         $isMessage = $call->toolName->filter(
             JournalTool::isNamed(...),
         )->map(JournalTool::nameOf(...))->select(self::MESSAGE_TOOL);
+
         $target = $call->payload['tool_input']['to'] ?? null;
 
         return $isMessage->isDefined()
@@ -247,6 +249,7 @@ final class ClosingWordsState extends ActorState
         }
 
         $filters = MessageFilters::acrossInboxes()->withQuoteAndFiles();
+
         $filters = $this->givenMessageIds === []
             ? $filters->seenBy($this->actors->actorOf($this->actorId))->last(1)
             : $filters->only($this->givenMessageIds);
@@ -355,6 +358,7 @@ final class ClosingWordsState extends ActorState
             $length = $paragraph === false || $paragraph === 0 ? CreateMessageData::BODY_LENGTH_LIMIT : $paragraph;
 
             $parts[] = mb_substr($rest, 0, $length);
+
             $rest = ltrim(mb_substr($rest, $length));
         }
 

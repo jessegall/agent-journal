@@ -142,8 +142,11 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
         $inbox = new self();
 
         $inbox->fillFromData($data);
+
         $inbox->owner_actor_id = $ownerId->getOrElse(null);
+
         $inbox->save();
+
         $inbox->raise(new InboxCreated($inbox->id));
 
         return $inbox;
@@ -192,7 +195,9 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function delete(): bool
     {
         $inboxId = $this->id;
+
         Upload::deleteFilesOnceUnused($this->uploads()->pluck('stored_path')->all());
+
         $deleted = (bool) parent::delete();
 
         $this->raise(new InboxDeleted($inboxId));
@@ -226,6 +231,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function changeAccessOf(Actor $actor, InboxAccess $access): void
     {
         $this->membershipOf($actor)->changeAccess($access);
+
         $this->raise(new InboxMemberUpdated($this->id, $actor->actorId()));
     }
 

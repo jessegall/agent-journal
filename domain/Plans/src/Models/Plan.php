@@ -197,6 +197,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $this->assertIsWritten();
         $this->assertHolds($task->id);
+
         $this->phaseTasksOf($task->id)->delete();
         $this->raise(new PlanTaskRemoved($this->id, $task->id));
     }
@@ -298,6 +299,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     public function withTaskProgress(array $tasks): self
     {
         $held = array_intersect_key($tasks, array_flip($this->taskIds()));
+
         $this->taskProgress = PlanProgressData::ofTasks($held);
 
         return $this;

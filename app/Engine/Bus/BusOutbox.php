@@ -48,6 +48,7 @@ final readonly class BusOutbox
         foreach ($messages as $place => $message) {
             foreach ($this->storedFormOf($message) as $stored) {
                 $ids[$place] = (string) Str::ulid();
+
                 $rows[] = [
                     'id' => $ids[$place],
                     'message' => $stored,

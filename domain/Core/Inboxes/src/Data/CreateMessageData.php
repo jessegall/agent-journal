@@ -91,6 +91,7 @@ final class CreateMessageData extends CommandData implements StagedBeforeLock
     public function uploads(): array
     {
         $uploads = $this->uploads->getOrCall(fn (): array => array_map(CreateUploadData::new(...), $this->files));
+
         $this->uploads = new Some($uploads);
 
         return $uploads;

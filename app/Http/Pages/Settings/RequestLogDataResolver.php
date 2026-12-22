@@ -45,6 +45,7 @@ final readonly class RequestLogDataResolver implements PageResolver
 
         $actorIds = array_values(array_unique($actorIds));
         $names = $this->names->namesOf($actorIds);
+
         $items = $entries->map(
             fn (RequestLogEntry $entry): RequestLogItemData => $this->itemOf($entry->asResource(), $names),
         );

@@ -177,6 +177,7 @@ final readonly class LocalSubagentQueue
         ]);
 
         $this->segments->registerProcess($parentActorId, $start->process, $start->command, $start->key);
+
         $this->processes->addStart($parentActorId, $start);
     }
 

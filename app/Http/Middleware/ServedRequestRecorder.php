@@ -86,6 +86,7 @@ final readonly class ServedRequestRecorder
         }
 
         $actor = $request->attributes->get(self::class.'.actor');
+
         $this->commands->dispatch(new RecordServedRequestCommand($data, $actor));
     }
 

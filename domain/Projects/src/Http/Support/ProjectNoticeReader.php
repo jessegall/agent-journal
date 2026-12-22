@@ -35,6 +35,7 @@ final readonly class ProjectNoticeReader
         $missing = $project->storages->filter(
             static fn (ProjectStorage $storage): bool => $storage->status->isReconnectable(),
         );
+
         $waiting = $project->storages->filter(static fn (ProjectStorage $storage): bool => $storage->awaitsAccess());
 
         return [

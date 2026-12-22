@@ -202,6 +202,7 @@ final class Message extends ChildModel implements ApiRecordProvider
 
         if ($this->isDirty('body')) {
             $this->version++;
+
             $this->readers()->delete();
         }
 
@@ -245,7 +246,9 @@ final class Message extends ChildModel implements ApiRecordProvider
     {
         $inboxId = $this->inbox_id;
         $messageId = $this->id;
+
         Upload::deleteFilesOnceUnused($this->uploads()->pluck('stored_path')->all());
+
         $deleted = (bool) parent::delete();
 
         foreach ($this->repliedMessage() as $replied) {
@@ -348,6 +351,7 @@ final class Message extends ChildModel implements ApiRecordProvider
 
         if ($removed > 0) {
             $this->touch();
+
             $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->actorId(), $data->reaction));
         }
     }
@@ -722,6 +726,7 @@ final class Message extends ChildModel implements ApiRecordProvider
     {
         $targets = self::replyTargetsOf(?, $actor);
         $written = static fn (Builder $quoted): Builder => $quoted->forActor($actor);
+
         $requesting = static fn (Builder $message): Builder => $message
             ->where('requests_answer', true)
             ->whereHas('repliesToMessage', $written);

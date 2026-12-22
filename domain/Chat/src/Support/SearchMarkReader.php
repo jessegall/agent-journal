@@ -77,6 +77,7 @@ final readonly class SearchMarkReader
 
         foreach ($record as $reference) {
             $shown = $this->records->findShownRecord($reference);
+
             $title = $shown->filter(static fn (object $one): bool => $one instanceof SearchableRecord)
                 ->map(static fn (SearchableRecord $one): string => $one->searchHit()->title);
 

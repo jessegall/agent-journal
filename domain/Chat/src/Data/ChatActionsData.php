@@ -90,6 +90,7 @@ final class ChatActionsData extends RecordActionsData
         $route = $isPinned ? 'chats.unpin' : 'chats.pin';
         $label = __($text);
         $page = PageActionData::post($label, route($route, $chat->id));
+
         $action = SetChatTabPinActionData::from([
             'page' => $page,
             'isPinned' => ! $isPinned,

@@ -89,6 +89,7 @@ final readonly class UsersDataResolver implements PageResolver
             'user' => $user->id,
             'owner' => $user->is_owner ? 0 : 1,
         ]);
+
         $label = $user->is_owner
             ? __('core.pages.users.actions.make_member')
             : __('core.pages.users.actions.make_owner');

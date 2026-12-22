@@ -72,7 +72,9 @@ final class SubagentMessage extends RootModel
         $message = new self();
 
         $message->setAgent($subagent);
+
         $message->fillFromData($words);
+
         $message->changed_files = $changedFiles;
 
         $message->save();

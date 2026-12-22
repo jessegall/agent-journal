@@ -50,6 +50,7 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
             ->with('child')
             ->get()
             ->keyBy('child_id');
+
         $children = $assignments->map(static fn (AgentAssignment $assignment): Agent => $assignment->child)->values();
         $minutes = $settings->numberOf(self::SILENT_AFTER_MINUTES);
 
@@ -85,6 +86,7 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
             'name' => $assignment->child->name,
             'inbox' => $assignment->inbox_id,
         ];
+
         $isSilent = $state->changedAt->lessThan(now()->subMinutes($minutes));
 
         return match ($state->status) {

@@ -65,6 +65,7 @@ final class CommentReceipt extends ChildModel
 
         $receipt->setActor($actor);
         $receipt->setComment($comment);
+
         $receipt->told_at = Date::now();
 
         $receipt->save();

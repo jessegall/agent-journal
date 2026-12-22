@@ -81,6 +81,7 @@ final class StartObservation extends JournalDto
 
         foreach (StartStep::cases() as $step) {
             $known = array_find($before, static fn (StartProgressData $progress): bool => $progress->step->is($step));
+
             $progress = Option::fromValue($known)->orElse(
                 Option::when($this->includes($step), self::waitingStep($step, ...)),
             );

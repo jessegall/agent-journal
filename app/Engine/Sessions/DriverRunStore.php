@@ -94,6 +94,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
             'fileChanges',
             static fn (Builder $changes): Builder => $changes->byAgentItself()->whereKey($changeId),
         )->option();
+
         $change = $run->flatMap(static fn (DriverRun $found): Option => $found->fileChanges()->byAgentItself()->whereKey(
             $changeId,
         )->option());

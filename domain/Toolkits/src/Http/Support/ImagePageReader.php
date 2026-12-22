@@ -57,10 +57,12 @@ final readonly class ImagePageReader
 
         $held = array_values(array_intersect_key($toolkits, array_flip($image->toolkits)));
         $failed = $image->failedBuild();
+
         $state = ReaderStateData::from([
             'label' => $image->status->label(),
             'tone' => $image->status->tone(),
         ]);
+
         $pins = self::pinsOf($image, $entries->all());
 
         return ImagePageData::from([

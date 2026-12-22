@@ -121,6 +121,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
         }
 
         $usesLeft = max(0, $this->limit() - $this->toolUses);
+
         $values = [
             'skills' => $this->namedSkills(),
             'left' => $usesLeft,

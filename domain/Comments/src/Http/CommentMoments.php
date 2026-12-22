@@ -70,6 +70,7 @@ final readonly class CommentMoments implements RecordMoments
 
             $question = CommentExcerptData::of($comment, $names[$comment->actor_id]);
             $reply = $isUser ? $shown->replies->first() : $shown;
+
             $answer = Option::fromValue($reply)->map(
                 static fn (Comment $one): CommentExcerptData => CommentExcerptData::of($one, $names[$one->actor_id]),
             );

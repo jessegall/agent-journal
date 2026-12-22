@@ -30,6 +30,7 @@ final readonly class TerminalRunEnder
     {
         foreach (DriverRun::query()->issuedToken($token)->option() as $run) {
             $this->tellParent($run, $failure);
+
             $this->endIfOpen($run);
 
             return true;

@@ -59,6 +59,7 @@ final class CreateUploadData extends CommandData implements StagedBeforeLock
     public function stagedFile(): StagedFile
     {
         $staged = $this->staged->getOrCall(fn (): StagedFile => StagedFile::of($this->file));
+
         $this->staged = new Some($staged);
 
         return $staged;

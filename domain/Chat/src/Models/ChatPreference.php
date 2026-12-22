@@ -91,6 +91,7 @@ final class ChatPreference extends RootModel
         }
 
         $preference = new self();
+
         $preference->setInbox($chat);
         $preference->setActor($actor);
 
@@ -109,6 +110,7 @@ final class ChatPreference extends RootModel
         }
 
         $this->pinned_position = $this->position($defaultPosition);
+
         $this->saveChange(new ChatPinned($this->inbox_id, $this->actor_id));
     }
 
@@ -122,6 +124,7 @@ final class ChatPreference extends RootModel
         }
 
         $this->pinned_position->clear();
+
         $this->saveChange(new ChatUnpinned($this->inbox_id, $this->actor_id));
     }
 
@@ -168,6 +171,7 @@ final class ChatPreference extends RootModel
         }
 
         $this->is_favorite = true;
+
         $this->saveChange(new FavoriteChatAdded($this->inbox_id, $this->actor_id));
     }
 
@@ -181,6 +185,7 @@ final class ChatPreference extends RootModel
         }
 
         $this->is_favorite = false;
+
         $this->saveChange(new FavoriteChatRemoved($this->inbox_id, $this->actor_id));
     }
 

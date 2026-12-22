@@ -55,6 +55,7 @@ final class ObservedHookCall extends JournalDto
 
         if ($response !== null && strlen((string) json_encode($response)) > self::KEPT_RESPONSE_CHARACTERS_LIMIT) {
             $text = $this->call->responseText()->getOrElse('');
+
             $payload[self::TOOL_RESPONSE] = mb_substr($text, 0, self::KEPT_RESPONSE_CHARACTERS_LIMIT);
         }
 

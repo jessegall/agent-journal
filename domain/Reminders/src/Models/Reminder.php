@@ -160,7 +160,9 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
         }
 
         $this->status = ReminderStatus::Done;
+
         $this->save();
+
         $this->raise(new ReminderUpdated($this->id, $this->number));
 
         return true;

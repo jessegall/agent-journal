@@ -38,6 +38,7 @@ final readonly class TaskProjectProposals
             foreach ($runs->get($task->actor_id, []) as $run) {
                 if (self::wasOpenWhenMade($run, $task)) {
                     $places[$run->id] ??= $this->projects->projectOfRun($run);
+
                     $projects[] = $places[$run->id];
                 }
             }

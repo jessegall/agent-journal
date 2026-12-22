@@ -155,6 +155,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
             fn (TerminalProcessStartData $start): bool => ! in_array($start->process, $arrived, true)
                 && $this->isStillSent($lent["start:{$start->process}"] ?? null),
         ));
+
         $stops = array_values(array_filter(
             $work->stops,
             fn (string $processId): bool => (! isset($lent["stop:{$processId}"]) || in_array($processId, $liveIds, true))
@@ -212,10 +213,12 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
             ...array_map(static fn (TerminalProcessStartData $start): string => "start:{$start->process}", $starts),
             ...array_map(static fn (string $processId): string => "stop:{$processId}", $stops),
         ];
+
         $dueKeys = [
             ...array_map(static fn (TerminalProcessStartData $start): string => "start:{$start->process}", $due->starts),
             ...array_map(static fn (string $processId): string => "stop:{$processId}", $due->stops),
         ];
+
         $kept = array_intersect_key($lent, array_flip($keys));
 
         foreach ($dueKeys as $key) {

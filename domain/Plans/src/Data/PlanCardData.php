@@ -87,12 +87,14 @@ final class PlanCardData extends RecordCardData
 
         if ($plan->status->is(PlanStatus::AwaitingApproval)) {
             $values = ['status' => PlanStatus::Approved];
+
             $approve = PageActionData::ofCommand(
                 PlanStatusAction::Approve->label(),
                 UpdatePlanCommand::class,
                 $plan->id,
                 $values,
             );
+
             $card = $card->withAction(new Some($approve));
         }
 

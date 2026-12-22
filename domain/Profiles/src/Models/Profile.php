@@ -273,6 +273,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     {
         $this->assertOffered();
         $this->assertNotShipped();
+
         $this->fillFromData($data, self::columnValueOf(...));
         $this->saveWhenValid();
         $this->raise(new ProfileUpdated($this->id, $this->number));
@@ -399,6 +400,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     public function differsFromShipped(CreateProfileData $data): bool
     {
         $shipped = clone $this;
+
         $shipped->fillFromData(UpdateProfileData::fromCreateProfileData($data));
 
         return $shipped->isDirty();

@@ -299,6 +299,7 @@ final readonly class ProjectPageReader
     private static function backupSectionOf(Project $project): Option
     {
         $hasFiles = $project->readySources->isNotEmpty();
+
         $rows = [
             ...Option::fromValue($project->runningBackup)->map(self::runningBackupRowOf(...)),
             ...Option::fromValue($project->lastBackup)->map(self::lastBackupRowOf(...)),

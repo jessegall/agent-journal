@@ -123,6 +123,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
     {
         $run = $this->runs->openRunOfActor($this->actorId)->filter($this->isInInbox(...));
         $words = trim((string) $call->closingWords());
+
         $hasWords = Option::fromValue($words)->isDefined()
             || $run->flatMap($this->wordsOfRefusedStop(...))->isDefined();
 

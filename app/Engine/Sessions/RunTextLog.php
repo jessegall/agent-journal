@@ -237,10 +237,12 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private function newOf(RunOrigin $origin, array $told): array
     {
         $added = array_filter(array_map(trim(...), $this->writtenIn($origin)), self::isWritten(...));
+
         $texts = array_filter(
             array_map(trim(...), array_diff_key($told, $this->toldOf($origin))),
             self::isWritten(...),
         );
+
         $closingWords = $this->cache->get(self::closingKeyOf($origin), '');
 
         return array_filter(
@@ -387,6 +389,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             }
 
             $pieces[$piece->textId][$piece->index] = $piece->words;
+
             ksort($pieces[$piece->textId]);
 
             foreach ($piece->writtenMoment() as $moment) {
@@ -394,6 +397,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             }
 
             $texts = $this->writtenIn($origin);
+
             $texts[$piece->textId] = implode($pieces[$piece->textId]);
 
             $this->cache->put(self::piecesKeyOf($origin), $pieces, self::KEPT_SECONDS_LIMIT);
@@ -411,6 +415,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private function keepWrittenAt(RunOrigin $origin, string $textId, CarbonImmutable $moment): void
     {
         $times = $this->cache->get(self::timesKeyOf($origin), []);
+
         $times[$textId] ??= $moment->toIso8601String();
 
         $this->cache->put(self::timesKeyOf($origin), $times, self::KEPT_SECONDS_LIMIT);
@@ -425,11 +430,13 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     {
         $lengths = $this->lengthsInMessagesOf($origin);
         $times = $this->cache->get(self::timesKeyOf($origin), []);
+
         $unwritten = array_filter(
             $this->writtenIn($origin),
             static fn (string $text, string $textId): bool => self::isWritten(trim(substr($text, $lengths[$textId] ?? 0))),
             ARRAY_FILTER_USE_BOTH,
         );
+
         $moments = array_values(array_intersect_key($times, $unwritten));
 
         return Option::fromValue($moments === [] ? null : min($moments))->map(CarbonImmutable::parse(...));

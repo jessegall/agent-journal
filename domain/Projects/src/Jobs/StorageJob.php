@@ -120,6 +120,7 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
                     'project' => $project,
                     'operation' => $operation,
                 ]);
+
                 $reached = $index + 1;
                 $status = $reached === count($steps) ? StorageOperationStatus::Done : StorageOperationStatus::Running;
 

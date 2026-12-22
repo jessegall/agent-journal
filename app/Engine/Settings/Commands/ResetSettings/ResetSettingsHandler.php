@@ -23,6 +23,7 @@ final readonly class ResetSettingsHandler extends CommandHandler
     {
         foreach ($command->keys as $key) {
             SettingValue::reset($key);
+
             $this->stored->forget();
 
             yield new SettingUpdated($key);

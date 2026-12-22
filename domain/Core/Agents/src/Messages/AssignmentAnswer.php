@@ -42,6 +42,7 @@ final readonly class AssignmentAnswer implements AnsweredMessageSource
     private function newestMessageIdOf(AgentAssignment $work): string
     {
         $filters = MessageFilters::inInbox($work->inbox_id)->last(self::NEWEST_SEARCHED);
+
         $newest = $this->inboxes->messageHeaders($filters)
             ->filter(static fn (MessageHeader $message): bool => $message->actorId === $work->parent_actor_id)
             ->last();

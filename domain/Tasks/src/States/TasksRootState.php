@@ -363,6 +363,7 @@ final class TasksRootState extends ActorState
     private function nudgeAboutMany(): Generator
     {
         $status = TaskStatus::tryFrom($this->changedStatus);
+
         $this->changedStatus = '';
 
         [$setting, $prompt] = match ($status) {

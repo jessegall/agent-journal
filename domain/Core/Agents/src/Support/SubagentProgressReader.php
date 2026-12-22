@@ -137,9 +137,11 @@ final readonly class SubagentProgressReader
     {
         $subject = InboxSubject::of($assignment->inbox_id);
         $messageAt = $assignment->newestMessage->created_at ?? $assignment->created_at;
+
         $run = $this->runs->newestRunOf($assignment->child_actor_id, $subject)->filter(
             static fn (DriverRun $run): bool => $run->isActive() || $run->updated_at->greaterThanOrEqualTo($messageAt),
         );
+
         $waitingFor = $this->waitingFor($assignment, $child, $subject, $run);
         $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined());
         $changedAt = $run->map(static fn (DriverRun $run) => $run->updated_at)->getOrElse($messageAt);
@@ -234,6 +236,7 @@ final readonly class SubagentProgressReader
 
         $children = $child->children()->inSubject($subject)->get();
         $progress = $this->progressOf($children);
+
         $working = $children->first(static fn (Agent $agent): bool => isset($progress[$agent->id])
             && ! $progress[$agent->id]->status->isOver());
 

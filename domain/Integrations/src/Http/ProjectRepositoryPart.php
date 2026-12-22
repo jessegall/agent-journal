@@ -116,6 +116,7 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
     private static function withOrigin(ProjectPageData $page, RepositoryImport $import): ProjectPageData
     {
         $commit = new ProjectCommitData($import->branch, $import->shortCommit());
+
         $fetched = new ProjectMovesData(__('integrations.project_page.fetched', [
             'time' => $import->updated_at?->ago(),
         ]));

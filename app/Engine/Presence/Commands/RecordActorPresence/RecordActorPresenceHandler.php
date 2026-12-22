@@ -21,8 +21,10 @@ final readonly class RecordActorPresenceHandler extends CommandHandler
     public function handle(RecordActorPresenceCommand $command, Actor $actor): void
     {
         $now = Carbon::now();
+
         // Two first signs at once wait for each other on the actor's row, so only one makes its presence.
         Models\Actor::query()->whereKey($command->actorId)->lockForUpdate()->value('id');
+
         $presence = ActorPresence::query()->forActor($command->actorId)->option();
 
         if ($presence->isEmpty()) {

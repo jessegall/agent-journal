@@ -104,6 +104,7 @@ final class InboxMember extends ChildModel
     public function changeAccess(InboxAccess $access): void
     {
         $this->access = $access;
+
         $this->save();
     }
 

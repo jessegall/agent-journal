@@ -133,6 +133,7 @@ final class Process extends RootModel
         $process = new self();
 
         $process->fillFromData($data);
+
         $process->started_at = now();
 
         $process->saveIn($actor, $run);
@@ -183,6 +184,7 @@ final class Process extends RootModel
     public function reserve(): void
     {
         $this->status = ProcessStatus::Running;
+
         $this->save();
     }
 
@@ -192,6 +194,7 @@ final class Process extends RootModel
     public function recordStart(): void
     {
         $this->started_at = now();
+
         $this->save();
 
         $this->raise(new ProcessStarted($this->id, $this->actor_id));

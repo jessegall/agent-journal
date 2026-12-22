@@ -75,6 +75,7 @@ final readonly class LostProcesses
 
             foreach ($lost as $processId) {
                 $data = FinishProcessData::new(self::ENDED_UNSEEN, __('terminals.lost_process_ended'));
+
                 $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
             }
         }

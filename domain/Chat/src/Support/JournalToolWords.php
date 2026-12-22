@@ -82,6 +82,7 @@ final readonly class JournalToolWords
             'add' => 'to',
             'remove' => 'from',
         ];
+
         $parts = explode('_', $name);
         $action = $parts[count($parts) - 2] ?? '';
 

@@ -47,6 +47,7 @@ final readonly class TellHolder implements Job
                 $line = $this->news->lineFor($task, $names->nameOf($this->causerId));
 
                 $record = RecordReference::of($task);
+
                 $agents->startWith(new RecordNotice($agent->actorId, $record, $line));
             }
         }

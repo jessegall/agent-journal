@@ -98,6 +98,7 @@ final readonly class OldActivityCleaner
     private function deleteHookCallsBeyondKept(): void
     {
         $kept = max(1, $this->settings->numberOf(self::KEPT_HOOK_CALLS));
+
         $firstGone = DriverRunHookCall::queryUnder(DriverRun::query())
             ->latest('id')
             ->offset($kept)

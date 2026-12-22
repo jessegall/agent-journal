@@ -60,6 +60,7 @@ final readonly class AgentFileGatherer
 
             if (! array_key_exists($key, $claimed)) {
                 $claimed[$key] = true;
+
                 $kept[] = $file;
             }
         }
