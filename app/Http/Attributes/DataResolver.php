@@ -6,10 +6,12 @@ namespace App\Http\Attributes;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\Contracts\ScrollMetadataProvider;
 use App\Http\Live\LiveGroup;
 use App\Http\Live\ViewerChannel;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Attribute;
 use Closure;
 use Illuminate\Container\Container;
@@ -117,13 +119,30 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     public static function liveReadOf(Closure $read, array $reloadSignals, int|null $pauseMilliseconds = null): LiveProp
     {
-        $guard = Container::getInstance()->make(Guard::class);
-        $channel = ViewerChannel::of((string) $guard->id());
         $events = array_map(self::broadcastNameOf(...), $reloadSignals);
 
-        $value = static fn (): mixed => Option::plainValueOf($read());
+        return self::liveReadOfEvents($read, $events, $pauseMilliseconds);
+    }
 
-        return new LiveProp($value, $events, $channel, $pauseMilliseconds);
+    /**
+     * A prop about one record that reads its value with the closure and is reloaded whenever one of the event groups
+     * changes, a group placed in records only when it changes in this one; received on the viewer's channel.
+     *
+     * @param  Closure  $read
+     * @param  list<class-string>  $reloadSignals
+     * @param  RecordReference  $place
+     * @param  int|null  $pauseMilliseconds  the least time between two reloads; none waits for none
+     * @return LiveProp
+     */
+    public static function liveReadAt(
+        Closure $read,
+        array $reloadSignals,
+        RecordReference $place,
+        int|null $pauseMilliseconds = null,
+    ): LiveProp {
+        $events = array_map(self::broadcastNameAt(?, $place), $reloadSignals);
+
+        return self::liveReadOfEvents($read, $events, $pauseMilliseconds);
     }
 
     /**
@@ -135,11 +154,38 @@ final readonly class DataResolver implements InjectsPropertyValue
     }
 
     /**
-     * A prop reloaded whenever one of its event groups changes, received on the viewer's channel.
+     * A prop reloaded whenever one of its event groups changes, received on the viewer's channel; one whose resolver is
+     * about one record hears of the groups placed in records only as they change in that record.
      */
     private function liveProperty(Closure $read): LiveProp
     {
-        return self::liveReadOf($read, $this->reloadSignals, $this->reloadPauseMilliseconds);
+        $resolver = $this->resolverObject();
+
+        if (! $resolver instanceof PlacedResolver) {
+            return self::liveReadOf($read, $this->reloadSignals, $this->reloadPauseMilliseconds);
+        }
+
+        $place = $resolver->place();
+
+        return self::liveReadAt($read, $this->reloadSignals, $place, $this->reloadPauseMilliseconds);
+    }
+
+    /**
+     * A prop that reads its value with the closure and is reloaded at each of the broadcasts, on the viewer's channel.
+     *
+     * @param  Closure  $read
+     * @param  list<string>  $events
+     * @param  int|null  $pauseMilliseconds
+     * @return LiveProp
+     */
+    private static function liveReadOfEvents(Closure $read, array $events, int|null $pauseMilliseconds): LiveProp
+    {
+        $guard = Container::getInstance()->make(Guard::class);
+        $channel = ViewerChannel::of((string) $guard->id());
+
+        $value = static fn (): mixed => Option::plainValueOf($read());
+
+        return new LiveProp($value, $events, $channel, $pauseMilliseconds);
     }
 
     /**
@@ -162,6 +208,18 @@ final readonly class DataResolver implements InjectsPropertyValue
     }
 
     /**
+     * The name a page about the record hears an event group as, with the dot that makes Echo match it exactly.
+     *
+     * @param  class-string  $group
+     * @param  RecordReference  $place
+     * @return string
+     */
+    private static function broadcastNameAt(string $group, RecordReference $place): string
+    {
+        return '.'.LiveGroup::listenedNameAt($group, $place);
+    }
+
+    /**
      * The value as the page is sent it: what an Option holds, or null for none; any other value as it is.
      */
     private function sentValue(): mixed
@@ -170,11 +228,21 @@ final readonly class DataResolver implements InjectsPropertyValue
     }
 
     /**
-     * Works out the value through the resolver, made by the container.
+     * Works out the value through the resolver.
      */
     private function read(): mixed
     {
-        return Container::getInstance()->make($this->resolver, $this->parameters)->resolve();
+        return $this->resolverObject()->resolve();
+    }
+
+    /**
+     * The resolver, made by the container.
+     *
+     * @return PageResolver<mixed>
+     */
+    private function resolverObject(): PageResolver
+    {
+        return Container::getInstance()->make($this->resolver, $this->parameters);
     }
 
     /**

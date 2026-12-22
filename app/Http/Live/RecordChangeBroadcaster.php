@@ -10,18 +10,19 @@ use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Sends one RecordsChanged broadcast for every event group a committed command changed, to every signed-in user's
- * channel.
+ * channel, and one for every record a placed group changed in.
  */
 final readonly class RecordChangeBroadcaster
 {
     public function __construct(private Dispatcher $events, private LiveGroupCollector $pending) {}
 
     /**
-     * Notes the groups the event belongs to; they are broadcast once the command's messages are all sent.
+     * Notes the groups the event belongs to and where it happened; they are broadcast once the command's messages are
+     * all sent.
      */
     public function handle(BusMessage $event): void
     {
-        $this->pending->add(LiveGroup::namesOf($event));
+        $this->pending->add(LiveGroup::broadcastNamesOf($event));
     }
 
     /**

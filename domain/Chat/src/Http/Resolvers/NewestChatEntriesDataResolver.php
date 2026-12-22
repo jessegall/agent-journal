@@ -7,7 +7,9 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Entries\ChatChangeCursor;
 use Domain\Chat\Entries\ChatEntryPager;
@@ -19,11 +21,11 @@ use Override;
 
 /**
  * What changed among the newest entries of the chat the address names since the page last read them, read as
- * something happens in it. A visit of the page sends none, as it brings a page of the chat already.
+ * something happens in that chat. A visit of the page sends none, as it brings a page of the chat already.
  *
  * @implements PageResolver<Option<ChatEntryChangesData>>
  */
-final readonly class NewestChatEntriesDataResolver implements PageResolver
+final readonly class NewestChatEntriesDataResolver implements PageResolver, PlacedResolver
 {
     public function __construct(
         private ChatRequest $request,
@@ -55,6 +57,15 @@ final readonly class NewestChatEntriesDataResolver implements PageResolver
         }
 
         return new Some($this->reader->changesOf($inbox, $page, $page, $cursor));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return $this->request->place();
     }
 
     /**
