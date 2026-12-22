@@ -36,7 +36,7 @@ final class SendIntegrationChange implements Job, ShouldQueue
      */
     public function handle(OfferedActionReader $offers, ActionSender $sender, CommandBus $commands): void
     {
-        foreach (IntegrationChange::query()->sending()->whereKey($this->changeId)->option() as $change) {
+        foreach (IntegrationChange::query()->sendingInTime()->whereKey($this->changeId)->option() as $change) {
             $data = $this->send($change, $offers, $sender);
 
             $commands->dispatch(new FinishIntegrationChangeCommand($change->id, $data));

@@ -6,6 +6,7 @@ namespace Domain\Integrations\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Models\Actor as ActorRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -116,6 +117,9 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
      */
     public static function create(IntegrationAccount $account, Actor $actor, CreateIntegrationChangeData $data): self
     {
+        // Changes through two accounts at once wait for each other on the actor's row, so only one is left waiting.
+        ActorRecord::query()->whereKey($actor->actorId())->lockForUpdate()->value('id');
+
         foreach (self::query()->forActor($actor)->waiting()->option() as $waiting) {
             $waiting->assertSameAs($data);
 
@@ -303,6 +307,18 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     protected function sending(Builder $query): void
     {
         $query->where('status', IntegrationChangeStatus::Sending);
+    }
+
+    /**
+     * Limits the query to the changes allowed so recently that nobody was told yet their outcome is unknown; one older
+     * than that is never sent, so a user who asks again causes one effect.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function sendingInTime(Builder $query): void
+    {
+        $query->sending()->where('updated_at', '>', now()->subMinutes(self::SENDING_MINUTES));
     }
 
     /**

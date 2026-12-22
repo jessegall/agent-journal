@@ -10,9 +10,11 @@ use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCo
 use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Domain\Integrations\Events\IntegrationChangeDecided;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
+use Domain\Integrations\Jobs\SendIntegrationChange;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 use Throwable;
@@ -48,6 +50,21 @@ final class AllowIntegrationChangeTest extends EngineTestCase
             __('integrations.change_message.sent', ['title' => $change->title]),
             $messages->first()->body,
         );
+    }
+
+    public function test_a_change_picked_up_after_it_shows_unknown_is_never_sent(): void
+    {
+        Http::fake(['api.weather.example/*' => Http::response(['made' => true])]);
+        Queue::fake([SendIntegrationChange::class]);
+
+        $change = $this->preparedChange();
+
+        $this->dispatch(new AllowIntegrationChangeCommand($change->id));
+        $this->travel(6)->minutes();
+        $this->app->call([new SendIntegrationChange($change->id), 'handle']);
+
+        Http::assertNothingSent();
+        $this->assertSame(IntegrationChangeStatus::Unknown, $change->fresh()->currentStatus());
     }
 
     public function test_a_second_press_sends_nothing_more(): void
