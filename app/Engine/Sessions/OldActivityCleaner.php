@@ -44,8 +44,9 @@ final readonly class OldActivityCleaner
     /**
      * Holds a call of a run outside the turn of the run's newest call.
      */
-    private const string NOT_IN_CURRENT_TURN = 'driver_run_hook_calls.turn_id is distinct from (select newest.turn_id from'
-        .' driver_run_hook_calls newest where newest.driver_run_id = driver_run_hook_calls.driver_run_id'
+    private const string NOT_IN_CURRENT_TURN = 'driver_run_hook_calls.turn_id is distinct from'
+        .' (select newest.turn_id from driver_run_hook_calls newest'
+        .' where newest.driver_run_id = driver_run_hook_calls.driver_run_id'
         .' order by newest.number desc limit 1)';
 
     /**
@@ -97,18 +98,25 @@ final readonly class OldActivityCleaner
     private function deleteHookCallsBeyondKept(): void
     {
         $kept = max(1, $this->settings->numberOf(self::KEPT_HOOK_CALLS));
-        $firstGone = DriverRunHookCall::queryUnder(DriverRun::query())->latest('id')->offset($kept)->limit(1)->value('id');
+        $firstGone = DriverRunHookCall::queryUnder(DriverRun::query())
+            ->latest('id')
+            ->offset($kept)
+            ->limit(1)
+            ->value('id');
 
         if ($firstGone === null) {
             return;
         }
 
-        self::deleteParts(static fn (): Builder => DriverRunHookCall::queryUnder(DriverRun::query()->where('is_ended', true))
+        $ended = static fn (): Builder => DriverRun::query()->where('is_ended', true);
+        $goingOn = static fn (): Builder => DriverRun::query()->where('is_ended', false);
+
+        self::deleteParts(static fn (): Builder => DriverRunHookCall::queryUnder($ended())
             ->where('id', '<=', $firstGone));
 
         // A terminal's run goes on for its whole session; what its states read back stays: the turn it is in, the calls
         // that started or answered a subagent, and those the journal refused.
-        self::deleteParts(static fn (): Builder => DriverRunHookCall::queryUnder(DriverRun::query()->where('is_ended', false))
+        self::deleteParts(static fn (): Builder => DriverRunHookCall::queryUnder($goingOn())
             ->where('id', '<=', $firstGone)
             ->whereNull('native_subagent_key')
             ->whereNull('dispatched_subagent_key')

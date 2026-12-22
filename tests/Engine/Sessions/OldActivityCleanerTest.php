@@ -68,7 +68,7 @@ final class OldActivityCleanerTest extends EngineTestCase
         $this->assertEqualsCanonicalizing([$goingOn, $newest], $kept);
     }
 
-    public function test_a_run_that_goes_on_loses_old_steps_of_earlier_turns_and_keeps_its_turn_and_subagent_steps(): void
+    public function test_a_run_that_goes_on_loses_old_steps_of_earlier_turns_and_keeps_its_turn_and_subagents(): void
     {
         $this->actor();
         $this->dispatch(new UpdateSettingCommand(OldActivityCleaner::KEPT_HOOK_CALLS, 1));
@@ -98,7 +98,9 @@ final class OldActivityCleanerTest extends EngineTestCase
 
         $this->app->make(OldActivityCleaner::class)();
 
-        $this->assertSame([$ids[1], $ids[3]], DB::table('driver_run_hook_calls')->orderBy('number')->pluck('id')->all());
+        $kept = DB::table('driver_run_hook_calls')->orderBy('number')->pluck('id')->all();
+
+        $this->assertSame([$ids[1], $ids[3]], $kept);
     }
 
     /**
