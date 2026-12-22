@@ -40,6 +40,7 @@ final class DeferredDisplays
      *
      * @param  class-string  $listener
      * @param  object  $event
+     * @return bool
      */
     public function isHeld(string $listener, object $event): bool
     {

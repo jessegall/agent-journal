@@ -14,6 +14,7 @@ interface ChoosesItsGroups
      * Whether this event joins the group this time.
      *
      * @param  class-string  $group
+     * @return bool
      */
     public function isInGroup(string $group): bool;
 }

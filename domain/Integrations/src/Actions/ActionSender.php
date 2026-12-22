@@ -89,6 +89,7 @@ final readonly class ActionSender
      *
      * @param  ActionRefused  $refused
      * @param  OfferedAction  $offered
+     * @return SavedSignInData
      *
      * @throws ActionRefused
      */

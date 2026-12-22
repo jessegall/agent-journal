@@ -21,6 +21,7 @@ final readonly class AnswerBeforeDisplays
      *
      * @param  Request  $request
      * @param  Closure(Request): Response  $next
+     * @return Response
      */
     public function handle(Request $request, Closure $next): Response
     {

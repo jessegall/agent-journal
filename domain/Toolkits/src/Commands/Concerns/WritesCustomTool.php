@@ -23,6 +23,7 @@ trait WritesCustomTool
      * @param  CustomToolData  $data
      * @param  ToolkitDrafter  $drafter
      * @param  EntryReviewer  $reviewer
+     * @return ToolkitEntry
      *
      * @throws ToolkitRefused
      */
@@ -52,6 +53,7 @@ trait WritesCustomTool
      * @param  CustomToolData  $data
      * @param  ToolkitDrafter  $drafter
      * @param  EntryReviewer  $reviewer
+     * @return ToolkitEntry
      *
      * @throws ToolkitRefused
      */

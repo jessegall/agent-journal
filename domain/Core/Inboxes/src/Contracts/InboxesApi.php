@@ -62,6 +62,7 @@ interface InboxesApi extends ResourceApi
      * @param  Actor  $owner
      * @param  string  $label
      * @param  Actor|list<Actor>  ...$members
+     * @return InboxContract
      */
     public function createFor(Actor $owner, string $label, Actor|array ...$members): InboxContract;
 

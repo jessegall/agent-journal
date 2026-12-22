@@ -371,6 +371,7 @@ final class IntegrationAccount extends RootModel implements
      * Whether the agents of one of the chats may do everything with the account without asking.
      *
      * @param  list<string>  $inboxIds
+     * @return bool
      */
     public function allowsAllIn(array $inboxIds): bool
     {

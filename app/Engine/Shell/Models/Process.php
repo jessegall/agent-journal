@@ -149,6 +149,7 @@ final class Process extends RootModel
      * @param  ProcessReadiness  $readiness
      * @param  Option<string>  $nativeSubagentKey  the native child that started it; none for the agent itself
      * @param  CreateBackgroundProcessData  $data
+     * @return self
      */
     public static function createInBackground(
         Actor $actor,
