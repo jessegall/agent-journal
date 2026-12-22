@@ -11,6 +11,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
@@ -34,8 +35,10 @@ use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\PlaysRecordedReplies;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Support\Facades\Event;
@@ -339,6 +342,20 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         Exceptions::assertReported(TurnBrokenOff::class);
 
         $this->assertSame([AgentRefused::turnBroken()->getMessage(), 'apple'], $this->replies());
+    }
+
+    public function test_an_agent_that_answered_with_the_message_tool_gets_no_second_answer_from_its_closing_words(): void
+    {
+        $job = $this->sendMessage(self::QUESTION);
+        $answer = fn (): mixed => $this->asActor($this->agent, fn (): mixed => $this->dispatch(new CreateMessageCommand(
+            $this->inboxId,
+            CreateMessageData::new('My own answer.'),
+            Some::create($job->messageId),
+        )));
+
+        $this->runWith($job, $this->driverPlaying($this->recordingNamed(self::RECORDING), self::QUESTION, ?), $answer);
+
+        $this->assertSame(['My own answer.'], $this->replies());
     }
 
     public function test_a_reply_with_a_key_is_replaced_by_a_notice(): void
