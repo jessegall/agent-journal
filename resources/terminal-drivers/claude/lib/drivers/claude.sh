@@ -20,9 +20,11 @@ prepare_driver() {
     ' "$JOURNAL_BUNDLE/claude-settings.json" > "$config/settings.json" || return 1
     jq --arg origin "$origin" '.mcpServers.journal.url |= sub("^__ORIGIN__"; $origin)' \
         "$JOURNAL_BUNDLE/claude-mcp.json" > "$config/journal-mcp.json" || return 1
-    write_claude_state "$config" && copy_claude_login "$config"
+    write_claude_state "$config"
 }
 
+# Claude keeps a login of its own for each folder it runs in, and renewing one ends the others. Its login folder is left
+# empty at each start, so every chat uses the login the user has on this computer and Claude renews that one for all.
 run_provider() {
     local config=$1 model=$2 effort=$3
     shift 3
@@ -37,8 +39,9 @@ run_provider() {
     # The journal's segment wrapper, which the rewritten shell lines run, is found on the driver's path.
     # Only the chat folder's settings load; the project's skills were copied into it. Its own instructions say who writes
     # in the chat, as Claude takes what only a hook tells for the word of a stranger.
-    run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" claude --setting-sources user \
-        --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" --effort "$effort" \
+    run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= \
+        claude --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
+        --effort "$effort" \
         --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
 }
 
@@ -50,8 +53,8 @@ run_turn() {
     shift 4
     [ "$#" -gt 0 ] || set -- --allowedTools 'mcp__journal Read Glob Grep'
     [ -z "$session" ] || set -- --resume "$session" "$@"
-    run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" claude --print --verbose \
-        --output-format stream-json \
+    run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= \
+        claude --print --verbose --output-format stream-json \
         --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
         --effort "$effort" --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
 }

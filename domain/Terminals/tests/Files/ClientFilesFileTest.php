@@ -95,6 +95,8 @@ final class ClientFilesFileTest extends EngineTestCase
 
         $this->assertContains('sonnet', $ran);
         $this->assertContains("config={$server}/chats/01kterminalchat", $ran);
+        $this->assertContains('login=', $ran);
+        $this->assertFileDoesNotExist("{$server}/chats/01kterminalchat/.credentials.json");
         $this->assertContains("folder={$project}", $ran);
         $this->assertDirectoryExists("{$server}/chats/01kterminalchat");
 
@@ -481,7 +483,7 @@ final class ClientFilesFileTest extends EngineTestCase
         File::copy(base_path('domain/Projects/resources/terminal/journal-command.sh'), "{$project}/.journal/journal");
         File::ensureDirectoryExists("{$home}/bin");
 
-        $driver = "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"folder=\$PWD\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/driver-ran\"\n";
+        $driver = "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"login=\${CLAUDE_SECURESTORAGE_CONFIG_DIR-of the chat}\" \"folder=\$PWD\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/driver-ran\"\n";
 
         foreach (['claude', 'codex'] as $command) {
             File::put("{$home}/bin/{$command}", $driver);
