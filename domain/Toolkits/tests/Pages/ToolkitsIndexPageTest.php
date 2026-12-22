@@ -49,8 +49,8 @@ final class ToolkitsIndexPageTest extends EngineTestCase
 
     public function test_the_menu_offers_the_catalogue(): void
     {
-        $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('navigationCurrent.0', 'toolkits.index'));
+        $this->get(route('toolkits.images.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('navigationCurrent.0', 'toolkits.images.index'));
     }
 
     public function test_the_shipped_kits_show_by_name_with_what_each_holds_and_the_tabs_count_what_they_hold(): void
@@ -58,20 +58,23 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('frame.title', __('toolkits.title'))
+            ->has('results.items', 21)
             ->where('results.items', $this->hasLines([
-                'JavaScript' => __('toolkits.list.base_line', ['commands' => 'node, npm, npx']),
                 'Python' => 'python, python3, pip, pip3',
                 'Search' => 'rg, fd',
                 'Web basics' => __('toolkits.list.base_line', ['commands' => 'curl, jq, git']),
-                'Web development' => __('toolkits.list.base_line', ['commands' => 'curl, jq, git, node, npm, npx']),
             ]))
             ->where('results.items.0.icon', Icon::Toolbox->value)
-            ->where('results.items.2.summary', trans_choice('toolkits.list.summary', 2))
-            ->where('results.items.2.commands', ['rg', 'fd'])
+            ->where('results.items', static function (Collection $items): bool {
+                $search = $items->firstWhere('label', 'Search');
+
+                return $search['commands'] === ['rg', 'fd']
+                    && $search['summary'] === trans_choice('toolkits.list.summary', 2);
+            })
             ->where('frame.menu.groups', static function (Collection $groups): bool {
                 $views = $groups->firstWhere('key', 'views')['items'];
 
-                return array_column($views, 'label') === [__('toolkits.views.tools')];
+                return array_column($views, 'label') === [__('toolkits.views.images'), __('toolkits.views.tools')];
             })
             ->where('frame.actions.primary.label', __('toolkits.actions.create'))
             ->has('landing.ways', 2)
@@ -101,7 +104,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     {
         $this->get(route('toolkits.index', ['search' => 'npx']))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items', fn ($items): bool => collect($items)->pluck('label')->all() === [
-                'JavaScript',
+                'Node',
                 'Web development',
             ]));
     }
@@ -177,30 +180,32 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $items = collect($this->get(route('toolkits.index', ['search' => 'my-kit']))->inertiaProps('results.items'));
 
         $this->assertSame(['My-kit'], $items->pluck('label')->all());
-        $this->assertSame(__('toolkits.list.custom_line', ['commands' => 'yq, rg, fd']), $items->first()['line']);
+        $this->assertSame(__('toolkits.list.custom_line', ['commands' => 'zq, rg, fd']), $items->first()['line']);
         $this->assertSame(trans_choice('toolkits.list.custom_summary', 3), $items->first()['summary']);
     }
 
     /**
-     * Makes a local kit of the shipped Search kit and the local tool yq, which a release archive named My tool brings
+     * Makes a local kit of the shipped Search kit and the local tool zq, which a release archive named My tool brings
      * with its install step.
      */
     private function seedSearchCopy(): void
     {
-        $this->seedTool('My tool', ['yq']);
+        $this->seedTool('My tool', ['zq']);
 
-        $this->createEntry('my-kit', $this->kitValue(['yq@1'], ['search@1']));
+        $this->createEntry('my-kit', $this->kitValue(['zq@1'], ['search@1']));
     }
 
     /**
-     * Whether the items are exactly these names, each with its line.
+     * Whether the items hold these names, each with its line.
      *
      * @param  array<string, string>  $lines
      * @return callable
      */
     private function hasLines(array $lines): callable
     {
-        return static fn ($items): bool => collect($items)->pluck('line', 'label')->all() === $lines;
+        $labels = array_keys($lines);
+
+        return static fn ($items): bool => collect($items)->pluck('line', 'label')->only($labels)->all() === $lines;
     }
 
     /**

@@ -20,6 +20,14 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to build an image without toolkits.
+     */
+    public static function emptyImage(): self
+    {
+        return new self('toolkit.empty_image', __('toolkits.refused.empty_image'));
+    }
+
+    /**
      * Refuses a change to an archived entry.
      */
     public static function archived(): self

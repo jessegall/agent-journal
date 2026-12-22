@@ -13,9 +13,12 @@ use App\Engine\Domains\NavigationSection;
 use App\Enums\Icon;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
+use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
+use Domain\Toolkits\Commands\CreateCustomTool\CreateCustomToolCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
+use Domain\Toolkits\Commands\CreateToolkitImage\CreateToolkitImageCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\RecordArchiveFindings\RecordArchiveFindingsCommand;
@@ -25,6 +28,9 @@ use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
+use Domain\Toolkits\Commands\UpdateToolkitImage\UpdateToolkitImageCommand;
+use Domain\Toolkits\Http\Pages\ImageShowPage;
+use Domain\Toolkits\Http\Pages\ImagesIndexPage;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Http\Pages\ToolShowPage;
@@ -61,6 +67,10 @@ use Override;
         RetryToolkitBuildCommand::class,
         RequestToolkitBuildCommand::class,
         RecordToolkitAttemptCommand::class,
+        CreateToolkitImageCommand::class,
+        UpdateToolkitImageCommand::class,
+        BuildToolkitImageCommand::class,
+        CreateCustomToolCommand::class,
     ],
     tools: [
         IndexToolkitsTool::class,
@@ -70,7 +80,14 @@ use Override;
         ArchiveToolkitTool::class,
         RetryToolkitBuildTool::class,
     ],
-    pages: [ToolkitsIndexPage::class, ToolsPage::class, ToolShowPage::class, ToolkitEntryShowPage::class],
+    pages: [
+        ImagesIndexPage::class,
+        ImageShowPage::class,
+        ToolkitsIndexPage::class,
+        ToolsPage::class,
+        ToolShowPage::class,
+        ToolkitEntryShowPage::class,
+    ],
     extensions: [
         RunningToolkitWork::class,
         ToolkitImageSource::class,
@@ -151,7 +168,7 @@ final readonly class ToolkitsDomain implements Domain
     {
         return Navigation::of(
             new NavigationItem(
-                'toolkits.index',
+                'toolkits.images.index',
                 __('toolkits.title'),
                 Icon::Toolbox,
                 section: NavigationSection::Knowledge,

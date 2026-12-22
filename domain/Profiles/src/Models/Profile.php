@@ -58,7 +58,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -85,10 +84,10 @@ use Override;
  * @property ClearableOption<string> $text_actor_id
  * @property string $effort
  * @property list<string> $excluded_instructions
+ * @property ClearableOption<string> $toolkit_image_id
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
  * @property-read Models\Actor|null $textActor
- * @property-read ToolkitSelection|null $toolkitSelection
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -105,6 +104,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> offered()
+ * @method static \App\Engine\Domains\ModelQuery<static> orderedByName()
+ * @method static \App\Engine\Domains\ModelQuery<static> pickingImage(string $imageId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
@@ -172,6 +173,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
             'access' => ProfileAccessData::class,
             'requirements' => DataCollection::asCast(ProfileRequirementData::class),
             'excluded_instructions' => 'array',
+            'toolkit_image_id' => ClearableOption::class,
         ];
     }
 
@@ -271,7 +273,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     {
         $this->assertOffered();
         $this->assertNotShipped();
-        $this->fillFromData($data);
+        $this->fillFromData($data, self::columnValueOf(...));
         $this->saveWhenValid();
         $this->raise(new ProfileUpdated($this->id, $this->number));
     }
@@ -361,16 +363,6 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     public function agents(): HasMany
     {
         return $this->hasMany(AgentProfile::class);
-    }
-
-    /**
-     * The toolkits chosen for the profile's image.
-     *
-     * @return HasOne<ToolkitSelection, $this>
-     */
-    public function toolkitSelection(): HasOne
-    {
-        return $this->hasOne(ToolkitSelection::class);
     }
 
     /**
@@ -568,6 +560,15 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     // ----------[ Internals ]----------
 
     /**
+     * The value a column of a change takes: a blank image leaves the profile on the bare agent image; none for every
+     * other value, which is taken as given.
+     */
+    private static function columnValueOf(mixed $value, string $property): mixed
+    {
+        return $property === 'toolkitImageId' ? Option::fromValue($value) : null;
+    }
+
+    /**
      * Saves the profile once its values are valid together, with the default effort of its driver when it has none.
      */
     private function saveWhenValid(): void
@@ -623,6 +624,29 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     protected function offered(Builder $query): void
     {
         $query->whereNull('key');
+    }
+
+    /**
+     * Limits the profiles to those whose agents start on the image.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $imageId
+     */
+    #[Scope]
+    protected function pickingImage(Builder $query, string $imageId): void
+    {
+        $query->where('toolkit_image_id', $imageId);
+    }
+
+    /**
+     * Orders the profiles by name.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function orderedByName(Builder $query): void
+    {
+        $query->orderBy('name')->orderBy('id');
     }
 
     /**

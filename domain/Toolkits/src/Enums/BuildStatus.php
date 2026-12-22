@@ -24,6 +24,14 @@ enum BuildStatus: string
     case Interrupted = 'interrupted';
 
     /**
+     * Whether a build of the status made an image agents can start on.
+     */
+    public function isUsable(): bool
+    {
+        return $this->isOneOf(self::Ready, self::Partial);
+    }
+
+    /**
      * What an image of the status is called on a screen.
      */
     public function label(): string

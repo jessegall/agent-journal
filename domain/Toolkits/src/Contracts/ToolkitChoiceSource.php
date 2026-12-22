@@ -7,47 +7,32 @@ namespace Domain\Toolkits\Contracts;
 use App\Engine\Options\Option;
 
 /**
- * What another domain has chosen of the catalogue for its records: so a toolkit in use is not archived, its page shows
- * where it is, an agent starts on the image of its toolkits and an image in use is kept.
+ * Which image another domain's records picked: so an agent starts on the image its record picked, an image's page shows
+ * who uses it, and its Build runs on the drivers they run on.
  */
 interface ToolkitChoiceSource
 {
     /**
-     * How many of the domain's records use each of the entries, by key; an entry none uses counts 0.
-     *
-     * @param  list<string>  $keys
-     * @return array<string, int>
-     */
-    public function countsOf(array $keys): array;
-
-    /**
-     * The names of the first records that use the entry, at most the limit.
-     *
-     * @param  string  $key
-     * @param  int  $limit
-     * @return list<string>
-     */
-    public function usersOf(string $key, int $limit): array;
-
-    /**
-     * Every record with an image of toolkits, by name.
-     *
-     * @return list<ToolkitHolder>
-     */
-    public function holders(): array;
-
-    /**
-     * The toolkits the actor's record has applied, each as key@version; none for an actor without toolkits.
+     * The id of the image the actor's record picked; none for an actor whose record picked no image.
      *
      * @param  string  $actorId
-     * @return Option<list<string>>
+     * @return Option<string>
      */
-    public function pinsOfActor(string $actorId): Option;
+    public function imageOfActor(string $actorId): Option;
 
     /**
-     * The digests of the toolkits every record has applied now, the builds that are in use.
+     * The names of the records that picked the image, by name.
      *
+     * @param  string  $imageId
      * @return list<string>
      */
-    public function appliedDigests(): array;
+    public function usersOfImage(string $imageId): array;
+
+    /**
+     * The keys of the drivers the records that picked the image run on.
+     *
+     * @param  string  $imageId
+     * @return list<string>
+     */
+    public function driversOfImage(string $imageId): array;
 }

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
+use Domain\Toolkits\Catalog\ToolkitDigest;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Enums\EntryType;
+use Domain\Toolkits\Enums\StepSource;
 
 /**
  * One entry of the catalogue a release ships: its key, its name and its definition, whose pins name entries of the
@@ -69,6 +71,22 @@ final class ShippedEntry extends JournalDto
     public function recipeDigest(): string
     {
         return (string) $this->definition->value['recipeDigest'];
+    }
+
+    /**
+     * Whether the entry is an install step of Dockerfile lines, whose recipe stands in its own inputs.
+     */
+    public function runsLines(): bool
+    {
+        return $this->hasType(EntryType::Step) && $this->definition->stepSource()->is(StepSource::Lines);
+    }
+
+    /**
+     * Whether an install step of Dockerfile lines names the digest of its own inputs.
+     */
+    public function holdsLinesDigest(): bool
+    {
+        return ToolkitDigest::of($this->definition->value['inputs']) === $this->recipeDigest();
     }
 
     /**

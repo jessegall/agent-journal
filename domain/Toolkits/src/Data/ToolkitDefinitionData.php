@@ -9,18 +9,21 @@ use Domain\Toolkits\Contracts\EntryDefinition;
 use Domain\Toolkits\Dto\EntryCopy;
 use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Enums\EntryType;
+use Domain\Toolkits\Enums\ToolkitGroup;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
- * What a kit holds: the tools it offers and the kits it includes, each pinned at a version.
+ * What a kit holds: the tools it offers and the kits it includes, each pinned at a version, and the group the catalogue
+ * shows it in.
  */
 final class ToolkitDefinitionData extends JournalData implements EntryDefinition
 {
     /**
      * @param  list<EntryReferenceData>  $tools
      * @param  list<EntryReferenceData>  $includes
+     * @param  ToolkitGroup  $group
      */
     public function __construct(
         #[Present]
@@ -29,6 +32,7 @@ final class ToolkitDefinitionData extends JournalData implements EntryDefinition
         #[Present]
         #[DataCollectionOf(EntryReferenceData::class)]
         public readonly array $includes,
+        public readonly ToolkitGroup $group = ToolkitGroup::Custom,
     ) {}
 
     #[Override]

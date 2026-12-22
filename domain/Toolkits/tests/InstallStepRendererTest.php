@@ -41,6 +41,7 @@ final class InstallStepRendererTest extends EngineTestCase
             ->provider('claude')
             ->platform('linux/arm64')
             ->steps([])
+            ->lineSteps([])
             ->exports([])
             ->programs([])
             ->baseCommands([])

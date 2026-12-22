@@ -1,0 +1,329 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Models;
+
+use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Records\Attributes\ReloadSignal;
+use App\Enums\Icon;
+use App\Http\Data\ListPageItemData;
+use App\Http\Pages\Contracts\ListedRecord;
+use Domain\Toolkits\Data\CreateToolkitImageData;
+use Domain\Toolkits\Data\ToolkitManifestData;
+use Domain\Toolkits\Data\UpdateToolkitImageData;
+use Domain\Toolkits\Enums\BuildStatus;
+use Domain\Toolkits\Enums\ImageStatus;
+use Domain\Toolkits\Events\ToolkitBuildEvent;
+use Domain\Toolkits\Events\ToolkitImageCreated;
+use Domain\Toolkits\Events\ToolkitImageEvent;
+use Domain\Toolkits\Events\ToolkitImageUpdated;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Resources\ToolkitImageResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * An image: a named set of toolkits agents start on. Its toolkits change at once and build only when Build is pressed;
+ * agents keep the toolkits of its last good build while a newer one builds or after one fails.
+ *
+ * @implements ApiRecordProvider<ToolkitImageResource>
+ *
+ * @property string $id
+ * @property string $name
+ * @property list<string> $toolkits
+ * @property ImageStatus $status
+ * @property int $version
+ * @property list<string> $build_pins
+ * @property ClearableOption<string> $build_digest
+ * @property list<string> $live_pins
+ * @property list<string> $live_keys
+ * @property ClearableOption<string> $live_digest
+ * @property ClearableOption<string> $built_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> awaitingSelection(string $selectionDigest)
+ * @method static \App\Engine\Domains\ModelQuery<static> live()
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> orderedByName()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> usingAnyKey(list<string> $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> usingKey(string $key)
+ *
+ * @mixin \Eloquent
+ */
+#[Table('toolkit_images')]
+#[ReloadSignal(ToolkitImageEvent::class, ToolkitBuildEvent::class)]
+final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedRecord
+{
+    /**
+     * @var array<string, int|string>
+     */
+    protected $attributes = [
+        'toolkits' => '[]',
+        'status' => 'not_built',
+        'version' => 0,
+        'build_pins' => '[]',
+        'live_pins' => '[]',
+        'live_keys' => '[]',
+    ];
+
+    /**
+     * @column toolkits list<string>
+     * @column status \Domain\Toolkits\Enums\ImageStatus
+     * @column build_pins list<string>
+     * @column build_digest \App\Engine\Options\ClearableOption<string>
+     * @column live_pins list<string>
+     * @column live_keys list<string>
+     * @column live_digest \App\Engine\Options\ClearableOption<string>
+     * @column built_at \App\Engine\Options\ClearableOption<string>
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'toolkits' => 'array',
+            'status' => ImageStatus::class,
+            'version' => 'integer',
+            'build_pins' => 'array',
+            'build_digest' => ClearableOption::class,
+            'live_pins' => 'array',
+            'live_keys' => 'array',
+            'live_digest' => ClearableOption::class,
+            'built_at' => ClearableOption::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The image, not built yet.
+     */
+    public static function create(CreateToolkitImageData $data): self
+    {
+        $image = new self();
+
+        $image->fillFromData($data);
+        $image->save();
+
+        $image->raise(new ToolkitImageCreated($image->id));
+
+        return $image;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Renames the image or changes its toolkits, which build only when Build is pressed.
+     */
+    public function updateWith(UpdateToolkitImageData $data): void
+    {
+        $this->fillFromData($data);
+
+        $this->changed();
+    }
+
+    /**
+     * Starts the build of the image's toolkits as the manifest freezes them; refused for an image without toolkits.
+     *
+     * @throws ToolkitRefused
+     */
+    public function startBuild(ToolkitManifestData $manifest): void
+    {
+        $this->assertBuildable();
+
+        $this->build_pins = $manifest->pins();
+        $this->build_digest = $manifest->digest;
+        $this->status = ImageStatus::Building;
+
+        $this->changed();
+    }
+
+    /**
+     * Takes the end of a build of the selection the image waits for: a usable one becomes what agents start on, a
+     * failed one leaves the last good build in use; one that has not ended changes nothing.
+     *
+     * @param  BuildStatus  $outcome
+     * @param  list<string>  $keys  every key the built manifest reaches
+     */
+    public function takeBuildOutcome(BuildStatus $outcome, array $keys): void
+    {
+        if ($outcome->isUsable()) {
+            $this->live_pins = $this->build_pins;
+            $this->live_keys = $keys;
+            $this->live_digest = $this->build_digest;
+            $this->built_at = now();
+            $this->status = ImageStatus::Ready;
+
+            $this->changed();
+        }
+
+        if ($outcome->is(BuildStatus::Failed)) {
+            $this->status = ImageStatus::Failed;
+
+            $this->changed();
+        }
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the image's toolkits differ from those of its last Build.
+     */
+    public function isChanged(): bool
+    {
+        return $this->toolkits !== $this->builtKeys();
+    }
+
+    /**
+     * Whether agents of the image start on a build of its toolkits rather than on the bare agent image.
+     */
+    public function isLive(): bool
+    {
+        return $this->live_digest->isDefined();
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The keys of the toolkits of the last Build, in its order.
+     *
+     * @return list<string>
+     */
+    public function builtKeys(): array
+    {
+        return array_map(static fn (string $pin): string => explode('@', $pin)[0], $this->build_pins);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toListItem(): ListPageItemData
+    {
+        $count = count($this->toolkits);
+        $line = trans_choice('toolkits.images_page.line', $count, ['state' => $this->status->label()]);
+
+        return ListPageItemData::from([
+            'key' => $this->id,
+            'label' => $this->name,
+            'line' => $line,
+            'icon' => Icon::Layers,
+            'href' => route('toolkits.images.show', $this->id),
+        ]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ToolkitImageResource
+    {
+        return ToolkitImageResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a build of an image without toolkits.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertBuildable(): void
+    {
+        if ($this->toolkits === []) {
+            throw ToolkitRefused::emptyImage();
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Saves the change a version further, and says so.
+     */
+    private function changed(): void
+    {
+        $this->version++;
+
+        $this->save();
+
+        $this->raise(new ToolkitImageUpdated($this->id, $this->version, $this->status));
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the images to those whose last Build is of the selection and has not become ready yet.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $selectionDigest
+     */
+    #[Scope]
+    protected function awaitingSelection(Builder $query, string $selectionDigest): void
+    {
+        $waiting = [ImageStatus::Building, ImageStatus::Failed];
+
+        $query->where('build_digest', $selectionDigest)->whereIn('status', $waiting);
+    }
+
+    /**
+     * Limits the images to those that hold the key among their toolkits or in their last good build.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $key
+     */
+    #[Scope]
+    protected function usingKey(Builder $query, string $key): void
+    {
+        $query->where(static function (Builder $users) use ($key): void {
+            $users->whereJsonContains('toolkits', $key)->orWhereJsonContains('live_keys', $key);
+        });
+    }
+
+    /**
+     * Limits the images to those that hold any of the keys among their toolkits or in their last good build.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function usingAnyKey(Builder $query, array $keys): void
+    {
+        $query->where(static function (Builder $users) use ($keys): void {
+            foreach ($keys as $key) {
+                $users->orWhereJsonContains('toolkits', $key)->orWhereJsonContains('live_keys', $key);
+            }
+        });
+    }
+
+    /**
+     * Limits the images to those with a good build agents start on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function live(Builder $query): void
+    {
+        $query->whereNotNull('live_digest');
+    }
+
+    /**
+     * Orders the images by name.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function orderedByName(Builder $query): void
+    {
+        $query->orderBy('name')->orderBy('id');
+    }
+}

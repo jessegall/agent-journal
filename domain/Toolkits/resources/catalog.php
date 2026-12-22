@@ -76,6 +76,7 @@ return [
                     ],
                 ],
                 'includes' => [],
+                'group' => 'build',
             ],
         ],
     ],
@@ -155,6 +156,7 @@ return [
                     ],
                 ],
                 'includes' => [],
+                'group' => 'languages',
             ],
         ],
     ],
@@ -280,6 +282,673 @@ return [
         ],
     ],
     [
+        'key' => 'php-install',
+        'name' => 'PHP',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '656277eba3e15b9d25b0ebce4adc2196cc66d7f68628b574fb22bb70f9dfa659',
+                'inputs' => [
+                    'lines' => "RUN apt-get update \\\n"
+                        . " && apt-get install -y --no-install-recommends php-cli php-mbstring php-xml"
+                        . " php-curl php-zip unzip \\\n"
+                        . " && rm -rf /var/lib/apt/lists/*",
+                    'exports' => ['php' => 'php'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'php',
+        'name' => 'php',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'php-install',
+                    'version' => 1,
+                ],
+                'programs' => ['php' => 'php'],
+                'arguments' => ['--version'],
+                'group' => 'PHP',
+            ],
+        ],
+    ],
+    [
+        'key' => 'composer-install',
+        'name' => 'Composer',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => 'dca97eb500e54874d791bcb5878caf70a145b3a3cc848fabaa436fd6bd650565',
+                'inputs' => [
+                    'lines' => "COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer",
+                    'exports' => ['composer' => 'composer'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'composer',
+        'name' => 'composer',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'composer-install',
+                    'version' => 1,
+                ],
+                'programs' => ['composer' => 'composer'],
+                'arguments' => ['--version'],
+                'group' => 'PHP',
+            ],
+        ],
+    ],
+    [
+        'key' => 'pnpm-install',
+        'name' => 'pnpm',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '599d10209d3224af0d952f04ad68eef196e027f500e327fa3480222950daff27',
+                'inputs' => [
+                    'lines' => "RUN npm install -g pnpm@10",
+                    'exports' => ['pnpm' => 'pnpm'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'pnpm',
+        'name' => 'pnpm',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'pnpm-install',
+                    'version' => 1,
+                ],
+                'programs' => ['pnpm' => 'pnpm'],
+                'arguments' => ['--version'],
+                'group' => 'Node',
+            ],
+        ],
+    ],
+    [
+        'key' => 'go-install',
+        'name' => 'Go',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '12d25b8a40f1a9af75ef5c4198fa8cd887696a4ed3c49a5824a1980e8e091280',
+                'inputs' => [
+                    'lines' => "COPY --from=golang:1.25 /usr/local/go /usr/local/go\n"
+                        . "ENV PATH=\$PATH:/usr/local/go/bin",
+                    'exports' => ['go' => 'go'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'go',
+        'name' => 'go',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'go-install',
+                    'version' => 1,
+                ],
+                'programs' => ['go' => 'go'],
+                'arguments' => ['version'],
+                'group' => 'Go',
+            ],
+        ],
+    ],
+    [
+        'key' => 'rust-install',
+        'name' => 'Rust',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => 'd4731456d9478008a6689b2df8928ed4f824d51e71916826986e3804bdd3afc4',
+                'inputs' => [
+                    'lines' => "ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo"
+                        . " PATH=\$PATH:/usr/local/cargo/bin\n"
+                        . "RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile"
+                        . " minimal \\\n"
+                        . " && chmod -R a+w /usr/local/rustup /usr/local/cargo",
+                    'exports' => [
+                        'cargo' => 'cargo',
+                        'rustc' => 'rustc',
+                    ],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'cargo',
+        'name' => 'cargo',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'rust-install',
+                    'version' => 1,
+                ],
+                'programs' => [
+                    'cargo' => 'cargo',
+                    'rustc' => 'rustc',
+                ],
+                'arguments' => ['--version'],
+                'group' => 'Rust',
+            ],
+        ],
+    ],
+    [
+        'key' => 'postgres-client-install',
+        'name' => 'Postgres client',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '3a9759e4d4d1e928f969449c2af312993a292ac1bdb7cae15a62e88cc61abac7',
+                'inputs' => [
+                    'lines' => "RUN apt-get update \\\n"
+                        . " && apt-get install -y --no-install-recommends postgresql-client \\\n"
+                        . " && rm -rf /var/lib/apt/lists/*",
+                    'exports' => [
+                        'psql' => 'psql',
+                        'pg_restore' => 'pg_restore',
+                    ],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'psql',
+        'name' => 'psql',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'postgres-client-install',
+                    'version' => 1,
+                ],
+                'programs' => ['psql' => 'psql'],
+                'arguments' => ['--version'],
+                'group' => 'Postgres',
+            ],
+        ],
+    ],
+    [
+        'key' => 'pg_restore',
+        'name' => 'pg_restore',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'postgres-client-install',
+                    'version' => 1,
+                ],
+                'programs' => ['pg_restore' => 'pg_restore'],
+                'arguments' => ['--version'],
+                'group' => 'Postgres',
+            ],
+        ],
+    ],
+    [
+        'key' => 'mysql-client-install',
+        'name' => 'MySQL client',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => 'fd96f5843d88b754e452e2e13561447ffb801b374681cd7d0ea961033c154712',
+                'inputs' => [
+                    'lines' => "RUN apt-get update \\\n"
+                        . " && apt-get install -y --no-install-recommends default-mysql-client \\\n"
+                        . " && rm -rf /var/lib/apt/lists/*",
+                    'exports' => ['mysql' => 'mysql'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'mysql',
+        'name' => 'mysql',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'mysql-client-install',
+                    'version' => 1,
+                ],
+                'programs' => ['mysql' => 'mysql'],
+                'arguments' => ['--version'],
+                'group' => 'MySQL',
+            ],
+        ],
+    ],
+    [
+        'key' => 'redis-client-install',
+        'name' => 'Redis client',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '5e8fb1aed7555f252898a40907496f88c1a2f31b6258b2dee236c5c868b71f73',
+                'inputs' => [
+                    'lines' => "RUN apt-get update \\\n"
+                        . " && apt-get install -y --no-install-recommends redis-tools \\\n"
+                        . " && rm -rf /var/lib/apt/lists/*",
+                    'exports' => ['redis-cli' => 'redis-cli'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'redis-cli',
+        'name' => 'redis-cli',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'redis-client-install',
+                    'version' => 1,
+                ],
+                'programs' => ['redis-cli' => 'redis-cli'],
+                'arguments' => ['--version'],
+                'group' => 'Redis',
+            ],
+        ],
+    ],
+    [
+        'key' => 'aws-install',
+        'name' => 'AWS CLI',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => 'f61c4db22798aa4b75ddf9576ef3926ce8d5fb20e02e97f0ece2c620c2b2831a',
+                'inputs' => [
+                    'lines' => "RUN apt-get update && apt-get install -y --no-install-recommends unzip \\\n"
+                        . " && curl -fsSL \"https://awscli.amazonaws.com/awscli-exe-linux-\$(uname -m).zip\""
+                        . " -o /tmp/aws.zip \\\n"
+                        . " && unzip -q /tmp/aws.zip -d /tmp && /tmp/aws/install \\\n"
+                        . " && rm -rf /tmp/aws /tmp/aws.zip /var/lib/apt/lists/*",
+                    'exports' => ['aws' => 'aws'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'aws',
+        'name' => 'aws',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'aws-install',
+                    'version' => 1,
+                ],
+                'programs' => ['aws' => 'aws'],
+                'arguments' => ['--version'],
+                'group' => 'AWS',
+            ],
+        ],
+    ],
+    [
+        'key' => 'gcloud-install',
+        'name' => 'Google Cloud CLI',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '89d41bcc59cd9b2a2068fc68a585a8ce6666adf9035831641898aa0c95549605',
+                'inputs' => [
+                    'lines' => "RUN apt-get update && apt-get install -y --no-install-recommends gnupg \\\n"
+                        . " && curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg"
+                        . " --dearmor -o /usr/share/keyrings/google-cloud.gpg \\\n"
+                        . " && echo \"deb [signed-by=/usr/share/keyrings/google-cloud.gpg]"
+                        . " https://packages.cloud.google.com/apt cloud-sdk main\" >"
+                        . " /etc/apt/sources.list.d/google-cloud.list \\\n"
+                        . " && apt-get update && apt-get install -y --no-install-recommends"
+                        . " google-cloud-cli \\\n"
+                        . " && rm -rf /var/lib/apt/lists/*",
+                    'exports' => ['gcloud' => 'gcloud'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'gcloud',
+        'name' => 'gcloud',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'gcloud-install',
+                    'version' => 1,
+                ],
+                'programs' => ['gcloud' => 'gcloud'],
+                'arguments' => ['--version'],
+                'group' => 'Google Cloud',
+            ],
+        ],
+    ],
+    [
+        'key' => 'az-install',
+        'name' => 'Azure CLI',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '5e6a7d2f0f82d8ab64e4fa87a27bd53a5ea6e47525fea27d73f74eddfb47dd76',
+                'inputs' => [
+                    'lines' => "RUN curl -fsSL https://aka.ms/InstallAzureCLIDeb | bash \\\n"
+                        . " && rm -rf /var/lib/apt/lists/*",
+                    'exports' => ['az' => 'az'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'az',
+        'name' => 'az',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'az-install',
+                    'version' => 1,
+                ],
+                'programs' => ['az' => 'az'],
+                'arguments' => ['--version'],
+                'group' => 'Azure',
+            ],
+        ],
+    ],
+    [
+        'key' => 'gh-install',
+        'name' => 'GitHub CLI',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '67454c6ad44da5de5b4f38a0fa8fbc324749d6b110772b8ab8868092fe448493',
+                'inputs' => [
+                    'lines' => "RUN apt-get update && apt-get install -y --no-install-recommends gnupg \\\n"
+                        . " && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg |"
+                        . " gpg --dearmor -o /usr/share/keyrings/github-cli.gpg \\\n"
+                        . " && echo \"deb [signed-by=/usr/share/keyrings/github-cli.gpg]"
+                        . " https://cli.github.com/packages stable main\" >"
+                        . " /etc/apt/sources.list.d/github-cli.list \\\n"
+                        . " && apt-get update && apt-get install -y --no-install-recommends gh \\\n"
+                        . " && rm -rf /var/lib/apt/lists/*",
+                    'exports' => ['gh' => 'gh'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'gh',
+        'name' => 'gh',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'gh-install',
+                    'version' => 1,
+                ],
+                'programs' => ['gh' => 'gh'],
+                'arguments' => ['--version'],
+                'group' => 'GitHub',
+            ],
+        ],
+    ],
+    [
+        'key' => 'terraform-install',
+        'name' => 'Terraform',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '45c01fc7efcc3c92ca042cdd396b0373da885be8fc7e7b312295348c5e3e18e3',
+                'inputs' => [
+                    'lines' => "RUN apt-get update && apt-get install -y --no-install-recommends gnupg \\\n"
+                        . " && curl -fsSL https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o"
+                        . " /usr/share/keyrings/hashicorp.gpg \\\n"
+                        . " && echo \"deb [signed-by=/usr/share/keyrings/hashicorp.gpg]"
+                        . " https://apt.releases.hashicorp.com \$(. /etc/os-release && echo"
+                        . " \$VERSION_CODENAME) main\" > /etc/apt/sources.list.d/hashicorp.list \\\n"
+                        . " && apt-get update && apt-get install -y --no-install-recommends terraform \\\n"
+                        . " && rm -rf /var/lib/apt/lists/*",
+                    'exports' => ['terraform' => 'terraform'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'terraform',
+        'name' => 'terraform',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'terraform-install',
+                    'version' => 1,
+                ],
+                'programs' => ['terraform' => 'terraform'],
+                'arguments' => ['version'],
+                'group' => 'Terraform',
+            ],
+        ],
+    ],
+    [
+        'key' => 'yq-install',
+        'name' => 'yq',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => 'd3baa199efc07b210862b39fcdb1c83d8d335ddde203f325141218e99097f49c',
+                'inputs' => [
+                    'lines' => "RUN curl -fsSL"
+                        . " \"https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_\$(dpkg"
+                        . " --print-architecture)\" \\\n"
+                        . " -o /usr/local/bin/yq && chmod 0755 /usr/local/bin/yq",
+                    'exports' => ['yq' => 'yq'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'yq',
+        'name' => 'yq',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'yq-install',
+                    'version' => 1,
+                ],
+                'programs' => ['yq' => 'yq'],
+                'arguments' => ['--version'],
+                'group' => 'JSON and YAML',
+            ],
+        ],
+    ],
+    [
+        'key' => 'git-lfs-install',
+        'name' => 'Git LFS',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '06a3d6733311efbf40603f650072ba55d745770b887416773b5021c203ee0bdb',
+                'inputs' => [
+                    'lines' => "RUN apt-get update \\\n"
+                        . " && apt-get install -y --no-install-recommends git-lfs \\\n"
+                        . " && rm -rf /var/lib/apt/lists/*",
+                    'exports' => ['git-lfs' => 'git-lfs'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'git-lfs',
+        'name' => 'git-lfs',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'git-lfs-install',
+                    'version' => 1,
+                ],
+                'programs' => ['git-lfs' => 'git-lfs'],
+                'arguments' => ['version'],
+                'group' => 'Git',
+            ],
+        ],
+    ],
+    [
+        'key' => 'kubectl-install',
+        'name' => 'kubectl',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '2e6b306167519f4541911d060ebd55fe60bc5d05686dd8f70a4e8d2313f0b785',
+                'inputs' => [
+                    'lines' => "RUN curl -fsSL \"https://dl.k8s.io/release/v1.31.0/bin/linux/\$(dpkg"
+                        . " --print-architecture)/kubectl\" \\\n"
+                        . " -o /usr/local/bin/kubectl && chmod 0755 /usr/local/bin/kubectl",
+                    'exports' => ['kubectl' => 'kubectl'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'kubectl',
+        'name' => 'kubectl',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'kubectl-install',
+                    'version' => 1,
+                ],
+                'programs' => ['kubectl' => 'kubectl'],
+                'arguments' => ['version', '--client'],
+                'group' => 'Kubernetes',
+            ],
+        ],
+    ],
+    [
+        'key' => 'helm-install',
+        'name' => 'Helm',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '187c5d902a07dc54a18ab41bc9c66612ddf99f0ac904bf537ae63f6db27cf9f4',
+                'inputs' => [
+                    'lines' => "RUN curl -fsSL"
+                        . " https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash",
+                    'exports' => ['helm' => 'helm'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'helm',
+        'name' => 'helm',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'helm-install',
+                    'version' => 1,
+                ],
+                'programs' => ['helm' => 'helm'],
+                'arguments' => ['version'],
+                'group' => 'Kubernetes',
+            ],
+        ],
+    ],
+    [
+        'key' => 'make',
+        'name' => 'make',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'agent-base',
+                    'version' => 1,
+                ],
+                'programs' => ['make' => 'make'],
+                'arguments' => ['--version'],
+                'group' => 'Build',
+            ],
+        ],
+    ],
+    [
+        'key' => 'docker',
+        'name' => 'docker',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'agent-base',
+                    'version' => 1,
+                ],
+                'programs' => ['docker' => 'docker'],
+                'arguments' => ['--version'],
+                'group' => 'Containers',
+            ],
+        ],
+    ],
+    [
         'key' => 'web-basics',
         'name' => 'Web basics',
         'definition' => [
@@ -300,12 +969,13 @@ return [
                     ],
                 ],
                 'includes' => [],
+                'group' => 'build',
             ],
         ],
     ],
     [
         'key' => 'javascript',
-        'name' => 'JavaScript',
+        'name' => 'Node',
         'definition' => [
             'type' => 'toolkit',
             'value' => [
@@ -322,8 +992,13 @@ return [
                         'key' => 'npx',
                         'version' => 1,
                     ],
+                    [
+                        'key' => 'pnpm',
+                        'version' => 1,
+                    ],
                 ],
                 'includes' => [],
+                'group' => 'languages',
             ],
         ],
     ],
@@ -344,6 +1019,295 @@ return [
                         'version' => 1,
                     ],
                 ],
+                'group' => 'languages',
+            ],
+        ],
+    ],
+    [
+        'key' => 'php-toolkit',
+        'name' => 'PHP',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'php',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'composer',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'languages',
+            ],
+        ],
+    ],
+    [
+        'key' => 'go-toolkit',
+        'name' => 'Go',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'go',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'languages',
+            ],
+        ],
+    ],
+    [
+        'key' => 'rust-toolkit',
+        'name' => 'Rust',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'cargo',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'languages',
+            ],
+        ],
+    ],
+    [
+        'key' => 'postgres-client',
+        'name' => 'Postgres client',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'psql',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'pg_restore',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'databases',
+            ],
+        ],
+    ],
+    [
+        'key' => 'mysql-client',
+        'name' => 'MySQL client',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'mysql',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'databases',
+            ],
+        ],
+    ],
+    [
+        'key' => 'redis-client',
+        'name' => 'Redis client',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'redis-cli',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'databases',
+            ],
+        ],
+    ],
+    [
+        'key' => 'aws-toolkit',
+        'name' => 'AWS',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'aws',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'cloud',
+            ],
+        ],
+    ],
+    [
+        'key' => 'google-cloud',
+        'name' => 'Google Cloud',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'gcloud',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'cloud',
+            ],
+        ],
+    ],
+    [
+        'key' => 'azure',
+        'name' => 'Azure',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'az',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'cloud',
+            ],
+        ],
+    ],
+    [
+        'key' => 'github',
+        'name' => 'GitHub',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'gh',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'cloud',
+            ],
+        ],
+    ],
+    [
+        'key' => 'terraform-toolkit',
+        'name' => 'Terraform',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'terraform',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'cloud',
+            ],
+        ],
+    ],
+    [
+        'key' => 'make-toolkit',
+        'name' => 'Make',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'make',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'build',
+            ],
+        ],
+    ],
+    [
+        'key' => 'json-and-yaml',
+        'name' => 'JSON and YAML',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'jq',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'yq',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'build',
+            ],
+        ],
+    ],
+    [
+        'key' => 'git-lfs-toolkit',
+        'name' => 'Git LFS',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'git-lfs',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'build',
+            ],
+        ],
+    ],
+    [
+        'key' => 'docker-cli',
+        'name' => 'Docker CLI',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'docker',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'containers',
+            ],
+        ],
+    ],
+    [
+        'key' => 'kubernetes',
+        'name' => 'Kubernetes',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'kubectl',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'helm',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'containers',
             ],
         ],
     ],

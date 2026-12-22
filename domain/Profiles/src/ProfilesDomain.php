@@ -20,12 +20,10 @@ use Domain\Instructions\InstructionsDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
-use Domain\Profiles\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Commands\RemoveShippedProfile\RemoveShippedProfileCommand;
-use Domain\Profiles\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Profiles\Commands\SwitchProfileInstruction\SwitchProfileInstructionCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Commands\WriteShippedProfile\WriteShippedProfileCommand;
@@ -35,7 +33,6 @@ use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Http\Pages\ProfileAgentsPage;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
-use Domain\Profiles\Http\Pages\ProfileToolkitsPage;
 use Domain\Profiles\Instructions\ProfileBriefSource;
 use Domain\Profiles\Instructions\ProfileInstructionAudience;
 use Domain\Profiles\Instructions\ProfileInstructionFilter;
@@ -47,8 +44,6 @@ use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\Mcp\Tools\IndexProfilesTool;
-use Domain\Profiles\Mcp\Tools\IndexToolkitImagesTool;
-use Domain\Profiles\Mcp\Tools\SaveToolkitSelectionTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Publishing\HiddenProfileAgentSource;
@@ -76,8 +71,6 @@ use Override;
         DuplicateProfileCommand::class,
         AddProfileAgentCommand::class,
         AddHiddenProfileAgentCommand::class,
-        SaveToolkitSelectionCommand::class,
-        ArrangeToolkitSelectionCommand::class,
     ],
     tools: [
         IndexProfilesTool::class,
@@ -85,11 +78,9 @@ use Override;
         UpdateProfileTool::class,
         DeleteProfileTool::class,
         AddProfileAgentTool::class,
-        IndexToolkitImagesTool::class,
-        SaveToolkitSelectionTool::class,
     ],
     states: [ProfileRootState::class, ValidateChangesState::class],
-    pages: [ProfilesIndexPage::class, ProfileShowPage::class, ProfileAgentsPage::class, ProfileToolkitsPage::class],
+    pages: [ProfilesIndexPage::class, ProfileShowPage::class, ProfileAgentsPage::class],
     extensions: [WriteShippedProfiles::class,
         ProfileBriefSource::class,
         ProfileDockerAccess::class,

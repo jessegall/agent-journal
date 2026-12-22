@@ -12,46 +12,6 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class ProfileRefused extends DomainRefusal
 {
     /**
-     * Refuses toolkits for a profile that is hidden or gone.
-     */
-    public static function toolkitsUnavailable(): self
-    {
-        return new self('profile.toolkits_unavailable', __('profiles.refused.toolkits_unavailable'));
-    }
-
-    /**
-     * Refuses a Save of toolkits made on an older version of the profile's choice.
-     */
-    public static function toolkitsStale(): self
-    {
-        return new self('profile.toolkits_stale', __('profiles.refused.toolkits_stale'));
-    }
-
-    /**
-     * Refuses a Save of toolkits whose review no longer matches the catalogue.
-     */
-    public static function toolkitPreviewChanged(): self
-    {
-        return new self('profile.toolkit_preview_changed', __('profiles.refused.toolkit_preview_changed'));
-    }
-
-    /**
-     * Refuses to discard a draft of toolkits the profile does not have.
-     */
-    public static function noToolkitDraft(): self
-    {
-        return new self('profile.no_toolkit_draft', __('profiles.refused.no_toolkit_draft'));
-    }
-
-    /**
-     * Refuses to restore a choice of toolkits the profile never saved.
-     */
-    public static function noToolkitChoice(int $number): self
-    {
-        return new self('profile.no_toolkit_choice', __('profiles.refused.no_toolkit_choice', ['number' => $number]));
-    }
-
-    /**
      * The refusal for changing a profile the journal uses itself, which nobody is shown.
      */
     public static function hidden(): self

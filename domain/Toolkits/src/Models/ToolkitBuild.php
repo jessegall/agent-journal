@@ -25,7 +25,6 @@ use Domain\Toolkits\Dto\BoundedProgramOutput;
 use Domain\Toolkits\Dto\BuildRequest;
 use Domain\Toolkits\Dto\BuildWork;
 use Domain\Toolkits\Enums\BuildStatus;
-use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Events\ToolkitBuildChanged;
 use Domain\Toolkits\Events\ToolkitBuildStepFinished;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -680,6 +679,7 @@ final class ToolkitBuild extends RootModel
         $entries = $this->manifest->entries;
 
         $steps = array_filter($entries, static fn (FrozenEntryData $entry): bool => $entry->installsFiles());
+        $lineSteps = array_filter($entries, static fn (FrozenEntryData $entry): bool => $entry->runsLines());
         $programs = self::programsOf($entries);
         $installed = array_filter($programs, static fn (AvailableProgram $program): bool => $program->isInstalled);
 
@@ -691,6 +691,7 @@ final class ToolkitBuild extends RootModel
             ->provider($this->target->provider)
             ->platform($this->target->platform)
             ->steps(array_values($steps))
+            ->lineSteps(array_values($lineSteps))
             ->exports(array_column($installed, 'path', 'name'))
             ->programs($programs)
             ->baseCommands(self::baseCommandsOf($entries))
@@ -745,7 +746,7 @@ final class ToolkitBuild extends RootModel
         $commands = [];
 
         foreach ($entries as $entry) {
-            if ($entry->hasType(EntryType::Step) && ! $entry->installsFiles()) {
+            if ($entry->isOnBase()) {
                 $commands = [...$commands, ...array_keys($entry->stepExports())];
             }
         }

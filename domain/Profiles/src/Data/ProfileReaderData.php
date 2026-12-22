@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Domain\Profiles\Data;
 
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Models\ToolkitSelection;
+use Domain\Toolkits\Contracts\ToolkitImageContract;
+use Domain\Toolkits\Contracts\ToolkitsApi;
+use Illuminate\Container\Container;
 use Illuminate\Support\Str;
 
 /**
@@ -36,7 +37,7 @@ final class ProfileReaderData extends RecordReaderData
             ->withField(__('profiles.reader_folders'), self::listOf($access->folders))
             ->withField(__('profiles.form.journal_dispatch'), self::switchOf($access->canDispatchSubagents))
             ->withField(__('profiles.form.native_dispatch'), self::switchOf($access->canDispatchNativeSubagents))
-            ->withField(__('profiles.toolkits.label'), self::toolkitsOf($profile))
+            ->withField(__('profiles.image.label'), self::imageOf($profile))
             ->withField(__('profiles.reader_requirements'), self::requirementsOf($profile))
             ->withMarkdownBody($profile->brief);
     }
@@ -58,13 +59,16 @@ final class ProfileReaderData extends RecordReaderData
     }
 
     /**
-     * The profile's toolkits as one line, or that there are none.
+     * The name of the image the profile picked, or that its agents start on the bare agent image.
      */
-    public static function toolkitsOf(Profile $profile): string
+    private static function imageOf(Profile $profile): string
     {
-        return Option::fromValue($profile->toolkitSelection)
-            ->flatMap(static fn (ToolkitSelection $selection): Option => Option::fromValue($selection->toolkitNames()))
-            ->getOrElse(__('toolkits.images.bare'));
+        $images = Container::getInstance()->make(ToolkitsApi::class);
+
+        return $profile->toolkit_image_id
+            ->flatMap($images->findById(...))
+            ->map(static fn (ToolkitImageContract $image): string => $image->name)
+            ->getOrElse(__('profiles.image.bare'));
     }
 
     /**

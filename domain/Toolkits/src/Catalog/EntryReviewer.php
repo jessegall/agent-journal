@@ -121,6 +121,21 @@ final readonly class EntryReviewer
     }
 
     /**
+     * The review of an entry of a tool written by hand, whose commands no other tool may give.
+     *
+     * @param  FrozenEntryData  $candidate
+     * @return EntryReview
+     *
+     * @throws ToolkitRefused
+     */
+    public function written(FrozenEntryData $candidate): EntryReview
+    {
+        $this->assertProgramsFree($candidate->availablePrograms());
+
+        return $this->review('create', $candidate);
+    }
+
+    /**
      * The review of an archive: the version it was requested at, and the kits, tools and images that still use the
      * entry.
      */

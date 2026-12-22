@@ -181,6 +181,10 @@ final class ToolkitEntryReaderData extends RecordReaderData
             return $reader->withField(__('toolkits.reader.installs'), __('toolkits.reader.base'));
         }
 
+        if ($source->is(StepSource::Lines)) {
+            return $reader->withCopyableField(__('toolkits.reader.dockerfile'), $step->frozen()->stepLines());
+        }
+
         $described = $reader->withCopyableField(__('toolkits.reader.folder'), "/opt/programs/{$step->key}");
 
         if ($source->is(StepSource::Archive)) {

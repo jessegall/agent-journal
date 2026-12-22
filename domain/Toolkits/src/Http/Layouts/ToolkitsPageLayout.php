@@ -24,8 +24,8 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * The Toolkits section: its two tabs, Toolkits and Tools, the ways to make each, and the dialogs that make a
- * toolkit or a tool from any of them.
+ * The Toolkits section: its three tabs, Images, Toolkits and Tools, the ways to make a toolkit or a tool, and the
+ * dialogs that make one from any of them.
  *
  * @template TModel of Model
  *
@@ -47,7 +47,7 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     }
 
     /**
-     * From the toolkits to the tools, and from the tools to the toolkits.
+     * From each tab to the two others.
      *
      * @return list<PageActionData>
      */
@@ -55,6 +55,7 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     final protected function views(): array
     {
         $views = [
+            'toolkits.images.index' => self::imagesAction(),
             'toolkits.index' => self::viewAction(__('toolkits.views.toolkits'), 'toolkits.index', EntryType::Toolkit),
             'toolkits.tools' => self::viewAction(__('toolkits.views.tools'), 'toolkits.tools', EntryType::Tool),
         ];
@@ -113,6 +114,16 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     final protected static function archiveAction(): PageActionData
     {
         return PageActionData::dialog(__('toolkits.actions.archive'), DialogReferenceData::to(ArchiveDialog::class));
+    }
+
+    /**
+     * Opens the images.
+     */
+    private static function imagesAction(): PageActionData
+    {
+        $images = PageActionData::visit(__('toolkits.views.images'), route('toolkits.images.index'));
+
+        return $images->withIcon(Icon::Layers);
     }
 
     /**

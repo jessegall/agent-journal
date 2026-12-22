@@ -48,6 +48,7 @@ final class ProfileChangeRequest extends FormRequest
             'requirements' => ['sometimes', 'array'],
             'requirements.*.name' => ['required', 'string', 'max:60'],
             'requirements.*.command' => ['required', 'string', 'max:500'],
+            'toolkitImageId' => ['sometimes', 'nullable', 'string', 'max:26'],
         ];
     }
 
@@ -56,7 +57,23 @@ final class ProfileChangeRequest extends FormRequest
      */
     public function changes(): UpdateProfileData
     {
-        return UpdateProfileData::validateAndCreate([...$this->validated(), ...$this->driverStart()]);
+        $changes = [...$this->validated(), ...$this->driverStart(), ...$this->imagePick()];
+
+        return UpdateProfileData::validateAndCreate($changes);
+    }
+
+    /**
+     * The image picked, blank for the bare agent image; nothing when no image was picked.
+     *
+     * @return array<string, string>
+     */
+    private function imagePick(): array
+    {
+        if (! $this->has('toolkitImageId')) {
+            return [];
+        }
+
+        return ['toolkitImageId' => $this->string('toolkitImageId')->toString()];
     }
 
     /**

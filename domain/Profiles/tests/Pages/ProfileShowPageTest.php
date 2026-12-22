@@ -27,6 +27,7 @@ use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -36,6 +37,7 @@ use Tests\Support\EngineTestCase;
 final class ProfileShowPageTest extends EngineTestCase
 {
     use SeedsProfiles;
+    use SeedsToolkitImages;
 
     public function test_the_profile_shows_beside_the_list_to_be_edited_in_place(): void
     {
@@ -53,10 +55,31 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('profile.top.agentsHref', route('profiles.agents', $profile->id))
             ->where('profile.isEditable', true)
             ->where('profile.updateHref', route('profiles.update', $profile->id))
-            ->where('profile.image.name', __('toolkits.images.bare'))
-            ->where('profile.image.toolkitsHref', route('profiles.toolkits', $profile->id))
+            ->where('profile.image.value', '')
+            ->where('profile.image.options.0.label', __('profiles.image.bare'))
+            ->where('profile.image.imagesHref', route('toolkits.images.index'))
+            ->where('profile.image.state', null)
             ->where('profile.requirements', [])
             ->etc());
+    }
+
+    public function test_the_profile_picks_one_of_the_named_images_in_place(): void
+    {
+        $profile = $this->profile();
+        $image = $this->createImage('Web tools', ['search']);
+
+        $this->post(route('profiles.update', $profile->id), ['toolkitImageId' => $image->id]);
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('profile.image.value', $image->id)
+            ->where('profile.image.options.1.value', $image->id)
+            ->where('profile.image.options.1.label', 'Web tools')
+            ->where('profile.image.state.label', __('toolkits.image_states.not_built'))
+            ->etc());
+
+        $this->post(route('profiles.update', $profile->id), ['toolkitImageId' => '']);
+
+        $this->assertTrue($this->domain(ProfilesApi::class)->findOrFailById($profile->id)->toolkitImageId->isEmpty());
     }
 
     public function test_what_the_profile_runs_on_shows_with_what_each_driver_offers(): void

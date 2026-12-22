@@ -18,7 +18,7 @@ final class ProfilePageData extends JournalData
     /**
      * @param  ProfileTopData  $top
      * @param  ProfileAgentData  $agent
-     * @param  ProfileImageLineData  $image
+     * @param  ProfileImageData  $image
      * @param  ProfileAccessData  $access
      * @param  ProfileAccessChoicesData  $choices
      * @param  list<ProfileRequirementData>  $requirements
@@ -29,7 +29,7 @@ final class ProfilePageData extends JournalData
     public function __construct(
         public readonly ProfileTopData $top,
         public readonly ProfileAgentData $agent,
-        public readonly ProfileImageLineData $image,
+        public readonly ProfileImageData $image,
         public readonly ProfileAccessData $access,
         public readonly ProfileAccessChoicesData $choices,
         #[DataCollectionOf(ProfileRequirementData::class)]

@@ -37,6 +37,7 @@ final class ToolkitImageBuilderTest extends EngineTestCase
                 'python3' => '/opt/programs/python-runtime/bin/python3',
             ],
             ['bash', 'git'],
+            [],
         );
 
         $dockerfile = File::get($image->dockerfile());
@@ -65,9 +66,34 @@ final class ToolkitImageBuilderTest extends EngineTestCase
             [],
             [],
             [],
+            [],
         );
 
         $this->assertSame("FROM ref-provider\nUSER agent\nWORKDIR /home/agent\n", File::get($image->dockerfile()));
+    }
+
+    public function test_an_assembled_image_runs_each_block_of_lines_as_root_before_the_agent_user(): void
+    {
+        $image = $this->app->make(ToolkitImageBuilder::class)->assembledImage(
+            'journal-final-4',
+            $this->source('provider', '/'),
+            [],
+            [],
+            [],
+            ["RUN apt-get install -y jq\n", 'RUN apt-get install -y make'],
+        );
+
+        $expected = <<<'DOCKERFILE'
+            FROM ref-provider
+            USER root
+            RUN apt-get install -y jq
+            RUN apt-get install -y make
+            USER agent
+            WORKDIR /home/agent
+
+            DOCKERFILE;
+
+        $this->assertSame($expected, File::get($image->dockerfile()));
     }
 
     #[DataProvider('refusedExports')]
@@ -81,7 +107,7 @@ final class ToolkitImageBuilderTest extends EngineTestCase
             )->assembledImage('journal-final-3', $this->source('provider', '/'), [$search], [
                 'fd' => '/opt/programs/search-tools/bin/fd',
                 $alias => $path,
-            ], ['git']),
+            ], ['git'], []),
             ImageContextRefused::class,
         );
     }

@@ -131,11 +131,40 @@ final class FrozenEntryData extends JournalData
     }
 
     /**
-     * Whether the entry is an install step that installs files, not one whose programs the agent image already holds.
+     * Whether the entry is an install step that puts files into a folder of its own, not one whose programs the agent
+     * image already holds or one of Dockerfile lines.
      */
     public function installsFiles(): bool
     {
-        return $this->hasType(EntryType::Step) && $this->definition->stepSource()->isNot(StepSource::Base);
+        if (! $this->hasType(EntryType::Step)) {
+            return false;
+        }
+
+        return $this->definition->stepSource()->isNotOneOf(StepSource::Base, StepSource::Lines);
+    }
+
+    /**
+     * Whether the entry is an install step whose programs the agent image already holds.
+     */
+    public function isOnBase(): bool
+    {
+        return $this->hasType(EntryType::Step) && $this->definition->stepSource()->is(StepSource::Base);
+    }
+
+    /**
+     * Whether the entry is an install step of Dockerfile lines the agent image runs.
+     */
+    public function runsLines(): bool
+    {
+        return $this->hasType(EntryType::Step) && $this->definition->stepSource()->is(StepSource::Lines);
+    }
+
+    /**
+     * The Dockerfile lines of an install step that runs them.
+     */
+    public function stepLines(): string
+    {
+        return (string) $this->definition->value['inputs']['lines'];
     }
 
     /**
