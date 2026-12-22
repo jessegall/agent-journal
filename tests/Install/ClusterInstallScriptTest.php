@@ -9,12 +9,14 @@ use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The one-line installer's cluster install, run for real as a shell script against docker, kubectl, helm and k3s that
  * answer from a recording of an install on k3s, with the branch's tarball served from a local folder.
  */
 #[ScriptTest('installer/lib/cluster.sh')]
+#[TimeLimit(seconds: 6, reason: 'Runs the whole install script in a shell of its own.')]
 final class ClusterInstallScriptTest extends EngineTestCase
 {
     /**

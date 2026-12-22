@@ -283,6 +283,28 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
     }
 
+    public function test_closing_words_shown_only_after_the_turn_ended_are_not_written_at_the_next_message(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $answer = ['tool_name' => 'mcp__journal__messages_create', 'tool_input' => ['to' => $chat->inbox_id]];
+
+        $this->receivedHook($run->id, $chat, 'PostToolUse', $answer);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        $shown = RunTextPieceData::new('shown', 0, self::SAMPLE_CLOSING_WORDS);
+        $this->app->make(RunTextLog::class)->add($origin, $shown);
+
+        $before = count($this->messagesOf($chat));
+        $this->domain(InboxesApi::class)->send($chat->inbox_id, 'And the other folder?');
+
+        $this->assertSame(
+            ['And the other folder?'],
+            array_column(array_slice($this->messagesOf($chat), $before), 'body'),
+        );
+    }
+
     public function test_a_message_to_another_agent_leaves_the_closing_words(): void
     {
         $chat = $this->chat();
@@ -371,6 +393,24 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->assertSame(HookDecision::Deny, $refused->decision);
         $this->assertSame(['Do the tests pass?', 'All of them.'], $answers->pluck('body')->values()->all());
+    }
+
+    public function test_the_words_of_a_refused_stop_stand_before_those_of_the_stop_after_it(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+        $refused = $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'It is renamed.']);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'Logged it.']);
+
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+        $this->assertSame(
+            ['Rename the folder.', "It is renamed.\n\nLogged it."],
+            array_column($this->messagesOf($chat), 'body'),
+        );
     }
 
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void

@@ -29,8 +29,10 @@ use Domain\Questions\Models\Question;
 use Inertia\Support\Header;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 #[Tests(NewestChatEntriesDataResolver::class)]
+#[TimeLimit(seconds: 6, reason: 'Writes a chat of several pages, a message at a time, before it reads them.')]
 final class NewestChatEntriesDataResolverTest extends EngineTestCase
 {
     public function test_a_read_without_a_cursor_brings_the_whole_newest_page_and_a_cursor(): void

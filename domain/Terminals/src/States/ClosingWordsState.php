@@ -43,6 +43,11 @@ final class ClosingWordsState extends ActorState
     private const string MESSAGE_TOOL = 'messages_create';
 
     /**
+     * How many of the newest messages of the chat are searched for words the agent closed with before.
+     */
+    private const int SEARCHED_MESSAGES_LIMIT = 10;
+
+    /**
      * The closing words written in this turn, so a stop repeated in one turn writes them once.
      *
      * @var Option<string>
@@ -136,7 +141,7 @@ final class ClosingWordsState extends ActorState
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
             $this->writtenWords = new Some($words);
 
-            $body = $this->bodyOf($words);
+            $body = $this->bodyOf($chat, $words);
 
             if (Option::fromValue($body)->isEmpty() || $this->hasJustAnswered) {
                 $this->closeTurn();
@@ -171,7 +176,42 @@ final class ClosingWordsState extends ActorState
             return $words;
         }
 
+        return $this->refusedWords();
+    }
+
+    /**
+     * The words of the stop the journal refused just before; empty when it refused none.
+     */
+    private function refusedWords(): string
+    {
         return $this->run->origin()->flatMap($this->runs->wordsOfRefusedStop(...))->map(trim(...))->getOrElse('');
+    }
+
+    /**
+     * The words of a refused stop that stand in no message yet, as a refusal of another state ends the walk before this
+     * one hears of the stop; empty when they are among the texts or the words the agent closes with now.
+     *
+     * @param  TerminalChat  $chat
+     * @param  list<string>  $texts
+     * @return string
+     */
+    private function lostWordsOf(TerminalChat $chat, array $texts): string
+    {
+        $refused = $this->refusedWords();
+
+        if (Option::fromValue($refused)->isEmpty()) {
+            return '';
+        }
+
+        $messages = $this->inboxes->findMessages(MessageFilters::inInbox($chat->inbox_id)->last(self::SEARCHED_MESSAGES_LIMIT));
+        $bodies = $messages->values()
+            ->filter(fn (MessageContract $message): bool => $message->actorId === $this->actorId)
+            ->map(static fn (MessageContract $message): string => $message->body)
+            ->all();
+
+        $isKnown = array_any([...$bodies, ...$texts], static fn (string $text): bool => str_contains($text, $refused));
+
+        return $isKnown ? '' : $refused;
     }
 
     /**
@@ -239,7 +279,7 @@ final class ClosingWordsState extends ActorState
      * Every text of the turn in its order, the closing words last. What stands in a message already, as someone else wrote
      * in the chat meanwhile, is left out.
      */
-    private function bodyOf(string $closingWords): string
+    private function bodyOf(TerminalChat $chat, string $closingWords): string
     {
         $texts = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
 
@@ -253,7 +293,12 @@ final class ClosingWordsState extends ActorState
             array_pop($texts);
         }
 
-        return implode("\n\n", array_filter([...$texts, $closing], static fn (string $text): bool => Option::fromValue($text)->isDefined()));
+        $lost = $this->lostWordsOf($chat, [...$texts, $closing]);
+
+        return implode("\n\n", array_filter(
+            [$lost, ...$texts, $closing],
+            static fn (string $text): bool => Option::fromValue($text)->isDefined(),
+        ));
     }
 
     /**

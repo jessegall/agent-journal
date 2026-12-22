@@ -54,7 +54,7 @@ final readonly class SubagentActivityReader
     }
 
     /**
-     * The status of a tool call still running in the subagent's turn.
+     * What it does with a tool that still runs, in the words the agent's own status line uses.
      *
      * @param  DriverRunToolCall  $newest
      * @param  Option<string>  $text  the last it wrote
@@ -62,16 +62,10 @@ final readonly class SubagentActivityReader
      */
     public function nowOf(DriverRunToolCall $newest, Option $text): SubagentNowData
     {
-        $type = $newest->request->toolType;
-        $label = match ($type) {
-            ToolType::Read => __('chat.pages.subagents.now.reading'),
-            ToolType::Write => __('chat.pages.subagents.now.writing'),
-            default => __('chat.pages.subagents.now.running'),
-        };
+        $status = SubagentStatus::Running;
         $since = new Some($newest->request->createdAt->toIso8601String());
-        $line = $this->presentWordsOf($newest);
 
-        return new SubagentNowData(SubagentStatus::Running, $label, $line, $text, $since);
+        return new SubagentNowData($status, $status->label(), new Some($this->pastWordsOf($newest)), $text, $since);
     }
 
     /**
@@ -103,28 +97,6 @@ final readonly class SubagentActivityReader
             CarbonImmutable::parse($request->createdAt),
             $newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String()),
         );
-    }
-
-    /**
-     * Names the running command or the subject of the tool.
-     *
-     * @param  DriverRunToolCall  $call
-     * @return Option<string>
-     */
-    private function presentWordsOf(DriverRunToolCall $call): Option
-    {
-        if (self::isAboutFile($call)) {
-            return new Some(basename(self::fileOf($call)));
-        }
-
-        return match ($call->request->toolType) {
-            ToolType::Shell => $call->request->detail->map(
-                static fn (string $command): string => __('chat.pages.subagents.now.command', ['command' => $command]),
-            )->orElse($call->purpose),
-            ToolType::Read, ToolType::Write => $call->request->detail,
-            ToolType::Subagent => new Some(__('chat.pages.subagents.now.subagent')),
-            default => new Some($this->wordsOfOne($call)),
-        };
     }
 
     /**

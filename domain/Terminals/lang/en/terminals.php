@@ -9,12 +9,14 @@ return [
     'continuation.another_request' => 'Another terminal has asked since. Check its code and allow it.',
     'continuation.changed' => 'This conversation changed. Choose it again in the terminal.',
     'continuation.code' => 'Code :code',
+    'continuation.ended' => 'No longer waiting',
     'continuation.line' => ':chat in the terminal on :machine',
     'continuation.not_allowed' => 'This terminal may not continue this conversation.',
     'continuation.not_requested' => 'No terminal is waiting to continue this conversation. Try again from the terminal.',
     'continuation.notice_title' => 'Terminal waiting',
     'continuation.section' => 'Terminals waiting to continue',
     'continuation.still_open' => 'Open in another terminal',
+    'continuation.waiting' => 'Waiting',
 
     // ----------[ Lost Process Ended ]----------
 
@@ -149,7 +151,7 @@ return [
     'menus.transfer.nothing.send' => 'No changes to send',
     'menus.transfer.nothing.title' => 'Nothing to move',
     'menus.transfer.unsupported' => 'Files cannot be moved',
-    'menus.waiting_for_owner.allow' => 'On the project page, allow the terminal with code :code:',
+    'menus.waiting_for_owner.allow' => 'In its chat, allow the terminal with code :code:',
     'menus.waiting_for_owner.goes_on' => 'Conversation resumes here after approval',
     'menus.waiting_for_owner.title' => 'Allow this terminal',
     'menus.waiting_for_owner.waiting' => 'Waiting for you',

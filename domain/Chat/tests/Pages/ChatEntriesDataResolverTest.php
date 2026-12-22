@@ -28,8 +28,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 #[Tests(ChatEntriesDataResolver::class)]
+#[TimeLimit(seconds: 6, reason: 'Writes a chat of several pages, a message at a time, before it reads them.')]
 final class ChatEntriesDataResolverTest extends EngineTestCase
 {
     use SeedsAccounts;

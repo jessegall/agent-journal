@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
-use Domain\Chat\Support\ChatBelongings;
-use Domain\Chat\Listeners\GiveChatsToHeir;
-use App\Events\ActorLeft;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -24,6 +21,7 @@ use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
+use App\Events\ActorLeft;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
@@ -87,6 +85,7 @@ use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\DockBackgroundProcess;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
+use Domain\Chat\Listeners\GiveChatsToHeir;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
 use Domain\Chat\Listeners\MarkPanic;
@@ -98,6 +97,7 @@ use Domain\Chat\Listeners\MarkToolRefusal;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
+use Domain\Chat\Listeners\PinMessageLinks;
 use Domain\Chat\Listeners\ShowMoment;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Marks\SearchMark;
@@ -112,6 +112,7 @@ use Domain\Chat\Mcp\Tools\UndockItemTool;
 use Domain\Chat\Models\ChatPreference;
 use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
+use Domain\Chat\Support\ChatBelongings;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Agents\Events\SubagentMessageCreated;
@@ -253,7 +254,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             DriverRunStopRequested::class => [MarkStoppedRun::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
             SubagentMessageCreated::class => [ShowSubagentMessage::class],
-            MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class],
+            MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class, PinMessageLinks::class],
             MomentEvent::class => [ShowMoment::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [DockBackgroundProcess::class],

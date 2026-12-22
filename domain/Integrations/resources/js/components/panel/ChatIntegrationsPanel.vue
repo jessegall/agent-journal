@@ -5,9 +5,15 @@ import BaseButton from "@components/button/BaseButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import SwitchMark from "@components/form/SwitchMark.vue";
 import Icon from "@components/icon/Icon.vue";
-import { translate } from "@shared/translate";
+import { translate, type TextKey } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
 import type { ChatIntegrationData, ChatIntegrationsData } from "@generated/types/integrations";
+
+type PanelText = TextKey extends infer Key
+    ? Key extends `integrations.frontend.chat_panel.${infer Name}`
+        ? Name
+        : never
+    : never;
 
 /**
  * The integrations of the chat's owner, which its agents may use: the owner flips "Allow all" on one to let the agents
@@ -44,7 +50,7 @@ function toggle(item: ChatIntegrationData): void {
     opened.value = opened.value === item.key ? null : item.key;
 }
 
-function t(key: string, replace: Record<string, string | number> = {}): string {
+function t(key: PanelText, replace: Record<string, string | number> = {}): string {
     return translate(`integrations.frontend.chat_panel.${key}`, replace);
 }
 </script>
@@ -54,7 +60,8 @@ function t(key: string, replace: Record<string, string | number> = {}): string {
         <template v-if="integrations.ownerName !== ''">
             <div class="flex min-h-9 items-center gap-2 px-4 text-small text-text-3" data-chat-integrations-owner>
                 <span class="min-w-0 flex-1 truncate">
-                    {{ t("owner") }} · <span class="font-medium text-text">{{ integrations.ownerName }}</span>
+                    {{ t("owner") }} ·
+                    <span class="font-medium text-text">{{ integrations.ownerName }}</span>
                 </span>
                 <span class="flex-none rounded-full bg-bg-2 px-2 py-0.5 text-meta">
                     {{ integrations.isOwner ? t("you") : t("read_only") }}
@@ -64,7 +71,11 @@ function t(key: string, replace: Record<string, string | number> = {}): string {
         <template v-if="integrations.items.length === 0">
             <EmptyState density="panel" icon="connections" :title="t('empty.title')" :text="t('empty.text')" />
             <div class="flex justify-center pb-4">
-                <Link :href="integrations.manageHref" class="text-small text-brand-text hover:underline" data-chat-integrations-manage>
+                <Link
+                    :href="integrations.manageHref"
+                    class="text-small text-brand-text hover:underline"
+                    data-chat-integrations-manage
+                >
                     {{ t("empty.action") }}
                 </Link>
             </div>
@@ -121,7 +132,10 @@ function t(key: string, replace: Record<string, string | number> = {}): string {
                         </template>
                     </div>
                     <template v-if="opened === item.key">
-                        <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-4 pb-3 pl-15 text-small" data-chat-integration-details>
+                        <dl
+                            class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-4 pb-3 pl-15 text-small"
+                            data-chat-integration-details
+                        >
                             <dt class="text-text-3">{{ t("reads", { count: item.reads }) }}</dt>
                             <dd class="text-text-2">{{ t("at_once") }}</dd>
                             <dt class="text-text-3">{{ t("changes", { count: item.changes }) }}</dt>
@@ -129,7 +143,9 @@ function t(key: string, replace: Record<string, string | number> = {}): string {
                         </dl>
                         <template v-if="item.needsSignIn && integrations.isOwner">
                             <div class="px-4 pb-3 pl-15">
-                                <Link :href="item.href" class="text-small text-brand-text hover:underline">{{ t("sign_in") }}</Link>
+                                <Link :href="item.href" class="text-small text-brand-text hover:underline">
+                                    {{ t("sign_in") }}
+                                </Link>
                             </div>
                         </template>
                     </template>
@@ -137,7 +153,11 @@ function t(key: string, replace: Record<string, string | number> = {}): string {
             </ul>
             <template v-if="integrations.isOwner">
                 <div class="px-4 py-3">
-                    <Link :href="integrations.manageHref" class="text-small text-brand-text hover:underline" data-chat-integrations-manage>
+                    <Link
+                        :href="integrations.manageHref"
+                        class="text-small text-brand-text hover:underline"
+                        data-chat-integrations-manage
+                    >
                         {{ t("manage") }}
                     </Link>
                 </div>

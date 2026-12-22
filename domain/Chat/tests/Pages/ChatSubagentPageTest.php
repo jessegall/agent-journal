@@ -137,8 +137,8 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->play($run, 'codex', 'shell command', changes: $changes);
 
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('subagent.now.label', __('chat.pages.subagents.now.running'))
-            ->where('subagent.now.line', __('chat.pages.subagents.now.command', ['command' => 'echo hello']))
+            ->where('subagent.now.label', __('chat.agent_bar.working_label'))
+            ->where('subagent.now.line', static fn (string $line): bool => ! str_contains($line, 'echo hello'))
             ->where('subagent.now.runningSince', static fn (mixed $since): bool => is_string($since)));
 
         $this->play($run, 'codex', 'tool finished', changes: $changes);

@@ -302,7 +302,7 @@ return [
 
     'subagent_status.label.finished' => 'Finished',
     'subagent_status.label.interrupted' => 'Interrupted',
-    'subagent_status.label.running' => 'Running',
+    'subagent_status.label.running' => 'Working',
     'subagent_status.label.starting' => 'Starting',
     'subagent_status.label.stopped' => 'Stopped · No report',
     'subagent_status.label.waiting' => 'Waiting',

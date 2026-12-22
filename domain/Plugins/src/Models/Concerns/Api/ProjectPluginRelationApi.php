@@ -14,5 +14,4 @@ trait ProjectPluginRelationApi
 {
     use ProjectPluginRootApi;
     use ProjectPluginReleaseApi;
-    use ProjectPluginPreviousReleaseApi;
 }

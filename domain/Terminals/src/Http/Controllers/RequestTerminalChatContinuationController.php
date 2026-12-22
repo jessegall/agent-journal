@@ -45,7 +45,7 @@ final readonly class RequestTerminalChatContinuationController
         return new JsonResponse([
             'code' => $code,
             'secret' => $secret,
-            'address' => route('projects.show', $chat->project_id),
+            'address' => route('chats.show', $chat->inbox_id),
             'version' => $chat->version,
             'values' => [
                 ...$values,

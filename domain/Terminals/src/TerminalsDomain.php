@@ -26,6 +26,8 @@ use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalCha
 use Domain\Terminals\Commands\StartLocalSubagent\StartLocalSubagentCommand;
 use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Domain\Terminals\Events\TerminalChatContinuationAllowed;
+use Domain\Terminals\Events\TerminalChatContinuationRequested;
 use Domain\Terminals\Files\ClientFilesFile;
 use Domain\Terminals\Files\LoginFilesFile;
 use Domain\Terminals\Files\SkipFlagsFile;
@@ -34,8 +36,11 @@ use Domain\Terminals\Http\Extensions\ContinuationReaderExtension;
 use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
 use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
 use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
+use Domain\Terminals\Http\TerminalChatCard;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
+use Domain\Terminals\Listeners\DockWaitingTerminal;
+use Domain\Terminals\Listeners\UndockAllowedTerminal;
 use Domain\Terminals\Menus\ConnectionMenu;
 use Domain\Terminals\Menus\DisconnectedMenu;
 use Domain\Terminals\Menus\DriverSessionsMenu;
@@ -47,6 +52,7 @@ use Domain\Terminals\Menus\RenewClientMenu;
 use Domain\Terminals\Menus\RunningConversationsMenu;
 use Domain\Terminals\Menus\SwitchKeyMenu;
 use Domain\Terminals\Menus\WaitingForOwnerMenu;
+use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\LocalSubagentRunner;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\States\ClosingWordsState;
@@ -59,6 +65,7 @@ use Override;
  * journal.
  */
 #[Registers(
+    models: ['terminal_chat' => TerminalChat::class],
     commands: [
         StartTerminalSessionCommand::class,
         StartLocalSubagentCommand::class,
@@ -96,6 +103,7 @@ use Override;
         SkipFlagsFile::class,
         EndQuietTerminalRun::class,
         UnsentTextWriter::class,
+        TerminalChatCard::class,
     ],
 )]
 final readonly class TerminalsDomain implements Domain
@@ -129,7 +137,11 @@ final readonly class TerminalsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [DriverRunEnded::class => [DisconnectChatOfEndedRun::class]];
+        return [
+            DriverRunEnded::class => [DisconnectChatOfEndedRun::class],
+            TerminalChatContinuationRequested::class => [DockWaitingTerminal::class],
+            TerminalChatContinuationAllowed::class => [UndockAllowedTerminal::class],
+        ];
     }
 
     #[Override]

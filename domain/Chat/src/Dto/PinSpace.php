@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use Domain\Chat\Exceptions\ChatPinRefused;
 use Domain\Chat\Models\ChatPin;
 
@@ -16,7 +17,7 @@ final class PinSpace extends JournalDto
     /**
      * @param  bool  $isDestinationShown
      * @param  bool  $isPinnedByAgent
-     * @param  list<string>  $agentDestinations  what the other pins of agents in the chat open
+     * @param  list<string>  $agentDestinations  what the other pins of agents in the chat open, the one pinned last first
      */
     public function __construct(
         public readonly bool $isDestinationShown,
@@ -41,8 +42,23 @@ final class PinSpace extends JournalDto
     /**
      * Whether the agents have as many pins in the chat as they may.
      */
-    private function isFilledByAgents(): bool
+    public function isFilledByAgents(): bool
     {
         return count($this->agentDestinations) >= ChatPin::AGENT_PIN_LIMIT;
+    }
+
+    /**
+     * The web address the agents pinned longest ago; none when their pins open only records and messages.
+     *
+     * @return Option<string>
+     */
+    public function oldestAgentLink(): Option
+    {
+        $links = array_filter(
+            $this->agentDestinations,
+            static fn (string $destination): bool => new PinDestination($destination)->isWebAddress(),
+        );
+
+        return Option::fromValue(array_last($links));
     }
 }

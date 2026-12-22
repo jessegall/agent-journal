@@ -1,16 +1,23 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import type { SubagentNowData } from "@generated/types/chat";
 import AgentStatusLine from "./AgentStatusLine.vue";
 
 /**
- * The subagent's last message and live status at the top of its reader.
+ * The subagent's last message and live status at the top of its reader, worded and drawn as the agent's own status.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     now: SubagentNowData;
 }>();
+
+// ----------[ Computed ]----------
+
+const isRunning = computed(() => props.now.status === "running");
+
+const command = computed(() => (isRunning.value && props.now.line ? { title: props.now.line, subject: "" } : null));
 </script>
 
 <template>
@@ -24,9 +31,10 @@ defineProps<{
         </template>
         <AgentStatusLine
             :label="now.label"
+            :command="command"
             :note="now.line"
             :tone="now.status === 'waiting' ? 'waiting' : 'quiet'"
-            :pulses="now.status === 'running'"
+            :pulses="isRunning"
             :running-since="now.runningSince"
         />
     </section>

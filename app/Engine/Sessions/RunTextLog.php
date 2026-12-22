@@ -84,7 +84,10 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             $texts[] = trim(substr($text, $lengths[$textId] ?? 0));
         }
 
-        return array_values(array_filter($texts, self::isWritten(...)));
+        // The driver may show the words a turn closed with only after the turn ended.
+        $closingWords = $this->cache->get(self::closingKeyOf($origin), '');
+
+        return array_values(array_diff(array_filter($texts, self::isWritten(...)), [$closingWords]));
     }
 
     /**

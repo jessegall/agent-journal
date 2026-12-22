@@ -32,7 +32,7 @@ function holdInPlace(part: Element): void {
 
 <template>
     <span class="flex h-6 min-w-0 items-center overflow-hidden whitespace-pre">
-        <span class="flex-none" data-chat-activity-title>{{ title }}</span>
+        <span :class="subject ? 'flex-none' : 'min-w-0 truncate'" data-chat-activity-title>{{ title }}</span>
         <TransitionGroup
             tag="span"
             name="roll-part"

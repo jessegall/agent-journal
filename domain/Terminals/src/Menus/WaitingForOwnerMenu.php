@@ -12,7 +12,7 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * Shown while a conversation continued in a terminal waits for the owner to allow the terminal on the project page; the
+ * Shown while a conversation continued in a terminal waits for the owner to allow the terminal in its chat; the
  * launcher fills in the project, the code and the address, and the screen ends by itself once the owner answers.
  */
 #[TerminalKey('waiting-for-owner')]

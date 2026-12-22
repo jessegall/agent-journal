@@ -11,7 +11,7 @@
         {
             "type": "text",
             "lines": [
-                "On the project page, allow the terminal with code {state.code}:",
+                "In its chat, allow the terminal with code {state.code}:",
                 "{state.address}",
                 "Conversation resumes here after approval"
             ],

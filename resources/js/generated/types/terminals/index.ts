@@ -1,4 +1,5 @@
-import { TerminalMenuItemData, MenuNoticeData } from '../core';
+import { TerminalMenuItemData, MenuNoticeData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData } from '../core';
+import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AllowTerminalChatContinuationData = {
 readonly continueCode: string,
 };
@@ -62,6 +63,19 @@ readonly name: string,
 readonly driver: string,
 readonly model: string,
 readonly effort: string,
+};
+export type TerminalChatCardData = {
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: MenuReferenceData | null,
+readonly value?: RecordCardValueData,
+readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
 };
 export type TerminalChatResource = {
 readonly id: string,

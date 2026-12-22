@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Listeners;
+
+use App\Drivers\Codex\CodexAccountProvider;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Records\RecordReference;
+use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
+use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
+use Domain\Chat\Data\CreateChatPinData;
+use Domain\Chat\Listeners\PinMessageLinks;
+use Domain\Chat\Models\ChatPin;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\Models\Message;
+use Illuminate\Support\Facades\Queue;
+use Override;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\EngineTestCase;
+
+#[CoversClass(PinMessageLinks::class)]
+final class PinMessageLinksTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    /**
+     * The chat.
+     */
+    private string $chatId;
+
+    /**
+     * The agent of the chat.
+     */
+    private Actor $agent;
+
+    /**
+     * The user of the chat.
+     */
+    private Actor $user;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The agent only writes here; it is not started.
+        Queue::fake([ReplyToMessage::class]);
+
+        $this->user = $this->actor();
+
+        $conversation = $this->domain(AgentsApi::class)->startConversation(
+            $this->codexAccount('Work'),
+            label: 'Talk',
+            driver: new CodexAccountProvider()->agentDriver(),
+            model: 'gpt-6-luna',
+            effort: 'high',
+        );
+
+        $this->chatId = $conversation->inbox->id;
+        $this->agent = $this->app->make(ActorResolver::class)->actorOf($conversation->agentActorId);
+    }
+
+    public function test_the_links_an_agent_gives_are_pinned_in_their_order_with_the_words_of_the_message(): void
+    {
+        $this->write($this->agent, 'See the [**design**](https://design.example/page) and https://www.docs.example/start.');
+
+        $this->assertSame([
+            'https://design.example/page' => 'design',
+            'https://www.docs.example/start' => 'docs.example',
+        ], $this->pins());
+    }
+
+    public function test_addresses_of_the_journal_in_code_in_a_quote_and_of_a_user_are_not_pinned(): void
+    {
+        config(['app.url' => 'https://journal.example']);
+
+        $this->write($this->user, 'Look at https://user.example/page');
+        $this->write($this->agent, <<<'TEXT'
+            > https://quoted.example/page
+
+            Open http://localhost:54700/chats or https://journal.example/tasks and run `curl https://inline.example`.
+
+            ```sh
+            curl https://fenced.example/page
+            ```
+            TEXT);
+
+        $this->assertSame([], $this->pins());
+    }
+
+    public function test_a_link_whose_pin_the_user_closed_is_not_pinned_again(): void
+    {
+        $this->write($this->agent, 'It is at https://design.example/page');
+
+        $pin = ChatPin::query()->sole();
+        $this->asActor($this->user, fn () => $this->dispatch(new DeleteChatPinCommand($this->chatId, $pin->id)));
+
+        $this->write($this->agent, 'As said, https://design.example/page');
+
+        $this->assertSame([], $this->pins());
+    }
+
+    public function test_a_new_link_takes_the_place_of_the_oldest_link_and_never_of_a_pinned_message(): void
+    {
+        $message = $this->write($this->agent, 'Read this first.');
+        $pinned = RecordReference::to(Message::class, $message->id)->toText();
+        $pin = CreateChatPinData::new('Read this first', $pinned);
+
+        $this->asActor($this->agent, fn () => $this->dispatch(new CreateChatPinCommand($this->chatId, $pin)));
+
+        foreach (range(1, ChatPin::AGENT_PIN_LIMIT + 1) as $number) {
+            $this->write($this->agent, "Page {$number}: https://example.org/{$number}");
+        }
+
+        $this->assertCount(ChatPin::AGENT_PIN_LIMIT, $this->pins());
+        $this->assertArrayNotHasKey('https://example.org/1', $this->pins());
+        $this->assertArrayNotHasKey('https://example.org/2', $this->pins());
+        $this->assertArrayHasKey('https://example.org/7', $this->pins());
+        $this->assertArrayHasKey($pinned, $this->pins());
+    }
+
+    /**
+     * What the pins of the chat open with their words, the first first.
+     *
+     * @return array<string, string>
+     */
+    private function pins(): array
+    {
+        return ChatPin::query()->inInbox($this->chatId)->lastPinnedFirst()->pluck('text', 'destination')->all();
+    }
+
+    /**
+     * Writes the text in the chat as the actor, a second after what came before.
+     */
+    private function write(Actor $writer, string $text): MessageHeader
+    {
+        $this->travel(1)->seconds();
+
+        return $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->send($this->chatId, $text));
+    }
+}

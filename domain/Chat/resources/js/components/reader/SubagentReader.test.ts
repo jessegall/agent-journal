@@ -84,15 +84,17 @@ const SUBAGENT: ChatSubagentData = {
     records: [],
     log: [],
     activity: [COMMAND, FILES],
-    files: [{
-        path: "domain/Chat/x.vue",
-        displayPath: "domain/Chat/x.vue",
-        copy: null,
-        added: 3,
-        removed: 1,
-        editKey: EDIT.key,
-        contextMenu: null,
-    }],
+    files: [
+        {
+            path: "domain/Chat/x.vue",
+            displayPath: "domain/Chat/x.vue",
+            copy: null,
+            added: 3,
+            removed: 1,
+            editKey: EDIT.key,
+            contextMenu: null,
+        },
+    ],
 };
 
 const TABS: ChildScreenTabData[] = (["overview", "chat", "activity", "files", "terminal"] as const).map((key) => ({
@@ -103,7 +105,9 @@ const TABS: ChildScreenTabData[] = (["overview", "chat", "activity", "files", "t
 }));
 
 function draw(subagent: Partial<ChatSubagentData> = {}, activeTab = "overview") {
-    return mount(menuHosted(SubagentReader), { props: { subagent: { ...SUBAGENT, ...subagent }, tabs: TABS, activeTab } });
+    return mount(menuHosted(SubagentReader), {
+        props: { subagent: { ...SUBAGENT, ...subagent }, tabs: TABS, activeTab },
+    });
 }
 
 function task(key: string, isFinished: boolean): PanelItemData {
@@ -136,13 +140,13 @@ it("shows the newest it did and its brief while it wrote nothing in a log", () =
     expect(overview.findAll("[data-subagent-activity-line]")).toHaveLength(2);
 });
 
-it("shows a running command with elapsed time and removes the timer when the agent thinks again", async () => {
+it("shows what it does as the agent's own line with elapsed time and removes the timer when the agent thinks again", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-21T10:00:02Z"));
     const now = {
         status: "running" as const,
-        label: "Running",
-        line: "· npm test",
+        label: "Working",
+        line: "Ran the tests",
         text: null,
         runningSince: "2026-12-21T10:00:00Z",
     };
@@ -150,17 +154,19 @@ it("shows a running command with elapsed time and removes the timer when the age
 
     try {
         const status = view.get("[data-subagent-now]");
-        expect(status.get("[data-chat-state]").text()).toBe("Running");
-        expect(status.get("[data-chat-agent-note]").text()).toBe("· npm test");
+        expect(status.get("[data-chat-state]").text()).toBe("Working");
+        expect(status.get("[data-chat-activity-line]").text()).toBe("Ran the tests");
         expect(status.get("[data-agent-elapsed]").text()).toBe("2 s");
 
         await vi.advanceTimersByTimeAsync(1000);
         expect(status.get("[data-agent-elapsed]").text()).toBe("3 s");
 
-        await view.setProps({ subagent: {
-            ...SUBAGENT,
-            now: { ...now, label: "Thinking", line: null, runningSince: null },
-        } });
+        await view.setProps({
+            subagent: {
+                ...SUBAGENT,
+                now: { ...now, label: "Thinking", line: null, runningSince: null },
+            },
+        });
         expect(status.get("[data-chat-state]").text()).toBe("Thinking");
         expect(status.find("[data-agent-elapsed]").exists()).toBe(false);
     } finally {
