@@ -86,6 +86,26 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $this->assertSame(['First.', true], [Skill::query()->sole()->body, Skill::query()->sole()->is_required]);
     }
 
+    public function test_a_shipped_skill_lies_in_a_folder_named_with_the_journal_prefix(): void
+    {
+        $this->owner();
+        $this->ship('First.');
+
+        $this->assertSame('journal-trial', Skill::query()->sole()->folder_name);
+    }
+
+    public function test_a_skill_the_journal_no_longer_ships_is_taken_away(): void
+    {
+        $this->owner();
+
+        $old = CreateSkillData::new(name: 'Old', description: 'Gone now.', body: 'Old.');
+        $this->dispatch(new WriteShippedSkillCommand(ShippedSkillData::new('old-skill', $old)));
+
+        $this->write();
+
+        $this->assertSame([], Skill::query()->where('shipped_key', 'old-skill')->pluck('id')->all());
+    }
+
     public function test_a_skill_the_journal_ships_cannot_be_deleted(): void
     {
         $this->owner();

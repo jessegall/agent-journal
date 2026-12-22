@@ -7,6 +7,7 @@ namespace Domain\Skills\Shipping;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Models\User;
+use Domain\Skills\Commands\RemoveShippedSkill\RemoveShippedSkillCommand;
 use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
 use Domain\Skills\Data\ShippedSkillData;
 use Domain\Skills\Models\Skill;
@@ -23,42 +24,49 @@ final readonly class ShippedSkillWriter
     ) {}
 
     /**
-     * Writes each skill whose text is new; nothing before the journal has a user, or when all are up to date.
+     * Writes each shipped skill that differs from this version and takes away those it no longer ships; nothing before
+     * the journal has a user.
      */
     public function write(): void
     {
-        $changed = array_filter($this->reader->all(), self::isChanged(...));
+        $shipped = $this->reader->all();
+        $changed = array_values(array_filter($shipped, self::isChanged(...)));
+        $keys = array_map(static fn (ShippedSkillData $skill): string => $skill->key, $shipped);
+        $stale = Skill::query()->shippedOutside($keys)->pluck('id')->all();
 
-        if ($changed === []) {
+        if ($changed === [] && $stale === []) {
             return;
         }
 
         foreach (User::query()->firstOwner()->get() as $owner) {
-            $this->current->actingAs($owner->id, fn () => $this->writeEach($changed));
+            $this->current->actingAs($owner->id, fn () => $this->writeEach($changed, $stale));
         }
     }
 
     /**
-     * Writes the skills as the acting user.
+     * Writes the skills and takes away the stale ones, as the acting user.
      *
-     * @param  array<int, ShippedSkillData>  $skills
+     * @param  list<ShippedSkillData>  $skills
+     * @param  list<string>  $staleIds
      */
-    private function writeEach(array $skills): void
+    private function writeEach(array $skills, array $staleIds): void
     {
         foreach ($skills as $skill) {
             $this->commands->dispatch(new WriteShippedSkillCommand($skill));
         }
+
+        foreach ($staleIds as $skillId) {
+            $this->commands->dispatch(new RemoveShippedSkillCommand($skillId));
+        }
     }
 
     /**
-     * Whether the journal still has to write the skill; never one whose folder a skill of a user has.
+     * Whether the journal still has to write the skill: one it has not yet, or one that differs from this version.
      */
     private static function isChanged(ShippedSkillData $shipped): bool
     {
-        $written = Skill::query()->shippedAs($shipped->key)->option();
-
-        return $written
-            ->map(static fn (Skill $skill): bool => $skill->awaitsShipped($shipped))
-            ->getOrCall(static fn (): bool => Skill::isFolderFree($shipped->skill->name));
+        return Skill::query()->shippedAs($shipped->key)->option()
+            ->map(static fn (Skill $skill): bool => $skill->differsFromShipped($shipped))
+            ->getOrElse(true);
     }
 }

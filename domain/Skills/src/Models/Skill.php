@@ -131,6 +131,11 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     use TracksText;
 
     /**
+     * The start of the folder name of every skill the journal ships, so its skills never take a user's name.
+     */
+    public const string SHIPPED_PREFIX = 'journal-';
+
+    /**
      * The words column.
      */
     protected const string WORDS_COLUMN = 'name';
@@ -211,16 +216,23 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * A new skill the journal ships.
+     * A new skill the journal ships, in a folder named with the journal's prefix.
      */
     public static function createShipped(Actor $actor, ShippedSkillData $data): self
     {
-        $skill = self::create($actor, $data->skill);
+        $skill = new self();
 
+        $skill->fillFromData($data->skill);
+
+        $skill->setActor($actor);
         $skill->shipped_key = $data->key;
-        $skill->shipped_digest = $skill->text_digest;
+        $skill->setFolder();
 
+        $skill->trackText();
+        $skill->shipped_digest = $skill->text_digest;
         $skill->save();
+        $skill->createRevision($actor);
+        $skill->raise(new SkillCreated($skill->id, $skill->number));
 
         return $skill;
     }
@@ -228,17 +240,18 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     // ----------[ Mutations ]----------
 
     /**
-     * Gives a skill the journal ships its new text; whether agents must read it stays as the user chose.
+     * Gives a skill the journal ships its text, folder and whether agents must read it as this version ships it.
      */
     public function updateShipped(Actor $actor, ShippedSkillData $data): void
     {
-        if (! $this->awaitsShipped($data)) {
+        if (! $this->differsFromShipped($data)) {
             return;
         }
 
         $this->name = $data->skill->name;
         $this->description = $data->skill->description;
         $this->body = $data->skill->body;
+        $this->is_required = $data->skill->isRequired;
 
         $this->setFolder();
         $this->trackText();
@@ -248,6 +261,16 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
         $this->saveText($actor, isNewRevision: true);
 
         $this->raise(new SkillUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Takes away a skill the journal no longer ships.
+     */
+    public function removeShipped(): void
+    {
+        parent::delete();
+
+        $this->raise(new SkillDeleted($this->id, $this->number));
     }
 
     /**
@@ -412,22 +435,16 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * Whether the journal has a newer text for the skill and no user changed the one it has.
+     * Whether the skill differs from how this version of the journal ships it: its text, folder or being required.
      */
-    public function awaitsShipped(ShippedSkillData $data): bool
+    public function differsFromShipped(ShippedSkillData $data): bool
     {
-        $isUnchanged = $this->text_digest === $this->shipped_digest;
         $shipped = self::textOf($data->skill->name, $data->skill->description, $data->skill->body);
+        $folder = SkillFolderName::of(self::SHIPPED_PREFIX.$data->skill->name);
 
-        return $isUnchanged && $this->trackedText() !== $shipped;
-    }
-
-    /**
-     * Whether no skill has the folder of the name.
-     */
-    public static function isFolderFree(string $name): bool
-    {
-        return self::query()->inFolders([SkillFolderName::of($name)])->doesntExist();
+        return $this->trackedText() !== $shipped
+            || $this->folder_name !== $folder
+            || $this->is_required !== $data->skill->isRequired;
     }
 
     // ----------[ Asserts ]----------
@@ -461,7 +478,8 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      */
     private function setFolder(): void
     {
-        $folder = SkillFolderName::of($this->name);
+        $prefix = $this->isShipped() ? self::SHIPPED_PREFIX : '';
+        $folder = SkillFolderName::of($prefix.$this->name);
 
         $this->assertFolderFree($folder);
 
@@ -497,6 +515,18 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     protected function shippedAs(Builder $query, string $key): void
     {
         $query->where('shipped_key', $key);
+    }
+
+    /**
+     * Limits the query to the skills the journal ships under none of the keys.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function shippedOutside(Builder $query, array $keys): void
+    {
+        $query->whereNotNull('shipped_key')->whereNotIn('shipped_key', $keys);
     }
 
     /**
