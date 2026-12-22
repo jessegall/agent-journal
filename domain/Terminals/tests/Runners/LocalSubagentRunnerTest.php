@@ -181,6 +181,23 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertExactJson(['subagents' => []]);
     }
 
+    public function test_the_command_that_starts_a_subagent_reports_with_its_own_key_and_is_then_sent_once(): void
+    {
+        $this->dispatchedBy($this->startedParent());
+
+        $poll = fn () => $this->withToken('a-terminal-token')->post(route('terminals.processes'));
+        $start = $poll()->assertOk()->json('starts.0');
+        $report = "/shell-segments/{$start['process']}";
+
+        $this->withToken($start['key'])->postJson($report, ['signal' => 'started'])->assertNoContent();
+        $this->travel(21)->seconds();
+        $poll()->assertNoContent();
+
+        $this->withToken($start['key'])->post("{$report}/output")->assertNoContent();
+        $this->withToken($start['key'])->postJson($report, ['signal' => 'stopped', 'exitCode' => 0])->assertNoContent();
+        $this->withToken('another-key')->postJson($report, ['signal' => 'started'])->assertUnauthorized();
+    }
+
     public function test_a_subagent_whose_answer_was_lost_is_given_again_until_the_terminal_says_it_started_it(): void
     {
         $parent = $this->startedParent();

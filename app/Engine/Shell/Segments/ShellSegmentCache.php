@@ -10,7 +10,6 @@ use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Cache\Repository;
 use Override;
@@ -20,7 +19,7 @@ use SensitiveParameter;
  * Keeps the wrapped segments of each shell tool request and background process in the cache, by the id the journal
  * gave it, with when each started and stopped, and the line each requested command was rewritten to; no database.
  */
-final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
+final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, Contracts\ShellSegmentWriter
 {
     /**
      * How long a tool call's segments are kept, in seconds.
@@ -63,9 +62,9 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
     }
 
     /**
-     * Keeps a background process the journal starts as the one segment of a call of its own, started now, with the hash
-     * of the token it reports with.
+     * {@inheritDoc}
      */
+    #[Override]
     public function registerProcess(string $actorId, string $processId, string $command, string $token): void
     {
         $segment = WrappedSegmentData::from([
@@ -73,12 +72,9 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
             'text' => $command,
         ]);
 
-        $startedAt = CarbonImmutable::now()->getTimestampMs() / 1000;
-
         $this->register($actorId, $processId, [$segment]);
 
         $this->change($processId, ['tokenHash' => self::hashOf($token)]);
-        $this->start($processId, $startedAt);
     }
 
     /**

@@ -35,6 +35,7 @@ final class ShellServiceProvider extends ServiceProvider
 
         $this->app->bind(Contracts\CommandClassifier::class, LearnedShapeClassifier::class);
         $this->app->bind(Shell\Contracts\ShellSegmentReader::class, ShellSegmentCache::class);
+        $this->app->bind(Shell\Contracts\ShellSegmentWriter::class, ShellSegmentCache::class);
         $this->app->bind(Shell\Contracts\SegmentOwnerReader::class, ShellSegmentTokenValidator::class);
     }
 

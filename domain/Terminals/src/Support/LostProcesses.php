@@ -11,8 +11,10 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Illuminate\Http\Request;
 
 /**
@@ -36,7 +38,11 @@ final readonly class LostProcesses
      */
     private const int ENDED_UNSEEN = 137;
 
-    public function __construct(private CommandBus $commands, private TerminalProcessQueue $queue) {}
+    public function __construct(
+        private CommandBus $commands,
+        private TerminalProcessQueue $queue,
+        private ShellSegmentReader $segments,
+    ) {}
 
     /**
      * The processes the waiter says live at the terminal; none from a waiter that sends no list, such as one of an older
@@ -75,7 +81,8 @@ final readonly class LostProcesses
     }
 
     /**
-     * Those of the processes whose start the terminal reported, or that ended.
+     * Those of the processes whose start the terminal reported, or that ended. A command that starts subagents is no
+     * process of the agent, so only its segment tells.
      *
      * @param  list<string>  $processIds
      * @return list<string>
@@ -86,6 +93,20 @@ final readonly class LostProcesses
             return [];
         }
 
-        return Process::query()->whereKey($processIds)->reportedStarted()->pluck('id')->map(strval(...))->all();
+        $processes = Process::query()->whereKey($processIds);
+        $started = $processes->clone()->reportedStarted()->pluck('id')->map(strval(...))->all();
+        $others = array_diff($processIds, $processes->pluck('id')->map(strval(...))->all());
+
+        return [...$started, ...array_filter($others, $this->hasReportedStart(...))];
+    }
+
+    /**
+     * Whether the terminal reported the start of a command that is no process of the agent.
+     */
+    private function hasReportedStart(string $processId): bool
+    {
+        return $this->segments->segment($processId)
+            ->filter(static fn (ShellSegmentTime $time): bool => $time->startedAt->isDefined())
+            ->isDefined();
     }
 }

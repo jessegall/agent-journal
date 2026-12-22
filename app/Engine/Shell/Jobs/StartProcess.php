@@ -13,6 +13,7 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartOptions;
 use App\Engine\Shell\Segments\ShellSegmentCache;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 
@@ -70,6 +71,7 @@ final readonly class StartProcess implements Job
         $start = new ProcessStartOptions($this->processId, $process->actor_id, $process->command, $token);
 
         $segments->registerProcess($process->actor_id, $this->processId, $process->command, $token);
+        $segments->start($this->processId, CarbonImmutable::now()->getTimestampMs() / 1000);
 
         return $drivers->processLauncherFor($process->processDriver())->start($start);
     }

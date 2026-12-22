@@ -9,6 +9,7 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Contracts\ShellSegmentWriter;
 use Closure;
 use Domain\Terminals\Data\TerminalSubagentStartData;
 use Illuminate\Cache\CacheManager;
@@ -27,7 +28,7 @@ final readonly class LocalSubagentQueue
     private const string COMMAND_PATH = 'domain/Terminals/resources/terminal/run-subagents.sh';
 
     /**
-     * The length of the key the command would report its output with, which nobody reads.
+     * The length of the key the command reports its start and end with.
      */
     private const int KEY_LENGTH = 64;
 
@@ -56,6 +57,7 @@ final readonly class LocalSubagentQueue
         private JournalFilesystem $files,
         private TerminalProcessQueue $processes,
         private DriverRunStore $runs,
+        private ShellSegmentWriter $segments,
     ) {}
 
     /**
@@ -168,11 +170,14 @@ final readonly class LocalSubagentQueue
      */
     private function tellTerminal(string $parentActorId): void
     {
-        $this->processes->addStart($parentActorId, TerminalProcessStartData::from([
+        $start = TerminalProcessStartData::from([
             'process' => (string) Str::ulid(),
             'command' => $this->files->get(base_path(self::COMMAND_PATH)),
             'key' => Str::random(self::KEY_LENGTH),
-        ]));
+        ]);
+
+        $this->segments->registerProcess($parentActorId, $start->process, $start->command, $start->key);
+        $this->processes->addStart($parentActorId, $start);
     }
 
     /**
