@@ -2400,6 +2400,18 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * Keeps the project the checkout belongs to.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $checkoutId
+     */
+    #[Scope]
+    protected function holdingCheckout(Builder $query, string $checkoutId): void
+    {
+        $query->whereHas('checkouts', static fn ($checkouts) => $checkouts->whereKey($checkoutId));
+    }
+
+    /**
      * Keeps the project with a checkout an assignment in the inbox started, and loads that checkout alone.
      *
      * @param  Builder<self>  $query

@@ -14,7 +14,9 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Illuminate\Support\Collection;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -88,7 +90,7 @@ final class PluginCheckRunTest extends EngineTestCase
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
 
         $projects = $this->createStub(ProjectsApi::class);
-        $projects->method('isCheckoutOf')->willReturn(true);
+        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
         $this->app->instance(ProjectsApi::class, $projects);
 
         $release = $this->dispatch(new StagePluginReleaseCommand('code-commandments'));

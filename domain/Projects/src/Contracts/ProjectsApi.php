@@ -37,11 +37,6 @@ interface ProjectsApi extends ResourceApi
     public function chooseTransferFile(string $projectId, string $transferId, string $path, bool $isChosen): void;
 
     /**
-     * Whether the checkout is one of the project's own.
-     */
-    public function isCheckoutOf(string $projectId, string $checkoutId): bool;
-
-    /**
      * Where the agents' Docker finds the files of the project's checkout, to read them only; none when the checkout is
      * not the project's own.
      *

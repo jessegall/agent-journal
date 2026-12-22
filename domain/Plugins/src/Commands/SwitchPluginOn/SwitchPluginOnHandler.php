@@ -13,6 +13,7 @@ use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\OwnerOnly;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\ProjectFilters;
 
 /**
  * Switches the plugin on when an owner asks and the checkout is the project's own.
@@ -30,7 +31,7 @@ final readonly class SwitchPluginOnHandler extends CommandHandler
     ): ProjectPlugin {
         OwnerOnly::assert($actor);
 
-        if (! $this->projects->isCheckoutOf($command->projectId, $command->checkoutId)) {
+        if ($this->projects->findMany(ProjectFilters::holdingCheckout($command->checkoutId)->only($command->projectId))->isEmpty()) {
             throw PluginRefused::checkoutElsewhere();
         }
 

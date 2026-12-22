@@ -37,6 +37,14 @@ final readonly class ProjectFilters extends ResourceFilters
     }
 
     /**
+     * The project the checkout belongs to; none for a checkout of no project.
+     */
+    public static function holdingCheckout(string $checkoutId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->holdingCheckout($checkoutId));
+    }
+
+    /**
      * The project of the checkout an assignment in the inbox started, with that checkout.
      */
     public static function forAssignment(string $inboxId): self

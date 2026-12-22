@@ -11,6 +11,7 @@ use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\ProjectFilters;
 use Throwable;
 
 /**
@@ -33,7 +34,7 @@ final readonly class CheckStarter
             ->where('state', ProjectPluginState::On)
             ->first() ?? throw PluginRefused::notApproved($plugin->key);
 
-        if (! $this->projects->isCheckoutOf($choice->project_id, $choice->checkout_id)) {
+        if ($this->projects->findMany(ProjectFilters::holdingCheckout($choice->checkout_id)->only($choice->project_id))->isEmpty()) {
             throw PluginRefused::checkoutElsewhere();
         }
 

@@ -152,17 +152,6 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function isCheckoutOf(string $projectId, string $checkoutId): bool
-    {
-        return Project::findById($projectId)
-            ->filter(static fn (Project $project): bool => $project->checkouts()->whereKey($checkoutId)->exists())
-            ->isDefined();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function checkoutSourceOf(string $projectId, string $checkoutId): Option
     {
         return Project::findById($projectId)

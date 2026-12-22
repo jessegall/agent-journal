@@ -15,8 +15,10 @@ use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Publishing\PluginSkillSource;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Illuminate\Support\Collection;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -99,7 +101,7 @@ final class PluginSkillSourceTest extends EngineTestCase
         $this->workingCheckout = None::create();
 
         $projects = $this->createStub(ProjectsApi::class);
-        $projects->method('isCheckoutOf')->willReturn(true);
+        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
         $this->app->instance(ProjectsApi::class, $projects);
 
         $working = $this->createStub(WorkingProjectReader::class);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests;
 
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\ProjectFilters;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -21,9 +22,9 @@ final class CheckoutOfProjectTest extends EngineTestCase
         $projects = $this->app->make(ProjectsApi::class);
         $projectId = $checkout->project_id;
 
-        $this->assertTrue($projects->isCheckoutOf($projectId, $checkout->id));
-        $this->assertFalse($projects->isCheckoutOf('01JOTHERPROJECTAAAAAAAAAAA', $checkout->id));
-        $this->assertFalse($projects->isCheckoutOf($projectId, '01JOTHERCHECKOUTAAAAAAAAAA'));
+        $this->assertCount(1, $projects->findMany(ProjectFilters::holdingCheckout($checkout->id)->only($projectId)));
+        $this->assertEmpty($projects->findMany(ProjectFilters::holdingCheckout($checkout->id)->only('01JOTHERPROJECTAAAAAAAAAAA')));
+        $this->assertEmpty($projects->findMany(ProjectFilters::holdingCheckout('01JOTHERCHECKOUTAAAAAAAAAA')->only($projectId)));
     }
 
     public function test_the_files_of_a_projects_own_checkout_are_found_and_those_of_another_are_not(): void

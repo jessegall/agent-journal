@@ -15,7 +15,9 @@ use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\CommandTest;
@@ -92,6 +94,9 @@ final class SwitchPluginTest extends EngineTestCase
     public function test_a_checkout_of_another_project_or_a_release_not_approved_is_refused(): void
     {
         [$pluginId, $releaseId] = $this->approvedRelease();
+        $projects = $this->createStub(ProjectsApi::class);
+        $projects->method('findMany')->willReturn(new Collection());
+        $this->app->instance(ProjectsApi::class, $projects);
 
         $this->assertThrows(
             fn () => $this->dispatch(
@@ -101,6 +106,9 @@ final class SwitchPluginTest extends EngineTestCase
         );
 
         DB::table('plugin_releases')->where('id', $releaseId)->update(['approved_at' => null]);
+        $found = $this->createStub(ProjectsApi::class);
+        $found->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
+        $this->app->instance(ProjectsApi::class, $found);
 
         $this->assertThrows(
             fn () => $this->dispatch(
@@ -124,10 +132,7 @@ final class SwitchPluginTest extends EngineTestCase
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
 
         $projects = $this->createStub(ProjectsApi::class);
-        $projects->method('isCheckoutOf')->willReturnCallback(
-            static fn (string $projectId, string $checkoutId): bool => $projectId === self::PROJECT
-                && $checkoutId === self::CHECKOUT,
-        );
+        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
         $this->app->instance(ProjectsApi::class, $projects);
 
         $pluginId = (string) Str::ulid();
