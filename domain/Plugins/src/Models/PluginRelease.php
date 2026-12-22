@@ -6,6 +6,7 @@ namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
 use Carbon\CarbonImmutable;
+use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginReleaseRelationApi;
 use Domain\Plugins\Resources\PluginReleaseResource;
@@ -88,6 +89,8 @@ final class PluginRelease extends ChildModel
         $this->revoked_at = CarbonImmutable::now();
 
         $this->save();
+
+        $this->raise(new PluginReleaseRevoked($this->plugin_id, $this->id));
     }
 
     // ----------[ Relations ]----------

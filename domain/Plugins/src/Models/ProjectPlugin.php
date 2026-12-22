@@ -6,6 +6,7 @@ namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
 use Domain\Plugins\Resources\ProjectPluginResource;
@@ -68,6 +69,10 @@ final class ProjectPlugin extends ChildModel
         $this->grant_revision = $seenRevision + 1;
 
         $this->save();
+
+        $this->raise(
+            new ProjectPluginSwitched($this->plugin_id, $this->project_id, $this->state, $this->grant_revision),
+        );
     }
 
     /**
@@ -81,6 +86,10 @@ final class ProjectPlugin extends ChildModel
         $this->grant_revision = $seenRevision + 1;
 
         $this->save();
+
+        $this->raise(
+            new ProjectPluginSwitched($this->plugin_id, $this->project_id, $this->state, $this->grant_revision),
+        );
     }
 
     // ----------[ Asserts ]----------

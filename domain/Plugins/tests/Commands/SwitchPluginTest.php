@@ -10,6 +10,8 @@ use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Events\PluginReleaseRevoked;
+use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -57,8 +59,16 @@ final class SwitchPluginTest extends EngineTestCase
     {
         [$pluginId, $releaseId] = $this->approvedRelease();
 
+        $this->recordEvents();
+
         $this->dispatch(new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, self::CHECKOUT, 0));
         $this->dispatch(new RevokePluginReleaseCommand($pluginId, $releaseId));
+
+        $isRevision = static fn (int $revision): \Closure => static fn (ProjectPluginSwitched $switched): bool => $switched->grantRevision === $revision;
+
+        $this->assertRaised(ProjectPluginSwitched::class, $isRevision(1));
+        $this->assertRaised(ProjectPluginSwitched::class, $isRevision(2));
+        $this->assertRaised(PluginReleaseRevoked::class);
 
         $choice = Plugin::query()->findOrFail($pluginId)->projectPlugins()->firstOrFail();
 
