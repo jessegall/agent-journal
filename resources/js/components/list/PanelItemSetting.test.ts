@@ -28,7 +28,7 @@ const SETTING: PanelItemSettingData = {
     mark: "priority",
     label: "High",
     level: 30,
-    menu: { mark: "tasks.priority/one" },
+    menu: { mark: "records.priority/one" },
 };
 
 const VALUES: ReaderSettingData = {
@@ -52,9 +52,9 @@ function draw() {
 
 async function answer(setting?: ReaderSettingData): Promise<void> {
     const { data, onFinish } = reload.mock.lastCall![0];
-    const menu = setting ? { key: "tasks.priority", subject: "one", groups: [], forms: [], setting } : null;
+    const menu = setting ? { key: "records.priority", subject: "one", groups: [], forms: [], setting } : null;
 
-    props.menuReply = { opening: data.menuOpening, key: "tasks.priority", subject: "one", status: "ready", menu };
+    props.menuReply = { opening: data.menuOpening, key: "records.priority", subject: "one", status: "ready", menu };
     onFinish();
     await flushPromises();
 }
@@ -74,7 +74,7 @@ it("shows the value it has, and reads the others once its menu opens", async () 
     expect(reload).not.toHaveBeenCalled();
 
     await button.trigger("click");
-    expect(reload.mock.lastCall![0].data.menuTarget).toBe("tasks.priority/one");
+    expect(reload.mock.lastCall![0].data.menuTarget).toBe("records.priority/one");
 
     await answer(VALUES);
     const items = view.findAll('[role="menuitemradio"]');

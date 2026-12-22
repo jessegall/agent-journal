@@ -36,9 +36,7 @@ const { shown } = useShownPaths();
 
 const hasLine = computed(() => props.item.line !== null && props.parts.includes("line"));
 const hasEnded = computed(() => props.item.group?.isFolded === true);
-
 const shownSettings = computed(() => props.item.settings.filter(({ mark }) => props.parts.includes(mark)));
-
 const settingsWidth = computed(() => `${shownSettings.value.length * SETTING_WIDTHS[props.size]}px`);
 
 const noteWhileMenuShows = computed(() => {

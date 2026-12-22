@@ -15,10 +15,9 @@ import { usePanelListView } from "@shared/usePanelListView";
 import { useSettledItems } from "@shared/useSettledItems";
 
 /**
- * The items of a panel under the groups they name, or in one list when they name none. Every group folds behind its count,
- * and stays the way a user left it, in the same panel of every chat. One that has ended is folded until a user opens it, or
- * while nothing else is there. The older items of a group are read a page at a time. The way back from an item leads
- * back to that item, with it selected.
+ * The items of a panel under the groups they name, or in one list when they name none. A group stays folded or open as
+ * a user left it; one that has ended starts folded, unless nothing else is there. Its older items are read a page at a
+ * time. The way back from an item leads back to that item, with it selected.
  */
 
 // ----------[ Types ]----------
@@ -39,6 +38,7 @@ const props = defineProps<{
 }>();
 
 const OPEN = "open";
+const UNGROUPED = "ungrouped";
 
 // ----------[ State ]----------
 
@@ -62,7 +62,7 @@ showPanelViewOptions(() => options.value);
 const hasAllEnded = computed(() => settled.value.every((item) => item.group?.isFolded === true));
 
 const groups = computed<ShownGroup[]>(() =>
-    [...Map.groupBy(settled.value, (item) => item.group?.key ?? "")].map(([key, items]) => {
+    [...Map.groupBy(settled.value, (item) => item.group?.key ?? UNGROUPED)].map(([key, items]) => {
         const group = items[0].group;
         const olderCount = props.olderCounts[key] ?? 0;
         const isShown = isOpen(group);

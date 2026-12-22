@@ -20,6 +20,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class PanelItemData extends ListPageItemData
 {
     /**
+     * The key of the items that stand in no group.
+     */
+    public const string UNGROUPED = 'ungrouped';
+
+    /**
      * @param  string  $key
      * @param  string  $label
      * @param  Icon  $icon
@@ -110,11 +115,13 @@ class PanelItemData extends ListPageItemData
     }
 
     /**
-     * The key of the group it stands in, which is empty in a list without groups.
+     * The key of the group it stands in, or the one of the items without a group.
      */
     public function groupKey(): string
     {
-        return $this->group->map(static fn (ListItemGroupData $group): string => $group->key)->getOrElse('');
+        $key = $this->group->map(static fn (ListItemGroupData $group): string => $group->key);
+
+        return $key->getOrElse(self::UNGROUPED);
     }
 
     /**

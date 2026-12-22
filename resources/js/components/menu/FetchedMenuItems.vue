@@ -55,6 +55,10 @@ const found = computed(() => {
     };
 });
 
+// ----------[ Lifecycle ]----------
+
+onMounted(read);
+
 // ----------[ Methods ]----------
 
 function choose(item: MenuItemData): void {
@@ -63,10 +67,6 @@ function choose(item: MenuItemData): void {
     host.run(item, root.value, pageActions, host.bindingOf(props.mark));
     emit("chosen");
 }
-
-// ----------[ Lifecycle ]----------
-
-onMounted(read);
 </script>
 
 <template>
