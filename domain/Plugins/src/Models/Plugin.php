@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Plugins\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Plugins\Enums\PluginStatus;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginRelationApi;
 use Domain\Plugins\Resources\PluginResource;
+use Domain\Plugins\Support\PluginPackage;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
@@ -37,7 +39,40 @@ final class Plugin extends RootModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * A plugin installed by the actor from the source, under its stable key.
+     */
+    public static function install(Actor $actor, string $key, string $source): self
+    {
+        $plugin = new self();
+
+        $plugin->setActor($actor);
+        $plugin->key = $key;
+        $plugin->source = $source;
+
+        $plugin->save();
+
+        return $plugin;
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * Stages the exact copy of the package as a release, not approved; the same copy staged again is the same release,
+     * another copy under a version that is there already is refused.
+     */
+    public function stage(PluginPackage $package, string $digest): PluginRelease
+    {
+        $known = $this->releases()->where('version', $package->version())->first();
+
+        if ($known !== null) {
+            return $known->digest === $digest ? $known : throw PluginRefused::digestChanged($package->version());
+        }
+
+        return PluginRelease::stagedFor($this, $package, $digest);
+    }
 
     /**
      * Switches the plugin on for one project with an approved release of its own, in a checkout of that project; the

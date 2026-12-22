@@ -1,0 +1,12 @@
+{
+    "rules": [
+        "bounded-reads",
+        "first-or-throw",
+        "limit-constant-name",
+        "line-width",
+        "mixed-condition-checks",
+        "model-casts-below-attributes",
+        "name-says-kind",
+        "work-stack-decision"
+    ]
+}

@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
+use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Models\Plugin;
@@ -29,6 +30,7 @@ use Override;
         'project-plugin' => ProjectPlugin::class,
     ],
     commands: [
+        StagePluginReleaseCommand::class,
         ApprovePluginReleaseCommand::class,
         SwitchPluginOnCommand::class,
         SwitchPluginOffCommand::class,

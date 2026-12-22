@@ -52,6 +52,14 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a package the journal does not ship.
+     */
+    public static function unknownPackage(string $key): self
+    {
+        return new self('plugin.unknown_package', __('plugins.refused.unknown_package', ['key' => $key]));
+    }
+
+    /**
      * The refusal for a manifest naming a path outside its folder.
      */
     public static function unsafePath(string $path): self

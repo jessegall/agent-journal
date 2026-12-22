@@ -1,0 +1,9 @@
+{
+    "key": "code-commandments",
+    "name": "Code Commandments",
+    "version": "1.0.0",
+    "manifestVersion": 1,
+    "protocolVersion": 1,
+    "files": ["skills/code-commandments.md", "rules/rules.json"],
+    "permissions": ["project.read", "checks.run", "skills.publish"]
+}

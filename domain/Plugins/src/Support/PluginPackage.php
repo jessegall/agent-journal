@@ -21,12 +21,46 @@ final readonly class PluginPackage
     /**
      * @param  list<string>  $files  the paths the manifest names, relative to the folder
      * @param  list<string>  $permissions
+     * @param  array<string, mixed>  $manifest  the manifest as written
      */
     private function __construct(
         public string $folder,
         public array $files,
         public array $permissions,
+        public array $manifest,
     ) {}
+
+    /**
+     * The stable key of the plugin, as its manifest names it.
+     */
+    public function key(): string
+    {
+        return (string) ($this->manifest['key'] ?? '');
+    }
+
+    /**
+     * The version of the release, as its manifest names it.
+     */
+    public function version(): string
+    {
+        return (string) ($this->manifest['version'] ?? '');
+    }
+
+    /**
+     * The version of the manifest's own format.
+     */
+    public function manifestVersion(): int
+    {
+        return (int) ($this->manifest['manifestVersion'] ?? 0);
+    }
+
+    /**
+     * The version of the protocol the plugin speaks with the journal.
+     */
+    public function protocolVersion(): int
+    {
+        return (int) ($this->manifest['protocolVersion'] ?? 0);
+    }
 
     /**
      * The package in the folder after its manifest is checked: every file named is there, inside the folder, once even
@@ -65,7 +99,7 @@ final readonly class PluginPackage
             }
         }
 
-        return new self($folder, $files, $permissions);
+        return new self($folder, $files, $permissions, $manifest);
     }
 
     /**

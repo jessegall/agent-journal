@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginReleaseRelationApi;
 use Domain\Plugins\Resources\PluginReleaseResource;
+use Domain\Plugins\Support\PluginPackage;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Override;
@@ -34,6 +35,28 @@ final class PluginRelease extends ChildModel
             'approved_at' => 'immutable_datetime',
             'revoked_at' => 'immutable_datetime',
         ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The release of the plugin for the exact copy of the package, not approved yet.
+     */
+    public static function stagedFor(Plugin $plugin, PluginPackage $package, string $digest): self
+    {
+        $release = new self();
+
+        $release->plugin_id = $plugin->id;
+        $release->version = $package->version();
+        $release->manifest_version = $package->manifestVersion();
+        $release->protocol_version = $package->protocolVersion();
+        $release->digest = $digest;
+        $release->manifest = $package->manifest;
+        $release->capabilities = $package->permissions;
+
+        $release->save();
+
+        return $release;
     }
 
     // ----------[ Mutations ]----------
