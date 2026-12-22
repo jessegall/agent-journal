@@ -48,6 +48,21 @@ final class MessageCollector
      *
      * @return list<BusMessage>
      */
+    /**
+     * The messages collected so far, which stay collected.
+     *
+     * @return list<BusMessage>
+     */
+    public function pending(): array
+    {
+        return $this->messages;
+    }
+
+    /**
+     * Every collected message, which are then let go of.
+     *
+     * @return list<BusMessage>
+     */
     public function pullAll(): array
     {
         $messages = $this->messages;

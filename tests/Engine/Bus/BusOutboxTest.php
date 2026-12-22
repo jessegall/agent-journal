@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Bus;
+
+use App\Engine\Bus\BusOutbox;
+use App\Engine\Bus\LeftMessageSender;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Tests\Engine\Fixtures\Box;
+use Tests\Engine\Fixtures\BoxStocked;
+use Tests\Engine\Fixtures\StockTwoBoxesCommand;
+use Tests\Engine\TestDomainTestCase;
+use Tests\Support\Attributes\EngineTest;
+
+#[EngineTest(BusOutbox::class)]
+final class BusOutboxTest extends TestDomainTestCase
+{
+    public function test_the_messages_of_a_command_that_were_sent_leave_nothing_in_the_outbox(): void
+    {
+        $this->actor();
+
+        $this->dispatch(new StockTwoBoxesCommand());
+
+        $this->assertSame(['First', 'Second'], Box::query()->orderBy('label')->pluck('label')->all());
+        $this->assertSame(0, DB::table('bus_outbox')->count());
+    }
+
+    public function test_a_message_a_crash_left_unsent_is_sent_once_a_minute_has_passed(): void
+    {
+        $this->actor();
+        $received = [];
+        Event::listen(BoxStocked::class, static function (BoxStocked $event) use (&$received): void {
+            $received[] = $event->boxId;
+        });
+
+        $this->app->make(BusOutbox::class)->keep([new BoxStocked('box-1')]);
+
+        $this->app->call($this->app->make(LeftMessageSender::class)(...));
+        $this->assertSame([], $received);
+
+        $this->travel(2)->minutes();
+        $this->app->call($this->app->make(LeftMessageSender::class)(...));
+        $this->app->call($this->app->make(LeftMessageSender::class)(...));
+
+        $this->assertSame(['box-1'], $received);
+        $this->assertSame(0, DB::table('bus_outbox')->count());
+    }
+}

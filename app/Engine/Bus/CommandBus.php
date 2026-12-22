@@ -62,6 +62,7 @@ final class CommandBus implements Contracts\CommandBus
         private readonly ReflectorFactory $reflectors,
         private readonly DomainRegistry $domains,
         private readonly DisplayDelivery $displays,
+        private readonly BusOutbox $outbox,
         private readonly array $middleware,
     ) {
         $this->running = new None();
@@ -98,18 +99,21 @@ final class CommandBus implements Contracts\CommandBus
             return $this->runInside($this->running->get(), $command);
         }
 
-        $result = $this->runInTransaction($command);
+        [$result, $keptIds] = $this->runInTransaction($command);
 
-        $this->sendCollected();
+        $this->sendCollected($keptIds);
 
         return self::receiptOf($result);
     }
 
     /**
      * Sends every message the command collected, and then the event that they are sent. One that fails keeps none of the
-     * others from being sent: the first failure is thrown once all were tried.
+     * others from being sent: the first failure is thrown once all were tried. The outbox lets go of them once all were
+     * tried; it keeps only those a crash left untried.
+     *
+     * @param  array<int, string>  $keptIds  the id each kept message has in the outbox, by its place
      */
-    private function sendCollected(): void
+    private function sendCollected(array $keptIds): void
     {
         $messages = $this->messages->pullAll();
         $failure = new None();
@@ -121,6 +125,8 @@ final class CommandBus implements Contracts\CommandBus
                 $failure = $failure->orElse(new Some($thrown));
             }
         }
+
+        $this->outbox->forget(array_values($keptIds));
 
         if ($messages !== []) {
             $this->events->dispatch(new MessagesSent());
@@ -149,19 +155,24 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * Runs the command in one database transaction, dropping the collected messages when it fails.
+     * Runs the command in one database transaction, with the collected messages kept in the outbox in it, dropping them
+     * when it fails.
      *
      * @param  Command<*>  $command
-     * @return mixed
+     * @return array{mixed, array<int, string>} what the handler gave back, and the id of each kept message by its place
      */
-    private function runInTransaction(Command $command): mixed
+    private function runInTransaction(Command $command): array
     {
         $this->running = new Some($command);
 
         $this->messages->open();
 
         try {
-            return $this->database->transaction(fn (): mixed => $this->sendThroughMiddleware($command));
+            return $this->database->transaction(function () use ($command): array {
+                $result = $this->sendThroughMiddleware($command);
+
+                return [$result, $this->outbox->keep($this->messages->pending())];
+            });
         } catch (Throwable $failure) {
             $this->messages->clear();
 
@@ -279,6 +290,14 @@ final class CommandBus implements Contracts\CommandBus
         if ($this->domains->loads($message::class)) {
             $this->send($message);
         }
+    }
+
+    /**
+     * Sends a message a command left unsent, as the outbox found it.
+     */
+    public function sendLeft(BusMessage $message): void
+    {
+        $this->displays->attempt($message::class, fn () => $this->sendLoaded($message));
     }
 
     /**

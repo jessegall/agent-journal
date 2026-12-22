@@ -12,6 +12,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
+use App\Engine\Bus\LeftMessageSender;
 use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Bus\Middleware\RefuseByStackMiddleware;
@@ -323,6 +324,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
         $schedule->call(EndedContainerCleaner::class)->everyMinute()->name('remove-ended-containers');
         $schedule->call(UnreportedProcessFinisher::class)->everyMinute()->name('finish-unreported-processes');
+        $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();
         $schedule->call(OldActivityCleaner::class)->hourly()->name('delete-old-activity')->withoutOverlapping();
         $schedule->call(IdleImageCleaner::class)->hourly()->name('remove-idle-images')->withoutOverlapping();
         $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
