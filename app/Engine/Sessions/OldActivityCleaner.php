@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Models\Process;
 use Carbon\CarbonImmutable;
@@ -15,8 +16,8 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * Deletes what agents did longer ago than a user wants to keep: each step of their tools, the changes in files and the
- * commands with their output. The runs themselves stay, as do all messages and records, and nothing goes of a run that
- * still goes on.
+ * commands with their output, and the steps beyond the newest ones a user keeps. The runs themselves stay, as do all
+ * messages and records, and nothing goes of a run that still goes on.
  */
 final readonly class OldActivityCleaner
 {
@@ -29,6 +30,16 @@ final readonly class OldActivityCleaner
      * The days it is kept unless a user says otherwise.
      */
     public const int KEPT_DAYS_DEFAULT = 30;
+
+    /**
+     * The key of the setting that says how many of the newest steps of ended runs are kept.
+     */
+    public const string KEPT_HOOK_CALLS = 'engine.hook_calls_kept';
+
+    /**
+     * The steps kept unless a user says otherwise.
+     */
+    public const int KEPT_HOOK_CALLS_DEFAULT = 1000;
 
     /**
      * How many rows go at once, so none of the tables is held for long.
@@ -69,6 +80,24 @@ final readonly class OldActivityCleaner
         self::deleteParts(static fn (): Builder => Process::query()
             ->where('created_at', '<', $oldest)
             ->whereIn('run_id', DriverRun::query()->where('is_ended', true)->select('id')));
+
+        $this->deleteHookCallsBeyondKept();
+    }
+
+    /**
+     * Deletes the steps of ended runs older than the newest ones a user keeps, counted over all runs.
+     */
+    private function deleteHookCallsBeyondKept(): void
+    {
+        $kept = max(1, $this->settings->numberOf(self::KEPT_HOOK_CALLS));
+        $firstGone = DriverRunHookCall::queryUnder(DriverRun::query())->latest('id')->offset($kept)->limit(1)->value('id');
+
+        if ($firstGone === null) {
+            return;
+        }
+
+        self::deleteParts(static fn (): Builder => DriverRunHookCall::queryUnder(DriverRun::query()->where('is_ended', true))
+            ->where('id', '<=', $firstGone));
     }
 
     /**

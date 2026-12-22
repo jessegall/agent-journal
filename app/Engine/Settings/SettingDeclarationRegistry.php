@@ -95,6 +95,15 @@ final class SettingDeclarationRegistry
                 unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.days')),
             ),
             new SettingDeclaration(
+                OldActivityCleaner::KEPT_HOOK_CALLS,
+                __('core.engine.settings.declaration_registry.engine_settings.hook_calls_kept'),
+                __('core.engine.settings.declaration_registry.engine_settings.hook_calls_kept_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: OldActivityCleaner::KEPT_HOOK_CALLS_DEFAULT,
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.steps')),
+            ),
+            new SettingDeclaration(
                 ProcessQueue::LIMIT,
                 __('core.engine.settings.declaration_registry.engine_settings.processes_at_once'),
                 __('core.engine.settings.declaration_registry.engine_settings.processes_at_once_description'),

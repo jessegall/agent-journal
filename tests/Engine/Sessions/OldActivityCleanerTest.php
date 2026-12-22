@@ -17,6 +17,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\OldActivityCleaner;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\Tests;
@@ -46,6 +47,25 @@ final class OldActivityCleanerTest extends EngineTestCase
         $this->assertEqualsCanonicalizing([$goingOn, $newer], $kept);
         $this->assertEqualsCanonicalizing([$goingOn, $newer], Process::query()->pluck('run_id')->all());
         $this->assertSame(3, DriverRun::query()->count());
+    }
+
+    public function test_steps_of_ended_runs_beyond_the_newest_kept_go_and_those_of_a_run_that_goes_on_stay(): void
+    {
+        $this->actor();
+        $this->dispatch(new UpdateSettingCommand(OldActivityCleaner::KEPT_HOOK_CALLS, 1));
+
+        $older = $this->runWithCommand('older');
+        $goingOn = $this->runWithCommand('going-on');
+        $newest = $this->runWithCommand('newest');
+
+        $this->dispatch(new EndDriverRunCommand($older));
+        $this->dispatch(new EndDriverRunCommand($newest));
+
+        $this->app->make(OldActivityCleaner::class)();
+
+        $kept = DB::table('driver_run_hook_calls')->pluck('driver_run_id')->all();
+
+        $this->assertEqualsCanonicalizing([$goingOn, $newest], $kept);
     }
 
     /**
