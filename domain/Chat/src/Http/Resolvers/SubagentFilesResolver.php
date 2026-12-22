@@ -44,7 +44,11 @@ final readonly class SubagentFilesResolver implements PageResolver
     {
         $keys = $this->request->fileEditKeys();
 
-        return $keys === [] ? [] : $this->changes()->details($keys);
+        if ($keys === []) {
+            return [];
+        }
+
+        return $this->changes()->details($keys);
     }
 
     /**

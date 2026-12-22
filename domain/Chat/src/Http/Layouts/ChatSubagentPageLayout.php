@@ -22,6 +22,9 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
  * The open subagent: its head and the links to its tabs, which stay while the viewer goes from tab to tab. Each tab page
@@ -54,12 +57,13 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     /**
      * The links to the subagent's child pages.
      *
-     * @var list<ChildScreenTabData>
+     * @var ClosureLazy|list<ChildScreenTabData>
      */
     #[KeptValue(self::INBOX, self::RECORD)]
     #[Computed, DataCollectionOf(ChildScreenTabData::class)]
-    public array $subagentTabs {
-        get => $this->tabs();
+    #[TypeScriptType('list<'.ChildScreenTabData::class.'>')]
+    public ClosureLazy|array $subagentTabs {
+        get => Lazy::closure($this->subagentTabLinks(...));
     }
 
     /**
@@ -104,7 +108,7 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
      *
      * @return list<ChildScreenTabData>
      */
-    private function tabs(): array
+    private function subagentTabLinks(): array
     {
         return $this->childScreens->tabsOf(ChatSubagentTabPageLayout::class, [
             self::INBOX => (string) $this->subagentRequest->route(self::INBOX),

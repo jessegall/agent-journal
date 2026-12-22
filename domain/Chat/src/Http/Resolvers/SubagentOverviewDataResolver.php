@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Data\SubagentActivityData;
+use Domain\Chat\Data\SubagentLogLineData;
 use Domain\Chat\Data\SubagentOverviewData;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Support\SubagentActivityReader;
@@ -54,25 +55,27 @@ final readonly class SubagentOverviewDataResolver implements PageResolver
         $agent = $this->request->record();
         $progress = $this->agents->subagentProgressOf([$agent->id])[$agent->id] ?? throw new NotFoundHttpException();
         $inboxId = (string) $this->request->route('inbox');
+        $report = $progress->result->map(SafeMarkdown::htmlOf(...));
+        $records = $this->work->recordsOf($inboxId, $agent->actorId);
         $log = $this->work->logOf($inboxId, $agent->actorId);
+        $activity = $this->activityBeside($log, $agent->id);
 
-        return new SubagentOverviewData(
-            reportHtml: $progress->result->map(SafeMarkdown::htmlOf(...)),
-            work: $progress->work,
-            records: $this->work->recordsOf($inboxId, $agent->actorId),
-            log: $log,
-            activity: $log === [] ? $this->newestActivityOf($agent->id) : [],
-        );
+        return new SubagentOverviewData($report, $progress->work, $records, $log, $activity);
     }
 
     /**
-     * The newest it did.
+     * The newest it did; none beside a log, which says it in its own words.
      *
+     * @param  list<SubagentLogLineData>  $log
      * @param  string  $agentId
      * @return list<SubagentActivityData>
      */
-    private function newestActivityOf(string $agentId): array
+    private function activityBeside(array $log, string $agentId): array
     {
+        if ($log !== []) {
+            return [];
+        }
+
         $calls = $this->agents->subagentActivityOf($agentId)->toolCalls;
 
         return array_slice($this->activities->linesOf($calls), 0, self::NEWEST_ACTIVITY);
