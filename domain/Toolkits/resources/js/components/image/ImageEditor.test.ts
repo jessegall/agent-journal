@@ -1,0 +1,91 @@
+// @vitest-environment happy-dom
+import { mount, type VueWrapper } from "@vue/test-utils";
+import { beforeEach, expect, it, vi } from "vitest";
+import type { ImagePageData, ImageToolkitData } from "@generated/types/toolkits";
+import ImageEditor from "./ImageEditor.vue";
+
+const post = vi.fn<(href: string, values: Record<string, unknown>) => void>();
+
+vi.mock("@inertiajs/vue3", () => ({
+    router: {
+        post: (href: string, values: Record<string, unknown>) => post(href, values),
+    },
+}));
+
+vi.stubGlobal(
+    "ResizeObserver",
+    class {
+        observe() {}
+        disconnect() {}
+    },
+);
+
+function toolkit(key: string, name: string, isCustom = false): ImageToolkitData {
+    return { key, name, commands: key, tools: [], isCustom, isAdded: true };
+}
+
+function imageWith(change: Partial<ImagePageData>): ImagePageData {
+    return {
+        name: "Data tools",
+        state: { label: "Failed", tone: "danger" },
+        facts: "Built 2 days ago",
+        usedBy: ["Data analyst"],
+        toolkits: [toolkit("python", "Python"), toolkit("duckdb-toolkit", "DuckDB", true)],
+        changes: ["+ DuckDB"],
+        builtKeys: ["python"],
+        canBuild: true,
+        isBuilding: false,
+        catalogue: [{ label: "Languages", toolkits: [toolkit("python", "Python")] }],
+        updateHref: "/update",
+        buildHref: "/build",
+        saveToolHref: "/save",
+        testToolHref: "/test",
+        failure: null,
+        retryHref: null,
+        failedTool: null,
+        test: null,
+        ...change,
+    };
+}
+
+function catalogueClasses(wrapper: VueWrapper): string[] {
+    return wrapper.get("[data-image-catalogue]").classes();
+}
+
+beforeEach(() => post.mockClear());
+
+it("puts the toolkits of the last Build back with Undo", async () => {
+    const wrapper = mount(ImageEditor, { props: { image: imageWith({}) } });
+
+    await wrapper.get("[data-image-undo]").trigger("click");
+
+    expect(post).toHaveBeenCalledWith("/update", { toolkits: ["python"] });
+});
+
+it("opens the catalogue in place of the image with Add toolkit, and goes back", async () => {
+    const wrapper = mount(ImageEditor, { props: { image: imageWith({}) } });
+
+    expect(catalogueClasses(wrapper)).toContain("hidden");
+
+    await wrapper.get("[data-image-add-toolkit]").trigger("click");
+
+    expect(catalogueClasses(wrapper)).not.toContain("hidden");
+
+    await wrapper.get("[data-image-back]").trigger("click");
+
+    expect(catalogueClasses(wrapper)).toContain("hidden");
+});
+
+it("edits the custom tool of a failed build in the catalogue", async () => {
+    const lines = "RUN apt-get install -y duckdb";
+    const failedTool = { name: "DuckDB", lines, check: "duckdb --version", toolkit: "duckdb-toolkit" };
+    const image = imageWith({ failure: "E: Unable to locate package duckdb", failedTool, changes: [] });
+    const wrapper = mount(ImageEditor, { props: { image } });
+
+    expect(wrapper.find("[data-custom-tool]").exists()).toBe(false);
+
+    await wrapper.get("[data-image-edit-tool]").trigger("click");
+    await wrapper.get("[data-custom-tool]").trigger("submit");
+
+    expect(post).toHaveBeenCalledWith("/save", failedTool);
+});

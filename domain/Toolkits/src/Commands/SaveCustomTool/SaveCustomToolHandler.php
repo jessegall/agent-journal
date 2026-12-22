@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Commands\SaveCustomTool;
+
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\Toolkits\Catalog\EntryReviewer;
+use Domain\Toolkits\Catalog\ToolkitDrafter;
+use Domain\Toolkits\Commands\Concerns\WritesCustomTool;
+use Domain\Toolkits\Data\CustomToolData;
+use Domain\Toolkits\Models\ToolkitImage;
+
+#[Handles(SaveCustomToolCommand::class)]
+final readonly class SaveCustomToolHandler extends CommandHandler
+{
+    use WritesCustomTool;
+
+    public function __construct(private ToolkitDrafter $drafter, private EntryReviewer $reviewer) {}
+
+    /**
+     * Saves the tool to the catalogue and puts its toolkit in the image.
+     */
+    public function handle(ToolkitImage $image, CustomToolData $data): ToolkitImage
+    {
+        $toolkit = $this->writeTool($data, $this->drafter, $this->reviewer);
+
+        $image->addToolkit($toolkit);
+
+        return $image;
+    }
+}

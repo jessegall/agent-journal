@@ -13,8 +13,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What the page of an image shows and changes in place: its name and build state with a line of facts, the records
- * that use it, its toolkits and what changed since its last Build, why its last build failed, the catalogue to add
- * from, and where each change, the Build, a retry and a new tool are sent.
+ * that use it, its toolkits and what changed since its last Build, why its last build failed and the custom tool to
+ * edit for it, its last test of a tool, the catalogue to add from, and where each change, the Build, a retry, a test
+ * and a saved tool are sent.
  */
 #[TypeScript]
 final class ImagePageData extends JournalData
@@ -26,14 +27,18 @@ final class ImagePageData extends JournalData
      * @param  list<string>  $usedBy
      * @param  list<ImageToolkitData>  $toolkits
      * @param  list<string>  $changes  each toolkit added or taken out since the last Build, as + or − and its name
+     * @param  list<string>  $builtKeys  the keys of the toolkits of the last Build, which Undo puts back
      * @param  bool  $canBuild
      * @param  bool  $isBuilding
      * @param  list<CatalogueGroupData>  $catalogue
      * @param  string  $updateHref
      * @param  string  $buildHref
-     * @param  string  $customToolHref
+     * @param  string  $saveToolHref
+     * @param  string  $testToolHref
      * @param  Option<string>  $failure
      * @param  Option<string>  $retryHref
+     * @param  Option<CustomToolData>  $failedTool  the custom tool to edit after the failed build
+     * @param  Option<ImageTestData>  $test
      */
     public function __construct(
         public readonly string $name,
@@ -43,14 +48,18 @@ final class ImagePageData extends JournalData
         #[DataCollectionOf(ImageToolkitData::class)]
         public readonly array $toolkits,
         public readonly array $changes,
+        public readonly array $builtKeys,
         public readonly bool $canBuild,
         public readonly bool $isBuilding,
         #[DataCollectionOf(CatalogueGroupData::class)]
         public readonly array $catalogue,
         public readonly string $updateHref,
         public readonly string $buildHref,
-        public readonly string $customToolHref,
+        public readonly string $saveToolHref,
+        public readonly string $testToolHref,
         public readonly Option $failure = new None(),
         public readonly Option $retryHref = new None(),
+        public readonly Option $failedTool = new None(),
+        public readonly Option $test = new None(),
     ) {}
 }

@@ -109,11 +109,6 @@ readonly commands: Record<string, string>,
 readonly revision?: number,
 readonly preview?: string,
 };
-export type CreateCustomToolData = {
-readonly name: string,
-readonly lines: string,
-readonly check: string,
-};
 export type CreateToolkitDialog = {
 mode: ToolkitEditorMode,
 editor?: ToolkitEditorData,
@@ -129,6 +124,12 @@ readonly preview?: string,
 export type CreateToolkitImageData = {
 readonly name: string,
 readonly toolkits: string[],
+};
+export type CustomToolData = {
+readonly name: string,
+readonly lines: string,
+readonly check: string,
+readonly toolkit?: string,
 };
 export type EditToolkitDialog = {
 mode: ToolkitEditorMode,
@@ -191,23 +192,6 @@ readonly name: string,
 readonly origin: EntryOrigin,
 readonly definition: EntryDefinitionData,
 };
-export type ImageBlockData = {
-readonly key: string,
-readonly version: number,
-readonly name: string,
-readonly commands: ImageCommandData[],
-readonly isClashing: boolean,
-readonly isBusy: boolean,
-readonly mark?: ReaderStateData,
-readonly newerVersion?: number,
-readonly href: string | null,
-readonly note: string | null,
-};
-export type ImageCommandData = {
-readonly name: string,
-readonly isLeftOut: boolean,
-readonly isClashing: boolean,
-};
 export type ImagePageData = {
 readonly name: string,
 readonly state: ReaderStateData,
@@ -215,14 +199,18 @@ readonly facts: string,
 readonly usedBy: string[],
 readonly toolkits: ImageToolkitData[],
 readonly changes: string[],
+readonly builtKeys: string[],
 readonly canBuild: boolean,
 readonly isBuilding: boolean,
 readonly catalogue: CatalogueGroupData[],
 readonly updateHref: string,
 readonly buildHref: string,
-readonly customToolHref: string,
+readonly saveToolHref: string,
+readonly testToolHref: string,
 readonly failure: string | null,
 readonly retryHref: string | null,
+readonly failedTool: CustomToolData | null,
+readonly test: ImageTestData | null,
 };
 export type ImageShowPage = {
 image?: ImagePageData,
@@ -237,6 +225,12 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ImageStatus = 'not_built' | 'building' | 'ready' | 'failed';
+export type ImageTestData = {
+readonly toolkit: string,
+readonly state: ReaderStateData,
+readonly isRunning: boolean,
+readonly output: string | null,
+};
 export type ImageToolData = {
 readonly name: string,
 readonly commands: string,
@@ -492,7 +486,6 @@ export type ToolkitEntryListItemData = {
 usage?: string,
 commands: string[],
 summary?: string,
-block?: ImageBlockData,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -574,6 +567,8 @@ readonly livePins: string[],
 readonly liveKeys: string[],
 readonly liveDigest: string | null,
 readonly builtAt: string | null,
+readonly testDigest: string | null,
+readonly testToolkit: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 };

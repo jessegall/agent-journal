@@ -8,8 +8,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Toolkits\Data\CopyToolkitEntryData;
-use Domain\Toolkits\Data\CreateCustomToolData;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
+use Domain\Toolkits\Data\CustomToolData;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
@@ -146,8 +146,8 @@ final readonly class ToolkitDrafter
     }
 
     /**
-     * The entries a checked archive becomes: the install step that puts its programs in a folder of their own, then a tool
-     * for each program.
+     * The entries a checked archive becomes: the install step that puts its programs in a folder of their own, then a
+     * tool for each program.
      *
      * @param  ToolkitArchiveResource  $archive
      * @return Generator<int, FrozenEntryData>
@@ -182,46 +182,105 @@ final readonly class ToolkitDrafter
      * The entries a custom tool becomes: the step of its Dockerfile lines, the tool of its command on that step, and a
      * toolkit of that tool under Custom.
      *
-     * @param  CreateCustomToolData  $data
+     * @param  CustomToolData  $data
      * @return Generator<int, FrozenEntryData>
      */
-    public function entriesOfCustomTool(CreateCustomToolData $data): Generator
+    public function entriesOfCustomTool(CustomToolData $data): Generator
     {
         $name = $data->name;
-        $command = $data->command();
         $stepKey = $this->freeKeyFor("{$name}-install");
-        $step = InstallStepData::ofLines($data->lines, [$command]);
 
-        yield FrozenEntryData::at($stepKey, 1, $name, EntryOrigin::Local, EntryDefinitionData::of($step));
+        yield FrozenEntryData::at($stepKey, 1, $name, EntryOrigin::Local, self::customStepOf($data));
 
-        $toolKey = $this->freeKeyFor($command);
+        $toolKey = $this->freeKeyFor($data->command());
+
+        $tool = self::customToolOf($data, $stepKey, 1);
+
+        yield FrozenEntryData::at($toolKey, 1, $data->command(), EntryOrigin::Local, $tool);
+
+        $toolkitKey = $this->freeKeyFor("{$name}-toolkit");
+
+        yield FrozenEntryData::at($toolkitKey, 1, $name, EntryOrigin::Local, self::customToolkitOf($toolKey, 1));
+    }
+
+    /**
+     * The next revisions of a custom tool: its step of the new lines, its tool of the new command on that step, and its
+     * toolkit of that tool under the new name; refused for a toolkit that is no custom tool.
+     *
+     * @param  ToolkitEntry  $toolkit
+     * @param  CustomToolData  $data
+     * @return Generator<int, FrozenEntryData>
+     *
+     * @throws ToolkitRefused
+     */
+    public function revisionsOfCustomTool(ToolkitEntry $toolkit, CustomToolData $data): Generator
+    {
+        $frozen = $toolkit->frozen();
+        $tree = $this->catalogue->treeOf([$toolkit]);
+        $tool = $tree->customToolOf($frozen)->getOrThrow(ToolkitRefused::notCustomTool());
+        $step = $tree->stepOf($tool)->reference;
+        $stepVersion = $step->version + 1;
+        $toolVersion = $tool->reference->version + 1;
+        $toolkitVersion = $frozen->reference->version + 1;
+        $toolKey = $tool->reference->key;
+
+        yield FrozenEntryData::at($step->key, $stepVersion, $data->name, EntryOrigin::Local, self::customStepOf($data));
+
+        $definition = self::customToolOf($data, $step->key, $stepVersion);
+
+        yield FrozenEntryData::at($toolKey, $toolVersion, $data->command(), EntryOrigin::Local, $definition);
+
+        $key = $frozen->reference->key;
+        $kit = self::customToolkitOf($toolKey, $toolVersion);
+
+        yield FrozenEntryData::at($key, $toolkitVersion, $data->name, EntryOrigin::Local, $kit);
+    }
+
+    /**
+     * The install step of a custom tool: its Dockerfile lines, which give its command.
+     */
+    private static function customStepOf(CustomToolData $data): EntryDefinitionData
+    {
+        return EntryDefinitionData::of(InstallStepData::ofLines($data->lines, [$data->command()]));
+    }
+
+    /**
+     * The tool of a custom tool: its command on the step of the version, checked with its arguments.
+     */
+    private static function customToolOf(CustomToolData $data, string $stepKey, int $stepVersion): EntryDefinitionData
+    {
+        $command = $data->command();
 
         $tool = ToolDefinitionData::from([
             'step' => [
                 'key' => $stepKey,
-                'version' => 1,
+                'version' => $stepVersion,
             ],
             'programs' => [$command => $command],
             'arguments' => $data->arguments(),
-            'group' => $name,
+            'group' => $data->name,
         ]);
 
-        yield FrozenEntryData::at($toolKey, 1, $command, EntryOrigin::Local, EntryDefinitionData::of($tool));
+        return EntryDefinitionData::of($tool);
+    }
 
+    /**
+     * The toolkit of a custom tool: that one tool at the version, under Custom.
+     */
+    private static function customToolkitOf(string $toolKey, int $toolVersion): EntryDefinitionData
+    {
         $toolkit = ToolkitDefinitionData::from([
             'tools' => [
                 [
                     'key' => $toolKey,
-                    'version' => 1,
+                    'version' => $toolVersion,
                 ],
             ],
             'includes' => [],
             'group' => ToolkitGroup::Custom,
         ]);
 
-        $toolkitKey = $this->freeKeyFor("{$name}-toolkit");
-
-        yield FrozenEntryData::at($toolkitKey, 1, $name, EntryOrigin::Local, EntryDefinitionData::of($toolkit));
+        return EntryDefinitionData::of($toolkit);
     }
 
     /**

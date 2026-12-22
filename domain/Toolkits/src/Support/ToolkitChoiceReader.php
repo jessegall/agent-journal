@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
@@ -16,7 +18,7 @@ use Domain\Toolkits\Models\ToolkitImage;
  */
 final readonly class ToolkitChoiceReader
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private AccountProviderRegistry $providers) {}
 
     /**
      * How many images use each of the entries, by key.
@@ -119,7 +121,8 @@ final readonly class ToolkitChoiceReader
     }
 
     /**
-     * The keys of the drivers the records that picked the image run on, of every source, each once.
+     * The keys of the drivers the image is built on: those the records that picked it run on, of every source, each
+     * once; every driver while none picked it.
      *
      * @param  string  $imageId
      * @return list<string>
@@ -132,7 +135,11 @@ final readonly class ToolkitChoiceReader
             $drivers = [...$drivers, ...$source->driversOfImage($imageId)];
         }
 
-        return array_values(array_unique($drivers));
+        if ($drivers !== []) {
+            return array_values(array_unique($drivers));
+        }
+
+        return array_map(static fn (AccountProvider $provider): string => $provider->key(), $this->providers->all());
     }
 
     /**

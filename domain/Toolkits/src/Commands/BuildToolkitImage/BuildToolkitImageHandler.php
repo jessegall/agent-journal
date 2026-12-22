@@ -6,8 +6,6 @@ namespace Domain\Toolkits\Commands\BuildToolkitImage;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Toolkits\Catalog\ToolkitManifestReader;
 use Domain\Toolkits\Jobs\RequestToolkitImageBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
@@ -18,11 +16,7 @@ use Generator;
 #[Handles(BuildToolkitImageCommand::class)]
 final readonly class BuildToolkitImageHandler extends CommandHandler
 {
-    public function __construct(
-        private ToolkitManifestReader $manifests,
-        private AccountProviderRegistry $providers,
-        private ToolkitChoiceReader $choices,
-    ) {}
+    public function __construct(private ToolkitManifestReader $manifests, private ToolkitChoiceReader $choices) {}
 
     /**
      * Freezes the image's toolkits and requests their build on the drivers of the records that picked it, or on every
@@ -45,26 +39,10 @@ final readonly class BuildToolkitImageHandler extends CommandHandler
             $image->takeBuildOutcome($build->status, $manifest->keys());
         }
 
-        foreach ($this->driversOf($image) as $providerKey) {
+        foreach ($this->choices->driversOfImage($image->id) as $providerKey) {
             yield new RequestToolkitImageBuild($manifest->pins(), $providerKey);
         }
 
         return $image;
-    }
-
-    /**
-     * The keys of the drivers the image is built on.
-     *
-     * @return list<string>
-     */
-    private function driversOf(ToolkitImage $image): array
-    {
-        $drivers = $this->choices->driversOfImage($image->id);
-
-        if ($drivers !== []) {
-            return $drivers;
-        }
-
-        return array_map(static fn (AccountProvider $provider): string => $provider->key(), $this->providers->all());
     }
 }

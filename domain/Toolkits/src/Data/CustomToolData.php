@@ -9,12 +9,13 @@ use App\Engine\Data\CommandData;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
+use Spatie\LaravelData\Optional;
 
 /**
- * A missing tool written by hand: its name, the Dockerfile lines that install it, and the command that checks it, its
- * first word the command agents type.
+ * A tool written by hand: its name, the Dockerfile lines that install it, and the command that checks it, its first
+ * word the command agents type; with the key of the custom toolkit it changes, left out for a new tool.
  */
-final class CreateCustomToolData extends CommandData
+final class CustomToolData extends CommandData
 {
     public function __construct(
         #[Trimmed]
@@ -25,14 +26,28 @@ final class CreateCustomToolData extends CommandData
         #[Trimmed]
         #[Filled, Max(200), Regex('/^[A-Za-z0-9][A-Za-z0-9._+-]*(\s+\S+)*$/')]
         public readonly string $check,
+        #[Filled, Max(120)]
+        public readonly string|Optional $toolkit = new Optional(),
     ) {}
 
     /**
      * The values, checked by their rules.
      */
-    public static function new(string $name, string $lines, string $check): static
-    {
+    public static function new(
+        string $name,
+        string $lines,
+        string $check,
+        string|Optional $toolkit = new Optional(),
+    ): static {
         return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
+     * Whether it changes a custom toolkit that exists, rather than making a new one.
+     */
+    public function changesToolkit(): bool
+    {
+        return is_string($this->toolkit);
     }
 
     /**

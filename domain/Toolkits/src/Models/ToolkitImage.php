@@ -7,6 +7,8 @@ namespace Domain\Toolkits\Models;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
@@ -45,6 +47,8 @@ use Override;
  * @property list<string> $live_keys
  * @property ClearableOption<string> $live_digest
  * @property ClearableOption<string> $built_at
+ * @property ClearableOption<string> $test_digest
+ * @property ClearableOption<string> $test_toolkit
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -56,6 +60,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usingAnyKey(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> usingKey(string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Toolkits\Enums\ImageStatus $status)
  *
  * @mixin \Eloquent
  */
@@ -84,6 +89,8 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
      * @column live_keys list<string>
      * @column live_digest \App\Engine\Options\ClearableOption<string>
      * @column built_at \App\Engine\Options\ClearableOption<string>
+     * @column test_digest \App\Engine\Options\ClearableOption<string>
+     * @column test_toolkit \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -100,6 +107,8 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
             'live_keys' => 'array',
             'live_digest' => ClearableOption::class,
             'built_at' => ClearableOption::class,
+            'test_digest' => ClearableOption::class,
+            'test_toolkit' => ClearableOption::class,
         ];
     }
 
@@ -128,6 +137,28 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
     public function updateWith(UpdateToolkitImageData $data): void
     {
         $this->fillFromData($data);
+
+        $this->changed();
+    }
+
+    /**
+     * Puts the toolkit last among the image's toolkits, to build when Build is pressed; one it holds stays in its place.
+     */
+    public function addToolkit(ToolkitEntry $toolkit): void
+    {
+        $this->toolkits = $this->toolkitsWith($toolkit);
+
+        $this->changed();
+    }
+
+    /**
+     * Starts a test of the toolkit: the build of the manifest, the image's toolkits with it, which never becomes what
+     * the image's agents start on.
+     */
+    public function startTest(ToolkitManifestData $manifest, ToolkitEntry $toolkit): void
+    {
+        $this->test_digest = $manifest->digest;
+        $this->test_toolkit = $toolkit->key;
 
         $this->changed();
     }
@@ -205,6 +236,33 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
     }
 
     /**
+     * The newest build of the image's last Build that failed or stopped, while the image says it failed.
+     *
+     * @return Option<ToolkitBuild>
+     */
+    public function failedBuild(): Option
+    {
+        if ($this->status->isNot(ImageStatus::Failed)) {
+            return new None();
+        }
+
+        return $this->build_digest->flatMap(self::problemBuildOf(...));
+    }
+
+    /**
+     * The keys of the image's toolkits with the toolkit last, or in its place when the image holds it.
+     *
+     * @param  ToolkitEntry  $toolkit
+     * @return list<string>
+     */
+    public function toolkitsWith(ToolkitEntry $toolkit): array
+    {
+        $keys = [...$this->toolkits, $toolkit->key];
+
+        return array_values(array_unique($keys));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -257,6 +315,17 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
         $this->save();
 
         $this->raise(new ToolkitImageUpdated($this->id, $this->version, $this->status));
+    }
+
+    /**
+     * The newest build of the selection that failed or stopped.
+     *
+     * @param  string  $digest
+     * @return Option<ToolkitBuild>
+     */
+    private static function problemBuildOf(string $digest): Option
+    {
+        return ToolkitBuild::query()->forSelection($digest)->problems()->newestFirst()->option();
     }
 
     // ----------[ Scopes ]----------
@@ -314,6 +383,18 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
     protected function live(Builder $query): void
     {
         $query->whereNotNull('live_digest');
+    }
+
+    /**
+     * Limits the images to those of the status.
+     *
+     * @param  Builder<self>  $query
+     * @param  ImageStatus  $status
+     */
+    #[Scope]
+    protected function withStatus(Builder $query, ImageStatus $status): void
+    {
+        $query->where('status', $status);
     }
 
     /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Support;
 
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
-use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ToolkitEntryListItemData;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Enums\EntryOrigin;
@@ -64,7 +63,7 @@ final readonly class EntryUsageReader
     }
 
     /**
-     * One toolkit as an item; a toolkit that changes something on an image carries its block to put on one.
+     * One toolkit as an item.
      */
     private static function itemOf(ToolkitEntry $entry, EntryTree $tree, int $count): ToolkitEntryListItemData
     {
@@ -76,17 +75,11 @@ final readonly class EntryUsageReader
         $line = self::lineOf($commands, $isCustom, $isInBase);
         $summary = self::summaryOf(count($commands), $isCustom);
 
-        $item = ToolkitEntryListItemData::of($entry->id, $entry->name, $entry->type->icon(), $address)
+        return ToolkitEntryListItemData::of($entry->id, $entry->name, $entry->type->icon(), $address)
             ->withLine($line)
             ->withUsage(trans_choice('toolkits.usage.images', $count))
             ->withCommands($commands)
             ->withSummary($summary);
-
-        if ($isInBase || $entry->type->isNot(EntryType::Toolkit)) {
-            return $item;
-        }
-
-        return $item->withBlock(ImageBlockData::ofEntry($entry, $tree));
     }
 
     /**

@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Toolkits\Commands\TestCustomTool;
+
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\Toolkits\Catalog\EntryReviewer;
+use Domain\Toolkits\Catalog\ToolkitDrafter;
+use Domain\Toolkits\Catalog\ToolkitManifestReader;
+use Domain\Toolkits\Commands\Concerns\WritesCustomTool;
+use Domain\Toolkits\Data\CustomToolData;
+use Domain\Toolkits\Jobs\RequestToolkitImageBuild;
+use Domain\Toolkits\Models\ToolkitImage;
+use Domain\Toolkits\Support\ToolkitChoiceReader;
+use Generator;
+
+#[Handles(TestCustomToolCommand::class)]
+final readonly class TestCustomToolHandler extends CommandHandler
+{
+    use WritesCustomTool;
+
+    public function __construct(
+        private ToolkitDrafter $drafter,
+        private EntryReviewer $reviewer,
+        private ToolkitManifestReader $manifests,
+        private ToolkitChoiceReader $choices,
+    ) {}
+
+    /**
+     * Saves the tool to the catalogue, freezes the image's toolkits with its toolkit and requests their build on the
+     * drivers the image is built on, as the image's test.
+     *
+     * @param  ToolkitImage  $image
+     * @param  CustomToolData  $data
+     * @return Generator<int, RequestToolkitImageBuild, mixed, ToolkitImage>
+     */
+    public function handle(ToolkitImage $image, CustomToolData $data): Generator
+    {
+        $toolkit = $this->writeTool($data, $this->drafter, $this->reviewer);
+        $manifest = $this->manifests->manifestOf($image->toolkitsWith($toolkit));
+
+        $image->startTest($manifest, $toolkit);
+
+        foreach ($this->choices->driversOfImage($image->id) as $providerKey) {
+            yield new RequestToolkitImageBuild($manifest->pins(), $providerKey);
+        }
+
+        return $image;
+    }
+}

@@ -55,7 +55,15 @@ trait SeedsToolkitImages
      */
     protected function storedImage(ToolkitImageResource $image): ToolkitImage
     {
-        return ToolkitImage::query()->findOrFail($image->id);
+        return $this->storedImageOf($image->id);
+    }
+
+    /**
+     * The image of the id as it is stored now.
+     */
+    protected function storedImageOf(string $imageId): ToolkitImage
+    {
+        return ToolkitImage::query()->findOrFail($imageId);
     }
 
     /**

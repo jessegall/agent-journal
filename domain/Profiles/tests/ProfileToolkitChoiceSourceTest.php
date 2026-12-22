@@ -28,7 +28,11 @@ use Domain\Toolkits\Images\ToolkitImageSource;
 use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Drivers\SeenDocker;
@@ -213,6 +217,92 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->assertSame(['Another', $this->profile->name], $source->usersOfImage($image->id));
         $this->assertSame(['claude'], $source->driversOfImage($image->id));
         $this->assertSame($image->id, $source->imageOfActor($this->agent->actorId())->get());
+    }
+
+    public function test_the_applied_toolkits_of_a_profile_become_a_ready_image_named_after_it_which_it_picks(): void
+    {
+        $digest = str_repeat('a', 64);
+
+        $this->restoreToolkitSelections();
+        $this->saveAppliedSelection($digest);
+
+        $migration = require base_path(
+            'domain/Profiles/database/migrations/2027_01_02_110000_move_toolkit_selections_to_images.php',
+        );
+
+        $migration->up();
+
+        $source = $this->app->make(ProfileToolkitChoiceSource::class);
+        $imageId = $source->imageOfActor($this->agent->actorId())->get();
+        $image = $this->storedImageOf($imageId);
+
+        $this->assertSame($this->profile->name, $image->name);
+        $this->assertTrue($image->status->is(ImageStatus::Ready));
+        $this->assertSame(['demo-kit', 'both-kit'], $image->toolkits);
+        $this->assertSame(['demo-kit@1', 'both-kit@2'], $image->live_pins);
+        $this->assertSame($image->live_pins, $image->build_pins);
+        $this->assertSame(['demo-kit', 'both-kit', 'demo'], $image->live_keys);
+        $this->assertSame($digest, $image->live_digest->get());
+        $this->assertFalse($image->isChanged());
+        $this->assertFalse(Schema::hasTable('toolkit_selections'));
+    }
+
+    /**
+     * Puts back the toolkit selections of a profile as they were before images, and takes away the profile's pick.
+     */
+    private function restoreToolkitSelections(): void
+    {
+        Schema::table('profiles', static function (Blueprint $table): void {
+            $table->dropForeign(['toolkit_image_id']);
+            $table->dropColumn('toolkit_image_id');
+        });
+
+        $migrations = [
+            '2026_12_21_092000_create_toolkit_selections.php',
+            '2026_12_21_093000_add_arrangement_to_toolkit_selections.php',
+            '2026_12_22_089000_add_applied_digest_to_toolkit_selections.php',
+            '2026_12_22_091000_drop_last_provider_from_toolkit_selections.php',
+            '2026_12_24_170000_delete_toolkit_selections_with_their_profile.php',
+        ];
+
+        foreach ($migrations as $name) {
+            $migration = require base_path("domain/Profiles/database/migrations/{$name}");
+
+            $migration->up();
+        }
+    }
+
+    /**
+     * Saves the profile's selection with one applied Save of two toolkits, which its owner put in the other order.
+     */
+    private function saveAppliedSelection(string $digest): void
+    {
+        $selectionId = (string) Str::ulid();
+        $manifest = ['chosen' => [['key' => 'both-kit', 'version' => 2], ['key' => 'demo-kit', 'version' => 1]]];
+
+        DB::table('toolkit_selections')->insert([
+            'id' => $selectionId,
+            'profile_id' => $this->profile->id,
+            'version' => 1,
+            'applied_version' => 1,
+            'applied_keys' => json_encode(['demo-kit', 'both-kit', 'demo']),
+            'arrangement' => json_encode(['demo-kit', 'both-kit']),
+            'applied_digest' => $digest,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('toolkit_choices')->insert([
+            'id' => (string) Str::ulid(),
+            'toolkit_selection_id' => $selectionId,
+            'number' => 1,
+            'profile_name' => $this->profile->name,
+            'manifest' => json_encode($manifest),
+            'digest' => $digest,
+            'actor_id' => $this->agent->actorId(),
+            'created_at' => now()->subDay(),
+            'updated_at' => now()->subDay(),
+        ]);
     }
 
     /**

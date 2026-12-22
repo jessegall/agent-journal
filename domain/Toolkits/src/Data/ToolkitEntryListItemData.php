@@ -33,19 +33,6 @@ final class ToolkitEntryListItemData extends ListPageItemData
     public string|Optional $summary;
 
     /**
-     * The toolkit as a block to put on an image; none for a tool, or a toolkit that changes nothing on one.
-     */
-    public ImageBlockData|Optional $block;
-
-    /**
-     * The item with the block it puts on an image.
-     */
-    public function withBlock(ImageBlockData $block): self
-    {
-        return clone ($this, ['block' => $block]);
-    }
-
-    /**
      * The item with the words for where the entry is now.
      */
     public function withUsage(string $usage): self

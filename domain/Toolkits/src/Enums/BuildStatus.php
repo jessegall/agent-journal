@@ -47,6 +47,34 @@ enum BuildStatus: string
     }
 
     /**
+     * Whether a build of the status still waits or runs.
+     */
+    public function isRunning(): bool
+    {
+        return $this->isOneOf(self::Queued, self::Building, self::Checking);
+    }
+
+    /**
+     * Whether a build of the status ended without an image agents can start on.
+     */
+    public function isProblem(): bool
+    {
+        return $this->isOneOf(self::Failed, self::Interrupted);
+    }
+
+    /**
+     * What a test build of the status is called on a screen.
+     */
+    public function testLabel(): string
+    {
+        return match ($this) {
+            self::Queued, self::Building, self::Checking => __('toolkits.test_states.running'),
+            self::Ready, self::Partial => __('toolkits.test_states.passed'),
+            self::Failed, self::Interrupted => __('toolkits.test_states.failed'),
+        };
+    }
+
+    /**
      * The tone the status is shown in.
      */
     public function tone(): StateTone
