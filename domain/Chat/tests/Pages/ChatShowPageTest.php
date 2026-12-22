@@ -563,15 +563,14 @@ final class ChatShowPageTest extends EngineTestCase
                 ->where('newestEntries.items.0.id', $message->id)));
     }
 
-    public function test_the_agents_activity_starts_empty_and_is_read_again_after_its_broadcast(): void
+    public function test_the_agents_activity_starts_empty_and_comes_with_its_broadcasts_instead_of_a_reload(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $page = $this->get("/chats/{$chat->id}")->viewData('page');
-        $listeners = json_encode($page['liveProps']['agentActivity'], JSON_THROW_ON_ERROR);
 
-        $this->assertStringContainsString('.ChatAgentActivityShown', $listeners);
+        $this->assertArrayNotHasKey('agentActivity', $page['liveProps'] ?? []);
         $this->assertSame([], $page['props']['agentActivity']);
     }
 

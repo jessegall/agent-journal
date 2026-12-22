@@ -59,7 +59,7 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
 
-    public function test_a_requested_tool_notifies_the_chat_s_members_to_read_again_with_no_text(): void
+    public function test_a_requested_tool_sends_the_chat_s_members_its_latest_activities_without_its_input(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
@@ -67,11 +67,24 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         $this->requestTool($runId, 'Read', self::SECRET);
 
-        Event::assertDispatched(ChatAgentActivityShown::class, fn (
-            ChatAgentActivityShown $shown,
-        ) => $shown->userId === $this->owner->actorId()
-            && $shown->inboxId === $this->chatId
-            && $shown->broadcastWith() === []);
+        Event::assertDispatched(ChatAgentActivityShown::class, function (ChatAgentActivityShown $shown): bool {
+            $sent = $shown->broadcastWith();
+
+            return $shown->userId === $this->owner->actorId()
+                && $sent['inboxId'] === $this->chatId
+                && count($sent['activities']) === 1
+                && ! str_contains((string) json_encode($sent), self::SECRET);
+        });
+    }
+
+    public function test_activities_too_big_to_send_are_left_out_so_the_page_reads_them_again(): void
+    {
+        $title = str_repeat('x', ChatAgentActivityShown::ACTIVITIES_BYTES_LIMIT);
+        $activity = new ChatAgentActivityData('one', $this->owner->actorId(), $title, new None());
+
+        $sent = new ChatAgentActivityShown($this->owner->actorId(), $this->chatId, [$activity])->broadcastWith();
+
+        $this->assertSame(['inboxId' => $this->chatId], $sent);
     }
 
     public function test_a_requested_tool_shows_its_name_and_none_of_its_input(): void

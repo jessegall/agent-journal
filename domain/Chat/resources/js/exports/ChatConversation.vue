@@ -11,6 +11,7 @@ import { useFileDrop } from "@shared/useFileDrop";
 import { useKeptPlace } from "@shared/useKeptPlace";
 import { useGlidingTurns } from "../composables/useGlidingTurns";
 import { useAgentText } from "../composables/useAgentText";
+import { useAgentActivity } from "../composables/useAgentActivity";
 import { isReactionGiven, pressReaction } from "../chatReactions";
 import { turnToJoin } from "../components/conversation/turnEntries";
 import { useChatEntries } from "../composables/useChatEntries";
@@ -157,6 +158,7 @@ const form = useForm({
 const { entries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
 const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
+const activity = useAgentActivity(props);
 
 const {
     shown: shownStarts,
@@ -960,7 +962,7 @@ defineExpose({
             <template v-if="agentBar || agentMenu">
                 <ChatAgentLine
                     :bar="agentBar"
-                    :activity="agentActivity"
+                    :activity="activity"
                     :menu="agentMenu"
                     :is-start-in-sight="areStartsInSight"
                 />

@@ -40,16 +40,16 @@ final readonly class AgentActivityFeed
     ) {}
 
     /**
-     * Adds the activity to its run's latest and requests a refresh of the open pages of the run's chat.
+     * Adds the activity to its run's latest and sends those to the open pages of the run's chat.
      */
     public function add(RunOrigin $origin, ChatAgentActivityData $activity): void
     {
         $lock = $this->cache->lock(self::keyOf($origin).':lock', self::LOCK_SECONDS_LIMIT);
 
-        $lock->block(self::LOCK_SECONDS_LIMIT, fn () => $this->append($origin, $activity));
+        $recent = $lock->block(self::LOCK_SECONDS_LIMIT, fn (): array => $this->append($origin, $activity));
 
         foreach (InboxSubject::inboxIdOf($origin->subject) as $inboxId) {
-            $this->announce($inboxId, $origin->actorId);
+            $this->announce($inboxId, $origin->actorId, $recent);
         }
     }
 
@@ -78,23 +78,29 @@ final readonly class AgentActivityFeed
     }
 
     /**
-     * Adds an activity to the run's kept latest ones, for a caller that holds the run's lock.
+     * Adds an activity to the run's kept latest ones, for a caller that holds the run's lock, and gives those.
+     *
+     * @return list<ChatAgentActivityData>
      */
-    private function append(RunOrigin $origin, ChatAgentActivityData $activity): void
+    private function append(RunOrigin $origin, ChatAgentActivityData $activity): array
     {
         $recent = array_slice([...$this->recentOf($origin), $activity], -self::RECENT_LIMIT);
         $stored = array_map(self::arrayOf(...), $recent);
 
         $this->cache->put(self::keyOf($origin), $stored, self::KEPT_SECONDS_LIMIT);
+
+        return $recent;
     }
 
     /**
-     * Notifies every member of the chat but the agent that its activity changed.
+     * Sends every member of the chat but the agent its latest activities.
+     *
+     * @param  list<ChatAgentActivityData>  $recent
      */
-    private function announce(string $inboxId, string $actorId): void
+    private function announce(string $inboxId, string $actorId, array $recent): void
     {
         foreach ($this->viewers->idsOf($inboxId, $actorId) as $viewerId) {
-            $this->events->dispatch(new ChatAgentActivityShown($viewerId, $inboxId));
+            $this->events->dispatch(new ChatAgentActivityShown($viewerId, $inboxId, $recent));
         }
     }
 

@@ -13,7 +13,6 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
-use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\AgentMessageStateData;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
@@ -165,15 +164,15 @@ trait HasConversation
     }
 
     /**
-     * The agent's latest commands, read again as it does more.
+     * The agent's latest commands; each next one comes with a broadcast of them all.
      *
      * @var list<ChatAgentActivityData>
      */
     #[KeptValue('inbox')]
     #[DataCollectionOf(ChatAgentActivityData::class)]
     #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
-    #[DataResolver(ChatAgentActivityDataResolver::class, reloadSignals: [ChatAgentActivityShown::class])]
-    public LiveProp|array $agentActivity;
+    #[DataResolver(ChatAgentActivityDataResolver::class)]
+    public ClosureLazy|array $agentActivity;
 
     /**
      * What the agent is thinking or answering, read again as its turn starts and ends; its next words come with each

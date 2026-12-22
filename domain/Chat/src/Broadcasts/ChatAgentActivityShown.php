@@ -5,18 +5,27 @@ declare(strict_types=1);
 namespace Domain\Chat\Broadcasts;
 
 use App\Http\Live\ViewerChannel;
+use Domain\Chat\Data\ChatAgentActivityData;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
 /**
- * The broadcast to one member of a chat that its agent did something, so an open page of that chat reads its
- * activity again; it carries no text of what was done.
+ * The broadcast to one member of a chat that its agent did something, with the agent's latest activities, so an open
+ * page of that chat shows them without asking; a list too big to send leaves them out, and the page reads them again.
  */
 final readonly class ChatAgentActivityShown implements ShouldBroadcastNow, ShouldRescue
 {
-    public function __construct(public string $userId, public string $inboxId) {}
+    /**
+     * The most bytes the latest activities take in a broadcast; a broadcast service refuses bigger messages.
+     */
+    public const int ACTIVITIES_BYTES_LIMIT = 8_000;
+
+    /**
+     * @param  list<ChatAgentActivityData>  $activities
+     */
+    public function __construct(public string $userId, public string $inboxId, public array $activities) {}
 
     /**
      * The channel of the user the change is sent to.
@@ -28,7 +37,7 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow, Shoul
     }
 
     /**
-     * The event name the chat page's live prop listens for.
+     * The event name the chat page listens for.
      */
     public function broadcastAs(): string
     {
@@ -36,12 +45,18 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow, Shoul
     }
 
     /**
-     * No data: the page reads the activity of its own chat again.
+     * The chat and its agent's latest activities, left out when they are too big to send.
      *
-     * @return array<string, never>
+     * @return array<string, mixed>
      */
     public function broadcastWith(): array
     {
-        return [];
+        $activities = array_map(
+            static fn (ChatAgentActivityData $activity): array => $activity->toArray(),
+            $this->activities,
+        );
+        $fits = strlen((string) json_encode($activities)) <= self::ACTIVITIES_BYTES_LIMIT;
+
+        return $fits ? ['inboxId' => $this->inboxId, 'activities' => $activities] : ['inboxId' => $this->inboxId];
     }
 }
