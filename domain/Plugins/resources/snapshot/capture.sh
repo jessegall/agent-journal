@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copies the allowed files of the repository checkout at FOLDER into the empty folder TARGET for a check, and prints one
+# Copies the allowed files of the repository checkout at FOLDER into the new folder TARGET for a check, and prints one
 # line each, fields split by tabs: its head, each changed path with its Git status, each file copied with its sha256 and
 # size, each file left out and why, then the result. .git, .journal, the names in PRIVATE_FILES and files over
 # MAX_FILE_BYTES or past MAX_TOTAL_BYTES stay out. When HEAD, the index or a copied file changes during the copy, the
@@ -8,6 +8,7 @@ set -eu
 
 main() {
     local folder=${FOLDER:?} target=${TARGET:?} before after
+    mkdir -p "$target"
     cd "$folder"
     if ! git_plainly rev-parse --git-dir > /dev/null 2>&1; then
         printf 'result\tunsupported-source\n'
