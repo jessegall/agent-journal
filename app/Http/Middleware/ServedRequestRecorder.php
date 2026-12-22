@@ -29,6 +29,14 @@ final readonly class ServedRequestRecorder
     /**
      * The most characters of a method and a path the log keeps.
      */
+    /**
+     * The machine routes polled every few seconds, whose quick empty answers are left out so failures and slow ones
+     * stand out.
+     */
+    private const array POLL_PATHS = ['hooks/journal/*', 'shell-segments/*', 'terminal/sessions/sign'];
+
+    private const int SLOW_POLL_MS = 1000;
+
     private const int METHOD_LIMIT = 8;
 
     /**
@@ -67,6 +75,10 @@ final readonly class ServedRequestRecorder
 
         $data = self::dataOf($request, $response, $startedAt);
 
+        if (self::isHealthyPoll($request, $response, $data)) {
+            return;
+        }
+
         $actor = $request->attributes->get(self::class.'.actor');
         $this->commands->dispatch(new RecordServedRequestCommand($data, $actor));
     }
@@ -74,6 +86,17 @@ final readonly class ServedRequestRecorder
     /**
      * What was served and how long it took, with what was sent and answered.
      */
+    private static function isHealthyPoll(
+        Request $request,
+        HttpFoundation\Response $response,
+        RecordServedRequestData $data,
+    ): bool {
+        $isQuickEmptyAnswer = $response->getStatusCode() === HttpFoundation\Response::HTTP_NO_CONTENT
+            && $data->durationMs < self::SLOW_POLL_MS;
+
+        return $isQuickEmptyAnswer && $request->is(...self::POLL_PATHS);
+    }
+
     private static function dataOf(
         Request $request,
         HttpFoundation\Response $response,

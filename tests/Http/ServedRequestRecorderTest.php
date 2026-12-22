@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Http\Middleware\ServedRequestRecorder;
+use Illuminate\Support\Facades\Route;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -71,5 +72,19 @@ final class ServedRequestRecorderTest extends EngineTestCase
         $this->get('/no-page-lives-here');
 
         $this->assertDatabaseCount('request_log_entries', 0);
+    }
+
+    public function test_a_quick_empty_answer_to_a_machine_poll_is_left_out_and_a_failed_or_slow_one_is_kept(): void
+    {
+        Route::middleware('web')->post('hooks/journal/a-poll', static fn () => response()->noContent());
+        Route::middleware('web')->post('hooks/journal/a-failing-poll', static fn () => response('', 503));
+        Route::middleware('web')->post('a-page', static fn () => response()->noContent());
+
+        $this->post('hooks/journal/a-poll');
+        $this->post('hooks/journal/a-failing-poll');
+        $this->post('a-page');
+
+        $paths = RequestLogEntry::query()->pluck('path')->sort()->values()->all();
+        $this->assertSame(['/a-page', '/hooks/journal/a-failing-poll'], $paths);
     }
 }
