@@ -49,15 +49,16 @@ final readonly class UnsentTextWriter implements MessagePreparation
      */
     private function writeTextsOf(RunOrigin $origin, string $inboxId): void
     {
-        $body = implode("\n\n", $this->texts->textsOf($origin));
-        $isWritable = $body !== '' && mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT;
+        $this->texts->writeUnwritten($origin, function (array $texts) use ($origin, $inboxId): bool {
+            $body = implode("\n\n", $texts);
 
-        if (! $isWritable) {
-            return;
-        }
+            if (mb_strlen($body) > CreateMessageData::BODY_LENGTH_LIMIT) {
+                return false;
+            }
 
-        $this->texts->markWritten($origin);
+            $this->current->actingAs($origin->actorId, fn (): MessageHeader => $this->inboxes->send($inboxId, $body));
 
-        $this->current->actingAs($origin->actorId, fn (): MessageHeader => $this->inboxes->send($inboxId, $body));
+            return true;
+        });
     }
 }

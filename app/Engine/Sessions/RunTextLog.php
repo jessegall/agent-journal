@@ -11,6 +11,7 @@ use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
+use Closure;
 use Illuminate\Cache\CacheManager;
 use Override;
 
@@ -94,6 +95,28 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         $new = array_filter($this->newOf($origin, $told), MessageKeyFilter::allows(...));
 
         return [...$this->textsOf($origin), ...array_values($new)];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function writeUnwritten(RunOrigin $origin, Closure $write): void
+    {
+        $lock = $this->cache->lock(self::piecesKeyOf($origin).':lock', self::STORE_SECONDS_LIMIT);
+
+        $lock->block(self::STORE_SECONDS_LIMIT, function () use ($origin, $write): void {
+            $lengths = array_map(strlen(...), $this->writtenIn($origin));
+            $texts = $this->textsOf($origin);
+
+            if ($texts === [] || ! $write($texts)) {
+                return;
+            }
+
+            $this->cache->put(self::lengthsKeyOf($origin), $lengths, self::KEPT_SECONDS_LIMIT);
+
+            $this->forgetShown($origin);
+        });
     }
 
     /**

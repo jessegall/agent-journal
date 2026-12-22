@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Contracts;
 
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Closure;
 
 /**
  * The texts an agent in a terminal wrote since its last message, passed on while it writes them.
@@ -41,6 +42,15 @@ interface RunTextLog
      * @return list<string>
      */
     public function textsWith(RunOrigin $origin, array $told): array;
+
+    /**
+     * Gives what the run wrote that stands in no message yet to the writer, one write at a time for the run while no new
+     * piece comes in, and keeps that just that stands in a message once the writer says it wrote it.
+     *
+     * @param  RunOrigin  $origin
+     * @param  Closure(list<string>): bool  $write  writes the texts, and says whether it did
+     */
+    public function writeUnwritten(RunOrigin $origin, Closure $write): void;
 
     /**
      * Keeps that everything written so far stands in a message, also of a text that is still being written, and that the

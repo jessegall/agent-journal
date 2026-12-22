@@ -16,6 +16,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Testing\TestResponse;
 use Override;
+use RuntimeException;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -80,6 +81,30 @@ final class RunTextControllerTest extends EngineTestCase
 
         $this->assertSame(['One two three.'], $this->app->make(RunTextLog::class)->textsOf($this->origin));
         $this->assertCount(1, $this->shown());
+    }
+
+    public function test_text_counts_as_written_only_once_its_writer_wrote_it(): void
+    {
+        $texts = $this->app->make(RunTextLog::class);
+        $this->report('first', 0, 'I look at the folder.')->assertNoContent();
+
+        $texts->writeUnwritten($this->origin, static fn (array $unwritten): bool => false);
+        $this->assertThrows(fn () => $texts->writeUnwritten(
+            $this->origin,
+            static fn (array $unwritten): bool => throw new RuntimeException('The message could not be sent.'),
+        ), RuntimeException::class);
+
+        $this->assertSame(['I look at the folder.'], $texts->textsOf($this->origin));
+
+        $written = [];
+        $texts->writeUnwritten($this->origin, static function (array $unwritten) use (&$written): bool {
+            $written = $unwritten;
+
+            return true;
+        });
+
+        $this->assertSame(['I look at the folder.'], $written);
+        $this->assertSame([], $texts->textsOf($this->origin));
     }
 
     public function test_a_text_with_an_access_key_is_not_passed_on(): void
