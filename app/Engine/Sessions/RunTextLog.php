@@ -81,7 +81,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             $texts[] = trim(substr($text, $lengths[$textId] ?? 0));
         }
 
-        return array_values(array_filter($texts));
+        return array_values(array_filter($texts, self::isWritten(...)));
     }
 
     /**
@@ -178,8 +178,8 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private function newOf(RunOrigin $origin, array $told): array
     {
-        $added = array_filter(array_map(trim(...), $this->writtenIn($origin)));
-        $texts = array_filter(array_map(trim(...), array_diff_key($told, $this->toldOf($origin))));
+        $added = array_filter(array_map(trim(...), $this->writtenIn($origin)), self::isWritten(...));
+        $texts = array_filter(array_map(trim(...), array_diff_key($told, $this->toldOf($origin))), self::isWritten(...));
         $closingWords = $this->cache->get(self::closingKeyOf($origin), '');
 
         return array_filter(
@@ -289,5 +289,13 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private static function keyOf(RunOrigin $origin): string
     {
         return "run-texts:{$origin->runId}";
+    }
+
+    /**
+     * Whether a text holds anything; a text such as "0" does.
+     */
+    private static function isWritten(string $text): bool
+    {
+        return $text !== '';
     }
 }

@@ -222,22 +222,22 @@ final class ClosingWordsState extends ActorState
      */
     private function answerTo(MessageContract $question, string $words): Generator
     {
-        $data = CreateMessageData::new($words);
-
-        yield new CreateTerminalMessageCommand(
-            $this->actorId,
-            $question->inboxId,
-            $data,
-            [],
-            repliesToMessageId: new Some($question->id),
-        );
+        foreach (self::partsOf($words) as $part) {
+            yield new CreateTerminalMessageCommand(
+                $this->actorId,
+                $question->inboxId,
+                CreateMessageData::new($part),
+                [],
+                repliesToMessageId: new Some($question->id),
+            );
+        }
 
         $this->closeTurn();
     }
 
     /**
-     * Every text of the turn in its order, the closing words last; the closing words alone when a message cannot hold
-     * them all. What stands in a message already, as someone else wrote in the chat meanwhile, is left out.
+     * Every text of the turn in its order, the closing words last. What stands in a message already, as someone else wrote
+     * in the chat meanwhile, is left out.
      */
     private function bodyOf(string $closingWords): string
     {
@@ -253,13 +253,7 @@ final class ClosingWordsState extends ActorState
             array_pop($texts);
         }
 
-        $body = implode("\n\n", array_filter([...$texts, $closing]));
-
-        if (mb_strlen($body) > CreateMessageData::BODY_LENGTH_LIMIT) {
-            return $closing;
-        }
-
-        return $body;
+        return implode("\n\n", array_filter([...$texts, $closing], static fn (string $text): bool => $text !== ''));
     }
 
     /**
@@ -280,11 +274,33 @@ final class ClosingWordsState extends ActorState
      */
     private function writeOf(string $inboxId, string $words, bool $isTurnReply): Generator
     {
-        $data = CreateMessageData::new($words);
-
-        yield new CreateTerminalMessageCommand($this->actorId, $inboxId, $data, [], $isTurnReply);
+        foreach (self::partsOf($words) as $part) {
+            yield new CreateTerminalMessageCommand($this->actorId, $inboxId, CreateMessageData::new($part), [], $isTurnReply);
+        }
 
         $this->closeTurn();
+    }
+
+    /**
+     * The words in pieces a message holds, in their order, each ending at a paragraph where one fits.
+     *
+     * @return list<string>
+     */
+    private static function partsOf(string $words): array
+    {
+        $parts = [];
+        $rest = $words;
+
+        while (mb_strlen($rest) > CreateMessageData::BODY_LENGTH_LIMIT) {
+            $piece = mb_substr($rest, 0, CreateMessageData::BODY_LENGTH_LIMIT);
+            $paragraph = mb_strrpos($piece, "\n\n");
+            $length = $paragraph === false || $paragraph === 0 ? CreateMessageData::BODY_LENGTH_LIMIT : $paragraph;
+
+            $parts[] = mb_substr($rest, 0, $length);
+            $rest = ltrim(mb_substr($rest, $length));
+        }
+
+        return [...$parts, $rest];
     }
 
     /**

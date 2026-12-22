@@ -61,6 +61,28 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame($chat->agent_actor_id, $messages[0]->actorId);
     }
 
+    public function test_closing_words_of_only_a_zero_are_written(): void
+    {
+        $chat = $this->chat();
+
+        $this->hook($chat, 'Stop', ['last_assistant_message' => '0']);
+
+        $this->assertSame(['0'], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    public function test_closing_words_longer_than_a_message_holds_are_written_whole_in_messages_in_their_order(): void
+    {
+        $chat = $this->chat();
+        $paragraph = str_repeat('a', 15_000);
+        $words = implode("\n\n", [$paragraph, str_repeat('b', 15_000), str_repeat('c', 15_000)]);
+
+        $this->hook($chat, 'Stop', ['last_assistant_message' => $words]);
+
+        $bodies = array_column($this->messagesOf($chat), 'body');
+
+        $this->assertSame([$paragraph, str_repeat('b', 15_000), str_repeat('c', 15_000)], $bodies);
+    }
+
     public function test_the_same_closing_words_in_a_new_turn_are_written_again(): void
     {
         $chat = $this->chat();
