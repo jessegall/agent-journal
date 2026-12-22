@@ -257,6 +257,7 @@ use Tests\Architecture\Validators\Models\GivenDataValidator;
 use Tests\Architecture\Validators\Models\HandedActorValidator;
 use Tests\Architecture\Validators\Models\HandedModelValidator;
 use Tests\Architecture\Validators\Models\HandedPieceValidator;
+use Tests\Architecture\Validators\Models\HandWrittenFindByIdValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\IdRelationValidator;
 use Tests\Architecture\Validators\Models\JoinedCastValidator;
@@ -630,6 +631,7 @@ final class CodeValidatorRegistry
         ColumnJsonValidator::class,
         ManualDataMappingValidator::class,
         FirstWrappedInOptionValidator::class,
+        HandWrittenFindByIdValidator::class,
         WrappedOptionValueValidator::class,
         NullableTypeValidator::class,
         OptionCastAttributeValidator::class,

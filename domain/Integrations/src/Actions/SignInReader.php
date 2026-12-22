@@ -71,9 +71,7 @@ final readonly class SignInReader
      */
     private function renewed(OfferedAction $offered): SavedSignInData
     {
-        $account = IntegrationAccount::query()
-            ->whereKey($offered->accountId)
-            ->option()
+        $account = IntegrationAccount::findById($offered->accountId)
             ->getOrThrow(ActionRefused::unavailable());
 
         $reference = $account->secret_reference->getOrThrow(ActionRefused::signedOut());

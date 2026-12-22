@@ -89,9 +89,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function memberActorIds(string $inboxId): array
     {
-        return Inbox::query()
-            ->whereKey($inboxId)
-            ->option()
+        return Inbox::findById($inboxId)
             ->map(static fn (Inbox $inbox): array => $inbox->memberActorIds())
             ->getOrElse([]);
     }
