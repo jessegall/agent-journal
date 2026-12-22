@@ -74,6 +74,17 @@ final readonly class RawNavigationScan extends CodeValidator
     }
 
     /**
+     * The script files of the frontend.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function alsoReads(): array
+    {
+        return iterator_to_array(new FrontendFileList(base_path())->paths(['js', 'ts', 'vue']), false);
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

@@ -50,6 +50,17 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
     }
 
     /**
+     * Every folder of the domains, and the tools.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function alsoReads(): array
+    {
+        return [base_path('domain'), base_path('tools')];
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

@@ -297,6 +297,28 @@ final class ScanCache
     }
 
     /**
+     * Reads and parses every file once, in this process alone, for the processes that start after it.
+     *
+     * @param  list<string>  $files
+     * @return int how many files it parsed
+     */
+    public static function index(array $files): int
+    {
+        return ParsedTreeCache::index(array_combine($files, array_map(self::contentsOf(...), $files)));
+    }
+
+    /**
+     * Whether the scan lacks the facts of most of these files, as after a change to its own code.
+     *
+     * @param  FileScan<mixed>  $scan
+     * @param  list<string>  $files
+     */
+    public static function isStale(FileScan $scan, array $files): bool
+    {
+        return FactCache::countFilesOf(self::identityOf($scan)) * 2 < count($files);
+    }
+
+    /**
      * @return int
      */
     public static function parsedFiles(): int

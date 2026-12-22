@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\Frontend;
 use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Support\FrontendFileList;
 use Tests\Architecture\Support\FrontendLayout;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -22,6 +23,17 @@ final readonly class FrontendImportScan extends CodeValidator
     public function key(): string
     {
         return 'frontend-imports-'.sha1(FrontendLayout::IMPORT);
+    }
+
+    /**
+     * The script files of the frontend.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function alsoReads(): array
+    {
+        return iterator_to_array(new FrontendFileList(base_path())->paths(['js', 'ts', 'vue']), false);
     }
 
     #[Override]

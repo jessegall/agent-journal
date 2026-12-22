@@ -387,6 +387,7 @@ use Tests\Architecture\Validators\Wording\VerbNamedTypeScan;
 use Tests\Architecture\Validators\Wording\WrappedTextKeyScan;
 use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\Exceptions\FilesNotHanded;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\ScanCache\WalkTimer;
@@ -838,6 +839,13 @@ final class CodeValidatorRegistry
     private static array $configuredFacts = [];
 
     /**
+     * The files each rule may read, as keys, by the rule and the paths it judges.
+     *
+     * @var array<string, array<string, int>>
+     */
+    private static array $handedFiles = [];
+
+    /**
      * @var array<class-string<CodeValidator<mixed>>, CodeValidator<mixed>>
      */
     private static array $validators = [];
@@ -1025,6 +1033,8 @@ final class CodeValidatorRegistry
 
         sort($files);
 
+        self::assertHanded(is_string($validator) ? self::validatorOf($validator) : $validator, $files);
+
         $known = is_string($validator) ? [] : self::$configuredFacts[$memoKey] ?? [];
         $missing = array_values(array_diff($files, array_keys($known)));
 
@@ -1040,6 +1050,30 @@ final class CodeValidatorRegistry
         $findings = array_intersect_key($findings, array_flip($files));
 
         return $findings;
+    }
+
+    /**
+     * Refuses a rule that asks for project files it was not handed; a fixture is its own to read.
+     *
+     * @param  FileScan<mixed>  $scan
+     * @param  list<string>  $files
+     */
+    private static function assertHanded(FileScan $scan, array $files): void
+    {
+        if (! $scan instanceof CodeValidator) {
+            return;
+        }
+
+        $ruleKey = implode("\0", [$scan::class, ...$scan->paths()]);
+        $handed = self::$handedFiles[$ruleKey] ??= array_flip(self::filesReadBy($scan));
+        $isForeign = static fn (string $file): bool => ! isset($handed[$file])
+            && ! self::isFixture($file)
+            && str_starts_with($file, base_path().'/');
+        $foreign = array_values(array_filter($files, $isForeign));
+
+        if ($foreign !== []) {
+            throw FilesNotHanded::to($scan::class, $foreign);
+        }
     }
 
     /**
@@ -1103,6 +1137,7 @@ final class CodeValidatorRegistry
                 $filesByValidator,
             );
 
+            StaleRuleWalk::run(self::staleAmong(self::covering($changed)));
             ScanCache::warmScoped($validators, $changedByValidator);
 
             return;
@@ -1130,6 +1165,71 @@ final class CodeValidatorRegistry
             self::notify("Architecture walk time: {$line}");
         }
 
+    }
+
+    /**
+     * Parses every PHP file these rules read, before any of them judges one.
+     *
+     * @param  list<class-string<CodeValidator<mixed>>>  $rules
+     * @return int how many files it parsed
+     */
+    public static function index(array $rules): int
+    {
+        $files = array_map(static fn (string $rule): array => self::filesReadBy(self::validatorOf($rule)), $rules);
+
+        $phpFiles = array_filter(array_merge(...$files), static fn (string $file): bool => str_ends_with($file, '.php'));
+
+        return ScanCache::index(array_values(array_unique($phpFiles)));
+    }
+
+    /**
+     * Fills the fact cache with what these rules keep of every file they read, each file handed to all of them at once.
+     *
+     * @param  list<class-string<CodeValidator<mixed>>>  $rules
+     */
+    public static function warm(array $rules): void
+    {
+        $validators = array_map(self::validatorOf(...), $rules);
+
+        ScanCache::warmScoped($validators, array_map(self::filesReadBy(...), $validators));
+    }
+
+    /**
+     * The files the rule judges, those it names in alsoReads() and, for a rule with tests of its own, the project's
+     * test code.
+     *
+     * @param  CodeValidator<mixed>  $validator
+     * @return list<string>
+     */
+    private static function filesReadBy(CodeValidator $validator): array
+    {
+        $others = self::withoutDeprecated(self::filesAt($validator->alsoReads(), $validator->fileNames()));
+        $files = [...self::filesOf($validator), ...$others];
+
+        if (! $validator->tests()->hasTests()) {
+            return array_values(array_unique($files));
+        }
+
+        $folders = [base_path('tests'), ...DomainFileReader::domainFolders('tests')];
+        $testFiles = self::withoutDeprecated(self::filesAt($folders, $validator->fileNames()));
+        $projectTests = array_filter($testFiles, static fn (string $file): bool => ! self::isFixture($file));
+
+        return array_values(array_unique([...$files, ...$projectTests]));
+    }
+
+    /**
+     * The rules that have yet to read most of their files.
+     *
+     * @param  list<class-string<CodeValidator<mixed>>>  $rules
+     * @return list<class-string<CodeValidator<mixed>>>
+     */
+    private static function staleAmong(array $rules): array
+    {
+        return array_values(array_filter($rules, static function (string $rule): bool {
+            $validator = self::validatorOf($rule);
+
+            return ScanCache::isStale($validator, self::filesOf($validator));
+        }));
     }
 
     /**

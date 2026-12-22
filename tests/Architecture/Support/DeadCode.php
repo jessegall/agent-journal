@@ -78,6 +78,26 @@ final class DeadCode
     ];
 
     /**
+     * Every file it reads beside the project's tests: the code with its generated files, the root folders, and each
+     * package's configuration of the same name as the project's.
+     *
+     * @return list<string>
+     */
+    public static function filesRead(string $root): array
+    {
+        $packageFiles = array_map(
+            static fn (string $file): array => DomainFileReader::pathsMatching("{$root}/vendor/*/*/config/".basename($file)),
+            DomainFileReader::pathsMatching("{$root}/config/*.php"),
+        );
+
+        return array_values(array_unique([
+            ...self::codeFiles($root),
+            ...self::rootFiles($root),
+            ...array_merge(...$packageFiles),
+        ]));
+    }
+
+    /**
      * What the project under the root holds that nothing reaches.
      *
      * @param  string  $root

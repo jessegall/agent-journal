@@ -53,6 +53,17 @@ final readonly class DeadCodeValidator extends CodeValidator
     }
 
     /**
+     * All that starts the application, and the configuration of packages the project's own overrides.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function alsoReads(): array
+    {
+        return DeadCode::filesRead(base_path());
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

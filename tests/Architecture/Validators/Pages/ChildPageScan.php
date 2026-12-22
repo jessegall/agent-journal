@@ -55,6 +55,17 @@ final readonly class ChildPageScan extends CodeValidator
     }
 
     /**
+     * The routes, which name the pages.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function alsoReads(): array
+    {
+        return [base_path('routes'), ...DomainFileReader::domainFolders('routes')];
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

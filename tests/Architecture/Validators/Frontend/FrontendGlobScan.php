@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\Frontend;
 use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Support\FrontendFileList;
 use Tests\Support\ScanCache\ParsedFile;
 
 /** @extends CodeValidator<string> */
@@ -19,6 +20,17 @@ final readonly class FrontendGlobScan extends CodeValidator
     public function key(): string
     {
         return 'frontend-import-glob';
+    }
+
+    /**
+     * The script files of the frontend.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function alsoReads(): array
+    {
+        return iterator_to_array(new FrontendFileList(base_path())->paths(['js', 'ts', 'vue']), false);
     }
 
     #[Override]

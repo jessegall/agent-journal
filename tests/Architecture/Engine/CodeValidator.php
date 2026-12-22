@@ -44,6 +44,17 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
     }
 
     /**
+     * The folders and files a rule with tests of its own reads beside paths() and the project's tests, as absolute
+     * paths. The walk hands it their facts; asking for any other file fails.
+     *
+     * @return list<string>
+     */
+    public function alsoReads(): array
+    {
+        return [];
+    }
+
+    /**
      * The src folder of every domain: what a rule names in paths() beside app.
      *
      * @return list<string>

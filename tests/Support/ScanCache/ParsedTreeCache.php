@@ -39,6 +39,11 @@ final class ParsedTreeCache
     private const int TREE_SECONDS = 7 * 24 * 3600;
 
     /**
+     * How many trees are looked up together.
+     */
+    private const int FILES_PER_LOOKUP = 1000;
+
+    /**
      * The content hashes this process parsed.
      *
      * @var array<string, true>
@@ -144,6 +149,35 @@ final class ParsedTreeCache
         WalkTimer::add('cached tree writes', $treeWrite);
 
         return $statements;
+    }
+
+    /**
+     * Parses each file whose tree is not kept yet and keeps it, so every process that starts after this only reads.
+     *
+     * @param  array<string, string>  $codes  each file's code by its path
+     * @return int how many files it parsed
+     */
+    public static function index(array $codes): int
+    {
+        if (! FactCache::isShared()) {
+            return 0;
+        }
+
+        $before = self::$parseCount;
+
+        foreach (array_chunk($codes, self::FILES_PER_LOOKUP, true) as $chunk) {
+            $paths = array_keys($chunk);
+            $digests = array_map(FileFingerprint::ofFileCode(...), $paths, array_values($chunk));
+            $keys = array_map(static fn (string $digest): string => self::KEY_PREFIX.$digest, $digests);
+
+            foreach (FactCache::areKept($keys) as $place => $isKept) {
+                if (! $isKept) {
+                    self::raw($paths[$place], $chunk[$paths[$place]]);
+                }
+            }
+        }
+
+        return self::$parseCount - $before;
     }
 
     /**

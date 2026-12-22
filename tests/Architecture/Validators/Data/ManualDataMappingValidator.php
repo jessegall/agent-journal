@@ -60,6 +60,17 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     }
 
     /**
+     * Every folder of the domains.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function alsoReads(): array
+    {
+        return [base_path('domain')];
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

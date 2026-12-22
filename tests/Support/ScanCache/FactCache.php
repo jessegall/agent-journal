@@ -93,6 +93,39 @@ final class FactCache
     }
 
     /**
+     * Which of these keys hold a value, asked in one go without reading any.
+     *
+     * @param  list<string>  $keys
+     * @return list<bool>
+     */
+    public static function areKept(array $keys): array
+    {
+        if ($keys === []) {
+            return [];
+        }
+
+        $results = self::redis()->pipeline(static function ($pipe) use ($keys): void {
+            foreach ($keys as $key) {
+                $pipe->exists(self::PREFIX.$key);
+            }
+        });
+
+        return array_map(boolval(...), array_values((array) $results));
+    }
+
+    /**
+     * How many files the scan with this identity has facts of.
+     */
+    public static function countFilesOf(string $identity): int
+    {
+        if (! self::isShared()) {
+            return count(self::$memory[self::HASH_PREFIX.$identity] ?? []);
+        }
+
+        return (int) self::redis()->command('hLen', [self::HASH_PREFIX.$identity]);
+    }
+
+    /**
      * Stores each file's facts for each scan under its fingerprint, with every path in them written from the
      * checkout's folder; one HSET per scan, all sent in one pipeline.
      *

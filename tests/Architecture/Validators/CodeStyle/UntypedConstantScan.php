@@ -31,6 +31,17 @@ final readonly class UntypedConstantScan extends CodeValidator
         return 'untyped-constant-1';
     }
 
+    /**
+     * Every folder of the domains, and what starts the application.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function alsoReads(): array
+    {
+        return array_map(base_path(...), ['domain', 'config', 'database', 'routes']);
+    }
+
     #[Override]
     public function collect(ParsedFile $file): array
     {
