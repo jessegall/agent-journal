@@ -84,7 +84,7 @@ write_where_it_runs() {
 # A server is open to anybody who finds it, so its first account is made with a code only the installer prints.
 write_setup_code() {
     [ "$(read_setting JOURNAL_ON_SERVER)" = yes ] && [ -z "$(read_setting JOURNAL_SETUP_CODE)" ] || return 0
-    set_setting JOURNAL_SETUP_CODE "$(random_hex 4)"
+    set_setting JOURNAL_SETUP_CODE "$(random_hex 8)"
 }
 
 # Prints where the first account is made of the journal at the address: with its code when it has one.

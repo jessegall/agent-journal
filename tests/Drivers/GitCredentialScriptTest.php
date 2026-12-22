@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Drivers\AgentImageBuilder;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -54,6 +55,7 @@ final class GitCredentialScriptTest extends EngineTestCase
 
     public function test_the_image_sends_git_for_github_through_the_journal_and_holds_no_token(): void
     {
+        $this->app->instance(DockerService::class, new SeenDocker());
         $image = $this->app->make(AgentImageBuilder::class)->imageFor($this->app->make(AccountProviderRegistry::class)->all()[0]);
         $dockerfile = File::get($image->dockerfile());
 
