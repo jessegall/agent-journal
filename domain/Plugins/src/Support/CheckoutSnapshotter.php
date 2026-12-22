@@ -32,7 +32,7 @@ final readonly class CheckoutSnapshotter
     /**
      * The volume that keeps every snapshot, out of every agent's reach.
      */
-    private const string VOLUME = 'journal-plugin-snapshots';
+    public const string VOLUME = 'journal-plugin-snapshots';
 
     /**
      * The seconds limit.

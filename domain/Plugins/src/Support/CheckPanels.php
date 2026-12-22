@@ -66,9 +66,10 @@ final readonly class CheckPanels
         foreach ((array) ($coverage['skipped'] ?? []) as $skipped) {
             $fields = is_array($skipped) ? $skipped : [];
             $reason = $this->labelOf('reasons', (string) ($fields['reason'] ?? ''));
-            $detail = (string) ($fields['file'] ?? '').' · '.$reason;
+            $names = array_filter([(string) ($fields['rule'] ?? ''), (string) ($fields['file'] ?? '')]);
+            $label = (string) array_shift($names);
 
-            $rows[] = $this->rowOf('rules', (string) ($fields['rule'] ?? ''), $detail);
+            $rows[] = $this->rowOf('rules', $label, implode(' · ', [...$names, $reason]));
         }
 
         if (isset($coverage['reason'])) {

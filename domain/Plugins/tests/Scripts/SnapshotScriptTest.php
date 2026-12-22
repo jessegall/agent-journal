@@ -78,6 +78,8 @@ final class SnapshotScriptTest extends EngineTestCase
         $this->assertContains("change\t??\tuntracked.php", $lines);
         $this->assertContains("change\tR \trenamed.php -> moved.php", $lines);
         $this->assertContains("change\tD \tdeleted.php", $lines);
+        $this->assertContains("lines\t1\t1\tedited.php", $lines);
+        $this->assertNotContains("lines\t1\t1\tuntracked.php", $lines);
         $this->assertContains("denied\tprivate\t.env", $lines);
         $this->assertContains("denied\ttoo-large\tbig.bin", $lines);
         $this->assertSame("result\tcaptured", end($lines));

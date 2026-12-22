@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Docker;
 
 use App\Engine\Docker\Data\ContainerConfigData;
+use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Docker\Dto\ContainerStart;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
@@ -36,5 +37,22 @@ final class ContainerConfigDataTest extends EngineTestCase
         $this->assertArrayNotHasKey('Devices', $hostConfig);
         $this->assertArrayNotHasKey('SecurityOpt', $hostConfig);
         $this->assertArrayNotHasKey('NetworkMode', $hostConfig);
+    }
+
+    public function test_an_isolated_container_reaches_no_network_and_writes_only_to_its_scratch_folder(): void
+    {
+        $start = new ContainerStart(image: 'checker', name: 'checker-1', command: []);
+
+        $isolated = $start->isolatedWithin(ContainerLimit::of(cores: 2, memory: 1));
+        $hostConfig = ContainerConfigData::fromStart($isolated)->toArray()['HostConfig'];
+
+        $this->assertSame('none', $hostConfig['NetworkMode']);
+        $this->assertTrue($hostConfig['ReadonlyRootfs']);
+        $this->assertSame(['/tmp'], array_keys($hostConfig['Tmpfs']));
+        $this->assertSame(['ALL'], $hostConfig['CapDrop']);
+        $this->assertSame(['no-new-privileges'], $hostConfig['SecurityOpt']);
+        $this->assertSame(256, $hostConfig['PidsLimit']);
+        $this->assertSame(1_000_000_000, $hostConfig['Memory']);
+        $this->assertSame('1m', $hostConfig['LogConfig']['Config']['max-size']);
     }
 }

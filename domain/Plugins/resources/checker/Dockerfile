@@ -1,0 +1,24 @@
+# A short-lived container that checks the changed PHP files of a snapshot mounted read only at /snapshots with the
+# source-only check of Code Commandments, built from one exact commit. It runs nothing the snapshot holds.
+FROM golang:1.25-alpine AS build
+
+RUN apk add --no-cache git
+
+WORKDIR /source
+RUN git init --quiet . \
+    && git fetch --quiet --depth 1 https://github.com/jessegall/code-commandments.git \
+        1051e7c1d083962883f38d96519bae2a33e769de \
+    && git checkout --quiet FETCH_HEAD \
+    && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=8.20.4" -o /commandments ./cmd/commandments
+
+FROM php:8.5-cli-alpine
+
+COPY --from=build /commandments /usr/local/bin/commandments
+COPY check.sh /opt/checker/check.sh
+RUN chmod 0755 /opt/checker/check.sh
+
+# The agents' own user, whose copy of the checkout it reads; its home is the scratch folder.
+ENV HOME=/tmp
+USER 10001:10001
+
+ENTRYPOINT ["/opt/checker/check.sh"]

@@ -23,11 +23,23 @@ return [
     // ----------[ Reasons ]----------
 
     'reasons.changing' => 'Files changed while they were copied',
-    'reasons.checker-missing' => 'No checker yet',
+    'reasons.checker-failed' => 'Checker stopped',
+    'reasons.checker-timeout' => 'Checker took too long',
+    'reasons.checker-unavailable' => 'Checker could not be built',
     'reasons.enqueue-failed' => 'Could not be queued',
+    'reasons.file-missing' => 'File not in the copy',
+    'reasons.file-not-php' => 'Not a PHP file',
+    'reasons.file-outside-project' => 'Outside the project',
+    'reasons.file-unreadable' => 'File could not be read',
     'reasons.grant-changed' => 'Access changed meanwhile',
+    'reasons.no-php-files' => 'No PHP files to check',
+    'reasons.package-not-required' => 'Package not used',
     'reasons.parser_unavailable' => 'File could not be read',
+    'reasons.reads-beyond-one-file' => 'Needs the whole project',
+    'reasons.rule-failed' => 'Rule stopped',
+    'reasons.too-many-files' => 'Too many files',
     'reasons.unavailable' => 'Checkout not available',
+    'reasons.unreadable-report' => 'Report could not be read',
     'reasons.unsupported-source' => 'Not a Git checkout',
 
     // ----------[ Rules ]----------

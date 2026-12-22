@@ -7,17 +7,17 @@ namespace Domain\Plugins\Contracts;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Models\PluginRelease;
-use Domain\Plugins\Support\MissingChecker;
+use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Illuminate\Container\Attributes\Bind;
 
 /**
  * Runs a release's check on the exact copy of a checkout and reports what it found.
  */
-#[Bind(MissingChecker::class)]
+#[Bind(CodeCommandmentsChecker::class)]
 interface PluginChecker
 {
     /**
-     * The report of the release's check on the snapshot.
+     * The report of the release's check on the snapshot; an empty key stands for every check of the release.
      */
-    public function reportOn(PluginRelease $release, CheckoutSnapshot $snapshot): CheckReport;
+    public function reportOn(PluginRelease $release, string $checkKey, CheckoutSnapshot $snapshot): CheckReport;
 }

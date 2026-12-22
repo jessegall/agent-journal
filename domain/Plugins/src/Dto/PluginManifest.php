@@ -98,6 +98,17 @@ final readonly class PluginManifest
     }
 
     /**
+     * The file patterns of the check; those of every check for an empty key.
+     *
+     * @param  string  $checkId
+     * @return list<string>
+     */
+    public function pathsOf(string $checkId): array
+    {
+        return $this->checks[$checkId] ?? $this->paths();
+    }
+
+    /**
      * The keys of the values that do not fit the settings the release declares, also of a setting it does not know.
      *
      * @param  array<string, mixed>  $values

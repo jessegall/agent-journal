@@ -51,6 +51,7 @@ final class ContainerStart extends JournalDto
      * @param  bool  $runsDocker  whether the container runs a rootless Docker daemon of its own
      * @param  Option<string>  $networkOf  the container whose network it shares, or its own network when none
      * @param  list<string>  $groups  the groups its user joins beside its own
+     * @param  bool  $isIsolated  whether it may write to nothing but a small /tmp and holds no rights
      */
     public function __construct(
         public readonly string $image,
@@ -67,6 +68,7 @@ final class ContainerStart extends JournalDto
         public readonly bool $runsDocker = false,
         public readonly Option $networkOf = new None(),
         public readonly array $groups = [],
+        public readonly bool $isIsolated = false,
     ) {}
 
     /**
@@ -189,6 +191,20 @@ final class ContainerStart extends JournalDto
             'isOffline' => true,
             'hasBoundedLogs' => true,
             'labels' => $labels,
+        ]);
+    }
+
+    /**
+     * The same start for a program that reads what it is not to trust: no network, no rights, nothing to write to but a
+     * small /tmp, a small log and at most the limit.
+     */
+    public function isolatedWithin(ContainerLimit $limit): self
+    {
+        return clone ($this, [
+            'isIsolated' => true,
+            'isOffline' => true,
+            'hasBoundedLogs' => true,
+            'limit' => new Some($limit),
         ]);
     }
 
