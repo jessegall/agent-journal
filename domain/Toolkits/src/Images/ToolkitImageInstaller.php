@@ -107,7 +107,8 @@ final readonly class ToolkitImageInstaller
     }
 
     /**
-     * The driver's image with every step installed into it, each step reported as it is done.
+     * The driver's image with every step installed into it and its Dockerfile lines run, each step reported as it is
+     * done and the steps of lines once the assembly that runs them is.
      */
     private function assembledImage(BuildWork $work, CollectedOutput $printed): SourceImage
     {
@@ -127,13 +128,18 @@ final readonly class ToolkitImageInstaller
             $this->sendObservation($work, AttemptObservation::stepFinished($work, $step->reference->key));
         }
 
-        if ($sources === []) {
+        if ($sources === [] && $work->lineSteps === []) {
             return $provider;
         }
 
         $assembly = $this->renderer->assembly($provider, $sources, $work);
+        $image = $this->images->obtain($assembly, $work->deadline, self::nothingToPrepare(...), $printed->add(...));
 
-        return $this->images->obtain($assembly, $work->deadline, self::nothingToPrepare(...), $printed->add(...));
+        foreach ($work->lineSteps as $step) {
+            $this->sendObservation($work, AttemptObservation::stepFinished($work, $step->reference->key));
+        }
+
+        return $image;
     }
 
     /**

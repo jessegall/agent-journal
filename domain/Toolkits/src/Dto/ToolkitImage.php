@@ -14,6 +14,7 @@ use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ImageRepairData;
 use Domain\Toolkits\Enums\BuildStatus;
+use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Images\ImageBlockReader;
 use Domain\Toolkits\Support\WordJoiner;
 
@@ -286,7 +287,7 @@ final class ToolkitImage extends JournalDto
         $keys = [];
 
         foreach ($this->tree->entries as $entry) {
-            if ($entry->installsFiles()) {
+            if ($entry->hasType(EntryType::Step) && ! $entry->isOnBase()) {
                 $keys[] = $entry->reference->key;
             }
         }

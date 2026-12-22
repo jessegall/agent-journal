@@ -29,6 +29,7 @@ final class BuildWorkBuilding extends ValueBuilding
         'provider',
         'platform',
         'steps',
+        'lineSteps',
         'exports',
         'programs',
         'baseCommands',
@@ -110,6 +111,17 @@ final class BuildWorkBuilding extends ValueBuilding
     public function steps(array $steps): self
     {
         return $this->with('steps', $steps);
+    }
+
+    /**
+     * The builder with the line steps set.
+     *
+     * @param  list<FrozenEntryData>  $lineSteps
+     * @return self
+     */
+    public function lineSteps(array $lineSteps): self
+    {
+        return $this->with('lineSteps', $lineSteps);
     }
 
     /**

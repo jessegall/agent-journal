@@ -9,8 +9,10 @@ use Domain\Toolkits\Catalog\ToolkitResolver;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ToolDefinitionData;
+use Domain\Toolkits\Data\ToolkitDefinitionData;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
+use Domain\Toolkits\Enums\ToolkitGroup;
 use Domain\Toolkits\Events\ToolkitEntryCreated;
 use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -27,7 +29,7 @@ final class ImportToolkitCatalogueTest extends EngineTestCase
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
 
-    public function test_the_release_ships_its_five_kits_as_shipped_entries(): void
+    public function test_the_release_ships_its_kits_as_shipped_entries(): void
     {
         $this->recordEvents();
 
@@ -42,11 +44,11 @@ final class ImportToolkitCatalogueTest extends EngineTestCase
         $this->assertInstanceOf(ToolDefinitionData::class, $python->definition->typed());
         $this->assertSame(['pip@1', 'python@1'], $this->sortedPins('python-toolkit'));
         $this->assertSame(['javascript@1', 'web-basics@1'], $this->sortedPins('web-development'));
-        $this->assertSame(5, ToolkitEntry::query()->shipped()->forType(EntryType::Toolkit)->count());
-        $this->assertRaisedTimes(ToolkitEntryCreated::class, 18);
+        $this->assertSame(21, ToolkitEntry::query()->shipped()->forType(EntryType::Toolkit)->count());
+        $this->assertRaisedTimes(ToolkitEntryCreated::class, 71);
     }
 
-    public function test_web_development_holds_each_tool_of_web_basics_and_javascript_once(): void
+    public function test_web_development_holds_each_tool_of_web_basics_and_node_once(): void
     {
         $this->dispatch(new ImportToolkitCatalogueCommand());
 
@@ -70,11 +72,13 @@ final class ImportToolkitCatalogueTest extends EngineTestCase
             'node',
             'npm',
             'npx',
+            'pnpm',
+            'pnpm-install',
             'web-basics',
             'web-development',
         ], $keys);
 
-        $this->assertSame(['agent-base'], $manifest->stepKeys);
+        $this->assertEqualsCanonicalizing(['agent-base', 'pnpm-install'], $manifest->stepKeys);
     }
 
     public function test_importing_the_same_release_again_writes_nothing(): void
@@ -142,6 +146,33 @@ final class ImportToolkitCatalogueTest extends EngineTestCase
             fn () => $this->dispatch(new ImportToolkitCatalogueCommand()),
             ToolkitRefused::class,
             ToolkitRefused::catalogueDamaged('demo-files')->getMessage(),
+        );
+
+        $this->assertSame(0, DB::table('toolkit_entries')->count());
+    }
+
+    public function test_a_step_of_dockerfile_lines_ships_without_a_folder_and_its_toolkit_keeps_its_group(): void
+    {
+        $this->importCatalogue('lines');
+
+        $step = $this->entryWithKey('demo-install')->frozen();
+        $toolkit = $this->entryWithKey('demo-kit')->definition->typed();
+
+        $this->assertTrue($step->runsLines());
+        $this->assertFalse($step->installsFiles());
+        $this->assertSame('RUN apt-get install -y demo', $step->stepLines());
+        $this->assertInstanceOf(ToolkitDefinitionData::class, $toolkit);
+        $this->assertTrue($toolkit->group->is(ToolkitGroup::Build));
+    }
+
+    public function test_a_step_of_lines_that_does_not_match_its_digest_stops_the_import(): void
+    {
+        $this->installCatalogue('damaged-lines');
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new ImportToolkitCatalogueCommand()),
+            ToolkitRefused::class,
+            ToolkitRefused::catalogueDamaged('demo-install')->getMessage(),
         );
 
         $this->assertSame(0, DB::table('toolkit_entries')->count());

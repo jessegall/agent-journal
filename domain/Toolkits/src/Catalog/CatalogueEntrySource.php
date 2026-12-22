@@ -150,7 +150,7 @@ final readonly class CatalogueEntrySource
         $commands = [];
 
         foreach ($steps as $step) {
-            if (! $step->frozen()->installsFiles()) {
+            if ($step->frozen()->isOnBase()) {
                 $commands = [...$commands, ...array_keys($step->frozen()->stepExports())];
             }
         }

@@ -126,6 +126,7 @@ final class ToolkitProbeRunnerTest extends EngineTestCase
             ->provider('claude')
             ->platform('linux/arm64')
             ->steps([])
+            ->lineSteps([])
             ->exports([])
             ->programs([$this->program('rg'), $this->program('fd')])
             ->baseCommands([])

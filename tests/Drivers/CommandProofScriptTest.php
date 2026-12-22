@@ -55,6 +55,26 @@ final class CommandProofScriptTest extends EngineTestCase
         $this->assertSame("\n", $result->output());
     }
 
+    public function test_a_name_expected_only_by_its_name_runs_wherever_the_path_leads(): void
+    {
+        $folder = $this->imageFolder('agent');
+
+        $result = $this->probe($folder, 'demo', 'demo');
+
+        $this->assertSame(0, $result->exitCode());
+        $this->assertSame("{$folder}/bin/demo\ndemo --version\n", $result->output());
+    }
+
+    public function test_a_name_expected_only_by_its_name_is_refused_when_nothing_offers_it(): void
+    {
+        $folder = $this->imageFolder('agent');
+
+        $result = $this->probe($folder, 'unknown-program', 'unknown-program');
+
+        $this->assertSame(1, $result->exitCode());
+        $this->assertSame("\n", $result->output());
+    }
+
     public function test_an_image_that_runs_as_another_user_is_refused(): void
     {
         $folder = $this->imageFolder('root');

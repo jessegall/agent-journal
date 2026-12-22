@@ -177,6 +177,12 @@ return [
     'frontend.tool.taken' => ':name belongs to another tool · Choose another command',
     'frontend.tool.title' => 'New tool',
     'frontend.tool.twice' => 'Duplicate command :name · Choose another command',
+    'groups.build' => 'Build',
+    'groups.cloud' => 'Cloud',
+    'groups.containers' => 'Containers',
+    'groups.custom' => 'Custom',
+    'groups.databases' => 'Databases',
+    'groups.languages' => 'Languages',
 
     // ----------[ Image ]----------
 
@@ -236,6 +242,7 @@ return [
     'reader.base' => 'the base image',
     'reader.check' => 'Check',
     'reader.details' => 'Details',
+    'reader.dockerfile' => 'Dockerfile',
     'reader.downloads' => 'Downloads',
     'reader.folder' => 'Folder',
     'reader.gives' => 'Agent commands: :commands',

@@ -175,7 +175,8 @@ final readonly class InstalledCatalogueReader
     }
 
     /**
-     * Refuses an install step whose reviewed folder is missing or holds other files than its digest names.
+     * Refuses an install step whose reviewed folder is missing or holds other files than its digest names, and one of
+     * Dockerfile lines whose digest is not that of its lines.
      *
      * @param  ShippedEntry  $entry
      *
@@ -187,10 +188,30 @@ final readonly class InstalledCatalogueReader
             return;
         }
 
+        if ($entry->runsLines()) {
+            $this->assertLinesDigest($entry);
+
+            return;
+        }
+
         $recipeDigest = $entry->recipeDigest();
         $stepFolder = "{$this->folder}/steps/{$entry->key}/{$recipeDigest}";
 
         if (! $this->files->isDirectory($stepFolder) || $this->folderDigest($stepFolder) !== $recipeDigest) {
+            throw ToolkitRefused::catalogueDamaged($entry->key);
+        }
+    }
+
+    /**
+     * Refuses an install step of Dockerfile lines whose digest is not that of its inputs.
+     *
+     * @param  ShippedEntry  $entry
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertLinesDigest(ShippedEntry $entry): void
+    {
+        if (! $entry->holdsLinesDigest()) {
             throw ToolkitRefused::catalogueDamaged($entry->key);
         }
     }

@@ -65,14 +65,16 @@ final readonly class ToolkitImageBuilder
     }
 
     /**
-     * An agent image of the provider with the folder of each part copied in, and the named programs of the parts linked
-     * into /opt/exports on the PATH; the provider image as it is when there are no parts and no exports.
+     * An agent image of the provider with each block of Dockerfile lines run as root, the folder of each part copied in,
+     * and the named programs of the parts linked into /opt/exports on the PATH; the provider image as it is when there
+     * are no lines, no parts and no exports.
      *
      * @param  string  $tag
      * @param  SourceImage  $provider
      * @param  list<SourceImage>  $sources
      * @param  array<string, string>  $exports  each command name with the absolute path of its program
      * @param  list<string>  $baseCommands  the commands the provider image already has
+     * @param  list<string>  $lines  the blocks of Dockerfile lines, in the order they run
      * @return Contracts\DockerImage
      *
      * @throws ImageContextRefused
@@ -83,16 +85,18 @@ final readonly class ToolkitImageBuilder
         array $sources,
         array $exports,
         array $baseCommands,
+        array $lines,
     ): Contracts\DockerImage {
         $this->assertExports($sources, $exports, $baseCommands);
 
         $stageLines = self::stageLinesOf($sources);
+        $rootLines = self::rootLinesOf($lines);
         $copyLines = self::copyLinesOf($sources);
         $exportLines = implode(self::exportSteps($exports));
 
         $recipe = <<<DOCKERFILE
             {$stageLines}FROM {$provider->reference}
-            {$copyLines}{$exportLines}USER agent
+            {$rootLines}{$copyLines}{$exportLines}USER agent
             WORKDIR /home/agent
 
             DOCKERFILE;
@@ -115,6 +119,24 @@ final readonly class ToolkitImageBuilder
         }
 
         return implode($lines);
+    }
+
+    /**
+     * The blocks of Dockerfile lines as recipe lines run as root, each block ending in its line break; none without
+     * blocks.
+     *
+     * @param  list<string>  $lines
+     * @return string
+     */
+    private static function rootLinesOf(array $lines): string
+    {
+        if ($lines === []) {
+            return '';
+        }
+
+        $blocks = array_map(static fn (string $block): string => rtrim($block)."\n", $lines);
+
+        return "USER root\n".implode($blocks);
     }
 
     /**

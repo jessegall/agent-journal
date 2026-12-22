@@ -183,7 +183,7 @@ final class EntryTree extends JournalDto
             foreach (array_keys($tool->linkedPins()) as $pin) {
                 $step = $this->entries[$pin];
 
-                if ($step->installsFiles()) {
+                if (! $step->isOnBase()) {
                     $keys[$step->reference->key] = $step->reference->key;
                 }
             }

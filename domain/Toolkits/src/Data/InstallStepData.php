@@ -30,6 +30,11 @@ final class InstallStepData extends JournalData implements EntryDefinition
     private const string PROGRAMS_FOLDER = '/opt/programs';
 
     /**
+     * The platforms a step of Dockerfile lines runs on.
+     */
+    private const array LINES_PLATFORMS = ['linux/amd64', 'linux/arm64'];
+
+    /**
      * @param  list<EntryReferenceData>  $requires
      * @param  list<string>  $platforms  such as linux/amd64
      * @param  StepSource  $source
@@ -84,6 +89,29 @@ final class InstallStepData extends JournalData implements EntryDefinition
         return self::from([
             'platforms' => [$platform],
             'source' => StepSource::Archive,
+            'recipeDigest' => ToolkitDigest::of($inputs),
+            'inputs' => $inputs,
+        ]);
+    }
+
+    /**
+     * The step that runs the Dockerfile lines in the agent image, offering each command where the PATH leads to it.
+     *
+     * @param  string  $lines
+     * @param  list<string>  $commands
+     * @return self
+     */
+    public static function ofLines(string $lines, array $commands): self
+    {
+        $inputs = [
+            'lines' => $lines,
+            'exports' => array_combine($commands, $commands),
+        ];
+
+        return self::from([
+            'requires' => [],
+            'platforms' => self::LINES_PLATFORMS,
+            'source' => StepSource::Lines,
             'recipeDigest' => ToolkitDigest::of($inputs),
             'inputs' => $inputs,
         ]);

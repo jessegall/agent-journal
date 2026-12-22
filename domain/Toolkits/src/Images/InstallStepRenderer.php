@@ -58,8 +58,8 @@ final readonly class InstallStepRenderer
     }
 
     /**
-     * The plan of the agent image: the driver's image with the steps' folders copied in and the offered programs linked
-     * onto the PATH.
+     * The plan of the agent image: the driver's image with the Dockerfile lines run, the steps' folders copied in and the
+     * offered programs linked onto the PATH.
      *
      * @param  SourceImage  $provider
      * @param  list<SourceImage>  $sources
@@ -70,9 +70,12 @@ final readonly class InstallStepRenderer
     {
         $steps = Collection::make($sources)->map(self::keyedSource(...))->sortBy('key', SORT_STRING)->values();
 
+        $lines = $work->lines();
+
         $key = $this->keys->keyOf('final', [
             'provider' => $provider->digest,
             'steps' => $steps->all(),
+            'lines' => $lines,
             'exports' => $work->exports,
         ]);
 
@@ -82,6 +85,7 @@ final readonly class InstallStepRenderer
             $sources,
             $work->exports,
             $work->baseCommands,
+            $lines,
         );
 
         return ImageDefinition::of($key, '/', [$provider, ...$sources], $image);
