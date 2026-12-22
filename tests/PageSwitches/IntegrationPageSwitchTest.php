@@ -16,7 +16,7 @@ use Tests\Support\Attributes\EveryPageTest;
 #[EveryPageTest]
 final class IntegrationPageSwitchTest extends PageSwitchTestCase
 {
-    use OpensOtherRecords;
+    use OpensSecondRecords;
     use SeedsChanges;
     use SeedsIntegrations;
 

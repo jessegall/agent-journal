@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Opens each page about a record from the same page of another record, for the tests of pages that have one.
  */
-trait OpensOtherRecords
+trait OpensSecondRecords
 {
     /**
      * The pages with a record in their address.

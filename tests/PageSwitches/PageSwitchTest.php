@@ -70,7 +70,7 @@ use Tests\Support\SeedsSystemLog;
 #[EveryPageTest]
 final class PageSwitchTest extends PageSwitchTestCase
 {
-    use OpensOtherRecords;
+    use OpensSecondRecords;
     use RecordsNativeChildren;
     use SeedsNotifications;
     use SeedsProfiles;

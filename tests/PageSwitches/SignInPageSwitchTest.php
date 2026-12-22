@@ -17,7 +17,7 @@ use Tests\Support\Attributes\WritesRecords;
 #[EveryPageTest]
 final class SignInPageSwitchTest extends PageSwitchTestCase
 {
-    use OpensOtherRecords;
+    use OpensSecondRecords;
 
     #[Override]
     protected static function opens(string $address): bool

@@ -14,7 +14,7 @@ use Tests\Support\Attributes\EveryPageTest;
 #[EveryPageTest]
 final class PluginPageSwitchTest extends PageSwitchTestCase
 {
-    use OpensOtherRecords;
+    use OpensSecondRecords;
     use SeedsPluginPages;
 
     /**
