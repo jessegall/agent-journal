@@ -12,22 +12,31 @@ const FADE_MS = 600;
 
 type Phase = "none" | "playing" | "finishing" | "lingering" | "fading";
 
+/** The phases in which the drawing stands alone, with nothing of the chat beside it. */
+const ALONE: readonly Phase[] = ["playing", "finishing", "lingering"];
+
 /**
- * The start of an agent as the chat plays it: once it shows, it plays to its end even when the agent is ready sooner,
- * drawing the steps still to come one by one, stays a moment, and fades; only then the chat shows. A start that failed
- * is no show: it stays in the chat with what can be done about it.
+ * The start of an agent as the chat plays it, once per chat: from the first frame it stands alone, plays to its end even
+ * when the agent is ready sooner, drawing the steps still to come one by one, stays a moment, and fades while the chat
+ * comes in. A start that failed is no show: it stays in the chat with what can be done about it.
  */
-export function useStartShow(given: () => AgentStartsData | null): {
+export function useStartShow(
+    given: () => AgentStartsData | null,
+    chatKey: () => string,
+): {
     shown: ComputedRef<AgentStartsData | null>;
     isShowing: ComputedRef<boolean>;
+    isAlone: ComputedRef<boolean>;
     isFading: ComputedRef<boolean>;
 } {
     const phase = ref<Phase>("none");
     const held = shallowRef<AgentStartsData | null>(null);
     let timer: number | undefined;
+    let hasPlayed = false;
 
     const shown = computed(() => (phase.value === "none" ? null : held.value));
     const isShowing = computed(() => phase.value !== "none");
+    const isAlone = computed(() => ALONE.includes(phase.value));
     const isFading = computed(() => phase.value === "fading");
 
     function follow(starts: AgentStartsData | null): void {
@@ -39,9 +48,10 @@ export function useStartShow(given: () => AgentStartsData | null): {
         }
 
         if (starts !== null) {
-            if (phase.value === "none" || phase.value === "playing") {
+            if ((phase.value === "none" && !hasPlayed) || phase.value === "playing") {
                 phase.value = "playing";
                 held.value = starts;
+                hasPlayed = true;
             }
 
             return;
@@ -83,11 +93,20 @@ export function useStartShow(given: () => AgentStartsData | null): {
         timer = window.setTimeout(() => (phase.value = "none"), FADE_MS);
     }
 
+    function followAnotherChat(): void {
+        window.clearTimeout(timer);
+        phase.value = "none";
+        held.value = null;
+        hasPlayed = false;
+        follow(given());
+    }
+
     watch(given, follow, { immediate: true });
+    watch(chatKey, followAnotherChat);
 
     onBeforeUnmount(() => window.clearTimeout(timer));
 
-    return { shown, isShowing, isFading };
+    return { shown, isShowing, isAlone, isFading };
 }
 
 function hasFailed(starts: AgentStartsData): boolean {

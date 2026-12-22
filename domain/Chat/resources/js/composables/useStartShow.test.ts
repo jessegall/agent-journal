@@ -32,7 +32,7 @@ function stepsOf(starts: AgentStartsData | null): string[] {
 
 it("plays a start that ended early to its end, stays, fades, and only then gives the chat back", async () => {
     const given = shallowRef<AgentStartsData | null>(startsWith("done", "running", "waiting"));
-    const show = scope.run(() => useStartShow(() => given.value))!;
+    const show = scope.run(() => useStartShow(() => given.value, () => "chat"))!;
 
     expect(show.isShowing.value).toBe(true);
 
@@ -59,10 +59,45 @@ it("plays a start that ended early to its end, stays, fades, and only then gives
 
 it("leaves a failed start to the chat, which shows what can be done about it", async () => {
     const given = shallowRef<AgentStartsData | null>(startsWith("done", "running"));
-    const show = scope.run(() => useStartShow(() => given.value))!;
+    const show = scope.run(() => useStartShow(() => given.value, () => "chat"))!;
 
     given.value = startsWith("done", "failed");
     await nextTick();
 
     expect(show.isShowing.value).toBe(false);
+});
+
+it("stands alone from the first frame and gives the chat back while it fades", async () => {
+    const given = shallowRef<AgentStartsData | null>(startsWith("done", "done"));
+    const show = scope.run(() => useStartShow(() => given.value, () => "chat"))!;
+
+    expect(show.isAlone.value).toBe(true);
+
+    given.value = null;
+    await nextTick();
+    vi.advanceTimersByTime(2500);
+
+    expect(show.isFading.value).toBe(true);
+    expect(show.isAlone.value).toBe(false);
+    expect(show.isShowing.value).toBe(true);
+});
+
+it("plays once per chat, and again for another chat", async () => {
+    const given = shallowRef<AgentStartsData | null>(startsWith("done", "done"));
+    const chatKey = shallowRef("first");
+    const show = scope.run(() => useStartShow(() => given.value, () => chatKey.value))!;
+
+    given.value = null;
+    await nextTick();
+    vi.advanceTimersByTime(2500 + 600);
+
+    given.value = startsWith("done", "done");
+    await nextTick();
+
+    expect(show.isShowing.value).toBe(false);
+
+    chatKey.value = "second";
+    await nextTick();
+
+    expect(show.isAlone.value).toBe(true);
 });
