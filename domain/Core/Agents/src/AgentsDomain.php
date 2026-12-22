@@ -54,6 +54,7 @@ use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
+use Domain\Core\Agents\Jobs\NoticeSilentSubagents;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
 use Domain\Core\Agents\Listeners\FinishAbandonedStart;
@@ -155,6 +156,7 @@ use Override;
         AccountsSetupPage::class,
     ],
     extensions: [
+        NoticeSilentSubagents::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentRequestActor::class,
@@ -250,6 +252,13 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.offline_after.description'),
                 15,
                 __('agents.settings.offline_after.unit'),
+            ),
+            SettingDeclaration::number(
+                NoticeSilentSubagents::SILENT_AFTER_MINUTES,
+                __('agents.settings.silent_after.label'),
+                __('agents.settings.silent_after.description'),
+                10,
+                __('agents.settings.silent_after.unit'),
             ),
             SettingDeclaration::number(
                 KeptDriverLauncher::OPEN_MINUTES,

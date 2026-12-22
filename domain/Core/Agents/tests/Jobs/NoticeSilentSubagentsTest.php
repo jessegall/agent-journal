@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Jobs;
+
+use App\Engine\Options\Some;
+use App\Engine\States\Models\ActorFrame;
+use App\Engine\States\StateTypeRegistry;
+use Domain\Core\Agents\Jobs\NoticeSilentSubagents;
+use Domain\Core\Agents\States\HeldNoticesState;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(NoticeSilentSubagents::class)]
+final class NoticeSilentSubagentsTest extends EngineTestCase
+{
+    use SeedsAssignments;
+
+    public function test_a_parent_hears_once_that_its_subagent_has_done_nothing_on_its_work_for_ten_minutes(): void
+    {
+        Queue::fake();
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $this->sessionStartOf($parent);
+
+        $this->app->call([new NoticeSilentSubagents(), 'handle']);
+        $this->assertSame([], $this->noticesOf($parent->actorId()));
+
+        $this->travel(11)->minutes();
+        $this->app->call([new NoticeSilentSubagents(), 'handle']);
+        $this->app->call([new NoticeSilentSubagents(), 'handle']);
+
+        $notices = $this->noticesOf($parent->actorId());
+        $expected = __('agents.prompts.subagent_silent', ['name' => $child->name, 'inbox' => $inboxId, 'minutes' => 10]);
+
+        $this->assertSame([$expected], array_values($notices));
+    }
+
+    public function test_a_subagent_that_reported_is_no_reason_for_a_notice(): void
+    {
+        Queue::fake();
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $this->sessionStartOf($parent);
+
+        $this->asActor($child, fn (): mixed => $this->dispatch(
+            new CreateMessageCommand($inboxId, CreateMessageData::new('Done.'), Some::create($briefId)),
+        ));
+        $this->travel(11)->minutes();
+        $this->app->call([new NoticeSilentSubagents(), 'handle']);
+
+        $this->assertSame([], $this->noticesOf($parent->actorId()));
+    }
+
+    /**
+     * The notices the actor holds, by their source.
+     *
+     * @return array<string, string>
+     */
+    private function noticesOf(string $actorId): array
+    {
+        return ActorFrame::query()
+            ->where('actor_id', $actorId)
+            ->where('type', StateTypeRegistry::nameOfClass(HeldNoticesState::class))
+            ->option()
+            ->map(static fn (ActorFrame $frame): array => $frame->data['heldNotices'] ?? [])
+            ->getOrElse([]);
+    }
+}

@@ -19,6 +19,8 @@ return [
     'read_overview' => 'Read your overview with :tool before anything else: it holds what you need to go on.',
     'read_overview_first' => 'Read your overview with :tool first.',
     'outside_own_folder' => 'Refused: :paths lies outside your own folder :folder. Search and read only inside it, with paths in it.',
+    'subagent_silent' => ':name has done nothing for :minutes minutes on its work in inbox :inbox. Read its chat, then send it on or stop it.',
+    'subagent_stopped_unreported' => ':name stopped without its report in inbox :inbox. Read its chat, then ask it to report or take the work over.',
     'report_before_stop' => 'Report to your parent first: answer message :message in inbox :inbox with messages_create, with what you found or changed. Then stop.',
     'reply_before_stop' => 'Message :number has no answer yet. Answer it with messages_create, repliesToMessage :message; when what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
     'reply_dropped' => 'You had already answered message :message, so this second answer was not sent.',

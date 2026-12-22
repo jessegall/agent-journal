@@ -280,6 +280,9 @@ return [
 
     'settings.description' => 'When an agent runs a command the journal does not know, it must say what the command does within this many steps.',
     'settings.label' => 'Explain unknown commands within',
+    'settings.silent_after.description' => 'A parent agent hears when its subagent does nothing for this long on its work.',
+    'settings.silent_after.label' => 'Subagent silent after',
+    'settings.silent_after.unit' => 'minutes',
     'settings.offline_after.description' => 'An agent that does nothing for this long shows as offline, and the container it worked in stops, if it has one.',
     'settings.offline_after.label' => 'Offline after',
     'settings.offline_after.unit' => 'minutes',
