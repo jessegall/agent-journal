@@ -9,16 +9,18 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\UnreportedShellCallFinisher;
 
 /**
  * Releases the running slots and cancels queued work when its terminal run ends.
  */
 final readonly class StopProcessesOfEndedRun
 {
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private UnreportedShellCallFinisher $unreported) {}
 
     /**
-     * Cancels queued work first so ending the running work cannot start it.
+     * Cancels queued work first so ending the running work cannot start it, and finishes the shell calls whose end a
+     * killed driver never reported.
      */
     public function handle(DriverRunEnded $ended): void
     {
@@ -35,5 +37,7 @@ final readonly class StopProcessesOfEndedRun
                 continue;
             }
         }
+
+        $this->unreported->finishAllOf($ended->runId);
     }
 }

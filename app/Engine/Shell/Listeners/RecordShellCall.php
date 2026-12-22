@@ -14,6 +14,7 @@ use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\UnreportedShellCallFinisher;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -26,15 +27,17 @@ final readonly class RecordShellCall
         private CommandBus $commands,
         private ProcessReader $processes,
         private DriverRunStore $runs,
+        private UnreportedShellCallFinisher $unreported,
     ) {}
 
     /**
-     * Finishes the process of the request a shell tool's finish answers, with what it printed.
+     * Finishes the process of the request a shell tool's finish answers, with what it printed. A turn stops only once its
+     * tools are done, so a shell call left then is one whose end the driver never reported.
      */
     public function handle(HookCalled $call): void
     {
         if ($call->isStop()) {
-            $this->finishUnreported($call->runId);
+            $this->unreported->finishAllOf($call->runId);
 
             return;
         }
@@ -72,19 +75,6 @@ final readonly class RecordShellCall
     {
         foreach (Process::query()->movedToBackgroundBy($runId, $end->driverCallId)->pluck('id') as $processId) {
             $data = FinishProcessData::new(exitCode: $end->exitCode->getOrElse(new Optional()), output: $end->summary);
-
-            $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
-        }
-    }
-
-    /**
-     * Finishes the run's shell calls still running when its turn stops: a turn stops only once its tools are done, so
-     * one left is one whose end the driver never reported.
-     */
-    private function finishUnreported(string $runId): void
-    {
-        foreach (Process::query()->runningInForegroundOf($runId)->pluck('id') as $processId) {
-            $data = FinishProcessData::new(output: __('core.engine.shell.unreported_end'));
 
             $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
         }
