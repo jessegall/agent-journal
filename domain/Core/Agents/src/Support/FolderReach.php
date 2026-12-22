@@ -35,7 +35,51 @@ final readonly class FolderReach
      */
     private const array HOME_CACHES = ['.cache', '.codex', '.claude', '.npm', '.composer', '.config'];
 
-    public function __construct(private string $folder) {}
+    /**
+     * The folder in the user's home that holds the copies of a project, each at <branch>/<project>.
+     */
+    private const string COPIES_FOLDER = '/.local/share/journal/worktrees/';
+
+    /**
+     * @param  string  $folder  the subagent's own folder
+     * @param  string  $currentFolder  the folder its shell stands in now, from which a path such as ../src is read
+     */
+    public function __construct(public string $folder, private string $currentFolder) {}
+
+    /**
+     * The reach of a subagent whose shell stands in the folder: its copy of the project, or else the folder its run
+     * started in. A subagent that went into a folder of its own keeps the whole.
+     *
+     * @param  string  $currentFolder
+     * @param  Option<string>  $startFolder
+     * @return self
+     */
+    public static function from(string $currentFolder, Option $startFolder): self
+    {
+        $isAbove = static fn (string $folder): bool => str_starts_with("{$currentFolder}/", rtrim($folder, '/').'/');
+
+        $own = self::copyAround($currentFolder)->orElse($startFolder->filter($isAbove))->getOrElse($currentFolder);
+
+        return new self($own, $currentFolder);
+    }
+
+    /**
+     * The copy of a project the folder is in; none outside the copies.
+     *
+     * @param  string  $folder
+     * @return Option<string>
+     */
+    private static function copyAround(string $folder): Option
+    {
+        if (! str_contains($folder, self::COPIES_FOLDER)) {
+            return Option::fromValue(null);
+        }
+
+        [$home, $rest] = explode(self::COPIES_FOLDER, $folder, 2);
+        $parts = array_slice(explode('/', $rest), 0, 2);
+
+        return Option::fromValue(count($parts) === 2 ? $home.self::COPIES_FOLDER.implode('/', $parts) : null);
+    }
 
     /**
      * The paths of the line outside the folder, as the line wrote them.
@@ -102,7 +146,7 @@ final readonly class FolderReach
         }
 
         if ($value === '..' || str_starts_with($value, '../') || str_contains($value, '/../')) {
-            return Option::fromValue(self::normalized("{$this->folder}/{$value}"));
+            return Option::fromValue(self::normalized("{$this->currentFolder}/{$value}"));
         }
 
         return Option::fromValue(null);

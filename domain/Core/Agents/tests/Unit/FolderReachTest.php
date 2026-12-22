@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Unit;
 
+use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use Domain\Core\Agents\Support\FolderReach;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -67,6 +69,39 @@ final class FolderReachTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $currentFolder
+     * @param  string|null  $startFolder
+     * @param  string  $folder
+     */
+    #[TestWith([self::FOLDER.'/domain/Plugins', '/Users/ada/project', self::FOLDER])]
+    #[TestWith([self::FOLDER, null, self::FOLDER])]
+    #[TestWith(['/Users/ada/project/src', '/Users/ada/project', '/Users/ada/project'])]
+    #[TestWith(['/Users/ada/project-two', '/Users/ada/project', '/Users/ada/project-two'])]
+    #[TestWith(['/Users/ada/project', null, '/Users/ada/project'])]
+    public function test_a_shell_that_went_into_a_folder_of_its_own_keeps_the_whole(
+        string $currentFolder,
+        string|null $startFolder,
+        string $folder,
+    ): void {
+        $reach = FolderReach::from($currentFolder, Option::fromValue($startFolder));
+        $back = $this->app->make(ShellLineReader::class)->read("cd {$folder}", ShellDialect::Bash);
+
+        $this->assertSame($folder, $reach->folder);
+        $this->assertSame([], $reach->outsideOf($back));
+    }
+
+    public function test_a_way_up_is_read_from_where_the_shell_stands(): void
+    {
+        $reach = FolderReach::from(self::FOLDER.'/domain/Plugins', Option::fromValue(null));
+        $read = fn (string $command): array => $reach->outsideOf(
+            $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash),
+        );
+
+        $this->assertSame([], $read('cd ../..'));
+        $this->assertSame(['../../..'], $read('cd ../../..'));
+    }
+
+    /**
      * @param  string  $command
      * @return list<string>
      */
@@ -74,6 +109,6 @@ final class FolderReachTest extends EngineTestCase
     {
         $line = $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash);
 
-        return new FolderReach(self::FOLDER)->outsideOf($line);
+        return new FolderReach(self::FOLDER, self::FOLDER)->outsideOf($line);
     }
 }

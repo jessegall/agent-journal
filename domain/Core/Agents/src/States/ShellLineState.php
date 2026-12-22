@@ -12,6 +12,8 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
@@ -59,6 +61,7 @@ final class ShellLineState extends ActorState
         private readonly StateBuilder $states,
         private readonly ActorDriverReader $drivers,
         private readonly ActorResolver $actors,
+        private readonly DriverRunStore $runs,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -94,12 +97,12 @@ final class ShellLineState extends ActorState
                 return;
             }
 
-            foreach ($this->ownFolderOf($call) as $folder) {
-                $outside = new FolderReach($folder)->outsideOf($line);
+            foreach ($this->reachOf($call) as $reach) {
+                $outside = $reach->outsideOf($line);
 
                 if ($outside !== []) {
                     yield StateResponse::deny(__('agents.prompts.outside_own_folder', [
-                        'folder' => $folder,
+                        'folder' => $reach->folder,
                         'paths' => implode(', ', $outside),
                     ]));
 
@@ -125,16 +128,28 @@ final class ShellLineState extends ActorState
 
     // ----------[ Internals ]----------
     /**
-     * The folder a local subagent works in, which its shell lines may not reach outside of; none for any other agent.
+     * What a local subagent's shell lines may reach; none for any other agent.
      *
      * @param  HookCall  $call
-     * @return Option<string>
+     * @return Option<FolderReach>
      */
-    private function ownFolderOf(HookCall $call): Option
+    private function reachOf(HookCall $call): Option
     {
         return Agent::query()->forActorId($this->actorId)->option()
             ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal())
-            ->flatMap(static fn (): Option => $call->workingFolder());
+            ->flatMap(static fn (): Option => $call->workingFolder())
+            ->map(fn (string $folder): FolderReach => FolderReach::from($folder, $this->startFolder()));
+    }
+
+    /**
+     * The folder the agent's run started in; none when the run does not say.
+     *
+     * @return Option<string>
+     */
+    private function startFolder(): Option
+    {
+        return $this->runs->openRunOfActor($this->actorId)
+            ->flatMap(static fn (DriverRun $run): Option => $run->working_folder);
     }
 
     /**
