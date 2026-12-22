@@ -14,7 +14,6 @@ use App\Http\Data\SystemLogItemData;
 use App\Http\Filters\SystemLogFilter;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\ListPageRequest;
-use App\Http\Requests\SystemLogEntryRequest;
 use Override;
 
 /**
@@ -29,13 +28,10 @@ final readonly class SystemLogDataResolver implements PageResolver
      */
     private const int SHOWN_ENTRIES = 200;
 
-    public function __construct(
-        private ListPageRequest $list,
-        private SystemLogEntryRequest $opened,
-    ) {}
+    public function __construct(private ListPageRequest $list) {}
 
     /**
-     * The entries, the one logged last first, the one whose details are open marked.
+     * The entries, the one logged last first.
      */
     #[Override]
     public function resolve(): SystemLogData
@@ -44,7 +40,7 @@ final readonly class SystemLogDataResolver implements PageResolver
 
         $this->chosenFilter()->filter($query);
 
-        $items = $query->limit(self::SHOWN_ENTRIES)->get()->map($this->itemOf(...));
+        $items = $query->limit(self::SHOWN_ENTRIES)->get()->map(self::itemOf(...));
         $isNarrowed = $this->list->listValues() !== [];
         $emptyText = $isNarrowed ? 'no_match' : 'empty_text';
 
@@ -60,17 +56,11 @@ final readonly class SystemLogDataResolver implements PageResolver
     }
 
     /**
-     * The entry as a line of the log, marked when its details are open.
+     * The entry as a line of the log.
      */
-    private function itemOf(SystemLogEntry $entry): SystemLogItemData
+    private static function itemOf(SystemLogEntry $entry): SystemLogItemData
     {
-        $item = SystemLogItemData::from($entry->asResource());
-
-        if ($entry->id === $this->opened->recordId()) {
-            return $item->opened();
-        }
-
-        return $item;
+        return SystemLogItemData::from($entry->asResource());
     }
 
     /**

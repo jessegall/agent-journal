@@ -28,7 +28,7 @@ final class ProfileNewPageTest extends EngineTestCase
 
         $this->get('/profiles/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
-            ->where('frame.slotComponent.path', 'components/reader/NewProfile')
+            ->where('detail.component.path', 'components/reader/NewProfile')
             ->where('newProfile.createHref', route('profiles.store'))
             ->where('newProfile.agent.driver', $driver->key())
             ->where('newProfile.agent.model', $driver->models()[0]->key())

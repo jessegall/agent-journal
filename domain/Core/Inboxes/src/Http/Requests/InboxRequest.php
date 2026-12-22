@@ -6,11 +6,13 @@ namespace Domain\Core\Inboxes\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one inbox.
  */
+#[Scoped]
 final class InboxRequest extends RecordRequest
 {
     /**

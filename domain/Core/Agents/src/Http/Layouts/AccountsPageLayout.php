@@ -47,8 +47,8 @@ abstract class AccountsPageLayout extends PageObject implements Screen
     public LiveProp|array $accounts;
 
     #[Computed]
-    public string $title {
-        get => $this->title();
+    public ClosureLazy|string $title {
+        get => Lazy::closure(fn (): string => $this->title());
     }
 
     /**
@@ -63,16 +63,16 @@ abstract class AccountsPageLayout extends PageObject implements Screen
      * What the page says while there is no account.
      */
     #[Computed]
-    public string $emptyLine {
-        get => __('agents.accounts.empty');
+    public ClosureLazy|string $emptyLine {
+        get => Lazy::closure(fn (): string => __('agents.accounts.empty'));
     }
 
     /**
      * What the last card says below its name.
      */
     #[Computed]
-    public string $addLine {
-        get => __('agents.accounts.add_line');
+    public ClosureLazy|string $addLine {
+        get => Lazy::closure(fn (): string => __('agents.accounts.add_line'));
     }
 
     /**

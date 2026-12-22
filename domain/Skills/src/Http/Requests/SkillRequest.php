@@ -6,11 +6,13 @@ namespace Domain\Skills\Http\Requests;
 
 use App\Http\Requests\WrittenTextRequest;
 use Domain\Skills\Models\Skill;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one skill.
  */
+#[Scoped]
 final class SkillRequest extends WrittenTextRequest
 {
     /**

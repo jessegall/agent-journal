@@ -7,11 +7,13 @@ namespace Domain\Terminals\Http\Requests;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Dto\TransferState;
 use Domain\Terminals\Menus\TransferMenuReader;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A terminal asking for the screen of one of its project's transfers, or choosing a row of it.
  */
+#[Scoped]
 final class TransferMenuRequest extends TerminalRequest
 {
     /**

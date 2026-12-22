@@ -10,12 +10,14 @@ use Closure;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Support\ProjectChoiceReader;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Override;
 
 /**
  * A new chat: its name, the project it works in, and the account, model and effort its agent runs on.
  */
+#[Scoped]
 final class CreateChatRequest extends FormRequest
 {
     use ParsesOptionalInput;

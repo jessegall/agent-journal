@@ -60,16 +60,16 @@ final class FolderSetupPage extends SetupStepPageLayout
      * Where the chosen folder is posted to become the project.
      */
     #[Computed]
-    public string $connectHref {
-        get => route('setup.connect.folder.store');
+    public ClosureLazy|string $connectHref {
+        get => Lazy::closure(fn (): string => route('setup.connect.folder.store'));
     }
 
     /**
      * Where the command way starts: it makes the project and shows its command.
      */
     #[Computed]
-    public string $commandHref {
-        get => route('setup.connect.local.store');
+    public ClosureLazy|string $commandHref {
+        get => Lazy::closure(fn (): string => route('setup.connect.local.store'));
     }
 
     /**

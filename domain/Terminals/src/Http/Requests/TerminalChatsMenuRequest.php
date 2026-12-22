@@ -6,11 +6,13 @@ namespace Domain\Terminals\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 
 /**
  * A terminal asking for the earlier conversations of its folder, in the time zone of its machine.
  */
+#[Scoped]
 final class TerminalChatsMenuRequest extends TerminalRequest
 {
     use ParsesOptionalInput;

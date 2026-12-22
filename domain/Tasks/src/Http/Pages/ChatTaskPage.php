@@ -17,6 +17,7 @@ use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Resolvers\TaskMessagesResolver;
 use Domain\Tasks\Http\Resolvers\TaskTimelineResolver;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -33,7 +34,7 @@ final class ChatTaskPage extends ChatRecordPanelPageLayout
      * The messages the task comes from.
      */
     #[DataResolver(TaskMessagesResolver::class)]
-    public ReaderSectionData $messages;
+    public ClosureLazy|ReaderSectionData $messages;
 
     /**
      * The task's log grouped by day, read again after each event of a task.

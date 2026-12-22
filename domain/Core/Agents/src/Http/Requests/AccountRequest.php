@@ -6,8 +6,10 @@ namespace Domain\Core\Agents\Http\Requests;
 
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Http\Requests\RecordRequest;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
+#[Scoped]
 final class AccountRequest extends RecordRequest
 {
     /**

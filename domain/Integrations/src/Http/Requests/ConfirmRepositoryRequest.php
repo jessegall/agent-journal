@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Http\Requests\Concerns\HasNextStep;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The repository the setup confirms, with the branch and commit its preview showed.
  */
+#[Scoped]
 final class ConfirmRepositoryRequest extends SetupRepositoryRequest
 {
     use HasNextStep;

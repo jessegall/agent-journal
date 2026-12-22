@@ -7,11 +7,13 @@ namespace Domain\Integrations\Http\Requests;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Integrations\Data\GivenClientData;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The start of a sign-in on a service's own page, with the client the user made there when it needs one.
  */
+#[Scoped]
 final class StartRemoteSignInRequest extends FormRequest
 {
     use ParsesOptionalInput;

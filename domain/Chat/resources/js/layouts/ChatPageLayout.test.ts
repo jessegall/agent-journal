@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 import type { ChatLayoutData } from "@generated/types/chat";
+import type { PagePanelData } from "@generated/types/core";
 
 const visit = vi.fn();
 type Answers = { onSuccess?: () => void; onHttpException?: () => void; onFinish?: () => void };
@@ -51,31 +52,31 @@ const layout: ChatLayoutData = {
     currentKey: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     tabsLabel: "Open chats",
     listHref: "/chats",
-    panel: {
-        key: "chat",
-        label: "Beside the chat",
-        tabs: [
-            {
-                key: "activity",
-                label: "Activity",
-                icon: "activity",
-                href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/activity",
-            },
-            { key: "terminal", label: "Terminal", icon: "term", href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/terminal" },
-        ],
-        backLabel: "Back to list",
-        closeLabel: "Close the panel",
-        widthLabel: "Resize the panel",
-        menu: null,
-    },
     contextMenu: { mark: "chat.chat/01JAAAAAAAAAAAAAAAAAAAAAAA" },
     menuSubject: "this chat",
-    openPanel: null,
     inputLabel: "Input",
     outputLabel: "Output",
     noOutputText: "No output yet.",
     offlineNotice: null,
     offlineCommand: null,
+};
+
+const panel: PagePanelData = {
+    key: "chat",
+    label: "Beside the chat",
+    tabs: [
+        {
+            key: "activity",
+            label: "Activity",
+            icon: "activity",
+            href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/activity",
+        },
+        { key: "terminal", label: "Terminal", icon: "term", href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/terminal" },
+    ],
+    backLabel: "Back to list",
+    closeLabel: "Close the panel",
+    widthLabel: "Resize the panel",
+    menu: null,
 };
 
 const slots = { default: () => h("p", "Conversation") };
@@ -90,7 +91,7 @@ describe("ChatPageLayout", () => {
     });
 
     it("draws one header with the chat's name, the panel button and the chat's menu", () => {
-        const page = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout, panel }, slots });
 
         expect(page.get("[data-chat-bar]").text()).toContain("Talk");
         expect(page.find("[data-page-panel]").exists()).toBe(false);
@@ -154,17 +155,14 @@ describe("ChatPageLayout", () => {
     });
 
     async function closeOpenTab(data: ChatLayoutData, key: string): Promise<void> {
-        const page = mount(menuHosted(ChatPageLayout), { props: { layout: data }, slots });
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout: data, panel }, slots });
 
         await page.find(`[data-tab-key="${key}"] button`).trigger("click");
     }
 
     it("leaves out the panel button while a panel is open", () => {
-        const openLayout = {
-            ...layout,
-            panel: { ...layout.panel, openKey: "terminal", closeHref: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA" },
-        };
-        const open = mount(menuHosted(ChatPageLayout), { props: { layout: openLayout }, slots });
+        const openPanel = { ...panel, openKey: "terminal", closeHref: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA" };
+        const open = mount(menuHosted(ChatPageLayout), { props: { layout, panel: openPanel }, slots });
 
         expect(open.find("[data-chat-panel-button]").exists()).toBe(false);
         expect(open.get("[data-page-panel-tabs]").text()).toContain("Terminal");
@@ -172,10 +170,10 @@ describe("ChatPageLayout", () => {
 
     it("shows the offline notice across the page only while the chat has one", () => {
         const offline = mount(menuHosted(ChatPageLayout), {
-            props: { layout: { ...layout, offlineNotice: "Offline", offlineCommand: "journal chat a" } },
+            props: { layout: { ...layout, offlineNotice: "Offline", offlineCommand: "journal chat a" }, panel },
             slots,
         });
-        const online = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
+        const online = mount(menuHosted(ChatPageLayout), { props: { layout, panel }, slots });
 
         expect(offline.find("[data-notice-bar]").text()).toContain("Offline");
         expect(offline.find("[data-notice-bar] [data-copyable-text] code").text()).toBe("journal chat a");
@@ -191,7 +189,7 @@ describe("ChatPageLayout", () => {
                 { ...layout.tabs[0], key: "02JBBBBBBBBBBBBBBBBBBBBBBB", href: "/chats/b", isPinned: false },
             ],
         };
-        const page = mount(menuHosted(ChatPageLayout), { props: { layout: pinned }, slots });
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout: pinned, panel }, slots });
 
         expect(page.find(`[data-tab-key="${layout.currentKey}"] button`).exists()).toBe(false);
         expect(page.find('[data-tab-key="02JBBBBBBBBBBBBBBBBBBBBBBB"] button').exists()).toBe(true);
@@ -230,7 +228,10 @@ describe("ChatPageLayout", () => {
     it("takes a tab away before the server answers, and puts it back when the server refuses", async () => {
         post.mockImplementationOnce(() => undefined);
 
-        const page = mount(menuHosted(ChatPageLayout), { props: { layout: tabsOf(["a", "b", "c"], "a") }, slots });
+        const page = mount(menuHosted(ChatPageLayout), {
+            props: { layout: tabsOf(["a", "b", "c"], "a"), panel },
+            slots,
+        });
 
         await page.find('[data-tab-key="b"] button').trigger("click");
 
@@ -245,7 +246,7 @@ describe("ChatPageLayout", () => {
     it("chooses the tab beside the open one at once when that closes", async () => {
         post.mockImplementationOnce(() => undefined);
 
-        const page = mount(menuHosted(ChatPageLayout), { props: { layout: tabsOf(["a", "b"], "b") }, slots });
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout: tabsOf(["a", "b"], "b"), panel }, slots });
 
         await page.find('[data-tab-key="b"] button').trigger("click");
 
@@ -259,9 +260,9 @@ describe("ChatPageLayout", () => {
     it("opens a record a text links to in its tab beside the chat, and leaves any other link alone", async () => {
         const chat = "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA";
         const tab = { key: "documents", label: "Documents", icon: "documents" as const, href: `${chat}/documents` };
-        const withTab = { ...layout, panel: { ...layout.panel, tabs: [...layout.panel.tabs, tab] } };
+        const withTab = { ...panel, tabs: [...panel.tabs, tab] };
         const shown = mount(menuHosted(ChatPageLayout), {
-            props: { layout: withTab },
+            props: { layout, panel: withTab },
             slots: {
                 default: () => [
                     h("a", { href: "/documents/5", "data-record": "" }, "Document 5"),

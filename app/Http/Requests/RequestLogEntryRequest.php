@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\RequestLog\Models\RequestLogEntry;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of the page about one request the journal served.
  */
+#[Scoped]
 final class RequestLogEntryRequest extends RecordRequest
 {
     /**

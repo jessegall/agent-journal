@@ -38,8 +38,8 @@ final class GithubSetupPage extends SetupStepPageLayout
      * Where the command way makes the account that waits for the command.
      */
     #[Computed]
-    public string $commandHref {
-        get => route('setup.connect.github.account.store');
+    public ClosureLazy|string $commandHref {
+        get => Lazy::closure(fn (): string => route('setup.connect.github.account.store'));
     }
 
     /**

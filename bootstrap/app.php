@@ -8,6 +8,7 @@ use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\KeepSensitiveResponsesPrivate;
+use App\Http\Middleware\LoadChildPage;
 use App\Http\Middleware\RecordActorSign;
 use App\Http\Middleware\ResumeUnfinishedSetup;
 use App\Http\Middleware\SecurityHeaderMiddleware;
@@ -54,6 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(
             append: [
                 ActAsSignedInUser::class,
+                LoadChildPage::class,
                 InertiaMiddleware::class,
                 RecordActorSign::class,
                 ResumeUnfinishedSetup::class,

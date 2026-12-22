@@ -6,11 +6,13 @@ namespace Domain\Memory\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Memory\Models\Memory;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one memory.
  */
+#[Scoped]
 final class MemoryRequest extends RecordRequest
 {
     /**

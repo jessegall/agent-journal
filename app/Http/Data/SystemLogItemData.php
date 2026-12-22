@@ -26,7 +26,6 @@ final class SystemLogItemData extends JournalData
         public readonly int $timesLogged,
         public readonly Carbon $lastLoggedAt,
         public readonly string $href,
-        public readonly bool $isOpen,
     ) {}
 
     /**
@@ -43,13 +42,5 @@ final class SystemLogItemData extends JournalData
             'lastLoggedAt' => $entry->lastLoggedAt,
             'href' => route('settings.system-log.show', $entry->id),
         ]);
-    }
-
-    /**
-     * The line marked as the one whose details are open.
-     */
-    public function opened(): self
-    {
-        return clone ($this, ['isOpen' => true]);
     }
 }

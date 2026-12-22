@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
-use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Data\Builders\ChatLayoutDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -32,10 +29,8 @@ final class ChatLayoutData extends JournalData implements Contextual
      * @param  string  $currentKey
      * @param  string  $tabsLabel
      * @param  string  $listHref
-     * @param  PagePanelData  $panel
      * @param  Option<MenuReferenceData>  $contextMenu  the chat's own menu, such as Rename and Delete
      * @param  string  $menuSubject
-     * @param  Option<ChatPanelData>  $openPanel
      * @param  string  $inputLabel
      * @param  string  $outputLabel
      * @param  string  $noOutputText
@@ -49,11 +44,8 @@ final class ChatLayoutData extends JournalData implements Contextual
         public readonly string $currentKey,
         public readonly string $tabsLabel,
         public readonly string $listHref,
-        public readonly PagePanelData $panel,
         public readonly Option $contextMenu,
         public readonly string $menuSubject,
-        #[WithCastAndTransformer(OptionCast::class, ChatPanelData::class)]
-        public readonly Option $openPanel,
         public readonly string $inputLabel,
         public readonly string $outputLabel,
         public readonly string $noOutputText,

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Rule;
 use Override;
 
 /**
  * The uninstall dialog's answer: the journal's name and the password typed to confirm, and whether Docker goes too.
  */
+#[Scoped]
 final class UninstallJournalRequest extends PasswordConfirmationRequest
 {
     public function __construct(

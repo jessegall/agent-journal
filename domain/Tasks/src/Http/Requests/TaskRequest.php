@@ -7,11 +7,13 @@ namespace Domain\Tasks\Http\Requests;
 use App\Http\Requests\RecordRequest;
 use Domain\Tasks\Dto\TaskLogView;
 use Domain\Tasks\Models\Task;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one task.
  */
+#[Scoped]
 final class TaskRequest extends RecordRequest
 {
     /**

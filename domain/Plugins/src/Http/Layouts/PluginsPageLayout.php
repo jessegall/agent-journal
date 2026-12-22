@@ -8,6 +8,8 @@ use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\Screen;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * What every page of the plugins shares: its title, and the way back above it, which the page draws in its own bar.
@@ -15,8 +17,8 @@ use Spatie\LaravelData\Attributes\Computed;
 abstract class PluginsPageLayout extends PageObject implements Screen
 {
     #[Computed]
-    public string $title {
-        get => $this->title();
+    public ClosureLazy|string $title {
+        get => Lazy::closure(fn (): string => $this->title());
     }
 
     /**

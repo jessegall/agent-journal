@@ -10,6 +10,7 @@ import { useChatTabs } from "../composables/useChatTabs";
 import { useChatSwitcherShortcut } from "../composables/useChatSwitcherShortcut";
 import { pressedJournalLink } from "@shared/writtenLinks";
 import type { ChatLayoutData } from "@generated/types/chat";
+import type { PagePanelData } from "@generated/types/core";
 
 /**
  * The chat page's frame: the header with the chats you have open, what is pinned below it, the conversation in the
@@ -23,6 +24,7 @@ import type { ChatLayoutData } from "@generated/types/chat";
 const props = withDefaults(
     defineProps<{
         layout: ChatLayoutData;
+        panel: PagePanelData;
         isAlone?: boolean;
     }>(),
     {
@@ -48,7 +50,7 @@ useChatSwitcherShortcut(openSwitcherFromKeyboard);
 function openBesideChat(event: MouseEvent): void {
     const url = pressedJournalLink(event);
     const [, list, record, ...rest] = url?.pathname.split("/") ?? [];
-    const tab = props.layout.panel.tabs.find(({ href }) => list && href.endsWith(`/${list}`));
+    const tab = props.panel.tabs.find(({ href }) => list && href.endsWith(`/${list}`));
 
     if (!url || !tab || !record || rest.length > 0) return;
 
@@ -73,8 +75,8 @@ function openSwitcherFromKeyboard(): void {
 
 <template>
     <div class="flex h-full min-h-0 flex-col" data-chat-page @click="openBesideChat">
-        <PagePanelLayout :panel="layout.panel">
-            <template #default="{ panel }">
+        <PagePanelLayout :panel="panel">
+            <template #default="{ panel: panelButtons }">
                 <div
                     class="flex flex-col transition-opacity duration-[600ms]"
                     :class="isAlone ? 'invisible opacity-0' : 'opacity-100'"
@@ -82,7 +84,7 @@ function openSwitcherFromKeyboard(): void {
                 >
                     <ChatHeader
                         :layout="shownLayout"
-                        :panel="panel"
+                        :panel="panelButtons"
                         @close-tab="close"
                         @move-tab="move"
                         @open-switcher="openSwitcher"

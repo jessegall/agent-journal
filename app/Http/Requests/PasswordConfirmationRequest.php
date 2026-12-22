@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Override;
 
 /**
  * A dialog's answer that only counts with the signed-in user's password, for what cannot be undone.
  */
+#[Scoped]
 class PasswordConfirmationRequest extends FormRequest
 {
     /**

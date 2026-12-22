@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Options\Option;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The read of an open dialog: it names the dialog and the record it is about in its headers.
  */
+#[Scoped]
 final class DialogRequest extends FormRequest
 {
     /**

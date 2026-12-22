@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests;
 
 use Domain\Terminals\Data\ContinuationProofData;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A terminal going on with a chat its owner allowed: the secret it requested with, the version it showed, and the digest of
  * the new token its driver calls with.
  */
+#[Scoped]
 final class ReconnectTerminalChatRequest extends TerminalChatRequest
 {
     /**

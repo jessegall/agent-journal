@@ -47,7 +47,7 @@ final class ProjectShowPageProjectSectionsTest extends EngineTestCase
         $project = $this->readyProject();
 
         $this->showsSections($project, fn (AssertableInertia $page) => $page
-            ->where('frame.slotComponent.path', 'components/reader/ProjectReader')
+            ->where('detail.component.path', 'components/reader/ProjectReader')
             ->where('sections.state.label', __('projects.page.state.ready'))
             ->where('sections.notices', [])
             ->where('sections.ways', [])

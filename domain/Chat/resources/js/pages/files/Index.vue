@@ -5,7 +5,7 @@ import FileItem from "../../components/list/FileItem.vue";
 import FileItems from "../../components/list/FileItems.vue";
 import TileGrid from "../../components/list/TileGrid.vue";
 import TileViewSwitch from "../../components/list/TileViewSwitch.vue";
-import type { ListFiltersData, ListFrameData, ListResultsData } from "@generated/types/core";
+import type { ListDetailData, ListFiltersData, ListFrameData, ListResultsData } from "@generated/types/core";
 import type { FileTileData } from "@generated/types/chat";
 import { useStoredChoice } from "@shared/useStoredChoice";
 
@@ -25,6 +25,7 @@ const props = defineProps<{
     frame: ListFrameData;
     filters: ListFiltersData;
     selectedKey: string | null;
+    detail?: ListDetailData | null;
 }>();
 
 defineOptions({

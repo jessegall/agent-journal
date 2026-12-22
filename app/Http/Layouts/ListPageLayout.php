@@ -15,6 +15,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Scoped;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogDraftData;
+use App\Http\Data\ListDetailData;
 use App\Http\Data\ListFilterGroupData;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListFrameData;
@@ -47,7 +48,6 @@ use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\PageObject;
 use App\Http\Requests\ListPageRequest;
-use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\Screen;
 use BackedEnum;
 use Closure;
@@ -129,7 +129,6 @@ abstract class ListPageLayout extends PageObject implements Screen
      * One page of the list's items, with its pager, read again after each event that changes the records.
      */
     #[Computed]
-    #[KeptValue]
     public LiveProp|ClosureLazy|ListResultsData $results {
         get => $this->withEvents($this->readResults(...));
     }
@@ -150,7 +149,6 @@ abstract class ListPageLayout extends PageObject implements Screen
      * @var LiveProp|ClosureLazy|Option<ListLandingData>
      */
     #[Computed]
-    #[KeptValue]
     public LiveProp|ClosureLazy|Option $landing {
         get => $this->withEvents($this->landing(...));
     }
@@ -159,7 +157,6 @@ abstract class ListPageLayout extends PageObject implements Screen
      * The list's filters and its address without one.
      */
     #[Computed]
-    #[KeptValue]
     public ClosureLazy|ListFiltersData $filters {
         get => Lazy::closure($this->buildFilters(...));
     }
@@ -177,22 +174,31 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * An action that comes and goes with what happens, beside the page's own; none while there is nothing to do.
      *
-     * @var LiveProp|Option<PageActionData>
+     * @var LiveProp|ClosureLazy|Option<PageActionData>
      */
     #[Computed]
-    #[KeptValue]
-    public LiveProp|Option $pendingAction {
+    public LiveProp|ClosureLazy|Option $pendingAction {
         get => $this->readPendingAction();
+    }
+
+    /**
+     * What the page shows beside its list; none for the list alone.
+     *
+     * @var ClosureLazy|Option<ListDetailData>
+     */
+    #[Computed]
+    public ClosureLazy|Option $detail {
+        get => DataResolver::lazyReadOf($this->detailOf(...));
     }
 
     /**
      * The key of the item shown beside the list; none on the list alone.
      *
-     * @var Option<string>
+     * @var ClosureLazy|Option<string>
      */
     #[Computed]
-    public Option $selectedKey {
-        get => $this->selectedRecordKey();
+    public ClosureLazy|Option $selectedKey {
+        get => DataResolver::lazyReadOf(fn (): Option => $this->selectedRecordKey());
     }
 
     /**
@@ -773,11 +779,25 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Gives the frame of the list: its title, notices and slot.
+     * The component the page names for beside its list, with whether it leaves room for the list.
+     *
+     * @return Option<ListDetailData>
+     */
+    private function detailOf(): Option
+    {
+        return $this->slotComponent()->map(
+            fn (PageComponentData $component): ListDetailData => ListDetailData::from([
+                'component' => $component,
+                'isListHidden' => $this->isListHidden(),
+            ]),
+        );
+    }
+
+    /**
+     * Gives the frame of the list: its title and its notices.
      */
     private function buildFrame(): ListFrameData
     {
-        $slotComponent = $this->slotComponent()->getOrCall(Optional::create(...));
         $topComponent = $this->topComponent()->getOrCall(Optional::create(...));
         $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
         $forms = $this->draftedForms();
@@ -791,11 +811,9 @@ abstract class ListPageLayout extends PageObject implements Screen
             ->note($this->note())
             ->empty($this->emptyNotice())
             ->itemComponent($itemComponent)
-            ->slotComponent($slotComponent)
             ->topComponent($topComponent)
             ->phoneTabs($this->phoneTabs()->getOrElse(Optional::create()))
             ->forms($forms)
-            ->isListHidden($this->isListHidden())
             ->menu($this->withMenuExtensions($pageMenu))
             ->build();
     }
@@ -1104,28 +1122,20 @@ abstract class ListPageLayout extends PageObject implements Screen
      * What the read gives, read again after each event that changes the list's items; read with the page alone when the list
      * has no such events.
      */
-    private function withEvents(Closure $read): LiveProp|ClosureLazy
+    private function withEvents(Closure $read): LiveProp
     {
-        $events = $this->resultReloadSignals();
-
-        if ($events === []) {
-            return DataResolver::lazyReadOf($read);
-        }
-
-        return DataResolver::liveReadOf($read, $events);
+        return DataResolver::liveReadOfLate($read, $this->resultReloadSignals(...));
     }
 
     /**
      * The pending action, read again after each of its events; nothing for a page without such events.
-     *
-     * @return LiveProp|Option<PageActionData>
      */
-    private function readPendingAction(): LiveProp|Option
+    private function readPendingAction(): LiveProp|ClosureLazy
     {
         $events = $this->pendingActionReloadSignals();
 
         if ($events === []) {
-            return new None();
+            return DataResolver::lazyReadOf(None::create(...));
         }
 
         return DataResolver::liveReadOf($this->pendingAction(...), $events);

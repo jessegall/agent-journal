@@ -16,6 +16,7 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
@@ -55,8 +56,8 @@ abstract class PluginAddPageLayout extends PluginsPageLayout
      * Where a source is sent to be staged for its review.
      */
     #[Computed]
-    public string $stageHref {
-        get => route('plugins.releases.store');
+    public ClosureLazy|string $stageHref {
+        get => Lazy::closure(fn (): string => route('plugins.releases.store'));
     }
 
     /**

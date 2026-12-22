@@ -2,6 +2,7 @@ import { router, usePage } from "@inertiajs/vue3";
 import { computed, onUnmounted, ref, type ComputedRef } from "vue";
 import { historyClaimRegistry } from "@/framework/historyClaims";
 import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
+import { opensPage } from "@shared/childPage";
 import type { RecordPageVisit } from "@shared/recordPageVisit";
 
 const UNAVAILABLE = 503;
@@ -42,9 +43,7 @@ export function usePanelVisit(
     // An update holds the server for a moment: the visit is sent again by itself, and the panel waits for it.
     let isHeld = false;
 
-    const isLoading = computed(
-        () => visit.value !== null && !visit.value.isClosing && !visit.value.isWithinRecord,
-    );
+    const isLoading = computed(() => visit.value !== null && !visit.value.isClosing && !visit.value.isWithinRecord);
     const hasFailed = computed(() => isLoading.value && failed.value);
 
     const recordPageVisit = computed(() =>
@@ -60,7 +59,7 @@ export function usePanelVisit(
     const stops = [
         router.on("before", (event) => {
             const asked = event.detail.visit;
-            const isToPage = asked.method === "get" && asked.only.length === 0 && !asked.prefetch && !asked.async;
+            const isToPage = opensPage(asked) && !asked.prefetch && !asked.async;
 
             if (!isToPage) return;
 
@@ -136,7 +135,8 @@ export function usePanelVisit(
         const ownPath = closeHref === undefined ? undefined : pathOf(closeHref);
 
         if (path === pathOf(page.url)) return null;
-        if (path === ownPath) return openKey === undefined ? null : { id, href: url.href, isClosing: true, isWithinRecord: false };
+        if (path === ownPath)
+            return openKey === undefined ? null : { id, href: url.href, isClosing: true, isWithinRecord: false };
 
         const named = [...tabs, ...namedPages()].find(({ href }) => isAtOrBelow(path, pathOf(href)));
         const isBelowPage = ownPath !== undefined && path.startsWith(`${ownPath}/`);

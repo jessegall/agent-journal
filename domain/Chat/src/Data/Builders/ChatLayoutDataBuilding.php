@@ -9,9 +9,7 @@ use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
 use App\Http\Menus\Data\MenuReferenceData;
-use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Data\ChatLayoutData;
-use Domain\Chat\Data\ChatPanelData;
 
 /**
  * Builds a ChatLayoutData one value at a time; written by data-builder, do not edit by hand.
@@ -27,7 +25,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
         'currentKey',
         'tabsLabel',
         'listHref',
-        'panel',
         'menuSubject',
         'inputLabel',
         'outputLabel',
@@ -90,17 +87,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the panel set.
-     *
-     * @param  PagePanelData  $panel
-     * @return self
-     */
-    public function panel(PagePanelData $panel): self
-    {
-        return $this->with('panel', $panel);
-    }
-
-    /**
      * The builder with the context menu set.
      *
      * @param  Option<MenuReferenceData>|MenuReferenceData  $contextMenu
@@ -120,17 +106,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     public function menuSubject(string $menuSubject): self
     {
         return $this->with('menuSubject', $menuSubject);
-    }
-
-    /**
-     * The builder with the open panel set.
-     *
-     * @param  Option<ChatPanelData>|ChatPanelData  $openPanel
-     * @return self
-     */
-    public function openPanel(mixed $openPanel): self
-    {
-        return $this->with('openPanel', $openPanel);
     }
 
     /**

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
+use Illuminate\Container\Attributes\Scoped;
+
 /**
  * A terminal asking to go on with an offline chat of its folder: the name of its machine.
  */
+#[Scoped]
 final class RequestTerminalChatContinuationRequest extends TerminalChatRequest
 {
     /**

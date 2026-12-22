@@ -7,11 +7,13 @@ namespace Domain\Integrations\Http\Requests;
 use App\Http\Requests\RecordRequest;
 use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Models\IntegrationAccount;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The fresh token that approves the reads of the account the signed address names, with the fingerprints it signed.
  */
+#[Scoped]
 final class RenewIntegrationAccountRequest extends RecordRequest
 {
     /**

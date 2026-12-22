@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets\Http\Requests;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * One request to the credentials container: the secret to seal, or the reference to open or erase, with its owner.
  */
+#[Scoped]
 final class CredentialServiceRequest extends FormRequest
 {
     /**

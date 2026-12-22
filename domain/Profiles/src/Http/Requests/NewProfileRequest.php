@@ -9,6 +9,7 @@ use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Requests\Concerns\ValidatesProfileSettings;
 use Domain\Profiles\Support\ProfileGrantRegistry;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Override;
@@ -16,6 +17,7 @@ use Override;
 /**
  * Everything filled in on the page of a new profile.
  */
+#[Scoped]
 final class NewProfileRequest extends FormRequest
 {
     use ValidatesProfileSettings;

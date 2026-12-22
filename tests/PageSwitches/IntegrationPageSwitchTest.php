@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\PageSwitches;
+
+use Domain\Integrations\Models\IntegrationChange;
+use Domain\Integrations\Tests\Support\SeedsChanges;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Override;
+use Tests\Support\Attributes\EveryPageTest;
+
+/**
+ * Every page of the integrations, opened from the others.
+ */
+#[EveryPageTest]
+final class IntegrationPageSwitchTest extends PageSwitchTestCase
+{
+    use OpensOtherRecords;
+    use SeedsChanges;
+    use SeedsIntegrations;
+
+    private IntegrationChange $change;
+
+    /**
+     * The one account GitHub gives a user, once it is connected.
+     */
+    private string $githubAccountId = '';
+
+    #[Override]
+    protected static function opens(string $address): bool
+    {
+        return explode('/', $address)[0] === 'integrations';
+    }
+
+    #[Override]
+    protected function openJournal(string $address): void
+    {
+        $this->change = $this->preparedChange();
+
+        // Each service has its own address book, and here the pages of both are read.
+        $this->setUpSeedsIntegrations();
+
+        $this->fakeGithub();
+    }
+
+    /**
+     * Only an account of GitHub has a list, and there is one of those.
+     */
+    #[Override]
+    protected function canBeShown(string $address): bool
+    {
+        return ! str_contains($address, "{$this->account->id}/lists/");
+    }
+
+    #[Override]
+    protected function recordAt(string $address, array $records): string
+    {
+        return match ($address) {
+            'integrations/{integration}' => $this->accountOf(),
+            'integrations/{integration}/lists/{tool}' => 'repositories',
+            'integrations/changes/{change}' => $this->change->id,
+        };
+    }
+
+    /**
+     * The connected GitHub account, whose lists the pages show; the account of the other service once that one is given.
+     */
+    private function accountOf(): string
+    {
+        if ($this->githubAccountId !== '') {
+            return $this->account->id;
+        }
+
+        return $this->githubAccountId = $this->connectedAccount($this->owner)->id;
+    }
+}

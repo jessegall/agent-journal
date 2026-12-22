@@ -6,11 +6,13 @@ namespace Domain\Scripts\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Scripts\Models\Script;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one script.
  */
+#[Scoped]
 final class ScriptRequest extends RecordRequest
 {
     /**

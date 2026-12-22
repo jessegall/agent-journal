@@ -12,6 +12,8 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,24 +24,24 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ExtraSecuritySetupPage extends SetupStepPageLayout
 {
     #[Computed]
-    public string $notNowLabel {
-        get => __('core.pages.setups.first_account.extra_security.not_now_label');
+    public ClosureLazy|string $notNowLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.extra_security.not_now_label'));
     }
 
     /**
      * Where Not now goes: the last step.
      */
     #[Computed]
-    public string $notNowHref {
-        get => route('setup.done');
+    public ClosureLazy|string $notNowHref {
+        get => Lazy::closure(fn (): string => route('setup.done'));
     }
 
     /**
      * Where Turn it on is sent.
      */
     #[Computed]
-    public string $turnOnHref {
-        get => route('setup.security.store');
+    public ClosureLazy|string $turnOnHref {
+        get => Lazy::closure(fn (): string => route('setup.security.store'));
     }
 
     #[Override]

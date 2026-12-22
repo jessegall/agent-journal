@@ -184,6 +184,14 @@
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/walk-screens.php"
         ],
+        "test:pages": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/bin/in-docker.php test:pages-inside"
+        ],
+        "test:pages-inside": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan test --parallel --recreate-databases --testsuite=PageSwitches"
+        ],
         "test:run": [
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/in-docker.php test:run-inside"

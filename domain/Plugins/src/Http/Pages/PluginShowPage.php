@@ -20,6 +20,8 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -51,8 +53,8 @@ final class PluginShowPage extends PluginsPageLayout
      * The page that adds a release.
      */
     #[Computed]
-    public string $addHref {
-        get => route('plugins.add.included');
+    public ClosureLazy|string $addHref {
+        get => Lazy::closure(fn (): string => route('plugins.add.included'));
     }
 
     /**

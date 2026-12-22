@@ -37,13 +37,13 @@ abstract class EditorPageLayout extends PageObject implements Screen
     public ChildScreenRegistry $childScreens;
 
     /**
-     * The text, read again after each event that changes it; a text nothing changes is sent as it is.
+     * The text, read again after each event that changes it; a text nothing changes comes with the page alone.
      */
     #[Computed]
-    public LiveProp|EditorTextData $text {
+    public LiveProp|ClosureLazy|EditorTextData $text {
         get {
             if ($this->reloadSignals() === []) {
-                return $this->textOf();
+                return Lazy::closure($this->textOf(...));
             }
 
             return DataResolver::liveReadOf($this->textOf(...), $this->reloadSignals());
@@ -54,8 +54,8 @@ abstract class EditorPageLayout extends PageObject implements Screen
      * The name of the text, for the browser's tab.
      */
     #[Computed]
-    public string $title {
-        get => $this->title();
+    public ClosureLazy|string $title {
+        get => Lazy::closure(fn (): string => $this->title());
     }
 
     /**

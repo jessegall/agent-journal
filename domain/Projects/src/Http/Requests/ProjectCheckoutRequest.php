@@ -6,11 +6,13 @@ namespace Domain\Projects\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Projects\Models\ProjectCheckout;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request about one agent's folder in a project.
  */
+#[Scoped]
 final class ProjectCheckoutRequest extends RecordRequest
 {
     /**

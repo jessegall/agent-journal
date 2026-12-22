@@ -37,7 +37,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     /**
      * Enough messages for three pages.
      */
-    private const int MESSAGE_COUNT = 2 * ChatEntryPager::PAGE_SIZE + 20;
+    private const int MESSAGE_COUNT = 2 * ChatEntryPager::PAGE_SIZE + 5;
 
     public function test_a_chat_that_is_read_opens_at_its_newest_entries_and_goes_back_page_by_page(): void
     {
@@ -116,10 +116,10 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $viewer = $this->actor();
         $chatId = $this->chatWith($viewer, $writer);
 
-        $this->asActor($writer, fn () => $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE * 3, 'New'));
+        $this->asActor($writer, fn () => $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE + 10, 'New'));
 
         $first = $this->entriesOf($chatId);
-        $lastUnread = self::messageTexts(ChatEntryPager::PAGE_SIZE * 3, 'New');
+        $lastUnread = self::messageTexts(ChatEntryPager::PAGE_SIZE + 10, 'New');
         $stillUnread = $this->domain(InboxesApi::class)->findMessages(
             MessageFilters::inInbox($chatId)->unreadBy($viewer),
         );

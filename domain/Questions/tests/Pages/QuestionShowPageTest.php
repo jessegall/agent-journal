@@ -25,7 +25,7 @@ final class QuestionShowPageTest extends EngineTestCase
         $this->get("/questions/{$question->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $question->id)
-            ->where('frame.slotComponent.path', 'components/reader/QuestionReader')
+            ->where('detail.component.path', 'components/reader/QuestionReader')
             ->where('reader.title', 'Which database?')
             ->where('reader.meta', __('questions.from_question.with_meta', ['number' => $question->number]))
             ->where('reader.fields.0.label', __('questions.reader.asked'))

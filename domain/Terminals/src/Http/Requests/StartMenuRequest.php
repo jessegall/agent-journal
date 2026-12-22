@@ -9,11 +9,13 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Enums\StartNotice;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The start screen requested again with what it showed: the driver, the account, the model and the effort, each left
  * out for a first screen.
  */
+#[Scoped]
 final class StartMenuRequest extends TerminalRequest
 {
     use ParsesOptionalInput;

@@ -6,11 +6,13 @@ namespace Domain\Documents\Http\Requests;
 
 use App\Http\Requests\WrittenTextRequest;
 use Domain\Documents\Models\Document;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one document.
  */
+#[Scoped]
 final class DocumentRequest extends WrittenTextRequest
 {
     /**

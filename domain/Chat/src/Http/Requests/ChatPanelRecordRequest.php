@@ -11,12 +11,14 @@ use App\Engine\Records\RecordReference;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Support\RecordPanelRegistry;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A request about the record open in the panel beside a chat.
  */
+#[Scoped]
 final class ChatPanelRecordRequest extends RecordRequest
 {
     /**

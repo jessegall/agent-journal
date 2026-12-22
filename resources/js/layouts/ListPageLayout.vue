@@ -10,6 +10,7 @@ import ListPageHeader from "@components/layout/ListPageHeader.vue";
 import ListPageNoMatch, { type ListNoMatch } from "@components/layout/ListPageNoMatch.vue";
 import ListPageItems from "@components/layout/ListPageItems.vue";
 import type {
+    ListDetailData,
     ListFiltersData,
     ListFrameData,
     ListLandingData,
@@ -38,6 +39,7 @@ const props = defineProps<{
     frame: ListFrameData;
     filters: ListFiltersData;
     selectedKey: string | null;
+    detail?: ListDetailData | null;
     pageProps?: Record<string, unknown>;
     pendingAction?: PageActionData | null;
     landing?: ListLandingData | null;
@@ -89,11 +91,7 @@ const noMatch = computed<ListNoMatch | null>(() => {
     return noneHere ? { title: noneHere.title, text: noneHere.text, clearLabel: removeLabel } : null;
 });
 
-const slotComponent = computed(() => {
-    const named = props.frame.slotComponent;
-
-    return named === undefined ? null : pageComponent(named);
-});
+const slotComponent = computed(() => (props.detail ? pageComponent(props.detail.component) : null));
 
 const back = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
 /** Whether the reader closes at once: the visit goes back to the list alone, or its record is being deleted. */
@@ -122,7 +120,7 @@ const phoneShows = computed(() => {
 });
 
 const topComponent = computed(() => (props.frame.topComponent ? pageComponent(props.frame.topComponent) : null));
-const isListHidden = computed(() => props.frame.isListHidden && isReaderShown.value);
+const isListHidden = computed(() => Boolean(props.detail?.isListHidden) && isReaderShown.value);
 const isBlank = computed(() => props.results.isBlank && !isReaderShown.value);
 const hasReader = computed(() => isReaderShown.value || (Boolean(props.landing) && !isBlank.value));
 const emptyAction = computed(() => (hasReader.value ? undefined : primary.value));

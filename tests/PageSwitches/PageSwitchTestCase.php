@@ -1,0 +1,302 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\PageSwitches;
+
+use App\Engine\Reflection\Reflector;
+use App\Http\Controllers\RenderPageController;
+use App\Http\Middleware\ServedRequestRecorder;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
+use Inertia\AlwaysProp;
+use Inertia\ResponseFactory;
+use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\EngineTestCase;
+use Tests\Support\PagePropsRecorder;
+use Tests\Support\SwitchesPages;
+
+/**
+ * Opens every page from others and proves that what the browser then shows is the same as the page opened whole. The
+ * pages come from the routes, so a new page is tested by itself; only a new sort of record in an address needs a maker.
+ */
+abstract class PageSwitchTestCase extends EngineTestCase
+{
+    use SwitchesPages;
+
+    private PagePropsRecorder $pageProps;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // A page read is a request logged, which would make the log another one at each visit.
+        $this->withoutMiddleware(ServedRequestRecorder::class);
+
+        $this->pageProps = new PagePropsRecorder();
+
+        $this->app->instance(ResponseFactory::class, $this->pageProps);
+
+        $this->freezeSecond();
+
+        Storage::fake('uploads');
+
+        // What is made here is only shown: no program, container or service is reached.
+        Queue::fake();
+
+        Http::preventStrayRequests();
+
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * What a visit read stays with that visit, as it does between two requests of the server.
+     */
+    #[Override]
+    public function call(
+        $method,
+        $uri,
+        $parameters = [],
+        $cookies = [],
+        $files = [],
+        $server = [],
+        $content = null,
+    ): TestResponse {
+        $this->app->forgetScopedInstances();
+
+        return parent::call(
+            $method,
+            $uri,
+            $parameters,
+            $cookies,
+            $files,
+            $server,
+            $content,
+        );
+    }
+
+    /**
+     * The pages this test opens, by address.
+     *
+     * @return iterable<string, array{string}>
+     */
+    final public static function addresses(): iterable
+    {
+        foreach (self::pagesByAddress() as $address => $page) {
+            if (static::opens($address)) {
+                yield $address => [$address];
+            }
+        }
+    }
+
+    #[DataProvider('addresses')]
+    public function test_a_page_opened_from_a_page_beside_it_is_the_page_opened_whole(string $address): void
+    {
+        $this->openJournal($address);
+
+        $records = [];
+        $destination = $this->addressWith($address, $records);
+        $shown = [];
+
+        foreach ($this->pagesNear($address) as $near) {
+            $shown[] = $this->addressWith($near, $records);
+        }
+
+        $this->assertSameFromEach($shown, $destination);
+    }
+
+    #[DataProvider('addresses')]
+    public function test_a_reload_reads_only_the_props_it_names(string $address): void
+    {
+        $this->openJournal($address);
+
+        $records = [];
+        $page = $this->openWhole($this->addressWith($address, $records));
+        $types = $this->pageProps->types;
+        $always = array_keys($types, AlwaysProp::class, true);
+
+        $queries = [];
+
+        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
+            if (self::isRunByPage()) {
+                $queries[] = $query->toRawSql();
+            }
+        });
+
+        $this->reload($page, 'no-such-prop', $page['url'])->assertOk();
+
+        $this->assertSame([], array_diff($this->pageProps->read, $always), 'A reload that names nothing reads nothing.');
+        $this->assertSame([], $queries, 'A page asks the database for nothing outside its closures.');
+
+        foreach (array_keys($types) as $name) {
+            $this->reload($page, $name, $page['url'])->assertOk();
+
+            $this->assertSame([], array_diff($this->pageProps->read, [$name, ...$always]), "A reload of {$name} alone.");
+        }
+    }
+
+    /**
+     * Whether this test opens the address. Every address is opened by one of the tests.
+     */
+    abstract protected static function opens(string $address): bool;
+
+    /**
+     * Signs in whoever opens the page, with what the page needs beside the records in its address.
+     */
+    abstract protected function openJournal(string $address): void;
+
+    /**
+     * What the address asks beside the records in it; nothing for most.
+     */
+    protected static function queryOf(string $address): string
+    {
+        return '';
+    }
+
+    /**
+     * Whether the page can be open while the tested one is opened; two steps of a setup may need another state each.
+     */
+    protected function canBeShown(string $address): bool
+    {
+        return true;
+    }
+
+    /**
+     * Makes a record for the last part of the address, which holds the values of the parts before it.
+     *
+     * @param  string  $address  up to and with the part, such as documents/{document}
+     * @param  array<string, string>  $records  what was made for the parts before it, by their address
+     * @return string
+     */
+    abstract protected function recordAt(string $address, array $records): string;
+
+    /**
+     * Asserts that the page is the same opened from each of the others as opened whole. Every record stands before the first
+     * page is read and the clock stands still, so a difference comes from the way the page was opened.
+     *
+     * @param  list<string>  $shown
+     * @param  string  $destination
+     */
+    protected function assertSameFromEach(array $shown, string $destination): void
+    {
+        $this->freezeTime();
+
+        $this->openWhole($destination);
+        $whole = $this->openWhole($destination);
+
+        $this->assertSame([], $this->pageProps->readyMade);
+
+        foreach (array_filter($shown, $this->canBeShown(...)) as $from) {
+            $this->assertSameFrom($this->openWhole($from), $whole, $destination);
+        }
+    }
+
+    /**
+     * Whether the query that runs now is asked by the page itself: not by what is around every page, nor by the request
+     * that looks up the record of the address and whether the viewer may see it.
+     */
+    private static function isRunByPage(): bool
+    {
+        $isInController = false;
+
+        foreach (array_column(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS), 'class') as $class) {
+            if (Reflector::of($class)->is(FormRequest::class)) {
+                return false;
+            }
+
+            $isInController = $isInController || $class === RenderPageController::class;
+        }
+
+        return $isInController;
+    }
+
+    /**
+     * One other page for every class the page shares with others, the nearest first: a page beside it, one of the same
+     * list, one of any kind.
+     *
+     * @param  string  $address
+     * @return list<string>
+     */
+    private function pagesNear(string $address): array
+    {
+        $pages = array_filter(self::pagesByAddress(), static::opens(...), ARRAY_FILTER_USE_KEY);
+        $near = [];
+
+        foreach (class_parents($pages[$address]) as $shared) {
+            $sharing = array_filter($pages, static fn (string $page): bool => Reflector::of($page)->isSubclassOf($shared));
+            $left = array_diff(array_keys($sharing), [$address, ...$near]);
+
+            $near = [...$near, ...array_slice(array_values($left), 0, 1)];
+        }
+
+        return $near;
+    }
+
+    /**
+     * The address with a record in each of its open parts, made when none was made for that part yet.
+     *
+     * @param  string  $address
+     * @param  array<string, string>  $records
+     * @return string
+     */
+    protected function addressWith(string $address, array &$records): string
+    {
+        preg_match_all('/\{\w+\}/', $address, $placeholders, PREG_OFFSET_CAPTURE);
+
+        $filled = $address;
+
+        foreach ($placeholders[0] as [$placeholder, $start]) {
+            $prefix = substr($address, 0, $start + strlen($placeholder));
+
+            $records[$prefix] ??= $this->recordAt($prefix, $records);
+
+            $filled = str_replace($placeholder, $records[$prefix], $filled);
+        }
+
+        return "/{$filled}".static::queryOf($address);
+    }
+
+    /**
+     * Every page of the journal by its address, as the routes name them.
+     *
+     * @return array<string, class-string>
+     */
+    final protected static function pagesByAddress(): array
+    {
+        static $pages = [];
+
+        if ($pages !== []) {
+            return $pages;
+        }
+
+        $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
+
+        $app->make(Kernel::class)->bootstrap();
+
+        // This application only reads the routes; each test starts one of its own with its own handlers.
+        restore_error_handler();
+        restore_exception_handler();
+
+        foreach ($app->make(Router::class)->getRoutes() as $route) {
+            $page = $route->defaults[RenderPageController::PAGE] ?? '';
+
+            if ($page !== '') {
+                $pages[$route->uri()] = $page;
+            }
+        }
+
+        ksort($pages);
+
+        return $pages;
+    }
+}

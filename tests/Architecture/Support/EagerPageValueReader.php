@@ -13,19 +13,12 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\UnionType;
-use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
-use Tools\Refactoring\PHP\Support\DocumentationComment;
 
 /**
  * Finds the values a page object sends that are worked out on every visit, also when a partial reload leaves them out.
  */
 final class EagerPageValueReader
 {
-    /**
-     * The scalar types.
-     */
-    private const array SCALAR_TYPES = ['string', 'int', 'float', 'bool', 'null', 'true', 'false', 'Optional'];
-
     /**
      * The lazy types.
      */
@@ -43,7 +36,7 @@ final class EagerPageValueReader
     ];
 
     /**
-     * The sent values of the class that hold more than a scalar and name no lazy type; none for a class that is no page.
+     * The sent values of the class that name no lazy type; none for a class that is no page.
      *
      * @param  Class_  $class
      * @return list<Param|Property>
@@ -60,13 +53,15 @@ final class EagerPageValueReader
     }
 
     /**
-     * A page object: it extends the root page object, a layout or another page.
+     * A page object: the root one itself, or a class that extends it, a layout or another page.
      */
     private static function isPage(Class_ $class): bool
     {
         $parent = $class->extends?->getLast() ?? '';
 
-        return $parent === 'PageObject' || str_ends_with($parent, 'Layout') || str_ends_with($parent, 'Page');
+        $isRoot = $class->name?->toString() === 'PageObject';
+
+        return $isRoot || $parent === 'PageObject' || str_ends_with($parent, 'Layout') || str_ends_with($parent, 'Page');
     }
 
     /**
@@ -74,21 +69,7 @@ final class EagerPageValueReader
      */
     private static function isEager(Param|Property $property): bool
     {
-        return self::isSentValue($property)
-            && ! self::isLazyOrScalar($property->type)
-            && ! self::isScalarOption($property);
-    }
-
-    /**
-     * Whether the doc comment types the value as an Option of a scalar.
-     */
-    private static function isScalarOption(Param|Property $property): bool
-    {
-        $type = DocumentationComment::propertyTypeOf($property->getDocComment()?->getText() ?? '/** */');
-
-        return $type instanceof GenericTypeNode
-            && (string) $type->type === 'Option'
-            && in_array((string) $type->genericTypes[0], self::SCALAR_TYPES, true);
+        return self::isSentValue($property) && ! self::isLazy($property->type);
     }
 
     /**
@@ -122,12 +103,9 @@ final class EagerPageValueReader
      * @param  Node|null  $type
      * @return bool
      */
-    private static function isLazyOrScalar(Node|null $type = null): bool
+    private static function isLazy(Node|null $type = null): bool
     {
-        $members = self::membersOf($type);
-        $isScalar = $members !== [] && array_diff($members, self::SCALAR_TYPES) === [];
-
-        return $isScalar || array_intersect($members, self::LAZY_TYPES) !== [];
+        return array_intersect(self::membersOf($type), self::LAZY_TYPES) !== [];
     }
 
     /**

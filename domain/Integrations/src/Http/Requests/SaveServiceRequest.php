@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use Domain\Integrations\Data\ActionChoiceData;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The name a service gets and the actions of it that were ticked.
  */
+#[Scoped]
 final class SaveServiceRequest extends FormRequest
 {
     /**

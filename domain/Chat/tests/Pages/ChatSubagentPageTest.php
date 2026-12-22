@@ -12,7 +12,6 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Http\Controllers\RenderPageController;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
@@ -28,7 +27,6 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -38,6 +36,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SwitchesPages;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[PageTest(ChatSubagentPage::class)]
@@ -46,6 +45,7 @@ final class ChatSubagentPageTest extends EngineTestCase
     use RecordsNativeChildren;
     use SeedsAccounts;
     use SeedsToolCalls;
+    use SwitchesPages;
 
     #[TimeLimit(seconds: 5, reason: 'Replays native subagent hooks and renders its full reader.')]
     public function test_a_running_child_shows_its_work_what_it_does_now_and_the_files_it_changed(): void
@@ -61,8 +61,8 @@ final class ChatSubagentPageTest extends EngineTestCase
         $child = $this->newestSubagentIn($chatId);
 
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
-            ->where('layout.panel.backHref', route('chats.subagents', ['inbox' => $chatId]))
+            ->where('panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
+            ->where('panel.backHref', route('chats.subagents', ['inbox' => $chatId]))
             ->where('subagentTab', 'overview')
             ->has('subagentTabs', 5)
             ->where('subagentTabs.0.href', route('chats.subagents.overview', ['inbox' => $chatId, 'record' => $child->id]))
@@ -132,7 +132,7 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->open($chatId, $child, $routeName)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagentTab', $tab)
             ->where('subagent.key', $child->id)
-            ->where('layout.panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key));
+            ->where('panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key));
     }
 
     #[TimeLimit(seconds: 5, reason: 'Records a Codex hook and renders the subagent page before and after the command.')]
@@ -205,7 +205,7 @@ final class ChatSubagentPageTest extends EngineTestCase
 
         $this->open($chatId, $child, 'chats.subagents.chat')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagentTab', 'chat')
-            ->where('layout.panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
+            ->where('panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
             ->where('subagent.parentName', $parent->name)
             ->has('subagentMessages', 2)
             ->where('subagentMessages.0.subagentMessage.isBySubagent', false)
@@ -318,17 +318,19 @@ final class ChatSubagentPageTest extends EngineTestCase
         [$chatId, $runId] = $this->hostInChat();
         $this->play($runId, 'claude', 'subagent start');
         $child = $this->newestSubagentIn($chatId);
-        $shown = route('chats.subagents.overview', ['inbox' => $chatId, 'record' => $child->id], false);
+        $address = ['inbox' => $chatId, 'record' => $child->id];
 
-        $this->withHeader(RenderPageController::SHOWN_PAGE_HEADER, $shown);
+        $this->freezeTime();
+        $shown = $this->openWhole(route('chats.subagents.overview', $address));
+        $files = route('chats.subagents.files', $address);
 
-        $this->open($chatId, $child, 'chats.subagents.files')->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('subagent')
-            ->missing('subagentTabs')
-            ->missing('subagentOverview')
-            ->has('subagentFiles')
-            ->where('subagentTab', 'files')
-            ->where('keptProps.names', static fn (Collection $names): bool => $names->contains('subagent')));
+        $props = $this->switchTo($shown, $files)->json('props');
+
+        $this->assertArrayNotHasKey('subagent', $props);
+        $this->assertArrayNotHasKey('subagentOverview', $props);
+        $this->assertArrayHasKey('subagentFiles', $props);
+        $this->assertSame('files', $props['subagentTab']);
+        $this->assertContains('subagent', $this->assertSameFrom($shown, $this->openWhole($files), $files));
     }
 
     public function test_a_subagent_of_another_chat_opens_the_chat_alone(): void

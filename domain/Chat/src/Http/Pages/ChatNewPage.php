@@ -101,6 +101,18 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
+     * The panel of a chat, closed and without tabs, as there is no chat yet.
+     */
+    #[Computed]
+    public ClosureLazy|PagePanelData $panel {
+        get => Lazy::closure(static fn (): PagePanelData => PagePanelData::from([
+            'key' => 'chat',
+            'label' => __('chat.panel_of.label'),
+            'closeHref' => route('chats.new'),
+        ]));
+    }
+
+    /**
      * The values of a dialog this page opens with, so a dialog that has one closes onto it at once.
      *
      * @var ClosureLazy|list<string>
@@ -216,23 +228,16 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * The tabs, without a panel or a menu, as there is no chat yet.
+     * The tabs, without a menu, as there is no chat yet.
      */
     private function layoutOf(): ChatLayoutData
     {
-        $panel = PagePanelData::from([
-            'key' => 'chat',
-            'label' => __('chat.panel_of.label'),
-            'closeHref' => route('chats.new'),
-        ]);
-
         return ChatLayoutData::builder()
             ->title($this->title())
             ->tabs($this->tabs->tabsWithNewChat($this->current->actor()))
             ->currentKey(ChatTabData::NEW_CHAT)
             ->tabsLabel(__('chat.layout_of.tabs_label'))
             ->listHref(route('chats.index'))
-            ->panel($panel)
             ->menuSubject(__('chat.toolbar.menu_subject'))
             ->inputLabel(__('chat.layout_of.input_label'))
             ->outputLabel(__('chat.layout_of.output_label'))

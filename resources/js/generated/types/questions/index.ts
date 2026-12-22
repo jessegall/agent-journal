@@ -1,5 +1,5 @@
-import { RecordReaderData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PanelItemData } from '../core';
-import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { RecordReaderData, PagePanelData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, PanelItemData } from '../core';
+import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type AnswerQuestionData = {
 readonly answer: string,
@@ -10,6 +10,8 @@ record?: RecordReaderData,
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout?: ChatLayoutData,
+panel?: PagePanelData,
+openPanel?: ChatPanelData | null,
 agentBar?: ChatAgentBarData,
 agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
@@ -21,8 +23,8 @@ agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type CreateQuestionData = {
 readonly title: string,
@@ -154,9 +156,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type QuestionStatus = 'open' | 'answered' | 'withdrawn';
 export type QuestionsChatPage = {
@@ -164,6 +167,8 @@ items: PanelItemData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout?: ChatLayoutData,
+panel?: PagePanelData,
+openPanel?: ChatPanelData | null,
 agentBar?: ChatAgentBarData,
 agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
@@ -175,8 +180,8 @@ agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type QuestionsIndexPage = {
 results?: ListResultsData,
@@ -185,9 +190,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type QuestionsPageLayout = {
 results?: ListResultsData,
@@ -196,9 +202,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type UpdateQuestionData = {
 readonly title?: string,

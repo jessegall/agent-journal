@@ -24,6 +24,10 @@ trait FindsExactValues
      */
     private static function mentionsOf(ModelQuery $records, string $column, array $groups): array
     {
+        if ($groups === []) {
+            return [];
+        }
+
         $mentions = [];
 
         foreach ($records->havingOneOf($column, array_keys($groups))->get() as $record) {

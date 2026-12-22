@@ -8,12 +8,14 @@ use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Names the written text a picture or file belongs to.
  */
+#[Scoped]
 class TextFileRequest extends FormRequest
 {
     /**

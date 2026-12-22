@@ -90,6 +90,7 @@ use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\PageRouteMover;
 use Tools\Refactoring\PHP\Tools\Domains\ReloadSignalWriter;
 use Tools\Refactoring\PHP\Tools\Domains\RequiredCoreDomainWriter;
+use Tools\Refactoring\PHP\Tools\Domains\ScopedRequestWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateSectionSorter;
 use Tools\Refactoring\PHP\Tools\Domains\StoreCallInliner;
@@ -277,6 +278,7 @@ final class RefactorToolRegistry
         'tool-data' => ToolDataWriter::class,
         'fact-attributes' => FactAttributeWriter::class,
         'reload-signals' => ReloadSignalWriter::class,
+        'scoped-requests' => ScopedRequestWriter::class,
         'option-cast-attributes' => OptionCastAttributeRemover::class,
         'tool-commands' => ToolCommandWriter::class,
         'state-sections' => StateSectionSorter::class,

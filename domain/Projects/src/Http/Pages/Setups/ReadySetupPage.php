@@ -13,6 +13,8 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,8 +28,8 @@ final class ReadySetupPage extends SetupStepPageLayout
      * Where Finish setup posts the welcome setup's completion.
      */
     #[Computed]
-    public string $nextHref {
-        get => route('setups.update', SetupRegistry::WELCOME);
+    public ClosureLazy|string $nextHref {
+        get => Lazy::closure(fn (): string => route('setups.update', SetupRegistry::WELCOME));
     }
 
     #[Override]

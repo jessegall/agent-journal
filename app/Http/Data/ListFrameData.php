@@ -29,11 +29,9 @@ final class ListFrameData extends JournalData
      * @param  Option<string>  $note
      * @param  PageNoticeData  $empty
      * @param  PageComponentData|Optional  $itemComponent
-     * @param  PageComponentData|Optional  $slotComponent
      * @param  PageComponentData|Optional  $topComponent  what the page shows above its items
      * @param  PhoneTabsData|Optional  $phoneTabs
      * @param  list<CreationFormData>  $forms
-     * @param  bool  $isListHidden
      * @param  Option<MenuData>  $menu
      */
     public function __construct(
@@ -42,12 +40,10 @@ final class ListFrameData extends JournalData
         public readonly Option $note,
         public readonly PageNoticeData $empty,
         public readonly PageComponentData|Optional $itemComponent,
-        public readonly PageComponentData|Optional $slotComponent,
         public readonly PageComponentData|Optional $topComponent,
         public readonly PhoneTabsData|Optional $phoneTabs,
         #[DataCollectionOf(CreationFormData::class)]
         public readonly array $forms,
-        public readonly bool $isListHidden,
         public readonly Option $menu,
     ) {}
 }

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * What the agent of a chat goes on with: its account, model and effort.
  */
+#[Scoped]
 final class UpdateChatAgentRequest extends FormRequest
 {
     /**

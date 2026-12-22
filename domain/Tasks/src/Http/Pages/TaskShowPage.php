@@ -22,6 +22,7 @@ use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -43,7 +44,7 @@ final class TaskShowPage extends TasksPageLayout
      * The messages the task comes from.
      */
     #[DataResolver(TaskMessagesResolver::class)]
-    public ReaderSectionData $messages;
+    public ClosureLazy|ReaderSectionData $messages;
 
     /**
      * The task's log grouped by day, read again after each event of a task.

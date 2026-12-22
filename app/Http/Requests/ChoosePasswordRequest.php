@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 use Override;
@@ -11,6 +12,7 @@ use Override;
 /**
  * The password a user chooses: for the first account at the end of its setup, or on joining with the link of an owner.
  */
+#[Scoped]
 final class ChoosePasswordRequest extends FormRequest
 {
     /**

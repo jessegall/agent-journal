@@ -6,7 +6,9 @@ namespace Domain\Plugins\Http\Pages;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\Route;
 use App\Models\User;
@@ -21,6 +23,7 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -47,22 +50,18 @@ final class PluginsIndexPage extends PluginsPageLayout
      * Whether the viewer is an owner of the journal, for whom this page is.
      */
     #[Computed]
-    public bool $isOwner {
-        get => $this->owners->includes($this->current->actor());
+    public ClosureLazy|bool $isOwner {
+        get => Lazy::closure($this->isViewedByOwner(...));
     }
 
     /**
      * The name of the journal's owner, for a viewer who is none.
      *
-     * @var Option<string>
+     * @var ClosureLazy|Option<string>
      */
     #[Computed]
-    public Option $ownerName {
-        get {
-            $owner = User::query()->firstOwner()->first();
-
-            return Option::fromValue($owner)->map(static fn (User $owner): string => $owner->name);
-        }
+    public ClosureLazy|Option $ownerName {
+        get => DataResolver::lazyReadOf(self::nameOfOwner(...));
     }
 
     /**
@@ -73,7 +72,7 @@ final class PluginsIndexPage extends PluginsPageLayout
     #[Computed]
     public LiveProp|array $groups {
         get => DataResolver::liveReadOf(
-            fn (): array => $this->isOwner ? $this->rows->groups() : [],
+            fn (): array => $this->isViewedByOwner() ? $this->rows->groups() : [],
             [PluginEvent::class],
         );
     }
@@ -85,23 +84,23 @@ final class PluginsIndexPage extends PluginsPageLayout
      */
     #[Computed]
     public ClosureLazy|array $included {
-        get => DataResolver::lazyReadOf(fn (): array => $this->isOwner ? $this->offers->included() : []);
+        get => DataResolver::lazyReadOf(fn (): array => $this->isViewedByOwner() ? $this->offers->included() : []);
     }
 
     /**
      * Where an included package is sent to be staged for its review.
      */
     #[Computed]
-    public string $stageHref {
-        get => route('plugins.releases.store');
+    public ClosureLazy|string $stageHref {
+        get => Lazy::closure(fn (): string => route('plugins.releases.store'));
     }
 
     /**
      * The page that adds a plugin.
      */
     #[Computed]
-    public string $addHref {
-        get => route('plugins.add.included');
+    public ClosureLazy|string $addHref {
+        get => Lazy::closure(fn (): string => route('plugins.add.included'));
     }
 
     /**
@@ -120,5 +119,27 @@ final class PluginsIndexPage extends PluginsPageLayout
     public function title(): string
     {
         return __('plugins.domain.title');
+    }
+
+    /**
+     * The name of the first owner of the journal.
+     *
+     * @return Option<string>
+     */
+    private static function nameOfOwner(): Option
+    {
+        foreach (User::query()->firstOwner()->get() as $owner) {
+            return new Some($owner->name);
+        }
+
+        return new None();
+    }
+
+    /**
+     * Whether the viewer is an owner of the journal.
+     */
+    private function isViewedByOwner(): bool
+    {
+        return $this->owners->includes($this->current->actor());
     }
 }

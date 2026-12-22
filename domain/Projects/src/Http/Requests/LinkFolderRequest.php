@@ -6,11 +6,13 @@ namespace Domain\Projects\Http\Requests;
 
 use App\Engine\Options\Option;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The link script's report: the one-time code as the bearer value, the computer and folder it ran in and that folder's git remote.
  */
+#[Scoped]
 final class LinkFolderRequest extends FormRequest
 {
     /**

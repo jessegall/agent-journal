@@ -264,7 +264,16 @@ describe("ListPageLayout", () => {
         await flushPromises();
 
         const url = new URL("/rows", window.location.origin);
-        const visit = { id: "v1", only: [], method: "get", prefetch: false, preserveState: false, url };
+        const visit = {
+            id: "v1",
+            only: [],
+            except: [],
+            reset: [],
+            method: "get",
+            prefetch: false,
+            preserveState: false,
+            url,
+        };
         visitHandlers.start?.({ detail: { visit } });
         await nextTick();
 

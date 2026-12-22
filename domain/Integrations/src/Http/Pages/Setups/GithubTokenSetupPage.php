@@ -35,8 +35,8 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
      * Where the token is posted to make the account.
      */
     #[Computed]
-    public string $connectHref {
-        get => route('setup.connect.github.account.store');
+    public ClosureLazy|string $connectHref {
+        get => Lazy::closure(fn (): string => route('setup.connect.github.account.store'));
     }
 
     /**

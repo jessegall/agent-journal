@@ -332,6 +332,7 @@ use Tests\Architecture\Validators\Pages\PageSelectionValidator;
 use Tests\Architecture\Validators\Pages\PageTextValidator;
 use Tests\Architecture\Validators\Pages\ReloadSignalMethodValidator;
 use Tests\Architecture\Validators\Pages\RulesMethodScan;
+use Tests\Architecture\Validators\Pages\ScopedRequestValidator;
 use Tests\Architecture\Validators\Rebuild\DeprecatedUseValidator;
 use Tests\Architecture\Validators\Rebuild\MethodDescriptionValidator;
 use Tests\Architecture\Validators\Rebuild\PropertyAttributeValidator;
@@ -558,6 +559,7 @@ final class CodeValidatorRegistry
         ClassTermValidator::class,
         OptionalInputReadScan::class,
         PageRequestReadValidator::class,
+        ScopedRequestValidator::class,
         OptionalInterfaceScan::class,
         PageChangeListenerValidator::class,
         BroadPageChangeValidator::class,

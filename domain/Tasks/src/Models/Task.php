@@ -722,6 +722,29 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
+     * The tasks with who holds them and the project they are for.
+     *
+     * @param  Builder<Task>  $query
+     */
+    #[Scope]
+    protected function withHolderAndProject(Builder $query): void
+    {
+        $query->with(['holder', 'project']);
+    }
+
+    /**
+     * Keeps the tasks one of the actors in the list has, for a page whose address names them.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function heldByAnyOf(Builder $query, array $actorIds): void
+    {
+        $this->heldBy($query, ...$actorIds);
+    }
+
+    /**
      * Keeps the tasks none of the actors has, also those nobody has.
      *
      * @param  Builder<self>  $query

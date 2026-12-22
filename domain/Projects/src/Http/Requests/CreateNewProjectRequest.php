@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Requests;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\HasNextStep;
 use Domain\Projects\Data\CreateProjectData;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Spatie\LaravelData\Optional;
 
@@ -14,6 +15,7 @@ use Spatie\LaravelData\Optional;
  * The name of a new project whose files the journal keeps, the remote and branch it is cloned from when given, and
  * where to go once it is created.
  */
+#[Scoped]
 final class CreateNewProjectRequest extends FormRequest
 {
     use HasNextStep;

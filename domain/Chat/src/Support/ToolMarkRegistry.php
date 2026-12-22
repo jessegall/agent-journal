@@ -14,11 +14,13 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Exceptions\ToolMarkConflict;
 use Domain\Chat\Marks\ChatMarkFactory;
+use Illuminate\Container\Attributes\Scoped;
 use Laravel\Mcp\Server\Attributes\Name;
 
 /**
  * The one mark of every tool of the journal: the mark that names the tool, or the plain request of its domain.
  */
+#[Scoped]
 final class ToolMarkRegistry
 {
     /**

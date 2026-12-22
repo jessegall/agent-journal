@@ -6,11 +6,13 @@ namespace Domain\Rules\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Rules\Models\Rule;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one rule.
  */
+#[Scoped]
 final class RuleRequest extends RecordRequest
 {
     /**

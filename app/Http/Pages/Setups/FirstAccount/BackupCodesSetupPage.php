@@ -32,21 +32,24 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
     public CurrentActor $current;
 
     #[Computed]
-    public string $copyLabel {
-        get => __('core.pages.setups.first_account.backup_codes.copy_label');
+    public ClosureLazy|string $copyLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.backup_codes.copy_label'));
     }
 
     #[Computed]
-    public string $copiedLabel {
-        get => __('core.pages.setups.first_account.backup_codes.copied_label');
+    public ClosureLazy|string $copiedLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.backup_codes.copied_label'));
     }
 
     #[Computed]
-    public string $downloadLabel {
-        get => __('core.pages.setups.first_account.backup_codes.download_label');
+    public ClosureLazy|string $downloadLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.backup_codes.download_label'));
     }
 
-    public string $downloadName = 'journal-backup-codes.txt';
+    #[Computed]
+    public ClosureLazy|string $downloadName {
+        get => Lazy::closure(static fn (): string => 'journal-backup-codes.txt');
+    }
 
     /**
      * The user's backup codes.
@@ -62,8 +65,8 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
      * Where I've saved them goes: the last step.
      */
     #[Computed]
-    public string $nextHref {
-        get => route('setup.done');
+    public ClosureLazy|string $nextHref {
+        get => Lazy::closure(fn (): string => route('setup.done'));
     }
 
     /**

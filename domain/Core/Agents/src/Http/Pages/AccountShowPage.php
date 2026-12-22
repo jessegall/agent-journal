@@ -11,6 +11,8 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,7 +27,7 @@ final class AccountShowPage extends AccountsPageLayout
 
     #[Ulid]
     #[Computed]
-    public string $shownAccountId {
-        get => $this->request->record()->id;
+    public ClosureLazy|string $shownAccountId {
+        get => Lazy::closure(fn (): string => $this->request->record()->id);
     }
 }

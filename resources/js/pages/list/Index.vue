@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
 import type {
+    ListDetailData,
     ListFiltersData,
     ListFrameData,
     ListLandingData,
@@ -19,6 +20,7 @@ const props = defineProps<{
     frame: ListFrameData;
     filters: ListFiltersData;
     selectedKey: string | null;
+    detail?: ListDetailData | null;
     pendingAction?: PageActionData | null;
     landing?: ListLandingData | null;
 }>();

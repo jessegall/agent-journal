@@ -6,11 +6,13 @@ namespace Domain\Core\Agents\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Core\Agents\Models\Agent;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one agent.
  */
+#[Scoped]
 final class AgentRequest extends RecordRequest
 {
     /**

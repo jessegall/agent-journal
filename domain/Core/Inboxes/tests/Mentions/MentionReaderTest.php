@@ -11,6 +11,8 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\DocumentResource;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -117,6 +119,21 @@ final class MentionReaderTest extends EngineTestCase
 
         $this->compareNames([], 'Read the harbour opening notes');
         $this->compareNames([$document], 'Read the document harbour opening notes');
+    }
+
+    public function test_a_message_without_an_id_or_a_number_asks_for_no_record_by_one(): void
+    {
+        $this->actor();
+
+        $queries = [];
+        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+
+        $this->compareNames([], 'Good morning');
+
+        $this->assertNotSame([], $queries);
+        $this->assertSame([], array_filter($queries, static fn (string $sql): bool => str_contains($sql, '0 = 1')));
     }
 
     /**

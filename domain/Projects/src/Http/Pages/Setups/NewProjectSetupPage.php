@@ -48,8 +48,8 @@ final class NewProjectSetupPage extends SetupStepPageLayout
      * Where the name is posted to become the project.
      */
     #[Computed]
-    public string $createHref {
-        get => route('projects.new.store');
+    public ClosureLazy|string $createHref {
+        get => Lazy::closure(fn (): string => route('projects.new.store'));
     }
 
     /**

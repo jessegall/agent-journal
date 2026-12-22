@@ -8,12 +8,14 @@ use App\Http\Requests\RecordRequest;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The request of a page about one file given in a chat.
  */
+#[Scoped]
 final class UploadRequest extends RecordRequest
 {
     /**

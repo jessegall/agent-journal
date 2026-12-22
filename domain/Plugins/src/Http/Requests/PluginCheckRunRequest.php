@@ -7,11 +7,13 @@ namespace Domain\Plugins\Http\Requests;
 use App\Http\Requests\RecordRequest;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page or an action about one check run of a plugin.
  */
+#[Scoped]
 final class PluginCheckRunRequest extends RecordRequest
 {
     /**

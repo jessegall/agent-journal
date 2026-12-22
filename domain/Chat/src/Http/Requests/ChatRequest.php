@@ -17,12 +17,14 @@ use Domain\Chat\Support\ChatInboxReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The request of a page about one chat, the chat of the inbox the address names.
  */
+#[Scoped]
 final class ChatRequest extends RecordRequest
 {
     use ParsesOptionalInput;

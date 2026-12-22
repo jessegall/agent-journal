@@ -15,7 +15,7 @@ use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\Http\Resolvers\ScriptChatIdResolver;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Inertia\AlwaysProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -36,9 +36,9 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     public const string ROUTE = '/scripts/{script}/chat/{inbox}';
 
     /**
-     * The id of the chat, found only when the chat is about the script the address names.
+     * The id of the chat, found only when the chat is about the script the address names; read at every reload too, so none
+     * gives a chat about another script.
      */
-    #[Ulid]
     #[DataResolver(ScriptChatIdResolver::class)]
-    public string $chatId;
+    public AlwaysProp|string $chatId;
 }

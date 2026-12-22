@@ -12,6 +12,8 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,8 +27,8 @@ final class WelcomeSetupPage extends SetupStepPageLayout
      * Where Get started goes: the name step.
      */
     #[Computed]
-    public string $nextHref {
-        get => route('setup.name');
+    public ClosureLazy|string $nextHref {
+        get => Lazy::closure(fn (): string => route('setup.name'));
     }
 
     #[Override]

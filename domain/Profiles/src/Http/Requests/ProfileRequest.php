@@ -6,11 +6,13 @@ namespace Domain\Profiles\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Profiles\Models\Profile;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one profile.
  */
+#[Scoped]
 final class ProfileRequest extends RecordRequest
 {
     /**

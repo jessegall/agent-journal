@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use Domain\Core\Inboxes\Enums\Reaction;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * A reaction to toggle on a chat message.
  */
+#[Scoped]
 final class ChatReactionRequest extends FormRequest
 {
     /**

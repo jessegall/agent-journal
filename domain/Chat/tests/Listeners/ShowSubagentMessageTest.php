@@ -13,6 +13,7 @@ use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Support\SafeMarkdown;
 use App\Mcp\JournalServer;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Models\ChatMark;
@@ -179,7 +180,9 @@ final class ShowSubagentMessageTest extends EngineTestCase
             ->where('subagentStates.0.isDismissed', true)
             ->where('entries.items.1.subagentMessage.type', 'report'));
 
-        $this->get($detail)->assertInertia(fn (AssertableInertia $page) => $page->has('subagent.reportHtml'));
+        $this->get(route('chats.subagents.overview', [$this->chatId, $this->child->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('subagentOverview.reportHtml', SafeMarkdown::htmlOf('All five are ready.')));
     }
 
     public function test_a_subagent_of_an_agent_without_a_chat_shows_in_no_chat(): void

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Models;
 
-use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\ModelQuery;

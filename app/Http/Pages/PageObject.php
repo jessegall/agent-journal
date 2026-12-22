@@ -9,6 +9,8 @@ use App\Http\AppContext\BreadcrumbData;
 use App\Http\Data\CreationFormData;
 use App\Http\Menus\Data\MenuGroupData;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * A page's data: every prop it sends is one of its properties, filled from the container and its resolvers, and it
@@ -20,19 +22,19 @@ abstract class PageObject extends JournalData
      * The pages above this one in its path, the first page first; none for a page the sidebar leads to, and for a record
      * beside its list.
      *
-     * @var list<BreadcrumbData>
+     * @var ClosureLazy|list<BreadcrumbData>
      */
     #[Computed]
-    public array $breadcrumbs {
-        get => $this->stepsAbove();
+    public ClosureLazy|array $breadcrumbs {
+        get => Lazy::closure($this->stepsAbove(...));
     }
 
     /**
      * Whether the shell shows its top bar above the page.
      */
     #[Computed]
-    public bool $hasTopBar {
-        get => $this->showsTopBar();
+    public ClosureLazy|bool $hasTopBar {
+        get => Lazy::closure(fn (): bool => $this->showsTopBar());
     }
 
     /**

@@ -8,7 +8,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
-use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Closure;
 use Domain\Chat\Data\ChatSubagentData;
@@ -56,7 +55,6 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
      * The head of the subagent, kept current as its agent's status changes.
      */
     #[Computed]
-    #[KeptValue(self::INBOX, self::RECORD)]
     public LiveProp|ChatSubagentData $subagent {
         get => $this->liveOfSubagent($this->subagents->resolve(...));
     }
@@ -66,7 +64,6 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
      *
      * @var ClosureLazy|list<ChildScreenTabData>
      */
-    #[KeptValue(self::INBOX, self::RECORD)]
     #[Computed, DataCollectionOf(ChildScreenTabData::class)]
     #[TypeScriptType('list<'.ChildScreenTabData::class.'>')]
     public ClosureLazy|array $subagentTabs {
@@ -77,8 +74,8 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
      * The subagent tab open at this address.
      */
     #[Computed]
-    public string $subagentTab {
-        get => ChildScreen::of($this->tabPage())->key;
+    public ClosureLazy|string $subagentTab {
+        get => Lazy::closure(fn (): string => ChildScreen::of($this->tabPage())->key);
     }
 
     /**

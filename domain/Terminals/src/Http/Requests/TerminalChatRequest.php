@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests;
 
 use Domain\Terminals\Models\TerminalChat;
+use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A request about one terminal chat, sent with a linked folder's key: the chat must be one of that folder's project and
  * its owner.
  */
+#[Scoped]
 class TerminalChatRequest extends TerminalRequest
 {
     /**

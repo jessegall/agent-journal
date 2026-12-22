@@ -82,7 +82,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $project->id)
-            ->where('frame.slotComponent.path', 'components/reader/ProjectReader')
+            ->where('detail.component.path', 'components/reader/ProjectReader')
             ->where('reader.meta', "Project {$project->number}")
             ->where('reader.title', 'Agent journal')
             ->where('reader.sections.0.lines.0.text', '/Users/someone/projects/agent-journal')

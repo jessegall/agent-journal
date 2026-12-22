@@ -9,12 +9,14 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A request about the messages between agents open in the panel beside a chat.
  */
+#[Scoped]
 final class AgentMessagesRequest extends RecordRequest
 {
     /**

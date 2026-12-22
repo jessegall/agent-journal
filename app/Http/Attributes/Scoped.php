@@ -7,6 +7,7 @@ namespace App\Http\Attributes;
 use App\Engine\Reflection\Reflector;
 use App\Http\Pages\Contracts\ScopeValue;
 use Attribute;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -36,7 +37,7 @@ final readonly class Scoped
             return;
         }
 
-        $value = $this->value->of($request);
+        $value = $this->value->of($request, Container::getInstance());
 
         $query->{$this->scope}($value);
     }

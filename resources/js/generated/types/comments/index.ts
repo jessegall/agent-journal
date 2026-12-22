@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
 export type CommentActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -116,9 +116,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type CommentsIndexPage = {
 results?: ListResultsData,
@@ -127,9 +128,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type CommentsPageLayout = {
 results?: ListResultsData,
@@ -138,9 +140,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type CreateCommentData = {
 readonly text: string,

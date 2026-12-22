@@ -3,7 +3,8 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { useArrivalPanel } from "./useArrivalPanel";
-import type { ChatEntryData, ChatLayoutData } from "@generated/types/chat";
+import type { ChatEntryData } from "@generated/types/chat";
+import type { PagePanelData } from "@generated/types/core";
 
 const visit = vi.hoisted(() => vi.fn());
 
@@ -20,7 +21,10 @@ function chatWith(chat: string, openKey?: string, isWide = true) {
 
     mount(
         defineComponent(() => {
-            panel = useArrivalPanel(() => ({ currentKey: chat, panel: { openKey: open.value } }) as ChatLayoutData);
+            panel = useArrivalPanel(
+                () => chat,
+                () => ({ openKey: open.value }) as PagePanelData,
+            );
 
             return () => h("div");
         }),

@@ -1,11 +1,13 @@
-import { PanelItemData, BreadcrumbData, RecordReaderData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
-import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { PanelItemData, PagePanelData, BreadcrumbData, RecordReaderData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ListItemGroupData, ReaderSettingData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type ChatMemoriesPage = {
 items: PanelItemData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout?: ChatLayoutData,
+panel?: PagePanelData,
+openPanel?: ChatPanelData | null,
 agentBar?: ChatAgentBarData,
 agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
@@ -17,14 +19,16 @@ agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type ChatMemoryPage = {
 record?: RecordReaderData,
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout?: ChatLayoutData,
+panel?: PagePanelData,
+openPanel?: ChatPanelData | null,
 agentBar?: ChatAgentBarData,
 agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
@@ -36,8 +40,8 @@ agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type CreateMemoryData = {
 readonly text: string,
@@ -81,9 +85,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type MemoryListFilter = 'active' | 'permanent' | 'faded' | 'all';
 export type MemoryListItemData = {
@@ -107,9 +112,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type MemoryPanelItemData = {
 readonly group: ListItemGroupData | null,
@@ -176,9 +182,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type MemoryStatus = 'active' | 'faded' | 'permanent';
 export type UpdateMemoryData = {

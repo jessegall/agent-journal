@@ -28,6 +28,13 @@
 - `composer test:docker` runs the same scenarios on a real Docker. `composer test:screens` walks every terminal screen; run it after a change of
   a screen or its scripts.
 
+## Pages
+
+- `composer test:pages` opens every page from the others and reads each value of a page by itself: the switch must give the page as it is
+  opened whole, and a reload reads nothing it does not name. It takes its pages from the routes. A page with a new kind of record in its address
+  needs one line in `PageSwitchTest`. Run it after a change of a page, a layout or what they read, and before an install; `composer test`
+  leaves it out.
+
 ## Running them
 
 - Tests run in Docker only: `composer test:affected` for a change, `composer test:run -- <files>` for named ones. Never two runs at once.

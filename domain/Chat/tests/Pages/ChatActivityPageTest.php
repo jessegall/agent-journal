@@ -37,7 +37,7 @@ final class ChatActivityPageTest extends EngineTestCase
 
         $this->get(route('chats.activity', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/Chat')
-            ->where('layout.panel.openKey', ChildScreen::of(ChatActivityPage::class)->key)
+            ->where('panel.openKey', ChildScreen::of(ChatActivityPage::class)->key)
             ->has('items', 3)
             ->where('items.0.line', 'Read the tests')
             ->where('items.1.label', $this->domain(ToolLabelReader::class)->labelOf('mcp__journal__memories_create'))

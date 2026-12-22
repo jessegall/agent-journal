@@ -62,6 +62,8 @@ async function ask(path: string, given: object = {}, defaultPrevented = false) {
         url: new URL(path, window.location.origin),
         method: "get",
         only: [],
+        except: [],
+        reset: [],
         prefetch: false,
         async: false,
         preserveState: false,

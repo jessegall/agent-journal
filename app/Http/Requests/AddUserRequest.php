@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Actors\Commands\AddUser\AddUserCommand;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The name and email address of a user an owner adds.
  */
+#[Scoped]
 final class AddUserRequest extends FormRequest
 {
     /**

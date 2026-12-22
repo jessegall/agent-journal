@@ -38,6 +38,16 @@ final class PageAddress extends JournalDto
     }
 
     /**
+     * Whether both are the same address of the same page.
+     */
+    public function equals(self $other): bool
+    {
+        return $this->page === $other->page
+            && $this->query === $other->query
+            && $this->routeValues === $other->routeValues;
+    }
+
+    /**
      * Whether both addresses have the same query and the same value for each of the route values named.
      *
      * @param  self  $other

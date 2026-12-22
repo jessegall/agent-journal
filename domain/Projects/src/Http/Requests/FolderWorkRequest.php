@@ -7,11 +7,13 @@ namespace Domain\Projects\Http\Requests;
 use Domain\Projects\Exceptions\FolderKeyRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A request about the work of agents in a folder on a machine, carrying the agents' key as the bearer value.
  */
+#[Scoped]
 final class FolderWorkRequest extends FormRequest
 {
     /**

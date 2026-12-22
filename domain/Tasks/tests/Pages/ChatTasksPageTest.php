@@ -47,7 +47,7 @@ final class ChatTasksPageTest extends EngineTestCase
         ]);
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', ChildScreen::of(ChatTasksPage::class)->key)
+            ->where('panel.openKey', ChildScreen::of(ChatTasksPage::class)->key)
             ->has('items', 1)
             ->where('items.0.href', $panelAddress)
             ->where('items.0.settings', [])
@@ -192,7 +192,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->assertSame('Tester', $items[3]['line']);
 
         $page->assertInertia(fn (AssertableInertia $inertia) => $inertia
-            ->has('layout.openPanel.endedNotice.title')
+            ->has('openPanel.endedNotice.title')
             ->has('items.0.contextMenu.mark'));
     }
 

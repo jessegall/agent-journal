@@ -11,6 +11,8 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,39 +23,42 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AppCodeChallengePage extends SetupStepPageLayout
 {
     #[Computed]
-    public string $codeLabel {
-        get => __('core.pages.login.app_code_challenge.code_label');
+    public ClosureLazy|string $codeLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.login.app_code_challenge.code_label'));
     }
 
     #[Computed]
-    public string $switchLabel {
-        get => __('core.pages.login.app_code_challenge.switch_label');
+    public ClosureLazy|string $switchLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.login.app_code_challenge.switch_label'));
     }
 
     #[Computed]
-    public string $checkingLabel {
-        get => __('core.pages.login.app_code_challenge.checking_label');
+    public ClosureLazy|string $checkingLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.login.app_code_challenge.checking_label'));
     }
 
     /**
      * The field the code is sent in.
      */
-    public string $codeField = 'code';
+    #[Computed]
+    public ClosureLazy|string $codeField {
+        get => Lazy::closure(static fn (): string => 'code');
+    }
 
     /**
      * Where the code is sent.
      */
     #[Computed]
-    public string $confirmHref {
-        get => route('login.code.store');
+    public ClosureLazy|string $confirmHref {
+        get => Lazy::closure(fn (): string => route('login.code.store'));
     }
 
     /**
      * Where the other way of giving a code is.
      */
     #[Computed]
-    public string $switchHref {
-        get => route('login.backup-code');
+    public ClosureLazy|string $switchHref {
+        get => Lazy::closure(fn (): string => route('login.backup-code'));
     }
 
     #[Override]

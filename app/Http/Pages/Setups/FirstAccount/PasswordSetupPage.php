@@ -12,6 +12,8 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,26 +24,26 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PasswordSetupPage extends SetupStepPageLayout
 {
     #[Computed]
-    public string $passwordLabel {
-        get => __('core.pages.setups.first_account.password.password_label');
+    public ClosureLazy|string $passwordLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.password.password_label'));
     }
 
     #[Computed]
-    public string $passwordHint {
-        get => __('core.pages.setups.first_account.password.password_hint');
+    public ClosureLazy|string $passwordHint {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.password.password_hint'));
     }
 
     #[Computed]
-    public string $creatingLabel {
-        get => __('core.pages.setups.first_account.password.creating_label');
+    public ClosureLazy|string $creatingLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.password.creating_label'));
     }
 
     /**
      * Where the password is sent to create the account.
      */
     #[Computed]
-    public string $createHref {
-        get => route('setup.store');
+    public ClosureLazy|string $createHref {
+        get => Lazy::closure(fn (): string => route('setup.store'));
     }
 
     #[Override]

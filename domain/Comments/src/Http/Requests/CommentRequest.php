@@ -6,11 +6,13 @@ namespace Domain\Comments\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Comments\Models\Comment;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one comment.
  */
+#[Scoped]
 final class CommentRequest extends RecordRequest
 {
     /**

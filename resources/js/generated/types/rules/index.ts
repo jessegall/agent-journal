@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
 export type CreateRuleData = {
 readonly text: string,
 };
@@ -69,9 +69,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type RuleStatus = 'proposed' | 'active' | 'refused';
 export type RulesIndexPage = {
@@ -81,9 +82,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type RulesPageLayout = {
 results?: ListResultsData,
@@ -92,9 +94,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type UpdateRuleData = {
 readonly text?: string,

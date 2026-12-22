@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, ListPageItemData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, ListPageItemData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
 export type CreateNotificationData = {
 readonly title: string,
 readonly text: string,
@@ -85,9 +85,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type NotificationStatus = 'unread' | 'read';
 export type NotificationsIndexPage = {
@@ -97,9 +98,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type NotificationsPageLayout = {
 results?: ListResultsData,
@@ -108,9 +110,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type UpdateNotificationData = {
 readonly title?: string,

@@ -15,7 +15,6 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Pages\Concerns\HasPublicationReview;
-use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Profiles\Data\ProfilePageData;
@@ -51,7 +50,6 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     #[Hidden, FromContainer(ProfilePageReader::class)]
     public ProfilePageReader $pages;
 
-    #[KeptValue('profile')]
     #[RecordReader(ProfileRequest::class)]
     public LiveProp|RecordReaderData $reader;
 

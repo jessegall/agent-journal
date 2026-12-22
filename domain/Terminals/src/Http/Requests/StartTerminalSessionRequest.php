@@ -12,6 +12,7 @@ use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -19,6 +20,7 @@ use Illuminate\Validation\Rule;
  * A new chat started in a linked folder: the driver, the chat's name, its model and the hash of the token its hooks
  * and tools will call with.
  */
+#[Scoped]
 final class StartTerminalSessionRequest extends TerminalRequest
 {
     use ParsesOptionalInput;

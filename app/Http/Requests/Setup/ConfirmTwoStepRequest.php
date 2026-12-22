@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Setup;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Override;
 
 /**
  * The six-digit code an authenticator app shows, which turns two-step sign-in on.
  */
+#[Scoped]
 final class ConfirmTwoStepRequest extends FormRequest
 {
     /**

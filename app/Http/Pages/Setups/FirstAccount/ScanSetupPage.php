@@ -34,26 +34,26 @@ final class ScanSetupPage extends SetupStepPageLayout
     public CurrentActor $current;
 
     #[Computed]
-    public string $keyLine {
-        get => __('core.pages.setups.first_account.scan.key_line');
+    public ClosureLazy|string $keyLine {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.scan.key_line'));
     }
 
     #[Computed]
-    public string $codeLabel {
-        get => __('core.pages.setups.first_account.scan.code_label');
+    public ClosureLazy|string $codeLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.scan.code_label'));
     }
 
     #[Computed]
-    public string $checkingLabel {
-        get => __('core.pages.setups.first_account.scan.checking_label');
+    public ClosureLazy|string $checkingLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.scan.checking_label'));
     }
 
     /**
      * The code to scan, as an SVG image.
      */
     #[Computed]
-    public string $qrCodeSvg {
-        get => $this->qrCodeOf($this->user());
+    public ClosureLazy|string $qrCodeSvg {
+        get => Lazy::closure(fn (): string => $this->qrCodeOf($this->user()));
     }
 
     /**
@@ -70,8 +70,8 @@ final class ScanSetupPage extends SetupStepPageLayout
      * Where the code is sent to turn two-step sign-in on.
      */
     #[Computed]
-    public string $confirmHref {
-        get => route('setup.scan.store');
+    public ClosureLazy|string $confirmHref {
+        get => Lazy::closure(fn (): string => route('setup.scan.store'));
     }
 
     /**

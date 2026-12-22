@@ -85,11 +85,17 @@ final readonly class InertiaHeaderScan extends CodeValidator
              */
             private const string NAMES_A_HEADER = '/x-inertia|Support\\\\Header/i';
 
+            /**
+             * The one trait that sends what the browser sends as it opens a page from another one.
+             */
+            private const string BROWSER_VISITS = 'Support/SwitchesPages.php';
+
             public function test_no_test_builds_an_inertia_header_by_hand(): void
             {
                 $tests = Finder::create()->files()->name('*.php')
                     ->in([base_path('tests'), ...DomainFileReader::domainFolders('tests')])
                     ->exclude(['Architecture', 'Fixtures'])
+                    ->notPath(self::BROWSER_VISITS)
                     ->contains(self::NAMES_A_HEADER);
 
                 $paths = array_map(fn ($test) => $test->getPathname(), iterator_to_array($tests, false));

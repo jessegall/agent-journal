@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * A request about one provider login, such as the code pasted back to it.
  */
+#[Scoped]
 class AccountLoginRequest extends RecordRequest
 {
     /**

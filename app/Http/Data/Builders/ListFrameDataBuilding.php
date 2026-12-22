@@ -25,15 +25,7 @@ final class ListFrameDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = [
-        'title',
-        'actions',
-        'empty',
-        'itemComponent',
-        'slotComponent',
-        'topComponent',
-        'phoneTabs',
-    ];
+    private const array REQUIRED = ['title', 'actions', 'empty', 'itemComponent', 'topComponent', 'phoneTabs'];
 
     /**
      * The builder with the title set.
@@ -85,20 +77,9 @@ final class ListFrameDataBuilding extends ValueBuilding
      * @param  (PageComponentData | Optional)  $itemComponent
      * @return self
      */
-    public function itemComponent(PageComponentData | Optional $itemComponent): self
+    public function itemComponent(PageComponentData|Optional $itemComponent): self
     {
         return $this->with('itemComponent', $itemComponent);
-    }
-
-    /**
-     * The builder with the slot component set.
-     *
-     * @param  (PageComponentData | Optional)  $slotComponent
-     * @return self
-     */
-    public function slotComponent(PageComponentData | Optional $slotComponent): self
-    {
-        return $this->with('slotComponent', $slotComponent);
     }
 
     /**
@@ -107,7 +88,7 @@ final class ListFrameDataBuilding extends ValueBuilding
      * @param  (PageComponentData | Optional)  $topComponent
      * @return self
      */
-    public function topComponent(PageComponentData | Optional $topComponent): self
+    public function topComponent(PageComponentData|Optional $topComponent): self
     {
         return $this->with('topComponent', $topComponent);
     }
@@ -118,7 +99,7 @@ final class ListFrameDataBuilding extends ValueBuilding
      * @param  (PhoneTabsData | Optional)  $phoneTabs
      * @return self
      */
-    public function phoneTabs(PhoneTabsData | Optional $phoneTabs): self
+    public function phoneTabs(PhoneTabsData|Optional $phoneTabs): self
     {
         return $this->with('phoneTabs', $phoneTabs);
     }
@@ -132,17 +113,6 @@ final class ListFrameDataBuilding extends ValueBuilding
     public function forms(array $forms): self
     {
         return $this->with('forms', $forms);
-    }
-
-    /**
-     * The builder with the is list hidden set.
-     *
-     * @param  bool  $isListHidden
-     * @return self
-     */
-    public function isListHidden(bool $isListHidden): self
-    {
-        return $this->with('isListHidden', $isListHidden);
     }
 
     /**

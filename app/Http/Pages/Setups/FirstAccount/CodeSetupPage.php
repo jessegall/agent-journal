@@ -12,6 +12,8 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,21 +24,21 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class CodeSetupPage extends SetupStepPageLayout
 {
     #[Computed]
-    public string $codeLabel {
-        get => __('core.pages.setups.first_account.code.code_label');
+    public ClosureLazy|string $codeLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.code.code_label'));
     }
 
     #[Computed]
-    public string $codeHint {
-        get => __('core.pages.setups.first_account.code.code_hint');
+    public ClosureLazy|string $codeHint {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.code.code_hint'));
     }
 
     /**
      * Where the code is sent.
      */
     #[Computed]
-    public string $saveHref {
-        get => route('setup.code.store');
+    public ClosureLazy|string $saveHref {
+        get => Lazy::closure(fn (): string => route('setup.code.store'));
     }
 
     /**

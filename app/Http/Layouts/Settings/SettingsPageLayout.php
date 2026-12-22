@@ -62,8 +62,8 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     public JournalSectionRegistry $journalSections;
 
     #[Computed]
-    public string $title {
-        get => __('core.pages.settings.title');
+    public ClosureLazy|string $title {
+        get => Lazy::closure(fn (): string => __('core.pages.settings.title'));
     }
 
     /**
@@ -108,48 +108,48 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      * The hidden words beside the mark of a setting a user changed.
      */
     #[Computed]
-    public string $changedLabel {
-        get => __('core.pages.settings.changed_label');
+    public ClosureLazy|string $changedLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.settings.changed_label'));
     }
 
     /**
      * The hidden words while a setting's value is saved.
      */
     #[Computed]
-    public string $savingLabel {
-        get => __('core.pages.settings.saving_label');
+    public ClosureLazy|string $savingLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.settings.saving_label'));
     }
 
     /**
      * The hidden words once a setting's value is saved.
      */
     #[Computed]
-    public string $savedLabel {
-        get => __('core.pages.settings.saved_label');
+    public ClosureLazy|string $savedLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.settings.saved_label'));
     }
 
     /**
      * The label of the search in the page's header, which searches every section.
      */
     #[Computed]
-    public string $searchLabel {
-        get => __('core.pages.settings.search_label');
+    public ClosureLazy|string $searchLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.settings.search_label'));
     }
 
     /**
      * The label of the button that clears the search.
      */
     #[Computed]
-    public string $clearSearchLabel {
-        get => __('core.pages.settings.clear_search_label');
+    public ClosureLazy|string $clearSearchLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.settings.clear_search_label'));
     }
 
     /**
      * The label of the link from a section's search results to the section.
      */
     #[Computed]
-    public string $openSectionLabel {
-        get => __('core.pages.settings.open_section_label');
+    public ClosureLazy|string $openSectionLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.settings.open_section_label'));
     }
 
     /**
@@ -165,8 +165,8 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      * What the page says when the open section has no settings.
      */
     #[Computed]
-    public string $emptyText {
-        get => __('core.pages.settings.empty_text');
+    public ClosureLazy|string $emptyText {
+        get => Lazy::closure(fn (): string => __('core.pages.settings.empty_text'));
     }
 
     /**
@@ -315,6 +315,6 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     #[Override]
     public function title(): string
     {
-        return $this->title;
+        return __('core.pages.settings.title');
     }
 }

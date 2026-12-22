@@ -6,11 +6,13 @@ namespace Domain\Projects\Http\Requests;
 
 use Domain\Projects\Http\Resolvers\FolderListingResolver;
 use Domain\Projects\Http\Resolvers\FolderMatchesResolver;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The reload of the folder picker: the folder it opens and the words it searches for.
  */
+#[Scoped]
 final class FolderBrowseRequest extends FormRequest
 {
     /**

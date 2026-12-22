@@ -6,11 +6,13 @@ namespace Domain\Notifications\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Notifications\Models\Notification;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one notification.
  */
+#[Scoped]
 final class NotificationRequest extends RecordRequest
 {
     /**

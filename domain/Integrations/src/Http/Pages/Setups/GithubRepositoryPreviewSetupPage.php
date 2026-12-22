@@ -50,8 +50,8 @@ final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
      * Where the confirmed repository is posted to be cloned.
      */
     #[Computed]
-    public string $confirmHref {
-        get => route('setup.connect.github.repositories.store');
+    public ClosureLazy|string $confirmHref {
+        get => Lazy::closure(fn (): string => route('setup.connect.github.repositories.store'));
     }
 
     /**

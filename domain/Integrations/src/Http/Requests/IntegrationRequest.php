@@ -6,11 +6,13 @@ namespace Domain\Integrations\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Integrations\Models\IntegrationAccount;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one integration account.
  */
+#[Scoped]
 final class IntegrationRequest extends RecordRequest
 {
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Setup;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Override;
@@ -11,6 +12,7 @@ use Override;
 /**
  * The code somebody typed to set up a new journal, or the whole address that holds it.
  */
+#[Scoped]
 final class SaveSetupCodeRequest extends FormRequest
 {
     /**

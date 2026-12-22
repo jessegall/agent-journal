@@ -6,11 +6,13 @@ namespace App\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A page that may follow a sign-in: its address names the one this tab started.
  */
+#[Scoped]
 final class FollowedAccountLoginRequest extends FormRequest
 {
     use ParsesOptionalInput;

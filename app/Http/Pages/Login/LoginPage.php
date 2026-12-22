@@ -13,6 +13,7 @@ use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -33,33 +34,33 @@ final class LoginPage extends PageObject implements Screen
     public ClosureLazy|SetupStepLayoutData $layout;
 
     #[Computed]
-    public string $emailLabel {
-        get => __('core.pages.login.email_label');
+    public ClosureLazy|string $emailLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.login.email_label'));
     }
 
     #[Computed]
-    public string $passwordLabel {
-        get => __('core.pages.login.password_label');
+    public ClosureLazy|string $passwordLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.login.password_label'));
     }
 
     #[Computed]
-    public string $rememberLabel {
-        get => __('core.pages.login.remember_label');
+    public ClosureLazy|string $rememberLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.login.remember_label'));
     }
 
     #[Computed]
-    public string $signingInLabel {
-        get => __('core.pages.login.signing_in_label');
+    public ClosureLazy|string $signingInLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.login.signing_in_label'));
     }
 
     #[Computed]
-    public string $wrongNote {
-        get => __('core.pages.login.wrong_note');
+    public ClosureLazy|string $wrongNote {
+        get => Lazy::closure(fn (): string => __('core.pages.login.wrong_note'));
     }
 
     #[Computed]
-    public string $throttledNote {
-        get => __('core.pages.login.throttled_note');
+    public ClosureLazy|string $throttledNote {
+        get => Lazy::closure(fn (): string => __('core.pages.login.throttled_note'));
     }
 
     /**

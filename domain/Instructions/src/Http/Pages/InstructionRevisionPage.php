@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Http\Pages;
 
+use App\Http\Layouts\Concerns\HasTextVersion;
 use App\Http\Layouts\Concerns\HasTextVersions;
 use App\Http\Layouts\EditorPageLayout;
 use App\Http\Screens\Attributes\ChildAddress;
@@ -21,5 +22,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PanelComponent('components/editor/VersionList', EditorPageLayout::class)]
 final class InstructionRevisionPage extends InstructionPanelPageLayout
 {
+    use HasTextVersion;
     use HasTextVersions;
 }

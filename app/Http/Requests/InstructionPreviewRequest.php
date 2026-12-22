@@ -6,11 +6,13 @@ namespace App\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The reload of the preview: it may name the agent to show.
  */
+#[Scoped]
 final class InstructionPreviewRequest extends FormRequest
 {
     use ParsesOptionalInput;

@@ -6,11 +6,13 @@ namespace Domain\Integrations\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The words the actions of a service are searched for.
  */
+#[Scoped]
 final class ActionSearchRequest extends FormRequest
 {
     use ParsesOptionalInput;

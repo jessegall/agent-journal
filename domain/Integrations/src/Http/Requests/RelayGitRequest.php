@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Requests;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\GitService;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -14,6 +15,7 @@ use Illuminate\Support\Str;
 /**
  * One request of Git in an agent's container for a repository on GitHub: the list of its branches, or a fetch or a push.
  */
+#[Scoped]
 final class RelayGitRequest extends FormRequest
 {
     /**

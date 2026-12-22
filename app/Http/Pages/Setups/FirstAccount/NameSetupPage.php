@@ -6,6 +6,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
@@ -13,6 +14,8 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,41 +26,41 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class NameSetupPage extends SetupStepPageLayout
 {
     #[Computed]
-    public string $firstNameLabel {
-        get => __('core.pages.setups.first_account.name.first_name_label');
+    public ClosureLazy|string $firstNameLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.name.first_name_label'));
     }
 
     #[Computed]
-    public string $lastNameLabel {
-        get => __('core.pages.setups.first_account.name.last_name_label');
+    public ClosureLazy|string $lastNameLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.name.last_name_label'));
     }
 
     /**
      * The first name given before, when the user comes back to this step; none before it was given.
      *
-     * @var Option<string>
+     * @var ClosureLazy|Option<string>
      */
     #[Computed]
-    public Option $firstName {
-        get => $this->draft()->firstName;
+    public ClosureLazy|Option $firstName {
+        get => DataResolver::lazyReadOf(fn (): Option => $this->draft()->firstName);
     }
 
     /**
      * The last name given before; none before it was given.
      *
-     * @var Option<string>
+     * @var ClosureLazy|Option<string>
      */
     #[Computed]
-    public Option $lastName {
-        get => $this->draft()->lastName;
+    public ClosureLazy|Option $lastName {
+        get => DataResolver::lazyReadOf(fn (): Option => $this->draft()->lastName);
     }
 
     /**
      * Where the name is sent.
      */
     #[Computed]
-    public string $saveHref {
-        get => route('setup.name.store');
+    public ClosureLazy|string $saveHref {
+        get => Lazy::closure(fn (): string => route('setup.name.store'));
     }
 
     /**

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests;
 
 use Domain\Terminals\Http\Requests\Concerns\ParsesScreenChoice;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A choice made on the start screen or on one of its lists, sent with the linked folder's key.
  */
+#[Scoped]
 final class ChooseStartMenuRequest extends TerminalRequest
 {
     use ParsesScreenChoice;

@@ -1,12 +1,15 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { useRouterMiddleware, type RouterHandlers } from "./routerMiddleware";
+import { router } from "@inertiajs/vue3";
+import { useRouterMiddleware, type RouterHandlers, type RouterMiddleware } from "./routerMiddleware";
 
 type Listener = (event: { detail: unknown }) => unknown;
 
 const listeners = vi.hoisted(() => [] as { name: string; listener: Listener }[]);
+const inertiaVisit = vi.hoisted(() => vi.fn());
 
 vi.mock("@inertiajs/vue3", () => ({
     router: {
+        visit: inertiaVisit,
         on: (name: string, listener: Listener) => {
             const entry = { name, listener };
             listeners.push(entry);
@@ -16,7 +19,11 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
-beforeEach(() => void listeners.splice(0));
+beforeEach(() => {
+    listeners.splice(0);
+    inertiaVisit.mockReset();
+    router.visit = inertiaVisit;
+});
 
 function middlewareWith(handlers: RouterHandlers) {
     return { handlers: () => handlers };
@@ -56,4 +63,36 @@ test("taking the list off leaves no listener", () => {
     remove();
 
     expect(listeners).toHaveLength(0);
+});
+
+/** A middleware that adds its name to the header of the visit. */
+function naming(name: string): RouterMiddleware {
+    return {
+        visit: ({ href, options }, next) =>
+            next({ href, options: { ...options, headers: { by: `${options.headers?.by ?? ""}${name}` } } }),
+    };
+}
+
+test("a visit passes every middleware in the order of the list before Inertia sees it", () => {
+    useRouterMiddleware([naming("a"), {}, naming("b")]);
+
+    router.visit("/there", { replace: true });
+
+    expect(inertiaVisit).toHaveBeenCalledExactlyOnceWith("/there", { replace: true, headers: { by: "ab" } });
+});
+
+test("a middleware stops a visit by not handing it on", () => {
+    useRouterMiddleware([{ visit: () => undefined }, naming("b")]);
+
+    router.visit("/there");
+
+    expect(inertiaVisit).not.toHaveBeenCalled();
+});
+
+test("taking the list off gives Inertia its own visit back", () => {
+    useRouterMiddleware([naming("a")])();
+
+    router.visit("/there");
+
+    expect(inertiaVisit).toHaveBeenCalledExactlyOnceWith("/there");
 });

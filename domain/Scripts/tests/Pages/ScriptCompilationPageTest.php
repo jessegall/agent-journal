@@ -26,7 +26,7 @@ final class ScriptCompilationPageTest extends EngineTestCase
         $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $script->id)
-            ->where('frame.slotComponent.path', 'components/reader/ScriptReader')
+            ->where('detail.component.path', 'components/reader/ScriptReader')
             ->where('reader.title', 'Review')
             ->where('reader.meta', 'Script')
             ->where(

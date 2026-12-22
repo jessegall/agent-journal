@@ -1,5 +1,6 @@
 import { router, useForm } from "@inertiajs/vue3";
 import { computed, onUnmounted, ref, type ComputedRef } from "vue";
+import { opensPage } from "@shared/childPage";
 import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
 
 /** The chats you have open as they show now, and what closes and moves them. */
@@ -30,7 +31,7 @@ export function useChatTabs(layout: () => ChatLayoutData): ChatTabsState {
     const stops = [
         router.on("before", (event) => {
             const { visit } = event.detail;
-            const isToPage = visit.method === "get" && visit.only.length === 0 && !visit.prefetch && !visit.async;
+            const isToPage = opensPage(visit) && !visit.prefetch && !visit.async;
             const tab = isToPage ? layout().tabs.find(({ href }) => pathOf(href) === visit.url.pathname) : undefined;
 
             // Another listener may still stop the visit, such as a question about unsaved work.

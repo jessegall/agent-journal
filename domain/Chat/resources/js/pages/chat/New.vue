@@ -20,7 +20,7 @@ import NewChatLine from "./partials/NewChatLine.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<Pick<ChatNewPage, "layout" | "form">>>();
+const props = defineProps<Required<Pick<ChatNewPage, "layout" | "panel" | "form">>>();
 
 defineOptions({
     inheritAttrs: false,
@@ -64,7 +64,7 @@ function addAccount(): void {
 </script>
 
 <template>
-    <ChatPageLayout :layout="layout">
+    <ChatPageLayout :layout="layout" :panel="panel">
         <div
             class="mx-auto flex min-h-0 w-full max-w-170 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-[26vh] pb-6 max-[760px]:justify-end max-[760px]:px-2 max-[760px]:pt-2 max-[760px]:pb-2"
             data-new-chat-page

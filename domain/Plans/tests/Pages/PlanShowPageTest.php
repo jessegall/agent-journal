@@ -46,7 +46,7 @@ final class PlanShowPageTest extends EngineTestCase
             ->where('reader.facts.0', '0 of 1 tasks done')
             ->where('reader.icon', 'flag')
             ->where('reader.body', 'Release 6.')
-            ->where('frame.slotComponent.path', 'components/reader/PlanReader')
+            ->where('detail.component.path', 'components/reader/PlanReader')
             ->where('phases.phases.0.title', 'Build')
             ->where('phases.phases.0.goal', 'It runs.')
             ->where('phases.phases.0.isCurrent', true)

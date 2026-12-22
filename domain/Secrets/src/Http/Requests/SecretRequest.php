@@ -8,11 +8,13 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Requests\RecordRequest;
 use Domain\Secrets\Models\Secret;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one secret of the viewer.
  */
+#[Scoped]
 final class SecretRequest extends RecordRequest
 {
     /**

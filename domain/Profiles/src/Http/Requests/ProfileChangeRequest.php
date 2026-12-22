@@ -9,6 +9,7 @@ use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Http\Requests\Concerns\ValidatesProfileSettings;
 use Domain\Profiles\Support\ProfileGrantRegistry;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,6 +17,7 @@ use Illuminate\Validation\Rule;
  * One change made in place on a profile's page: its name, its brief, what it runs on, what it may use or its checks.
  * A new driver without a model brings that driver's first model and its usual effort.
  */
+#[Scoped]
 final class ProfileChangeRequest extends FormRequest
 {
     use ValidatesProfileSettings;

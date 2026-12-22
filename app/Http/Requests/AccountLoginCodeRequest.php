@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * A login the address names, with the code the user pasted back for it.
  */
+#[Scoped]
 final class AccountLoginCodeRequest extends AccountLoginRequest
 {
     /**

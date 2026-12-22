@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Login;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Override;
 
 /**
  * The two-step code of a sign-in: the app's six digits, or one of the saved backup codes.
  */
+#[Scoped]
 final class ConfirmSignInCodeRequest extends FormRequest
 {
     /**

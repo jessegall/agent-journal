@@ -26,8 +26,8 @@ final class ChatQuestionPageTest extends EngineTestCase
         ]);
 
         $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.component.path', 'components/panel/ChatQuestionPanel')
-            ->where('layout.panel.backHref', route('chats.questions', ['inbox' => $chat->id]))
+            ->where('panel.component.path', 'components/panel/ChatQuestionPanel')
+            ->where('panel.backHref', route('chats.questions', ['inbox' => $chat->id]))
             ->where('record.title', $question->title)
             ->has('record.state')
             ->where('question.context', 'Postgres or SQLite.')

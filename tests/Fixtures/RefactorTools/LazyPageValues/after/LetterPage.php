@@ -27,12 +27,12 @@ final class LetterPage extends PageObject
     }
 
     #[Computed]
-    public Option $sender {
-        get => $this->draft()->sender;
+    public ClosureLazy|Option $sender {
+        get => DataResolver::lazyReadOf(fn(): Option => $this->draft()->sender);
     }
 
     #[Computed]
-    public string $label {
-        get => 'Letter';
+    public ClosureLazy|string $label {
+        get => Lazy::closure(fn(): string => 'Letter');
     }
 }

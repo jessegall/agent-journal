@@ -6,6 +6,7 @@ namespace App\Http\Scopes;
 
 use App\Http\Pages\Contracts\ScopeValue;
 use App\Http\Requests\RecordRequest;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 use Override;
 
@@ -26,7 +27,7 @@ final readonly class RecordValue implements ScopeValue
      * @return string|list<string>
      */
     #[Override]
-    public function of(Request $request): string|array
+    public function of(Request $request, Container $container): string|array
     {
         $recordRequest = $this->recordRequest::createFrom($request);
         $value = $recordRequest->record()->{$this->method}();

@@ -1,4 +1,5 @@
 import type {
+    ListDetailData,
     ListSearchData,
     ListFiltersData,
     ListFrameData,
@@ -12,6 +13,8 @@ import type {
 
 /** What a test gives to build a list page's four props; each field has the name it had before the layout was split. */
 export type ListPageGiven = Partial<ListFrameData> & {
+    slotComponent?: ListDetailData["component"];
+    isListHidden?: boolean;
     items?: ListPageItemData[];
     pager?: ListPagePagerData;
     total?: number;
@@ -31,6 +34,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
     filters: ListFiltersData;
     selectedKey: string | null;
     landing: ListLandingData | null;
+    detail: ListDetailData | null;
 } {
     const items = given.items ?? [];
 
@@ -55,9 +59,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
             note: given.note ?? null,
             empty: given.empty ?? { icon: "document", title: "No rows yet", text: "Rows show here." },
             itemComponent: given.itemComponent,
-            slotComponent: given.slotComponent,
             forms: given.forms ?? [],
-            isListHidden: given.isListHidden ?? false,
             menu: given.menu ?? null,
         },
         filters: {
@@ -72,5 +74,8 @@ export function listPageLayout(given: ListPageGiven = {}): {
         },
         selectedKey: given.selectedKey ?? null,
         landing: given.landing ?? null,
+        detail: given.slotComponent
+            ? { component: given.slotComponent, isListHidden: given.isListHidden ?? false }
+            : null,
     };
 }

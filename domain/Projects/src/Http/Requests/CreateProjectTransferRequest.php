@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Requests;
 
 use Domain\Projects\Enums\TransferDirection;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * A linked machine's file list, which starts a transfer in the direction it names.
  */
+#[Scoped]
 final class CreateProjectTransferRequest extends LinkedFolderRequest
 {
     /**

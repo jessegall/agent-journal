@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Options\Option;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The address of a list page: the filter, the words searched for and the page of the list it names.
  */
+#[Scoped]
 final class ListPageRequest extends FormRequest
 {
     /**

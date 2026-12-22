@@ -15,6 +15,8 @@ use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -35,13 +37,13 @@ final class AccountSignInPage extends PageObject implements Screen
     public LiveProp|array $accountLogins;
 
     #[Computed]
-    public string $openingText {
-        get => __('agents.pages.account_sign_in.opening_text');
+    public ClosureLazy|string $openingText {
+        get => Lazy::closure(fn (): string => __('agents.pages.account_sign_in.opening_text'));
     }
 
     #[Computed]
-    public string $failedTitle {
-        get => __('agents.pages.account_sign_in.failed_title');
+    public ClosureLazy|string $failedTitle {
+        get => Lazy::closure(fn (): string => __('agents.pages.account_sign_in.failed_title'));
     }
 
     /**

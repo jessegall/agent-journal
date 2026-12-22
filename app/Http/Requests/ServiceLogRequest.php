@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Override;
 
@@ -11,6 +12,7 @@ use Override;
  * The request of the page that opens a container's log beside the Services section: the container its address names,
  * and whether it is one of the agent daemon's.
  */
+#[Scoped]
 final class ServiceLogRequest extends FormRequest
 {
     /**

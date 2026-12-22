@@ -6,11 +6,13 @@ namespace Domain\Instructions\Http\Requests;
 
 use App\Http\Requests\WrittenTextRequest;
 use Domain\Instructions\Models\UserInstruction;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one piece of instructions.
  */
+#[Scoped]
 final class InstructionRequest extends WrittenTextRequest
 {
     /**

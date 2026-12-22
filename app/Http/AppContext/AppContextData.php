@@ -87,20 +87,6 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     public OptionalProp|MenuReplyData $menuReply;
 
     /**
-     * The drivers an agent may start on; none until drivers are rebuilt as a page part.
-     *
-     * @var list<array<string, mixed>>
-     */
-    public array $drivers = [];
-
-    /**
-     * The accounts a start may use; none until accounts are rebuilt as a page part.
-     *
-     * @var list<array<string, mixed>>
-     */
-    public array $startAccounts = [];
-
-    /**
      * The context as the props every page shares, each property a top-level prop of its own.
      *
      * @param  RenderContext  $context

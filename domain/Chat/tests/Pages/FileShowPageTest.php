@@ -31,7 +31,7 @@ final class FileShowPageTest extends EngineTestCase
         $this->get(route('files.show', $notes->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('files/Index')
             ->where('selectedKey', $notes->id)
-            ->where('frame.slotComponent.path', 'components/reader/FileReader')
+            ->where('detail.component.path', 'components/reader/FileReader')
             ->where('results.items.0.key', $notes->id)
             ->where('reader.title', 'notes.md')
             ->where('reader.icon', 'file')

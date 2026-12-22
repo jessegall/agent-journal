@@ -6,11 +6,13 @@ namespace Domain\Projects\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Projects\Models\Project;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one project.
  */
+#[Scoped]
 final class ProjectRequest extends RecordRequest
 {
     /**

@@ -28,7 +28,7 @@ final class MemoryShowPageTest extends EngineTestCase
         $this->get("/memories/{$memory->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $memory->id)
-            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('detail.component.path', 'components/reader/RecordReader')
             ->where('reader.title', $memory->text)
             ->where('reader.meta', __('memory.from_memory.with_meta', ['number' => $memory->number]))
             ->where('reader.fields.0.value', MemoryStatus::Active->label())

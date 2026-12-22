@@ -6,11 +6,13 @@ namespace Domain\Chat\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The address of the page that starts a chat: the project it was opened for, and whether it waits on a chat started elsewhere.
  */
+#[Scoped]
 final class NewChatRequest extends FormRequest
 {
     use ParsesOptionalInput;

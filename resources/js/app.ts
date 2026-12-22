@@ -3,7 +3,7 @@ import type { DefineComponent } from "vue";
 import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@shared/echo";
 import { resolvePage } from "@/framework/pages";
-import { KeptPropsMiddleware } from "@/framework/keptProps";
+import { ChildPageMiddleware } from "@/framework/childPage";
 import { MissingReloadMiddleware } from "@/framework/missingPages";
 import { OpenDialogMiddleware } from "@/framework/openDialog";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
@@ -38,7 +38,7 @@ const developmentMiddleware = import.meta.env.DEV ? [new RequestBurstMiddleware(
 
 // Everything that changes how Inertia's router works, each a small class of its own.
 useRouterMiddleware([
-    new KeptPropsMiddleware(() => journalEcho().connectionStatus() === "connected"),
+    new ChildPageMiddleware(() => journalEcho().connectionStatus() === "connected"),
     new OpenDialogMiddleware(),
     new MissingReloadMiddleware(),
     new MaintenanceWaitMiddleware(),

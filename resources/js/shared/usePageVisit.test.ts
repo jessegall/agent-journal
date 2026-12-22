@@ -3,7 +3,15 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 
-type Visit = { id: string; only: string[]; method: string; preserveState: boolean; prefetch: boolean };
+type Visit = {
+    id: string;
+    only: string[];
+    except: string[];
+    reset: string[];
+    method: string;
+    preserveState: boolean;
+    prefetch: boolean;
+};
 type Listener = (event: { detail: { visit: Visit } }) => void;
 
 const listeners: Record<string, Listener> = {};
@@ -37,7 +45,16 @@ function mountedVisit() {
 }
 
 function tell(name: "start" | "finish", given: Partial<Visit> = {}): void {
-    const visit = { id: "page", only: [], method: "get", preserveState: false, prefetch: false, ...given };
+    const visit = {
+        id: "page",
+        only: [],
+        except: [],
+        reset: [],
+        method: "get",
+        preserveState: false,
+        prefetch: false,
+        ...given,
+    };
 
     listeners[name]!({ detail: { visit } });
 }

@@ -34,7 +34,7 @@ final class QuestionsChatPageTest extends EngineTestCase
         $this->get(
             route('chats.questions', ['inbox' => $chat->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', ChildScreen::of(QuestionsChatPage::class)->key)
+            ->where('panel.openKey', ChildScreen::of(QuestionsChatPage::class)->key)
             ->has('items', 1)
             ->where('items.0.key', $question->id)
             ->where('items.0.href', route('chats.questions.show', ['inbox' => $chat->id, 'record' => $question->id]))

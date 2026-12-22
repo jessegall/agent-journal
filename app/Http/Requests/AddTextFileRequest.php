@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
 use Override;
 
 /**
  * Brings a picture or file for a written text.
  */
+#[Scoped]
 final class AddTextFileRequest extends TextFileRequest
 {
     /**

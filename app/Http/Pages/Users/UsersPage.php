@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Pages\Users;
 
 use App\Http\Attributes\DataResolver;
-use App\Http\Screens\Attributes\Route;
 use App\Http\Data\UsersData;
 use App\Http\Middleware\OwnerGuard;
 use App\Http\Pages\PageObject;
+use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,8 +27,8 @@ final class UsersPage extends PageObject implements Screen
     public ClosureLazy|UsersData $users;
 
     #[Computed]
-    public string $title {
-        get => $this->title();
+    public ClosureLazy|string $title {
+        get => Lazy::closure(fn (): string => $this->title());
     }
 
     #[Override]

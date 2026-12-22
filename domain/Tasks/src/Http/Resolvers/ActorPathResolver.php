@@ -24,7 +24,7 @@ final readonly class ActorPathResolver
      */
     public function resolve(): array
     {
-        $actorId = new RouteValue('actor')->of($this->request);
+        $actorId = new RouteValue('actor')->in($this->request);
 
         foreach ($this->agents->findMany(AgentFilters::forActors($actorId)) as $agent) {
             return [

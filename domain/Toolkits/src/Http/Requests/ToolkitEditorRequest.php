@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Http\Requests;
 
 use Domain\Toolkits\Data\EntryReferenceData;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * What the dialog of a toolkit takes: what is filled in so far.
  */
+#[Scoped]
 final class ToolkitEditorRequest extends FormRequest
 {
     /**

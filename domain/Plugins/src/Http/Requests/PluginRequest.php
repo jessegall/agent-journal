@@ -7,12 +7,14 @@ namespace Domain\Plugins\Http\Requests;
 use App\Http\Requests\RecordRequest;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The request of a page or an action about one plugin, or about one of its releases.
  */
+#[Scoped]
 final class PluginRequest extends RecordRequest
 {
     /**

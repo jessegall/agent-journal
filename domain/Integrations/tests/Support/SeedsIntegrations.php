@@ -148,10 +148,12 @@ trait SeedsIntegrations
             'api.github.com/user/repos*' => Http::response([
                 [
                     'full_name' => self::READABLE_REPOSITORY,
+                    'private' => false,
                     'updated_at' => '2026-12-01T10:00:00Z',
                 ],
                 [
                     'full_name' => 'octo-test/notes',
+                    'private' => true,
                     'updated_at' => '2026-11-20T08:30:00Z',
                 ],
             ]),

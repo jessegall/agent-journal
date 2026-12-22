@@ -6,14 +6,17 @@ namespace App\Http\Attributes;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\Contracts\ScrollMetadataProvider;
+use App\Http\Live\LateLiveValue;
 use App\Http\Live\LiveGroup;
 use App\Http\Live\ViewerChannel;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use Attribute;
 use Closure;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Guard;
 use Inertia\AlwaysProp;
@@ -39,10 +42,9 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 final readonly class DataResolver implements InjectsPropertyValue
 {
     /**
-     * The prop types a property may be declared with; each defers the read until Inertia needs it.
+     * Inertia's prop types a property may be declared with; each defers the read until Inertia needs it.
      */
     private const array PROPERTY_TYPES = [
-        ClosureLazy::class,
         OptionalProp::class,
         DeferProp::class,
         OnceProp::class,
@@ -125,6 +127,23 @@ final readonly class DataResolver implements InjectsPropertyValue
     }
 
     /**
+     * A prop reloaded whenever one of its event groups changes, which are worked out only when it is sent, as they depend on
+     * what it shows.
+     *
+     * @param  Closure  $read
+     * @param  Closure(): list<class-string>  $reloadSignals
+     * @return LiveProp
+     */
+    public static function liveReadOfLate(Closure $read, Closure $reloadSignals): LiveProp
+    {
+        return new LateLiveValue(
+            static fn (): mixed => Option::plainValueOf($read()),
+            static fn (): array => array_map(self::broadcastNameOf(...), $reloadSignals()),
+            self::viewerChannel(),
+        );
+    }
+
+    /**
      * A prop about one record that reads its value with the closure and is reloaded whenever one of the event groups
      * changes, a group placed in records only when it changes in this one; received on the viewer's channel.
      *
@@ -180,12 +199,19 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     private static function liveReadOfEvents(Closure $read, array $events, int|null $pauseMilliseconds): LiveProp
     {
-        $guard = Container::getInstance()->make(Guard::class);
-        $channel = ViewerChannel::of((string) $guard->id());
-
         $value = static fn (): mixed => Option::plainValueOf($read());
 
-        return new LiveProp($value, $events, $channel, $pauseMilliseconds);
+        return new LiveProp($value, $events, self::viewerChannel(), $pauseMilliseconds);
+    }
+
+    /**
+     * The channel on which the changes the viewer may see are broadcast.
+     */
+    private static function viewerChannel(): PrivateChannel
+    {
+        $guard = Container::getInstance()->make(Guard::class);
+
+        return ViewerChannel::of((string) $guard->id());
     }
 
     /**
@@ -257,6 +283,11 @@ final readonly class DataResolver implements InjectsPropertyValue
             if ($property->type->type->acceptsType($type)) {
                 return Option::fromValue($type);
             }
+        }
+
+        // Spatie keeps its own lazy type apart from the other types of the property, wherever it stands among them.
+        if ($property->type->lazyType === ClosureLazy::class) {
+            return new Some(ClosureLazy::class);
         }
 
         return new None();

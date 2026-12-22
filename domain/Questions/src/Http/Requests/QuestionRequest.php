@@ -6,11 +6,13 @@ namespace Domain\Questions\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Questions\Models\Question;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one question.
  */
+#[Scoped]
 final class QuestionRequest extends RecordRequest
 {
     /**

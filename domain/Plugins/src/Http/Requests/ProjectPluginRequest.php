@@ -12,12 +12,14 @@ use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The request of a page or an action about a plugin on one project.
  */
+#[Scoped]
 final class ProjectPluginRequest extends RecordRequest
 {
     /**

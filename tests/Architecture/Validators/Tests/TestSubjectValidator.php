@@ -16,6 +16,7 @@ use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\Attributes\EveryPageTest;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\Attributes\WalkerTest;
 use Tests\Support\EngineTestCase;
@@ -125,7 +126,8 @@ final readonly class TestSubjectValidator extends CodeValidator
     public function message(): string
     {
         return 'Name exactly one subject on each test class with a test attribute (#[ScriptTest(<path>)] for a shell '
-            .'script, #[WalkerTest] for the menu walker), and merge test classes that name the same subject.';
+            .'script, #[WalkerTest] for the menu walker, #[EveryPageTest] for one over every page), '
+            .'and merge test classes that name the same subject.';
     }
 
     /**
@@ -135,7 +137,7 @@ final readonly class TestSubjectValidator extends CodeValidator
      */
     private static function subjectAttributes(): array
     {
-        return [...TestedSubjectsValidator::testAttributes(), ScriptTest::class, WalkerTest::class];
+        return [...TestedSubjectsValidator::testAttributes(), ScriptTest::class, WalkerTest::class, EveryPageTest::class];
     }
 
     /**

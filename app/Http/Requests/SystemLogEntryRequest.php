@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\SystemLog\Models\SystemLogEntry;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of the page about one entry of the system log.
  */
+#[Scoped]
 final class SystemLogEntryRequest extends RecordRequest
 {
     /**

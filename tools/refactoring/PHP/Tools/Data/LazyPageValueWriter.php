@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Data;
 
+use App\Http\Attributes\DataResolver;
 use Override;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -77,25 +78,28 @@ final class LazyPageValueWriter extends RefactorTool
             'returnType' => $property->type,
         ]);
 
-        $file->replace($hook->body, new StaticCall(new Name('Lazy'), 'closure', [new Arg($closure)]));
+        $isOption = in_array('Option', EagerPageValueReader::membersOf($property->type), true);
+
+        // What an Option holds is sent, or null for none, which only the journal's own closure does.
+        $lazyRead = $isOption
+            ? new StaticCall(new Name('DataResolver'), 'lazyReadOf', [new Arg($closure)])
+            : new StaticCall(new Name('Lazy'), 'closure', [new Arg($closure)]);
+
+        $file->replace($hook->body, $lazyRead);
 
         $file->replace($property->type, new UnionType([new Name('ClosureLazy'), ...$types]));
 
-        $file->importAll([Lazy::class, ClosureLazy::class]);
+        $file->importAll([$isOption ? DataResolver::class : Lazy::class, ClosureLazy::class]);
     }
 
     /**
-     * The names the property's type is made of; none for an Option, which a page only unwraps when it is no lazy.
+     * The names the property's type is made of; none for an untyped one.
      *
      * @param  Property  $property
      * @return array<Identifier|IntersectionType|Name>
      */
     private static function typesOf(Property $property): array
     {
-        if (in_array('Option', EagerPageValueReader::membersOf($property->type), true)) {
-            return [];
-        }
-
         return match (true) {
             $property->type instanceof UnionType => $property->type->types,
             $property->type instanceof Name, $property->type instanceof Identifier => [$property->type],
@@ -121,7 +125,7 @@ final class LazyPageValueWriter extends RefactorTool
             {
                 return [
                     new ToolFixtureCase(
-                        'an object and a missing value of a get hook become lazy; a text, an Option and a resolved value are left',
+                        'an object, a missing value, a text and an Option of a get hook become lazy; a resolved value is left',
                         new LazyPageValueWriter(),
                         ['tests/Fixtures/RefactorTools/LazyPageValues/LetterPage.php'],
                     ),

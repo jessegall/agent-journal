@@ -37,23 +37,23 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AccountsSetupPage extends SetupStepPageLayout
 {
     #[Computed]
-    public string $skipLabel {
-        get => __('agents.pages.setups.accounts.skip_label');
+    public ClosureLazy|string $skipLabel {
+        get => Lazy::closure(fn (): string => __('agents.pages.setups.accounts.skip_label'));
     }
 
     #[Computed]
-    public string $connectedState {
-        get => __('agents.pages.setups.accounts.connected_state');
+    public ClosureLazy|string $connectedState {
+        get => Lazy::closure(fn (): string => __('agents.pages.setups.accounts.connected_state'));
     }
 
     #[Computed]
-    public string $anotherLabel {
-        get => __('agents.pages.setups.accounts.another_label');
+    public ClosureLazy|string $anotherLabel {
+        get => Lazy::closure(fn (): string => __('agents.pages.setups.accounts.another_label'));
     }
 
     #[Computed]
-    public string $continueLabel {
-        get => __('agents.pages.setups.accounts.continue_label');
+    public ClosureLazy|string $continueLabel {
+        get => Lazy::closure(fn (): string => __('agents.pages.setups.accounts.continue_label'));
     }
 
     /**
@@ -102,8 +102,8 @@ final class AccountsSetupPage extends SetupStepPageLayout
      * Where Skip for now and Continue go: the setup's last step.
      */
     #[Computed]
-    public string $nextHref {
-        get => $this->stageAfter();
+    public ClosureLazy|string $nextHref {
+        get => Lazy::closure(fn (): string => $this->stageAfter());
     }
 
     /**

@@ -6,11 +6,13 @@ namespace Domain\Toolkits\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Toolkits\Models\ToolkitImage;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one image.
  */
+#[Scoped]
 final class ToolkitImageRequest extends RecordRequest
 {
     /**

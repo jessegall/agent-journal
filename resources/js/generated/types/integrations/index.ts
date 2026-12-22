@@ -1,5 +1,5 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, BreadcrumbData, SetupStepLayoutData, NextStepData, SetupHeaderData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
-import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, PagePanelData, BreadcrumbData, SetupStepLayoutData, NextStepData, SetupHeaderData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderLineData } from '../core';
+import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type AccountTokenDialog = {
 tokenForm?: IntegrationTokenFormData,
@@ -71,6 +71,8 @@ integrations?: ChatIntegrationsData,
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout?: ChatLayoutData,
+panel?: PagePanelData,
+openPanel?: ChatPanelData | null,
 agentBar?: ChatAgentBarData,
 agentStarts?: AgentStartsData | null,
 entries?: ChatEntryListData,
@@ -82,8 +84,8 @@ agentText: ChatAgentTextData | null,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
 conversation?: ChatConversationData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type CloneAttempt = {
 readonly containerName: string,
@@ -164,8 +166,8 @@ isConnected?: boolean,
 nextStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type GithubConnectingDialog = {
 progress?: CloneProgressData,
@@ -187,8 +189,8 @@ nextStep?: NextStepData,
 retryStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type GithubProjectDialog = {
 commandHref: string,
@@ -222,8 +224,8 @@ failure: string | null,
 previewStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type GithubRepositoryData = {
 readonly fullName: string,
@@ -244,21 +246,21 @@ closeValues: Record<string, string>,
 export type GithubRepositoryPreviewSetupPage = {
 preview?: RepositoryPreviewData,
 branchPicker?: BranchPickerData,
-confirmHref: string,
+confirmHref?: string,
 connectingStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type GithubSetupPage = {
-commandHref: string,
+commandHref?: string,
 commandStep?: NextStepData,
 tokenStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type GithubStepDialog = {
 layout?: SetupStepLayoutData,
@@ -284,12 +286,12 @@ closeValues: Record<string, string>,
 };
 export type GithubTokenSetupPage = {
 token?: GithubTokenData,
-connectHref: string,
+connectHref?: string,
 repositoriesStep?: NextStepData,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type GivenClientData = {
 readonly name: string,
@@ -435,9 +437,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type IntegrationChangeReaderData = {
 readonly title: string,
@@ -507,9 +510,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type IntegrationListType = 'issues' | 'repositories' | 'items';
 export type IntegrationManifestData = {
@@ -547,9 +551,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type IntegrationSignInData = {
 readonly format: IntegrationFormat,
@@ -584,9 +589,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type IntegrationsPageLayout = {
 results?: ListResultsData,
@@ -595,9 +601,10 @@ landing?: ListLandingData | null,
 filters?: ListFiltersData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+detail?: ListDetailData | null,
+selectedKey?: string | null,
+breadcrumbs?: BreadcrumbData[],
+hasTopBar?: boolean,
 };
 export type ManifestDiagnostic = {
 readonly file: string,

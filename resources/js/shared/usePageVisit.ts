@@ -1,5 +1,6 @@
 import { router } from "@inertiajs/vue3";
 import type { PendingVisit } from "@inertiajs/core";
+import { opensPage } from "./childPage";
 import { computed, onUnmounted, shallowRef, type Ref } from "vue";
 
 /**
@@ -10,7 +11,7 @@ function usePageVisitUnderWay(): Ref<PendingVisit | null> {
     const underWay = shallowRef<PendingVisit | null>(null);
 
     const stopStart = router.on("start", ({ detail: { visit } }) => {
-        const isToPage = visit.only.length === 0 && visit.method === "get" && !visit.prefetch;
+        const isToPage = opensPage(visit) && !visit.prefetch;
 
         if (isToPage && visit.preserveState === false) underWay.value = visit;
     });

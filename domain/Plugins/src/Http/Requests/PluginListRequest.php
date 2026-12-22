@@ -6,11 +6,13 @@ namespace Domain\Plugins\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The visit of the page that reads a list of plugins, with the address of the list.
  */
+#[Scoped]
 final class PluginListRequest extends FormRequest
 {
     use ParsesOptionalInput;

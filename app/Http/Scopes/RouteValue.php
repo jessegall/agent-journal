@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Scopes;
 
 use App\Http\Pages\Contracts\ScopeValue;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 use Override;
 
@@ -19,7 +20,15 @@ final readonly class RouteValue implements ScopeValue
      * The parameter's value in the request's route.
      */
     #[Override]
-    public function of(Request $request): string
+    public function of(Request $request, Container $container): string
+    {
+        return $this->in($request);
+    }
+
+    /**
+     * The route value as the address of the request has it.
+     */
+    public function in(Request $request): string
     {
         return (string) $request->route($this->parameter);
     }

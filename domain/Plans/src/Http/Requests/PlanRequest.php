@@ -6,11 +6,13 @@ namespace Domain\Plans\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Plans\Models\Plan;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The request of a page about one plan.
  */
+#[Scoped]
 final class PlanRequest extends RecordRequest
 {
     /**

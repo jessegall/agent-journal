@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Requests;
 
 use App\Http\Requests\Concerns\HasNextStep;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The folder of the user's machine the folder picker chose for the new project, and where the form goes on to.
  */
+#[Scoped]
 final class ConnectFolderRequest extends FormRequest
 {
     use HasNextStep;

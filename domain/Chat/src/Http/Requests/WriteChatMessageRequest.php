@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -14,6 +15,7 @@ use Override;
 /**
  * A message written in a chat.
  */
+#[Scoped]
 final class WriteChatMessageRequest extends FormRequest
 {
     use ParsesOptionalInput;

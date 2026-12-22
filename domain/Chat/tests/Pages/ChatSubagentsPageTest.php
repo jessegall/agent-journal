@@ -30,7 +30,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $this->get(
             route('chats.subagents', ['inbox' => $chat->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
+            ->where('panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
             ->has('items.items', 0)
             ->has('items.pager'));
     }

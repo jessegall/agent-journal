@@ -18,6 +18,8 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -34,8 +36,8 @@ final class DoneSetupPage extends SetupStepPageLayout
      * Where Connect a project goes: the first stage of the welcome setup, or home while it is not offered.
      */
     #[Computed]
-    public string $nextHref {
-        get => $this->welcomeHref();
+    public ClosureLazy|string $nextHref {
+        get => Lazy::closure(fn (): string => $this->welcomeHref());
     }
 
     /**

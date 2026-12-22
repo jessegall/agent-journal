@@ -10,12 +10,14 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A request about a subagent open in the panel beside its chat.
  */
+#[Scoped]
 final class ChatSubagentRequest extends RecordRequest
 {
     use ReadsFileEditKeys;

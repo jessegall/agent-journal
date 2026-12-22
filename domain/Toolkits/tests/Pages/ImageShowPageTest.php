@@ -56,7 +56,7 @@ final class ImageShowPageTest extends EngineTestCase
         $this->get(route('toolkits.images.show', $image->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $image->id)
-            ->where('frame.slotComponent.path', 'components/image/ImageEditor')
+            ->where('detail.component.path', 'components/image/ImageEditor')
             ->where('results.items.0.label', 'Web tools')
             ->where('image.name', 'Web tools')
             ->where('image.state.label', __('toolkits.image_states.not_built'))

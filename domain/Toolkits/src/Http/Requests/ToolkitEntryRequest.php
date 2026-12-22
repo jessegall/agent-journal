@@ -6,11 +6,13 @@ namespace Domain\Toolkits\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
  * The catalogue entry a page is about.
  */
+#[Scoped]
 final class ToolkitEntryRequest extends RecordRequest
 {
     #[Override]

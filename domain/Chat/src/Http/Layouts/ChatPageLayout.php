@@ -6,7 +6,6 @@ namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Shell\Events\ProcessEvent;
@@ -16,7 +15,6 @@ use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Pages\PageObject;
-use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
@@ -47,6 +45,8 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
@@ -103,11 +103,10 @@ abstract class ChatPageLayout extends PageObject implements Screen
      * @var LiveProp|list<ChatPinData>
      */
     #[Computed]
-    #[KeptValue('inbox')]
     #[DataCollectionOf(ChatPinData::class)]
     #[TypeScriptType('list<'.ChatPinData::class.'>')]
     public LiveProp|array $pins {
-        get => DataResolver::liveReadOf($this->pinsResolver->resolve(...), [
+        get => DataResolver::liveReadOfLate($this->pinsResolver->resolve(...), fn (): array => [
             ChatPinEvent::class,
             MessageContentEvent::class,
             ...$this->recordCards->eventGroupsOf($this->pinsResolver->pinnedRecords()),
@@ -115,12 +114,30 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * What the page shows around the conversation: its tabs, the composer's texts and the panels, reloaded when a
+     * What the page shows around the conversation: its tabs and the composer's texts, reloaded when a
      * message in any of the viewer's chats is written or read, or a chat gets another name.
      */
     #[Computed]
     public LiveProp|ChatLayoutData $layout {
         get => DataResolver::liveReadOf($this->layoutOf(...), self::LAYOUT_EVENTS);
+    }
+
+    /**
+     * The panel beside the conversation, with the child pages of the chat as its tabs, the open one named.
+     */
+    #[Computed]
+    public ClosureLazy|PagePanelData $panel {
+        get => Lazy::closure(fn (): PagePanelData => $this->panelOf($this->chatRequest->recordId()));
+    }
+
+    /**
+     * What the open panel keeps its choices under and shows while it is empty; none while no panel is open.
+     *
+     * @var ClosureLazy|Option<ChatPanelData>
+     */
+    #[Computed]
+    public ClosureLazy|Option $openPanel {
+        get => DataResolver::lazyReadOf(fn (): Option => $this->openPanelPage()->map(ChatPanelData::ofPage(...)));
     }
 
     /**
@@ -176,30 +193,14 @@ abstract class ChatPageLayout extends PageObject implements Screen
             ->currentKey($inbox->id)
             ->tabsLabel(__('chat.layout_of.tabs_label'))
             ->listHref($listHref)
-            ->panel($this->panelOf($inbox->id))
             ->contextMenu(MenuReferenceData::to(ChatMenu::class, $inbox->id))
             ->menuSubject(__('chat.toolbar.menu_subject'))
-            ->openPanel($this->openPanel())
             ->inputLabel(__('chat.layout_of.input_label'))
             ->outputLabel(__('chat.layout_of.output_label'))
             ->noOutputText(__('chat.layout_of.no_output_text'))
             ->offlineNotice($offlineNotice)
             ->offlineCommand($offlineNotice->map(static fn (): string => self::offlineCommandOf($inbox)))
             ->build();
-    }
-
-    /**
-     * What the open panel keeps its choices under and shows while it is empty; none while no panel is open.
-     *
-     * @return Option<ChatPanelData>
-     */
-    private function openPanel(): Option
-    {
-        foreach ($this->openPanelPage() as $page) {
-            return Some::create(ChatPanelData::ofPage($page));
-        }
-
-        return None::create();
     }
 
     /**

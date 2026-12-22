@@ -17,6 +17,8 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -33,26 +35,26 @@ final class JoinPage extends SetupStepPageLayout
     public JoinLink $links;
 
     #[Computed]
-    public string $passwordLabel {
-        get => __('core.pages.setups.first_account.password.password_label');
+    public ClosureLazy|string $passwordLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.password.password_label'));
     }
 
     #[Computed]
-    public string $passwordHint {
-        get => __('core.pages.setups.first_account.password.password_hint');
+    public ClosureLazy|string $passwordHint {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.password.password_hint'));
     }
 
     #[Computed]
-    public string $creatingLabel {
-        get => __('core.pages.join.joining_label');
+    public ClosureLazy|string $creatingLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.join.joining_label'));
     }
 
     /**
      * Where the password is sent to join.
      */
     #[Computed]
-    public string $createHref {
-        get => $this->links->sendsTo($this->user());
+    public ClosureLazy|string $createHref {
+        get => Lazy::closure(fn (): string => $this->links->sendsTo($this->user()));
     }
 
     /**

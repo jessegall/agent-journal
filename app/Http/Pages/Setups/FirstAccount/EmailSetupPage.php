@@ -6,6 +6,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
@@ -13,6 +14,8 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,26 +26,26 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class EmailSetupPage extends SetupStepPageLayout
 {
     #[Computed]
-    public string $emailLabel {
-        get => __('core.pages.setups.first_account.email.email_label');
+    public ClosureLazy|string $emailLabel {
+        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.email.email_label'));
     }
 
     /**
      * The email given before, when the user comes back to this step; none before it was given.
      *
-     * @var Option<string>
+     * @var ClosureLazy|Option<string>
      */
     #[Computed]
-    public Option $email {
-        get => $this->draft()->email;
+    public ClosureLazy|Option $email {
+        get => DataResolver::lazyReadOf(fn (): Option => $this->draft()->email);
     }
 
     /**
      * Where the email is sent.
      */
     #[Computed]
-    public string $saveHref {
-        get => route('setup.email.store');
+    public ClosureLazy|string $saveHref {
+        get => Lazy::closure(fn (): string => route('setup.email.store'));
     }
 
     /**

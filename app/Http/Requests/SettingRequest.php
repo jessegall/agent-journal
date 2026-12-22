@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The request that changes one setting, named by its key in the address, to the value it sends.
  */
+#[Scoped]
 final class SettingRequest extends FormRequest
 {
     /**

@@ -15,7 +15,7 @@ import type { ChatShowPage } from "@generated/types/chat";
 // ----------[ Setup ]----------
 
 const props = defineProps<
-    Required<Pick<ChatShowPage, "layout" | "conversation" | "entries">> &
+    Required<Pick<ChatShowPage, "layout" | "panel" | "openPanel" | "conversation" | "entries">> &
         Partial<
             Pick<
                 ChatShowPage,
@@ -44,7 +44,10 @@ const isStartAlone = ref(false);
 
 // ----------[ Composables ]----------
 
-const { openArrival, allowOpening } = useArrivalPanel(() => props.layout);
+const { openArrival, allowOpening } = useArrivalPanel(
+    () => props.layout.currentKey,
+    () => props.panel,
+);
 
 // ----------[ Methods ]----------
 
@@ -54,7 +57,7 @@ function followStartShow(isAlone: boolean): void {
 </script>
 
 <template>
-    <ChatPageLayout :layout="layout" :is-alone="isStartAlone">
+    <ChatPageLayout :layout="layout" :panel="panel" :is-alone="isStartAlone">
         <template #pins>
             <ChatPins :pins="pins ?? []" :chat-key="conversation.key" @emptied="conversationView?.focusMessageBox()" />
         </template>
@@ -75,12 +78,12 @@ function followStartShow(isAlone: boolean): void {
             @send="allowOpening"
             @start-show="followStartShow"
         />
-        <template v-if="layout.panel.component" #panel>
+        <template v-if="panel.component" #panel>
             <component
-                :is="pageComponent(layout.panel.component)"
-                :key="layout.openPanel?.key"
+                :is="pageComponent(panel.component)"
+                :key="openPanel?.key"
                 v-bind="$attrs"
-                :panel="layout.openPanel"
+                :panel="openPanel"
                 :layout="layout"
             />
         </template>

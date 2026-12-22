@@ -40,6 +40,7 @@ use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Response;
@@ -64,6 +65,13 @@ abstract class EngineTestCase extends TestCase
     private EventFake $events;
 
     /**
+     * The form requests made for the request a test sent last.
+     *
+     * @var list<class-string<FormRequest>>
+     */
+    private array $madeRequests = [];
+
+    /**
      * Every test runs with exception handling off, so the real error shows; a test that asserts a handled answer turns
      * it on itself.
      */
@@ -74,6 +82,8 @@ abstract class EngineTestCase extends TestCase
 
         $this->withoutExceptionHandling();
         $this->withoutVite();
+
+        $this->forgetFormRequestsWithEachRequest();
 
         // A served request draws lots to trim its log, which would add a query to one page and not to the next.
         Lottery::alwaysLose();
@@ -96,6 +106,24 @@ abstract class EngineTestCase extends TestCase
         $app->make(Kernel::class)->bootstrap();
 
         return $app;
+    }
+
+    /**
+     * Has every request a test sends make its form requests anew, as the server shares them only within one request.
+     */
+    private function forgetFormRequestsWithEachRequest(): void
+    {
+        $this->app->resolving(FormRequest::class, function (FormRequest $request): void {
+            $this->madeRequests[] = $request::class;
+        });
+
+        $this->app->rebinding('request', function (Application $app): void {
+            foreach ($this->madeRequests as $made) {
+                $app->forgetInstance($made);
+            }
+
+            $this->madeRequests = [];
+        });
     }
 
     /**

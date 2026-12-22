@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Autofill\Http\Requests;
 
 use Domain\Autofill\Data\CreateDraftData;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A creation dialog's sentence for an agent to draft from, with the dialog's name and fields.
  */
+#[Scoped]
 final class CreateDraftRequest extends FormRequest
 {
     /**

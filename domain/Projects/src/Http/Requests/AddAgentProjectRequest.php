@@ -6,12 +6,14 @@ namespace Domain\Projects\Http\Requests;
 
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * The request to give an agent a project, in the project's own folder or a separate copy.
  */
+#[Scoped]
 final class AddAgentProjectRequest extends FormRequest
 {
     /**

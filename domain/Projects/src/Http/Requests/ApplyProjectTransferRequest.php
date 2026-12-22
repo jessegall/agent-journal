@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Requests;
 
 use App\Engine\Options\Option;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
 
 /**
  * The files a linked machine sends for a transfer: the digest of the list the owner looked at, the chosen paths one a
  * line, and an archive of those that still exist on the machine.
  */
+#[Scoped]
 final class ApplyProjectTransferRequest extends LinkedFolderRequest
 {
     /**

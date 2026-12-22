@@ -30,8 +30,8 @@ final class ChatTaskPageTest extends EngineTestCase
 
         $this->get($uri)
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('layout.panel.openKey', ChildScreen::of(ChatTaskPage::class)->key)
-                ->where('layout.panel.backHref', route('chats.tasks', ['inbox' => $chatId]))
+                ->where('panel.openKey', ChildScreen::of(ChatTaskPage::class)->key)
+                ->where('panel.backHref', route('chats.tasks', ['inbox' => $chatId]))
                 ->has('record.title')
                 ->has('record.state')
                 ->has('record.menu.groups.0.items')
@@ -43,7 +43,7 @@ final class ChatTaskPageTest extends EngineTestCase
         [$chatId] = $this->dockedChat();
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))
-            ->assertInertia(fn (AssertableInertia $page) => $page->missing('layout.panel.backHref'));
+            ->assertInertia(fn (AssertableInertia $page) => $page->missing('panel.backHref'));
     }
 
     public function test_a_task_that_does_not_exist_opens_the_chat_alone(): void

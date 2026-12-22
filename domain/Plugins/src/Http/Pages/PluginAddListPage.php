@@ -43,11 +43,11 @@ final class PluginAddListPage extends PluginAddPageLayout
     /**
      * The address of the list that is read; none until one is given.
      *
-     * @var Option<string>
+     * @var ClosureLazy|Option<string>
      */
     #[Computed]
-    public Option $address {
-        get => $this->request->address();
+    public ClosureLazy|Option $address {
+        get => DataResolver::lazyReadOf(fn (): Option => $this->request->address());
     }
 
     /**

@@ -13,7 +13,6 @@ const page = reactive({
             isDevelopment: false,
         },
         viewer: { type: "guest", canShare: false },
-        drivers: [],
     },
 });
 

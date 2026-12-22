@@ -6,6 +6,9 @@
   in `App\CoreClasses`. The journal renders it, no controller does. The Vue file draws its typed values.
 - Every text, action, empty state and configuration of a layout comes from the server. A layout and a page hold no words of
   their own; a component may look one up by its key.
+- Every property of a page, a layout and the app context is in a closure, a plain text or number too: `ClosureLazy|T`, or an Inertia type
+  given a closure. A value outside one is worked out on every `router.reload`, also when it is not sent. What a property holds may be plain.
+  Building a page asks the database nothing: a live value whose events depend on what it shows gives them late, `DataResolver::liveReadOfLate`.
 - A value is a property with its resolver, `#[DataResolver(TaskReader::class)]`: `ClosureLazy|T` is sent with the page, `OptionalProp|T` only
   when asked for, `DeferProp|T` after the page shows, and `LiveProp|T` is read again after the events it names, such as
   `reloadSignals: [TaskEvent::class]`.
@@ -13,9 +16,12 @@
   one record has a resolver that implements `PlacedResolver`, and is then read again only when such a group changes in that record.
 - A record names the event groups that change what it shows with `#[ReloadSignal(TaskEvent::class)]` on its model, for its list,
   its reader and its card.
-- A value that is the same on every page of a layout is marked `#[KeptValue]`, or `#[KeptValue('inbox')]` when it depends on a route value.
-  A page opened from another one then sends only what it adds.
+- A page opened from another one sends only what it adds: the live values of the classes they share stay, while the part of the
+  address those classes have is the same. So a value that says which page or tab is open is lazy, `ClosureLazy|T`, never live: a lazy one
+  comes with every page, and a reload that does not name it never reads it.
 - The record in an address is read through a request of its own on `RecordRequest`. A page never reads the route itself.
+- Every form request that can be made carries `#[Scoped]`, so it is made, checked and its record looked up once for a request, however
+  many classes ask for it.
 - The steps above a page in its path come from `stepsAbove()`. No page draws a path or a way back of its own.
 
 ## Layouts

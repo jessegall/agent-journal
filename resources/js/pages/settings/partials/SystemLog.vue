@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { router, usePage } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import DataTable from "@components/display/DataTable.vue";
 import type { DataTableColumn } from "@components/display/DataTableCells.vue";
@@ -7,6 +7,7 @@ import SearchField from "@components/form/SearchField.vue";
 import FilterMenu from "@components/list/FilterMenu.vue";
 import QuietLine from "@components/list/QuietLine.vue";
 import SystemLogCell from "./SystemLogCell.vue";
+import { addressOf } from "@shared/usePageVisit";
 import type { SystemLogData, SystemLogItemData } from "@/generated/types/core";
 
 /**
@@ -30,7 +31,14 @@ const SEARCH_DELAY = 300;
 
 const words = ref(props.systemLog.filters.search?.words ?? "");
 
+// ----------[ Composables ]----------
+
+const page = usePage();
+
 // ----------[ Computed ]----------
+
+/** The address of the entry whose details are open, without what the log is narrowed by. */
+const openAddress = computed(() => page.url.split(/[?#]/, 1)[0]);
 
 const columns = computed<DataTableColumn[]>(() => [
     { key: "severity", label: props.systemLog.severityLabel },
@@ -50,7 +58,7 @@ function hrefOf(item: SystemLogItemData): string {
 }
 
 function isOpen(item: SystemLogItemData): boolean {
-    return item.isOpen;
+    return addressOf(item.href) === openAddress.value;
 }
 
 function search(searched: string): void {

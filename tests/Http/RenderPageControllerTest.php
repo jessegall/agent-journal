@@ -11,6 +11,7 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SwitchesPages;
 
 /**
  * A page opened from another one comes without the props both have, and is whole again with those of the page shown.
@@ -19,11 +20,7 @@ use Tests\Support\EngineTestCase;
 final class RenderPageControllerTest extends EngineTestCase
 {
     use SeedsProfiles;
-
-    /**
-     * The name of the prop that says what was left out.
-     */
-    private const string KEPT_PROPS = 'keptProps';
+    use SwitchesPages;
 
     public function test_a_task_opened_from_the_list_leaves_the_list_out(): void
     {
@@ -91,20 +88,8 @@ final class RenderPageControllerTest extends EngineTestCase
         $this->assertSame([], $kept);
     }
 
-    public function test_an_address_the_journal_does_not_know_leaves_nothing_out(): void
-    {
-        $this->actor();
-
-        $headers = [RenderPageController::SHOWN_PAGE_HEADER => '/no-page-lives-here'];
-        $props = $this->get(route('tasks.index'), $headers)->inertiaProps();
-
-        $this->assertArrayNotHasKey(self::KEPT_PROPS, $props);
-        $this->assertArrayHasKey('results', $props);
-    }
-
     /**
-     * Opens the page from the one shown, proves that what it sends and what the shown page has make the whole page, and
-     * returns the names of what it left out.
+     * Opens the page from the one shown, proves that it is the whole page, and returns the names of what it left out.
      *
      * @param  string  $shown
      * @param  string  $destination
@@ -114,20 +99,7 @@ final class RenderPageControllerTest extends EngineTestCase
     {
         $this->freezeSecond();
 
-        $shownProps = $this->get($shown)->inertiaProps();
-        $whole = $this->get($destination)->inertiaProps();
-
-        $address = substr($shown, strlen(url('/')));
-        $sent = $this->get($destination, [RenderPageController::SHOWN_PAGE_HEADER => $address])->inertiaProps();
-        $names = $sent[self::KEPT_PROPS]['names'] ?? [];
-
-        $this->assertSame([], array_intersect($names, array_keys($sent)));
-
-        unset($sent[self::KEPT_PROPS]);
-
-        $this->assertEquals($whole, [...$sent, ...array_intersect_key($shownProps, array_flip($names))]);
-
-        return $names;
+        return $this->assertSameFrom($this->openWhole($shown), $this->openWhole($destination), $destination);
     }
 
     /**

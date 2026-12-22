@@ -25,7 +25,7 @@ final class ReminderShowPageTest extends EngineTestCase
         $this->get("/reminders/{$reminder->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $reminder->id)
-            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('detail.component.path', 'components/reader/RecordReader')
             ->where('reader.title', 'Check the release')
             ->where('reader.meta', __('reminders.from_reminder.title', ['number' => $reminder->number]))
             ->where('reader.fields.1.value', '2026-12-11T09:00:00+00:00')

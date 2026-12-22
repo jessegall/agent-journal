@@ -30,7 +30,7 @@ final class ChatDocumentPageTest extends EngineTestCase
 
         $this->get($uri)
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('layout.panel.openKey', ChildScreen::of(ChatDocumentPage::class)->key)
+                ->where('panel.openKey', ChildScreen::of(ChatDocumentPage::class)->key)
                 ->has('record.title'));
     }
 

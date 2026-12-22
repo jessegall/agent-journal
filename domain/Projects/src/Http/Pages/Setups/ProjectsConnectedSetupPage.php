@@ -26,8 +26,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProjectsConnectedSetupPage extends SetupStepPageLayout
 {
     #[Computed]
-    public string $anotherLabel {
-        get => __('projects.pages.setups.connected.another_label');
+    public ClosureLazy|string $anotherLabel {
+        get => Lazy::closure(fn (): string => __('projects.pages.setups.connected.another_label'));
     }
 
     /**
