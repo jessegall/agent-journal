@@ -191,23 +191,6 @@ readonly name: string,
 readonly origin: EntryOrigin,
 readonly definition: EntryDefinitionData,
 };
-export type ImageBlockData = {
-readonly key: string,
-readonly version: number,
-readonly name: string,
-readonly commands: ImageCommandData[],
-readonly isClashing: boolean,
-readonly isBusy: boolean,
-readonly mark?: ReaderStateData,
-readonly newerVersion?: number,
-readonly href: string | null,
-readonly note: string | null,
-};
-export type ImageCommandData = {
-readonly name: string,
-readonly isLeftOut: boolean,
-readonly isClashing: boolean,
-};
 export type ImagePageData = {
 readonly name: string,
 readonly state: ReaderStateData,
@@ -481,7 +464,6 @@ export type ToolkitEntryListItemData = {
 usage?: string,
 commands: string[],
 summary?: string,
-block?: ImageBlockData,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
