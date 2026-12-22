@@ -79,10 +79,6 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.color_schemes.darcula' => 'Darcula',
-    'frontend.color_schemes.islands_dark' => 'Islands Dark',
-    'frontend.color_schemes.islands_light' => 'Islands Light',
-    'frontend.color_schemes.journal' => 'Journal',
     'frontend.flow.no' => 'no',
     'frontend.flow.yes' => 'yes',
     'frontend.reader.checks_as_you_type' => 'Checks as you type',

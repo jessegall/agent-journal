@@ -21,7 +21,7 @@ import { pageComponent } from "@layouts/pageComponents";
 import { useHistoryScope } from "@shared/scopedHistoryKey";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import type { ScriptCompilationData, ScriptCompilationPage } from "@generated/types/scripts";
-import { scriptColorSchemes } from "../../scriptColorSchemes";
+import { COLOR_SCHEME_CHOICE, colorSchemes } from "@shared/colorSchemes";
 import { editorKeys } from "@shared/editorKeys";
 import { differenceOf, scriptMarks, showChangedLines, showProblems } from "../../scriptMarks";
 import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../scriptLanguage";
@@ -54,7 +54,7 @@ ON StopRequested AS hook
 END
 `;
 
-const SCHEME_CHOICES = scriptColorSchemes.map((choice) => ({ value: choice.key, label: choice.label }));
+const SCHEME_CHOICES = colorSchemes.map((choice) => ({ value: choice.key, label: choice.label }));
 
 // ----------[ State ]----------
 
@@ -78,8 +78,8 @@ const taken = ref<{ textBefore: string; baseBefore: string; from: number; to: nu
 const viewerScope = useHistoryScope();
 
 const schemeKey = useStoredChoice(
-    "script-color-scheme",
-    scriptColorSchemes.map((scheme) => scheme.key),
+    COLOR_SCHEME_CHOICE,
+    colorSchemes.map((scheme) => scheme.key),
 );
 
 const flowPosition = useStoredChoice("script-flow-position", ["beside", "large"]);
@@ -103,7 +103,7 @@ const status = computed(() => {
     return { text: translate("scripts.frontend.reader.saved"), look: "text-tone-good" };
 });
 
-const scheme = computed(() => scriptColorSchemes.find((candidate) => candidate.key === schemeKey.value));
+const scheme = computed(() => colorSchemes.find((candidate) => candidate.key === schemeKey.value));
 const isFlowLarge = computed(() => PROPS.panel.openKey === "flow" && flowPosition.value === "large");
 
 const takenLines = computed(() => {

@@ -1,14 +1,26 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+import { describe, expect, it, vi } from "vitest";
 import RichText from "./RichText.vue";
 
-describe("rendered Markdown", () => {
-    it("shows the safe HTML it is given in the document text styles", () => {
-        const view = mount(RichText, { props: { html: "<h2>Purpose</h2><p>Run <code>ls</code>.</p>" } });
+describe("RichText", () => {
+    it("colours its code and offers the colour scheme once a code block is hovered", async () => {
+        const wrapper = mount(RichText, {
+            props: { html: '<p>Run:</p><pre><code class="language-sql">SELECT 1</code></pre>' },
+            attachTo: document.body,
+        });
 
-        expect(view.classes()).toContain("rich-text");
-        expect(view.get("h2").text()).toBe("Purpose");
-        expect(view.get("code").text()).toBe("ls");
+        await vi.waitFor(() => expect(wrapper.find("code .tok-keyword").exists()).toBe(true));
+        await flushPromises();
+
+        expect(wrapper.find(".rich-text").text()).toBe("Run:SELECT 1");
+        expect(wrapper.findComponent({ name: "Select" }).exists()).toBe(false);
+
+        await wrapper.find("code").trigger("pointerover");
+
+        expect(wrapper.findComponent({ name: "Select" }).exists()).toBe(true);
+        expect(wrapper.find(".rich-text").text()).toBe("Run:SELECT 1");
+
+        wrapper.unmount();
     });
 });

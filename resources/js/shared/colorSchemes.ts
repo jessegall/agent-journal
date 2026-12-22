@@ -1,11 +1,11 @@
 import { translate } from "@shared/translate";
 
 /**
- * The colour schemes of the script editor. A scheme sets the theme's own variables on the editor, so everything in it
+ * The colour schemes of code, in the script editor and in the code blocks of a text. A scheme sets the theme's own variables on the editor, so everything in it
  * follows, and those of the script's words; the journal's own scheme sets none and follows light and dark. The colours
  * of the others are those of the PhpStorm scheme with the same name.
  */
-export type ScriptColorScheme = { key: string; label: string; variables: Record<string, string> };
+export type ColorScheme = { key: string; label: string; variables: Record<string, string> };
 
 type SchemeColors = {
     background: string;
@@ -99,17 +99,20 @@ const darcula: SchemeColors = {
     comment: "#808080",
 };
 
-export const scriptColorSchemes: readonly ScriptColorScheme[] = [
+export const colorSchemes: readonly ColorScheme[] = [
     {
         key: "islands-dark",
-        label: translate("scripts.frontend.color_schemes.islands_dark"),
+        label: translate("core.frontend.color_schemes.islands_dark"),
         variables: variablesOf(islandsDark),
     },
     {
         key: "islands-light",
-        label: translate("scripts.frontend.color_schemes.islands_light"),
+        label: translate("core.frontend.color_schemes.islands_light"),
         variables: variablesOf(islandsLight),
     },
-    { key: "darcula", label: translate("scripts.frontend.color_schemes.darcula"), variables: variablesOf(darcula) },
-    { key: "journal", label: translate("scripts.frontend.color_schemes.journal"), variables: {} },
+    { key: "darcula", label: translate("core.frontend.color_schemes.darcula"), variables: variablesOf(darcula) },
+    { key: "journal", label: translate("core.frontend.color_schemes.journal"), variables: {} },
 ];
+
+/** The name the chosen scheme is kept under, one choice for all code. */
+export const COLOR_SCHEME_CHOICE = "script-color-scheme";

@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { scriptColorSchemes } from "./scriptColorSchemes";
+import { colorSchemes } from "./colorSchemes";
 
 it("opens in Islands Dark and gives every scheme but the journal's own the same set of colours", () => {
-    const [first, ...others] = scriptColorSchemes;
+    const [first, ...others] = colorSchemes;
     const names = Object.keys(first.variables);
 
     expect(first.key).toBe("islands-dark");

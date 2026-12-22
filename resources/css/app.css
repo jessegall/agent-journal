@@ -521,6 +521,12 @@
         @apply mb-0;
     }
 
+    /* A code block in a chosen colour scheme takes its background and text. */
+    .rich-text :where(pre[data-scheme]) {
+        background: var(--bg);
+        color: var(--text);
+    }
+
     /* The words of coloured code: those of the chosen scheme, or else the theme's own tones, as in a script. */
     .rich-text :where(.tok-keyword, .tok-modifier, .tok-controlKeyword) {
         color: var(--script-keyword, var(--color-tone-work));
