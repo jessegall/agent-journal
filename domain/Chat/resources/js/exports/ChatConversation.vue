@@ -17,6 +17,7 @@ import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
 import { useShownMessage } from "../composables/useShownMessage";
 import { useShownStarts } from "../composables/useShownStarts";
+import { useStartShow } from "../composables/useStartShow";
 import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
 import { keepPictures } from "../sentImages";
 import AgentStarts from "@domain/agents/exports/AgentStarts.vue";
@@ -166,6 +167,7 @@ const {
     startsBlock,
 );
 
+const { shown: startShown, isShowing: isStartShowing, isFading: isStartFading } = useStartShow(() => shownStarts.value);
 const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownTextOf);
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
 const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(() => props.conversation.key, scrollToMessage);
@@ -793,6 +795,7 @@ defineExpose({
         <div
             ref="messageLog"
             class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"
+            :class="{ invisible: isStartShowing }"
             role="log"
             aria-live="off"
             :aria-label="conversation.title"
@@ -878,7 +881,12 @@ defineExpose({
                         />
                     </template>
                     <Transition name="agent-starts" @before-leave="fadeWhereItStands">
-                        <div v-if="shownStarts" ref="startsBlock" class="mb-9 w-full" data-chat-starts>
+                        <div
+                            v-if="shownStarts && !isStartShowing"
+                            ref="startsBlock"
+                            class="mb-9 w-full"
+                            data-chat-starts
+                        >
                             <AgentStarts :starts="shownStarts" />
                         </div>
                     </Transition>
@@ -896,7 +904,17 @@ defineExpose({
                 </div>
             </PageScroll>
         </div>
+        <template v-if="startShown">
+            <div
+                class="absolute inset-0 flex items-center justify-center px-[clamp(12px,4%,24px)] transition-opacity duration-[600ms]"
+                :class="isStartFading ? 'opacity-0' : 'opacity-100'"
+                data-chat-start-show
+            >
+                <div class="w-full max-w-[460px]"><AgentStarts :starts="startShown" /></div>
+            </div>
+        </template>
         <div
+            v-show="!isStartShowing"
             class="relative flex flex-col gap-1.5"
             :class="agentBar || agentMenu ? 'pb-1.5' : 'pb-3.5'"
             data-chat-footer
