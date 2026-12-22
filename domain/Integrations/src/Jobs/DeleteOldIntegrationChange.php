@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
+use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedIntegrationChangeCommand;
 use Domain\Integrations\Models\IntegrationChange;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -18,8 +20,17 @@ final class DeleteOldIntegrationChange implements BusMessage, ShouldQueue
     /**
      * Deletes each outdated change.
      */
-    public function handle(): void
+    /**
+     * The most changes deleted in one round; the rest follows the next round.
+     */
+    private const int ROUND_LIMIT = 200;
+
+    public function handle(CommandBus $commands): void
     {
-        IntegrationChange::query()->outdated()->get()->each->delete();
+        $ids = IntegrationChange::query()->outdated()->oldest('id')->limit(self::ROUND_LIMIT)->pluck('id');
+
+        foreach ($ids as $changeId) {
+            $commands->dispatch(new DeleteOutdatedIntegrationChangeCommand($changeId));
+        }
     }
 }

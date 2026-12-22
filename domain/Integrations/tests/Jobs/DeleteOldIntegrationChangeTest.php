@@ -21,13 +21,13 @@ final class DeleteOldIntegrationChangeTest extends EngineTestCase
 
         $this->travel(23)->hours();
 
-        new DeleteOldIntegrationChange()->handle();
+        $this->app->call([new DeleteOldIntegrationChange(), 'handle']);
 
         $this->assertSame(1, IntegrationChange::query()->count());
 
         $this->travel(2)->hours();
 
-        new DeleteOldIntegrationChange()->handle();
+        $this->app->call([new DeleteOldIntegrationChange(), 'handle']);
 
         $this->assertSame(0, IntegrationChange::query()->count());
     }

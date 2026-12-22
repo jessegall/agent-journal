@@ -23,6 +23,7 @@ use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChange
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedIntegrationChangeCommand;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
@@ -94,6 +95,7 @@ use Override;
         AllowIntegrationChangeCommand::class,
         RefuseIntegrationChangeCommand::class,
         FinishIntegrationChangeCommand::class,
+        DeleteOutdatedIntegrationChangeCommand::class,
         CreateRepositoryImportCommand::class,
         UpdateRepositoryImportCommand::class,
         StartCloneAttemptCommand::class,
