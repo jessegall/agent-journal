@@ -12,7 +12,9 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\Shell\Models\Process;
+use Spatie\LaravelData\Optional;
 
 /**
  * Finishes the process of a shell command a run's hooks report done: the one process of the request the finish answers,
@@ -37,6 +39,10 @@ final readonly class RecordShellCall
             return;
         }
 
+        foreach ($call->backgroundEnds as $end) {
+            $this->finishBackground($call->runId, $end);
+        }
+
         foreach ($call->shell as $shell) {
             if ($call->isToolFinish()) {
                 $this->finish($call, $shell);
@@ -56,6 +62,18 @@ final readonly class RecordShellCall
                     ? new MoveProcessToBackgroundCommand($process->id)
                     : new FinishProcessCommand($process->id, FinishProcessData::new(output: $shell->output)));
             }
+        }
+    }
+
+    /**
+     * Finishes the command the driver moved to the background once it tells of its end, with the code it ended with.
+     */
+    private function finishBackground(string $runId, BackgroundEnd $end): void
+    {
+        foreach (Process::query()->movedToBackgroundBy($runId, $end->driverCallId)->pluck('id') as $processId) {
+            $data = FinishProcessData::new(exitCode: $end->exitCode->getOrElse(new Optional()), output: $end->summary);
+
+            $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
         }
     }
 

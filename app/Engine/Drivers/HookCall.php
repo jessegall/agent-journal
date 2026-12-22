@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\BackgroundedAnswer;
+use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\Attributes\ToolUse;
 use Carbon\CarbonInterface;
@@ -316,6 +317,18 @@ final readonly class HookCall
     public function promptText(): mixed
     {
         return $this->payload['prompt'] ?? null;
+    }
+
+    /**
+     * The ends of shell commands in the background the driver tells the agent of with the prompt it sends.
+     *
+     * @return list<BackgroundEnd>
+     */
+    public function backgroundEnds(): array
+    {
+        $prompt = $this->promptText();
+
+        return is_string($prompt) ? BackgroundEnd::allIn($prompt) : [];
     }
 
     /**

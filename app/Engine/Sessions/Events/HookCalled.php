@@ -11,6 +11,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\States\Enums\HookType;
 
 /**
@@ -44,6 +45,7 @@ final readonly class HookCalled implements DriverRunEvent
      * @param  bool  $isSubagentRequest  whether the agent asks its driver for a subagent with the call
      * @param  Option<NativeSubagentMessageData>  $subagentMessage  what the agent and a native child of it wrote each other
      * @param  bool  $isMovedToBackground  whether the driver moved the tool's shell command to the background
+     * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background shell commands the driver tells of
      */
     public function __construct(
         public string $runId,
@@ -69,6 +71,7 @@ final readonly class HookCalled implements DriverRunEvent
         public bool $isSubagentRequest = false,
         public Option $subagentMessage = new None(),
         public bool $isMovedToBackground = false,
+        public array $backgroundEnds = [],
     ) {}
 
     /**

@@ -84,6 +84,27 @@ final class RecordShellCallTest extends TestDomainTestCase
         $this->assertLessThanOrEqual(Process::NAME_CHARACTERS_LIMIT, mb_strlen($process->name->get()));
     }
 
+    public function test_a_command_in_the_background_ends_when_its_driver_tells_of_its_end(): void
+    {
+        $runId = $this->workInRun($this->actor(), 'x')->id;
+        $requestId = $this->request($runId, ['tool_use_id' => 'call-1']);
+        $this->finish($runId, ['tool_use_id' => 'call-1', 'tool_response' => ['backgroundTaskId' => 'b1']]);
+
+        $notice = "<task-notification>\n<task-id>b1</task-id>\n<tool-use-id>call-1</tool-use-id>\n"
+            ."<status>failed</status>\n<summary>Background command \"x\" failed (exit code 2)</summary>\n"
+            .'</task-notification>';
+        $prompt = new HookCall('UserPromptSubmit', ['prompt' => $notice], ToolType::Other, shellCall: None::create());
+
+        $recorded = $prompt->withHookId((string) Str::ulid());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $recorded, HookResponse::neutral()));
+
+        $process = $this->processOf($runId, $requestId);
+
+        $this->assertSame(ProcessStatus::Finished, $process->status);
+        $this->assertSame(2, $process->exit_code->get());
+    }
+
     public function test_an_id_the_driver_repeats_in_a_run_gives_two_commands_and_its_finish_changes_neither(): void
     {
         $runId = $this->workInRun($this->actor(), 'x')->id;

@@ -12,6 +12,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\StopProcessData;
@@ -396,6 +397,24 @@ final class Process extends RootModel
     protected function runningInBackground(Builder $query): void
     {
         $query->whereNotNull('name')->where('status', ProcessStatus::Running);
+    }
+
+    /**
+     * Limits the processes to the run's command still running in the background that the driver's tool call ran.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     * @param  string  $driverCallId
+     */
+    #[Scope]
+    protected function movedToBackgroundBy(Builder $query, string $runId, string $driverCallId): void
+    {
+        $requests = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId))
+            ->where('driver_call_id', $driverCallId)
+            ->select('id');
+
+        $query->whereNotNull('name')->where('run_id', $runId)->where('status', ProcessStatus::Running)
+            ->whereIn('tool_call_id', $requests);
     }
 
     /**
