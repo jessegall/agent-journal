@@ -10,17 +10,21 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\ReaderStateData;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
-use Domain\Toolkits\Commands\CreateCustomTool\CreateCustomToolCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
+use Domain\Toolkits\Commands\SaveCustomTool\SaveCustomToolCommand;
+use Domain\Toolkits\Commands\TestCustomTool\TestCustomToolCommand;
 use Domain\Toolkits\Commands\UpdateToolkitImage\UpdateToolkitImageCommand;
 use Domain\Toolkits\Data\CatalogueGroupData;
+use Domain\Toolkits\Data\CustomToolData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ImagePageData;
+use Domain\Toolkits\Data\ImageTestData;
 use Domain\Toolkits\Data\ImageToolData;
 use Domain\Toolkits\Data\ImageToolkitData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\ToolkitDefinitionData;
 use Domain\Toolkits\Dto\EntryTree;
+use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\ImageStatus;
@@ -52,8 +56,9 @@ final readonly class ImagePageReader
         }
 
         $held = array_values(array_intersect_key($toolkits, array_flip($image->toolkits)));
-        $failed = self::failedBuildOf($image);
+        $failed = $image->failedBuild();
         $state = ReaderStateData::from(['label' => $image->status->label(), 'tone' => $image->status->tone()]);
+        $pins = self::pinsOf($image, $entries->all());
 
         return ImagePageData::from([
             'name' => $image->name,
@@ -62,14 +67,20 @@ final readonly class ImagePageReader
             'usedBy' => $this->choices->usersOfImage($image->id),
             'toolkits' => $held,
             'changes' => self::changesOf($image, $toolkits),
+            'builtKeys' => $image->builtKeys(),
             'canBuild' => $image->toolkits !== [] && $image->status->isNot(ImageStatus::Building),
             'isBuilding' => $image->status->is(ImageStatus::Building),
             'catalogue' => self::groupsOf($toolkits, $entries->all()),
             'updateHref' => ReaderActionAddress::of(UpdateToolkitImageCommand::class, $image->id),
             'buildHref' => ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id),
-            'customToolHref' => ReaderActionAddress::withoutRecord(CreateCustomToolCommand::class),
-            'failure' => $failed->map(static fn (ToolkitBuild $build): string => $build->problemText()),
-            'retryHref' => $failed->map(self::retryHrefOf(...)),
+            'saveToolHref' => ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id),
+            'testToolHref' => ReaderActionAddress::of(TestCustomToolCommand::class, $image->id),
+            'failure' => $failed->map(self::problemTextOf(...)),
+            'retryHref' => $failed->map(
+                static fn (ToolkitBuild $build): string => self::retryHrefOf($build, $image, $pins),
+            ),
+            'failedTool' => self::failedToolOf($failed, $image, $entries->all(), $tree),
+            'test' => self::testOf($image),
         ]);
     }
 
@@ -218,36 +229,154 @@ final readonly class ImagePageReader
     }
 
     /**
-     * The build of the image's last Build that failed, while the image says so.
+     * Where a retry of the failed build is sent: a Build of the image's toolkits once one of them has a newer version,
+     * as after its tool was edited, or else the same build again.
      *
+     * @param  ToolkitBuild  $build
      * @param  ToolkitImage  $image
-     * @return Option<ToolkitBuild>
+     * @param  list<string>  $pins  the image's toolkits at the versions they have now
+     * @return string
      */
-    private static function failedBuildOf(ToolkitImage $image): Option
+    private static function retryHrefOf(ToolkitBuild $build, ToolkitImage $image, array $pins): string
     {
-        if ($image->status->isNot(ImageStatus::Failed)) {
-            return new None();
+        if (array_diff($pins, $image->build_pins) !== []) {
+            return ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id);
         }
 
-        return $image->build_digest->flatMap(self::problemBuildOf(...));
+        return ReaderActionAddress::of(RetryToolkitBuildCommand::class, $build->id, ['version' => $build->version]);
     }
 
     /**
-     * The newest build of the selection that failed or stopped.
+     * The custom tool to edit after the failed build: the one among the toolkits of the build whose check failed, or
+     * else the first custom tool among them; none without a failed build or for one without a custom tool.
+     *
+     * @param  Option<ToolkitBuild>  $failed
+     * @param  ToolkitImage  $image
+     * @param  list<ToolkitEntry>  $entries
+     * @param  EntryTree  $tree
+     * @return Option<CustomToolData>
+     */
+    private static function failedToolOf(Option $failed, ToolkitImage $image, array $entries, EntryTree $tree): Option
+    {
+        if ($failed->isEmpty()) {
+            return new None();
+        }
+
+        $built = array_flip($image->builtKeys());
+        $drafts = [];
+
+        foreach ($entries as $entry) {
+            $toolkit = $entry->frozen();
+            $tool = $tree->customToolOf($toolkit)->filter(static fn (): bool => isset($built[$entry->key]));
+
+            foreach ($tool as $found) {
+                $drafts[$found->reference->key] = self::draftOf($toolkit, $found, $tree);
+            }
+        }
+
+        $failedKeys = array_flip($failed->get()->failedToolKeys());
+        $failing = array_intersect_key($drafts, $failedKeys);
+        $ordered = array_values([...$failing, ...$drafts]);
+
+        return Option::fromArraysValue($ordered, 0);
+    }
+
+    /**
+     * The keys of the image's toolkits with the versions they have now, of those still offered.
+     *
+     * @param  ToolkitImage  $image
+     * @param  list<ToolkitEntry>  $entries
+     * @return list<string>
+     */
+    private static function pinsOf(ToolkitImage $image, array $entries): array
+    {
+        $pins = [];
+
+        foreach ($entries as $entry) {
+            if (in_array($entry->key, $image->toolkits, true)) {
+                $pins[] = $entry->reference()->pin();
+            }
+        }
+
+        return $pins;
+    }
+
+    /**
+     * The custom tool of the toolkit as its form shows it: its name, its Dockerfile lines and its check.
+     */
+    private static function draftOf(FrozenEntryData $toolkit, FrozenEntryData $tool, EntryTree $tree): CustomToolData
+    {
+        $definition = $tool->definition->typed();
+        $arguments = $definition instanceof ToolDefinitionData ? $definition->arguments : [];
+        $words = [...$tool->availablePrograms(), ...$arguments];
+
+        return CustomToolData::from([
+            'name' => $toolkit->name,
+            'lines' => $tree->stepOf($tool)->stepLines(),
+            'check' => implode(' ', $words),
+            'toolkit' => $toolkit->reference->key,
+        ]);
+    }
+
+    /**
+     * The image's last test of a tool, with where its build stands; none before its first test.
+     *
+     * @param  ToolkitImage  $image
+     * @return Option<ImageTestData>
+     */
+    private static function testOf(ToolkitImage $image): Option
+    {
+        $build = $image->test_digest->flatMap(self::newestBuildOf(...));
+
+        return $image->test_toolkit->map(
+            static fn (string $toolkit): ImageTestData => self::testDataOf($toolkit, $build),
+        );
+    }
+
+    /**
+     * The test of the toolkit as the page shows it: still running while its build is not requested yet.
+     *
+     * @param  string  $toolkit
+     * @param  Option<ToolkitBuild>  $build
+     * @return ImageTestData
+     */
+    private static function testDataOf(string $toolkit, Option $build): ImageTestData
+    {
+        $status = $build->map(self::statusOf(...))->getOrElse(BuildStatus::Queued);
+        $failed = $build->filter(static fn (ToolkitBuild $found): bool => $found->status->isProblem());
+
+        return ImageTestData::from([
+            'toolkit' => $toolkit,
+            'state' => ReaderStateData::of($status->testLabel(), $status->tone()),
+            'isRunning' => $status->isRunning(),
+            'output' => $failed->map(self::problemTextOf(...)),
+        ]);
+    }
+
+    /**
+     * The newest build of the selection.
      *
      * @param  string  $digest
      * @return Option<ToolkitBuild>
      */
-    private static function problemBuildOf(string $digest): Option
+    private static function newestBuildOf(string $digest): Option
     {
-        return ToolkitBuild::query()->forSelection($digest)->problems()->newestFirst()->option();
+        return ToolkitBuild::query()->forSelection($digest)->newestFirst()->option();
     }
 
     /**
-     * Where a retry of the build is sent.
+     * Where the build stands.
      */
-    private static function retryHrefOf(ToolkitBuild $build): string
+    private static function statusOf(ToolkitBuild $build): BuildStatus
     {
-        return ReaderActionAddress::of(RetryToolkitBuildCommand::class, $build->id, ['version' => $build->version]);
+        return $build->status;
+    }
+
+    /**
+     * What went wrong in the build.
+     */
+    private static function problemTextOf(ToolkitBuild $build): string
+    {
+        return $build->problemText();
     }
 }

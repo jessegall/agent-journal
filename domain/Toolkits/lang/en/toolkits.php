@@ -58,6 +58,8 @@ return [
 
     // ----------[ Filters ]----------
 
+    'filters.all_images' => 'All',
+    'filters.failed_images' => 'Failed',
     'filters.local' => 'Custom',
     'filters.toolkits' => 'Toolkits',
     'filters.tools' => 'Tools',
@@ -105,7 +107,10 @@ return [
     'frontend.editor.search_tools' => 'Search tools',
     'frontend.editor.take_out' => 'Take out :name',
     'frontend.image_editor.add' => 'Add',
+    'frontend.image_editor.add_to' => 'Add to :name',
+    'frontend.image_editor.add_toolkit' => 'Add toolkit',
     'frontend.image_editor.added' => 'Added',
+    'frontend.image_editor.back' => 'Back',
     'frontend.image_editor.build' => 'Build',
     'frontend.image_editor.building' => 'Building',
     'frontend.image_editor.cancel' => 'Cancel',
@@ -115,6 +120,7 @@ return [
     'frontend.image_editor.custom' => 'Custom',
     'frontend.image_editor.dockerfile' => 'Dockerfile',
     'frontend.image_editor.drop' => 'Drop or pick a toolkit',
+    'frontend.image_editor.edit_tool' => 'Edit tool',
     'frontend.image_editor.failed' => 'Build failed',
     'frontend.image_editor.keeps' => 'Profiles keep the last good build.',
     'frontend.image_editor.name' => 'Image name',
@@ -126,8 +132,10 @@ return [
     'frontend.image_editor.retry' => 'Retry',
     'frontend.image_editor.save' => 'Save',
     'frontend.image_editor.search' => 'Search tools',
+    'frontend.image_editor.test' => 'Test build',
     'frontend.image_editor.tool_name' => 'Name',
     'frontend.image_editor.toolkits' => 'Toolkits',
+    'frontend.image_editor.undo' => 'Undo',
     'frontend.image_editor.used_by' => 'Used by',
     'frontend.tool.add' => 'Add to toolkit',
     'frontend.tool.add_command' => 'Add command',
@@ -221,6 +229,16 @@ return [
     'mcp.tools.create.contents' => 'The tools and toolkits in it, each by its key from toolkits_index.',
     'mcp.tools.create.description' => 'Makes a toolkit of tools and other toolkits. It is on no image until one adds it on the Toolkits page.',
     'mcp.tools.create.name' => 'What a user calls it, such as Data work.',
+    'mcp.tools.images_build.description' => 'Builds an image as its toolkits are now. Its agents keep the last good build until this one is ready.',
+    'mcp.tools.images_build.image' => 'The id of the image, as toolkit_images_index gives it.',
+    'mcp.tools.images_create.description' => 'Makes an image of toolkits that a profile can pick. It is built only when you build it.',
+    'mcp.tools.images_create.name' => 'What a user calls it, such as Web tools.',
+    'mcp.tools.images_create.toolkits' => 'The toolkits in it, each by its key from toolkits_index.',
+    'mcp.tools.images_index.description' => 'Lists the images agents start on, with their toolkits, the profiles that use them and why a build failed.',
+    'mcp.tools.images_update.description' => 'Renames an image or changes its toolkits. Agents keep its last good build until you build it again.',
+    'mcp.tools.images_update.image' => 'The id of the image, as toolkit_images_index gives it.',
+    'mcp.tools.images_update.name' => 'A new name. Leave it out to keep the name.',
+    'mcp.tools.images_update.toolkits' => 'Every toolkit in it after the change, each by its key, in order. Leave it out to keep them.',
     'mcp.tools.index.description' => 'Lists the toolkits, or the tools that can go in one, with the commands each gives and what is in it.',
     'mcp.tools.retry.build' => 'The id of the build, as the list of images gives it.',
     'mcp.tools.retry.description' => 'Builds an image again after its build failed or stopped.',
@@ -276,6 +294,7 @@ return [
     'refused.key_taken' => 'The key :key is taken. Choose another key.',
     'refused.missing' => ':path is not in the catalogue. Pick a version that exists.',
     'refused.mixed_versions' => ':key is chosen at versions :first and :second. Choose one version.',
+    'refused.not_custom_tool' => 'Only a tool made here of Dockerfile lines can be edited here.',
     'refused.not_relocatable' => 'This install step ships with the journal and cannot be copied. Copy the tool that uses it instead.',
     'refused.not_shipped' => 'Only the journal changes the entries it ships.',
     'refused.not_toolkit' => 'Only a toolkit changes by what goes in it. Copy this entry to give its programs new names.',
@@ -311,6 +330,9 @@ return [
 
     // ----------[ Title ]----------
 
+    'test_states.failed' => 'Test failed',
+    'test_states.passed' => 'Test passed',
+    'test_states.running' => 'Test build…',
     'title' => 'Toolkits',
 
     // ----------[ Tool Editor ]----------

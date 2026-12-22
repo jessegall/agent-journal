@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import GhostButton from "@components/button/GhostButton.vue";
+import IconButton from "@components/button/IconButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
@@ -7,16 +9,17 @@ import QuietField from "@components/form/QuietField.vue";
 import SearchField from "@components/form/SearchField.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
-import type { ImageShowPage, ImageToolkitData } from "@generated/types/toolkits";
+import type { CustomToolData, ImageShowPage, ImageToolkitData } from "@generated/types/toolkits";
 import { useImageChange } from "../../composables/imageChanges";
 import CatalogueToolkit from "./CatalogueToolkit.vue";
 import CustomToolForm from "./CustomToolForm.vue";
 import ImageToolkitBlock from "./ImageToolkitBlock.vue";
 
 /**
- * An image beside its list, edited where it stands: its name, state and the profiles that use it on top, its toolkits as
- * blocks, and the catalogue beside them to drag or add from. A change saves at once and shows in a bar with Undo and
- * Build; nothing builds by itself. A failed build shows why, with Retry, while profiles keep its last good build.
+ * An image beside its list, edited where it stands: its name, state and the profiles that use it on top, its toolkits
+ * as blocks, and the catalogue beside them to drag or add from. A change saves at once and shows in a bar with Undo
+ * and Build; nothing builds by itself. A failed build shows why, with Edit tool for a custom tool and Retry, while
+ * profiles keep its last good build. Without room beside it, Add toolkit opens the catalogue in place of the image.
  */
 
 // ----------[ Setup ]----------
@@ -27,11 +30,15 @@ defineOptions({
     inheritAttrs: false,
 });
 
+const NEW_TOOL_LINES = "RUN apt-get update && apt-get install -y --no-install-recommends ";
+
 // ----------[ State ]----------
 
 const search = ref("");
 const isOver = ref(false);
-const isWriting = ref(false);
+const isCataloguing = ref(false);
+const draft = ref<CustomToolData | null>(null);
+const draftNumber = ref(0);
 
 // ----------[ Composables ]----------
 
@@ -48,6 +55,15 @@ const groups = computed(() => {
         .map((group) => ({ ...group, toolkits: group.toolkits.filter((toolkit) => matches(toolkit, words)) }))
         .filter((group) => group.toolkits.length > 0);
 });
+
+const imageClass = computed(() => (isCataloguing.value ? "hidden @3xl:flex" : "flex"));
+
+const catalogueClass = computed(() => (isCataloguing.value ? "flex" : "hidden @3xl:flex"));
+
+const dropClass = computed(() => [
+    "rounded-card border border-dashed px-3 py-5",
+    isOver.value ? "border-border-3 bg-hover" : "border-line",
+]);
 
 // ----------[ Methods ]----------
 
@@ -67,6 +83,10 @@ function remove(key: string): void {
     saveToolkits(keys.value.filter((held) => held !== key));
 }
 
+function undo(): void {
+    saveToolkits(props.image.builtKeys);
+}
+
 function rename(name: string): void {
     send(props.image.updateHref, { name });
 }
@@ -78,12 +98,26 @@ function drop(event: DragEvent): void {
 
     if (key) add(key);
 }
+
+function write(tool: CustomToolData): void {
+    draft.value = tool;
+    draftNumber.value++;
+    isCataloguing.value = true;
+}
+
+function writeNewTool(): void {
+    write({ name: search.value.trim(), lines: NEW_TOOL_LINES, check: "" });
+}
+
+function editFailedTool(): void {
+    if (props.image.failedTool) write(props.image.failedTool);
+}
 </script>
 
 <template>
     <div class="flex min-h-0 flex-1 flex-col @container" data-image-editor>
         <div class="flex min-h-0 flex-1 flex-col @3xl:flex-row">
-            <section class="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
+            <section class="min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-5" :class="imageClass">
                 <header class="flex flex-col gap-2">
                     <div class="-mx-2 flex items-center gap-3">
                         <div class="min-w-0 flex-1">
@@ -110,6 +144,9 @@ function drop(event: DragEvent): void {
                     data-image-changes
                 >
                     <span class="min-w-0 flex-1 truncate text-small text-text">{{ image.changes.join("   ") }}</span>
+                    <GhostButton size="small" :disabled="isSending" data-image-undo @click="undo">
+                        {{ translate("toolkits.frontend.image_editor.undo") }}
+                    </GhostButton>
                     <PrimaryButton size="small" :disabled="!image.canBuild || isSending" @click="send(image.buildHref)">
                         {{ translate("toolkits.frontend.image_editor.build") }}
                     </PrimaryButton>
@@ -127,15 +164,22 @@ function drop(event: DragEvent): void {
                         @remove="remove"
                     />
                     <div
-                        class="flex items-center justify-center gap-2 rounded-card border border-dashed px-3 py-5 text-small text-text-3"
-                        :class="isOver ? 'border-border-3 bg-hover' : 'border-line'"
+                        class="hidden items-center justify-center gap-2 @3xl:flex"
+                        :class="dropClass"
                         data-image-drop
                         @dragover.prevent="isOver = true"
                         @dragleave="isOver = false"
                         @drop.prevent="drop"
                     >
-                        <Icon name="plus" :size="14" />
-                        {{ translate("toolkits.frontend.image_editor.drop") }}
+                        <Icon name="plus" :size="14" class="text-text-3" />
+                        <span class="text-small text-text-3">
+                            {{ translate("toolkits.frontend.image_editor.drop") }}
+                        </span>
+                    </div>
+                    <div class="@3xl:hidden">
+                        <SecondaryButton size="small" data-image-add-toolkit @click="isCataloguing = true">
+                            {{ translate("toolkits.frontend.image_editor.add_toolkit") }}
+                        </SecondaryButton>
                     </div>
                 </div>
 
@@ -143,16 +187,33 @@ function drop(event: DragEvent): void {
                     <Icon name="refresh" :size="14" class="animate-spin" />
                     {{ translate("toolkits.frontend.image_editor.building") }}
                 </div>
-                <div v-if="image.failure" class="flex flex-col gap-2 rounded-card border border-line p-3" data-image-failed>
+                <div
+                    v-if="image.failure"
+                    class="flex flex-col gap-2 rounded-card border border-line p-3"
+                    data-image-failed
+                >
                     <p class="text-small font-semibold text-danger">
                         {{ translate("toolkits.frontend.image_editor.failed") }}
                     </p>
                     <pre class="overflow-x-auto text-small text-text">{{ image.failure }}</pre>
                     <p class="text-small text-text-3">{{ translate("toolkits.frontend.image_editor.keeps") }}</p>
-                    <div v-if="image.retryHref">
-                        <SecondaryButton size="small" :disabled="isSending" @click="send(image.retryHref)">
-                            {{ translate("toolkits.frontend.image_editor.retry") }}
+                    <div class="flex gap-2">
+                        <SecondaryButton
+                            v-if="image.failedTool"
+                            size="small"
+                            data-image-edit-tool
+                            @click="editFailedTool"
+                        >
+                            {{ translate("toolkits.frontend.image_editor.edit_tool") }}
                         </SecondaryButton>
+                        <GhostButton
+                            v-if="image.retryHref"
+                            size="small"
+                            :disabled="isSending"
+                            @click="send(image.retryHref)"
+                        >
+                            {{ translate("toolkits.frontend.image_editor.retry") }}
+                        </GhostButton>
                     </div>
                 </div>
                 <div v-else-if="image.changes.length === 0 && image.canBuild">
@@ -162,8 +223,23 @@ function drop(event: DragEvent): void {
                 </div>
             </section>
 
-            <aside class="flex w-full flex-col gap-3 overflow-y-auto border-line px-4 py-5 @3xl:w-80 @3xl:border-l">
-                <h3 class="text-small font-semibold text-text-2">
+            <aside
+                class="w-full flex-col gap-3 overflow-y-auto border-line px-4 py-5 @3xl:w-80 @3xl:border-l"
+                :class="catalogueClass"
+                data-image-catalogue
+            >
+                <div class="-ml-2 flex items-center gap-1 @3xl:hidden">
+                    <IconButton
+                        icon="back"
+                        :label="translate('toolkits.frontend.image_editor.back')"
+                        data-image-back
+                        @click="isCataloguing = false"
+                    />
+                    <h3 class="truncate font-semibold">
+                        {{ translate("toolkits.frontend.image_editor.add_to", { name: image.name }) }}
+                    </h3>
+                </div>
+                <h3 class="hidden text-small font-semibold text-text-2 @3xl:block">
                     {{ translate("toolkits.frontend.image_editor.catalogue") }}
                 </h3>
                 <SearchField v-model="search" :label="translate('toolkits.frontend.image_editor.search')" />
@@ -180,12 +256,15 @@ function drop(event: DragEvent): void {
                     {{ translate("toolkits.frontend.image_editor.no_match") }}
                 </p>
                 <CustomToolForm
-                    v-if="isWriting"
-                    :href="image.customToolHref"
-                    :name="search.trim()"
-                    @close="isWriting = false"
+                    v-if="draft"
+                    :key="draftNumber"
+                    :draft="draft"
+                    :save-href="image.saveToolHref"
+                    :test-href="image.testToolHref"
+                    :test="image.test"
+                    @close="draft = null"
                 />
-                <SecondaryButton v-else size="small" data-new-tool @click="isWriting = true">
+                <SecondaryButton v-else size="small" data-new-tool @click="writeNewTool">
                     {{ translate("toolkits.frontend.image_editor.new_tool") }}
                 </SecondaryButton>
             </aside>

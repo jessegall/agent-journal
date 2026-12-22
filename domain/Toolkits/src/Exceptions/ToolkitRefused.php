@@ -138,6 +138,14 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to change a toolkit as a tool of Dockerfile lines when it is not one made here.
+     */
+    public static function notCustomTool(): self
+    {
+        return new self('toolkit.not_custom_tool', __('toolkits.refused.not_custom_tool'));
+    }
+
+    /**
      * Refuses a program another tool of the catalogue already offers.
      */
     public static function programTaken(string $name, string $owner): self

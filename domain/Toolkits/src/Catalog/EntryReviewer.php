@@ -136,6 +136,24 @@ final readonly class EntryReviewer
     }
 
     /**
+     * The review of the next revision of an entry of a tool written by hand, whose commands no other tool may give.
+     *
+     * @param  FrozenEntryData  $candidate
+     * @return EntryReview
+     *
+     * @throws ToolkitRefused
+     */
+    public function rewritten(FrozenEntryData $candidate): EntryReview
+    {
+        $owners = $this->catalogue->programOwners($candidate->availablePrograms());
+        $others = array_diff($owners, [$candidate->reference->key]);
+
+        $this->assertProgramsFree(array_keys($others));
+
+        return $this->review('update', $candidate);
+    }
+
+    /**
      * The review of an archive: the version it was requested at, and the kits, tools and images that still use the
      * entry.
      */

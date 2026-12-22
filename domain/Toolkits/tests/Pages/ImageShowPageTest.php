@@ -8,10 +8,15 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\CreateToolkitImage\CreateToolkitImageCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
-use Domain\Toolkits\Commands\UpdateToolkitImage\UpdateToolkitImageCommand;
+use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
+use Domain\Toolkits\Commands\SaveCustomTool\SaveCustomToolCommand;
+use Domain\Toolkits\Commands\TestCustomTool\TestCustomToolCommand;
 use Domain\Toolkits\Http\Pages\ImageShowPage;
 use Domain\Toolkits\Models\ToolkitImage;
+use Domain\Toolkits\Resources\ToolkitImageResource;
+use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
+use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -21,7 +26,18 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ImageShowPage::class)]
 final class ImageShowPageTest extends EngineTestCase
 {
+    use RequestsToolkitBuilds;
     use SeedsToolkitImages;
+    use WorksToolkitAttempts;
+
+    /**
+     * The values of the kubectx tool as its form sends them.
+     */
+    private const array KUBECTX = [
+        'name' => 'kubectx',
+        'lines' => 'RUN apt-get install -y kubectx',
+        'check' => 'kubectx --help',
+    ];
 
     #[Override]
     protected function setUp(): void
@@ -49,9 +65,14 @@ final class ImageShowPageTest extends EngineTestCase
             ->where('image.toolkits.0.key', 'php-toolkit')
             ->where('image.toolkits.0.commands', 'php  composer')
             ->where('image.changes', [__('toolkits.images_page.added', ['name' => 'PHP'])])
+            ->where('image.builtKeys', [])
             ->where('image.canBuild', true)
             ->where('image.updateHref', ReaderActionAddress::of(UpdateToolkitImageCommand::class, $image->id))
             ->where('image.buildHref', ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id))
+            ->where('image.saveToolHref', ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id))
+            ->where('image.testToolHref', ReaderActionAddress::of(TestCustomToolCommand::class, $image->id))
+            ->where('image.failedTool', null)
+            ->where('image.test', null)
             ->where('image.catalogue', static function (Collection $groups): bool {
                 $labels = $groups->pluck('label')->all();
                 $php = collect($groups->first()['toolkits'])->firstWhere('key', 'php-toolkit');
@@ -89,5 +110,87 @@ final class ImageShowPageTest extends EngineTestCase
 
         $this->assertSame(['search', 'json-and-yaml'], $this->storedImage($image)->toolkits);
         $this->assertTrue($this->storedImage($image)->build_digest->isEmpty());
+    }
+
+    public function test_saving_a_new_tool_stays_on_the_image_and_puts_the_tool_in_it(): void
+    {
+        $image = $this->createImage('Infra');
+        $address = route('toolkits.images.show', $image->id);
+
+        $this->from($address)
+            ->post(ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id), self::KUBECTX)
+            ->assertRedirect($address);
+
+        $this->assertSame(['kubectx-toolkit'], $this->storedImage($image)->toolkits);
+    }
+
+    public function test_a_test_of_a_tool_shows_with_where_its_build_stands(): void
+    {
+        $this->useBuildStandIns();
+
+        $image = $this->createImage('Infra');
+
+        $this->post(ReaderActionAddress::of(TestCustomToolCommand::class, $image->id), self::KUBECTX);
+
+        $this->get(route('toolkits.images.show', $image->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('image.test.toolkit', 'kubectx-toolkit')
+            ->where('image.test.state.label', __('toolkits.test_states.running'))
+            ->where('image.test.isRunning', true)
+            ->where('image.test.output', null)
+            ->where('image.toolkits', [])
+            ->etc());
+    }
+
+    public function test_a_failed_build_offers_its_custom_tool_to_edit_and_retry_builds_the_edited_tool(): void
+    {
+        $this->useBuildStandIns();
+
+        $image = $this->createImage('Infra');
+
+        $this->post(ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id), self::KUBECTX);
+        $this->buildImage($image);
+
+        $build = $this->buildsOfImage($image)->first();
+
+        $this->claim($build, 'secret-1');
+        $this->finish($build, 1, 'secret-1', true);
+
+        $version = ['version' => $build->refresh()->version];
+        $retry = ReaderActionAddress::of(RetryToolkitBuildCommand::class, $build->id, $version);
+
+        $this->assertImagePage($image, fn (AssertableInertia $page) => $page
+            ->where('image.failedTool', [...self::KUBECTX, 'toolkit' => 'kubectx-toolkit'])
+            ->where('image.retryHref', $retry));
+
+        $edited = [...self::KUBECTX, 'lines' => 'RUN apt-get install -y kubectx-tools', 'toolkit' => 'kubectx-toolkit'];
+
+        $this->post(ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id), $edited);
+
+        $this->assertImagePage($image, fn (AssertableInertia $page) => $page
+            ->where('image.failedTool.lines', 'RUN apt-get install -y kubectx-tools')
+            ->where('image.retryHref', ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id)));
+    }
+
+    /**
+     * Puts the Docker stand-in in place, keeps builds queued and observes the targets of both drivers.
+     */
+    private function useBuildStandIns(): void
+    {
+        $this->useDockerStandIn();
+        $this->holdBuilds();
+        $this->observeTarget('claude');
+        $this->observeTarget('codex');
+    }
+
+    /**
+     * Opens the image's page and checks what it shows.
+     *
+     * @param  ToolkitImageResource  $image
+     * @param  callable(AssertableInertia): AssertableInertia  $shows
+     */
+    private function assertImagePage(ToolkitImageResource $image, callable $shows): void
+    {
+        $this->get(route('toolkits.images.show', $image->id))
+            ->assertInertia(static fn (AssertableInertia $page) => $shows($page)->etc());
     }
 }

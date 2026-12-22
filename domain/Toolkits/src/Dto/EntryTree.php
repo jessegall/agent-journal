@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 
 /**
@@ -104,6 +106,21 @@ final class EntryTree extends JournalDto
         $pins = array_keys($tool->linkedPins());
 
         return $this->entries[$pins[0]];
+    }
+
+    /**
+     * The one tool of a toolkit made here of a few Dockerfile lines; none for any other toolkit.
+     *
+     * @param  FrozenEntryData  $toolkit
+     * @return Option<FrozenEntryData>
+     */
+    public function customToolOf(FrozenEntryData $toolkit): Option
+    {
+        $tools = $this->toolsUnder($toolkit);
+        $isCustomTool = $toolkit->origin->is(EntryOrigin::Local) && count($tools) === 1;
+
+        return Option::when($isCustomTool, static fn (): FrozenEntryData => $tools[0])
+            ->filter(fn (FrozenEntryData $tool): bool => $this->stepOf($tool)->runsLines());
     }
 
     /**

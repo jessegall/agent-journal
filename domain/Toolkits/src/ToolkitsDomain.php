@@ -16,7 +16,6 @@ use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
-use Domain\Toolkits\Commands\CreateCustomTool\CreateCustomToolCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitImage\CreateToolkitImageCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
@@ -27,6 +26,8 @@ use Domain\Toolkits\Commands\RepairToolkitBuild\RepairToolkitBuildCommand;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
+use Domain\Toolkits\Commands\SaveCustomTool\SaveCustomToolCommand;
+use Domain\Toolkits\Commands\TestCustomTool\TestCustomToolCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Commands\UpdateToolkitImage\UpdateToolkitImageCommand;
 use Domain\Toolkits\Http\Pages\ImageShowPage;
@@ -40,10 +41,14 @@ use Domain\Toolkits\Images\ToolkitImageSource;
 use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
 use Domain\Toolkits\Jobs\ToolkitCatalogueRefresh;
 use Domain\Toolkits\Mcp\Tools\ArchiveToolkitTool;
+use Domain\Toolkits\Mcp\Tools\BuildToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\CopyToolkitTool;
+use Domain\Toolkits\Mcp\Tools\CreateToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\CreateToolkitTool;
+use Domain\Toolkits\Mcp\Tools\IndexToolkitImagesTool;
 use Domain\Toolkits\Mcp\Tools\IndexToolkitsTool;
 use Domain\Toolkits\Mcp\Tools\RetryToolkitBuildTool;
+use Domain\Toolkits\Mcp\Tools\UpdateToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\UpdateToolkitTool;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Override;
@@ -70,7 +75,8 @@ use Override;
         CreateToolkitImageCommand::class,
         UpdateToolkitImageCommand::class,
         BuildToolkitImageCommand::class,
-        CreateCustomToolCommand::class,
+        SaveCustomToolCommand::class,
+        TestCustomToolCommand::class,
     ],
     tools: [
         IndexToolkitsTool::class,
@@ -79,6 +85,10 @@ use Override;
         CopyToolkitTool::class,
         ArchiveToolkitTool::class,
         RetryToolkitBuildTool::class,
+        IndexToolkitImagesTool::class,
+        CreateToolkitImageTool::class,
+        UpdateToolkitImageTool::class,
+        BuildToolkitImageTool::class,
     ],
     pages: [
         ImagesIndexPage::class,

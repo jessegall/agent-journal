@@ -35,6 +35,8 @@ final class ToolkitImageResource extends JournalResource implements CreatedAddre
      * @param  list<string>  $liveKeys
      * @param  Option<string>  $liveDigest
      * @param  Option<string>  $builtAt
+     * @param  Option<string>  $testDigest
+     * @param  Option<string>  $testToolkit
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      */
@@ -50,6 +52,8 @@ final class ToolkitImageResource extends JournalResource implements CreatedAddre
         public readonly array $liveKeys,
         public readonly Option $liveDigest,
         public readonly Option $builtAt,
+        public readonly Option $testDigest,
+        public readonly Option $testToolkit,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
     ) {}

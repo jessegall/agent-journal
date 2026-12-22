@@ -393,6 +393,22 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
+     * The keys of the tools a check of the newest attempt failed for; none before an attempt checked anything.
+     *
+     * @return list<string>
+     */
+    public function failedToolKeys(): array
+    {
+        $keys = [];
+
+        foreach ($this->newestAttempt() as $attempt) {
+            $keys = $this->probesIn($attempt->number)->filter->hasFailed()->pluck('tool')->unique()->values()->all();
+        }
+
+        return $keys;
+    }
+
+    /**
      * The command names of the tools the published attempt left out.
      *
      * @return list<string>
