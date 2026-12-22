@@ -241,7 +241,10 @@ final readonly class HookProtocol extends JsonHookProtocol
                 ],
             ];
 
-            $reply['stdout'] = json_encode([...$output, 'systemMessage' => $context], JSON_THROW_ON_ERROR);
+            $reply['stdout'] = json_encode([
+                ...$output,
+                'systemMessage' => $context,
+            ], JSON_THROW_ON_ERROR);
         }
 
         return $reply;

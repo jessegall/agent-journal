@@ -241,6 +241,9 @@ final class PageActionData extends JournalData
      */
     public function adding(string $list, string $text): self
     {
-        return clone ($this, ['adds' => new Some(AddedItemData::from(['list' => $list, 'text' => $text]))]);
+        return clone ($this, ['adds' => new Some(AddedItemData::from([
+            'list' => $list,
+            'text' => $text,
+        ]))]);
     }
 }

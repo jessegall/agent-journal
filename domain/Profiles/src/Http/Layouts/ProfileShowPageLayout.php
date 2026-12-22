@@ -58,10 +58,7 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
      */
     #[Computed]
     public LiveProp|ProfilePageData $profile {
-        get => DataResolver::liveReadOf($this->readProfile(...), [
-            ProfileEvent::class,
-            ToolkitImageEvent::class,
-        ]);
+        get => DataResolver::liveReadOf($this->readProfile(...), [ProfileEvent::class, ToolkitImageEvent::class]);
     }
 
     /**

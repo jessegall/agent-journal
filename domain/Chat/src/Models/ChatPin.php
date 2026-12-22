@@ -67,9 +67,7 @@ final class ChatPin extends RootModel
     #[Override]
     protected function casts(): array
     {
-        return [
-            'pinned_at' => 'datetime',
-        ];
+        return ['pinned_at' => 'datetime'];
     }
 
     // ----------[ Constructors ]----------

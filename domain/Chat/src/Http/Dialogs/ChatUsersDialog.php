@@ -78,7 +78,10 @@ final readonly class ChatUsersDialog implements PageDialog
                 $access->label(),
                 $isMember ? ChangeInboxAccessCommand::class : AddInboxMemberCommand::class,
                 $chatId,
-                ['member' => $userId, 'access' => $access->value],
+                [
+                    'member' => $userId,
+                    'access' => $access->value,
+                ],
                 $isMember && $mayWrite === $access->is(InboxAccess::Full),
             );
         }

@@ -44,7 +44,10 @@ final class DelegationRefused extends DomainRefusal
      */
     public static function unknownModel(string $model, array $models): self
     {
-        return new self('delegation.model', __('delegation.refused.model', ['model' => $model, 'models' => implode(', ', $models)]));
+        return new self('delegation.model', __('delegation.refused.model', [
+            'model' => $model,
+            'models' => implode(', ', $models),
+        ]));
     }
 
     /**
@@ -56,7 +59,10 @@ final class DelegationRefused extends DomainRefusal
      */
     public static function unknownEffort(string $effort, array $efforts): self
     {
-        return new self('delegation.effort', __('delegation.refused.effort', ['effort' => $effort, 'efforts' => implode(', ', $efforts)]));
+        return new self('delegation.effort', __('delegation.refused.effort', [
+            'effort' => $effort,
+            'efforts' => implode(', ', $efforts),
+        ]));
     }
 
     /**

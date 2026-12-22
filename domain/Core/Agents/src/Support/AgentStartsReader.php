@@ -219,7 +219,10 @@ final readonly class AgentStartsReader
             $reasons = $failures->pluck('reason')->unique()->values()->all();
             $isAnyLeft = $failures->count() < $starts->count();
 
-            return new Some(implode(' ', [...$reasons, ...$isAnyLeft ? [__('agents.starts.description.others_go_on')] : []]));
+            return new Some(implode(' ', [
+                ...$reasons,
+                ...$isAnyLeft ? [__('agents.starts.description.others_go_on')] : [],
+            ]));
         }
 
         $isUpdate = $starts->every(static fn (AgentStart $start): bool => $start->cause->is(StartCause::Update));
@@ -233,7 +236,9 @@ final readonly class AgentStartsReader
 
         return Option::when(
             $start->failure->isEmpty(),
-            static fn (): string => __($isUpdate ? 'agents.starts.description.update' : 'agents.starts.description.first', ['name' => $name]),
+            static fn (): string => __($isUpdate ? 'agents.starts.description.update' : 'agents.starts.description.first', [
+                'name' => $name,
+            ]),
         );
     }
 

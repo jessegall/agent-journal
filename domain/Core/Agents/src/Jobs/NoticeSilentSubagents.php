@@ -81,14 +81,22 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
      */
     private static function noticeOf(AgentAssignment $assignment, SubagentProgress $state, int $minutes): array
     {
-        $words = ['name' => $assignment->child->name, 'inbox' => $assignment->inbox_id];
+        $words = [
+            'name' => $assignment->child->name,
+            'inbox' => $assignment->inbox_id,
+        ];
         $isSilent = $state->changedAt->lessThan(now()->subMinutes($minutes));
 
         return match ($state->status) {
             SubagentStatus::Running, SubagentStatus::Starting => $isSilent
-                ? [__('agents.prompts.subagent_silent', [...$words, 'minutes' => $minutes])]
+                ? [__('agents.prompts.subagent_silent', [
+                    ...$words,
+                    'minutes' => $minutes,
+                ])]
                 : [],
-            SubagentStatus::Stopped, SubagentStatus::Interrupted => [__('agents.prompts.subagent_stopped_unreported', $words)],
+            SubagentStatus::Stopped, SubagentStatus::Interrupted => [
+                __('agents.prompts.subagent_stopped_unreported', $words),
+            ],
             default => [],
         };
     }

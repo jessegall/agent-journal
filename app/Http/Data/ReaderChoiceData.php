@@ -40,7 +40,10 @@ final class ReaderChoiceData extends JournalData
      */
     public function atLevel(int $level, Option $line = new None()): self
     {
-        return clone ($this, ['level' => new Some($level), 'line' => $line]);
+        return clone ($this, [
+            'level' => new Some($level),
+            'line' => $line,
+        ]);
     }
 
     /**

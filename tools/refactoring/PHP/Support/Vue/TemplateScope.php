@@ -45,9 +45,12 @@ final readonly class TemplateScope
                 $isTakenApart = str_contains($match[1], '{');
 
                 // The names an item is taken apart into have no type here: the list gives that of the whole item.
-                $names = [...$names, ...($isTakenApart
-                    ? array_fill_keys($itemNames, null)
-                    : $this->itemNames($itemNames, $match[2], $scope))];
+                $names = [
+                    ...$names,
+                    ...($isTakenApart
+                        ? array_fill_keys($itemNames, null)
+                        : $this->itemNames($itemNames, $match[2], $scope)),
+                ];
             }
         }
 

@@ -242,7 +242,13 @@ final readonly class ProfilePageReader
             return $choices;
         }
 
-        return [...$choices, ProfileChoiceData::from(['value' => $value, 'label' => $label])];
+        return [
+            ...$choices,
+            ProfileChoiceData::from([
+                'value' => $value,
+                'label' => $label,
+            ]),
+        ];
     }
 
     /**
@@ -273,7 +279,10 @@ final readonly class ProfilePageReader
         foreach (ToolType::cases() as $type) {
             if ($type->isNot(ToolType::Journal)) {
                 $label = Str::ucfirst($type->label());
-                $tools[] = ProfileChoiceData::from(['value' => $type->value, 'label' => $label]);
+                $tools[] = ProfileChoiceData::from([
+                    'value' => $type->value,
+                    'label' => $label,
+                ]);
             }
         }
 

@@ -165,7 +165,10 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['compact_window' => 0, 'is_dismissed' => false];
+    protected $attributes = [
+        'compact_window' => 0,
+        'is_dismissed' => false,
+    ];
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
@@ -578,7 +581,10 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     public function familyLabel(): string
     {
         return $this->role
-            ->map(fn (string $role): string => __('agents.model.agent.family_label', ['name' => $this->name, 'role' => $role]))
+            ->map(fn (string $role): string => __('agents.model.agent.family_label', [
+                'name' => $this->name,
+                'role' => $role,
+            ]))
             ->getOrElse($this->name);
     }
 

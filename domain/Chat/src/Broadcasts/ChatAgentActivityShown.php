@@ -57,6 +57,9 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow, Shoul
         );
         $fits = strlen((string) json_encode($activities)) <= self::ACTIVITIES_BYTES_LIMIT;
 
-        return $fits ? ['inboxId' => $this->inboxId, 'activities' => $activities] : ['inboxId' => $this->inboxId];
+        return $fits ? [
+            'inboxId' => $this->inboxId,
+            'activities' => $activities,
+        ] : ['inboxId' => $this->inboxId];
     }
 }

@@ -270,12 +270,18 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             return;
         }
 
-        $lengths = [...$this->lengthsInMessagesOf($origin), $textId => strlen($text)];
+        $lengths = [
+            ...$this->lengthsInMessagesOf($origin),
+            $textId => strlen($text),
+        ];
 
         $this->cache->put(self::lengthsKeyOf($origin), $lengths, self::KEPT_SECONDS_LIMIT);
 
         if ($told[$id] === trim($text)) {
-            $this->cache->put(self::toldKeyOf($origin), [...$told, $id => ''], self::KEPT_SECONDS_LIMIT);
+            $this->cache->put(self::toldKeyOf($origin), [
+                ...$told,
+                $id => '',
+            ], self::KEPT_SECONDS_LIMIT);
         }
     }
 

@@ -63,6 +63,9 @@ final readonly class TellOfReminder implements Job
      */
     private static function noticeOf(Reminder $reminder): string
     {
-        return __('reminders.prompts.due', ['number' => $reminder->number, 'title' => $reminder->title]);
+        return __('reminders.prompts.due', [
+            'number' => $reminder->number,
+            'title' => $reminder->title,
+        ]);
     }
 }

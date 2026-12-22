@@ -255,7 +255,9 @@ final readonly class SubagentProgressReader
             $owner = $this->ownerInboxes->inboxOwnerOf($inboxId);
         }
 
-        return $owner->map(static fn (Actor $actor): string => __('agents.subagent_status.wait.agent', ['name' => $actor->name()]))
+        return $owner->map(static fn (Actor $actor): string => __('agents.subagent_status.wait.agent', [
+            'name' => $actor->name(),
+        ]))
             ->getOrElse(__('agents.subagent_status.wait.user'));
     }
 

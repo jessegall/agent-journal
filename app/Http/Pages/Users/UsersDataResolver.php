@@ -85,7 +85,10 @@ final readonly class UsersDataResolver implements PageResolver
      */
     private function changeRole(User $user): PageActionData
     {
-        $href = route('users.role', ['user' => $user->id, 'owner' => $user->is_owner ? 0 : 1]);
+        $href = route('users.role', [
+            'user' => $user->id,
+            'owner' => $user->is_owner ? 0 : 1,
+        ]);
         $label = $user->is_owner
             ? __('core.pages.users.actions.make_member')
             : __('core.pages.users.actions.make_owner');

@@ -30,7 +30,10 @@ final class IndexProjectsTool extends IndexTool
     #[Override]
     protected function itemOf(Model $record): array
     {
-        return ['name' => $record->name, 'docker' => $record->is_docker_allowed ? 'on' : 'off'];
+        return [
+            'name' => $record->name,
+            'docker' => $record->is_docker_allowed ? 'on' : 'off',
+        ];
     }
 
     #[Override]

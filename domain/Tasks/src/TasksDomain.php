@@ -90,7 +90,10 @@ use Override;
  * The Tasks domain: units of work and their logs.
  */
 #[Registers(
-    models: ['task' => Task::class, 'task_project_choice' => TaskProjectChoice::class],
+    models: [
+        'task' => Task::class,
+        'task_project_choice' => TaskProjectChoice::class,
+    ],
     commands: [
         CreateTaskCommand::class,
         UpdateTaskCommand::class,

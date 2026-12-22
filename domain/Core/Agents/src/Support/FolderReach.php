@@ -20,14 +20,32 @@ final readonly class FolderReach
      * like /hooks/journal, is no path.
      */
     private const array COMPUTER_ROOTS = [
-        'Users', 'home', 'private', 'tmp', 'var', 'etc', 'opt', 'Volumes', 'usr', 'System', 'Library', 'Applications',
+        'Users',
+        'home',
+        'private',
+        'tmp',
+        'var',
+        'etc',
+        'opt',
+        'Volumes',
+        'usr',
+        'System',
+        'Library',
+        'Applications',
     ];
 
     /**
      * Folders outside its own that a subagent may always reach: temporary files, programs and devices.
      */
     private const array SHARED_FOLDERS = [
-        '/tmp', '/private/tmp', '/var/folders', '/private/var/folders', '/usr', '/bin', '/opt/homebrew', '/dev',
+        '/tmp',
+        '/private/tmp',
+        '/var/folders',
+        '/private/var/folders',
+        '/usr',
+        '/bin',
+        '/opt/homebrew',
+        '/dev',
     ];
 
     /**

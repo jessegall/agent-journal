@@ -25,8 +25,6 @@ final class BuildToolkitImageTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'image' => $schema->string()->description(__('toolkits.mcp.tools.images_build.image'))->required(),
-        ];
+        return ['image' => $schema->string()->description(__('toolkits.mcp.tools.images_build.image'))->required()];
     }
 }

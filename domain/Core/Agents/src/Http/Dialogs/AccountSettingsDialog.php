@@ -114,7 +114,10 @@ final readonly class AccountSettingsDialog implements PageDialog
             $label,
             ShareAccountCommand::class,
             $account->id,
-            [...$values, 'isAllowed' => $choice],
+            [
+                ...$values,
+                'isAllowed' => $choice,
+            ],
         );
 
         return ReaderSettingData::from([

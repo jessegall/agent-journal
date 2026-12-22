@@ -856,7 +856,9 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
     {
         $query->where(static function (Builder $matching) use ($attributes, $words): void {
-            $matching->where(static fn (Builder $holding) => $holding->scopes(['partsHoldingWords' => [$attributes, $words]]));
+            $matching->where(static fn (Builder $holding) => $holding->scopes([
+                'partsHoldingWords' => [$attributes, $words],
+            ]));
 
             foreach (self::numberNamedBy($words) as $number) {
                 $matching->orWhere('number', $number);

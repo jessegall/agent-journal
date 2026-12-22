@@ -116,7 +116,10 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
 
         try {
             foreach (array_slice($steps, $progress, null, true) as $index => $step) {
-                $result = $container->call($step, ['project' => $project, 'operation' => $operation]);
+                $result = $container->call($step, [
+                    'project' => $project,
+                    'operation' => $operation,
+                ]);
                 $reached = $index + 1;
                 $status = $reached === count($steps) ? StorageOperationStatus::Done : StorageOperationStatus::Running;
 

@@ -219,7 +219,10 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
         $kept = array_intersect_key($lent, array_flip($keys));
 
         foreach ($dueKeys as $key) {
-            $kept[$key] = ['at' => Date::now()->getTimestamp(), 'times' => ($kept[$key]['times'] ?? 0) + 1];
+            $kept[$key] = [
+                'at' => Date::now()->getTimestamp(),
+                'times' => ($kept[$key]['times'] ?? 0) + 1,
+            ];
         }
 
         return $kept;

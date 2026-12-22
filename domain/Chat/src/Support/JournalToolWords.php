@@ -78,7 +78,10 @@ final readonly class JournalToolWords
      */
     private static function membershipWordsOf(string $name): Option
     {
-        $directions = ['add' => 'to', 'remove' => 'from'];
+        $directions = [
+            'add' => 'to',
+            'remove' => 'from',
+        ];
         $parts = explode('_', $name);
         $action = $parts[count($parts) - 2] ?? '';
 

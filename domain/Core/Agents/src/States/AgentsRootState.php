@@ -241,7 +241,10 @@ final class AgentsRootState extends ActorState
         ];
 
         $notice = $event->exitCode
-            ->map(static fn (int $code): string => __('agents.prompts.process_ended', [...$values, 'code' => $code]))
+            ->map(static fn (int $code): string => __('agents.prompts.process_ended', [
+                ...$values,
+                'code' => $code,
+            ]))
             ->getOrElse(__('agents.prompts.process_stopped', $values));
 
         foreach (InboxSubject::inboxIdOf($event->subject) as $inboxId) {

@@ -283,7 +283,9 @@ final readonly class ProjectPageReader
         return ProjectRowData::from([
             'key' => $store->id,
             'text' => $store->folderLabel(),
-            'line' => $state->line()->getOrElse(__('projects.page.docker.last_used', ['time' => $store->used_at->ago()])),
+            'line' => $state->line()->getOrElse(__('projects.page.docker.last_used', [
+                'time' => $store->used_at->ago(),
+            ])),
             'state' => ReaderStateData::of($state->shortLabel(), $state->tone()),
         ]);
     }

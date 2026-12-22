@@ -106,7 +106,10 @@ final class IndexIntegrationsTool extends JournalTool
 
         return IntegrationOffer::from([
             'provider' => $account->provider,
-            'name' => __('integrations.mcp.tools.index.for_owner', ['service' => $account->service_name, 'owner' => $owner]),
+            'name' => __('integrations.mcp.tools.index.for_owner', [
+                'service' => $account->service_name,
+                'owner' => $owner,
+            ]),
             'state' => $account->readiness()->value,
             'account' => $account->id,
             'accountHref' => Optional::create(),

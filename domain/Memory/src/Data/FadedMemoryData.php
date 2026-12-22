@@ -28,7 +28,10 @@ final class FadedMemoryData extends JournalData
     {
         $line = $memory->isRemoved
             ? __('memory.mark.removed_from')
-            : __('memory.mark.faded_from', ['from' => $memory->weight + 1, 'to' => $memory->weight]);
+            : __('memory.mark.faded_from', [
+                'from' => $memory->weight + 1,
+                'to' => $memory->weight,
+            ]);
 
         return new self($memory->number, $memory->text, $line, route('memories.show', $memory->id));
     }
