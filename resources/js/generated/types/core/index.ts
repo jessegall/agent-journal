@@ -124,7 +124,7 @@ export type AppContextData = {
 installation?: InstallationData,
 viewer?: ViewerData,
 shell?: ShellData,
-navigation: NavigationData,
+navigation?: NavigationData,
 system?: SystemData,
 updateBar?: UpdateBarData | null,
 searchResults: SearchResultData[],
@@ -2010,6 +2010,7 @@ export type RunTextPieceData = {
 readonly textId: string,
 readonly index: number,
 readonly words: string,
+readonly writtenAt: string | null,
 };
 export type ScanSetupPage = {
 keyLine: string,
