@@ -41,6 +41,24 @@ final class NoticeSilentSubagentsTest extends EngineTestCase
         $this->assertSame([$expected], array_values($notices));
     }
 
+    public function test_a_notice_the_parent_was_given_is_not_held_again_for_the_same_silence(): void
+    {
+        Queue::fake();
+        [$parent] = $this->assignedFamily();
+        $this->sessionStartOf($parent);
+        $this->travel(11)->minutes();
+        $this->app->call([new NoticeSilentSubagents(), 'handle']);
+
+        ActorFrame::query()
+            ->where('actor_id', $parent->actorId())
+            ->where('type', StateTypeRegistry::nameOfClass(HeldNoticesState::class))
+            ->delete();
+        $this->travel(5)->minutes();
+        $this->app->call([new NoticeSilentSubagents(), 'handle']);
+
+        $this->assertSame([], $this->noticesOf($parent->actorId()));
+    }
+
     public function test_a_subagent_that_reported_is_no_reason_for_a_notice(): void
     {
         Queue::fake();

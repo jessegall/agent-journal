@@ -15,6 +15,7 @@ use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Support\SubagentProgressReader;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -30,10 +31,19 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
     public const string SILENT_AFTER_MINUTES = 'agents.silent_after_minutes';
 
     /**
-     * Holds a notice for the parent of each subagent that owes its report and gives no sign of working.
+     * How long a notice given is remembered, so the parent hears of one silence once.
      */
-    public function handle(SubagentProgressReader $progress, CommandBus $commands, Settings $settings): void
-    {
+    private const int REMEMBERED_DAYS = 7;
+
+    /**
+     * Holds a notice, once, for the parent of each subagent that owes its report and gives no sign of working.
+     */
+    public function handle(
+        SubagentProgressReader $progress,
+        CommandBus $commands,
+        Settings $settings,
+        Repository $cache,
+    ): void {
         $assignments = AgentAssignment::query()->has('child')->with('child')->get()->keyBy('child_id');
         $children = $assignments->map(static fn (AgentAssignment $assignment): Agent => $assignment->child)->values();
         $minutes = $settings->numberOf(self::SILENT_AFTER_MINUTES);
@@ -43,6 +53,10 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
 
             foreach (self::noticeOf($assignment, $state, $minutes) as $text) {
                 $source = "subagent-silence:{$childId}:{$state->changedAt->getTimestamp()}";
+
+                if (! $cache->add("notices.{$source}", true, now()->addDays(self::REMEMBERED_DAYS))) {
+                    continue;
+                }
 
                 $commands->dispatch(new HoldAgentNoticeCommand(
                     $assignment->parent_actor_id,
