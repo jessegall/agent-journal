@@ -69,7 +69,7 @@ final class RenderPageControllerTest extends EngineTestCase
         $this->actor();
 
         $profileId = $this->profile()->id;
-        $kept = $this->assertWholeFrom(route('profiles.show', $profileId), route('profiles.agents', $profileId));
+        $kept = $this->assertWholeFrom(route('profiles.show', $profileId), route('profiles.scripts', $profileId));
 
         $this->assertContains('reader', $kept);
         $this->assertContains('results', $kept);
@@ -112,6 +112,8 @@ final class RenderPageControllerTest extends EngineTestCase
      */
     private function assertWholeFrom(string $shown, string $destination): array
     {
+        $this->freezeSecond();
+
         $shownProps = $this->get($shown)->inertiaProps();
         $whole = $this->get($destination)->inertiaProps();
 
