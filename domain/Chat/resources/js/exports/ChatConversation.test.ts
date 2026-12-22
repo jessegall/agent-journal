@@ -3,7 +3,12 @@ import { enableAutoUnmount, shallowMount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
-import type { ChatAgentMenuData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+import type {
+    ChatAgentMenuData,
+    ChatEntryChangesData,
+    ChatEntryData,
+    ChatEntryListData,
+} from "@generated/types/chat";
 
 const submit = vi.fn();
 const focusComposer = vi.fn();
@@ -21,6 +26,7 @@ vi.mock("@inertiajs/vue3", () => ({
     Link: { template: "<a><slot /></a>" },
     usePage: () => ({ props: {} }),
     router: { visit, reload, post, optimistic, on: () => () => undefined },
+    http: { onRequest: () => () => undefined },
     useHttp: (data: Record<string, unknown>) => ({ post: (url: string) => post(url, data, undefined) }),
     useForm: (data: Record<string, unknown>) =>
         reactive({
@@ -74,7 +80,20 @@ const conversation = {
 };
 
 function list(items: ChatEntryData[] = []): ChatEntryListData {
-    return { chatKey: conversation.key, items, previousPosition: null, isAtEnd: true, firstUnreadKey: null };
+    return {
+        chatKey: conversation.key,
+        items,
+        previousPosition: null,
+        isAtEnd: true,
+        changeCursor: "first",
+        firstUnreadKey: null,
+    };
+}
+
+function changes(items: ChatEntryData[]): ChatEntryChangesData {
+    const keptIds = items.map((item) => item.id);
+
+    return { chatKey: conversation.key, items, keptIds, previousPosition: null, changeCursor: "next" };
 }
 
 function entry(id: string, type: ChatEntryData["type"], given: Partial<ChatEntryData> = {}): ChatEntryData {
@@ -349,7 +368,7 @@ it("shows a message sent again only once when it had arrived", async () => {
     await composer.vm.$emit("update:modelValue", "Hello");
     await composer.vm.$emit("send");
     submit.mock.calls[0][1].onFinish();
-    await page.setProps({ newestEntries: list([entry("m1", "message"), own]) });
+    await page.setProps({ newestEntries: changes([entry("m1", "message"), own]) });
     vi.runOnlyPendingTimers();
     await nextTick();
     vi.useRealTimers();
@@ -578,7 +597,7 @@ it("shows a sent message as it rises until the chat holds it, without a gap afte
 
     const own = entry("m2", "message", { isByViewer: true, text: "Hello" } as Partial<ChatEntryData>);
 
-    await page.setProps({ newestEntries: list([entry("m1", "message"), own]) });
+    await page.setProps({ newestEntries: changes([entry("m1", "message"), own]) });
 
     expect(page.findComponent(ChatPendingMessage).exists()).toBe(false);
 });

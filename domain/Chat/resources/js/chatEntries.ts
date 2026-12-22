@@ -1,4 +1,4 @@
-import type { ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+import type { ChatEntryChangesData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
 /** A page of entries as the server gives it, which may hold only the ones that are new. */
 export type ChatEntryPage = Pick<ChatEntryListData, "previousPosition" | "isAtEnd"> & {
@@ -20,6 +20,33 @@ export function joinEntries(entries: readonly ChatEntryData[], page: ChatEntryPa
     const kept = entries.filter((entry) => !readIds.has(entry.id) && !isCovered(entry, page));
 
     return [...kept, ...page.items].sort((one, other) => (one.position < other.position ? -1 : 1));
+}
+
+/**
+ * The entries with what changed among the newest ones: a changed entry takes the place of what stood there, a new one
+ * comes at its place, and one shown after the previous position that is not kept any more is gone. Null when entries
+ * are missing between the two.
+ */
+export function joinChanges(entries: readonly ChatEntryData[], changes: ChatEntryChangesData): ChatEntryData[] | null {
+    const last = entries.at(-1);
+
+    const hasGap = last !== undefined && (changes.previousPosition ?? "") > last.position;
+
+    if (hasGap) return null;
+
+    const changedIds = new Set(changes.items.map((entry) => entry.id));
+    const keptIds = new Set(changes.keptIds);
+    const kept = entries.filter(
+        (entry) =>
+            !changedIds.has(entry.id) && (keptIds.has(entry.id) || !isAfter(entry, changes.previousPosition)),
+    );
+
+    return [...kept, ...changes.items].sort((one, other) => (one.position < other.position ? -1 : 1));
+}
+
+/** Whether the entry stands after the position; every entry does after none, the start of the chat. */
+function isAfter(entry: ChatEntryData, position: string | null): boolean {
+    return position === null || entry.position > position;
 }
 
 /** Whether the entry stands where the page was read. */

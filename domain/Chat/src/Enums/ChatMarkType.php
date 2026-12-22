@@ -41,4 +41,15 @@ enum ChatMarkType: string
             self::AgentMessages, self::SubagentMessage => Icon::Agents,
         };
     }
+
+    /**
+     * The types whose line shows records outside the mark, such as a card or the messages of a box, which change while
+     * the mark stays as it is.
+     *
+     * @return list<self>
+     */
+    public static function drawnFromOtherRecords(): array
+    {
+        return [self::Record, self::AgentMessages, self::SubagentMessage];
+    }
 }

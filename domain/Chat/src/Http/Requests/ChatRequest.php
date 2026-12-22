@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Data\ChatEntryListData;
+use Domain\Chat\Entries\ChatChangeCursor;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Http\Requests\Concerns\ReadsFileEditKeys;
 use Domain\Chat\Policies\ChatPolicy;
@@ -24,6 +25,11 @@ final class ChatRequest extends RecordRequest
 {
     use ParsesOptionalInput;
     use ReadsFileEditKeys;
+
+    /**
+     * The header in which a page sends how far it holds the newest entries of the chat.
+     */
+    public const string CHANGE_CURSOR_HEADER = 'Journal-Chat-Change-Cursor';
 
     /**
      * The find field.
@@ -74,6 +80,18 @@ final class ChatRequest extends RecordRequest
     public function entryCursor(): Option
     {
         return $this->optionalString(ChatEntryListData::PAGE_NAME)->map(ChatEntryCursor::fromText(...));
+    }
+
+    /**
+     * How far the page holds the newest entries of the chat; none when it holds none or sent no whole cursor.
+     *
+     * @return Option<ChatChangeCursor>
+     */
+    public function changeCursor(): Option
+    {
+        $text = $this->headers->get(self::CHANGE_CURSOR_HEADER);
+
+        return Option::fromValue($text)->flatMap(ChatChangeCursor::fromText(...));
     }
 
     /**

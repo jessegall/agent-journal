@@ -21,6 +21,7 @@ use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatAgentTextData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
+use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\SubagentStateData;
 use Domain\Chat\Events\ChatEvent;
@@ -130,13 +131,13 @@ trait HasConversation
     public ScrollProp|ChatEntryListData $entries;
 
     /**
-     * The newest of them, read again as something happens in the chat.
+     * What changed among the newest of them, read again as something happens in the chat.
      *
-     * @var LiveProp|Option<ChatEntryListData>
+     * @var LiveProp|Option<ChatEntryChangesData>
      */
     #[Optional]
     #[KeptValue('inbox')]
-    #[TypeScriptType(Option::class.'<'.ChatEntryListData::class.'>')]
+    #[TypeScriptType(Option::class.'<'.ChatEntryChangesData::class.'>')]
     #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: [
         ...ChatPageLayout::CONVERSATION_EVENTS,
         MomentEvent::class,

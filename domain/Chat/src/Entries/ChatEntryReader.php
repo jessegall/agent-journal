@@ -12,6 +12,8 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Models\User;
 use Domain\Chat\Data\ChatAuthorData;
+use Domain\Chat\Data\ChatEntryChangesData;
+use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Dto\SubagentTalk;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
@@ -33,6 +35,7 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 
 /**
  * Makes the entries of a page of a chat as the viewer sees them, reading what belongs to that page alone: its authors, the
@@ -63,9 +66,49 @@ final readonly class ChatEntryReader
      */
     public function listOf(InboxContract $inbox, ChatEntryPage $page): ChatEntryListData
     {
+        $cursor = $this->cursorOf($inbox);
+        $items = $this->itemsOf($inbox, $page, $cursor);
+
+        return ChatEntryListData::ofPage($inbox->id, $page, $items, $cursor->toText());
+    }
+
+    /**
+     * The entries of the changed part of the page, with the ids of all that stand in the page.
+     */
+    public function changesOf(
+        InboxContract $inbox,
+        ChatEntryPage $page,
+        ChatEntryPage $changed,
+        ChatChangeCursor $cursor,
+    ): ChatEntryChangesData {
+        $items = $this->itemsOf($inbox, $changed, $cursor);
+
+        return ChatEntryChangesData::ofPage($inbox->id, $page, $items, $cursor->toText());
+    }
+
+    /**
+     * How far a read of the chat now holds its entries.
+     */
+    public function cursorOf(InboxContract $inbox): ChatChangeCursor
+    {
+        $isAgentAway = $this->chatAgents->isAgentAway($inbox);
+
+        return ChatChangeCursor::of($inbox, Date::now(), $isAgentAway);
+    }
+
+    /**
+     * The entries of the page in their order as the viewer sees them, with the facts of the chat the cursor holds.
+     *
+     * @param  InboxContract  $inbox
+     * @param  ChatEntryPage  $page
+     * @param  ChatChangeCursor  $cursor
+     * @return list<ChatEntryData>
+     */
+    private function itemsOf(InboxContract $inbox, ChatEntryPage $page, ChatChangeCursor $cursor): array
+    {
         $viewer = $this->current->actor();
         $messages = $this->messagesOf($inbox, $page, $viewer);
-        $factory = $this->factoryFor($inbox, $page, $messages, $viewer);
+        $factory = $this->factoryFor($inbox, $page, $messages, $viewer, $cursor->isAgentAway);
 
         $items = [];
 
@@ -75,7 +118,7 @@ final readonly class ChatEntryReader
             }
         }
 
-        return ChatEntryListData::ofPage($inbox->id, $page, $items);
+        return $items;
     }
 
     /**
@@ -120,6 +163,7 @@ final readonly class ChatEntryReader
      * @param  ChatEntryPage  $page
      * @param  Collection<string, covariant MessageContract>  $messages
      * @param  Actor  $viewer
+     * @param  bool  $isAgentAway
      * @return ChatEntryFactory
      */
     private function factoryFor(
@@ -127,6 +171,7 @@ final readonly class ChatEntryReader
         ChatEntryPage $page,
         Collection $messages,
         Actor $viewer,
+        bool $isAgentAway,
     ): ChatEntryFactory {
         $marks = $page->marks();
         $quotes = $messages->flatMap(static fn (MessageContract $message): array => [...$message->quotedMessage()]);
@@ -148,7 +193,6 @@ final readonly class ChatEntryReader
         $madeRecords = $this->links->subjectsOfAll(Message::class, $messages->keys()->all());
         $authorsByActorId = $this->authorsOf($actorIds);
         $viewerId = $viewer->actorId();
-        $isAgentAway = $this->chatAgents->isAgentAway($inbox);
         $cardsByRecord = $this->cards->cardsOf([...$records, ...array_merge(...array_values($madeRecords))]);
         $numberedTexts = $this->numbers->textsOf([...$bodies, ...$talkBodies]);
         $shownTexts = $this->insertedTexts->textsOf($numberedTexts);
