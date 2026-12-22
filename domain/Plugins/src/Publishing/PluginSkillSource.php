@@ -67,9 +67,7 @@ final readonly class PluginSkillSource implements YieldingFileSource
             $key = $choice->root->key;
             $folder = $this->releases->folderOf($release->digest);
 
-            $isUsable = $release->approved_at !== null && $release->revoked_at === null;
-
-            if (! $isUsable || ! $this->releases->holds($release->digest)) {
+            if (! $release->isUsable() || ! $this->releases->holds($release->digest)) {
                 continue;
             }
 

@@ -199,4 +199,56 @@ final class PluginRefused extends DomainRefusal
     {
         return new self('plugin.invalid_list', __('plugins.refused.invalid_list'));
     }
+
+    /**
+     * The refusal for a setting a manifest declares of an unknown type, or with a default that does not fit it.
+     */
+    public static function invalidSetting(string $key): self
+    {
+        return new self('plugin.invalid_setting', __('plugins.refused.invalid_setting', ['key' => $key]));
+    }
+
+    /**
+     * The refusal for a check a manifest declares without an id or with a file pattern that leads outside.
+     */
+    public static function invalidCheck(): self
+    {
+        return new self('plugin.invalid_check', __('plugins.refused.invalid_check'));
+    }
+
+    /**
+     * The refusal for an actor who is neither an owner of the journal nor an allowed owner of the project.
+     */
+    public static function notManager(): self
+    {
+        return new self('plugin.not_manager', __('plugins.refused.not_manager'));
+    }
+
+    /**
+     * The refusal for an update by a project's owner that asks for more access than the project holds.
+     */
+    public static function grantExpanded(): self
+    {
+        return new self('plugin.grant_expanded', __('plugins.refused.grant_expanded'));
+    }
+
+    /**
+     * The refusal for a release the project's settings do not fit, or whose checks the journal cannot run.
+     *
+     * @param  list<string>  $keys  the settings that do not fit
+     */
+    public static function incompatible(array $keys): self
+    {
+        return new self('plugin.incompatible', trans_choice('plugins.refused.incompatible', count($keys), [
+            'keys' => implode(', ', $keys),
+        ]));
+    }
+
+    /**
+     * The refusal for an update to the release the project uses already.
+     */
+    public static function sameRelease(string $version): self
+    {
+        return new self('plugin.same_release', __('plugins.refused.same_release', ['version' => $version]));
+    }
 }

@@ -85,7 +85,7 @@ final class Plugin extends RootModel
         string $checkoutId,
         int $seenRevision,
     ): ProjectPlugin {
-        if ($release->approved_at === null) {
+        if (! $release->isUsable()) {
             throw PluginRefused::notApproved($release->version);
         }
 

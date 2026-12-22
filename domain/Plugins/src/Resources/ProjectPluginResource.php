@@ -20,6 +20,10 @@ final class ProjectPluginResource extends JournalResource
 {
     /**
      * @param  array<array-key, mixed>  $settings
+     * @param  array<array-key, mixed>  $permissions
+     * @param  Option<string>  $previousReleaseId
+     * @param  array<array-key, mixed>  $previousSettings
+     * @param  array<array-key, mixed>  $previousPermissions
      * @param  Option<PluginResource>  $root
      */
     public function __construct(
@@ -33,6 +37,11 @@ final class ProjectPluginResource extends JournalResource
         public readonly array $settings,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly array $permissions,
+        public readonly bool $managersMayUpdate,
+        public readonly Option $previousReleaseId,
+        public readonly array $previousSettings,
+        public readonly array $previousPermissions,
         #[RelatedResourceOf(Plugin::class)]
         public readonly Option $root,
     ) {}

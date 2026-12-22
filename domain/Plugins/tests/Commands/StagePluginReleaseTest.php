@@ -121,7 +121,6 @@ final class StagePluginReleaseTest extends EngineTestCase
         foreach ([$folder, $git] as $preview) {
             $this->assertSame($shipped->digest, $preview->digest);
             $this->assertSame($shipped->files, $preview->files);
-            $this->assertSame($shipped->skills, $preview->skills);
             $this->assertSame($shipped->permissions, $preview->permissions);
             $this->assertSame(PluginReleaseStatus::Staged, $preview->status);
         }
@@ -129,7 +128,7 @@ final class StagePluginReleaseTest extends EngineTestCase
         $package = PluginPackage::of(base_path(self::SHIPPED_FOLDER), $this->disk);
 
         $this->assertSame($package->digest($this->disk), $shipped->digest);
-        $this->assertSame(['skills/code-commandments.md'], $shipped->skills);
+        $this->assertContains('skills/code-commandments.md', $shipped->files);
     }
 
     public function test_a_git_source_is_fetched_without_a_login_or_a_mount_and_its_exact_commit_is_kept(): void
@@ -145,8 +144,8 @@ final class StagePluginReleaseTest extends EngineTestCase
         $this->assertSame('v1.0.0', $environment->valueOf('REVISION')->get());
         $this->assertFalse($environment->has('LOGIN_TOKEN'));
         $this->assertFalse($environment->has('LOGIN_URL'));
-        $this->assertSame(self::COMMIT, $preview->commit->get());
-        $this->assertSame(PluginSourceType::Git, $preview->source);
+        $this->assertSame(self::COMMIT, $preview->source->commit->get());
+        $this->assertSame(PluginSourceType::Git, $preview->source->type);
     }
 
     public function test_a_moved_tag_an_address_with_a_login_and_a_link_in_a_repository_are_refused(): void

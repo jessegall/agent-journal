@@ -118,6 +118,16 @@ final class PluginRelease extends ChildModel
         return $this->belongsTo(Plugin::class, 'plugin_id');
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the owner approved the release and has not revoked it.
+     */
+    public function isUsable(): bool
+    {
+        return $this->approved_at !== null && $this->revoked_at === null;
+    }
+
     // ----------[ Getters ]----------
 
     /**

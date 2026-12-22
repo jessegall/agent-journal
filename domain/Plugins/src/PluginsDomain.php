@@ -17,16 +17,22 @@ use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
+use Domain\Plugins\Commands\UpdateProjectPluginAccess\UpdateProjectPluginAccessCommand;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
+use Domain\Plugins\Events\ProjectPluginUpdated;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
+use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
 use Domain\Plugins\Mcp\Tools\IndexPluginSourcesTool;
 use Domain\Plugins\Mcp\Tools\IndexPluginsTool;
 use Domain\Plugins\Mcp\Tools\ReadPluginCheckTool;
 use Domain\Plugins\Mcp\Tools\ReadPluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\StagePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\StartPluginCheckTool;
+use Domain\Plugins\Mcp\Tools\UpdateProjectPluginAccessTool;
+use Domain\Plugins\Mcp\Tools\UpdateProjectPluginTool;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
@@ -39,7 +45,7 @@ use Override;
  * The Plugins domain: packages the journal owner approves to an exact release, switched on project by project. The
  * journal works the same with it off.
  */
-#[Publishes(ProjectPluginSwitched::class, PluginReleaseRevoked::class)]
+#[Publishes(ProjectPluginSwitched::class, ProjectPluginUpdated::class, PluginReleaseRevoked::class)]
 #[Registers(
     models: [
         'plugin' => Plugin::class,
@@ -56,6 +62,8 @@ use Override;
         StartPluginCheckCommand::class,
         CancelPluginCheckCommand::class,
         RetryPluginCheckCommand::class,
+        UpdateProjectPluginCommand::class,
+        UpdateProjectPluginAccessCommand::class,
     ],
     extensions: [PluginSkillSource::class, RecoverPluginCheckRuns::class],
     tools: [
@@ -66,6 +74,9 @@ use Override;
         StagePluginReleaseTool::class,
         ReadPluginReleaseTool::class,
         ApprovePluginReleaseTool::class,
+        CompareProjectPluginTool::class,
+        UpdateProjectPluginTool::class,
+        UpdateProjectPluginAccessTool::class,
     ],
 )]
 final readonly class PluginsDomain implements Domain

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Illuminate\Filesystem\Filesystem;
 
@@ -29,6 +30,8 @@ final readonly class PluginPackage
         'protocolVersion',
         'files',
         'permissions',
+        'checks',
+        'settings',
     ];
 
     /**
@@ -102,8 +105,8 @@ final readonly class PluginPackage
 
     /**
      * The package in the folder after its manifest is checked: it names a key and a version and no unknown field,
-     * every file named is there, inside the folder, once even without regard to case, within the limits, and every
-     * permission is known.
+     * every file named is there, inside the folder, once even without regard to case, within the limits, every
+     * permission is known, and its checks and settings have a known shape.
      */
     public static function of(string $folder, Filesystem $disk): self
     {
@@ -114,6 +117,7 @@ final readonly class PluginPackage
 
         self::assertManifest($manifest);
         self::assertFiles($folder, $files, $disk);
+        PluginManifest::of($manifest);
 
         foreach ($permissions as $permission) {
             if (! in_array($permission, self::KNOWN_PERMISSIONS, true)) {
