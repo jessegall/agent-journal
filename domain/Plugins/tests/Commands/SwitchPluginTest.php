@@ -27,7 +27,7 @@ final class SwitchPluginTest extends EngineTestCase
 
     private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
 
-    public function test_an_owner_switches_an_approved_release_on_for_one_project_and_off_again_each_a_new_revision(): void
+    public function test_an_owner_switches_an_approved_release_on_and_off_for_one_project_each_a_new_revision(): void
     {
         [$pluginId, $releaseId] = $this->approvedRelease();
 
@@ -56,14 +56,18 @@ final class SwitchPluginTest extends EngineTestCase
         [$pluginId, $releaseId] = $this->approvedRelease();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, 'elsewhere', 0)),
+            fn () => $this->dispatch(
+                new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, 'elsewhere', 0),
+            ),
             PluginRefused::class,
         );
 
         DB::table('plugin_releases')->where('id', $releaseId)->update(['approved_at' => null]);
 
         $this->assertThrows(
-            fn () => $this->dispatch(new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, self::CHECKOUT, 0)),
+            fn () => $this->dispatch(
+                new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, self::CHECKOUT, 0),
+            ),
             PluginRefused::class,
         );
 
@@ -71,7 +75,7 @@ final class SwitchPluginTest extends EngineTestCase
     }
 
     /**
-     * A plugin with one release an owner approved, acting as that owner, in a journal whose one project has one checkout.
+     * A plugin with one release an owner approved, acting as that owner, in a journal whose project has one checkout.
      *
      * @return array{string, string}
      */
@@ -83,7 +87,8 @@ final class SwitchPluginTest extends EngineTestCase
 
         $projects = $this->createStub(ProjectsApi::class);
         $projects->method('isCheckoutOf')->willReturnCallback(
-            static fn (string $projectId, string $checkoutId): bool => $projectId === self::PROJECT && $checkoutId === self::CHECKOUT,
+            static fn (string $projectId, string $checkoutId): bool => $projectId === self::PROJECT
+                && $checkoutId === self::CHECKOUT,
         );
         $this->app->instance(ProjectsApi::class, $projects);
 

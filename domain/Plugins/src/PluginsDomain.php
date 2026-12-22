@@ -22,7 +22,11 @@ use Override;
  * journal works the same with it off.
  */
 #[Registers(
-    models: ['plugin' => Plugin::class, 'plugin-release' => PluginRelease::class, 'project-plugin' => ProjectPlugin::class],
+    models: [
+        'plugin' => Plugin::class,
+        'plugin-release' => PluginRelease::class,
+        'project-plugin' => ProjectPlugin::class,
+    ],
     commands: [ApprovePluginReleaseCommand::class, SwitchPluginOnCommand::class, SwitchPluginOffCommand::class],
 )]
 final readonly class PluginsDomain implements Domain

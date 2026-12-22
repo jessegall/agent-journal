@@ -17,8 +17,12 @@ use Domain\Plugins\Support\OwnerOnly;
 #[Handles(ApprovePluginReleaseCommand::class)]
 final readonly class ApprovePluginReleaseHandler extends CommandHandler
 {
-    public function handle(ApprovePluginReleaseCommand $command, Plugin $plugin, PluginRelease $release, Actor $actor): PluginRelease
-    {
+    public function handle(
+        ApprovePluginReleaseCommand $command,
+        Plugin $plugin,
+        PluginRelease $release,
+        Actor $actor,
+    ): PluginRelease {
         OwnerOnly::assert($actor);
 
         $release->approve($command->reviewedDigest);

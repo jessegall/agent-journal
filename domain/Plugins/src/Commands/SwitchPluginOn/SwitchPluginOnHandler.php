@@ -22,8 +22,12 @@ final readonly class SwitchPluginOnHandler extends CommandHandler
 {
     public function __construct(private ProjectsApi $projects) {}
 
-    public function handle(SwitchPluginOnCommand $command, Plugin $plugin, PluginRelease $release, Actor $actor): ProjectPlugin
-    {
+    public function handle(
+        SwitchPluginOnCommand $command,
+        Plugin $plugin,
+        PluginRelease $release,
+        Actor $actor,
+    ): ProjectPlugin {
         OwnerOnly::assert($actor);
 
         if (! $this->projects->isCheckoutOf($command->projectId, $command->checkoutId)) {
