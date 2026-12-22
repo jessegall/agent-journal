@@ -98,6 +98,7 @@ final readonly class BusOutbox
     /**
      * The message as it is stored; none for one only for the screen, or one that cannot be stored.
      *
+     * @param  BusMessage  $message
      * @return list<string>
      */
     private function storedFormOf(BusMessage $message): array

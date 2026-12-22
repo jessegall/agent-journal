@@ -53,6 +53,8 @@ final readonly class ChatPreferences
     /**
      * The position to use for a chat with no custom order, based on when its member joined.
      *
+     * @param  InboxContract  $chat
+     * @param  Actor  $actor
      * @return Option<float>
      */
     public static function defaultPositionOf(InboxContract $chat, Actor $actor): Option

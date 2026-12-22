@@ -415,6 +415,7 @@ final class TasksRootState extends ActorState
     /**
      * The task that was started, as it is now.
      *
+     * @param  TaskResource  $started
      * @return Option<Task>
      */
     private static function taskOf(TaskResource $started): Option

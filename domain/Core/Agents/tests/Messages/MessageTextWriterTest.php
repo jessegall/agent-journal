@@ -133,6 +133,8 @@ final class MessageTextWriterTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $name
+     * @param  string  $driver
      * @return Actor
      */
     private function agentNamed(string $name, string $driver = StreamJsonDriver::class): Actor

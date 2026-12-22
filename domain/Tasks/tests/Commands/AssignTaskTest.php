@@ -173,6 +173,9 @@ final class AssignTaskTest extends EngineTestCase
         $this->asActor($giver, fn () => $this->dispatch($command));
     }
 
+    /**
+     * @return void
+     */
     private function moveTo(Actor $actor, Task $task, TaskStatus $status): void
     {
         $command = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus($status));
@@ -203,6 +206,9 @@ final class AssignTaskTest extends EngineTestCase
         return $this->toolRequestOf($agent)->context->getOrElse('');
     }
 
+    /**
+     * @return void
+     */
     private function assertRefused(Actor $giver, Task $task, string $holder, string $text): void
     {
         $this->assertThrows(fn () => $this->give($giver, $task, $holder), TaskRefused::class, $text);

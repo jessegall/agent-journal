@@ -43,6 +43,7 @@ final readonly class DeliverEventToStateStack
      * The actors whose stacks hear the event: every one holding a state that hears it from anyone, and for a state that
      * acts only for the actors the event names, only those, when they hold it.
      *
+     * @param  BusMessage  $event
      * @return list<string>
      */
     private function actorIdsFor(BusMessage $event): array
@@ -69,6 +70,7 @@ final readonly class DeliverEventToStateStack
     /**
      * The actors the event names in the properties, whether a property holds an id or an optional one.
      *
+     * @param  BusMessage  $event
      * @param  list<string>  $properties
      * @return list<string>
      */

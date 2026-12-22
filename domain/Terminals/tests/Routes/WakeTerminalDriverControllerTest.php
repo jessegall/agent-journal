@@ -45,6 +45,9 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
      */
     private const string TOKEN = 'a-token-the-waiter-beside-the-driver-has';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

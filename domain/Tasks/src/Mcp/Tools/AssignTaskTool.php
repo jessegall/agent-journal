@@ -13,8 +13,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('tasks_assign')]
-#[Description('tasks.mcp.tools.assign.description')]
 #[UseWords('tasks.mcp.tools.assign.done')]
+#[Description('tasks.mcp.tools.assign.description')]
 final class AssignTaskTool extends CommandTool
 {
     protected string $command = AssignTaskCommand::class;

@@ -177,6 +177,7 @@ final class TaskAccessTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $taskId
      * @return CreateTaskLogCommand
      */
     private function logOn(string $taskId): CreateTaskLogCommand
@@ -185,6 +186,8 @@ final class TaskAccessTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $taskId
+     * @param  TaskStatus  $status
      * @return UpdateTaskCommand
      */
     private function moveTo(string $taskId, TaskStatus $status): UpdateTaskCommand

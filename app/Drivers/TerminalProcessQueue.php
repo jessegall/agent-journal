@@ -40,6 +40,9 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
 
     public function __construct(private CacheManager $cache) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function hasWork(string $actorId): bool
     {
@@ -130,8 +133,10 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     /**
      * Keeps the work the terminal does not have yet, and lends the waiter what of it is due.
      *
+     * @param  string  $actorId
      * @param  list<string>  $liveIds
      * @param  list<string>  $startedIds
+     * @return TerminalProcessWorkData
      */
     private function lend(string $actorId, array $liveIds, array $startedIds): TerminalProcessWorkData
     {
@@ -164,6 +169,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      * Whether a piece of work lent as given may go to the waiter again, now or later.
      *
      * @param  array{at: int, times: int}|null  $lent
+     * @return bool
      */
     private function isStillSent(array|null $lent): bool
     {
@@ -174,6 +180,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      * Whether a piece of work lent as given goes to the waiter now: never lent, or lent too long ago.
      *
      * @param  array{at: int, times: int}|null  $lent
+     * @return bool
      */
     private function isDue(array|null $lent): bool
     {
@@ -186,6 +193,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      * @param  array<string, array{at: int, times: int}>  $lent
      * @param  list<TerminalProcessStartData>  $starts
      * @param  list<string>  $stops
+     * @param  TerminalProcessWorkData  $due
      * @return array<string, array{at: int, times: int}>
      */
     private function lentAfter(array $lent, array $starts, array $stops, TerminalProcessWorkData $due): array
@@ -210,6 +218,8 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     /**
      * Stores the work still waiting and when each piece was lent; with none left, the agent has no work.
      *
+     * @param  string  $actorId
+     * @param  TerminalProcessWorkData  $work
      * @param  array<string, array{at: int, times: int}>  $lent
      */
     private function keep(string $actorId, TerminalProcessWorkData $work, array $lent): void

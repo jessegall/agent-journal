@@ -39,11 +39,11 @@ final class CreateTaskData extends CommandData
         #[Max(20)]
         #[ChildValue]
         public readonly array $messages = [],
-        #[ChildValue]
         #[Max(191)]
+        #[ChildValue]
         public readonly Option $holder = new None(),
-        #[ChildValue]
         #[Max(191)]
+        #[ChildValue]
         public readonly Option $project = new None(),
     ) {}
 

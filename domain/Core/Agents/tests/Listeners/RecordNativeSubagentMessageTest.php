@@ -16,6 +16,9 @@ final class RecordNativeSubagentMessageTest extends EngineTestCase
 {
     use RecordsNativeChildren;
 
+    /**
+     * The child.
+     */
     private const string CHILD = 'agent-redacted';
 
     public function test_the_messages_of_an_agent_and_its_child_are_kept_both_ways(): void

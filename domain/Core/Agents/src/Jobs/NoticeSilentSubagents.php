@@ -24,6 +24,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 #[RunEvery(1)]
 final class NoticeSilentSubagents implements BusMessage, ShouldQueue
 {
+    /**
+     * The silent after minutes.
+     */
     public const string SILENT_AFTER_MINUTES = 'agents.silent_after_minutes';
 
     /**
@@ -52,6 +55,9 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
     /**
      * The notice the parent gets about the subagent; none while it works, waits for something or reported.
      *
+     * @param  AgentAssignment  $assignment
+     * @param  SubagentProgress  $state
+     * @param  int  $minutes
      * @return list<string>
      */
     private static function noticeOf(AgentAssignment $assignment, SubagentProgress $state, int $minutes): array

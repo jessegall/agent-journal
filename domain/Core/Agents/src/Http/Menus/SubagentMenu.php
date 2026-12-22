@@ -26,6 +26,9 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class SubagentMenu implements LazyMenu
 {
+    /**
+     * The key.
+     */
     public const string KEY = 'agents.subagent';
 
     public function __construct(private SubagentProgressReader $subagents) {}
@@ -38,6 +41,9 @@ final readonly class SubagentMenu implements LazyMenu
         return MenuReferenceData::to(self::class, $id);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function open(MenuRequest $request): Option
     {
@@ -61,6 +67,7 @@ final readonly class SubagentMenu implements LazyMenu
     /**
      * The menu of an agent that is a subagent.
      *
+     * @param  Agent  $agent
      * @return Option<MenuData>
      */
     private function menuOf(Agent $agent): Option

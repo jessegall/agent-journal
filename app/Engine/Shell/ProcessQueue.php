@@ -14,8 +14,14 @@ use Generator;
  */
 final readonly class ProcessQueue
 {
+    /**
+     * The limit.
+     */
     public const string LIMIT = 'engine.processes_at_once';
 
+    /**
+     * The default limit.
+     */
     public const int DEFAULT_LIMIT = 2;
 
     public function __construct(private Settings $settings) {}

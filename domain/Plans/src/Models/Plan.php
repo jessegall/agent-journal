@@ -89,6 +89,7 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[TakesComments]
 #[Table('plans')]
 #[SequenceNumber('number')]
 #[ReloadSignal(PlanEvent::class, TaskEvent::class)]
@@ -97,7 +98,6 @@ use Override;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-#[TakesComments]
 final class Plan extends RootModel implements ActionableRecord, AddressedRecord, HasWorkers, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;

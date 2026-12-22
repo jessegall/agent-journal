@@ -36,6 +36,7 @@ interface InboxContract extends ApiRecord
     /**
      * When the actor joined this inbox, if they are a member.
      *
+     * @param  string  $actorId
      * @return Option<Carbon>
      *
      * @throws RelationNotSelected when the members were not selected

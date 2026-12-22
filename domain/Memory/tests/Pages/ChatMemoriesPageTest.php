@@ -82,6 +82,9 @@ final class ChatMemoriesPageTest extends EngineTestCase
         return $actions->firstWhere('label', __($label))->href->get();
     }
 
+    /**
+     * @return void
+     */
     private function remember(string $text, int $weight): void
     {
         $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new($text, $weight)));

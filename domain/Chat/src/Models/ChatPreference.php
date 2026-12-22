@@ -128,6 +128,7 @@ final class ChatPreference extends RootModel
     /**
      * Places the tab between its neighbors or at either end.
      *
+     * @param  float  $defaultPosition
      * @param  Option<float>  $after
      * @param  Option<float>  $before
      */

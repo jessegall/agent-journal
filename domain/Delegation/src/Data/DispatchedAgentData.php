@@ -19,6 +19,7 @@ final class DispatchedAgentData extends JournalData
 {
     /**
      * @param  string  $agentId
+     * @param  string  $name
      * @param  string  $parentId
      * @param  string  $inboxId
      * @param  DispatchMode  $workspaceMode

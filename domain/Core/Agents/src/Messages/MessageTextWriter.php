@@ -45,6 +45,7 @@ final readonly class MessageTextWriter
     /**
      * The ids of the messages a prompt was given, in their order, read from the line above each of them.
      *
+     * @param  string  $prompt
      * @return list<string>
      */
     public static function messageIdsIn(string $prompt): array

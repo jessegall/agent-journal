@@ -35,8 +35,14 @@ final readonly class ServedRequestRecorder
      */
     private const array POLL_PATHS = ['hooks/journal/*', 'shell-segments/*', 'terminal/sessions/sign'];
 
+    /**
+     * The slow poll ms.
+     */
     private const int SLOW_POLL_MS = 1000;
 
+    /**
+     * The method limit.
+     */
     private const int METHOD_LIMIT = 8;
 
     /**
@@ -97,6 +103,9 @@ final readonly class ServedRequestRecorder
         return $isQuickEmptyAnswer && $request->is(...self::POLL_PATHS);
     }
 
+    /**
+     * @return RecordServedRequestData
+     */
     private static function dataOf(
         Request $request,
         HttpFoundation\Response $response,

@@ -51,7 +51,7 @@ final readonly class UsersDataResolver implements PageResolver
     {
         $isOther = ! $this->isViewer($user);
 
-        return UserItemData::builder()->id($user->id)->name($user->name)->email($user->email)->firstName($user->first_name ?: $user->name)->role(self::roleOf($user))->isYou(! $isOther)->joinedOn(Option::fromValue($user->joined_at?->isoFormat('D MMMM YYYY')))->belongings($belongings)->joinHref($this->joinHrefOf($user))->changeRole(Option::when($isOther, fn() => $this->changeRole($user)))->delete(Option::when($isOther, fn() => $this->delete($user, $belongings)))->build();
+        return UserItemData::builder()->id($user->id)->name($user->name)->email($user->email)->firstName($user->first_name ?: $user->name)->role(self::roleOf($user))->isYou(! $isOther)->joinedOn(Option::fromValue($user->joined_at?->isoFormat('D MMMM YYYY')))->belongings($belongings)->joinHref($this->joinHrefOf($user))->changeRole(Option::when($isOther, fn () => $this->changeRole($user)))->delete(Option::when($isOther, fn () => $this->delete($user, $belongings)))->build();
     }
 
     /**
@@ -70,10 +70,11 @@ final readonly class UsersDataResolver implements PageResolver
      */
     private function joinHrefOf(User $user): Option
     {
-        return Option::when(!$user->hasJoined(), fn() => $this->links->to($user));
+        return Option::when(! $user->hasJoined(), fn () => $this->links->to($user));
     }
 
     /**
+     * @param  User  $user
      * @return PageActionData
      */
     private function changeRole(User $user): PageActionData
@@ -106,6 +107,7 @@ final readonly class UsersDataResolver implements PageResolver
     }
 
     /**
+     * @param  User  $user
      * @return bool
      */
     private function isViewer(User $user): bool

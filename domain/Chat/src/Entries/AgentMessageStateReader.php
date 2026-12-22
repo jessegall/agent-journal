@@ -29,6 +29,7 @@ final readonly class AgentMessageStateReader
     /**
      * What the agent of the inbox is doing: working, or finished with its work; none while it neither works nor is done.
      *
+     * @param  string  $inboxId
      * @return Option<AgentMessageStateData>
      */
     public function stateOf(string $inboxId): Option

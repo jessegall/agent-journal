@@ -49,6 +49,7 @@ final class CommandBus implements Contracts\CommandBus
      * @param  ReflectorFactory  $reflectors
      * @param  DomainRegistry  $domains  leaves out a yielded message marked for an optional domain that is off
      * @param  DisplayDelivery  $displays
+     * @param  BusOutbox  $outbox
      * @param  list<class-string<CommandMiddleware>>  $middleware  the steps every command passes, in order; each is
      *                                                             made for the request that runs the command
      */

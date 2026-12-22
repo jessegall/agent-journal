@@ -85,6 +85,9 @@ final readonly class WakeTerminalDriverController
     /**
      * The immediate wake answer for an older terminal bundle.
      *
+     * @param  Request  $request
+     * @return Response
+     *
      * @deprecated New terminal bundles use the long poll.
      */
     public function once(Request $request): Response

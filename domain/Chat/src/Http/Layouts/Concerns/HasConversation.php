@@ -156,10 +156,10 @@ trait HasConversation
      *
      * @var list<SubagentStateData>
      */
+    #[Computed]
     #[KeptValue('inbox')]
     #[DataCollectionOf(SubagentStateData::class)]
     #[TypeScriptType('list<'.SubagentStateData::class.'>')]
-    #[Computed]
     public LiveProp|array $subagentStates {
         get => DataResolver::liveReadOf($this->subagentsInChat->resolve(...), $this->agents->subagentProgressSignals());
     }

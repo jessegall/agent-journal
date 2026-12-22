@@ -405,7 +405,9 @@ final class Process extends RootModel
      * the ones still alive on its computer.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      * @param  list<string>  $liveIds
+     * @param  Carbon  $before
      */
     #[Scope]
     protected function runningUnseenBy(Builder $query, string $actorId, array $liveIds, Carbon $before): void

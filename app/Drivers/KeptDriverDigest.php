@@ -65,6 +65,7 @@ final readonly class KeptDriverDigest
     }
 
     /**
+     * @param  DriverProcessOptions  $start
      * @return string
      */
     private function loginOf(DriverProcessOptions $start): string

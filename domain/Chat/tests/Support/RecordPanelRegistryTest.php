@@ -24,11 +24,11 @@ final class RecordPanelRegistryTest extends EngineTestCase
      * @param  class-string  $model
      * @param  string  $route
      */
-    #[TestWith([Document::class, 'documents.show'])]
-    #[TestWith([Memory::class, 'memories.show'])]
     #[TestWith([Plan::class, 'plans.show'])]
-    #[TestWith([Question::class, 'questions.show'])]
     #[TestWith([Task::class, 'tasks.show'])]
+    #[TestWith([Memory::class, 'memories.show'])]
+    #[TestWith([Document::class, 'documents.show'])]
+    #[TestWith([Question::class, 'questions.show'])]
     public function test_a_record_stands_beside_a_chat_at_the_end_of_its_own_address(string $model, string $route): void
     {
         $address = $this->domain(RecordPanelRegistry::class)->addressOf('chat', RecordReference::to($model, 'one'));

@@ -63,6 +63,8 @@ final class ChatUsersDialogTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $chatId
+     * @param  int  $choice
      * @return void
      */
     private function choose(string $chatId, int $choice): void

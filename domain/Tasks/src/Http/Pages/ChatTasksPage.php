@@ -26,9 +26,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One chat with the tasks linked to it listed in the panel beside it, and what its agent works on now above them.
  */
 #[TypeScript]
-#[PanelComponent('components/panel/ChatTasksPanel')]
 #[ListsRecords(Task::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[PanelComponent('components/panel/ChatTasksPanel')]
 #[ChildScreen('tasks', 'chats.tasks', 'tasks.chat_panel.label', Icon::Todos, 80)]
 #[EmptyNotice('tasks.chat_panel.empty_notice.title', 'tasks.chat_panel.empty_notice.text')]
 #[EndedNotice('tasks.chat_panel.ended_notice.title', 'tasks.chat_panel.ended_notice.text')]

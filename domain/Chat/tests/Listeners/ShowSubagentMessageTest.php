@@ -197,6 +197,9 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->assertSame($marks, ChatMark::query()->count());
     }
 
+    /**
+     * @return void
+     */
     private function write(Actor $writer, string $text): void
     {
         $this->travel(1)->seconds();

@@ -17,8 +17,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route as Routes;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,7 +39,7 @@ final class ChatOfAnotherUserTest extends EngineTestCase
 
         $open = [];
 
-        foreach (Routes::getRoutes()->getRoutes() as $route) {
+        foreach (Facades\Route::getRoutes()->getRoutes() as $route) {
             if (! str_starts_with($route->uri(), 'chats/{inbox}')) {
                 continue;
             }
@@ -177,6 +177,7 @@ final class ChatOfAnotherUserTest extends EngineTestCase
     }
 
     /**
+     * @param  Route  $route
      * @return string
      */
     private static function methodOf(Route $route): string

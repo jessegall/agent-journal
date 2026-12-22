@@ -284,6 +284,7 @@ final class ClosingWordsState extends ActorState
     /**
      * The words in pieces a message holds, in their order, each ending at a paragraph where one fits.
      *
+     * @param  string  $words
      * @return list<string>
      */
     private static function partsOf(string $words): array

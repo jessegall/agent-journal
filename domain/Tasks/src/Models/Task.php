@@ -110,16 +110,16 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[TakesComments]
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskEvent::class)]
-#[Dialog(GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
+#[Dialog(GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
 #[Mentionable(['task'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-#[TakesComments]
 final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, HasWorkers, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
@@ -168,7 +168,6 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * A new open task with the next task number, for its holder or for anyone.
      *
@@ -176,6 +175,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      * @param  Option<Actor>  $holder  who has it; none for anyone
      * @param  Option<string>  $projectId  the project it is for; none for a task outside every project
      * @param  CreateTaskData  $data
+     * @return self
      */
     public static function create(Actor $actor, Option $holder, Option $projectId, CreateTaskData $data): self
     {
@@ -391,6 +391,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      * Whether the task is with the one it would go to; one that needs somebody is with no one yet.
      *
      * @param  Option<Actor>  $holder
+     * @return bool
      */
     public function isWith(Option $holder): bool
     {
@@ -847,6 +848,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     /**
      * The number the words name a task by: 164, #164 or task 164.
      *
+     * @param  string  $words
      * @return Option<int>
      */
     private static function numberNamedBy(string $words): Option

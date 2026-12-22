@@ -328,6 +328,8 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      * Keeps the piece in its place in its text, one at a time for the run, and the text as its pieces read in order: a
      * piece that came already changes nothing, and one that comes late still stands where it belongs.
      *
+     * @param  RunOrigin  $origin
+     * @param  RunTextPieceData  $piece
      * @return bool whether the piece was new
      */
     private function store(RunOrigin $origin, RunTextPieceData $piece): bool

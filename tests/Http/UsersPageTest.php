@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use Illuminate\Support\Collection;
 use App\Http\Pages\Users\UsersPage;
 use App\Models\User;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Context;
 use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Support\EngineTestCase;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
 
 #[PageTest(UsersPage::class)]
 final class UsersPageTest extends EngineTestCase
@@ -145,6 +145,7 @@ final class UsersPageTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $address
      * @return bool
      */
     private function joins(string $address): bool

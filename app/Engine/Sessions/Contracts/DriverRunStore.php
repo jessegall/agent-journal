@@ -175,6 +175,7 @@ interface DriverRunStore
      * What the agent wrote at the stop of its turn the journal refused last, when nothing came after it in the turn; none
      * otherwise.
      *
+     * @param  RunOrigin  $origin
      * @return Option<string>
      */
     public function wordsOfRefusedStop(RunOrigin $origin): Option;

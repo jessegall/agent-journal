@@ -72,6 +72,8 @@ final readonly class StartChatHandler extends CommandHandler
     }
 
     /**
+     * @param  AgentContract  $agent
+     * @param  StartChatData  $data
      * @return CreateChatCommand
      */
     private function createCommandOf(AgentContract $agent, StartChatData $data): CreateChatCommand

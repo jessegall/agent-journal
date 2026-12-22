@@ -297,6 +297,9 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         return $this->subagents->progressOf($agents);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function subagentProgressSignals(): array
     {

@@ -56,7 +56,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
@@ -1190,7 +1189,7 @@ final class DriverRun extends RootModel
     /**
      * Limits the presences to the run's actor while it is online.
      */
-    private static function onlineActorOf(QueryBuilder $presence): void
+    private static function onlineActorOf(Query\Builder $presence): void
     {
         $presence->from('actor_presences')
             ->whereColumn('actor_presences.actor_id', 'driver_runs.actor_id')
@@ -1291,7 +1290,7 @@ final class DriverRun extends RootModel
     protected function working(Builder $query): void
     {
         $query->inTurn()->whereNotExists(
-            static fn (QueryBuilder $newer) => $newer->from('driver_runs as newer')
+            static fn (Query\Builder $newer) => $newer->from('driver_runs as newer')
                 ->whereColumn('newer.subject', 'driver_runs.subject')
                 ->whereColumn('newer.id', '>', 'driver_runs.id'),
         );
@@ -1414,7 +1413,7 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function newestOfActors(Builder $query, array $actorIds): void
     {
-        $query->whereIn('id', static fn (QueryBuilder $newest): QueryBuilder => $newest->from('driver_runs')
+        $query->whereIn('id', static fn (Query\Builder $newest): Query\Builder => $newest->from('driver_runs')
             ->selectRaw('distinct on (actor_id) id')
             ->whereIn('actor_id', $actorIds)
             ->orderBy('actor_id')

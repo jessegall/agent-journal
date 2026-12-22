@@ -35,6 +35,7 @@ final class SubagentFacts
      *
      * @param  list<string>  $places
      * @param  AgentContract  $agent
+     * @return string
      */
     private static function lineOf(array $places, AgentContract $agent): string
     {

@@ -60,7 +60,9 @@ final readonly class RequestLogDataResolver implements PageResolver
     /**
      * The request as a line of the log, with the address of its details.
      *
+     * @param  RequestLogEntryResource  $entry
      * @param  array<string, string>  $names
+     * @return RequestLogItemData
      */
     private function itemOf(RequestLogEntryResource $entry, array $names): RequestLogItemData
     {

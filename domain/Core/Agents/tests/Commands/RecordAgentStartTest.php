@@ -121,6 +121,7 @@ final class RecordAgentStartTest extends EngineTestCase
     }
 
     /**
+     * @param  StartObservation  $observation
      * @return void
      */
     private function record(StartObservation $observation): void

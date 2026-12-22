@@ -16,6 +16,7 @@ final readonly class FireReminderHandler extends CommandHandler
     /**
      * Ends the reminder, and has its actor told of it; nothing for one that ended meanwhile.
      *
+     * @param  FireReminderCommand  $command
      * @param  Reminder  $reminder
      * @return Generator<int, TellOfReminder, mixed, Reminder>
      */

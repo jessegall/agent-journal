@@ -42,6 +42,7 @@ final class DeletionData extends JournalData
      * The deletion with a choice about what stays.
      *
      * @param  Option<CreationFieldData>  $choice
+     * @return self
      */
     public function withChoiceWhenSet(Option $choice): self
     {

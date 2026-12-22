@@ -40,6 +40,7 @@ final readonly class FolderReach
     /**
      * The paths of the line outside the folder, as the line wrote them.
      *
+     * @param  ShellLine  $line
      * @return list<string>
      */
     public function outsideOf(ShellLine $line): array
@@ -62,6 +63,7 @@ final readonly class FolderReach
     /**
      * The literal words of the segment's arguments and redirect targets.
      *
+     * @param  CommandSegment  $segment
      * @return list<string>
      */
     private static function wordsOf(CommandSegment $segment): array
@@ -78,6 +80,7 @@ final readonly class FolderReach
     /**
      * The full path a word names, the value of an option such as --cwd=/x included; none for a word that is no path.
      *
+     * @param  string  $word
      * @return Option<string>
      */
     private function pathIn(string $word): Option

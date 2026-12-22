@@ -92,6 +92,7 @@ final readonly class UserChatReader
     /**
      * The user in the chat, if it has one.
      *
+     * @param  string  $inboxId
      * @return Option<Actor>
      */
     public function userIn(string $inboxId): Option

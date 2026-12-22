@@ -4,22 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use Domain\Tasks\Data\Builders\TimelineDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Engine\Data\Attributes\Buildable;
-use Domain\Tasks\Data\Builders\TimelineDataBuilder;
 
 /**
  * A log grouped by day, newest first, with its title, the words of its Important mark and filter, and what it says
  * while it is empty.
  */
-#[TypeScript]
 #[Buildable]
+#[TypeScript]
 final class TimelineData extends JournalData
 {
     use TimelineDataBuilder;
+
     /**
      * @param  string  $title
      * @param  list<TimelineEntryData>  $entries

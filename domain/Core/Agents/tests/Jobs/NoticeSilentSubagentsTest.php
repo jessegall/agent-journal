@@ -58,6 +58,7 @@ final class NoticeSilentSubagentsTest extends EngineTestCase
     /**
      * The notices the actor holds, by their source.
      *
+     * @param  string  $actorId
      * @return array<string, string>
      */
     private function noticesOf(string $actorId): array

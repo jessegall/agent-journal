@@ -42,6 +42,9 @@ final class UpdatePlanTest extends EngineTestCase
     use SeedsAssignments;
     use StartsPlans;
 
+    /**
+     * The sample ship it.
+     */
     private const string SAMPLE_SHIP_IT = 'Ship it';
 
     public function test_an_ended_plan_stays_ended(): void
@@ -173,11 +176,17 @@ final class UpdatePlanTest extends EngineTestCase
         return $this->asActor($actor, fn (): PlanResource => $this->dispatch($command));
     }
 
+    /**
+     * @return PlanResource
+     */
     private function plan(): PlanResource
     {
         return $this->planOf($this->actor());
     }
 
+    /**
+     * @return PhaseResource
+     */
     private function phaseOf(PlanResource $plan): PhaseResource
     {
         return $this->dispatch(
@@ -185,6 +194,9 @@ final class UpdatePlanTest extends EngineTestCase
         );
     }
 
+    /**
+     * @return TaskResource
+     */
     private function task(): TaskResource
     {
         $this->actor();

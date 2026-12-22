@@ -60,6 +60,9 @@ final readonly class BoxAgentMessage
         return $this->agents->isInboxOfWork($inboxId) && ChatMark::query()->messageBoxesOf($inboxId)->doesntExist();
     }
 
+    /**
+     * @return void
+     */
     private function boxIn(string $chatId, Actor $agent, MessageCreated $created): void
     {
         $box = ChatMark::query()->inInbox($chatId)->messageBoxesOf($created->inboxId)->latest('id')->option();

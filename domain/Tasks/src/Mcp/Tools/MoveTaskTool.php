@@ -13,8 +13,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('tasks_move')]
-#[Description('tasks.mcp.tools.move.description')]
 #[UseWords('tasks.mcp.tools.move.done')]
+#[Description('tasks.mcp.tools.move.description')]
 final class MoveTaskTool extends CommandTool
 {
     protected string $command = MoveTaskCommand::class;

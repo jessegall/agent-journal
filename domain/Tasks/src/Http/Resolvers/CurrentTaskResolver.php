@@ -104,6 +104,7 @@ final readonly class CurrentTaskResolver implements PageResolver
     /**
      * The last line the holder of the task wrote on it.
      *
+     * @param  Task  $task
      * @return Option<TaskLog>
      */
     private static function lastLogOf(Task $task): Option

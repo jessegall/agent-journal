@@ -207,6 +207,9 @@ final class MoveTaskTest extends EngineTestCase
         return Task::query()->findOrFail($id);
     }
 
+    /**
+     * @return void
+     */
     private function moveOn(Actor $actor, Task $task, TaskStatus $status): void
     {
         $command = new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus($status));
@@ -214,6 +217,9 @@ final class MoveTaskTest extends EngineTestCase
         $this->asActor($actor, fn () => $this->dispatch($command));
     }
 
+    /**
+     * @return void
+     */
     private function move(Actor $actor, Task $task, string $project): void
     {
         $command = new MoveTaskCommand($task->id, MoveTaskData::new($project));
@@ -221,6 +227,9 @@ final class MoveTaskTest extends EngineTestCase
         $this->asActor($actor, fn () => $this->dispatch($command));
     }
 
+    /**
+     * @return void
+     */
     private function deleteProject(Actor $actor, Project $project, string|null $destination = null): void
     {
         $command = new DeleteProjectCommand($project->id, DeleteProjectData::new(destination: $destination));
@@ -244,6 +253,9 @@ final class MoveTaskTest extends EngineTestCase
         return $this->contextOf($agent, 'PreToolUse', ToolType::Shell);
     }
 
+    /**
+     * @return string
+     */
     private function contextOf(Actor $agent, string $event, ToolType $type): string
     {
         $command = new ListenHookCommand($agent->actorId(), new HookCall($event, [], $type));

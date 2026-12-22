@@ -13,6 +13,9 @@ use Tests\Support\EngineTestCase;
 #[Tests(TerminalProcessQueue::class)]
 final class TerminalProcessQueueTest extends EngineTestCase
 {
+    /**
+     * The actor.
+     */
     private const string ACTOR = 'actor-1';
 
     public function test_a_start_whose_answer_was_lost_goes_again_until_the_terminal_has_it(): void
@@ -78,6 +81,7 @@ final class TerminalProcessQueueTest extends EngineTestCase
     /**
      * The processes the work starts.
      *
+     * @param  TerminalProcessWorkData  $work
      * @return list<string>
      */
     private function startsIn(TerminalProcessWorkData $work): array

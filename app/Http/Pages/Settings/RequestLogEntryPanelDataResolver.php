@@ -61,6 +61,7 @@ final readonly class RequestLogEntryPanelDataResolver implements PageResolver
 
     /** The actor's display details, when the journal knows its type.
      *
+     * @param  Actor  $actor
      * @return Option<RequestActorData>
      */
     private function actorOf(Actor $actor): Option

@@ -15,6 +15,7 @@ final readonly class WithdrawAgentNoticeHandler extends CommandHandler
     /**
      * Raises that the notice was taken back, for the state that holds it.
      *
+     * @param  WithdrawAgentNoticeCommand  $command
      * @return Generator<mixed, AgentNoticeWithdrawn>
      */
     public function handle(WithdrawAgentNoticeCommand $command): Generator

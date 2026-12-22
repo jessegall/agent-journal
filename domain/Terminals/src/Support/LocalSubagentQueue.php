@@ -70,6 +70,7 @@ final readonly class LocalSubagentQueue
     /**
      * Gives the subagents that wait for the parent's terminal, each lent until the terminal says it started it.
      *
+     * @param  string  $parentActorId
      * @return list<TerminalSubagentStartData>
      */
     public function take(string $parentActorId): array
@@ -97,6 +98,7 @@ final readonly class LocalSubagentQueue
     /**
      * Lets go of the subagents the terminal says it started.
      *
+     * @param  string  $parentActorId
      * @param  list<string>  $sessions
      */
     public function acknowledge(string $parentActorId, array $sessions): void
@@ -112,6 +114,7 @@ final readonly class LocalSubagentQueue
      * Has the terminal start again the subagents whose answer was lost, each at most three times in all, and gives those
      * it gave up on.
      *
+     * @param  string  $parentActorId
      * @return list<TerminalSubagentStartData>
      */
     public function sendAgainWhenLost(string $parentActorId): array

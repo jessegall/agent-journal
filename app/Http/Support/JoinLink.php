@@ -38,6 +38,8 @@ final readonly class JoinLink
     }
 
     /**
+     * @param  string  $route
+     * @param  User  $user
      * @return string
      */
     private function signed(string $route, User $user): string

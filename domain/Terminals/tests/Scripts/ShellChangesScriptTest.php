@@ -125,6 +125,9 @@ final class ShellChangesScriptTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $step
+     * @param  string  $call
+     * @param  string  $line
      * @return void
      */
     private function step(string $step, string $call, string $line = 'true'): void
@@ -168,6 +171,7 @@ final class ShellChangesScriptTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $arguments
      * @return string
      */
     private function git(string $arguments): string

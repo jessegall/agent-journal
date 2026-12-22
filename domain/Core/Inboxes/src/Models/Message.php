@@ -624,6 +624,7 @@ final class Message extends ChildModel implements ApiRecordProvider
      * Limits the query to the messages that answer the message.
      *
      * @param  Builder<self>  $query
+     * @param  string  $messageId
      */
     #[Scope]
     protected function answering(Builder $query, string $messageId): void

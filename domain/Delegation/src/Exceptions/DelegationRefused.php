@@ -38,7 +38,9 @@ final class DelegationRefused extends DomainRefusal
     /**
      * Refuses a model that no driver runs.
      *
+     * @param  string  $model
      * @param  list<string>  $models
+     * @return self
      */
     public static function unknownModel(string $model, array $models): self
     {
@@ -48,7 +50,9 @@ final class DelegationRefused extends DomainRefusal
     /**
      * Refuses an effort the chosen model's driver does not have.
      *
+     * @param  string  $effort
      * @param  list<string>  $efforts
+     * @return self
      */
     public static function unknownEffort(string $effort, array $efforts): self
     {

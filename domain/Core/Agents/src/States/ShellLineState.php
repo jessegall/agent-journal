@@ -121,10 +121,10 @@ final class ShellLineState extends ActorState
     }
 
     // ----------[ Internals ]----------
-
     /**
      * The folder a local subagent works in, which its shell lines may not reach outside of; none for any other agent.
      *
+     * @param  HookCall  $call
      * @return Option<string>
      */
     private function ownFolderOf(HookCall $call): Option

@@ -235,6 +235,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  Option<string>  $href
      * @param  Option<string>  $groupLine
      * @param  Option<string>  $panelHref
+     * @param  Option  $search
      * @return self
      */
     public static function ofMark(

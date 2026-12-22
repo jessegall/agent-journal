@@ -92,6 +92,7 @@ final class StartChatToolTest extends EngineTestCase
     }
 
     /**
+     * @param  StartedConversationData  $conversation
      * @return Actor
      */
     private function agentIn(StartedConversationData $conversation): Actor

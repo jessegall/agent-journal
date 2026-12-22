@@ -191,6 +191,9 @@ final class TaskPlacePagesTest extends EngineTestCase
         return [$user, $agent, $project];
     }
 
+    /**
+     * @return TaskResource
+     */
     private function task(string $title, string $holder, string $project): TaskResource
     {
         $data = CreateTaskData::new(title: $title, holder: $holder, project: $project);

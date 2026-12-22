@@ -176,6 +176,8 @@ final class AccountSettingsDialogTest extends EngineTestCase
     }
 
     /**
+     * @param  bool  $isAllowed
+     * @param  User|null  $user
      * @return void
      */
     private function share(bool $isAllowed, User|null $user = null): void
@@ -218,6 +220,7 @@ final class AccountSettingsDialogTest extends EngineTestCase
     }
 
     /**
+     * @param  User  $user
      * @return bool
      */
     private function mayUse(User $user): bool
@@ -242,6 +245,7 @@ final class AccountSettingsDialogTest extends EngineTestCase
     }
 
     /**
+     * @param  Actor  $user
      * @return object
      */
     private function startChatOf(Actor $user): object

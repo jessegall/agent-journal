@@ -62,6 +62,7 @@ final readonly class KeptDriverStore
     }
 
     /**
+     * @param  string  $actorId
      * @return string
      */
     private static function keyOf(string $actorId): string

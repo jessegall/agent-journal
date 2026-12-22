@@ -132,6 +132,9 @@ final class BoxAgentMessageTest extends EngineTestCase
     }
 
     /**
+     * @param  Actor  $writer
+     * @param  string  $inboxId
+     * @param  string  $text
      * @return void
      */
     private function write(Actor $writer, string $inboxId, string $text): void
@@ -164,6 +167,7 @@ final class BoxAgentMessageTest extends EngineTestCase
     }
 
     /**
+     * @param  ChatEntryData  $box
      * @return AgentMessageData
      */
     private static function heldBy(ChatEntryData $box): AgentMessageData

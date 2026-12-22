@@ -91,6 +91,9 @@ final readonly class SearchMarkReader
     /**
      * The journal records returned by the tool, with their own addresses when available.
      *
+     * @param  string  $words
+     * @param  string  $place
+     * @param  mixed  $rows
      * @return Option<ChatSearchData>
      */
     private function journalSearch(string $words, string $place, mixed $rows): Option
@@ -132,6 +135,7 @@ final readonly class SearchMarkReader
     /**
      * The address of a hit from a version that only returned the record.
      *
+     * @param  string  $record
      * @return Option<string>
      */
     private function addressOf(string $record): Option

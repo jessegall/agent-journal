@@ -419,6 +419,7 @@ final class HookProtocolTest extends EngineTestCase
     /**
      * What Claude reports after its message tool wrote to the recipient.
      *
+     * @param  string  $recipient
      * @return array<string, mixed>
      */
     private static function sentMessage(string $recipient): array

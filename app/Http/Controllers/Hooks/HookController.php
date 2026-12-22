@@ -82,7 +82,10 @@ final readonly class HookController
      * The reply to a call the hook script named with a key: the call is answered once, and a call sent again with the
      * same key, as after a lost reply, gets that first reply without being answered again.
      *
+     * @param  DriverRun  $run
+     * @param  string  $key
      * @param  Closure(): array<string, mixed>  $answer
+     * @return JsonResponse
      */
     private function onceFor(DriverRun $run, string $key, Closure $answer): JsonResponse
     {
@@ -105,6 +108,9 @@ final readonly class HookController
     /**
      * Answers a hook call of the run that makes it.
      *
+     * @param  Request  $request
+     * @param  string  $provider
+     * @param  DriverRun  $run
      * @return array<string, mixed>
      */
     private function replyTo(Request $request, string $provider, DriverRun $run): array

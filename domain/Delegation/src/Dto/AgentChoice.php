@@ -53,6 +53,7 @@ final readonly class AgentChoice
     }
 
     /**
+     * @param  AccountProvider  $driver
      * @return list<string>
      */
     private static function modelsOf(AccountProvider $driver): array

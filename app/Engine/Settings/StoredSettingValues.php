@@ -23,6 +23,7 @@ final class StoredSettingValues
     /**
      * The value the user gave the setting; none when it keeps its default.
      *
+     * @param  string  $key
      * @return Option<SettingValue>
      */
     public function find(string $key): Option

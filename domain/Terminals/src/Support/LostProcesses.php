@@ -21,10 +21,19 @@ use Illuminate\Http\Request;
  */
 final readonly class LostProcesses
 {
+    /**
+     * The live header.
+     */
     public const string LIVE_HEADER = 'Journal-Live-Processes';
 
+    /**
+     * The seconds to start.
+     */
     private const int SECONDS_TO_START = 30;
 
+    /**
+     * The ended unseen.
+     */
     private const int ENDED_UNSEEN = 137;
 
     public function __construct(private CommandBus $commands, private TerminalProcessQueue $queue) {}
@@ -33,6 +42,7 @@ final readonly class LostProcesses
      * The processes the waiter says live at the terminal; none from a waiter that sends no list, such as one of an older
      * bundle.
      *
+     * @param  Request  $request
      * @return Option<list<string>>
      */
     public function liveIdsIn(Request $request): Option

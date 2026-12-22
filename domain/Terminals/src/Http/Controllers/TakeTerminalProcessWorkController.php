@@ -56,6 +56,9 @@ final readonly class TakeTerminalProcessWorkController
     /**
      * The process work requested by an older terminal bundle.
      *
+     * @param  Request  $request
+     * @return Response|JsonResponse
+     *
      * @deprecated New terminal bundles use the renamed route.
      */
     public function legacy(Request $request): Response|JsonResponse

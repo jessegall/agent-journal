@@ -206,6 +206,8 @@ final readonly class KeptDriverLauncher
     }
 
     /**
+     * @param  string  $actorId
+     * @param  KeptDriverData  $driver
      * @return UnixSocket
      */
     private function socketOf(string $actorId, KeptDriverData $driver): UnixSocket
@@ -214,6 +216,8 @@ final readonly class KeptDriverLauncher
     }
 
     /**
+     * @param  string  $actorId
+     * @param  KeptDriverData  $driver
      * @return string
      */
     private function folderOf(string $actorId, KeptDriverData $driver): string

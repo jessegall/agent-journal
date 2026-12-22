@@ -21,6 +21,7 @@ final readonly class DeleteMemoryHandler extends CommandHandler
     /**
      * Deletes the memory and marks its number in the chat of the run that did it.
      *
+     * @param  DeleteMemoryCommand  $command
      * @param  Memory  $memory
      * @return Generator<int, MarkMemory, mixed, void>
      */

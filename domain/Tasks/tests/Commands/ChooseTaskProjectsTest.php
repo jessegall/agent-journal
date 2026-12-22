@@ -161,6 +161,9 @@ final class ChooseTaskProjectsTest extends EngineTestCase
         return Task::query()->findOrFail($made->id);
     }
 
+    /**
+     * @return void
+     */
     private function assertLine(int $position, string $text): void
     {
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page

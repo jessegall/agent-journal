@@ -263,6 +263,7 @@ final class KeptDriverLauncherTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $token
      * @return void
      */
     private function endRun(string $token): void

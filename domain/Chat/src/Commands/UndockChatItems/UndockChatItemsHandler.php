@@ -16,6 +16,7 @@ final readonly class UndockChatItemsHandler extends CommandHandler
     /**
      * Closes the cards the data names that are open in the chat, and gives them back.
      *
+     * @param  UndockChatItemsCommand  $command
      * @param  InboxContract  $inbox
      * @param  UndockItemsData  $data
      * @return list<DockItem>

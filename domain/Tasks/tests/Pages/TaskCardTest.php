@@ -82,6 +82,7 @@ final class TaskCardTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $title
      * @return RecordReference
      */
     private function reference(string $title): RecordReference

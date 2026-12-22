@@ -487,6 +487,7 @@ final class ClosingWordsStateTest extends EngineTestCase
      * @param  TerminalChat  $chat
      * @param  string  $event
      * @param  array<string, mixed>  $payload
+     * @return HookResponse
      */
     private function receivedHook(string $runId, TerminalChat $chat, string $event, array $payload): HookResponse
     {
