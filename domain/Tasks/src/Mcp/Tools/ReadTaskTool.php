@@ -43,7 +43,7 @@ final class ReadTaskTool extends JournalTool
             'status' => $task->status->value,
             'project' => $task->project_id->getOrElse(null),
             'priority' => $task->priority,
-            'complexity' => $task->complexity,
+            'complexity' => $task->complexity->getOrElse(null),
             'brief' => $task->brief->getOrElse(''),
             'outcome' => $task->outcome->getOrElse(null),
             'logs' => $logs->map(static fn (TaskLog $log): array => [

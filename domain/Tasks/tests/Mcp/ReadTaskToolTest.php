@@ -35,6 +35,7 @@ final class ReadTaskToolTest extends EngineTestCase
             ->assertSee('Step 12')
             ->assertDontSee('"Step 2"')
             ->assertSee('"olderLogs":2')
+            ->assertSee('"complexity":null')
             ->assertSee(__('tasks.mcp.tools.read.next.open'));
     }
 }
