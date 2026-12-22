@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
@@ -27,7 +28,9 @@ use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Support\FolderSourceResolver;
 use Override;
 
 /**
@@ -40,7 +43,7 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
      */
     use AccessesResources;
 
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private FolderSourceResolver $folderSources) {}
 
     /**
      * {@inheritDoc}
@@ -154,6 +157,19 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
         return Project::query()->whereKey($projectId)->option()
             ->filter(static fn (Project $project): bool => $project->checkouts()->whereKey($checkoutId)->exists())
             ->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function checkoutSourceOf(string $projectId, string $checkoutId): Option
+    {
+        return Project::query()->whereKey($projectId)->option()
+            ->flatMap(static fn (Project $project): Option => $project->checkouts()->whereKey($checkoutId)->option())
+            ->map(fn (ProjectCheckout $checkout): MountSource => $this->folderSources->sourceOf(
+                $checkout->storage->asResource(),
+            ));
     }
 
     /**

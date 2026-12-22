@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Contracts;
 
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Options\Option;
 use Domain\Projects;
@@ -39,6 +40,14 @@ interface ProjectsApi extends ResourceApi
      * Whether the checkout is one of the project's own.
      */
     public function isCheckoutOf(string $projectId, string $checkoutId): bool;
+
+    /**
+     * Where the agents' Docker finds the files of the project's checkout, to read them only; none when the checkout is
+     * not the project's own.
+     *
+     * @return Option<MountSource>
+     */
+    public function checkoutSourceOf(string $projectId, string $checkoutId): Option;
 
     /**
      * The id of the project that holds the folder of this one: itself, or the project it joined as that held the folder

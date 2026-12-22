@@ -25,4 +25,16 @@ final class CheckoutOfProjectTest extends EngineTestCase
         $this->assertFalse($projects->isCheckoutOf('01JOTHERPROJECTAAAAAAAAAAA', $checkout->id));
         $this->assertFalse($projects->isCheckoutOf($projectId, '01JOTHERCHECKOUTAAAAAAAAAA'));
     }
+
+    public function test_the_files_of_a_projects_own_checkout_are_found_and_those_of_another_are_not(): void
+    {
+        [, $checkout] = $this->hostWithCheckout();
+
+        $projects = $this->app->make(ProjectsApi::class);
+        $projectId = $checkout->project_id;
+
+        $this->assertTrue($projects->checkoutSourceOf($projectId, $checkout->id)->isDefined());
+        $this->assertFalse($projects->checkoutSourceOf('01JOTHERPROJECTAAAAAAAAAAA', $checkout->id)->isDefined());
+        $this->assertFalse($projects->checkoutSourceOf($projectId, '01JOTHERCHECKOUTAAAAAAAAAA')->isDefined());
+    }
 }
