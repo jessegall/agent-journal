@@ -181,6 +181,15 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($live->id)->status);
     }
 
+    public function test_the_waiter_gets_no_cookie_as_it_keeps_no_session(): void
+    {
+        $this->startedChat(self::TOKEN);
+
+        $response = $this->withToken(self::TOKEN)->post(route('terminals.processes'));
+
+        $this->assertSame([], $response->headers->getCookies());
+    }
+
     public function test_a_waiter_without_a_live_run_is_refused(): void
     {
         $this->withToken('no-such-run')->post(route('terminals.wake'))->assertUnauthorized();

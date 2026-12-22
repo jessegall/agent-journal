@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\ActAsDriverRun;
+use App\Http\Middleware\MachineRoute;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
@@ -93,6 +94,7 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
 Route::withoutMiddleware([
     'auth',
     PreventRequestForgery::class,
+    ...MachineRoute::BROWSER_MIDDLEWARE,
 ])->middleware(ActAsDriverRun::class)->group(function (): void {
     Route::post('/hooks/journal/wake', WakeTerminalDriverController::class)->name('terminals.wake');
 

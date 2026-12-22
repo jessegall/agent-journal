@@ -42,6 +42,7 @@ use App\Http\Controllers\Users\DeleteUserController;
 use App\Http\Controllers\Users\JoinAsUserController;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\FirstAccountGuard;
+use App\Http\Middleware\MachineRoute;
 use App\Http\Middleware\SensitiveRoute;
 use App\Http\Middleware\SignInThrottle;
 use App\Http\Middleware\TwoStepSetupGuard;
@@ -120,8 +121,13 @@ Route::post('/actions/DeleteAccountCommand/{target}', DeleteAccountController::c
     ->middleware('auth')
     ->missing(static fn () => throw new NotFoundHttpException());
 
-// A driver calls these, with no form and no session; its text is read exactly as it was sent.
-Route::withoutMiddleware([PreventRequestForgery::class, TrimStrings::class, ConvertEmptyStringsToNull::class])
+// A driver calls these, with no form, no cookie and no session; its text is read exactly as it was sent.
+Route::withoutMiddleware([
+    PreventRequestForgery::class,
+    TrimStrings::class,
+    ConvertEmptyStringsToNull::class,
+    ...MachineRoute::BROWSER_MIDDLEWARE,
+])
     ->group(function (): void {
         Route::post('/hooks/{provider}', HookController::class)->middleware(ActAsDriverRun::class)->name('hooks');
         Route::post('/shell-lines', ShellLineController::class)->middleware(ActAsDriverRun::class)->name('shell-lines');
