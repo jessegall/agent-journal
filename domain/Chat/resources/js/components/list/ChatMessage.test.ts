@@ -57,7 +57,12 @@ const agentMessage: ChatEntryData = {
     type: "message",
     contextMenu: { mark: "chat.message/m1" },
     actorId: "01JBBBBBBBBBBBBBBBBBBBBBBB",
-    author: { name: "Ada", initials: "A", mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true } },
+    author: {
+        name: "Ada",
+        initials: "A",
+        mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true },
+        isPerson: false,
+    },
     isByViewer: false,
     text: "**Done**",
     html: "<p><strong>Done</strong></p>",
@@ -118,6 +123,20 @@ describe("ChatMessage", () => {
         expect(theirs.get("[data-chat-bubble]").classes()).not.toContain("bg-(--bubble)");
         expect(yours.text()).toContain("**Done**");
         expect(yours.get("[data-chat-bubble]").classes()).toContain("bg-(--bubble)");
+    });
+
+    it("puts a person's words in a bubble, another's on the left, and leaves an agent's on the page", () => {
+        const person = { name: "Redmar Bakker", initials: "RB", mark: null, isPerson: true };
+        const agent = draw({ message: agentMessage, showsName: true });
+        const other = draw({ message: { ...agentMessage, author: person }, showsName: true });
+        const own = draw({ message: { ...agentMessage, author: person, isByViewer: true }, showsName: false });
+
+        expect(agent.get("[data-chat-bubble]").classes()).not.toContain("bg-(--bubble)");
+        expect(other.get("[data-chat-bubble]").classes()).toEqual(
+            expect.arrayContaining(["bg-(--bubble)", "self-start"]),
+        );
+        expect(own.get("[data-chat-bubble]").classes()).toEqual(expect.arrayContaining(["bg-(--bubble)", "self-end"]));
+        expect(other.get("[data-chat-author]").text()).toContain("Redmar Bakker");
     });
 
     it("names its author only where the page asks for it", () => {

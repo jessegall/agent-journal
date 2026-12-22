@@ -156,6 +156,7 @@ export type ChatAuthorData = {
 readonly name: string,
 readonly initials: string,
 readonly mark: DriverMarkData | null,
+readonly isPerson: boolean,
 };
 export type ChatChoiceGroupData = {
 readonly label: string,

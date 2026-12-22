@@ -12,7 +12,8 @@ use App\Engine\Options\Some;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Who wrote an entry of a chat, as its head shows them: their name, their initials and, for an agent, its driver's mark.
+ * Who wrote an entry of a chat, as its head shows them: their name, their initials, for an agent its driver's mark, and
+ * whether a person wrote it, whose words stand in a bubble.
  */
 #[TypeScript]
 final class ChatAuthorData extends JournalData
@@ -26,6 +27,7 @@ final class ChatAuthorData extends JournalData
         public readonly string $name,
         public readonly string $initials,
         public readonly Option $mark,
+        public readonly bool $isPerson,
     ) {}
 
     /**
@@ -35,7 +37,7 @@ final class ChatAuthorData extends JournalData
     {
         $initials = self::initialsOf($name);
 
-        return new self($name, $initials, new Some($mark));
+        return new self($name, $initials, new Some($mark), false);
     }
 
     /**
@@ -45,7 +47,7 @@ final class ChatAuthorData extends JournalData
     {
         $initials = self::initialsOf($name);
 
-        return new self($name, $initials, None::create());
+        return new self($name, $initials, None::create(), true);
     }
 
     /**
@@ -53,7 +55,9 @@ final class ChatAuthorData extends JournalData
      */
     public static function journal(): self
     {
-        return self::ofUser(__('chat.author.journal_name'));
+        $name = __('chat.author.journal_name');
+
+        return new self($name, self::initialsOf($name), None::create(), false);
     }
 
     /**

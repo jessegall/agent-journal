@@ -94,13 +94,13 @@ function run(item: MenuItemData): void {
         data-chat-message
         :data-context-menu="messageTarget.mark"
     >
-        <ChatBubble :is-own="message.isByViewer" class="flex flex-col gap-0.5">
-            <template v-if="showsName">
-                <span class="mb-0.5 flex items-center gap-[5px] text-badge text-text-3" data-chat-author>
-                    <ChatAvatar :author="message.author" />
-                    <span class="font-medium text-text-2">{{ message.author.name }}</span>
-                </span>
-            </template>
+        <template v-if="showsName">
+            <span class="flex items-center gap-[5px] text-badge text-text-3" data-chat-author>
+                <ChatAvatar :author="message.author" />
+                <span class="font-medium text-text-2">{{ message.author.name }}</span>
+            </span>
+        </template>
+        <ChatBubble :is-own="message.isByViewer" :is-person="message.author.isPerson" class="flex flex-col gap-0.5">
             <ChatMessageBody
                 :text="message.text"
                 :html="message.html"
