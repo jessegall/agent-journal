@@ -70,6 +70,11 @@ readonly href: string,
 readonly version: number,
 readonly image: ToolkitImage,
 };
+export type ProfileAccessChoicesData = {
+readonly tools: ProfileChoiceData[],
+readonly journalTools: ProfileChoiceData[],
+readonly grants: ProfileGrantChoicesData[],
+};
 export type ProfileAccessData = {
 readonly tools: ToolType[],
 readonly journalTools: string[],
@@ -84,6 +89,12 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
+export type ProfileAgentData = {
+readonly driver: string,
+readonly model: string,
+readonly effort: string,
+readonly drivers: ProfileDriverData[],
+};
 export type ProfileAgentsPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -94,6 +105,26 @@ pendingAction?: PageActionData | null,
 selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type ProfileChoiceData = {
+readonly value: string,
+readonly label: string,
+};
+export type ProfileDriverData = {
+readonly value: string,
+readonly label: string,
+readonly models: ProfileChoiceData[],
+readonly efforts: ProfileChoiceData[],
+};
+export type ProfileGrantChoicesData = {
+readonly key: string,
+readonly label: string,
+readonly options: ProfileChoiceData[],
+};
+export type ProfileImageLineData = {
+readonly name: string,
+readonly state: ReaderStateData,
+readonly toolkitsHref: string,
 };
 export type ProfileListFilter = 'all' | 'main-agent';
 export type ProfileListItemData = {
@@ -110,8 +141,20 @@ readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
 };
+export type ProfilePageData = {
+readonly top: ProfileTopData,
+readonly agent: ProfileAgentData,
+readonly image: ProfileImageLineData,
+readonly access: ProfileAccessData,
+readonly choices: ProfileAccessChoicesData,
+readonly requirements: ProfileRequirementData[],
+readonly isEditable: boolean,
+readonly updateHref: string,
+readonly deleteHref: string,
+};
 export type ProfilePanelPageLayout = {
 reader?: RecordReaderData,
+profile?: ProfilePageData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -178,6 +221,7 @@ readonly toolkitSelection: ToolkitSelectionResource | null,
 };
 export type ProfileShowPage = {
 reader?: RecordReaderData,
+profile?: ProfilePageData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -191,6 +235,7 @@ hasTopBar: boolean,
 };
 export type ProfileShowPageLayout = {
 reader?: RecordReaderData,
+profile?: ProfilePageData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -207,6 +252,7 @@ image?: ImageData,
 draft?: ImageDraftData,
 addable?: AddableToolkitsData,
 reader?: RecordReaderData,
+profile?: ProfilePageData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -217,6 +263,13 @@ pendingAction?: PageActionData | null,
 selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type ProfileTopData = {
+readonly name: string,
+readonly brief: string,
+readonly meta: string,
+readonly agentsLabel: string,
+readonly agentsHref: string,
 };
 export type ProfilesIndexPage = {
 results?: ListResultsData,

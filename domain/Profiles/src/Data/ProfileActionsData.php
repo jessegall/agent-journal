@@ -4,17 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use App\Engine\Actors\Contracts\CurrentActor;
-use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
-use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
-use Domain\Profiles\Http\ProfileForm;
 use Domain\Profiles\Models\Profile;
-use Illuminate\Container\Container;
 
 /**
  * A profile's actions in its list item's menu and on its reader, built from the model.
@@ -22,7 +17,8 @@ use Illuminate\Container\Container;
 final class ProfileActionsData extends RecordActionsData
 {
     /**
-     * Editing the profile, choosing its toolkits, reading what its agents read, duplicating it, showing its agents, then deleting it.
+     * Choosing its toolkits, reading what its agents read, duplicating it and showing its agents; the profile's own page
+     * changes and deletes it in place.
      */
     public static function fromProfile(Profile $profile): self
     {
@@ -45,24 +41,6 @@ final class ProfileActionsData extends RecordActionsData
             return self::of([$preview, $duplicate, $agents]);
         }
 
-        return self::of([$toolkits, $preview, $duplicate, $agents])
-            ->withPrimaryForm(__('profiles.form.edit_label'), self::editForm($profile))
-            ->withDelete(
-                DeleteProfileCommand::class,
-                $profile->id,
-                __('profiles.actions.delete_question'),
-                __('profiles.actions.deleted'),
-            );
-    }
-
-    /**
-     * The form that changes the profile, with the pieces the viewer gets.
-     */
-    private static function editForm(Profile $profile): CreationFormData
-    {
-        $form = Container::getInstance()->make(ProfileForm::class);
-        $viewer = Container::getInstance()->make(CurrentActor::class)->actor();
-
-        return $form->forEdit($profile, $viewer);
+        return self::of([$toolkits, $preview, $duplicate, $agents]);
     }
 }

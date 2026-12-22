@@ -27,22 +27,19 @@ final class ActionApprovalGrantTest extends EngineTestCase
         $alert = $this->nameOf($account, 'createAlert');
         $profileId = $this->offer($this->newActor(), reads: [$forecast]);
 
-        $this->get("/profiles/{$profileId}")->assertInertia(fn (AssertableInertia $page) => $page->where(
-            'reader.menu.forms.0.fields',
-            static function (Collection $fields) use ($forecast, $alert): bool {
-                $named = $fields->keyBy('name');
-                $prepared = array_column($named[ActionApprovalGrant::KEY]['options'], 'value');
-                $reads = array_column($named[ReadActionsGrant::KEY]['options'], 'value');
+        $this->get("/profiles/{$profileId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('profile.access.grants.'.ReadActionsGrant::KEY, [$forecast])
+            ->where('profile.choices.grants', static function (Collection $grants) use ($forecast, $alert): bool {
+                $keyed = $grants->keyBy('key');
+                $prepared = array_column($keyed[ActionApprovalGrant::KEY]['options'], 'value');
+                $reads = array_column($keyed[ReadActionsGrant::KEY]['options'], 'value');
 
-                return $prepared === [$forecast, $alert]
-                    && $reads === [$forecast]
-                    && $named[ReadActionsGrant::KEY]['chosen'] === [$forecast]
-                    && $named[ActionApprovalGrant::KEY]['chosen'] === [];
-            },
-        ));
+                return $prepared === [$forecast, $alert] && $reads === [$forecast];
+            })
+            ->etc());
     }
 
-    public function test_the_form_of_a_profile_keeps_what_was_chosen_and_takes_nothing_else(): void
+    public function test_the_page_of_a_profile_saves_what_was_chosen_and_takes_nothing_else(): void
     {
         $this->fakeSecrets();
 
@@ -53,23 +50,12 @@ final class ActionApprovalGrantTest extends EngineTestCase
         $alert = $this->nameOf($account, 'createAlert');
         $profileId = $this->offer($this->newActor());
 
-        $form = [
-            'name' => 'Reader',
-            'driver' => 'claude',
-            'model' => 'sonnet',
-            'brief' => 'Read the weather.',
-            'canDispatchSubagents' => '0',
-            'canDispatchNativeSubagents' => '0',
-        ];
+        $this->post(route('profiles.update', $profileId), [
+            'access' => ['grants' => [ReadActionsGrant::KEY => [$alert]]],
+        ])->assertSessionHasErrors('access.grants.'.ReadActionsGrant::KEY.'.0');
 
         $this->post(route('profiles.update', $profileId), [
-            ...$form,
-            ReadActionsGrant::KEY => [$alert],
-        ])->assertSessionHasErrors();
-
-        $this->post(route('profiles.update', $profileId), [
-            ...$form,
-            ReadActionsGrant::KEY => [$forecast],
+            'access' => ['grants' => [ReadActionsGrant::KEY => [$forecast]]],
         ])->assertSessionHasNoErrors();
 
         $grants = Profile::query()->findOrFail($profileId)->access->grants;

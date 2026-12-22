@@ -15,12 +15,12 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Publishing\PublicationReviewDialog;
-use App\Http\Support\SafeMarkdown;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
@@ -37,22 +37,44 @@ final class ProfileShowPageTest extends EngineTestCase
 {
     use SeedsProfiles;
 
-    public function test_the_profile_shows_beside_the_list(): void
+    public function test_the_profile_shows_beside_the_list_to_be_edited_in_place(): void
     {
         $profile = $this->profile();
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $profile->id)
-            ->where('frame.slotComponent.path', 'components/reader/PanelRecordReader')
-            ->where('reader.meta', "Profile {$profile->number}")
+            ->where('frame.slotComponent.path', 'components/reader/ProfileReader')
             ->where('reader.title', 'Worker')
-            ->where('reader.fields.0.value', $profile->driver->label())
-            ->where('reader.bodyHtml', SafeMarkdown::htmlOf('Write the code the task asks for.'))
-            ->where('reader.menu.forms.0.fields.0.value', 'Worker'));
+            ->where('profile.top.name', 'Worker')
+            ->where('profile.top.brief', 'Write the code the task asks for.')
+            ->where('profile.top.meta', "Profile {$profile->number}")
+            ->where('profile.top.agentsLabel', trans_choice('profiles.profile_page.agents', 0))
+            ->where('profile.top.agentsHref', route('profiles.agents', $profile->id))
+            ->where('profile.isEditable', true)
+            ->where('profile.updateHref', route('profiles.update', $profile->id))
+            ->where('profile.image.name', __('toolkits.images.bare'))
+            ->where('profile.image.toolkitsHref', route('profiles.toolkits', $profile->id))
+            ->where('profile.requirements', [])
+            ->etc());
     }
 
-    public function test_what_the_profile_allows_shows_and_fills_its_form(): void
+    public function test_what_the_profile_runs_on_shows_with_what_each_driver_offers(): void
+    {
+        $profile = $this->profile();
+
+        $isClaude = static fn (array $driver): bool => $driver['value'] === 'claude'
+            && new Collection($driver['models'])->pluck('value')->contains('sonnet')
+            && $driver['efforts'] !== [];
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('profile.agent.driver', 'claude')
+            ->where('profile.agent.model', 'sonnet')
+            ->where('profile.agent.drivers', fn (Collection $drivers): bool => $drivers->contains($isClaude))
+            ->etc());
+    }
+
+    public function test_what_the_profile_allows_shows_with_everything_it_could_allow(): void
     {
         $this->actor();
 
@@ -64,31 +86,35 @@ final class ProfileShowPageTest extends EngineTestCase
             access: ProfileAccessData::from([
                 'tools' => ['read'],
                 'folders' => ['docs'],
+                'canDispatchSubagents' => true,
             ]),
+            requirements: [ProfileRequirementData::from(['name' => 'Tests', 'command' => 'composer test'])],
         )));
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.fields.3.value', 'Reading')
-            ->where('reader.fields.5.value', 'docs')
-            ->where('reader.menu.forms.0.fields.5.chosen', ['read'])
-            ->where('reader.menu.forms.0.fields.7.value', 'docs')
-            ->where('reader.menu.forms.0.fields.8.type', 'toggle')
-            ->where('reader.menu.forms.0.fields.8.value', '0')
-            ->where('reader.menu.forms.0.fields.9.parentName', 'canDispatchSubagents')
+            ->where('profile.access.tools', ['read'])
+            ->where('profile.access.folders', ['docs'])
+            ->where('profile.access.journalTools', [])
+            ->where('profile.access.canDispatchSubagents', true)
+            ->where('profile.requirements.0.command', 'composer test')
+            ->where('profile.choices.tools', fn (Collection $tools): bool => $tools->pluck('value')->contains('read')
+                && $tools->pluck('value')->doesntContain('journal'))
+            ->where('profile.choices.journalTools', fn (Collection $tools): bool => $tools->pluck('value')
+                ->contains('messages_create'))
             ->etc());
     }
 
-    public function test_the_form_names_each_piece_a_profile_leaves_out_by_its_title(): void
+    public function test_no_setting_of_the_profile_opens_a_dialog(): void
     {
         $profile = $this->profile();
 
-        $isShell = static fn (array $option): bool => $option['value'] === 'shell' && $option['label'] === 'Shell';
+        $response = $this->get("/profiles/{$profile->id}");
+        $items = array_merge(...array_column($response->inertiaProps('reader.menu.groups'), 'items'));
 
-        $isSwitches = static fn (array $field): bool => $field['name'] === 'excludedInstructions'
-            && new Collection($field['options'])->contains($isShell);
+        $forms = array_column($response->inertiaProps('reader.menu.forms'), 'url');
 
-        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.forms.0.fields', fn (Collection $fields): bool => $fields->contains($isSwitches)));
+        $this->assertNotContains(route('profiles.update', $profile->id), $forms);
+        $this->assertNotContains(__('core.page_action.delete'), array_column($items, 'label'));
     }
 
     public function test_the_preview_shows_what_the_first_agent_would_read_without_the_pieces_left_out(): void

@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Data;
+
+use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * What the page of a profile shows and changes in place: its top, what its agents run on and start in, what they may
+ * use, the checks before they stop, and where each change and the delete are sent. A shipped profile is not editable.
+ */
+#[TypeScript]
+final class ProfilePageData extends JournalData
+{
+    /**
+     * @param  ProfileTopData  $top
+     * @param  ProfileAgentData  $agent
+     * @param  ProfileImageLineData  $image
+     * @param  ProfileAccessData  $access
+     * @param  ProfileAccessChoicesData  $choices
+     * @param  list<ProfileRequirementData>  $requirements
+     * @param  bool  $isEditable
+     * @param  string  $updateHref
+     * @param  string  $deleteHref
+     */
+    public function __construct(
+        public readonly ProfileTopData $top,
+        public readonly ProfileAgentData $agent,
+        public readonly ProfileImageLineData $image,
+        public readonly ProfileAccessData $access,
+        public readonly ProfileAccessChoicesData $choices,
+        #[DataCollectionOf(ProfileRequirementData::class)]
+        public readonly array $requirements,
+        public readonly bool $isEditable,
+        public readonly string $updateHref,
+        public readonly string $deleteHref,
+    ) {}
+}

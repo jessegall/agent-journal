@@ -9,13 +9,12 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
-use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Support\ProfileGrantRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * The filled form of a profile, a new one or a changed one.
+ * The filled form of a new profile.
  */
 final class ProfileFormRequest extends FormRequest
 {
@@ -81,14 +80,6 @@ final class ProfileFormRequest extends FormRequest
     public function profile(): CreateProfileData
     {
         return CreateProfileData::validateAndCreate($this->values());
-    }
-
-    /**
-     * The changes the form makes to a profile: every value it holds.
-     */
-    public function changes(): UpdateProfileData
-    {
-        return UpdateProfileData::validateAndCreate($this->values());
     }
 
     /**

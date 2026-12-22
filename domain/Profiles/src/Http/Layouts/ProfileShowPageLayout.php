@@ -7,6 +7,7 @@ namespace Domain\Profiles\Http\Layouts;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\DialogReferenceData;
@@ -17,8 +18,13 @@ use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
+use Domain\Profiles\Data\ProfilePageData;
+use Domain\Profiles\Events\ProfileEvent;
+use Domain\Profiles\Events\ToolkitSelectionEvent;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Profiles\Http\Requests\ProfileRequest;
+use Domain\Profiles\Http\Support\ProfilePageReader;
+use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -28,8 +34,8 @@ use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * The page object of one profile beside the list, with the panels any domain adds to a profile as child screens; the
- * profile alone opens none.
+ * The page object of one profile beside the list, edited in place, with the panels any domain adds to a profile as child
+ * screens; the profile alone opens none.
  */
 #[Dialog(ProfileReviewDialog::class)]
 abstract class ProfileShowPageLayout extends ProfilesPageLayout
@@ -43,9 +49,24 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     #[Hidden, FromContainer(ChildScreenRegistry::class)]
     public ChildScreenRegistry $childScreens;
 
+    #[Hidden, FromContainer(ProfilePageReader::class)]
+    public ProfilePageReader $pages;
+
     #[KeptValue('profile')]
     #[RecordReader(ProfileRequest::class)]
     public LiveProp|RecordReaderData $reader;
+
+    /**
+     * What the page shows and changes of the profile, read again after each change of it or of its image.
+     */
+    #[Computed]
+    public LiveProp|ProfilePageData $profile {
+        get => DataResolver::liveReadOf($this->readProfile(...), [
+            ProfileEvent::class,
+            ToolkitSelectionEvent::class,
+            ToolkitBuildEvent::class,
+        ]);
+    }
 
     /**
      * The panel beside the profile, with the child screens of a profile as its tabs.
@@ -86,14 +107,22 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     }
 
     /**
-     * The profile's reader with its panel beside it.
+     * The profile's own reader, edited in place, with its panel beside it.
      *
      * @return Option<PageComponentData>
      */
     #[Override]
     final protected function slotComponent(): Option
     {
-        return self::panelRecordReader();
+        return Some::create(PageComponentData::ofPage(self::class, 'components/reader/ProfileReader'));
+    }
+
+    /**
+     * What the page shows of the profile.
+     */
+    private function readProfile(): ProfilePageData
+    {
+        return $this->pages->read($this->request->record());
     }
 
     /**

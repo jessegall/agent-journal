@@ -1,4 +1,5 @@
 import { RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, BreadcrumbData, ListPageItemData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData } from '../core';
+import { ProfilePageData } from '../profiles';
 import { ChatAgentBarData, ChatEntryListData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, ChatStartData } from '../chat';
 import { AgentStartsData } from '../agents';
 export type ActorPayload = {
@@ -220,6 +221,7 @@ type: string,
 export type ProfileScriptsPage = {
 scripts?: ProfileScriptsPanelData,
 reader?: RecordReaderData,
+profile?: ProfilePageData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
