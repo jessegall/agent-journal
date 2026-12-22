@@ -120,20 +120,4 @@ final class UndockItemsTest extends EngineTestCase
             static fn (CloseRecordDockLater $job): bool => $job->delay === ExpireEndedProcessDock::SECONDS,
         );
     }
-
-    public function test_a_command_that_failed_keeps_its_cards(): void
-    {
-        Queue::fake();
-
-        $inboxId = $this->dockChat();
-        $processId = $this->commandIn($inboxId, 'call-2');
-
-        $dockable = new ImmediateDockable(RecordReference::to(Process::class, $processId));
-
-        $this->dispatch(new DockRecordCommand($inboxId, $dockable));
-
-        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::new(2)));
-
-        Queue::assertNotPushed(CloseRecordDockLater::class);
-    }
 }

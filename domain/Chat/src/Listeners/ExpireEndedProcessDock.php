@@ -13,40 +13,30 @@ use Domain\Chat\Models\DockItem;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Has the cards of a command that ended closed when it ended well.
+ * Has the cards of a command closed once it ended, well or not.
  */
 #[DisplayOnly]
 final readonly class ExpireEndedProcessDock
 {
     /**
-     * The seconds the cards of a command stay after it ended well.
+     * The seconds the cards of a command stay after it ended.
      */
     public const int SECONDS = 5;
 
     public function __construct(private Dispatcher $jobs) {}
 
     /**
-     * Has the command's cards closed the wait it requests after it ended; nothing for a command with no open card, or
-     * one whose cards stay, such as one that failed.
+     * Has the command's cards closed the wait it requests after it ended; nothing for a command with no open card.
      */
     public function handle(ProcessFinished $finished): void
     {
-        $process = Process::findById($finished->processId);
         $record = RecordReference::to(Process::class, $finished->processId);
         $versions = DockItem::query()->openOfRecord($record)->pluck('version', 'id')->all();
 
-        if ($versions === [] || $process->filter(self::isEndedWell(...))->isEmpty()) {
+        if ($versions === []) {
             return;
         }
 
         $this->jobs->dispatch(new CloseRecordDockLater($record->toText(), $versions, self::SECONDS));
-    }
-
-    /**
-     * Whether the command ended well.
-     */
-    private static function isEndedWell(Process $process): bool
-    {
-        return $process->hasSucceeded();
     }
 }

@@ -251,14 +251,6 @@ final class Process extends RootModel
         return $this->getRun()->worksInAgentContainer();
     }
 
-    /**
-     * Whether the process ended and ended well, with code 0.
-     */
-    public function hasSucceeded(): bool
-    {
-        return $this->status->is(ProcessStatus::Finished) && $this->exit_code->getOrElse(1) === 0;
-    }
-
     // ----------[ Getters ]----------
 
     /**
