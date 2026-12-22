@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Plugins\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Throwable;
 
 /**
  * Thrown when a change to a plugin, its releases or its projects is refused.
@@ -107,5 +110,161 @@ final class PluginRefused extends DomainRefusal
     public static function alreadyApproved(string $version): self
     {
         return new self('plugin.already_approved', __('plugins.refused.already_approved', ['version' => $version]));
+    }
+
+    /**
+     * The refusal for a manifest field the journal does not know.
+     */
+    public static function unknownField(string $field): self
+    {
+        return new self('plugin.unknown_field', __('plugins.refused.unknown_field', ['field' => $field]));
+    }
+
+    /**
+     * The refusal for a manifest without a key of the right shape or a version.
+     */
+    public static function invalidManifest(): self
+    {
+        return new self('plugin.invalid_manifest', __('plugins.refused.invalid_manifest'));
+    }
+
+    /**
+     * The refusal for a package with too many files or bytes.
+     */
+    public static function tooLarge(): self
+    {
+        return new self('plugin.too_large', __('plugins.refused.too_large'));
+    }
+
+    /**
+     * The refusal for a file of a package that is a link, a folder or a special file.
+     */
+    public static function notPlainFile(string $path): self
+    {
+        return new self('plugin.not_plain_file', __('plugins.refused.not_plain_file', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for an import folder that is not one of the imports folder.
+     */
+    public static function folderRefused(string $name): self
+    {
+        return new self('plugin.folder_refused', __('plugins.refused.folder_refused', ['name' => $name]));
+    }
+
+    /**
+     * The refusal for a Git source without the exact commit the owner approved.
+     */
+    public static function commitMissing(): self
+    {
+        return new self('plugin.commit_missing', __('plugins.refused.commit_missing'));
+    }
+
+    /**
+     * The refusal for an address that is not plain https, or that carries a login.
+     */
+    public static function notHttps(Option|Throwable $cause = new None()): self
+    {
+        return new self('plugin.not_https', __('plugins.refused.not_https'), previous: $cause);
+    }
+
+    /**
+     * The refusal for a tag or branch that points at another commit than the one approved.
+     */
+    public static function revisionMoved(): self
+    {
+        return new self('plugin.revision_moved', __('plugins.refused.revision_moved'));
+    }
+
+    /**
+     * The refusal for a source that could not be reached.
+     */
+    public static function unreachable(Option|Throwable $cause = new None()): self
+    {
+        return new self('plugin.unreachable', __('plugins.refused.unreachable'), previous: $cause);
+    }
+
+    /**
+     * The refusal for a list of plugins that answered with a redirect.
+     */
+    public static function redirected(): self
+    {
+        return new self('plugin.redirected', __('plugins.refused.redirected'));
+    }
+
+    /**
+     * The refusal for a list of plugins that is not of the known shape.
+     */
+    public static function invalidList(): self
+    {
+        return new self('plugin.invalid_list', __('plugins.refused.invalid_list'));
+    }
+
+    /**
+     * The refusal for a setting a manifest declares of an unknown type, or with a default that does not fit it.
+     */
+    public static function invalidSetting(string $key): self
+    {
+        return new self('plugin.invalid_setting', __('plugins.refused.invalid_setting', ['key' => $key]));
+    }
+
+    /**
+     * The refusal for a check a manifest declares without an id or with a file pattern that leads outside.
+     */
+    public static function invalidCheck(): self
+    {
+        return new self('plugin.invalid_check', __('plugins.refused.invalid_check'));
+    }
+
+    /**
+     * The refusal for an actor who is neither an owner of the journal nor an allowed owner of the project.
+     */
+    public static function notManager(): self
+    {
+        return new self('plugin.not_manager', __('plugins.refused.not_manager'));
+    }
+
+    /**
+     * The refusal for an update by a project's owner that asks for more access than the project holds.
+     */
+    public static function grantExpanded(): self
+    {
+        return new self('plugin.grant_expanded', __('plugins.refused.grant_expanded'));
+    }
+
+    /**
+     * The refusal for a release the project's settings do not fit, or whose checks the journal cannot run.
+     *
+     * @param  list<string>  $keys  the settings that do not fit
+     */
+    public static function incompatible(array $keys): self
+    {
+        return new self('plugin.incompatible', trans_choice('plugins.refused.incompatible', count($keys), [
+            'keys' => implode(', ', $keys),
+        ]));
+    }
+
+    /**
+     * The refusal for an update to the release the project uses already.
+     */
+    public static function sameRelease(string $version): self
+    {
+        return new self('plugin.same_release', __('plugins.refused.same_release', ['version' => $version]));
+    }
+
+    /**
+     * The refusal for restoring a project that used no other release before.
+     */
+    public static function nothingToRestore(): self
+    {
+        return new self('plugin.nothing_to_restore', __('plugins.refused.nothing_to_restore'));
+    }
+
+    /**
+     * The refusal for a file pattern that leads outside the project, or too many of them.
+     */
+    public static function invalidPaths(): self
+    {
+        return new self('plugin.invalid_paths', __('plugins.refused.invalid_paths'));
     }
 }

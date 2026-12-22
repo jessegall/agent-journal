@@ -39,7 +39,9 @@ final class PluginTest extends EngineTestCase
         DB::table('project_plugins')->insert([
             'id' => (string) Str::ulid(), 'plugin_id' => $pluginId, 'release_id' => $releaseId,
             'project_id' => (string) Str::ulid(), 'checkout_id' => (string) Str::ulid(), 'state' => 'off',
-            'settings' => '{}', 'created_at' => $now, 'updated_at' => $now,
+            'settings' => '{}', 'permissions' => '[]', 'eligible_paths' => '[]',
+            'previous_settings' => '{}', 'previous_permissions' => '[]',
+            'created_at' => $now, 'updated_at' => $now,
         ]);
 
         $plugin = Plugin::query()->findOrFail($pluginId);

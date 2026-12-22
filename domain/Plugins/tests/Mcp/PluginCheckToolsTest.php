@@ -12,12 +12,12 @@ use App\Mcp\JournalServer;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
-use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Mcp\Tools\IndexPluginsTool;
 use Domain\Plugins\Mcp\Tools\ReadPluginCheckTool;
 use Domain\Plugins\Mcp\Tools\StartPluginCheckTool;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Collection;
@@ -30,6 +30,7 @@ use Tests\Support\EngineTestCase;
 final class PluginCheckToolsTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use StagesPluginReleases;
 
     private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
 
@@ -83,7 +84,7 @@ final class PluginCheckToolsTest extends EngineTestCase
             ->willReturn(new ContainerResult(new Some(0), "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n"));
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 
-        $release = $this->dispatch(new StagePluginReleaseCommand('code-commandments'));
+        $release = $this->stageShipped();
 
         $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
         $this->dispatch(new SwitchPluginOnCommand(

@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * Where a manual check run stands; the last five are ends it never leaves.
  */
 enum CheckRunState: string
 {
+    use ComparesSelf;
+
     case Queued = 'queued';
     case Running = 'running';
     case Passed = 'passed';

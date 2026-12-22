@@ -7,39 +7,31 @@ namespace Domain\Plugins\Commands\StagePluginRelease;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
-use Domain\Plugins\Publishing\PluginSkillSource;
 use Domain\Plugins\Support\OwnerOnly;
-use Domain\Plugins\Support\PluginPackage;
+use Domain\Plugins\Support\PackageStager;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * Checks the shipped package and stages its exact copy, installing its plugin the first time.
+ * Stages the exact copy of the source and records it as a release, installing its plugin the first time.
  */
 #[Handles(StagePluginReleaseCommand::class)]
 final readonly class StagePluginReleaseHandler extends CommandHandler
 {
-    public function __construct(private Filesystem $disk) {}
+    public function __construct(private PackageStager $stager, private Filesystem $disk) {}
 
     public function handle(StagePluginReleaseCommand $command, Actor $actor): PluginRelease
     {
         OwnerOnly::assert($actor);
 
-        $folder = PluginSkillSource::PACKAGES_FOLDER.'/'.$command->packageKey;
+        $source = $command->data;
+        $package = $this->stager->stage($source);
+        $origin = "{$source->source->value}:{$source->location}";
 
-        $isShipped = preg_match('/^[a-z0-9-]+$/', $command->packageKey) === 1
-            && $this->disk->isFile("{$folder}/manifest.json");
-
-        if (! $isShipped) {
-            throw PluginRefused::unknownPackage($command->packageKey);
-        }
-
-        $package = PluginPackage::of($folder, $this->disk);
         $plugin = Plugin::query()->where('key', $package->key())->lockForUpdate()->first()
-            ?? Plugin::install($actor, $package->key(), "built-in:{$command->packageKey}");
+            ?? Plugin::install($actor, $package->key(), $origin);
 
-        return $plugin->stage($package, $package->digest($this->disk));
+        return $plugin->stage($source, $package, $package->digest($this->disk));
     }
 }

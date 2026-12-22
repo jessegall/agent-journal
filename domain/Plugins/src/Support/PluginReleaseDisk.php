@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Support;
+
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
+
+/**
+ * Keeps the exact files of every staged release in a folder named after its digest, so two projects on two releases
+ * each read their own bytes, and a copy is staged in a folder of its own before it is kept.
+ */
+final readonly class PluginReleaseDisk
+{
+    /**
+     * The folder under the releases folder that copies are staged in.
+     */
+    private const string STAGING = 'staging';
+
+    public function __construct(
+        private Filesystem $disk,
+        #[Config('plugins.releases_folder')]
+        private string $folder,
+    ) {}
+
+    /**
+     * A new empty folder to stage a copy in.
+     */
+    public function newStagingFolder(): string
+    {
+        $staging = $this->folder.'/'.self::STAGING.'/'.strtolower((string) Str::ulid());
+
+        $this->disk->ensureDirectoryExists($staging);
+
+        return $staging;
+    }
+
+    /**
+     * Keeps the staged copy as the release of its digest and gives its folder; a copy kept before stays as it was.
+     */
+    public function keep(string $staging, string $digest): string
+    {
+        $kept = $this->folderOf($digest);
+
+        if ($this->disk->isDirectory($kept)) {
+            $this->disk->deleteDirectory($staging);
+
+            return $kept;
+        }
+
+        $this->disk->moveDirectory($staging, $kept);
+
+        return $kept;
+    }
+
+    /**
+     * Removes a staged copy that will not be kept.
+     */
+    public function forget(string $staging): void
+    {
+        $this->disk->deleteDirectory($staging);
+    }
+
+    /**
+     * The folder of the release with the digest.
+     */
+    public function folderOf(string $digest): string
+    {
+        return $this->folder.'/'.Str::after($digest, 'sha256:');
+    }
+
+    /**
+     * Whether the files of the release with the digest are kept.
+     */
+    public function holds(string $digest): bool
+    {
+        return $this->disk->isDirectory($this->folderOf($digest));
+    }
+
+    /**
+     * Deletes the files of the release with the digest.
+     */
+    public function delete(string $digest): void
+    {
+        $this->disk->deleteDirectory($this->folderOf($digest));
+    }
+}

@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Tests\Support;
+
+use App\Engine\Options\Some;
+use App\Models\User;
+use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
+use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
+use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Enums\PluginSourceType;
+use Domain\Plugins\Resources\PluginReleaseResource;
+use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\ProjectsApi;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use PHPUnit\Framework\MockObject\Runtime\PropertyHook;
+
+/**
+ * Stages releases of one plugin from folders in a temporary imports folder, approves them as an owner and switches
+ * them on for projects whose owner the test names; every release and project lives in that folder and goes with it.
+ */
+trait SeedsImportedReleases
+{
+    /**
+     * The key of the plugin every imported release belongs to.
+     */
+    private const string IMPORTED_KEY = 'imported';
+
+    private string $importsRoot;
+
+    /**
+     * Points the releases and imports folders at a new temporary folder and signs in an owner of the journal; every
+     * project found belongs to the owner given.
+     */
+    private function useImportedReleases(string $projectOwnerId): void
+    {
+        $this->importsRoot = sys_get_temp_dir().'/plugin-imports-'.Str::random(8);
+
+        config([
+            'plugins.releases_folder' => "{$this->importsRoot}/releases",
+            'plugins.imports_folder' => "{$this->importsRoot}/imports",
+        ]);
+
+        $project = $this->createStub(ProjectContract::class);
+        $project->method(PropertyHook::get('actorId'))->willReturn($projectOwnerId);
+
+        $projects = $this->createStub(ProjectsApi::class);
+        $projects->method('findMany')->willReturn(new Collection([$project]));
+        $projects->method('findById')->willReturn(new Some($project));
+        $this->app->instance(ProjectsApi::class, $projects);
+    }
+
+    /**
+     * Removes the temporary folder.
+     */
+    private function forgetImportedReleases(): void
+    {
+        new Filesystem()->deleteDirectory($this->importsRoot);
+    }
+
+    /**
+     * A user who owns the journal.
+     */
+    private function journalOwner(): User
+    {
+        $owner = $this->newActor();
+
+        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+
+        return $owner;
+    }
+
+    /**
+     * The approved release of the version, with the permissions, checks and settings in its manifest.
+     *
+     * @param  list<string>  $permissions
+     * @param  array<string, mixed>  $fields  more fields of the manifest, such as checks or settings
+     */
+    private function approvedImport(
+        User $owner,
+        string $version,
+        array $permissions,
+        array $fields = [],
+    ): PluginReleaseResource {
+        $folder = "{$this->importsRoot}/imports/{$version}";
+        $disk = new Filesystem();
+        $manifest = [
+            'key' => self::IMPORTED_KEY,
+            'version' => $version,
+            'manifestVersion' => 1,
+            'protocolVersion' => 1,
+            'files' => ['skills/imported.md'],
+            'permissions' => $permissions,
+            ...$fields,
+        ];
+
+        $disk->ensureDirectoryExists("{$folder}/skills");
+        $disk->put("{$folder}/manifest.json", (string) json_encode($manifest));
+        $disk->put("{$folder}/skills/imported.md", "The skill of {$version}");
+
+        $source = StagePluginReleaseData::new(PluginSourceType::Folder, $version);
+
+        return $this->asActor($owner, function () use ($source): PluginReleaseResource {
+            $staged = $this->dispatch(new StagePluginReleaseCommand($source));
+
+            return $this->dispatch(new ApprovePluginReleaseCommand($staged->pluginId, $staged->id, $staged->digest));
+        });
+    }
+
+    /**
+     * The release switched on by the owner for the project in its checkout.
+     */
+    private function switchedOn(User $owner, PluginReleaseResource $release, string $projectId): ProjectPluginResource
+    {
+        $checkoutId = strtoupper((string) Str::ulid());
+
+        return $this->asActor($owner, fn (): ProjectPluginResource => $this->dispatch(
+            new SwitchPluginOnCommand($release->pluginId, $release->id, $projectId, $checkoutId, 0),
+        ));
+    }
+}

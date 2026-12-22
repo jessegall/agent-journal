@@ -12,7 +12,6 @@ use App\Models\User;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
-use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Contracts\PluginChecker;
@@ -21,6 +20,7 @@ use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Collection;
@@ -32,6 +32,8 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(RetryPluginCheckCommand::class)]
 final class PluginCheckRunsTest extends EngineTestCase
 {
+    use StagesPluginReleases;
+
     private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
 
     private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
@@ -131,7 +133,7 @@ final class PluginCheckRunsTest extends EngineTestCase
         $containers->method('resultWithoutNetwork')->willReturn(new ContainerResult(new Some(0), $printed));
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 
-        $release = $this->dispatch(new StagePluginReleaseCommand('code-commandments'));
+        $release = $this->stageShipped();
 
         $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
         $this->dispatch(new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, self::CHECKOUT, 0));
