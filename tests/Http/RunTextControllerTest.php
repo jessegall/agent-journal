@@ -71,6 +71,17 @@ final class RunTextControllerTest extends EngineTestCase
         $this->assertCount(0, $this->shown());
     }
 
+    public function test_a_piece_sent_twice_counts_once_and_one_that_comes_late_stands_where_it_belongs(): void
+    {
+        $this->report('first', 0, 'One ')->assertNoContent();
+        $this->report('first', 2, 'three.')->assertNoContent();
+        $this->report('first', 0, 'One ')->assertNoContent();
+        $this->report('first', 1, 'two ')->assertNoContent();
+
+        $this->assertSame(['One two three.'], $this->app->make(RunTextLog::class)->textsOf($this->origin));
+        $this->assertCount(1, $this->shown());
+    }
+
     public function test_a_text_with_an_access_key_is_not_passed_on(): void
     {
         $this->report('first', 0, 'Use ghp_'.str_repeat('a', 24))->assertNoContent();

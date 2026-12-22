@@ -24,6 +24,11 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      */
     private const int KEPT_SECONDS_LIMIT = 86_400;
 
+    /**
+     * How long a piece waits for another of the same run to be kept, and holds the lock at most.
+     */
+    private const int STORE_SECONDS_LIMIT = 5;
+
     public function __construct(private CacheManager $cache, private Journal $journal) {}
 
     /**
@@ -32,7 +37,9 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function add(RunOrigin $origin, RunTextPieceData $piece): void
     {
-        $this->keep($origin, $piece);
+        if (! $this->store($origin, $piece)) {
+            return;
+        }
 
         $texts = $this->writtenIn($origin);
         $text = $texts[$piece->textId];
@@ -59,13 +66,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function keep(RunOrigin $origin, RunTextPieceData $piece): void
     {
-        $texts = $this->writtenIn($origin);
-
-        $texts[$piece->textId] = ($texts[$piece->textId] ?? '').$piece->words;
-
-        $this->cache->put(self::keyOf($origin), $texts, self::KEPT_SECONDS_LIMIT);
-
-        $this->noteTold($origin, $piece->textId, $texts[$piece->textId]);
+        $this->store($origin, $piece);
     }
 
     /**
@@ -151,6 +152,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     public function clear(RunOrigin $origin): void
     {
         $this->cache->forget(self::keyOf($origin));
+        $this->cache->forget(self::piecesKeyOf($origin));
         $this->cache->forget(self::lengthsKeyOf($origin));
         $this->cache->forget(self::toldKeyOf($origin));
 
@@ -289,6 +291,46 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private static function keyOf(RunOrigin $origin): string
     {
         return "run-texts:{$origin->runId}";
+    }
+
+    /**
+     * The key of the pieces of the run's texts, by text and by their place in it.
+     */
+    private static function piecesKeyOf(RunOrigin $origin): string
+    {
+        return "run-text-pieces:{$origin->runId}";
+    }
+
+    /**
+     * Keeps the piece in its place in its text, one at a time for the run, and the text as its pieces read in order: a
+     * piece that came already changes nothing, and one that comes late still stands where it belongs.
+     *
+     * @return bool whether the piece was new
+     */
+    private function store(RunOrigin $origin, RunTextPieceData $piece): bool
+    {
+        $lock = $this->cache->lock(self::piecesKeyOf($origin).':lock', self::STORE_SECONDS_LIMIT);
+
+        return $lock->block(self::STORE_SECONDS_LIMIT, function () use ($origin, $piece): bool {
+            $pieces = $this->cache->get(self::piecesKeyOf($origin), []);
+
+            if (isset($pieces[$piece->textId][$piece->index])) {
+                return false;
+            }
+
+            $pieces[$piece->textId][$piece->index] = $piece->words;
+            ksort($pieces[$piece->textId]);
+
+            $texts = $this->writtenIn($origin);
+            $texts[$piece->textId] = implode('', $pieces[$piece->textId]);
+
+            $this->cache->put(self::piecesKeyOf($origin), $pieces, self::KEPT_SECONDS_LIMIT);
+            $this->cache->put(self::keyOf($origin), $texts, self::KEPT_SECONDS_LIMIT);
+
+            $this->noteTold($origin, $piece->textId, $texts[$piece->textId]);
+
+            return true;
+        });
     }
 
     /**
