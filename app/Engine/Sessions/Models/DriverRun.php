@@ -584,6 +584,14 @@ final class DriverRun extends RootModel
             ->isDefined();
     }
 
+    /**
+     * Whether the driver of the run has reported anything, so it has started.
+     */
+    public function hasReported(): bool
+    {
+        return $this->hookCalls()->exists();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -912,14 +920,6 @@ final class DriverRun extends RootModel
         }
 
         return $data;
-    }
-
-    /**
-     * Whether the driver of the run has reported anything, so it has started.
-     */
-    public function hasReported(): bool
-    {
-        return $this->hookCalls()->exists();
     }
 
     /**
