@@ -102,6 +102,8 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $choice = Plugin::query()->findOrFail($release->pluginId)->projectPlugins()->firstOrFail();
 
-        return PluginCheckRun::queuedFor($choice, $owner->actorId());
+        return $this->seedAsCommand(
+            static fn (): PluginCheckRun => PluginCheckRun::queuedFor($choice, $owner->actorId()),
+        );
     }
 }

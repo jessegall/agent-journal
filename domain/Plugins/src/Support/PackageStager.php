@@ -19,19 +19,15 @@ use Illuminate\Filesystem\Filesystem;
 final readonly class PackageStager
 {
     /**
-     * The folder of the packages the journal ships, one folder per key.
-     */
-    private const string PACKAGES_FOLDER = __DIR__.'/../../resources/packages';
-
-    /**
      * The shape of a shipped package's key or an imported folder's name.
      */
-    private const string FOLDER_NAME = '/^[a-z0-9][a-z0-9._-]{0,119}$/';
+    public const string FOLDER_NAME = '/^[a-z0-9][a-z0-9._-]{0,119}$/';
 
     public function __construct(
         private Filesystem $disk,
         private PluginReleaseDisk $releases,
         private GitPackageFetcher $git,
+        private ShippedPackages $shipped,
         #[Config('plugins.imports_folder')]
         private string $importsFolder,
     ) {}
@@ -65,29 +61,12 @@ final readonly class PackageStager
         }
 
         $folder = $source->source->is(PluginSourceType::Shipped)
-            ? $this->shippedFolderOf($source->location)
+            ? $this->shipped->folderOf($source->location)
             : $this->importedFolderOf($source->location);
 
         $this->copy($folder, $staging);
 
         return $source;
-    }
-
-    /**
-     * The folder of the package the journal ships under the key.
-     */
-    private function shippedFolderOf(string $key): string
-    {
-        $folder = self::PACKAGES_FOLDER.'/'.$key;
-
-        $isShipped = preg_match(self::FOLDER_NAME, $key) === 1
-            && $this->disk->isFile("{$folder}/".PluginPackage::MANIFEST);
-
-        if (! $isShipped) {
-            throw PluginRefused::unknownPackage($key);
-        }
-
-        return $folder;
     }
 
     /**

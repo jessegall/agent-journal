@@ -15,4 +15,15 @@ enum CheckTrigger: string
 
     case Manual = 'manual';
     case Edits = 'edits';
+
+    /**
+     * What started the run, in words.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Manual => __('plugins.runs.by_hand'),
+            self::Edits => __('plugins.runs.after_edits'),
+        };
+    }
 }

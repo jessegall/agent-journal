@@ -92,6 +92,242 @@ return [
     'filters.list.label.all' => 'All',
     'filters.list.label.installed' => 'Installed',
 
+    // ----------[ Navigation ]----------
+
+    'navigation.label' => 'Plugins',
+
+    // ----------[ List ]----------
+
+    'list.installed' => 'Installed',
+    'list.needs_you' => 'Needs you',
+    'list.projects' => '{1} :count project|[2,*] :count projects',
+    'list.review' => 'Review',
+    'list.update' => 'Update',
+
+    // ----------[ Add ]----------
+
+    'add.commit_form' => 'The full commit',
+    'add.location_needed' => 'Needed',
+    'add.revision_form' => 'A tag or branch',
+    'add.revision_needed' => 'Needed',
+    'add.title' => 'Add plugin',
+
+    // ----------[ Review ]----------
+
+    'review.title' => 'Review',
+
+    // ----------[ Run ]----------
+
+    'run.title' => 'Check',
+
+    // ----------[ Sources ]----------
+
+    'sources.folder' => 'Folder',
+    'sources.git' => 'Git',
+    'sources.included' => 'Included',
+    'sources.list' => 'List',
+
+    // ----------[ Runs ]----------
+
+    'runs.after_edits' => 'After edits',
+    'runs.by_hand' => 'By hand',
+
+    // ----------[ Checkouts ]----------
+
+    'checkouts.own' => 'Own',
+    'checkouts.own_named' => 'Own · :name',
+    'checkouts.shared' => 'Shared · with subagents',
+
+    // ----------[ States ]----------
+
+    'states.approved' => 'Approved',
+    'states.cancelled' => 'Cancelled',
+    'states.failed' => 'Failed',
+    'states.findings' => '{0} No findings|{1} :count finding|[2,*] :count findings',
+    'states.incomplete' => 'Incomplete',
+    'states.no_checks' => 'No checks',
+    'states.not_approved' => 'Not approved',
+    'states.passed' => 'Passed',
+    'states.queued' => 'Queued',
+    'states.revoked' => 'Revoked',
+    'states.running' => 'Running',
+    'states.unavailable' => 'Unavailable',
+
+    // ----------[ Outcomes ]----------
+
+    'outcomes.files_missed' => '{1} :count file not checked|[2,*] :count files not checked',
+    'outcomes.in_files' => '{1} In :count file|[2,*] In :count files',
+    'outcomes.no_findings' => 'No findings',
+    'outcomes.rules_missed' => '{1} :count rule not checked|[2,*] :count rules not checked',
+    'outcomes.starts_soon' => 'Starts soon',
+
+    // ----------[ Values ]----------
+
+    'values.none' => 'None',
+    'values.off' => 'Off',
+    'values.on' => 'On',
+    'values.previous' => 'Previous',
+
+    // ----------[ Notices ]----------
+
+    'notices.restored' => 'Restored :version',
+
+    // ----------[ Rights ]----------
+
+    'rights.check' => 'Run checks',
+    'rights.check_line' => 'On a copy of the files',
+    'rights.read' => 'Read files',
+    'rights.read_line' => 'Projects it is on for',
+    'rights.share' => 'Share skills',
+    'rights.share_line' => 'With agents in the project',
+
+    // ----------[ Facts ]----------
+
+    'facts.check' => 'Check',
+    'facts.checkout' => 'Checkout',
+    'facts.commit' => 'Commit',
+    'facts.digest' => 'Digest',
+    'facts.files' => 'Files',
+    'facts.release' => 'Release',
+    'facts.revision' => 'Tag or branch',
+    'facts.snapshot' => 'Snapshot',
+    'facts.source' => 'Source',
+    'facts.started_by' => 'Started by',
+    'facts.started_from' => 'Started from',
+
+    // ----------[ Refusals ]----------
+
+    'refusals.digest_changed' => 'Changed since review',
+    'refusals.duplicate_file' => 'File named twice',
+    'refusals.folder_refused' => 'Folder not found',
+    'refusals.grant_moved' => 'Access changed',
+    'refusals.invalid_list' => 'List refused',
+    'refusals.invalid_list_line' => 'Not a list of plugins',
+    'refusals.invalid_setting' => 'Setting refused',
+    'refusals.missing_file' => 'File missing',
+    'refusals.not_https' => 'Address refused',
+    'refusals.not_https_line' => 'Public https, no login',
+    'refusals.not_plain_file' => 'Link instead of a file',
+    'refusals.other' => 'Refused',
+    'refusals.redirected' => 'Address moved',
+    'refusals.revision_moved' => 'Tag or branch moved',
+    'refusals.too_large' => 'Package too large',
+    'refusals.unknown_field' => 'Unknown field',
+    'refusals.unknown_permission' => 'Unknown permission',
+    'refusals.unreachable' => 'Source not reached',
+    'refusals.unsafe_path' => 'Path outside the package',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.add_folder.folder' => 'Folder',
+    'frontend.add_folder.review' => 'Review',
+    'frontend.add_folder.title' => 'Folder',
+    'frontend.add_folder.where' => 'In the imports folder',
+    'frontend.add_git.address' => 'Address',
+    'frontend.add_git.commit' => 'Commit',
+    'frontend.add_git.optional' => 'Optional',
+    'frontend.add_git.retry' => 'Retry',
+    'frontend.add_git.review' => 'Review',
+    'frontend.add_git.revision' => 'Tag or branch',
+    'frontend.add_git.title' => 'Repository',
+    'frontend.add_included.title' => 'Included',
+    'frontend.add_list.address' => 'Address of the list',
+    'frontend.add_list.read' => 'Read',
+    'frontend.add_list.retry' => 'Retry',
+    'frontend.add_list.title' => 'List',
+    'frontend.index.add' => 'Add plugin',
+    'frontend.index.last_check' => 'Last check',
+    'frontend.index.none' => 'No plugins',
+    'frontend.index.owner' => 'Owner: :name',
+    'frontend.index.owners_only' => 'Owners only',
+    'frontend.index.plugin' => 'Plugin',
+    'frontend.index.projects' => 'Projects',
+    'frontend.index.release' => 'Release',
+    'frontend.plugin_access.checkout' => 'Checkout',
+    'frontend.plugin_access.owner_may_update' => 'Project owner may update',
+    'frontend.plugin_access.title' => 'Access',
+    'frontend.plugin_add_frame.cancel' => 'Cancel',
+    'frontend.plugin_add_frame.none' => 'None',
+    'frontend.plugin_add_frame.review' => 'Review',
+    'frontend.plugin_add_frame.source' => 'Source',
+    'frontend.plugin_add_frame.to_review' => 'To review',
+    'frontend.plugin_bar.label' => 'Plugin',
+    'frontend.plugin_checked_files.all' => 'All',
+    'frontend.plugin_checked_files.all_files' => 'All files',
+    'frontend.plugin_checked_files.title' => 'Files to check',
+    'frontend.plugin_checks.title' => 'Checks',
+    'frontend.plugin_coverage.left_out' => '{1} :count rule not for this project|[2,*] :count rules not for this project',
+    'frontend.plugin_coverage.title' => 'Coverage',
+    'frontend.plugin_coverage_bar.rules' => ':checked of :total rules',
+    'frontend.plugin_details.title' => 'Details',
+    'frontend.plugin_findings.title' => 'Findings',
+    'frontend.plugin_last_checks.none' => 'None',
+    'frontend.plugin_last_checks.title' => 'Last checks',
+    'frontend.plugin_missed.title' => 'Not checked',
+    'frontend.plugin_offers.installed' => 'Installed',
+    'frontend.plugin_offers.review' => 'Review',
+    'frontend.plugin_path_entry.add' => 'Add',
+    'frontend.plugin_path_entry.add_files' => 'Add files',
+    'frontend.plugin_path_entry.cancel' => 'Cancel',
+    'frontend.plugin_path_entry.pattern' => 'Files',
+    'frontend.plugin_paths.remove' => 'Remove :path',
+    'frontend.plugin_progress.queued' => 'Queued',
+    'frontend.plugin_progress.result' => 'Result',
+    'frontend.plugin_progress.running' => 'Running',
+    'frontend.plugin_progress.title' => 'Progress',
+    'frontend.plugin_project_release.in_use' => 'In use',
+    'frontend.plugin_project_release.restore' => 'Restore',
+    'frontend.plugin_project_release.title' => 'Release',
+    'frontend.plugin_projects.no_checkout' => 'No checkout',
+    'frontend.plugin_projects.none' => 'None',
+    'frontend.plugin_projects.title' => 'Projects',
+    'frontend.plugin_releases.add' => 'Add release',
+    'frontend.plugin_releases.approved' => 'Approved :day',
+    'frontend.plugin_releases.ask' => 'Revoke :version?',
+    'frontend.plugin_releases.cancel' => 'Cancel',
+    'frontend.plugin_releases.for_good' => 'For good',
+    'frontend.plugin_releases.in_use' => '{1} In use · :count project|[2,*] In use · :count projects',
+    'frontend.plugin_releases.not_approved' => 'Not approved',
+    'frontend.plugin_releases.review' => 'Review',
+    'frontend.plugin_releases.revoke' => 'Revoke',
+    'frontend.plugin_releases.revoked' => 'Revoked :day',
+    'frontend.plugin_releases.title' => 'Releases',
+    'frontend.plugin_releases.turns_off' => '{1} Off for :count project, for good|[2,*] Off for :count projects, for good',
+    'frontend.plugin_rights.title' => 'May do',
+    'frontend.plugin_save_mark.saved' => 'Saved',
+    'frontend.plugin_save_mark.saving' => 'Saving',
+    'frontend.plugin_settings.title' => 'Settings',
+    'frontend.plugin_skills.title' => 'Skills',
+    'frontend.plugin_steps.label' => 'Steps',
+    'frontend.plugin_steps.project' => 'Project',
+    'frontend.plugin_steps.review' => 'Review',
+    'frontend.plugin_steps.source' => 'Source',
+    'frontend.project.after_edits' => 'After edits',
+    'frontend.project.by_hand' => 'By hand',
+    'frontend.project.off' => 'Off',
+    'frontend.project.on' => 'On',
+    'frontend.project.on_for' => 'On for :project',
+    'frontend.project.run' => 'Run check',
+    'frontend.project.when' => 'When checks run',
+    'frontend.review.approve' => 'Approve',
+    'frontend.review.cancel' => 'Cancel',
+    'frontend.review.origin' => 'Source',
+    'frontend.review.settings' => 'Settings',
+    'frontend.run.again' => 'Run again',
+    'frontend.run.cancel' => 'Cancel',
+    'frontend.run.change_checkout' => 'Change checkout',
+    'frontend.run.checked' => 'Checked',
+    'frontend.run.checking' => 'Checking',
+    'frontend.run.none' => 'None',
+    'frontend.run.not_checked' => 'Not checked',
+    'frontend.run.retry' => 'Retry',
+    'frontend.run.time' => 'Time',
+    'frontend.run.why' => 'Why',
+    'frontend.show.added' => 'Added :day',
+    'frontend.show.new_release' => 'New release :version',
+    'frontend.show.review' => 'Review',
+    'frontend.show.turn_on' => 'Turn on for a project',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.approve_release.description' => 'Approves a staged release of a plugin with the digest you reviewed. Owners only.',

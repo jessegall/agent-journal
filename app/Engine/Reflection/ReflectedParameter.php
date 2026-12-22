@@ -149,6 +149,14 @@ final class ReflectedParameter
     }
 
     /**
+     * Whether the parameter is declared as a whole number.
+     */
+    public function isInteger(): bool
+    {
+        return $this->type()->map(static fn (DeclaredType $declared): string => $declared->name())->isSameAs(Option::fromValue('int'));
+    }
+
+    /**
      * The declared type's name when it is the given class or one of its subclasses; none for any other, a union or no type.
      *
      * @template TClass of object

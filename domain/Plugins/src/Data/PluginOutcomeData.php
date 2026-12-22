@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use Domain\Plugins\Enums\CheckRunState;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * How a check run stands, for the head of its page: its state, the words under it and why it fell short.
+ */
+#[TypeScript]
+final class PluginOutcomeData extends JournalData
+{
+    /**
+     * @param  list<string>  $lines
+     * @param  Option<string>  $reason  none for a run that did not fail or fall short as a whole
+     */
+    public function __construct(
+        public readonly CheckRunState $state,
+        public readonly bool $isUnavailable,
+        public readonly string $label,
+        public readonly array $lines,
+        public readonly Option $reason,
+    ) {}
+}

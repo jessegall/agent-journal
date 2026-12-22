@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A plugin on the page of one project: whether it is on, what is edited in place, its last checks, its release and,
+ * for an owner of the journal, who may change it.
+ */
+#[TypeScript]
+final class ProjectPluginPageData extends JournalData
+{
+    /**
+     * @param  Option<string>  $switchHref  none for a viewer who may not switch it, or while it cannot be switched on
+     * @param  Option<string>  $startHref  where a check is started; none while the plugin is off
+     * @param  list<PluginRunLineData>  $runs
+     * @param  Option<ProjectPluginAccessFormData>  $access  none for a viewer who does not own the journal
+     */
+    public function __construct(
+        public readonly string $name,
+        public readonly string $project,
+        public readonly bool $isOn,
+        public readonly Option $switchHref,
+        public readonly Option $startHref,
+        public readonly ProjectPluginSettingsFormData $settings,
+        #[DataCollectionOf(PluginRunLineData::class)]
+        public readonly array $runs,
+        public readonly ProjectPluginReleaseData $release,
+        public readonly Option $access,
+    ) {}
+}

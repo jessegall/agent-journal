@@ -1,0 +1,196 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Http\Support;
+
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalOwners;
+use App\Engine\Options\Option;
+use App\Http\Actions\ReaderActionAddress;
+use Carbon\CarbonImmutable;
+use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
+use Domain\Plugins\Data\PluginCoverageData;
+use Domain\Plugins\Data\PluginFactData;
+use Domain\Plugins\Data\PluginFindingFileData;
+use Domain\Plugins\Data\PluginOutcomeData;
+use Domain\Plugins\Data\PluginRunActionsData;
+use Domain\Plugins\Data\PluginRunPageData;
+use Domain\Plugins\Data\StateLabelData;
+use Domain\Plugins\Enums\CheckoutScope;
+use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Projects\Contracts\ProjectCheckoutContract;
+use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\ProjectFilters;
+use Illuminate\Support\Str;
+
+/**
+ * Reads the page of one check run, with what the viewer may do with it.
+ */
+final readonly class PluginRunReader
+{
+    /**
+     * How many characters of a commit name it among others.
+     */
+    private const int SHORT_COMMIT = 7;
+
+    public function __construct(
+        private RunReportReader $reports,
+        private CurrentActor $current,
+        private JournalOwners $owners,
+        private ActorNameReader $names,
+        private ProjectsApi $projects,
+    ) {}
+
+    /**
+     * The page of the run.
+     */
+    public function read(PluginCheckRun $run): PluginRunPageData
+    {
+        $files = $this->reports->filesOf($run);
+        $coverage = $this->reports->coverageOf($run);
+
+        return PluginRunPageData::from([
+            'outcome' => $this->outcomeOf($run, $files, $coverage),
+            'times' => [
+                'queuedAt' => $run->created_at,
+                'startedAt' => $run->startedAt()->map(self::momentOf(...)),
+                'endedAt' => Option::fromValue($run->ended_at)->map(self::momentOf(...)),
+            ],
+            'files' => $files,
+            'coverage' => $coverage,
+            'facts' => $this->factsOf($run),
+            'details' => [
+                ...PluginFactData::listOf(__('plugins.facts.snapshot'), Option::fromValue($run->snapshot_digest)),
+                ...PluginFactData::listOf(__('plugins.facts.commit'), Option::fromValue($run->head)),
+                ...PluginFactData::listOf(__('plugins.facts.checkout'), [$run->checkout_id]),
+                ...PluginFactData::listOf(__('plugins.facts.check'), [$run->id]),
+            ],
+            'actions' => $this->actionsOf($run),
+        ]);
+    }
+
+    /**
+     * How the run stands, with the few words under it.
+     *
+     * @param  list<PluginFindingFileData>  $files
+     * @param  Option<PluginCoverageData>  $coverage
+     */
+    private function outcomeOf(PluginCheckRun $run, array $files, Option $coverage): PluginOutcomeData
+    {
+        $reason = $this->reports->reasonOf($run);
+        $missed = $coverage->map(self::missedOf(...))->getOrElse([]);
+
+        $lines = match ($run->state) {
+            CheckRunState::Queued => [__('plugins.outcomes.starts_soon')],
+            CheckRunState::Passed => [__('plugins.outcomes.no_findings')],
+            CheckRunState::Findings => [trans_choice('plugins.outcomes.in_files', count($files)), ...$missed],
+            CheckRunState::Incomplete => [...$reason, ...$missed],
+            CheckRunState::Failed => [...$reason],
+            CheckRunState::Running, CheckRunState::Cancelled => [],
+        };
+
+        return PluginOutcomeData::from([
+            'state' => $run->state,
+            'isUnavailable' => $run->isUnavailable(),
+            'label' => StateLabelData::fromPluginCheckRun($run)->label,
+            'lines' => $lines,
+            'reason' => $reason,
+        ]);
+    }
+
+    /**
+     * The moment as the page reads it.
+     */
+    private static function momentOf(CarbonImmutable $moment): string
+    {
+        return $moment->toIso8601String();
+    }
+
+    /**
+     * How many rules and files the check could not look at, in words; empty when it saw all it meant to.
+     *
+     * @return list<string>
+     */
+    private static function missedOf(PluginCoverageData $coverage): array
+    {
+        $lines = [];
+
+        if ($coverage->missed > 0) {
+            $lines[] = trans_choice('plugins.outcomes.rules_missed', $coverage->missed);
+        }
+
+        if ($coverage->missedFiles > 0) {
+            $lines[] = trans_choice('plugins.outcomes.files_missed', $coverage->missedFiles);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * What the run checked and who started it.
+     *
+     * @return list<PluginFactData>
+     */
+    private function factsOf(PluginCheckRun $run): array
+    {
+        $commit = Option::fromValue($run->head)
+            ->map(static fn (string $head): string => Str::substr($head, 0, self::SHORT_COMMIT));
+        $starter = $this->names->nameOf($run->actor_id).' · '.$run->trigger->label();
+
+        return [
+            ...PluginFactData::listOf(__('plugins.facts.checkout'), [$this->checkoutOf($run)]),
+            ...PluginFactData::listOf(__('plugins.facts.started_from'), $commit),
+            ...PluginFactData::listOf(__('plugins.facts.started_by'), [$starter]),
+            ...PluginFactData::listOf(__('plugins.facts.release'), [$run->release->version]),
+        ];
+    }
+
+    /**
+     * Whose checkout it was, with what it is called while it is still open.
+     */
+    private function checkoutOf(PluginCheckRun $run): string
+    {
+        if ($run->checkout_scope->is(CheckoutScope::Shared)) {
+            return __('plugins.checkouts.shared');
+        }
+
+        $open = $this->projects->findMany(ProjectFilters::all()->only($run->project_id)->withOpenCheckouts())
+            ->flatMap(static fn (ProjectContract $project): array => $project->openCheckouts())
+            ->first(static fn (ProjectCheckoutContract $checkout): bool => $checkout->id === $run->checkout_id);
+
+        return Option::fromValue($open)
+            ->map(static fn (ProjectCheckoutContract $checkout): string => __('plugins.checkouts.own_named', [
+                'name' => $checkout->label(),
+            ]))
+            ->getOrElse(__('plugins.checkouts.own'));
+    }
+
+    /**
+     * What the viewer may do with the run.
+     */
+    private function actionsOf(PluginCheckRun $run): PluginRunActionsData
+    {
+        $isOwner = $this->owners->includes($this->current->actor());
+        $hasEnded = $run->state->isEnded();
+        $cancelHref = ReaderActionAddress::of(CancelPluginCheckCommand::class, $run->plugin_id, [
+            'run' => $run->id,
+            ...ReaderActionAddress::QUIET,
+        ]);
+
+        return PluginRunActionsData::from([
+            'cancelHref' => Option::when($isOwner && ! $hasEnded, $cancelHref),
+            'retryHref' => Option::when(
+                $isOwner && $hasEnded,
+                static fn (): string => route('plugins.checks.retry', [$run->plugin_id, $run->id]),
+            ),
+            'checkoutHref' => Option::when(
+                $isOwner && $run->isUnavailable(),
+                static fn (): string => route('plugins.projects.show', [$run->plugin_id, $run->project_id]),
+            ),
+        ]);
+    }
+}

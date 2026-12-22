@@ -15,4 +15,14 @@ interface ProjectCheckoutContract extends ApiRecord
      * Whether its agent only reads the files.
      */
     public bool $isReadOnly { get; }
+
+    /**
+     * Whether it is the project's own folder, not a copy of it.
+     */
+    public function isProjectFolder(): bool;
+
+    /**
+     * What a user calls it: the branch it stands on, or what it is while no branch is known.
+     */
+    public function label(): string;
 }

@@ -19,8 +19,10 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginRelationApi;
 use Domain\Plugins\Resources\PluginResource;
 use Domain\Plugins\Support\PluginPackage;
+use Domain\Plugins\Support\ReleaseStanding;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 
 /**
@@ -223,7 +225,25 @@ final class Plugin extends RootModel
         return $this->hasMany(PluginCheckRun::class, 'plugin_id');
     }
 
+    /**
+     * The check run that was started last.
+     *
+     * @return HasOne<PluginCheckRun, $this>
+     */
+    public function newestCheckRun(): HasOne
+    {
+        return $this->hasOne(PluginCheckRun::class, 'plugin_id')->latestOfMany();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The name its release that counts now gives it, as plain text.
+     */
+    public function displayName(): string
+    {
+        return PluginPackage::nameIn(ReleaseStanding::of($this)->current()->manifest);
+    }
 
     /**
      * {@inheritDoc}

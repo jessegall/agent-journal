@@ -21,13 +21,19 @@ final readonly class PluginUpdateAccess
     public function __construct(private ProjectsApi $projects) {}
 
     /**
+     * Whether the actor may read the project's comparisons and change its settings.
+     */
+    public function mayManage(Actor $actor, ProjectPlugin $choice): bool
+    {
+        return User::ownsJournal($actor->actorId()) || $this->isAllowedManager($actor, $choice);
+    }
+
+    /**
      * Refuses an actor who may not read the project's comparisons or change its settings.
      */
     public function assertMayManage(Actor $actor, ProjectPlugin $choice): void
     {
-        $mayCompare = User::ownsJournal($actor->actorId()) || $this->isAllowedManager($actor, $choice);
-
-        if (! $mayCompare) {
+        if (! $this->mayManage($actor, $choice)) {
             throw PluginRefused::notManager();
         }
     }

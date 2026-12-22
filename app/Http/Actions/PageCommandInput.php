@@ -44,6 +44,10 @@ final readonly class PageCommandInput implements CommandInput
             return $this->request->boolean($parameter->name());
         }
 
+        if ($this->isSentNumber($parameter)) {
+            return $this->request->integer($parameter->name());
+        }
+
         $name = CommandBuilder::argumentOf($parameter->name());
 
         if (! $parameter->hasAttribute(Target::class)) {
@@ -59,6 +63,14 @@ final readonly class PageCommandInput implements CommandInput
     private function isSentBoolean(ReflectedParameter $parameter): bool
     {
         return $parameter->isBoolean() && $this->request->filled($parameter->name());
+    }
+
+    /**
+     * Whether the form or the address sent a whole number for the parameter; an address holds it as text.
+     */
+    private function isSentNumber(ReflectedParameter $parameter): bool
+    {
+        return $parameter->isInteger() && is_numeric($this->request->input($parameter->name()));
     }
 
     /**

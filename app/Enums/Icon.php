@@ -68,4 +68,5 @@ enum Icon: string
     case Lock = 'lock';
     case OpenOutside = 'pop-out';
     case Pin = 'pin';
+    case Plug = 'plug';
 }

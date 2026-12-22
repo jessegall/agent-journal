@@ -69,4 +69,12 @@ final readonly class ProjectFilters extends ResourceFilters
     {
         return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with(['readySources', 'link']));
     }
+
+    /**
+     * Gives each project with its checkouts that have not ended.
+     */
+    public function withOpenCheckouts(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('workingCheckouts'));
+    }
 }

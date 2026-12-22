@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Tests\Http;
+
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Options\Some;
+use Domain\Plugins\Http\Controllers\StagePluginReleaseController;
+use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Tests\Pages\PluginPageTestCase;
+use Domain\Plugins\Tests\Support\StagesPluginReleases;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\Tests;
+
+#[Tests(StagePluginReleaseController::class)]
+final class StagePluginReleaseControllerTest extends PluginPageTestCase
+{
+    use StagesPluginReleases;
+
+    public function test_a_shipped_package_goes_to_its_review(): void
+    {
+        $response = $this->post(route('plugins.releases.store'), [
+            'source' => 'shipped',
+            'location' => 'code-commandments',
+        ]);
+
+        $release = Plugin::query()->sole()->releases()->sole();
+
+        $response->assertRedirect(route('plugins.releases.show', [$release->plugin_id, $release->id]));
+        $this->assertTrue($release->isStaged());
+    }
+
+    public function test_a_repository_needs_a_branch_or_a_commit_and_the_commit_may_be_left_out(): void
+    {
+        $source = ['source' => 'git', 'location' => 'https://git.example.com/tools/plugin', 'commit' => ''];
+
+        $this->post(route('plugins.releases.store'), $source)->assertSessionHasErrors([
+            'revision' => __('plugins.add.revision_needed'),
+        ]);
+
+        $printed = "{$this->printedShippedPackage()}result\tstaged\n";
+        $containers = $this->createStub(ShortLivedContainerRunner::class);
+        $containers->method('result')->willReturn(new ContainerResult(new Some(0), $printed));
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+
+        $this->post(route('plugins.releases.store'), [...$source, 'revision' => 'main'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $release = Plugin::query()->sole()->releases()->sole();
+
+        $this->assertSame('0123456789abcdef0123456789abcdef01234567', $release->commit->getOrElse(''));
+        $this->assertSame('main', $release->source_revision->getOrElse(''));
+    }
+
+    public function test_a_refused_source_goes_back_with_why_and_stages_nothing(): void
+    {
+        $this->from('/plugins/add/folder')
+            ->post(route('plugins.releases.store'), ['source' => 'folder', 'location' => '../secrets'])
+            ->assertRedirect('/plugins/add/folder');
+
+        $this->get('/plugins/add/folder')->assertInertia(fn (AssertableInertia $page) => $page
+            ->hasFlash('pluginRefusal.title', __('plugins.refusals.folder_refused'))
+            ->etc());
+        $this->assertSame(0, Plugin::query()->count());
+    }
+
+    public function test_someone_who_does_not_own_the_journal_stages_nothing(): void
+    {
+        $this->signIn($this->newActor());
+
+        $this->post(route('plugins.releases.store'), ['source' => 'shipped', 'location' => 'code-commandments'])
+            ->assertNotFound();
+        $this->assertSame(0, Plugin::query()->count());
+    }
+}

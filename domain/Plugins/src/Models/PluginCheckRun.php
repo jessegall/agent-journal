@@ -13,7 +13,10 @@ use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Events\PluginCheckEnded;
+use Domain\Plugins\Events\PluginCheckQueued;
+use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Concerns\Api\PluginCheckRunRelationApi;
 use Domain\Plugins\Resources\PluginCheckRunResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -72,6 +75,7 @@ final class PluginCheckRun extends ChildModel
         $run->grant_revision = $choice->grant_revision;
 
         $run->save();
+        $run->raise(new PluginCheckQueued($run->plugin_id, $run->id));
 
         return $run;
     }
@@ -96,6 +100,7 @@ final class PluginCheckRun extends ChildModel
         $run->checkout_scope = $data->checkoutScope;
 
         $run->save();
+        $run->raise(new PluginCheckQueued($run->plugin_id, $run->id));
 
         return $run;
     }
@@ -217,7 +222,30 @@ final class PluginCheckRun extends ChildModel
         return $this->belongsTo(Plugin::class, 'plugin_id');
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the run failed because its checkout could not be read at all, such as one without Git.
+     */
+    public function isUnavailable(): bool
+    {
+        $reasons = [SnapshotResult::Unavailable->value, SnapshotResult::UnsupportedSource->value];
+
+        return $this->state->is(CheckRunState::Failed) && in_array($this->reason, $reasons, true);
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * When a worker took the run, known from the end of its claim; none while it waits.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function startedAt(): Option
+    {
+        return Option::fromValue($this->claimed_until)
+            ->map(static fn (CarbonImmutable $until): CarbonImmutable => $until->subSeconds(RunPluginCheck::CLAIM_SECONDS));
+    }
 
     /**
      * That the run ended, with its outcome, its findings counted and the snapshot it read, for the actor that started

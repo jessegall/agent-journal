@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import { Link } from "@inertiajs/vue3";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
+import StateBadge from "@components/feedback/StateBadge.vue";
+import Icon from "@components/icon/Icon.vue";
+import IconTile from "@components/icon/IconTile.vue";
+import type { PluginRowData } from "@generated/types/plugins";
+
+/**
+ * One plugin in the list, which opens its page: its name and source, its release, its projects, its last check and what
+ * it waits for. A small page keeps the name, the state and the button.
+ */
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    plugin: PluginRowData;
+}>();
+</script>
+
+<template>
+    <div class="relative min-h-15 border-b border-line py-2 text-field hover:bg-hover" data-plugin-row>
+        <Link
+            :href="plugin.href"
+            class="flex min-w-0 items-center gap-3 outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
+        >
+            <IconTile icon="plug" class="size-8" />
+            <span class="min-w-0">
+                <span class="block truncate font-medium text-text">{{ plugin.name }}</span>
+                <span class="block truncate text-small text-text-3 @max-[860px]:hidden">{{ plugin.source }}</span>
+                <StateBadge v-bind="plugin.state" class="@min-[860px]:hidden" />
+            </span>
+        </Link>
+        <span class="truncate text-small text-text-2 @max-[860px]:hidden">{{ plugin.version }}</span>
+        <span class="truncate text-small text-text-2 @max-[860px]:hidden">{{ plugin.projects }}</span>
+        <StateBadge v-bind="plugin.state" class="@max-[860px]:hidden" />
+        <span class="relative z-1 justify-self-end">
+            <template v-if="plugin.step">
+                <SecondaryButton size="touch" :href="plugin.step.href">{{ plugin.step.label }}</SecondaryButton>
+            </template>
+        </span>
+        <Icon name="chevron" :size="14" class="text-text-4 @max-[860px]:hidden" />
+    </div>
+</template>
