@@ -41,6 +41,7 @@ use App\Http\Controllers\Users\ChangeUserRoleController;
 use App\Http\Controllers\Users\DeleteUserController;
 use App\Http\Controllers\Users\JoinAsUserController;
 use App\Http\Middleware\ActAsDriverRun;
+use App\Http\Middleware\AnswerBeforeDisplays;
 use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Middleware\MachineRoute;
 use App\Http\Middleware\SensitiveRoute;
@@ -129,7 +130,9 @@ Route::withoutMiddleware([
     ...MachineRoute::BROWSER_MIDDLEWARE,
 ])
     ->group(function (): void {
-        Route::post('/hooks/{provider}', HookController::class)->middleware(ActAsDriverRun::class)->name('hooks');
+        Route::post('/hooks/{provider}', HookController::class)
+            ->middleware([ActAsDriverRun::class, AnswerBeforeDisplays::class])
+            ->name('hooks');
         Route::post('/shell-lines', ShellLineController::class)->middleware(ActAsDriverRun::class)->name('shell-lines');
         Route::post('/shell-segments/{segment}', ShellSegmentController::class)->name('shell-segments');
         Route::post('/shell-segments/{segment}/output', ShellSegmentOutputController::class)->name('shell-segments.output');

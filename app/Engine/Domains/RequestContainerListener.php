@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Bus\Contracts\DisplayDelivery;
+use App\Engine\Bus\DeferredDisplays;
 use Closure;
 use Illuminate\Container\Container;
 
@@ -32,13 +33,23 @@ final readonly class RequestContainerListener
     }
 
     /**
-     * Hands the event to the listener; a display-only listener that fails leaves the work it describes going on.
+     * Hands the event to the listener; a display-only listener that fails leaves the work it describes going on, and one
+     * of a request that answers first runs after the answer.
      */
     public function handle(object $event): void
     {
-        $displays = Container::getInstance()->make(DisplayDelivery::class);
+        $container = Container::getInstance();
+        $displays = $container->make(DisplayDelivery::class);
+        $held = $container->make(DeferredDisplays::class);
+        $deliver = fn () => $displays->attempt($this->listener, fn () => $this->deliver($event));
 
-        $displays->attempt($this->listener, fn () => $this->deliver($event));
+        if ($held->isHeld($this->listener, $event)) {
+            $held->hold($deliver);
+
+            return;
+        }
+
+        $deliver();
     }
 
     /**
