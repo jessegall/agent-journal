@@ -17,14 +17,21 @@ use Override;
  * Builds a state from its stored values, with its dependencies given by the container, and reads its values back for
  * storing: the one way a state is built.
  */
-final readonly class StateBuilder implements Contracts\StateBuilder
+final class StateBuilder implements Contracts\StateBuilder
 {
+    /**
+     * The value properties of each state class, found once per worker as a class never changes while it runs.
+     *
+     * @var array<class-string, list<ReflectedProperty>>
+     */
+    private static array $valueProperties = [];
+
     /**
      * The actor id.
      */
     private const string ACTOR_ID = 'actorId';
 
-    public function __construct(private Container $container, private ReflectorFactory $reflectors) {}
+    public function __construct(private readonly Container $container, private readonly ReflectorFactory $reflectors) {}
 
     /**
      * {@inheritDoc}
@@ -156,7 +163,9 @@ final readonly class StateBuilder implements Contracts\StateBuilder
      */
     private function valuePropertiesOf(ActorState $state): array
     {
-        return array_values(array_filter($this->reflectors->make($state)->properties(), self::holdsStateValue(...)));
+        return self::$valueProperties[$state::class] ??= array_values(
+            array_filter($this->reflectors->make($state)->properties(), self::holdsStateValue(...)),
+        );
     }
 
     /**

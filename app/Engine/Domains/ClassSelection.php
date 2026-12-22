@@ -40,6 +40,13 @@ final class ClassSelection
     /**
      * @param  list<JournalClass<T>>  $classes
      */
+    /**
+     * The classes by the key their attribute gives in a field, kept per attribute and field.
+     *
+     * @var array<string, array<string, JournalClass<T>>>
+     */
+    private array $keyed = [];
+
     public function __construct(private readonly array $classes) {}
 
     /**
@@ -123,17 +130,7 @@ final class ClassSelection
      */
     public function keyedBy(string $attribute, string $field, Closure $conflict): array
     {
-        $keyed = [];
-
-        foreach ($this->groupedBy($attribute, $field) as $key => $group) {
-            foreach (array_slice($group->names(), 1, 1) as $second) {
-                throw $conflict($key, $group->names()[0], $second);
-            }
-
-            $keyed[$key] = $group->all()[0];
-        }
-
-        return $keyed;
+        return $this->keyed["{$attribute}.{$field}"] ??= $this->keyedOnce($attribute, $field, $conflict);
     }
 
     /**
@@ -187,6 +184,29 @@ final class ClassSelection
     public function make(): array
     {
         return array_map(static fn (JournalClass $class): object => $class->make(), $this->classes);
+    }
+
+    /**
+     * Each class by the key its attribute gives in the field, built once.
+     *
+     * @param  class-string  $attribute
+     * @param  string  $field
+     * @param  Closure(string, class-string, class-string): Throwable  $conflict
+     * @return array<string, JournalClass<T>>
+     */
+    private function keyedOnce(string $attribute, string $field, Closure $conflict): array
+    {
+        $keyed = [];
+
+        foreach ($this->groupedBy($attribute, $field) as $key => $group) {
+            foreach (array_slice($group->names(), 1, 1) as $second) {
+                throw $conflict($key, $group->names()[0], $second);
+            }
+
+            $keyed[$key] = $group->all()[0];
+        }
+
+        return $keyed;
     }
 
     /**

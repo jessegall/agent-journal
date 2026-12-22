@@ -426,11 +426,12 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Binds the command bus, its handlers and middleware, and the actor each request acts as.
+     * Binds the command bus, the map of its handlers built once per worker, its middleware, and the actor each request acts
+     * as.
      */
     private function registerBus(): void
     {
-        $this->app->scoped(HandlerRegistry::class);
+        $this->app->singleton(HandlerRegistry::class);
         $this->app->singleton(ResolveBindingsMiddleware::class);
 
         $this->app->when(CommandBus::class)->needs('$middleware')->give(static fn (): array => self::MIDDLEWARE);

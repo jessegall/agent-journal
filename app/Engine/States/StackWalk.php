@@ -18,8 +18,15 @@ use App\Engine\States\Enums\HookType;
  * Walks an actor's states from the top for one hook or event, each frame's state first and then its behaviours, and
  * stops after the first frame that allowed or refused; at a session start it notes who may read the lines given.
  */
-final readonly class StackWalk
+final class StackWalk
 {
+    /**
+     * The hook method of each receiver class per hook type, found once per worker; empty for a class that answers none.
+     *
+     * @var array<class-string, array<string, array{method?: string, includesSubagents?: bool}>>
+     */
+    private static array $hookMethods = [];
+
     /**
      * Passes the input to the states from the top down until one answers.
      *
@@ -162,17 +169,32 @@ final readonly class StackWalk
      */
     private static function hookMethodOf(Reflector $reflector, HookType $type, bool $isSubagentTool): Option
     {
-        foreach ($reflector->methods() as $method) {
-            $hook = $method->findAttribute(Hook::class);
-            $isHandler = $hook->isDefined() && $hook->get()->type === $type;
+        $found = self::$hookMethods[$reflector->name()][$type->value] ??= self::findHookMethod($reflector, $type);
 
-            if ($isHandler) {
-                $isReached = ! $isSubagentTool || $hook->get()->includesSubagents;
-
-                return Option::when($isReached, $method->name());
-            }
+        foreach (Option::fromArraysValue($found, 'method') as $method) {
+            return Option::when(! $isSubagentTool || $found['includesSubagents'], $method);
         }
 
         return None::create();
+    }
+
+    /**
+     * The receiver's method marked for the hook type, with whether it reaches the tools of subagents; empty when none is.
+     *
+     * @param  Reflector<object>  $reflector
+     * @param  HookType  $type
+     * @return array{method?: string, includesSubagents?: bool}
+     */
+    private static function findHookMethod(Reflector $reflector, HookType $type): array
+    {
+        foreach ($reflector->methods() as $method) {
+            foreach ($method->findAttribute(Hook::class) as $hook) {
+                if ($hook->type === $type) {
+                    return ['method' => $method->name(), 'includesSubagents' => $hook->includesSubagents];
+                }
+            }
+        }
+
+        return [];
     }
 }
