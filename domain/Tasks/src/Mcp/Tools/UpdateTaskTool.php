@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
+use App\Engine\Actors\CurrentActor;
+use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskRead;
+use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Support\TaskOverviewReader;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
@@ -18,6 +25,17 @@ use Override;
 final class UpdateTaskTool extends CommandTool
 {
     protected string $command = UpdateTaskCommand::class;
+
+    /**
+     * Whether this call starts the task.
+     */
+    private bool $startsTask = false;
+
+    public function __construct(
+        private readonly TaskOverviewReader $overviews,
+        private readonly CurrentActor $current,
+        private readonly Dispatcher $events,
+    ) {}
 
     /**
      * The arguments the tool takes.
@@ -39,5 +57,31 @@ final class UpdateTaskTool extends CommandTool
                 ->description(__('tasks.mcp.tools.create.priority.description')),
             'complexity' => $schema->integer()->min(1)->max(5)->description(__('tasks.mcp.tools.create.complexity.description')),
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function commandFor(Request $request): Command
+    {
+        $this->startsTask = $request->string('status')->toString() === TaskStatus::Started->value;
+
+        return parent::commandFor($request);
+    }
+
+    /**
+     * The task as it stands now; one that is started comes with everything written about it.
+     */
+    #[Override]
+    protected function outputOf(mixed $result): mixed
+    {
+        if ($this->startsTask && $result instanceof TaskResource) {
+            $this->events->dispatch(new TaskRead($result->id, $this->current->actor()->actorId()));
+
+            return $this->overviews->overviewOf($result->id);
+        }
+
+        return parent::outputOf($result);
     }
 }

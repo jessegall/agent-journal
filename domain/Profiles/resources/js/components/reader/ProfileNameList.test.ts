@@ -10,7 +10,7 @@ const { mountInProfile } = await import("../../testing/profileHost");
 const { default: ProfileNameList } = await import("./ProfileNameList.vue");
 
 const OPTIONS = [
-    { value: "tasks_read", label: "tasks_read" },
+    { value: "task_overview", label: "task_overview" },
     { value: "messages_create", label: "messages_create" },
 ];
 
@@ -44,7 +44,7 @@ describe("a list of what a profile allows", () => {
     });
 
     it("saves an empty list when All is turned on", async () => {
-        const view = mountList(["tasks_read"], "All journal tools");
+        const view = mountList(["task_overview"], "All journal tools");
 
         await view.get("[data-profile-all]").trigger("click");
 
@@ -52,17 +52,17 @@ describe("a list of what a profile allows", () => {
     });
 
     it("removes an item at once and keeps the last one of a list that has All", async () => {
-        const many = mountList(["tasks_read", "messages_create"], "All journal tools");
+        const many = mountList(["task_overview", "messages_create"], "All journal tools");
 
         await many.get("[data-profile-item] button").trigger("click");
         expect(posts).toEqual([{ data: { tools: ["messages_create"] } }]);
 
-        const one = mountList(["tasks_read"], "All journal tools");
+        const one = mountList(["task_overview"], "All journal tools");
         expect(one.find("[data-profile-item] button").exists()).toBe(false);
     });
 
     it("lets a list without All be emptied", async () => {
-        const view = mountList(["tasks_read"]);
+        const view = mountList(["task_overview"]);
 
         await view.get("[data-profile-item] button").trigger("click");
 

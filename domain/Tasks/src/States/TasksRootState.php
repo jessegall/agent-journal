@@ -16,6 +16,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateBuilder;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\AgentFilters;
@@ -24,6 +25,7 @@ use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEnded;
+use Domain\Tasks\Events\TaskHandedOut;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Models\Task;
@@ -56,6 +58,11 @@ final class TasksRootState extends ActorState
      * The setting that holds from how many tasks in testing an agent is asked to test some.
      */
     public const string MANY_IN_TESTING = 'tasks.many_in_testing';
+
+    /**
+     * The setting that holds how many tools an agent may use before it reads the task the journal gave it.
+     */
+    public const string TOOL_USES_BEFORE_READING = 'tasks.tool_uses_before_reading';
 
     /**
      * How many edits an agent can still make once it was asked for a log line.
@@ -104,6 +111,7 @@ final class TasksRootState extends ActorState
         private readonly Settings $settings,
         private readonly WorkingProjectReader $projects,
         private readonly AgentsApi $agents,
+        private readonly StateBuilder $states,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -266,6 +274,20 @@ final class TasksRootState extends ActorState
         return [];
     }
 
+    /**
+     * Has the agent read the task it was given within a few tool uses.
+     *
+     * @param  TaskHandedOut  $event
+     * @return Generator<mixed, ActorState>
+     */
+    #[ForActor('holderId')]
+    public function onTaskHandedOut(TaskHandedOut $event): Generator
+    {
+        if ($event->holderId === $this->actorId) {
+            yield $this->states->build(ReadTaskState::class, ['taskId' => $event->taskId], $this->actorId);
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -363,14 +385,19 @@ final class TasksRootState extends ActorState
     /**
      * Starts the agent's next open task, and gives back what tells the agent so, or where its other tasks are.
      *
-     * @return Generator<int, StartNextTaskCommand, Option<TaskResource>, ContextLine|null>
+     * @return Generator<int, StartNextTaskCommand|TaskHandedOut, Option<TaskResource>, ContextLine|null>
      */
     private function handOutNextTask(): Generator
     {
         $started = yield new StartNextTaskCommand($this->actorId);
 
         foreach ($started->flatMap(self::taskOf(...)) as $task) {
-            return new ContextLine(__('tasks.prompts.next_task', ['task' => $task->nameForAgents()]));
+            yield new TaskHandedOut($task->id, $this->actorId);
+
+            return new ContextLine(__('tasks.prompts.next_task', [
+                'task' => $task->nameForAgents(),
+                'left' => $this->settings->numberOf(self::TOOL_USES_BEFORE_READING),
+            ]));
         }
 
         return $this->tasksElsewhere();

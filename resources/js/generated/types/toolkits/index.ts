@@ -446,10 +446,6 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type ToolkitClash = {
-readonly command: string,
-readonly rivalName: string,
-};
 export type ToolkitDefinitionData = {
 readonly tools: EntryReferenceData[],
 readonly includes: EntryReferenceData[],

@@ -26,6 +26,9 @@ final class CreatePlanTool extends CommandTool
         return [
             'title' => $schema->string()->description(__('plans.mcp.tools.create.title.description'))->required(),
             'brief' => $schema->string()->description(__('plans.mcp.tools.create.brief.description'))->required(),
+            'messages' => $schema->array()
+                ->items($schema->string())
+                ->description(__('plans.mcp.tools.create.messages.description')),
         ];
     }
 }

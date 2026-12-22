@@ -357,6 +357,16 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
+     * The task's log lines, the oldest first.
+     *
+     * @return HasMany<TaskLog, $this>
+     */
+    public function logsInOrder(): HasMany
+    {
+        return $this->logs()->inOrder();
+    }
+
+    /**
      * The lines of the task's log a page shows, the newest first.
      *
      * @param  TaskLogView  $view

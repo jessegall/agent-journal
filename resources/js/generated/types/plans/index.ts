@@ -47,6 +47,7 @@ readonly goal: string,
 export type CreatePlanData = {
 readonly title: string,
 readonly brief: string | null,
+readonly messages: string[],
 };
 export type PhaseResource = {
 readonly id: string,

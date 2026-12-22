@@ -38,6 +38,7 @@ use Domain\Plans\Mcp\Tools\CreatePlanTool;
 use Domain\Plans\Mcp\Tools\DeletePhaseTool;
 use Domain\Plans\Mcp\Tools\DeletePlanTool;
 use Domain\Plans\Mcp\Tools\IndexPlansTool;
+use Domain\Plans\Mcp\Tools\PlanOverviewTool;
 use Domain\Plans\Mcp\Tools\RemovePlanTaskTool;
 use Domain\Plans\Mcp\Tools\UpdatePlanTool;
 use Domain\Plans\Models\Plan;
@@ -64,6 +65,7 @@ use Override;
     ],
     tools: [
         IndexPlansTool::class,
+        PlanOverviewTool::class,
         CreatePlanTool::class,
         UpdatePlanTool::class,
         DeletePlanTool::class,

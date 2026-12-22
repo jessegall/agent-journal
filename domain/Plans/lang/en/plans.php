@@ -73,6 +73,7 @@ return [
     'mcp.tools.add_phase_task.task.description' => 'The id of the task.',
     'mcp.tools.create.brief.description' => 'What the plan reaches and why.',
     'mcp.tools.create.description' => 'Creates a draft plan with the next plan number.',
+    'mcp.tools.create.messages.description' => 'The ids of the messages the plan comes from, such as the one that asks for it: the plan\'s overview shows them whole.',
     'mcp.tools.create.title.description' => 'The goal, in one line.',
     'mcp.tools.create_phase.description' => 'Creates a phase at a plan\'s end.',
     'mcp.tools.create_phase.goal.description' => 'What is true when the phase is done.',
@@ -92,6 +93,9 @@ return [
     'mcp.tools.update.status.description' => 'The new status: awaiting once the plan is ready for the user, draft to change it again, completed or cancelled. Only a user approves, and it starts by itself with its first task.',
     'mcp.tools.update.title.description' => 'The new title.',
     'mcp.tools.index.description' => 'Lists the plans a page at a time, newest first, with their id, number, title and status.',
+    'mcp.tools.overview.description' => 'Reads one plan whole: its brief, status and progress, every comment on it, and its phases with the title and status of each task, also those done or in testing.',
+    'mcp.tools.overview.done' => 'Read a plan',
+    'mcp.tools.overview.plan.description' => 'The id of the plan.',
 
     // ----------[ Navigation ]----------
 

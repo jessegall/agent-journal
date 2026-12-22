@@ -73,13 +73,14 @@ use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Mcp\Tools\MoveTaskTool;
-use Domain\Tasks\Mcp\Tools\ReadTaskTool;
+use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Scripting\StatusEnum;
 use Domain\Tasks\Scripting\TaskCreatedTrigger;
+use Domain\Tasks\States\ReadTaskState;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\DispatchedTasks;
 use Domain\Tasks\Support\ProjectTasks;
@@ -108,7 +109,7 @@ use Override;
     ],
     tools: [
         IndexTasksTool::class,
-        ReadTaskTool::class,
+        TaskOverviewTool::class,
         CreateTaskTool::class,
         UpdateTaskTool::class,
         AssignTaskTool::class,
@@ -116,7 +117,7 @@ use Override;
         DeleteTaskTool::class,
         CreateTaskLogTool::class,
     ],
-    states: [TasksRootState::class],
+    states: [TasksRootState::class, ReadTaskState::class],
     pages: [
         TasksIndexPage::class,
         TaskShowPage::class,
@@ -227,6 +228,13 @@ final readonly class TasksDomain implements Domain
                 __('tasks.settings.edits_before_log.description'),
                 20,
                 __('tasks.settings.edits_before_log.unit'),
+            ),
+            SettingDeclaration::number(
+                TasksRootState::TOOL_USES_BEFORE_READING,
+                __('tasks.settings.tool_uses_before_reading.label'),
+                __('tasks.settings.tool_uses_before_reading.description'),
+                5,
+                __('tasks.settings.tool_uses_before_reading.unit'),
             ),
             SettingDeclaration::number(
                 TasksRootState::MANY_STARTED,

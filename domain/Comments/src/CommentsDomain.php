@@ -25,6 +25,7 @@ use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Domain\Comments\Listeners\HandCommentToAgent;
 use Domain\Comments\Listeners\MarkCommentsRead;
 use Domain\Comments\Listeners\TellAgentsOfComment;
+use Domain\Comments\Mcp\CommentsOverviewExtension;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
 use Domain\Comments\Mcp\Tools\IndexCommentsTool;
@@ -51,7 +52,12 @@ use Override;
     ],
     tools: [IndexCommentsTool::class, CreateCommentTool::class, UpdateCommentTool::class, DeleteCommentTool::class],
     pages: [CommentsIndexPage::class, CommentShowPage::class],
-    extensions: [CommentMoments::class, CommentMenuExtension::class, CommentsReaderExtension::class],
+    extensions: [
+        CommentMoments::class,
+        CommentMenuExtension::class,
+        CommentsReaderExtension::class,
+        CommentsOverviewExtension::class,
+    ],
 )]
 final readonly class CommentsDomain implements Domain
 {

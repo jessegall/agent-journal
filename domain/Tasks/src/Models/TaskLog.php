@@ -105,6 +105,17 @@ final class TaskLog extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the log lines by number, the oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inOrder(Builder $query): void
+    {
+        $query->orderBy('number');
+    }
+
+    /**
      * The log lines, the newest first, and only the important ones when the view shows those.
      *
      * @param  Builder<self>  $query
