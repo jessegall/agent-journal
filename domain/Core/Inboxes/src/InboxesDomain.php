@@ -20,6 +20,7 @@ use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
+use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
@@ -67,6 +68,7 @@ use Override;
     commands: [
         DeleteUploadCommand::class,
         CreateInboxCommand::class,
+        OpenDirectInboxCommand::class,
         RenameInboxCommand::class,
         DeleteInboxCommand::class,
         ArchiveInboxCommand::class,

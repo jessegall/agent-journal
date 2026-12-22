@@ -10,7 +10,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
-use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
+use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -74,6 +74,6 @@ final readonly class SharedInboxResolver
             'other' => $this->names->nameOf($other->actorId()),
         ]);
 
-        return $this->commands->dispatch(new CreateInboxCommand(CreateInboxData::new($label), $memberIds))->id;
+        return $this->commands->dispatch(new OpenDirectInboxCommand(CreateInboxData::new($label), $memberIds))->id;
     }
 }
