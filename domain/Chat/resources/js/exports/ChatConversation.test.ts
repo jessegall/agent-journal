@@ -176,6 +176,36 @@ it("puts a refused message back after what was typed since", async () => {
     expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
 });
 
+it("keeps two refused messages apart and sends each again by itself", async () => {
+    submit.mockClear();
+    transformed.length = 0;
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+        global,
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "First");
+    await composer.vm.$emit("send");
+    submit.mock.calls[0][1].onError({ body: "Too long" });
+    submit.mock.calls[0][1].onFinish();
+    await nextTick();
+    await composer.vm.$emit("update:modelValue", "Second");
+    await composer.vm.$emit("send");
+    submit.mock.calls[1][1].onError({ body: "Too long" });
+    submit.mock.calls[1][1].onFinish();
+    await nextTick();
+
+    const refusedMessages = page.findAllComponents(ChatRefusedMessage);
+
+    expect(refusedMessages.map((message) => message.props("text"))).toEqual(["First", "Second"]);
+
+    await refusedMessages[1].vm.$emit("sendAgain");
+
+    expect(transformed.at(-1)?.()).toMatchObject({ body: "Second" });
+    expect(page.findAllComponents(ChatRefusedMessage).map((message) => message.props("text"))).toEqual(["First"]);
+});
+
 it("shows the reply line of the viewer's own message always", () => {
     const own = { isByViewer: true } as Partial<ChatEntryData>;
     const entries = [entry("m1", "message"), entry("m2", "message", { ...replyingTo("m1"), ...own })];

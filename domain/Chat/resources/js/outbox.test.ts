@@ -20,6 +20,14 @@ it("keeps the messages of each chat in their order, each once, until they are se
     expect(unsentMessages("b").map(({ body }) => body)).toEqual(["Body 3"]);
 });
 
+it("keeps a changed message in its place before the ones written after it", () => {
+    keepUnsent(message("1"));
+    keepUnsent(message("2"));
+    keepUnsent({ ...message("1"), body: "Changed", revision: 1 });
+
+    expect(unsentMessages("a").map(({ key, body }) => `${key}:${body}`)).toEqual(["1:Changed", "2:Body 2"]);
+});
+
 it("starts over when what the browser kept cannot be read", () => {
     window.localStorage.setItem("private:chat-outbox:a", "{");
 

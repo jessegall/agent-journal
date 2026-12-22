@@ -131,7 +131,7 @@ const REPLY_TEXT_LENGTH = 140;
 
 const replyingTo = ref<ChatReplyData | null>(null);
 const pending = ref<PendingMessage | null>(null);
-const refused = ref<RefusedMessage | null>(null);
+const refused = shallowRef<RefusedMessage[]>([]);
 const waiting = shallowRef<SentMessage[]>([]);
 const editing = shallowRef<EditedMessage | null>(null);
 let sending: SentMessage | null = null;
@@ -234,7 +234,7 @@ const pendingTimeLine = computed(() => {
 });
 
 const waitingHere = computed(() => waiting.value.filter((message) => message.chat === props.conversation.key));
-const isBlank = computed(() => shownEntries.value.length === 0 && pending.value === null && refused.value === null);
+const isBlank = computed(() => shownEntries.value.length === 0 && pending.value === null && refused.value.length === 0);
 const newestViewerMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
 const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) => type === "message")?.id);
 
@@ -331,7 +331,7 @@ function fillBox(text: string, key: string | null, save: (body: string) => void)
 }
 
 function editLast(): void {
-    const unsent = waitingHere.value.at(-1) ?? messageOnItsWay() ?? refused.value?.sent;
+    const unsent = waitingHere.value.at(-1) ?? messageOnItsWay() ?? refused.value.at(-1)?.sent;
 
     if (unsent !== undefined) return startChange(unsent);
 
@@ -374,13 +374,13 @@ function saveEdit(entry: ChatEntryData, body: string): void {
 function changeUnsent(key: string, body: string): void {
     const change = (message: SentMessage): SentMessage =>
         message.key === key ? { ...message, body, revision: (message.revision ?? 0) + 1 } : message;
-    const refusedMessage = refused.value?.sent;
+    const refusedMessage = refused.value.find(({ sent }) => sent.key === key)?.sent;
 
     if (waiting.value.some((message) => message.key === key)) {
         waiting.value = waiting.value.map(change);
         waiting.value.filter((message) => message.key === key).forEach(keep);
-    } else if (refusedMessage?.key === key) {
-        refused.value = null;
+    } else if (refusedMessage !== undefined) {
+        dropRefused(key);
         queueMessage(change(refusedMessage));
     } else if (sending !== null) {
         sending = change(sending);
@@ -411,13 +411,17 @@ function keep(sent: SentMessage): void {
     if (sent.files.length === 0) keepUnsent(sent);
 }
 
-function sendAgain(): void {
-    const message = refused.value;
+function sendAgain(key: string): void {
+    const message = refused.value.find(({ sent }) => sent.key === key);
 
-    if (message === null) return;
+    if (message === undefined) return;
 
-    refused.value = null;
+    dropRefused(key);
     queueMessage(message.sent);
+}
+
+function dropRefused(key: string): void {
+    refused.value = refused.value.filter(({ sent }) => sent.key !== key);
 }
 
 function queueMessage(sent: SentMessage): void {
@@ -536,22 +540,11 @@ function valuesOf(sent: SentMessage): MessageValues {
 }
 
 function refuse(sent: SentMessage, reason: string | null): void {
-    const before = refused.value?.sent;
-
     forgetUnsent(sent);
 
     pending.value = null;
-    refused.value = { sent: before === undefined ? sent : joinedMessage(before, sent), reason };
-}
-
-function joinedMessage(first: SentMessage, second: SentMessage): SentMessage {
-    return {
-        ...first,
-        body: `${first.body}\n\n${second.body}`,
-        revision: (first.revision ?? 0) + 1,
-        files: [...first.files, ...second.files],
-        replyTo: first.replyTo ?? second.replyTo,
-    };
+    // Each refused message stays apart, in the order written, with its own reply and files.
+    refused.value = [...refused.value.filter((message) => message.sent.key !== sent.key), { sent, reason }];
 }
 
 function tellOfArrivals(): void {
@@ -576,15 +569,15 @@ function forgetPending(): void {
     if (sending !== null && sending.body !== givenBody) showOnItsWay(sending);
 }
 
-function putBackRefused(): void {
-    const message = refused.value?.sent;
+function putBackRefused(key: string): void {
+    const message = refused.value.find(({ sent }) => sent.key === key)?.sent;
 
     if (message === undefined) return;
 
     form.body = form.body === "" ? message.body : `${form.body}\n\n${message.body}`;
     form.files = [...form.files, ...message.files];
     replyingTo.value = replyingTo.value ?? message.replyTo;
-    refused.value = null;
+    dropRefused(key);
     void nextTick(() => composer.value?.focus());
 }
 
@@ -896,17 +889,20 @@ defineExpose({
                             <AgentStarts :starts="shownStarts" />
                         </div>
                     </Transition>
-                    <template v-if="refused">
-                        <div class="mb-6 flex flex-col" data-turn-refused>
-                            <ChatRefusedMessage
-                                :text="refused.sent.body"
-                                :reason="refused.reason"
-                                @send-again="sendAgain"
-                                @put-back="putBackRefused"
-                                @discard="refused = null"
-                            />
-                        </div>
-                    </template>
+                    <div
+                        v-for="message in refused"
+                        :key="message.sent.key"
+                        class="mb-6 flex flex-col"
+                        data-turn-refused
+                    >
+                        <ChatRefusedMessage
+                            :text="message.sent.body"
+                            :reason="message.reason"
+                            @send-again="sendAgain(message.sent.key)"
+                            @put-back="putBackRefused(message.sent.key)"
+                            @discard="dropRefused(message.sent.key)"
+                        />
+                    </div>
                 </div>
             </PageScroll>
         </div>

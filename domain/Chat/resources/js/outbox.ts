@@ -28,7 +28,12 @@ export function unsentMessages(chat: string): UnsentMessage[] {
 
 /** Keeps the message until it is sent, so a reload in between does not lose it. */
 export function keepUnsent({ key, chat, body, replyTo, revision }: UnsentMessage): void {
-    write(chat, [...unsentMessages(chat).filter((kept) => kept.key !== key), { key, chat, body, replyTo, revision }]);
+    const kept = unsentMessages(chat);
+    const message = { key, chat, body, replyTo, revision };
+    const place = kept.findIndex((unsent) => unsent.key === key);
+
+    // A changed message keeps its place, so the ones written after it are still sent after it.
+    write(chat, place === -1 ? [...kept, message] : kept.map((unsent, index) => (index === place ? message : unsent)));
 }
 
 export function forgetUnsent({ key, chat }: Pick<UnsentMessage, "key" | "chat">): void {
