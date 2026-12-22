@@ -511,6 +511,7 @@ readonly label: string,
 readonly isRequested: boolean,
 };
 export type ChatSubagentActivityPage = {
+subagentActivity: SubagentActivityData[],
 subagent?: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
@@ -560,14 +561,9 @@ readonly parentName: string | null,
 readonly reader: RecordReaderData,
 readonly stop: PageActionData | null,
 readonly now: SubagentNowData | null,
-readonly reportHtml: string | null,
-readonly work: string | null,
-readonly records: PanelItemData[],
-readonly log: SubagentLogLineData[],
-readonly activity: SubagentActivityData[],
-readonly files: ChatEditedFileData[],
 };
 export type ChatSubagentFilesPage = {
+subagentFiles: ChatEditedFileData[],
 fileEditDetails?: ChatFileEditDetailsData[],
 subagent?: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
@@ -590,6 +586,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatSubagentOverviewPage = {
+subagentOverview?: SubagentOverviewData,
 subagent?: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
@@ -611,6 +608,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatSubagentPage = {
+subagentOverview?: SubagentOverviewData,
 subagent?: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
@@ -674,6 +672,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatSubagentTerminalPage = {
+subagentCommands: ChatTerminalLineData[],
 subagent?: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
@@ -1185,6 +1184,13 @@ readonly label: string,
 readonly line: string | null,
 readonly text: string | null,
 readonly runningSince: string | null,
+};
+export type SubagentOverviewData = {
+readonly reportHtml: string | null,
+readonly work: string | null,
+readonly records: PanelItemData[],
+readonly log: SubagentLogLineData[],
+readonly activity: SubagentActivityData[],
 };
 export type SubagentPanelItemData = {
 readonly group: ListItemGroupData | null,

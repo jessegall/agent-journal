@@ -6,10 +6,33 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Enums\Icon;
 use App\Http\Screens\Attributes\ChildScreen;
+use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Layouts\ChatSubagentTabPageLayout;
+use Domain\Chat\Http\Resolvers\SubagentCommandsResolver;
+use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
  * The terminal tab of a subagent beside its chat.
  */
 #[ChildScreen('terminal', 'chats.subagents.terminal', 'chat.frontend.reader.subagent_reader.terminal', Icon::Terminal, 50)]
-final class ChatSubagentTerminalPage extends ChatSubagentTabPageLayout {}
+final class ChatSubagentTerminalPage extends ChatSubagentTabPageLayout
+{
+    #[Hidden, FromContainer(SubagentCommandsResolver::class)]
+    public SubagentCommandsResolver $commands;
+
+    /**
+     * The commands the subagent ran, the newest last.
+     *
+     * @var LiveProp|list<ChatTerminalLineData>
+     */
+    #[Computed, DataCollectionOf(ChatTerminalLineData::class)]
+    #[TypeScriptType('list<'.ChatTerminalLineData::class.'>')]
+    public LiveProp|array $subagentCommands {
+        get => $this->liveOfSubagent($this->commands->resolve(...));
+    }
+}

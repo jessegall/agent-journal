@@ -8,7 +8,14 @@ import PanelTabs from "@components/tabs/PanelTabs.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { useRecordPageVisit } from "@shared/recordPageVisit";
 import { translate } from "@shared/translate";
-import type { ChatEntryData, ChatSubagentData, ChatTerminalLineData } from "@generated/types/chat";
+import type {
+    ChatEditedFileData,
+    ChatEntryData,
+    ChatSubagentData,
+    ChatTerminalLineData,
+    SubagentActivityData,
+    SubagentOverviewData,
+} from "@generated/types/chat";
 import type { ChildScreenTabData } from "@generated/types/core";
 import { useTabScroll } from "../../composables/useTabScroll";
 import ChatTerminal from "../display/ChatTerminal.vue";
@@ -28,14 +35,24 @@ type SubagentText = "no_messages" | "no_activity" | "no_files" | "no_commands";
 
 // ----------[ Setup ]----------
 
-const props = withDefaults(defineProps<{
-    subagent: ChatSubagentData;
-    tabs: ChildScreenTabData[];
-    activeTab: string;
-    messages?: ChatEntryData[];
-}>(), {
-    messages: () => [],
-});
+const props = withDefaults(
+    defineProps<{
+        subagent: ChatSubagentData;
+        tabs: ChildScreenTabData[];
+        activeTab: string;
+        overview?: SubagentOverviewData;
+        messages?: ChatEntryData[];
+        activity?: SubagentActivityData[];
+        files?: ChatEditedFileData[];
+        commands?: ChatTerminalLineData[];
+    }>(),
+    {
+        messages: () => [],
+        activity: () => [],
+        files: () => [],
+        commands: () => [],
+    },
+);
 
 // ----------[ State ]----------
 
@@ -51,20 +68,10 @@ const askedTab = computed(() => props.tabs.find(({ href }) => pathOf(href) === v
 
 const active = computed(() => askedTab.value?.key ?? props.activeTab);
 
-const commands = computed(() =>
-    props.subagent.activity
-        .map((line) => line.command)
-        .filter((command): command is ChatTerminalLineData => command !== null)
-        .reverse(),
-);
-
 // ----------[ Lifecycle ]----------
 
-useTabScroll(
-    root,
-    active,
-    ["chat", "terminal"],
-    () => active.value === "chat" ? props.messages.at(-1)?.id : commands.value.at(-1)?.key,
+useTabScroll(root, active, ["chat", "terminal"], () =>
+    active.value === "chat" ? props.messages.at(-1)?.id : props.commands.at(-1)?.key,
 );
 
 // ----------[ Methods ]----------
@@ -95,20 +102,20 @@ const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_rea
                 />
                 <PanelPage :is-loading="visit !== null" :has-failed="visit?.hasFailed" @try-again="tryAgain">
                     <SwitchCase :value="active">
-                        <template #overview><SubagentOverview :subagent="subagent" /></template>
+                        <template #overview><SubagentOverview v-if="overview" :overview="overview" /></template>
                         <template #chat>
                             <template v-if="messages.length > 0"><SubagentTalk :messages="messages" /></template>
                             <template v-else><EmptyState density="panel" :title="text('no_messages')" /></template>
                         </template>
                         <template #activity>
-                            <template v-if="subagent.activity.length > 0"><SubagentActivity :activity="subagent.activity" /></template>
+                            <template v-if="activity.length > 0"><SubagentActivity :activity="activity" /></template>
                             <template v-else><EmptyState density="panel" :title="text('no_activity')" /></template>
                         </template>
                         <template #files>
-                            <template v-if="subagent.files.length > 0">
+                            <template v-if="files.length > 0">
                                 <SubagentFiles
                                     class="[--file-edit-header-offset:var(--subagent-tabs-height)]"
-                                    :files="subagent.files"
+                                    :files="files"
                                 />
                             </template>
                             <template v-else><EmptyState density="panel" :title="text('no_files')" /></template>

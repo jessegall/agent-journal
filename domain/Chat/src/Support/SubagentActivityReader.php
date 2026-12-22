@@ -54,6 +54,19 @@ final readonly class SubagentActivityReader
     }
 
     /**
+     * The commands it ran, the newest first, as the calls are.
+     *
+     * @param  list<DriverRunToolCall>  $calls
+     * @return list<ChatTerminalLineData>
+     */
+    public function commandsOf(array $calls): array
+    {
+        $commands = array_filter($calls, self::isCommand(...));
+
+        return array_values(array_map(self::commandOf(...), $commands));
+    }
+
+    /**
      * What it does with a tool that still runs, in the words the agent's own status line uses.
      *
      * @param  DriverRunToolCall  $newest
@@ -81,9 +94,8 @@ final readonly class SubagentActivityReader
         $names = self::isAboutFile($newest) ? array_values(array_unique(array_map(self::fileOf(...), $calls))) : [];
 
         $command = Option::when(
-            $request->toolType->is(ToolType::Shell) && $newest->hasDetail(),
-            static fn (): ChatTerminalLineData => ChatTerminalLineData::fromDriverRunToolCall($newest)
-                ->withOutputEnd(self::OUTPUT_LIMIT),
+            self::isCommand($newest),
+            static fn (): ChatTerminalLineData => self::commandOf($newest),
         );
 
         return new SubagentActivityData(
@@ -97,6 +109,22 @@ final readonly class SubagentActivityReader
             CarbonImmutable::parse($request->createdAt),
             $newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String()),
         );
+    }
+
+    /**
+     * Whether the call runs a command it names.
+     */
+    private static function isCommand(DriverRunToolCall $call): bool
+    {
+        return $call->request->toolType->is(ToolType::Shell) && $call->hasDetail();
+    }
+
+    /**
+     * The command with the end of what it printed.
+     */
+    private static function commandOf(DriverRunToolCall $call): ChatTerminalLineData
+    {
+        return ChatTerminalLineData::fromDriverRunToolCall($call)->withOutputEnd(self::OUTPUT_LIMIT);
     }
 
     /**

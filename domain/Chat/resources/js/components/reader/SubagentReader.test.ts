@@ -5,7 +5,13 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { provideRecordPageVisit, type RecordPageVisit } from "@shared/recordPageVisit";
 import { translate } from "@shared/translate";
 import type { ReloadOptions } from "@inertiajs/core";
-import type { ChatFileEditData, ChatSubagentData, SubagentActivityData } from "@generated/types/chat";
+import type {
+    ChatEditedFileData,
+    ChatFileEditData,
+    ChatSubagentData,
+    SubagentActivityData,
+    SubagentOverviewData,
+} from "@generated/types/chat";
 import type { ChildScreenTabData, PanelItemData } from "@/generated/types/core";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -81,23 +87,27 @@ const SUBAGENT: ChatSubagentData = {
     },
     stop: null,
     now: null,
+};
+
+const OVERVIEW: SubagentOverviewData = {
     reportHtml: null,
     work: "Count the routes of every domain.",
     records: [],
     log: [],
     activity: [COMMAND, FILES],
-    files: [
-        {
-            path: "domain/Chat/x.vue",
-            displayPath: "domain/Chat/x.vue",
-            copy: null,
-            added: 3,
-            removed: 1,
-            editKey: EDIT.key,
-            contextMenu: null,
-        },
-    ],
 };
+
+const CHANGED: ChatEditedFileData[] = [
+    {
+        path: "domain/Chat/x.vue",
+        displayPath: "domain/Chat/x.vue",
+        copy: null,
+        added: 3,
+        removed: 1,
+        editKey: EDIT.key,
+        contextMenu: null,
+    },
+];
 
 const TABS: ChildScreenTabData[] = (["overview", "chat", "activity", "files", "terminal"] as const).map((key) => ({
     key,
@@ -106,9 +116,21 @@ const TABS: ChildScreenTabData[] = (["overview", "chat", "activity", "files", "t
     icon: "page",
 }));
 
-function draw(subagent: Partial<ChatSubagentData> = {}, activeTab = "overview") {
+const TAB_DATA = {
+    activity: [COMMAND, FILES],
+    files: CHANGED,
+    commands: COMMAND.command === null ? [] : [COMMAND.command],
+};
+
+function draw(overview: Partial<SubagentOverviewData> = {}, activeTab = "overview", now: ChatSubagentData["now"] = null) {
     return mount(menuHosted(SubagentReader), {
-        props: { subagent: { ...SUBAGENT, ...subagent }, tabs: TABS, activeTab },
+        props: {
+            subagent: { ...SUBAGENT, now },
+            tabs: TABS,
+            activeTab,
+            overview: { ...OVERVIEW, ...overview },
+            ...TAB_DATA,
+        },
     });
 }
 
@@ -152,7 +174,7 @@ it("shows what it does as the agent's own line with elapsed time and removes the
         text: null,
         runningSince: "2026-12-21T10:00:00Z",
     };
-    const view = draw({ now });
+    const view = draw({}, "overview", now);
 
     try {
         const status = view.get("[data-subagent-now]");
@@ -187,7 +209,7 @@ it("shows the log in place of what it did, the older lines behind a button", asy
         writtenAt: "2026-12-21T10:00:00Z",
     }));
 
-    const overview = draw({ log }).get("[data-subagent-overview]");
+    const overview = draw({ log, activity: [] }).get("[data-subagent-overview]");
 
     expect(overview.find("[data-subagent-activity-line]").exists()).toBe(false);
     expect(overview.findAll("[data-subagent-log-line]")).toHaveLength(3);
@@ -252,7 +274,7 @@ it("uses the supplied links and keeps the selected child page when the report ch
 
     expect(view.findAll('[role="tab"]').map((tab) => tab.attributes("href"))).toEqual(TABS.map((tab) => tab.href));
     expect(selected()).toBe("/chats/1/subagents/2/terminal");
-    await view.setProps({ subagent: { ...SUBAGENT, reportHtml: "<p>There are 42.</p>" } });
+    await view.setProps({ overview: { ...OVERVIEW, reportHtml: "<p>There are 42.</p>" } });
     expect(selected()).toBe("/chats/1/subagents/2/terminal");
     await view.setProps({ activeTab: "overview" });
     expect(selected()).toBe("/chats/1/subagents/2/overview");
@@ -267,7 +289,13 @@ it("keeps its header and tabs and changes only what is below them while another 
         setup(props) {
             provideRecordPageVisit({ visit: computed(() => asked.value), tryAgain });
 
-            return () => h(SubagentReader, { subagent: SUBAGENT, tabs: TABS, activeTab: props.activeTab });
+            return () => h(SubagentReader, {
+                subagent: SUBAGENT,
+                tabs: TABS,
+                activeTab: props.activeTab,
+                overview: OVERVIEW,
+                ...TAB_DATA,
+            });
         },
     });
     const view = mount(menuHosted(Panel), { props: { activeTab: "overview" } });

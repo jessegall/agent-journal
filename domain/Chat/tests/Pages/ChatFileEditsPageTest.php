@@ -225,13 +225,13 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $response = $this->get(route('chats.subagents.files', $address));
         $response->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('subagent.files', 2)
-            ->where('subagent.files.1.path', 'shared.md')
-            ->where('subagent.files.1.added', 1)
-            ->missing('subagent.files.1.edits')
+            ->has('subagentFiles', 2)
+            ->where('subagentFiles.1.path', 'shared.md')
+            ->where('subagentFiles.1.added', 1)
+            ->missing('subagentFiles.1.edits')
             ->missing('fileEditDetails'));
 
-        $key = $response->inertiaProps('subagent.files.1.editKey');
+        $key = $response->inertiaProps('subagentFiles.1.editKey');
         $hostKey = $hostPage->inertiaProps('items.0.editKey');
         $address['fileEdits'] = $key.','.$hostKey;
         $page = $response->viewData('page');

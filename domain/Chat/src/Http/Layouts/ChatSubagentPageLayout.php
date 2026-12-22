@@ -8,7 +8,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Data\ChildScreenTabData;
+use Closure;
 use Domain\Chat\Data\ChatSubagentData;
 use Domain\Chat\Http\Pages\ChatSubagentOverviewPage;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
@@ -22,10 +24,18 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * The open subagent with its reader and the child pages that make up its tabs.
+ * The open subagent: its head and the links to its tabs, which stay while the viewer goes from tab to tab. Each tab page
+ * adds only its own data.
  */
 abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
 {
+    /**
+     * The route values that name the chat and the subagent of it.
+     */
+    private const string INBOX = 'inbox';
+
+    private const string RECORD = 'record';
+
     #[Hidden, FromContainer(ChatSubagentDataResolver::class)]
     public ChatSubagentDataResolver $subagents;
 
@@ -33,14 +43,12 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     public ChatSubagentRequest $subagentRequest;
 
     /**
-     * The subagent, kept current as its agent status and work change.
+     * The head of the subagent, kept current as its agent's status changes.
      */
     #[Computed]
+    #[KeptValue(self::INBOX, self::RECORD)]
     public LiveProp|ChatSubagentData $subagent {
-        get => DataResolver::liveReadOf($this->subagents->resolve(...), [
-            ...$this->subagentSignals->all(),
-            ...$this->subagents->reloadSignals(),
-        ]);
+        get => $this->liveOfSubagent($this->subagents->resolve(...));
     }
 
     /**
@@ -48,6 +56,7 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
      *
      * @var list<ChildScreenTabData>
      */
+    #[KeptValue(self::INBOX, self::RECORD)]
     #[Computed, DataCollectionOf(ChildScreenTabData::class)]
     public array $subagentTabs {
         get => $this->tabs();
@@ -71,6 +80,18 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
         return ChatSubagentOverviewPage::class;
     }
 
+    /**
+     * A prop about the subagent, read again whenever what it does changes, or one of the further event groups.
+     *
+     * @param  Closure  $read
+     * @param  list<class-string>  $furtherSignals
+     * @return LiveProp
+     */
+    final protected function liveOfSubagent(Closure $read, array $furtherSignals = []): LiveProp
+    {
+        return DataResolver::liveReadOf($read, [...$this->subagentSignals->all(), ...$furtherSignals]);
+    }
+
     /** {@inheritDoc} */
     #[Override]
     final protected function openPanelPage(): Option
@@ -86,8 +107,8 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     private function tabs(): array
     {
         return $this->childScreens->tabsOf(ChatSubagentTabPageLayout::class, [
-            'inbox' => (string) $this->subagentRequest->route('inbox'),
-            'record' => $this->subagentRequest->recordId(),
+            self::INBOX => (string) $this->subagentRequest->route(self::INBOX),
+            self::RECORD => $this->subagentRequest->recordId(),
         ]);
     }
 }

@@ -7,14 +7,12 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
-use App\Http\Data\PanelItemData;
 use App\Http\Data\RecordReaderData;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One subagent of a chat, open in the panel beside it: what it is and does now, its report, the records it works on with
- * what it wrote about them, what it did and the files it changed.
+ * The head of one subagent of a chat, open in the panel beside it: what it is and does now. It stands above each of its
+ * tabs, which bring their own data.
  */
 #[TypeScript]
 final class ChatSubagentData extends JournalData
@@ -26,12 +24,6 @@ final class ChatSubagentData extends JournalData
      * @param  RecordReaderData  $reader
      * @param  Option<PageActionData>  $stop  none for a subagent that is still, or only its driver can stop
      * @param  Option<SubagentNowData>  $now  none once the subagent finishes
-     * @param  Option<string>  $reportHtml
-     * @param  Option<string>  $work
-     * @param  list<PanelItemData>  $records  those it works on now first
-     * @param  list<SubagentLogLineData>  $log  the newest first
-     * @param  list<SubagentActivityData>  $activity  the newest first
-     * @param  list<ChatEditedFileData>  $files
      */
     public function __construct(
         public readonly string $key,
@@ -40,15 +32,5 @@ final class ChatSubagentData extends JournalData
         public readonly RecordReaderData $reader,
         public readonly Option $stop,
         public readonly Option $now,
-        public readonly Option $reportHtml,
-        public readonly Option $work,
-        #[DataCollectionOf(PanelItemData::class)]
-        public readonly array $records,
-        #[DataCollectionOf(SubagentLogLineData::class)]
-        public readonly array $log,
-        #[DataCollectionOf(SubagentActivityData::class)]
-        public readonly array $activity,
-        #[DataCollectionOf(ChatEditedFileData::class)]
-        public readonly array $files,
     ) {}
 }

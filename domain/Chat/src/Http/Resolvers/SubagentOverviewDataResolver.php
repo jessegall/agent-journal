@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Resolvers;
+
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Support\SafeMarkdown;
+use Domain\Chat\Data\SubagentActivityData;
+use Domain\Chat\Data\SubagentOverviewData;
+use Domain\Chat\Http\Requests\ChatSubagentRequest;
+use Domain\Chat\Support\SubagentActivityReader;
+use Domain\Chat\Support\SubagentWorkReader;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Override;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/**
+ * Reads the overview of the subagent open in the panel beside a chat.
+ *
+ * @implements PageResolver<SubagentOverviewData>
+ */
+final readonly class SubagentOverviewDataResolver implements PageResolver
+{
+    /**
+     * How many lines of activity the overview shows.
+     */
+    private const int NEWEST_ACTIVITY = 3;
+
+    public function __construct(
+        private ChatSubagentRequest $request,
+        private AgentsApi $agents,
+        private SubagentActivityReader $activities,
+        private SubagentWorkReader $work,
+    ) {}
+
+    /**
+     * The event groups that change what a subagent works on.
+     *
+     * @return list<class-string<BusMessage>>
+     */
+    public function reloadSignals(): array
+    {
+        return $this->work->reloadSignals();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function resolve(): SubagentOverviewData
+    {
+        $agent = $this->request->record();
+        $progress = $this->agents->subagentProgressOf([$agent->id])[$agent->id] ?? throw new NotFoundHttpException();
+        $inboxId = (string) $this->request->route('inbox');
+        $log = $this->work->logOf($inboxId, $agent->actorId);
+
+        return new SubagentOverviewData(
+            reportHtml: $progress->result->map(SafeMarkdown::htmlOf(...)),
+            work: $progress->work,
+            records: $this->work->recordsOf($inboxId, $agent->actorId),
+            log: $log,
+            activity: $log === [] ? $this->newestActivityOf($agent->id) : [],
+        );
+    }
+
+    /**
+     * The newest it did.
+     *
+     * @param  string  $agentId
+     * @return list<SubagentActivityData>
+     */
+    private function newestActivityOf(string $agentId): array
+    {
+        $calls = $this->agents->subagentActivityOf($agentId)->toolCalls;
+
+        return array_slice($this->activities->linesOf($calls), 0, self::NEWEST_ACTIVITY);
+    }
+}

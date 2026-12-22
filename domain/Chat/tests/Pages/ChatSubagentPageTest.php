@@ -12,6 +12,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Http\Controllers\RenderPageController;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
@@ -27,6 +28,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -70,17 +72,20 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagent.now.status', SubagentStatus::Running->value)
             ->where('subagent.now.label', __('chat.agent_bar.thinking_label'))
             ->where('subagent.now.runningSince', null)
-            ->where('subagent.reportHtml', null)
+            ->where('subagentOverview.reportHtml', null)
             ->where('subagent.stop', null)
-            ->where('subagent.work', self::RECORDED_WORK)
-            ->has('subagent.files', 1)
-            ->where('subagent.files.0.path', 'routes.php')
-            ->missing('subagent.files.0.edits')
-            ->has('subagent.activity', 2)
-            ->where('subagent.activity.1.words', trans_choice('chat.pages.subagents.did.read', 1, ['name' => 'notes.txt']))
-            ->where('subagent.activity.1.command', null)
-            ->has('subagent.records', 0)
-            ->has('subagent.log', 0));
+            ->where('subagentOverview.work', self::RECORDED_WORK)
+            ->has('subagentOverview.activity', 2)
+            ->where('subagentOverview.activity.1.words', trans_choice('chat.pages.subagents.did.read', 1, ['name' => 'notes.txt']))
+            ->where('subagentOverview.activity.1.command', null)
+            ->has('subagentOverview.records', 0)
+            ->has('subagentOverview.log', 0)
+            ->missing('subagentFiles'));
+
+        $this->open($chatId, $child, 'chats.subagents.files')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('subagentFiles', 1)
+            ->where('subagentFiles.0.path', 'routes.php')
+            ->missing('subagentFiles.0.edits'));
     }
 
     public function test_a_file_in_the_worktree_of_the_child_goes_by_its_path_from_there(): void
@@ -91,9 +96,13 @@ final class ChatSubagentPageTest extends EngineTestCase
 
         $this->writeFile($runId, self::RUN_FOLDER.'/.claude/worktrees/agent-redacted/domain/Chat/x.vue');
 
-        $this->open($chatId, $this->newestSubagentIn($chatId))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('subagent.files.0.path', 'domain/Chat/x.vue')
-            ->where('subagent.activity.0.words', trans_choice('chat.pages.subagents.did.write', 1, ['name' => 'x.vue'])));
+        $child = $this->newestSubagentIn($chatId);
+
+        $this->open($chatId, $child, 'chats.subagents.files')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagentFiles.0.path', 'domain/Chat/x.vue'));
+
+        $this->open($chatId, $child, 'chats.subagents.activity')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagentActivity.0.words', trans_choice('chat.pages.subagents.did.write', 1, ['name' => 'x.vue'])));
     }
 
     /**
@@ -157,9 +166,8 @@ final class ChatSubagentPageTest extends EngineTestCase
 
         $this->open($chatId, $this->newestSubagentIn($chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagent.reader.state.label', SubagentStatus::Finished->label())
-            ->where('subagent.reportHtml', SafeMarkdown::htmlOf('two'))
-            ->where('subagent.now', null)
-            ->has('subagent.files', 0));
+            ->where('subagentOverview.reportHtml', SafeMarkdown::htmlOf('two'))
+            ->where('subagent.now', null));
     }
 
     public function test_an_interrupted_child_says_why_it_has_no_result(): void
@@ -203,14 +211,21 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagentMessages.1.author.name', $child->name)
             ->where('subagentMessages.1.text', $text)
             ->where('subagentMessages.1.html', static fn (string $html): bool => str_contains($html, $link))
-            ->where('subagentMessages.1.textBlocks.0.html', static fn (string $html): bool => str_contains($html, $link))
-            ->where('subagent.activity.0.words', 'php artisan test')
-            ->where('subagent.activity.0.isRawCommand', true)
-            ->where('subagent.activity.0.failure', __('chat.pages.subagents.did.failed'))
-            ->where('subagent.activity.1.words', 'Search the routes')
-            ->where('subagent.activity.1.isRawCommand', false)
-            ->where('subagent.activity.1.failure', null)
-            ->where('subagent.activity.1.command.output', 'ten'));
+            ->where('subagentMessages.1.textBlocks.0.html', static fn (string $html): bool => str_contains($html, $link)));
+
+        $this->open($chatId, $child, 'chats.subagents.activity')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagentActivity.0.words', 'php artisan test')
+            ->where('subagentActivity.0.isRawCommand', true)
+            ->where('subagentActivity.0.failure', __('chat.pages.subagents.did.failed'))
+            ->where('subagentActivity.1.words', 'Search the routes')
+            ->where('subagentActivity.1.isRawCommand', false)
+            ->where('subagentActivity.1.failure', null)
+            ->where('subagentActivity.1.command.output', 'ten'));
+
+        $this->open($chatId, $child, 'chats.subagents.terminal')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('subagentCommands', 2)
+            ->where('subagentCommands.0.output', 'ten')
+            ->where('subagentCommands.1.text', 'php artisan test'));
     }
 
     public function test_files_read_in_a_row_are_one_line(): void
@@ -226,11 +241,29 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->runCommand($runId, 'ls', '');
         $this->useClaudeTool($runId, 'Read', ToolType::Read, 'c.php');
 
-        $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('subagent.activity', 3)
-            ->where('subagent.activity.0.words', trans_choice('chat.pages.subagents.did.read', 1, ['name' => 'c.php']))
-            ->where('subagent.activity.2.words', trans_choice('chat.pages.subagents.did.read', 2))
-            ->where('subagent.activity.2.names', ['b.php', 'a.php']));
+        $this->open($chatId, $child, 'chats.subagents.activity')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('subagentActivity', 3)
+            ->where('subagentActivity.0.words', trans_choice('chat.pages.subagents.did.read', 1, ['name' => 'c.php']))
+            ->where('subagentActivity.2.words', trans_choice('chat.pages.subagents.did.read', 2))
+            ->where('subagentActivity.2.names', ['b.php', 'a.php']));
+    }
+
+    public function test_going_to_another_tab_brings_only_what_that_tab_shows(): void
+    {
+        [$chatId, $runId] = $this->hostInChat();
+        $this->play($runId, 'claude', 'subagent start');
+        $child = $this->newestSubagentIn($chatId);
+        $shown = route('chats.subagents.overview', ['inbox' => $chatId, 'record' => $child->id], false);
+
+        $this->withHeader(RenderPageController::SHOWN_PAGE_HEADER, $shown);
+
+        $this->open($chatId, $child, 'chats.subagents.files')->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('subagent')
+            ->missing('subagentTabs')
+            ->missing('subagentOverview')
+            ->has('subagentFiles')
+            ->where('subagentTab', 'files')
+            ->where('keptProps.names', static fn (Collection $names): bool => $names->contains('subagent')));
     }
 
     public function test_a_subagent_of_another_chat_opens_the_chat_alone(): void

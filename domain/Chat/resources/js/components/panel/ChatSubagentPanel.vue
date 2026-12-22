@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import SubagentReader from "../reader/SubagentReader.vue";
-import type { ChatEntryData, ChatSubagentData } from "@generated/types/chat";
+import type {
+    ChatEditedFileData,
+    ChatEntryData,
+    ChatSubagentData,
+    ChatTerminalLineData,
+    SubagentActivityData,
+    SubagentOverviewData,
+} from "@generated/types/chat";
 import type { ChildScreenTabData } from "@generated/types/core";
 
 /**
- * The panel beside a chat that shows one subagent of it as it works.
+ * The panel beside a chat that shows one subagent of it as it works, with the data of the tab that is open.
  */
 
 // ----------[ Setup ]----------
@@ -13,7 +20,11 @@ defineProps<{
     subagent?: ChatSubagentData;
     subagentTabs: ChildScreenTabData[];
     subagentTab: string;
+    subagentOverview?: SubagentOverviewData;
     subagentMessages?: ChatEntryData[];
+    subagentActivity?: SubagentActivityData[];
+    subagentFiles?: ChatEditedFileData[];
+    subagentCommands?: ChatTerminalLineData[];
 }>();
 
 defineOptions({
@@ -28,7 +39,11 @@ defineOptions({
             :subagent="subagent"
             :tabs="subagentTabs"
             :active-tab="subagentTab"
+            :overview="subagentOverview"
             :messages="subagentMessages"
+            :activity="subagentActivity"
+            :files="subagentFiles"
+            :commands="subagentCommands"
         />
     </template>
 </template>

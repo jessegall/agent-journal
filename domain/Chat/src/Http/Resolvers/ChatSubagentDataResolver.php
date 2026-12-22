@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -15,16 +14,12 @@ use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Support\SafeMarkdown;
-use Domain\Chat\Data\ChatFileEditDetailsData;
 use Domain\Chat\Data\ChatSubagentData;
 use Domain\Chat\Data\SubagentNowData;
 use Domain\Chat\Data\SubagentReaderData;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
-use Domain\Chat\Support\ChatFileChanges;
 use Domain\Chat\Support\SubagentActivityReader;
 use Domain\Chat\Support\SubagentFacts;
-use Domain\Chat\Support\SubagentWorkReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -37,7 +32,7 @@ use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Reads the subagent open in the panel beside a chat, with what it works on and what it did.
+ * Reads the head of the subagent open in the panel beside a chat: what it is and what it does now.
  *
  * @implements PageResolver<ChatSubagentData>
  */
@@ -49,18 +44,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         private DriverRegistry $drivers,
         private DriverRunStore $runs,
         private SubagentActivityReader $activities,
-        private SubagentWorkReader $work,
     ) {}
-
-    /**
-     * The event groups that change what a subagent works on.
-     *
-     * @return list<class-string<BusMessage>>
-     */
-    public function reloadSignals(): array
-    {
-        return $this->work->reloadSignals();
-    }
 
     /**
      * {@inheritDoc}
@@ -71,7 +55,6 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         $agent = $this->request->record();
         $progress = $this->agents->subagentProgressOf([$agent->id])[$agent->id] ?? throw new NotFoundHttpException();
         $activity = $this->agents->subagentActivityOf($agent->id);
-        $changes = new ChatFileChanges($activity->fileChanges);
         $messages = $this->agents->findSubagentMessages(SubagentMessageFilters::withSubagent($agent->id));
         $inboxId = (string) $this->request->route('inbox');
         $parent = $this->parentNameOf($agent);
@@ -84,32 +67,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
             reader: SubagentReaderData::ofSubagent($agent, $progress, self::originOf($parent), $this->runsOn($agent)),
             stop: $this->stopOf($run),
             now: $this->nowOf($agent, $progress, $activity, $messages, $run, $inboxId),
-            reportHtml: $progress->result->map(SafeMarkdown::htmlOf(...)),
-            work: $progress->work,
-            records: $this->work->recordsOf($inboxId, $agent->actorId),
-            log: $this->work->logOf($inboxId, $agent->actorId),
-            activity: $this->activities->linesOf($activity->toolCalls),
-            files: $changes->rows(),
         );
-    }
-
-    /**
-     * The file edits explicitly requested by the subagent's Files tab.
-     *
-     * @return list<ChatFileEditDetailsData>
-     */
-    public function fileEditDetails(): array
-    {
-        $agent = $this->request->record();
-        $keys = $this->request->fileEditKeys();
-
-        if ($keys === []) {
-            return [];
-        }
-
-        $activity = $this->agents->subagentActivityOf($agent->id);
-
-        return new ChatFileChanges($activity->fileChanges)->details($keys);
     }
 
     /**

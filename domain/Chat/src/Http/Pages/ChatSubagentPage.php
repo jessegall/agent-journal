@@ -8,6 +8,7 @@ use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Attributes\SharedTab;
 use Domain\Chat\Http\Layouts\ChatSubagentPageLayout;
+use Domain\Chat\Http\Layouts\Concerns\HasSubagentOverview;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -17,4 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[SharedTab(ChatSubagentsPage::class)]
 #[PanelComponent('components/panel/ChatSubagentPanel')]
 #[ChildAddress('subagents/{record}', 'chats.subagents.show')]
-final class ChatSubagentPage extends ChatSubagentPageLayout {}
+final class ChatSubagentPage extends ChatSubagentPageLayout
+{
+    use HasSubagentOverview;
+}
