@@ -172,6 +172,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
     }
 
     // ----------[ Internals ]----------
+
     /**
      * What the subagent wrote at a stop the journal refused before, in the run.
      *

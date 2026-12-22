@@ -168,6 +168,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * A new open task with the next task number, for its holder or for anyone.
      *

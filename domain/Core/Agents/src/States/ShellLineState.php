@@ -125,6 +125,7 @@ final class ShellLineState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
     /**
      * The folder a local subagent works in, which its shell lines may not reach outside of; none for any other agent.
      *
