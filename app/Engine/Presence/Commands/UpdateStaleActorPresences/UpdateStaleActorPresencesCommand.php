@@ -13,5 +13,8 @@ use App\Engine\Bus\Command;
  */
 final readonly class UpdateStaleActorPresencesCommand extends Command
 {
-    public function __construct(public int $offlineAfterMinutes) {}
+    /**
+     * @param  list<string>  $workingActorIds  the stale agents still at work in their container, looked up beforehand
+     */
+    public function __construct(public int $offlineAfterMinutes, public array $workingActorIds) {}
 }

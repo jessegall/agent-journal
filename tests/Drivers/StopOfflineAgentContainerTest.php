@@ -13,7 +13,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
-use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
+use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
@@ -35,7 +35,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
         $this->agentWithContainer();
 
         $this->travel(16)->minutes();
-        $this->dispatch(new UpdateStaleActorPresencesCommand(15));
+        $this->app->make(SetStaleActorsOffline::class)();
 
         $this->assertSame(['container-1'], $docker->removedContainers);
     }
@@ -48,7 +48,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
 
         $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class));
         $this->travel(16)->minutes();
-        $this->dispatch(new UpdateStaleActorPresencesCommand(15));
+        $this->app->make(SetStaleActorsOffline::class)();
 
         $this->assertSame([], $docker->removedContainers);
     }
@@ -61,13 +61,13 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
 
         $this->travel(16)->minutes();
 
-        $this->dispatch(new UpdateStaleActorPresencesCommand(15));
+        $this->app->make(SetStaleActorsOffline::class)();
 
         $removedWhileRunning = $docker->removedContainers;
 
         $segments->stop(self::SEGMENT, Carbon::now()->getTimestamp(), 0);
 
-        $this->dispatch(new UpdateStaleActorPresencesCommand(15));
+        $this->app->make(SetStaleActorsOffline::class)();
 
         $this->assertSame([], $removedWhileRunning);
         $this->assertSame(['container-1'], $docker->removedContainers);
@@ -83,7 +83,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
         $this->startContainerOf($actorId);
 
         $this->travel(16)->minutes();
-        $this->dispatch(new UpdateStaleActorPresencesCommand(15));
+        $this->app->make(SetStaleActorsOffline::class)();
 
         $this->assertSame(['container-1'], $docker->removedContainers);
     }

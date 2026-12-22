@@ -11,7 +11,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
+use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
@@ -59,7 +59,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->startRun('chat', 'lost');
 
         $this->travel(16)->minutes();
-        $this->dispatch(new UpdateStaleActorPresencesCommand(15));
+        $this->app->make(SetStaleActorsOffline::class)();
 
         $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
     }

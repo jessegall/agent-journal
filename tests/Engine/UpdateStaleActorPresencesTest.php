@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Presence\Events\ActorPresenceWentOffline;
+use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Tests\Support\Attributes\CommandTest;
@@ -28,7 +29,7 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
         $this->travel(6)->minutes();
         $this->recordEvents();
 
-        $this->dispatch(new UpdateStaleActorPresencesCommand(15));
+        $this->app->make(SetStaleActorsOffline::class)();
 
         $this->assertDatabaseHas('actor_presences', [
             'actor_id' => $staleActorId,
@@ -43,6 +44,31 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
         $this->assertRaised(ActorPresenceWentOffline::class, fn (ActorPresenceWentOffline $event): bool => $event->actorId === $staleActorId && ! $event->isOnline);
     }
 
+    public function test_a_sign_that_came_after_the_look_keeps_its_actor_online(): void
+    {
+        $actorId = $this->newActor()->actorId();
+
+        $this->dispatch(new RecordActorPresenceCommand($actorId));
+        $this->travel(16)->minutes();
+        $this->dispatch(new RecordActorPresenceCommand($actorId));
+
+        $this->dispatch(new UpdateStaleActorPresencesCommand(15, []));
+
+        $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => true]);
+    }
+
+    public function test_an_agent_found_at_work_beforehand_stays_online(): void
+    {
+        $actorId = $this->newActor()->actorId();
+
+        $this->dispatch(new RecordActorPresenceCommand($actorId));
+        $this->travel(16)->minutes();
+
+        $this->dispatch(new UpdateStaleActorPresencesCommand(15, [$actorId]));
+
+        $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => true]);
+    }
+
     public function test_an_agent_on_the_users_machine_goes_offline_without_asking_for_a_container(): void
     {
         $actorId = $this->newActor()->actorId();
@@ -53,7 +79,7 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
 
         $this->travel(16)->minutes();
 
-        $this->dispatch(new UpdateStaleActorPresencesCommand(15));
+        $this->app->make(SetStaleActorsOffline::class)();
 
         $this->assertDatabaseHas('actor_presences', [
             'actor_id' => $actorId,
