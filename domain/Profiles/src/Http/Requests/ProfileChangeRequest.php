@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Requests;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Enums\ToolType;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Http\Requests\Concerns\ValidatesProfileSettings;
 use Domain\Profiles\Support\ProfileGrantRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,6 +18,8 @@ use Illuminate\Validation\Rule;
  */
 final class ProfileChangeRequest extends FormRequest
 {
+    use ValidatesProfileSettings;
+
     /**
      * Only what is sent is checked; what is sent must be filled.
      *
@@ -34,21 +36,7 @@ final class ProfileChangeRequest extends FormRequest
             'driver' => ['sometimes', 'required', 'string', Rule::in($providers->keys())],
             'model' => ['sometimes', 'required', 'string', 'max:64'],
             'effort' => ['sometimes', 'required', 'string', 'max:32'],
-            'access' => ['sometimes', 'array'],
-            'access.tools' => ['array'],
-            'access.tools.*' => [Rule::in(array_column(ToolType::cases(), 'value'))],
-            'access.journalTools' => ['array'],
-            'access.journalTools.*' => [Rule::in($tools->names())],
-            'access.folders' => ['array'],
-            'access.folders.*' => ['string'],
-            'access.canDispatchSubagents' => ['boolean'],
-            'access.canDispatchNativeSubagents' => ['boolean'],
-            'access.grants' => ['array'],
-            ...self::grantRules($grants),
-            'requirements' => ['sometimes', 'array'],
-            'requirements.*.name' => ['required', 'string', 'max:60'],
-            'requirements.*.command' => ['required', 'string', 'max:500'],
-            'toolkitImageId' => ['sometimes', 'nullable', 'string', 'max:26'],
+            ...self::settingRules($tools, $grants),
         ];
     }
 
@@ -74,24 +62,6 @@ final class ProfileChangeRequest extends FormRequest
         }
 
         return ['toolkitImageId' => $this->string('toolkitImageId')->toString()];
-    }
-
-    /**
-     * What can be chosen of each grant.
-     *
-     * @param  ProfileGrantRegistry  $grants
-     * @return array<string, mixed>
-     */
-    private static function grantRules(ProfileGrantRegistry $grants): array
-    {
-        $rules = [];
-
-        foreach ($grants->all() as $key => $grant) {
-            $rules["access.grants.{$key}"] = ['array'];
-            $rules["access.grants.{$key}.*"] = [Rule::in(array_column($grant->options(), 'value'))];
-        }
-
-        return $rules;
     }
 
     /**

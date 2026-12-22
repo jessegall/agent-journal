@@ -19,6 +19,7 @@ final class ProfileDriverData extends JournalData
      * @param  string  $label
      * @param  list<ProfileChoiceData>  $models
      * @param  list<ProfileChoiceData>  $efforts
+     * @param  string  $defaultEffort  the effort an agent starts with on the driver unless another is chosen
      */
     public function __construct(
         public readonly string $value,
@@ -27,5 +28,6 @@ final class ProfileDriverData extends JournalData
         public readonly array $models,
         #[DataCollectionOf(ProfileChoiceData::class)]
         public readonly array $efforts,
+        public readonly string $defaultEffort,
     ) {}
 }

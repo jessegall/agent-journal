@@ -7,11 +7,11 @@ namespace Domain\Profiles\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
-use Domain\Profiles\Http\Requests\ProfileFormRequest;
+use Domain\Profiles\Http\Requests\NewProfileRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Creates the profile the page's creation form describes, and goes back to the page.
+ * The Create of a new profile's page: makes the profile and opens its own page.
  */
 final readonly class CreateProfileController
 {
@@ -21,12 +21,13 @@ final readonly class CreateProfileController
     ) {}
 
     /**
-     * Creates the profile and goes back with a notice, or with what was refused.
+     * Creates the profile and goes to its page with a notice, or back with what was refused.
      */
-    public function __invoke(ProfileFormRequest $request): RedirectResponse
+    public function __invoke(NewProfileRequest $request): RedirectResponse
     {
-        $this->commands->dispatch(new CreateProfileCommand($request->profile()));
+        $profile = $this->commands->dispatch(new CreateProfileCommand($request->profile()));
+        $address = route('profiles.show', $profile->id);
 
-        return $this->responder->backWithNotice(__('profiles.controllers.create.invoke.back_with_notice'));
+        return $this->responder->redirectWithNotice($address, __('profiles.controllers.create.notice'));
     }
 }

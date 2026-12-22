@@ -10,7 +10,8 @@ import { useShownPaths } from "@shared/shownPath";
 /**
  * A record's header on one line, as high as the header of the list beside it: its icon showing its state, its kind and
  * number, which make way for its title cut short once the title on the page is out of sight, its menu directly after
- * it, then its actions and Close. Without a title on the page both stand here.
+ * it, then its actions and Close. Without a title on the page both stand here. The `close` slot takes the
+ * place of Close, for a page that is left another way.
  */
 
 // ----------[ Setup ]----------
@@ -82,6 +83,6 @@ const navigation = useRecordNavigation();
         </template>
         <span class="flex-1" />
         <div class="flex flex-none items-center gap-1" data-reader-actions><slot /></div>
-        <RecordClose />
+        <slot name="close"><RecordClose /></slot>
     </header>
 </template>

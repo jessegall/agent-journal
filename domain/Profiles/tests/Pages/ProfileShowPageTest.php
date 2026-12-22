@@ -56,9 +56,9 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('profile.isEditable', true)
             ->where('profile.updateHref', route('profiles.update', $profile->id))
             ->where('profile.image.value', '')
-            ->where('profile.image.options.0.label', __('profiles.image.bare'))
+            ->where('profile.image.options.0.value', '')
+            ->where('profile.image.options.0.label', __('profiles.image.none'))
             ->where('profile.image.imagesHref', route('toolkits.images.index'))
-            ->where('profile.image.state', null)
             ->where('profile.requirements', [])
             ->etc());
     }
@@ -72,9 +72,9 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('profile.image.value', $image->id)
-            ->where('profile.image.options.1.value', $image->id)
-            ->where('profile.image.options.1.label', 'Web tools')
-            ->where('profile.image.state.label', __('toolkits.image_states.not_built'))
+            ->where('profile.image.options.0.value', $image->id)
+            ->where('profile.image.options.0.label', 'Web tools')
+            ->where('profile.image.options.0.state.label', __('toolkits.image_states.not_built'))
             ->etc());
 
         $this->post(route('profiles.update', $profile->id), ['toolkitImageId' => '']);

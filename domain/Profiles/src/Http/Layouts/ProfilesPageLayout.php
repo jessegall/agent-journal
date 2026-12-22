@@ -7,17 +7,12 @@ namespace Domain\Profiles\Http\Layouts;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
-use Domain\Profiles\Http\ProfileForm;
 use Domain\Profiles\Models\Profile;
 use Override;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every profile, newest number first: the list every profile page shows.
@@ -26,9 +21,6 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class ProfilesPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(ProfileForm::class)]
-    public ProfileForm $form;
-
     #[Override]
     final public function title(): string
     {
@@ -54,18 +46,9 @@ abstract class ProfilesPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(
-            __('profiles.actions.label'),
-            DialogReferenceData::to(CreateProfileCommand::class),
-        );
+        $primary = PageActionData::visit(__('profiles.actions.label'), route('profiles.new'));
 
         return PageActionSetData::withPrimary($primary);
-    }
-
-    #[Override]
-    final protected function creationForms(): array
-    {
-        return [$this->form->forNew()];
     }
 
     #[Override]

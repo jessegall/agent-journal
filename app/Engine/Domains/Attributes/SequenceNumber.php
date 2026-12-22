@@ -65,9 +65,31 @@ final readonly class SequenceNumber
             return (int) $highest + 1;
         }
 
-        $sequence = $record->getTable().'_number_seq';
+        $sequence = self::sequenceOf($record);
         $next = $record->getConnection()->selectOne('select nextval(?) as number', [$sequence]);
 
         return (int) $next->number;
+    }
+
+    /**
+     * The number the next record of the root model gets, read without giving it out.
+     */
+    public static function upcomingOf(Model $record): int
+    {
+        $sequence = $record->getConnection()->table(self::sequenceOf($record))->sole(['last_value', 'is_called']);
+
+        if ($sequence->is_called) {
+            return $sequence->last_value + 1;
+        }
+
+        return $sequence->last_value;
+    }
+
+    /**
+     * The name of the sequence that numbers the records of the root model.
+     */
+    private static function sequenceOf(Model $record): string
+    {
+        return "{$record->getTable()}_number_seq";
     }
 }

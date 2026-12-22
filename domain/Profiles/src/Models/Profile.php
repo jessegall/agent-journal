@@ -186,7 +186,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     {
         $profile = new self();
 
-        $profile->fillFromData($data);
+        $profile->fillFromData($data, self::columnValueOf(...));
 
         $profile->setActor($actor);
         $profile->saveWhenValid();
@@ -407,6 +407,14 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     // ----------[ Getters ]----------
 
     /**
+     * The number the next profile gets.
+     */
+    public static function upcomingNumber(): int
+    {
+        return SequenceNumber::upcomingOf(new self());
+    }
+
+    /**
      * Why the profile refuses its agents a journal subagent; none when it allows one.
      *
      * @return Option<string>
@@ -560,7 +568,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     // ----------[ Internals ]----------
 
     /**
-     * The value a column of a change takes: a blank image leaves the profile on the bare agent image; none for every
+     * The value a column takes: a blank image leaves the profile on the bare agent image; none for every
      * other value, which is taken as given.
      */
     private static function columnValueOf(mixed $value, string $property): mixed

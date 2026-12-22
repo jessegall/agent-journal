@@ -18,7 +18,7 @@ function hostedSave() {
     let saver!: ReturnType<typeof useProfileSave>;
     const part = defineComponent({
         setup() {
-            saver = useProfileSave();
+            saver = useProfileSave("name");
 
             return () => h("div");
         },
@@ -67,7 +67,7 @@ describe("a save of a profile's page", () => {
     it("is refused outside a profile's page", () => {
         const part = defineComponent({
             setup() {
-                useProfileSave();
+                useProfileSave("name");
 
                 return () => h("div");
             },

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from "vue";
 import { TYPING_PAUSE, useProfileSave } from "../../composables/profileSaves";
+import ProfileError from "./ProfileError.vue";
 import ProfileSaveMark from "./ProfileSaveMark.vue";
+import ProfileTextField from "./ProfileTextField.vue";
 
 /**
  * One text of a profile, such as its name, that reads as plain words until it is pointed at or written in. What is
@@ -25,7 +27,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 // ----------[ Composables ]----------
 
-const { status, error, save } = useProfileSave();
+const { status, error, save } = useProfileSave(props.name);
 
 // ----------[ Watchers ]----------
 
@@ -54,21 +56,18 @@ function give(): void {
 </script>
 
 <template>
-    <label class="relative flex flex-col" :data-profile-text="name">
-        <span class="sr-only">{{ label }}</span>
-        <textarea
+    <div class="relative flex flex-col" :data-profile-text="name">
+        <ProfileTextField
             v-model="words"
-            rows="1"
+            :label="label"
+            :is-title="isTitle"
+            :is-refused="error !== null"
             :placeholder="placeholder"
-            :aria-invalid="error !== null || undefined"
-            class="field-sizing-content resize-none rounded-control border border-transparent bg-transparent px-2 py-1 pr-20 text-text outline-none placeholder:text-text-4 hover:bg-hover focus:border-border-3 focus:bg-bg-2 aria-invalid:border-danger"
-            :class="isTitle ? 'text-[22px] font-semibold' : 'text-field text-text-2'"
+            class="pr-20"
             @input="type"
             @blur="give"
         />
         <span class="absolute top-1.5 right-2"><ProfileSaveMark :status="status" /></span>
-        <template v-if="error">
-            <span role="alert" class="px-2 text-badge text-danger" data-profile-error>{{ error }}</span>
-        </template>
-    </label>
+        <ProfileError :text="error" class="px-2" />
+    </div>
 </template>

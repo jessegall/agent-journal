@@ -92,6 +92,7 @@ final class UpdateProfileData extends CommandData
             $data->access,
             $data->requirements,
             $data->excludedInstructions,
+            $data->toolkitImageId,
         );
     }
 }

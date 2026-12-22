@@ -5085,6 +5085,46 @@ RenderPageControllerd65df2d1a7654f6080c3201dacd92be8.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/new'
+*/
+const RenderPageController26e8e9513774f517ecc4dd5d8e32ab61 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController26e8e9513774f517ecc4dd5d8e32ab61.url(options),
+    method: 'get',
+})
+
+RenderPageController26e8e9513774f517ecc4dd5d8e32ab61.definition = {
+    methods: ["get","head"],
+    url: '/profiles/new',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/new'
+*/
+RenderPageController26e8e9513774f517ecc4dd5d8e32ab61.url = (options?: RouteQueryOptions) => {
+    return RenderPageController26e8e9513774f517ecc4dd5d8e32ab61.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/new'
+*/
+RenderPageController26e8e9513774f517ecc4dd5d8e32ab61.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController26e8e9513774f517ecc4dd5d8e32ab61.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/new'
+*/
+RenderPageController26e8e9513774f517ecc4dd5d8e32ab61.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController26e8e9513774f517ecc4dd5d8e32ab61.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/profiles/{profile}'
 */
 const RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -7093,6 +7133,7 @@ const RenderPageController = {
     '/instructions/built-in/{piece}': RenderPageControllerb198cdc5bf88ee524ec862660be859a7,
     '/instructions/built-in/{piece}/details': RenderPageController05e69a25f3ab988611518546310e6870,
     '/profiles': RenderPageControllerd65df2d1a7654f6080c3201dacd92be8,
+    '/profiles/new': RenderPageController26e8e9513774f517ecc4dd5d8e32ab61,
     '/profiles/{profile}': RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc,
     '/profiles/{profile}/agents': RenderPageController5d8574d1a577f0b22429c741a5f570d2,
     '/images': RenderPageController921df0ea909626a497067bb6520a39e7,

@@ -32,18 +32,6 @@ final readonly class ReadActionsGrant implements ProfileGrant
     }
 
     #[Override]
-    public function emptyText(): string
-    {
-        return __('integrations.grants.empty');
-    }
-
-    #[Override]
-    public function hint(): string
-    {
-        return __('integrations.grants.reads.hint');
-    }
-
-    #[Override]
     public function options(): array
     {
         return $this->actions->options(static fn (IntegrationActionData $action): bool => $action->isRead);
