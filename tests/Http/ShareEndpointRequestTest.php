@@ -71,4 +71,12 @@ final class ShareEndpointRequestTest extends EngineTestCase
             static fn ($page) => $page->where('shelf', 'ShelfShowRequest of eight'),
         );
     }
+
+    public function test_the_base_request_is_itself_again_once_the_page_was_sent(): void
+    {
+        $this->get('/test-shelves/seven')->assertOk();
+
+        $this->assertSame(ShelfRequest::class, $this->app->make(ShelfRequest::class)::class);
+        $this->assertSame($this->app->make(ShelfRequest::class), $this->app->make(ShelfRequest::class));
+    }
 }
