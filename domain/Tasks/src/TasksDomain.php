@@ -44,6 +44,7 @@ use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskLogCreated;
+use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Http\ChatTaskSource;
 use Domain\Tasks\Http\Extensions\ProjectTasksPart;
 use Domain\Tasks\Http\Extensions\TaskPlaceReaderExtension;
@@ -190,6 +191,7 @@ final readonly class TasksDomain implements Domain
             TaskEnded::class => [WithdrawTaskNotice::class, TellHolderOfNextTask::class],
             TaskHolderChanged::class => [WithdrawTaskNotice::class, TellWorkerOfComments::class],
             TaskLogCreated::class => [TellWorkerOfComments::class],
+            TaskUpdated::class => [WithdrawTaskNotice::class],
             ActorLeft::class => [ReleaseTasksOfDeletedHolder::class],
         ];
     }

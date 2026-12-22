@@ -110,6 +110,20 @@ final class MoveTaskTest extends EngineTestCase
         $this->assertSame(TaskStatus::Started, $next->fresh()?->status);
     }
 
+    public function test_an_agent_hears_once_of_the_next_task_that_starts_by_itself(): void
+    {
+        [$host] = $this->hostAtWork();
+        $first = $this->taskOf($host);
+        $next = $this->taskOf($host);
+
+        $this->moveOn($host, $first, TaskStatus::Started);
+        $this->moveOn($host, $first, TaskStatus::Completed);
+
+        $this->assertStringContainsString("task {$next->number}", $this->afterTool($host));
+        $this->assertSame(TaskStatus::Started, $next->fresh()?->status);
+        $this->assertStringNotContainsString("task {$next->number}", $this->toolRequestOfHost($host));
+    }
+
     public function test_a_task_of_nobody_is_taken_only_by_an_agent_that_works_in_its_project(): void
     {
         [$host] = $this->hostAtWork();
