@@ -22,4 +22,15 @@ describe("CodeColors", () => {
 
         editor.destroy();
     });
+
+    it("colours code that comes after the editor started", async () => {
+        const element = document.createElement("div");
+        const editor = new Editor({ element, extensions: [...TEXT_EXTENSIONS, CodeColors], editable: false });
+
+        editor.commands.setContent("```sql\nSELECT 1\n```", { contentType: "markdown" });
+
+        await vi.waitFor(() => expect(element.querySelector("pre .tok-keyword")).not.toBeNull());
+
+        editor.destroy();
+    });
 });

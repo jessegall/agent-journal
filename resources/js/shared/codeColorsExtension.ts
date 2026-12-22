@@ -14,7 +14,8 @@ const GRAMMARS_LOADED = "codeColorsLoaded";
 
 /**
  * Colours the code blocks of a text in the editor by the language each names. The colours are decorations only, so
- * the text itself, and what is marked or commented on in it, stays as it is; the grammars load once a text holds code.
+ * the text itself, and what is marked or commented on in it, stays as it is; the grammars load once the text holds
+ * code, also when it comes after the editor started.
  */
 export const CodeColors = Extension.create({
     name: "codeColors",
@@ -34,7 +35,12 @@ export const CodeColors = Extension.create({
                 },
                 props: { decorations: (state) => KEY.getState(state) },
                 view: (view) => {
-                    if (hasCode(view.state.doc)) {
+                    let isLoading = false;
+
+                    function loadWhenCoded(): void {
+                        if (grammars !== null || isLoading || !hasCode(view.state.doc)) return;
+
+                        isLoading = true;
                         void import("./codeGrammars").then(({ codeGrammars }) => {
                             grammars = codeGrammars;
 
@@ -42,7 +48,9 @@ export const CodeColors = Extension.create({
                         });
                     }
 
-                    return {};
+                    loadWhenCoded();
+
+                    return { update: loadWhenCoded };
                 },
             }),
         ];
