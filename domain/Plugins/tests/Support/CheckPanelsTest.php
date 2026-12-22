@@ -23,7 +23,7 @@ final class CheckPanelsTest extends EngineTestCase
         ];
         $run->coverage = [
             'skipped' => [['file' => 'src/Task.php', 'rule' => 'bounded-reads', 'reason' => 'parser_unavailable']],
-            'reason' => 'checker-missing',
+            'reason' => 'checker-failed',
         ];
 
         [$findings, $coverage] = $this->app->make(CheckPanels::class)->of($run);
@@ -37,7 +37,7 @@ final class CheckPanelsTest extends EngineTestCase
         $this->assertSame(PluginPanelType::Coverage, $coverage->type);
         $this->assertSame(__('plugins.rules.bounded-reads'), $coverage->rows[0]->label);
         $this->assertStringContainsString(__('plugins.reasons.parser_unavailable'), $coverage->rows[0]->detail);
-        $this->assertSame(__('plugins.reasons.checker-missing'), $coverage->rows[1]->label);
+        $this->assertSame(__('plugins.reasons.checker-failed'), $coverage->rows[1]->label);
     }
 
     public function test_a_run_without_findings_or_gaps_gives_empty_panels_with_their_words(): void

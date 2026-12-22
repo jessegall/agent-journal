@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace Domain\Plugins\Dto;
 
 use Domain\Plugins\Enums\SnapshotResult;
+use Domain\Plugins\Support\PathPattern;
+use Illuminate\Support\Str;
 
 /**
- * The exact copy of a checkout a check reads: its head, each changed path, each file copied with its sha256, each file
- * left out and why, and how the copy ended; its digest pins the whole copy.
+ * The exact copy of a checkout a check reads: its head, each changed path and its changed lines, each file copied with
+ * its sha256, each file left out and why, and how the copy ended; its digest pins the whole copy.
  */
 final readonly class CheckoutSnapshot
 {
     /**
      * @param  list<string>  $changes  each changed path after its Git status, such as "M  edited.php"
+     * @param  array<string, list<array{int, int}>>  $lines  the first and last line of each changed part, by path
      * @param  array<string, string>  $files  the sha256 of each file copied, by its path
      * @param  array<string, string>  $denied  the reason each file was left out, by its path
      */
@@ -22,6 +25,7 @@ final readonly class CheckoutSnapshot
         public SnapshotResult $result,
         public string $head,
         public array $changes,
+        public array $lines,
         public array $files,
         public array $denied,
     ) {}
@@ -34,6 +38,7 @@ final readonly class CheckoutSnapshot
         $result = SnapshotResult::Unavailable;
         $head = 'none';
         $changes = [];
+        $lines = [];
         $files = [];
         $denied = [];
 
@@ -43,6 +48,7 @@ final readonly class CheckoutSnapshot
             match ($fields[0]) {
                 'head' => $head = $fields[1] ?? 'none',
                 'change' => $changes[] = ($fields[1] ?? '').' '.($fields[2] ?? ''),
+                'lines' => $lines[$fields[3] ?? ''][] = [(int) ($fields[1] ?? 0), (int) ($fields[2] ?? 0)],
                 'file' => $files[$fields[3] ?? ''] = $fields[1] ?? '',
                 'denied' => $denied[$fields[2] ?? ''] = $fields[1] ?? '',
                 'result' => $result = SnapshotResult::tryFrom($fields[1] ?? '') ?? SnapshotResult::Unavailable,
@@ -50,7 +56,9 @@ final readonly class CheckoutSnapshot
             };
         }
 
-        return new self($folder, $result, $head, $changes, $result === SnapshotResult::Captured ? $files : [], $denied);
+        $copied = $result === SnapshotResult::Captured ? $files : [];
+
+        return new self($folder, $result, $head, $changes, $lines, $copied, $denied);
     }
 
     /**
@@ -58,7 +66,7 @@ final readonly class CheckoutSnapshot
      */
     public static function unavailable(string $folder): self
     {
-        return new self($folder, SnapshotResult::Unavailable, 'none', [], [], []);
+        return new self($folder, SnapshotResult::Unavailable, 'none', [], [], [], []);
     }
 
     /**
@@ -74,10 +82,77 @@ final readonly class CheckoutSnapshot
     }
 
     /**
+     * The PHP files a check reads, those that fit a pattern when there are any: each changed one with its changed
+     * lines, or every one when nothing changed. A changed file that was not copied is named too, so the check says it
+     * could not look at it.
+     *
+     * @param  list<string>  $patterns
+     * @return list<array{path: string, lines?: list<array{int, int}>}>
+     */
+    public function filesToCheck(array $patterns): array
+    {
+        $paths = $this->changes === [] ? array_keys($this->files) : $this->presentChanges();
+        $files = [];
+
+        foreach ($paths as $path) {
+            if (self::isPhpWithin((string) $path, $patterns)) {
+                $files[] = ['path' => (string) $path, ...$this->linesOf((string) $path)];
+            }
+        }
+
+        return $files;
+    }
+
+    /**
      * Whether the copy is whole and a check may read it.
      */
     public function isCaptured(): bool
     {
         return $this->result === SnapshotResult::Captured;
+    }
+
+    /**
+     * Each changed path that is still there, a renamed one under its new name.
+     *
+     * @return list<string>
+     */
+    private function presentChanges(): array
+    {
+        $paths = [];
+
+        foreach ($this->changes as $change) {
+            $path = trim(Str::afterLast(substr($change, 3), ' -> '), '"');
+            $isDeleted = str_contains(substr($change, 0, 2), 'D') && ! isset($this->files[$path]);
+
+            if (! $isDeleted) {
+                $paths[] = $path;
+            }
+        }
+
+        return $paths;
+    }
+
+    /**
+     * The changed lines of the file; nothing for a file that is to be read whole.
+     *
+     * @param  string  $path
+     * @return array{lines?: list<array{int, int}>}
+     */
+    private function linesOf(string $path): array
+    {
+        return isset($this->lines[$path]) ? ['lines' => $this->lines[$path]] : [];
+    }
+
+    /**
+     * Whether the path is a PHP file that fits one of the patterns; every PHP file does without any.
+     *
+     * @param  string  $path
+     * @param  list<string>  $patterns
+     */
+    private static function isPhpWithin(string $path, array $patterns): bool
+    {
+        $matches = static fn (string $pattern): bool => new PathPattern($pattern)->matches($path);
+
+        return str_ends_with($path, '.php') && ($patterns === [] || array_any($patterns, $matches));
     }
 }

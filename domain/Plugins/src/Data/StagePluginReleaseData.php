@@ -7,13 +7,14 @@ namespace Domain\Plugins\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Plugins\Enums\PluginSourceType;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 
 /**
  * Where the files of a release to stage come from: the key of a shipped package, the name of a folder in the imports
- * folder, or an https repository with the exact commit the owner approved and the tag or branch that points at it.
+ * folder, or an https repository with a tag or branch, an exact commit, or both when the one must still point at the other.
  */
 final class StagePluginReleaseData extends CommandData
 {
@@ -21,7 +22,7 @@ final class StagePluginReleaseData extends CommandData
      * @param  PluginSourceType  $source
      * @param  string  $location  the package key, the folder name or the repository address
      * @param  Option<string>  $revision  the tag or branch of a repository; none to fetch the commit itself
-     * @param  Option<string>  $commit  the full commit of a repository
+     * @param  Option<string>  $commit  the full commit of a repository; none to take the one the tag or branch points at
      */
     public function __construct(
         public readonly PluginSourceType $source,
@@ -50,5 +51,13 @@ final class StagePluginReleaseData extends CommandData
         string|Option|null $commit = null,
     ): static {
         return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
+     * The same source at the exact commit.
+     */
+    public function atCommit(string $commit): self
+    {
+        return clone ($this, ['commit' => new Some($commit)]);
     }
 }

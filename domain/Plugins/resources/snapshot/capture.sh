@@ -1,9 +1,10 @@
 #!/bin/sh
 # Copies the allowed files of the repository checkout at FOLDER into the new folder TARGET for a check, and prints one
-# line each, fields split by tabs: its head, each changed path with its Git status, each file copied with its sha256 and
-# size, each file left out and why, then the result. .git, .journal, the names in PRIVATE_FILES and files over
-# MAX_FILE_BYTES or past MAX_TOTAL_BYTES stay out. When HEAD, the index or a copied file changes during the copy, the
-# copy is emptied and the result is changing; a folder that is no repository is refused.
+# line each, fields split by tabs: its head, each changed path with its Git status, the first and last line of each part
+# changed since HEAD, each file copied with its sha256 and size, each file left out and why, then the result. .git,
+# .journal, the names in PRIVATE_FILES and files over MAX_FILE_BYTES or past MAX_TOTAL_BYTES stay out. When HEAD, the
+# index or a copied file changes during the copy, the copy is emptied and the result is changing; a folder that is no
+# repository is refused.
 set -eu
 
 main() {
@@ -19,6 +20,7 @@ main() {
     before=$(state_of_checkout)
     printf 'head\t%s\n' "$(head_of_checkout)"
     git_plainly status --porcelain=v1 --untracked-files=all | sed 's/^\(..\) /change	\1	/' | leave_out_private_changes
+    print_changed_lines
     copy_allowed "$target" > "$LISTED"
     cat "$LISTED"
     after=$(state_of_checkout)
@@ -68,6 +70,27 @@ leave_out_private_changes() {
     while IFS='	' read -r word state path; do
         is_private "${path##* -> }" || printf '%s\t%s\t%s\n' "$word" "$state" "$path"
     done
+}
+
+# The first and last line of each part of a file that differs from HEAD, as it stands in the folder now; a part that was
+# only taken away names the line before it. Programs the repository names for a diff are never run.
+print_changed_lines() {
+    local path
+    [ "$(head_of_checkout)" != none ] || return 0
+    git_plainly diff --name-only --no-ext-diff --no-textconv --diff-filter=d HEAD | while IFS= read -r path; do
+        is_private "$path" || lines_of "$path"
+    done
+}
+
+lines_of() {
+    git_plainly --literal-pathspecs diff -U0 --no-color --no-ext-diff --no-textconv HEAD -- "$1" \
+        | sed -n 's/^@@ -[0-9,]* +\([0-9,]*\) @@.*/\1/p' \
+        | while IFS=, read -r first count; do
+            count=${count:-1}
+            [ "$count" -gt 0 ] || count=1
+            [ "$first" -gt 0 ] || first=1
+            printf 'lines\t%s\t%s\t%s\n' "$first" "$((first + count - 1))" "$1"
+        done
 }
 
 list_paths() {

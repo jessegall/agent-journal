@@ -12,21 +12,22 @@ use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Models\User;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
+use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Publishing\PluginSkillSource;
-use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(PluginSkillSource::class)]
 final class PluginSkillSourceTest extends EngineTestCase
 {
-    use StagesPluginReleases;
-
     private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
 
     private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
@@ -43,7 +44,7 @@ final class PluginSkillSourceTest extends EngineTestCase
 
     public function test_the_skill_reaches_the_agent_only_in_the_project_and_checkout_it_is_on_for_until_revoked(): void
     {
-        [$pluginId, $releaseId, $agent] = $this->switchedOnPlugin();
+        [$pluginId, $releaseId, $agent] = $this->switchedOnPlugin(self::shipped());
 
         $this->workingProject = new Some(self::PROJECT);
         $this->workingCheckout = new Some(self::CHECKOUT);
@@ -64,7 +65,7 @@ final class PluginSkillSourceTest extends EngineTestCase
 
     public function test_one_agent_moving_to_another_project_loses_the_skill_and_gets_it_back_on_return(): void
     {
-        [, , $agent] = $this->switchedOnPlugin();
+        [, , $agent] = $this->switchedOnPlugin(self::shipped());
 
         $this->workingProject = new Some('01JSECONDPROJECTAAAAAAAAAA');
         $this->workingCheckout = new Some('01JSECONDCHECKOUTAAAAAAAAA');
@@ -73,6 +74,51 @@ final class PluginSkillSourceTest extends EngineTestCase
         $this->workingProject = new Some(self::PROJECT);
         $this->workingCheckout = new Some(self::CHECKOUT);
         $this->assertCount(1, $this->filesOf($agent));
+    }
+
+    public function test_each_skill_of_a_plugin_gets_a_folder_of_its_own_that_names_the_plugin(): void
+    {
+        $this->importPackage(['skills/tools.md', 'skills/flow.md', 'skills/tools-errors.md']);
+
+        $source = StagePluginReleaseData::new(PluginSourceType::Folder, 'tools');
+        [, , $agent] = $this->switchedOnPlugin($source);
+
+        $this->workingProject = new Some(self::PROJECT);
+        $this->workingCheckout = new Some(self::CHECKOUT);
+
+        $paths = array_map(static fn (AgentFile $file): string => $file->path->relative, $this->filesOf($agent));
+
+        $this->assertSame(
+            ['skills/tools/SKILL.md', 'skills/tools-flow/SKILL.md', 'skills/tools-errors/SKILL.md'],
+            $paths,
+        );
+    }
+
+    /**
+     * The source of the package the journal ships.
+     */
+    private static function shipped(): StagePluginReleaseData
+    {
+        return StagePluginReleaseData::new(PluginSourceType::Shipped, 'code-commandments');
+    }
+
+    /**
+     * Puts a package with the key tools and the files in the imports folder.
+     *
+     * @param  list<string>  $files
+     */
+    private function importPackage(array $files): void
+    {
+        $imports = Storage::fake('imports')->path('');
+        $manifest = ['key' => 'tools', 'version' => '1.0.0', 'files' => $files, 'permissions' => ['skills.publish']];
+
+        config(['plugins.imports_folder' => rtrim($imports, '/')]);
+
+        Storage::disk('imports')->put('tools/manifest.json', (string) json_encode($manifest));
+
+        foreach ($files as $path) {
+            Storage::disk('imports')->put("tools/{$path}", "Text of {$path}");
+        }
     }
 
     /**
@@ -88,12 +134,12 @@ final class PluginSkillSourceTest extends EngineTestCase
     }
 
     /**
-     * The shipped plugin staged, approved and switched on for the project in its checkout by an owner, and an actor
+     * The plugin of the source staged, approved and switched on for the project in its checkout by an owner, and an actor
      * whose working project and checkout the test sets.
      *
      * @return array{string, string, User}
      */
-    private function switchedOnPlugin(): array
+    private function switchedOnPlugin(StagePluginReleaseData $source): array
     {
         $owner = $this->actor();
 
@@ -111,7 +157,7 @@ final class PluginSkillSourceTest extends EngineTestCase
         $working->method('checkoutOf')->willReturnCallback(fn (): Option => $this->workingCheckout);
         $this->app->instance(WorkingProjectReader::class, $working);
 
-        $release = $this->stageShipped();
+        $release = $this->dispatch(new StagePluginReleaseCommand($source));
         $pluginId = $release->pluginId;
 
         $this->dispatch(new ApprovePluginReleaseCommand($pluginId, $release->id, $release->digest));

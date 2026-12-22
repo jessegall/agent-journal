@@ -18,6 +18,7 @@ use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Generator;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -79,7 +80,8 @@ final readonly class PluginSkillSource implements YieldingFileSource
 
             foreach ($package->files as $path) {
                 if (str_starts_with($path, 'skills/')) {
-                    $target = PublicationPath::of(PublicationRoot::DriverHome, "skills/{$key}/SKILL.md");
+                    $name = self::folderNameOf($key, $path);
+                    $target = PublicationPath::of(PublicationRoot::DriverHome, "skills/{$name}/SKILL.md");
 
                     $text = (string) $this->disk->get("{$folder}/{$path}");
 
@@ -87,5 +89,16 @@ final readonly class PluginSkillSource implements YieldingFileSource
                 }
             }
         }
+    }
+
+    /**
+     * The name of the folder the skill at the path gets: the name of its file, with the plugin's key in front unless it
+     * starts with it.
+     */
+    private static function folderNameOf(string $key, string $path): string
+    {
+        $name = Str::slug(basename($path, '.md'));
+
+        return str_starts_with("{$name}-", "{$key}-") ? $name : "{$key}-{$name}";
     }
 }

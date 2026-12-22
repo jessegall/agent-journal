@@ -72,10 +72,19 @@ final class GitStageScriptTest extends EngineTestCase
         $lines = $this->fetch('v1', $this->headCommit());
 
         $this->assertSame([
+            "commit\t{$this->headCommit()}",
             "file\tmanifest.json\t".base64_encode(self::MANIFEST),
             "file\tskills/a.md\t".base64_encode('A skill'),
             "result\tstaged",
         ], $lines);
+    }
+
+    public function test_a_branch_without_a_commit_gives_the_commit_it_points_at(): void
+    {
+        $lines = $this->fetch('v1', '');
+
+        $this->assertSame("commit\t{$this->headCommit()}", $lines[0]);
+        $this->assertSame("result\tstaged", end($lines));
     }
 
     public function test_a_tag_that_moved_to_another_commit_is_refused(): void

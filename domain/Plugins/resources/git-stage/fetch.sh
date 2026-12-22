@@ -1,7 +1,8 @@
 #!/bin/sh
-# Fetches the one commit COMMIT of the https repository REPOSITORY, by the tag or branch REVISION when it is given, without
-# a login, hooks, submodules, filters or redirects, and prints the manifest and each file it names, fields split by tabs:
-# file, its path and its bytes in base64. Then the result: staged; moved when REVISION points at another commit; refused
+# Fetches the one commit COMMIT of the https repository REPOSITORY, by the tag or branch REVISION when it is given, or the
+# commit REVISION points at when COMMIT is empty, without a login, hooks, submodules, filters or redirects. It prints,
+# fields split by tabs, commit and its full id, then the manifest and each file it names: file, its path and its bytes in
+# base64. Then the result: staged; moved when REVISION points at another commit; refused
 # with the reason and the path for a link, a submodule, a missing file or a package over MAX_FILES, MAX_FILE_BYTES or
 # MAX_TOTAL_BYTES; unreachable when the fetch failed. Nothing is printed of a package that is refused.
 set -eu
@@ -9,7 +10,7 @@ set -eu
 WORK=$(mktemp -d)
 
 main() {
-    local refusal
+    local refusal fetched
     trap 'rm -rf "$WORK"' EXIT
     case "${REPOSITORY:?}" in
         https://*) ;;
@@ -25,7 +26,9 @@ main() {
         printf 'result\tunreachable\n'
         return 0
     fi
-    if [ "$(git_plainly rev-parse --verify --quiet 'FETCH_HEAD^{commit}')" != "${COMMIT:?}" ]; then
+    fetched=$(git_plainly rev-parse --verify --quiet 'FETCH_HEAD^{commit}')
+    COMMIT=${COMMIT:-$fetched}
+    if [ "$fetched" != "$COMMIT" ]; then
         printf 'result\tmoved\n'
         return 0
     fi
@@ -38,6 +41,7 @@ main() {
         printf 'result\trefused\t%s\n' "$refusal"
         return 0
     fi
+    printf 'commit\t%s\n' "$COMMIT"
     print_files < "$WORK/files"
     printf 'result\tstaged\n'
 }
@@ -56,7 +60,7 @@ git_plainly() {
 }
 
 fetch_commit() {
-    local wanted=${REVISION:-$COMMIT}
+    local wanted=${REVISION:-${COMMIT:?}}
     git_plainly fetch --quiet --depth 1 --no-tags --no-recurse-submodules -- "$REPOSITORY" "$wanted"
 }
 

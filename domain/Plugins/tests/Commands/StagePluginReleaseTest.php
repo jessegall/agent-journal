@@ -148,6 +148,17 @@ final class StagePluginReleaseTest extends EngineTestCase
         $this->assertSame(PluginSourceType::Git, $preview->source->type);
     }
 
+    public function test_a_branch_without_a_commit_is_pinned_to_the_commit_it_points_at(): void
+    {
+        $this->containerPrints($this->printedShippedPackage()."result\tstaged\n");
+
+        $preview = $this->stage(StagePluginReleaseData::new(PluginSourceType::Git, self::REPOSITORY, 'main'));
+
+        $this->assertSame('', $this->containerCalls[0][0]->valueOf('COMMIT')->get());
+        $this->assertSame(self::COMMIT, $preview->source->commit->get());
+        $this->assertSame('main', $preview->source->revision->get());
+    }
+
     public function test_a_moved_tag_an_address_with_a_login_and_a_link_in_a_repository_are_refused(): void
     {
         $this->containerPrints("result\tmoved\n");
@@ -170,7 +181,7 @@ final class StagePluginReleaseTest extends EngineTestCase
         $this->assertRefused(
             StagePluginReleaseData::new(PluginSourceType::Git, 'file:///srv/plugins', 'v1', self::COMMIT),
         );
-        $this->assertRefused(StagePluginReleaseData::new(PluginSourceType::Git, self::REPOSITORY, 'v1'));
+        $this->assertRefused(StagePluginReleaseData::new(PluginSourceType::Git, self::REPOSITORY));
         $this->assertSame([], $this->containerCalls);
         $this->assertSame(0, Plugin::query()->count());
     }

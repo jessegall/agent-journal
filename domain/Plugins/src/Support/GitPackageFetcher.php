@@ -12,7 +12,8 @@ use Illuminate\Filesystem\Filesystem;
 
 /**
  * Fetches the files of one exact commit of a plugin's https repository into a staging folder, through a container of
- * its own that holds no login, mounts nothing and runs nothing the repository holds. A tag that moved is refused.
+ * its own that holds no login, mounts nothing and runs nothing the repository holds. A tag that no
+ * longer points at the commit asked for is refused.
  */
 final readonly class GitPackageFetcher
 {
@@ -34,18 +35,21 @@ final readonly class GitPackageFetcher
     public function __construct(private ShortLivedContainerRunner $containers, private Filesystem $disk) {}
 
     /**
-     * Writes the manifest and the files it names of the source's commit into the staging folder.
+     * Writes the manifest and the files it names of the source's commit, or of the one its tag or branch points at,
+     * into the staging folder, and gives that commit.
      */
-    public function fetchInto(StagePluginReleaseData $source, string $staging): void
+    public function fetchInto(StagePluginReleaseData $source, string $staging): string
     {
-        $commit = $source->commit->getOrCall(static fn (): never => throw PluginRefused::commitMissing());
+        if ($source->commit->isEmpty() && $source->revision->isEmpty()) {
+            throw PluginRefused::commitMissing();
+        }
 
         self::assertRepository($source->location);
 
         $environment = new EnvironmentVariableBag()
             ->with('REPOSITORY', $source->location)
             ->with('REVISION', $source->revision->getOrElse(''))
-            ->with('COMMIT', $commit)
+            ->with('COMMIT', $source->commit->getOrElse(''))
             ->with('MAX_FILES', (string) (PluginPackage::FILES_LIMIT + 1))
             ->with('MAX_FILE_BYTES', (string) PluginPackage::FILE_BYTES_LIMIT)
             ->with('MAX_TOTAL_BYTES', (string) PluginPackage::TOTAL_BYTES_LIMIT);
@@ -53,14 +57,16 @@ final readonly class GitPackageFetcher
         $result = $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [], self::SECONDS_LIMIT);
         $printed = $result->hasExitedWith(0) ? $result->output : "result\tunreachable\n";
 
-        $this->writePrinted($printed, $staging);
+        return $this->writePrinted($printed, $staging);
     }
 
     /**
-     * Writes each file the container printed, once it printed that the package was staged; refused for any other end.
+     * Writes each file the container printed, once it printed that the package was staged, and gives the commit it
+     * fetched; refused for any other end.
      */
-    private function writePrinted(string $printed, string $staging): void
+    private function writePrinted(string $printed, string $staging): string
     {
+        $commit = '';
         $files = [];
         $result = ['unreachable'];
 
@@ -68,6 +74,7 @@ final readonly class GitPackageFetcher
             $fields = explode("\t", $line);
 
             match ($fields[0]) {
+                'commit' => $commit = $fields[1] ?? '',
                 'file' => $files[$fields[1] ?? ''] = $fields[2] ?? '',
                 'result' => $result = array_slice($fields, 1),
                 default => null,
@@ -80,6 +87,8 @@ final readonly class GitPackageFetcher
             'refused' => throw self::refusalOf($result[1] ?? '', $result[2] ?? ''),
             default => throw PluginRefused::unreachable(),
         };
+
+        return $commit;
     }
 
     /**

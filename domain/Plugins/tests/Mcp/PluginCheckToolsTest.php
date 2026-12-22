@@ -48,7 +48,7 @@ final class PluginCheckToolsTest extends EngineTestCase
 
         JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => $run->id])
             ->assertHasNoErrors()
-            ->assertSee('checker-missing');
+            ->assertSee('checker-failed');
         JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => 'missing'])
             ->assertHasErrors();
     }
@@ -82,6 +82,7 @@ final class PluginCheckToolsTest extends EngineTestCase
         $containers = $this->createStub(ShortLivedContainerRunner::class);
         $containers->method('resultWithoutNetwork')
             ->willReturn(new ContainerResult(new Some(0), "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n"));
+        $containers->method('resultOfBuild')->willReturn(new ContainerResult(new Some(1), ''));
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 
         $release = $this->stageShipped();

@@ -47,6 +47,21 @@ final class HostConfigData extends JournalData
     ];
 
     /**
+     * The protection that keeps a program from gaining rights its user does not have.
+     */
+    private const array NO_NEW_RIGHTS = ['no-new-privileges'];
+
+    /**
+     * The only folder an isolated container writes to, in memory and gone with it.
+     */
+    private const array SCRATCH = ['/tmp' => 'rw,noexec,nosuid,nodev,size=256m'];
+
+    /**
+     * The most processes an isolated container runs at once.
+     */
+    private const int ISOLATED_PROCESS_LIMIT = 256;
+
+    /**
      * @param  bool  $hasInit
      * @param  list<string>  $extraHosts  each as name:address
      * @param  list<MountConfigData>  $mounts
@@ -59,6 +74,10 @@ final class HostConfigData extends JournalData
      * @param  list<string>|Optional  $groups
      * @param  list<string>|Optional  $maskedPaths
      * @param  list<string>|Optional  $readOnlyPaths
+     * @param  bool|Optional  $isRootReadOnly
+     * @param  array<string, string>|Optional  $memoryFolders  the mount options of each folder kept in memory
+     * @param  int|Optional  $processLimit
+     * @param  list<string>|Optional  $droppedCapabilities
      */
     public function __construct(
         #[MapOutputName('Init')]
@@ -85,6 +104,14 @@ final class HostConfigData extends JournalData
         public readonly array|Optional $maskedPaths = new Optional(),
         #[MapOutputName('ReadonlyPaths')]
         public readonly array|Optional $readOnlyPaths = new Optional(),
+        #[MapOutputName('ReadonlyRootfs')]
+        public readonly bool|Optional $isRootReadOnly = new Optional(),
+        #[MapOutputName('Tmpfs')]
+        public readonly array|Optional $memoryFolders = new Optional(),
+        #[MapOutputName('PidsLimit')]
+        public readonly int|Optional $processLimit = new Optional(),
+        #[MapOutputName('CapDrop')]
+        public readonly array|Optional $droppedCapabilities = new Optional(),
     ) {}
 
     /**
@@ -101,6 +128,7 @@ final class HostConfigData extends JournalData
             ...self::limitsOf($start),
             ...self::networkOf($start),
             ...self::daemonAccessOf($start),
+            ...self::isolationOf($start),
         ]);
     }
 
@@ -158,6 +186,27 @@ final class HostConfigData extends JournalData
             'securityOptions' => self::DOCKER_DAEMON_SECURITY,
             'maskedPaths' => [],
             'readOnlyPaths' => [],
+        ];
+    }
+
+    /**
+     * What keeps an isolated container from writing anywhere but its scratch folder; nothing for any other container.
+     *
+     * @param  ContainerStart  $start
+     * @return array<string, mixed>
+     */
+    private static function isolationOf(ContainerStart $start): array
+    {
+        if (! $start->isIsolated) {
+            return [];
+        }
+
+        return [
+            'isRootReadOnly' => true,
+            'memoryFolders' => self::SCRATCH,
+            'processLimit' => self::ISOLATED_PROCESS_LIMIT,
+            'droppedCapabilities' => ['ALL'],
+            'securityOptions' => self::NO_NEW_RIGHTS,
         ];
     }
 }

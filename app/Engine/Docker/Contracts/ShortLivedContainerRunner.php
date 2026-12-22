@@ -59,6 +59,12 @@ interface ShortLivedContainerRunner
     public function resultOfStart(ContainerStart $start, int $secondsLimit): ContainerResult;
 
     /**
+     * The same as resultOfStart, with the image built first from its Dockerfile, a path from the project's root, when it
+     * changed.
+     */
+    public function resultOfBuild(string $dockerfile, ContainerStart $start, int $secondsLimit): ContainerResult;
+
+    /**
      * Runs a check in a container of an image Docker already holds, without network and with its logs bounded: its exit
      * code, none when it still ran at the limit; what it printed goes to the receiver, also when it timed out.
      *
