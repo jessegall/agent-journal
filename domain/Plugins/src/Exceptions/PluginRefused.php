@@ -52,6 +52,40 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a manifest naming a path outside its folder.
+     */
+    public static function unsafePath(string $path): self
+    {
+        return new self('plugin.unsafe_path', __('plugins.refused.unsafe_path', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for a manifest naming one file twice, also when only the case differs.
+     */
+    public static function duplicateFile(string $path): self
+    {
+        return new self('plugin.duplicate_file', __('plugins.refused.duplicate_file', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for a manifest naming a file the package does not hold.
+     */
+    public static function missingFile(string $path): self
+    {
+        return new self('plugin.missing_file', __('plugins.refused.missing_file', ['path' => $path]));
+    }
+
+    /**
+     * The refusal for a permission the journal does not know.
+     */
+    public static function unknownPermission(string $permission): self
+    {
+        return new self('plugin.unknown_permission', __('plugins.refused.unknown_permission', [
+            'permission' => $permission,
+        ]));
+    }
+
+    /**
      * The refusal for approving a release a second time.
      */
     public static function alreadyApproved(string $version): self
