@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Commands\WriteTurnReply;
 
+use Carbon\CarbonInterface;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
@@ -38,6 +39,7 @@ final readonly class WriteTurnReplyCommand extends MessageCommand implements Aut
      * @param  string  $runId  the run whose turn ended with the reply
      * @param  CreateMessageData  $data
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a reply that answers none
+     * @param  Option<CarbonInterface>  $writtenAt  when the agent wrote it, for words posted later
      */
     public function __construct(
         #[Target(Inbox::class)]
@@ -47,6 +49,7 @@ final readonly class WriteTurnReplyCommand extends MessageCommand implements Aut
         public CreateMessageData $data,
         #[Child(Message::class, under: new Some('inboxId'))]
         public Option $repliesToMessageId = new None(),
+        public Option $writtenAt = new None(),
     ) {}
 
     /**

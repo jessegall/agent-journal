@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\States;
 
+use Carbon\CarbonInterface;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\HookCall;
@@ -229,6 +230,7 @@ final class ClosingWordsState extends ActorState
                 CreateMessageData::new($part),
                 [],
                 repliesToMessageId: new Some($question->id),
+                writtenAt: $this->writtenAt(),
             );
         }
 
@@ -275,10 +277,28 @@ final class ClosingWordsState extends ActorState
     private function writeOf(string $inboxId, string $words, bool $isTurnReply): Generator
     {
         foreach (self::partsOf($words) as $part) {
-            yield new CreateTerminalMessageCommand($this->actorId, $inboxId, CreateMessageData::new($part), [], $isTurnReply);
+            yield new CreateTerminalMessageCommand(
+                $this->actorId,
+                $inboxId,
+                CreateMessageData::new($part),
+                [],
+                $isTurnReply,
+                writtenAt: $this->writtenAt(),
+            );
         }
 
         $this->closeTurn();
+    }
+
+    /**
+     * When the agent first closed its turn and the journal kept it working, so its words stand before what came in
+     * meanwhile; none when it stops at its first try.
+     *
+     * @return Option<CarbonInterface>
+     */
+    private function writtenAt(): Option
+    {
+        return $this->run->origin()->flatMap($this->runs->firstRefusedStopOfTurnAt(...));
     }
 
     /**

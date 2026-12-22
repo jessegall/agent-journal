@@ -59,7 +59,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
 
         $reply = CreateMessageData::new($body, files: $data->files);
 
-        $message = $inbox->addTurnReply($actor, $run, $repliesToMessage, $reply);
+        $message = $inbox->addTurnReply($actor, $run, $repliesToMessage, $reply, $command->writtenAt);
 
         yield from self::mentionsOf([...$writtenReplies, $message]);
 
