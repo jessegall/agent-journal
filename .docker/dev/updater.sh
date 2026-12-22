@@ -51,12 +51,15 @@ read_checkout_commit() {
     printf '%s\n' "$1"
 }
 
-# Migrates the database, with what it prints kept for the settings, and on success writes the commit as installed.
+# Refreshes the class map and migrates the database, with what it prints kept for the settings, and on success writes
+# the commit as installed.
 run_update() {
     local updates=$1 installed=$2 newest=$3 started result=updated step=
     started=$(date +%s)
     write_status "$updates" "$installed" "$newest" yes running install "$started" "$newest"
     notify_update
+    # A new domain brings a namespace of its own: the class map learns it before the journal boots to migrate.
+    ! command -v composer > /dev/null 2>&1 || composer dump-autoload --quiet > /dev/null 2>&1 || :
     if php artisan migrate --force > "$updates/last.log" 2>&1; then
         printf '%s\n' "$newest" > .installed-commit
         installed=$newest
