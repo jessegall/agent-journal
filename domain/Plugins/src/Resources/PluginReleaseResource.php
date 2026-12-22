@@ -9,6 +9,7 @@ use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
+use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Models\Plugin;
 use Illuminate\Support\Carbon;
 
@@ -24,6 +25,7 @@ final class PluginReleaseResource extends JournalResource
      * @param  array<array-key, mixed>  $capabilities
      * @param  Option<CarbonImmutable>  $approvedAt
      * @param  Option<CarbonImmutable>  $revokedAt
+     * @param  Option<string>  $sourceRevision
      * @param  Option<PluginResource>  $root
      */
     public function __construct(
@@ -40,6 +42,9 @@ final class PluginReleaseResource extends JournalResource
         public readonly Option $revokedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly PluginSourceType $sourceType,
+        public readonly string $sourceLocation,
+        public readonly Option $sourceRevision,
         #[RelatedResourceOf(Plugin::class)]
         public readonly Option $root,
     ) {}

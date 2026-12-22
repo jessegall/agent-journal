@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Jobs;
 
+use App\Engine\Bus\Contracts\Job;
 use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\CheckoutSnapshotter;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Runs one manual check: claims it, takes the snapshot of its checkout and ends it with the checker's report, or as
- * failed with the reason. A run another worker holds, or one that ended, is left alone.
+ * Runs one check, by hand or after edits: claims it, takes the snapshot of its checkout and ends it with the checker's
+ * report, or as failed with the reason, and tells the actor that started it. A run another worker holds, or one that
+ * ended, is left alone.
  */
-final class RunPluginCheck implements ShouldQueue
+final class RunPluginCheck implements ShouldQueue, Job
 {
     use Queueable;
 
@@ -29,12 +32,24 @@ final class RunPluginCheck implements ShouldQueue
     /**
      * Runs the check when it can claim it.
      */
-    public function handle(CheckoutSnapshotter $snapshotter, PluginChecker $checker): void
+    public function handle(CheckoutSnapshotter $snapshotter, PluginChecker $checker, Dispatcher $events): void
     {
         $run = Plugin::query()->findOrFail($this->pluginId)->checkRuns()->findOrFail($this->runId);
 
         foreach ($run->claimFor(self::CLAIM_SECONDS) as $claim) {
             $this->runHeld($run, $claim, $snapshotter, $checker);
+
+            $this->tellEnd($run->refresh(), $events);
+        }
+    }
+
+    /**
+     * Tells the actor that started the run that it ended; a run another worker took over meanwhile says nothing.
+     */
+    private function tellEnd(PluginCheckRun $run, Dispatcher $events): void
+    {
+        if ($run->state->isEnded()) {
+            $events->dispatch($run->endedEvent());
         }
     }
 

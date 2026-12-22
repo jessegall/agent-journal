@@ -7,10 +7,12 @@ namespace Domain\Plugins\Commands\StagePluginRelease;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Resources\PluginReleaseResource;
 
 /**
- * An owner stages a package the journal ships as a release of its plugin, to review and approve; nothing is on yet.
+ * An owner stages a release of a plugin from a shipped package, an imported folder or a Git commit, to review and
+ * approve; nothing is on yet.
  *
  * @extends Command<PluginReleaseResource>
  */
@@ -18,5 +20,5 @@ final readonly class StagePluginReleaseCommand extends Command implements Authen
 {
     use HasAuthenticatedActor;
 
-    public function __construct(public string $packageKey) {}
+    public function __construct(public StagePluginReleaseData $data) {}
 }
