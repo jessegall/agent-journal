@@ -55,9 +55,6 @@ const form: CreationFormData = {
             options: [],
             chosen: [],
             hint: "",
-            columns: [],
-            entries: [],
-            addLabel: "",
             parentName: null,
             component: null,
         },
@@ -70,9 +67,6 @@ const form: CreationFormData = {
             options: [],
             chosen: [],
             hint: "",
-            columns: [],
-            entries: [],
-            addLabel: "",
             parentName: null,
             component: null,
         },
@@ -195,7 +189,7 @@ describe("CreationDialog", () => {
     });
 
     it("offers the options of what the parent field has chosen, and gives way when they change", async () => {
-        const blank = { placeholder: "", chosen: [], hint: "", columns: [], entries: [], addLabel: "" };
+        const blank = { placeholder: "", chosen: [], hint: "" };
         const drivers = [
             {
                 value: "claude",
@@ -280,37 +274,6 @@ describe("CreationDialog", () => {
 
         expect(model!.props("options")).toEqual([models[1], models[2]]);
         expect(model!.props("modelValue")).toBe("luna");
-    });
-
-    it("keeps a switch off and unusable while the switch it needs is off", async () => {
-        const blank = {
-            placeholder: null,
-            component: null,
-            chosen: [],
-            hint: "",
-            columns: [],
-            entries: [],
-            addLabel: "",
-            options: [],
-        };
-        const fields: CreationFormData["fields"] = [
-            { ...blank, name: "journal", label: "Journal subagents", type: "toggle", value: "1", parentName: null },
-            { ...blank, name: "native", label: "Native subagents", type: "toggle", value: "1", parentName: "journal" },
-        ];
-        const view = mount(CreationDialog, {
-            attachTo: document.body,
-            props: { open: true, form: { ...form, fields } },
-        });
-        const [journal, native] = view.findAllComponents({ name: "Toggle" });
-
-        expect(native!.props("disabled")).toBe(false);
-        expect(native!.props("modelValue")).toBe(true);
-
-        journal!.vm.$emit("update:modelValue", false);
-        await flushPromises();
-
-        expect(native!.props("disabled")).toBe(true);
-        expect(native!.props("modelValue")).toBe(false);
     });
 
     it("keeps a correction typed while the draft was pending and offers the draft's text instead", async () => {

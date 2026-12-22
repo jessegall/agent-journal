@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import ChoiceField from "@components/form/ChoiceField.vue";
-import EntryField from "@components/form/EntryField.vue";
 import Field from "@components/form/Field.vue";
 import FileField from "@components/form/FileField.vue";
-import MarkdownField from "@components/form/MarkdownField.vue";
 import Select from "@components/form/Select.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import TimeField from "@components/form/TimeField.vue";
 import Toggle from "@components/form/Toggle.vue";
-import { FIELD_DISABLED, type CreationValue } from "@components/dialog/creationValues";
+import type { CreationValue } from "@components/dialog/creationValues";
 import { pageComponent } from "@layouts/pageComponents";
-import { inject } from "vue";
 import type { CreationFieldData } from "@/generated/types/core";
 
 /**
@@ -31,10 +28,6 @@ const emit = defineEmits<{
 }>();
 
 const value = defineModel<CreationValue>({ required: true });
-
-// ----------[ Composables ]----------
-
-const isDisabled = inject(FIELD_DISABLED, () => false);
 </script>
 
 <template>
@@ -68,7 +61,6 @@ const isDisabled = inject(FIELD_DISABLED, () => false);
                 <Toggle
                     :id="id"
                     :label="field.label"
-                    :disabled="isDisabled(field)"
                     :model-value="value === '1'"
                     @update:model-value="value = $event ? '1' : '0'"
                 />
@@ -83,30 +75,6 @@ const isDisabled = inject(FIELD_DISABLED, () => false);
                 :hint="field.hint"
                 :error="error"
                 :data-creation-field="field.name"
-            />
-        </template>
-        <template #entries>
-            <EntryField
-                v-model="value as Record<string, string>[]"
-                :label="field.label"
-                :columns="field.columns"
-                :add-label="field.addLabel"
-                :placeholder="field.placeholder ?? undefined"
-                :hint="field.hint"
-                :error="error"
-                :data-creation-field="field.name"
-            />
-        </template>
-        <template #markdown>
-            <MarkdownField
-                v-model="value as string"
-                :label="field.label"
-                :hint="field.hint"
-                :error="error"
-                :placeholder="field.placeholder ?? undefined"
-                :placeholders="field.options.map((option) => ({ word: option.value, description: option.label }))"
-                :data-creation-field="field.name"
-                @submit="emit('submit')"
             />
         </template>
         <template #files>
