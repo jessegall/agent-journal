@@ -50,7 +50,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
     public function test_the_menu_offers_the_catalogue(): void
     {
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('navigation.current.0', 'toolkits.index'));
+            ->where('navigationCurrent.0', 'toolkits.index'));
     }
 
     public function test_the_shipped_kits_show_by_name_with_what_each_holds_and_the_tabs_count_what_they_hold(): void
