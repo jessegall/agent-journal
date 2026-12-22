@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus;
@@ -18,6 +17,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
@@ -45,6 +45,7 @@ use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Lottery;
 use Illuminate\Support\Str;
 use Illuminate\Support\Testing\Fakes\EventFake;
 use Illuminate\Testing\TestResponse;
@@ -73,6 +74,10 @@ abstract class EngineTestCase extends TestCase
 
         $this->withoutExceptionHandling();
         $this->withoutVite();
+
+        // A served request draws lots to trim its log, which would add a query to one page and not to the next.
+        Lottery::alwaysLose();
+        $this->beforeApplicationDestroyed(static fn () => Lottery::determineResultNormally());
     }
 
     /**

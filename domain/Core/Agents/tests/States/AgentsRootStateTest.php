@@ -221,9 +221,10 @@ final class AgentsRootStateTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $question = $inboxes->send($inbox->id, 'Ready?');
 
+        $origin = $this->workInRun($agent, $inbox->id)->origin();
+
         $this->asActor($agent, fn () => $inboxes->send($inbox->id, 'Yes', $question->id));
 
-        $origin = $this->workInRun($agent, $inbox->id)->origin();
         $words = "![reply:inbox={$inbox->id},message={$question->id}] Yes";
 
         $this->asActor($agent, fn () => $inboxes->send($inbox->id, $words, $question->id, $origin));

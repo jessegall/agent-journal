@@ -35,7 +35,6 @@ final class RecordServedRequestTest extends EngineTestCase
     {
         config(['journal.request_log.entries_limit' => self::ENTRIES_LIMIT]);
         Lottery::alwaysWin();
-        $this->beforeApplicationDestroyed(static fn () => Lottery::determineResultNormally());
 
         foreach (['/one', '/two', '/three', '/four', '/five'] as $path) {
             $this->dispatch($this->commandFor($path));
@@ -51,7 +50,6 @@ final class RecordServedRequestTest extends EngineTestCase
     {
         config(['journal.request_log.entries_limit' => self::ENTRIES_LIMIT]);
         Lottery::alwaysLose();
-        $this->beforeApplicationDestroyed(static fn () => Lottery::determineResultNormally());
 
         foreach (['/one', '/two', '/three', '/four', '/five'] as $path) {
             $this->dispatch($this->commandFor($path));
