@@ -142,6 +142,7 @@ final readonly class AppServerDriver implements Driver
             ...self::ARGUMENTS,
             ...HookProtocol::effortArguments($start),
             ...HookProtocol::compactionArguments($start),
+            ...HookProtocol::REASONING_SUMMARY_ARGUMENTS,
             ...HookProtocol::instructionArguments($start),
             ...HookProtocol::toolArguments($start),
         ];

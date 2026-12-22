@@ -18,6 +18,11 @@ use Override;
 final readonly class HookProtocol extends JsonHookProtocol
 {
     /**
+     * The options that have Codex write a summary of its reasoning, which the chat shows as its thinking.
+     */
+    public const array REASONING_SUMMARY_ARGUMENTS = ['--config', 'model_reasoning_summary="auto"'];
+
+    /**
      * Codex's tools by what they do: it edits files through apply_patch and reads them through the shell.
      */
     protected const array TOOL_TYPES = [

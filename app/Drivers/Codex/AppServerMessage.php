@@ -92,6 +92,21 @@ final readonly class AppServerMessage
     private const string AGENT_ITEM_TYPE = 'agentMessage';
 
     /**
+     * The type of the item in which Codex reasons.
+     */
+    private const string REASONING_ITEM_TYPE = 'reasoning';
+
+    /**
+     * The method of the next words of the summary of Codex's reasoning.
+     */
+    private const string REASONING_WORDS_ADDED = 'item/reasoning/summaryTextDelta';
+
+    /**
+     * The method of the next words of Codex's whole reasoning, for models that give it.
+     */
+    private const string REASONING_TEXT_ADDED = 'item/reasoning/textDelta';
+
+    /**
      * The id of the turn an answer started.
      */
     private const array STARTED_TURN_ID = ['result', 'turn', 'id'];
@@ -201,10 +216,17 @@ final readonly class AppServerMessage
      */
     public function startedText(): Option
     {
-        $startsText = $this->line->isTextAt(self::ITEM_STARTED, self::METHOD)
-            && $this->line->isTextAt(self::AGENT_ITEM_TYPE, ...self::ITEM_TYPE);
+        $isStart = $this->line->isTextAt(self::ITEM_STARTED, self::METHOD);
 
-        return Option::when($startsText, DriverTextType::Reply);
+        return match (true) {
+            $isStart && $this->line->isTextAt(self::AGENT_ITEM_TYPE, ...self::ITEM_TYPE) => Option::fromValue(
+                DriverTextType::Reply,
+            ),
+            $isStart && $this->line->isTextAt(self::REASONING_ITEM_TYPE, ...self::ITEM_TYPE) => Option::fromValue(
+                DriverTextType::Thinking,
+            ),
+            default => None::create(),
+        };
     }
 
     /**
@@ -215,7 +237,9 @@ final readonly class AppServerMessage
     public function addedWords(): Option
     {
         return $this->line->words(...self::WORDS)
-            ->filter(fn (): bool => $this->line->isTextAt(self::WORDS_ADDED, self::METHOD));
+            ->filter(fn (): bool => $this->line->isTextAt(self::WORDS_ADDED, self::METHOD)
+                || $this->line->isTextAt(self::REASONING_WORDS_ADDED, self::METHOD)
+                || $this->line->isTextAt(self::REASONING_TEXT_ADDED, self::METHOD));
     }
 
     /**
