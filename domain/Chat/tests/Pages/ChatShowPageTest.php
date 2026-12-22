@@ -9,6 +9,7 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\DriverTextType;
@@ -79,6 +80,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
@@ -247,6 +249,7 @@ final class ChatShowPageTest extends EngineTestCase
 
     public function test_the_bar_says_that_a_stop_was_requested(): void
     {
+        $this->app->instance(DockerService::class, new SeenDocker());
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Listeners\MarkTurnDone;
@@ -16,6 +17,7 @@ use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 use Override;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
@@ -81,6 +83,7 @@ final class MarkTurnDoneTest extends EngineTestCase
 
     public function test_a_stopped_run_s_reply_gets_no_done_mark(): void
     {
+        $this->app->instance(DockerService::class, new SeenDocker());
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
         $this->dispatch(new StopDriverRunCommand($runId));

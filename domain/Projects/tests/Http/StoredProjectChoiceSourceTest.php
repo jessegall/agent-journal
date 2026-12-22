@@ -94,6 +94,7 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
 
     public function test_a_project_whose_files_are_being_prepared_is_listed_but_cannot_be_used_yet(): void
     {
+        $this->agentsDocker();
         $actor = $this->actor();
 
         Queue::fake([PrepareProjectRepository::class]);
@@ -110,6 +111,7 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
 
     public function test_a_project_whose_files_could_not_be_prepared_says_so(): void
     {
+        $this->agentsDocker();
         $actor = $this->actor();
 
         Queue::fake([PrepareProjectRepository::class]);

@@ -10,7 +10,7 @@ declare(strict_types=1);
 $path = (string) parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $asked = (string) getenv('ASKED_FILE');
 
-if (! str_ends_with($path, '/terminal-wake')) {
+if (! str_ends_with($path, '/hooks/journal/wake')) {
     http_response_code(204);
 
     return;

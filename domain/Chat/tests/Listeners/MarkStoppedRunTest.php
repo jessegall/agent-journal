@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Support\MarkRegistry;
@@ -13,6 +14,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 use Override;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
@@ -36,6 +38,7 @@ final class MarkStoppedRunTest extends EngineTestCase
 
     public function test_a_chat_run_requested_to_stop_draws_a_stopped_mark(): void
     {
+        $this->app->instance(DockerService::class, new SeenDocker());
         $actorId = $this->user->actorId();
         $runId = $this->startChatRun($this->user, $this->chatId);
 
@@ -52,6 +55,7 @@ final class MarkStoppedRunTest extends EngineTestCase
 
     public function test_a_second_stop_of_the_same_run_draws_no_second_mark(): void
     {
+        $this->app->instance(DockerService::class, new SeenDocker());
         $actorId = $this->user->actorId();
         $runId = $this->startChatRun($this->user, $this->chatId);
         $events = $this->app->make(Dispatcher::class);
