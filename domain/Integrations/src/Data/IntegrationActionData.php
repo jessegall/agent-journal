@@ -101,6 +101,25 @@ final class IntegrationActionData extends JournalData
     {
         $shape = array_diff_key($this->toArray(), array_flip(['label', 'description', 'version']));
 
-        return hash('sha256', json_encode($shape, JSON_THROW_ON_ERROR));
+        return hash('sha256', json_encode(self::inKeyOrder($shape), JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * The value with the keys of every map in it sorted, so a value stored where the keys come back in another order,
+     * such as a jsonb column, has the same fingerprint; lists keep their order.
+     */
+    private static function inKeyOrder(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        $sorted = array_map(self::inKeyOrder(...), $value);
+
+        if (! array_is_list($sorted)) {
+            ksort($sorted);
+        }
+
+        return $sorted;
     }
 }
