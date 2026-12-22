@@ -27,6 +27,16 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->where('frame.actions.primary.href', route('chats.new')));
     }
 
+    public function test_the_list_reloads_when_what_shows_of_an_agent_changes_and_not_on_every_tool_it_uses(): void
+    {
+        $this->chat();
+
+        $listeners = json_encode($this->get('/chats')->viewData('page')['liveProps']['results'], JSON_THROW_ON_ERROR);
+
+        $this->assertStringContainsString('.DriverRunShownEvent', $listeners);
+        $this->assertStringNotContainsString('.DriverRunEvent"', $listeners);
+    }
+
     public function test_each_chat_carries_how_many_messages_the_viewer_has_not_read(): void
     {
         $different = $this->actor();

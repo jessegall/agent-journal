@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
-use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\PanelComponent;
@@ -28,6 +28,6 @@ final class AgentMessagesPage extends ChatPanelPageLayout
     /**
      * The messages, read again with every new one.
      */
-    #[DataResolver(AgentMessagesDataResolver::class, reloadSignals: [MessageEvent::class, DriverRunEvent::class])]
+    #[DataResolver(AgentMessagesDataResolver::class, reloadSignals: [MessageEvent::class, DriverRunShownEvent::class])]
     public LiveProp|AgentMessagesData $agentMessages;
 }

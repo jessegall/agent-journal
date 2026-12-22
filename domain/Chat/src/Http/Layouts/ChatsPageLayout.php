@@ -11,7 +11,7 @@ use App\Engine\Domains\Paginated;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Events\PresenceEvent;
-use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListSectionData;
@@ -157,7 +157,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     {
         return [
             AgentEvent::class,
-            DriverRunEvent::class,
+            DriverRunShownEvent::class,
             InboxEvent::class,
             MessageEvent::class,
             PresenceEvent::class,
