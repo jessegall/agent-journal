@@ -60,6 +60,14 @@ final class ProfileRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for changing or deleting a profile the journal ships.
+     */
+    public static function shipped(string $name): self
+    {
+        return new self('profile.shipped', __('profiles.refused.shipped', ['name' => $name]), 'name');
+    }
+
+    /**
      * Refuses to put an agent on a profile the journal uses itself by hand.
      */
     public static function addedToHidden(): self

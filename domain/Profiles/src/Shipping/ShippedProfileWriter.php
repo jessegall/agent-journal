@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Shipping;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Models\User;
+use Domain\Profiles\Commands\RemoveShippedProfile\RemoveShippedProfileCommand;
+use Domain\Profiles\Commands\WriteShippedProfile\WriteShippedProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Models\Profile;
+
+/**
+ * Keeps the profiles the journal ships as they are in this version, in the name of its first owner.
+ */
+final readonly class ShippedProfileWriter
+{
+    public function __construct(
+        private ShippedProfiles $shipped,
+        private CurrentActor $current,
+        private CommandBus $commands,
+    ) {}
+
+    /**
+     * Writes each shipped profile that differs from this version and takes away those it no longer ships; nothing
+     * before the journal has a user.
+     */
+    public function write(): void
+    {
+        $shipped = $this->shipped->all();
+        $changed = array_filter($shipped, self::isChanged(...), ARRAY_FILTER_USE_BOTH);
+        $stale = Profile::query()->shippedOutside(array_keys($shipped))->pluck('id')->all();
+
+        if ($changed === [] && $stale === []) {
+            return;
+        }
+
+        foreach (User::query()->firstOwner()->get() as $owner) {
+            $this->current->actingAs($owner->id, fn () => $this->writeEach($changed, $stale));
+        }
+    }
+
+    /**
+     * Writes the profiles and takes away the stale ones, as the acting user.
+     *
+     * @param  array<string, CreateProfileData>  $profiles
+     * @param  list<string>  $staleIds
+     */
+    private function writeEach(array $profiles, array $staleIds): void
+    {
+        foreach ($profiles as $key => $profile) {
+            $this->commands->dispatch(new WriteShippedProfileCommand($key, $profile));
+        }
+
+        foreach ($staleIds as $profileId) {
+            $this->commands->dispatch(new RemoveShippedProfileCommand($profileId));
+        }
+    }
+
+    /**
+     * Whether the journal still has to write the profile: one it has not yet, or one that differs from this version.
+     */
+    private static function isChanged(CreateProfileData $shipped, string $key): bool
+    {
+        return Profile::query()->shippedAs($key)->option()
+            ->map(static fn (Profile $profile): bool => $profile->differsFromShipped($shipped))
+            ->getOrElse(true);
+    }
+}

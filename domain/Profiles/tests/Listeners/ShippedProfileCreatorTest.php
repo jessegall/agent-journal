@@ -8,6 +8,8 @@ use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Events\UserCreated;
 use Domain\Profiles\Contracts\ProfilesApi;
+use Domain\Profiles\Exceptions\ProfileRefused;
+use Domain\Profiles\Jobs\WriteShippedProfiles;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfileFilters;
@@ -54,5 +56,48 @@ final class ShippedProfileCreatorTest extends EngineTestCase
             ->all();
 
         $this->assertSame([Profile::DEFAULT_NAME], $starters);
+    }
+
+    public function test_an_install_brings_a_changed_shipped_profile_back_to_how_it_ships(): void
+    {
+        $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+        Profile::query()->where('shipped_key', 'reviewer')->update(['brief' => 'An old brief.']);
+
+        $this->writeShipped();
+
+        $brief = Profile::query()->where('shipped_key', 'reviewer')->value('brief');
+
+        $this->assertSame(__('profiles.listeners.shipped_creator.shipped.brief.review_the_change'), $brief);
+    }
+
+    public function test_an_install_takes_away_a_profile_no_longer_shipped_and_leaves_a_users_own(): void
+    {
+        $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+        $old = Profile::query()->where('shipped_key', 'researcher')->sole();
+        $old->forceFill(['shipped_key' => 'old-helper', 'name' => 'Old helper'])->save();
+        $own = Profile::query()->where('shipped_key', 'reviewer')->sole()->replicate(['number']);
+        $own->forceFill(['shipped_key' => null, 'name' => 'My reviewer', 'brief' => 'Mine.'])->save();
+
+        $this->writeShipped();
+
+        $names = Profile::query()->orderBy('name')->pluck('name')->all();
+
+        $this->assertSame([Profile::DEFAULT_NAME, 'My reviewer', 'Researcher', 'Reviewer'], $names);
+    }
+
+    public function test_a_shipped_profile_cannot_be_changed_or_deleted(): void
+    {
+        $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+        $reviewer = Profile::query()->where('shipped_key', 'reviewer')->sole();
+
+        $this->assertThrows(fn () => $reviewer->delete(), ProfileRefused::class);
+    }
+
+    /**
+     * Runs the job that keeps the shipped profiles in line.
+     */
+    private function writeShipped(): void
+    {
+        $this->app->call([new WriteShippedProfiles(), 'handle']);
     }
 }

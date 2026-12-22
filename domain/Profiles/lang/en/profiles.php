@@ -230,6 +230,7 @@ return [
     'refused.added_to_hidden' => 'There is no such profile. Choose one from the list.',
     'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.hidden' => 'There is no such profile.',
+    'refused.shipped' => ':name comes with the journal and cannot be changed or deleted. Duplicate it to make your own.',
     'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
     'refused.no_toolkit_choice' => 'This profile has no saved choice :number. Pick one from its history.',
     'refused.no_toolkit_draft' => 'There is no draft to discard. Reload to see the profile as it is.',

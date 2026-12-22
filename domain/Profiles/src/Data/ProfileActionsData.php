@@ -26,8 +26,6 @@ final class ProfileActionsData extends RecordActionsData
      */
     public static function fromProfile(Profile $profile): self
     {
-        $edit = self::editForm($profile);
-
         $preview = PageActionData::dialog(
             __('core.instructions.preview.open'),
             DialogReferenceData::forRecord(ProfilePreviewDialog::class, $profile->id),
@@ -43,8 +41,12 @@ final class ProfileActionsData extends RecordActionsData
             route('profiles.toolkits', $profile->id),
         );
 
+        if ($profile->isShipped()) {
+            return self::of([$preview, $duplicate, $agents]);
+        }
+
         return self::of([$toolkits, $preview, $duplicate, $agents])
-            ->withPrimaryForm(__('profiles.form.edit_label'), $edit)
+            ->withPrimaryForm(__('profiles.form.edit_label'), self::editForm($profile))
             ->withDelete(
                 DeleteProfileCommand::class,
                 $profile->id,

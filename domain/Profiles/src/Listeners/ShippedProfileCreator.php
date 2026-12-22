@@ -4,79 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Listeners;
 
-use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Events\UserCreated;
-use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
-use Domain\Profiles\Data\CreateProfileData;
-use Domain\Profiles\Data\ProfileAccessData;
-use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Shipping\ShippedProfileWriter;
 
 /**
- * Creates the profiles the journal ships, Default, Reviewer and Researcher, when the first user of an installation is
- * created; an installation that has profiles keeps them.
+ * Gives the journal's first user the profiles it ships.
  */
 final readonly class ShippedProfileCreator
 {
-    public function __construct(
-        private CurrentActor $current,
-        private CommandBus $commands,
-        private AccountProviderRegistry $providers,
-    ) {}
+    public function __construct(private ShippedProfileWriter $writer) {}
 
     /**
-     * Creates the shipped profiles for an installation without any.
+     * Writes the shipped profiles once a user is there to own them.
      */
     public function handle(UserCreated $event): void
     {
-        if (Profile::query()->offered()->exists()) {
-            return;
-        }
-
-        $this->current->actingAs($event->userId, $this->createProfiles(...));
-    }
-
-    /**
-     * Creates each profile the journal ships as the acting user.
-     */
-    private function createProfiles(): void
-    {
-        foreach (self::shipped($this->providers->all()[0]) as $profile) {
-            $this->commands->dispatch(new CreateProfileCommand($profile));
-        }
-    }
-
-    /**
-     * The profiles the journal ships on the provider's driver, the coordinator first.
-     *
-     * @param  AccountProvider  $provider
-     * @return list<CreateProfileData>
-     */
-    private static function shipped(AccountProvider $provider): array
-    {
-        return [
-            CreateProfileData::new(
-                Profile::DEFAULT_NAME,
-                $provider,
-                $provider->strongModel()->key(),
-                __('profiles.listeners.shipped_creator.main_agent_brief'),
-                isMainAgent: true,
-                access: new ProfileAccessData(canDispatchSubagents: true, canDispatchNativeSubagents: true),
-            ),
-            CreateProfileData::new(
-                'Reviewer',
-                $provider,
-                $provider->strongModel()->key(),
-                __('profiles.listeners.shipped_creator.shipped.brief.review_the_change'),
-            ),
-            CreateProfileData::new(
-                'Researcher',
-                $provider,
-                $provider->everydayModel()->key(),
-                __('profiles.listeners.shipped_creator.shipped.brief.find_out_what'),
-            ),
-        ];
+        $this->writer->write();
     }
 }

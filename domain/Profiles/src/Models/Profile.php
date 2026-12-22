@@ -80,6 +80,7 @@ use Override;
  * @property ProfileAccessData $access
  * @property DataCollection<int, ProfileRequirementData> $requirements
  * @property ClearableOption<string> $key
+ * @property string|null $shipped_key
  * @property string|null $text_digest
  * @property ClearableOption<string> $text_actor_id
  * @property string $effort
@@ -212,7 +213,56 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         return $profile;
     }
 
+    /**
+     * A new profile the journal ships, found again by its shipped key.
+     */
+    public static function createShipped(Actor $actor, string $shippedKey, CreateProfileData $data): self
+    {
+        $profile = new self();
+
+        $profile->fillFromData($data);
+
+        $profile->shipped_key = $shippedKey;
+
+        $profile->setActor($actor);
+        $profile->saveWhenValid();
+
+        $profile->raise(new ProfileCreated($profile->id, $profile->number));
+
+        return $profile;
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * Gives a profile the journal ships the values this version ships it with; nothing when it has them already.
+     */
+    public function updateShipped(CreateProfileData $data): void
+    {
+        $this->fillFromData(UpdateProfileData::fromCreateProfileData($data));
+
+        if (! $this->isDirty()) {
+            return;
+        }
+
+        $this->saveWhenValid();
+
+        $this->raise(new ProfileUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Takes away a profile the journal no longer ships, unless agents still work on it, who keep it.
+     */
+    public function removeShipped(): void
+    {
+        if ($this->agents()->exists()) {
+            return;
+        }
+
+        parent::delete();
+
+        $this->raise(new ProfileDeleted($this->id, $this->number));
+    }
 
     /**
      * Changes the profile by the given values and raises its update event.
@@ -220,6 +270,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     public function updateWith(UpdateProfileData $data): void
     {
         $this->assertOffered();
+        $this->assertNotShipped();
         $this->fillFromData($data);
         $this->saveWhenValid();
         $this->raise(new ProfileUpdated($this->id, $this->number));
@@ -259,6 +310,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     public function delete(): bool
     {
         $this->assertOffered();
+        $this->assertNotShipped();
 
         $deleted = (bool) parent::delete();
 
@@ -442,6 +494,25 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         return ProfileActionsData::from($this);
     }
 
+    /**
+     * Whether the profile comes with the journal.
+     */
+    public function isShipped(): bool
+    {
+        return $this->shipped_key !== null;
+    }
+
+    /**
+     * Whether the profile differs from how this version of the journal ships it.
+     */
+    public function differsFromShipped(CreateProfileData $data): bool
+    {
+        $shipped = clone $this;
+        $shipped->fillFromData(UpdateProfileData::fromCreateProfileData($data));
+
+        return $shipped->isDirty();
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -471,6 +542,16 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     {
         if ($this->key->isDefined()) {
             throw ProfileRefused::hidden();
+        }
+    }
+
+    /**
+     * Refuses to change or delete a profile the journal ships, which the next update would bring back as it shipped it.
+     */
+    private function assertNotShipped(): void
+    {
+        if ($this->isShipped()) {
+            throw ProfileRefused::shipped($this->name);
         }
     }
 
@@ -542,6 +623,30 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     protected function offered(Builder $query): void
     {
         $query->whereNull('key');
+    }
+
+    /**
+     * Keeps the profile the journal ships under the key.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $key
+     */
+    #[Scope]
+    protected function shippedAs(Builder $query, string $key): void
+    {
+        $query->where('shipped_key', $key);
+    }
+
+    /**
+     * Keeps the profiles the journal ships under none of the keys.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function shippedOutside(Builder $query, array $keys): void
+    {
+        $query->whereNotNull('shipped_key')->whereNotIn('shipped_key', $keys);
     }
 
     /**

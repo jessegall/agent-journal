@@ -24,9 +24,11 @@ use Domain\Profiles\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionComm
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
+use Domain\Profiles\Commands\RemoveShippedProfile\RemoveShippedProfileCommand;
 use Domain\Profiles\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Profiles\Commands\SwitchProfileInstruction\SwitchProfileInstructionCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Commands\WriteShippedProfile\WriteShippedProfileCommand;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileHiddenValuesUpdated;
 use Domain\Profiles\Events\ProfileUpdated;
@@ -39,6 +41,7 @@ use Domain\Profiles\Instructions\ProfileInstructionAudience;
 use Domain\Profiles\Instructions\ProfileInstructionFilter;
 use Domain\Profiles\Instructions\ProfileNamePlaceholder;
 use Domain\Profiles\Instructions\ProfileToolsPlaceholder;
+use Domain\Profiles\Jobs\WriteShippedProfiles;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
@@ -64,6 +67,8 @@ use Override;
 #[Registers(
     models: ['profile' => Profile::class],
     commands: [
+        WriteShippedProfileCommand::class,
+        RemoveShippedProfileCommand::class,
         CreateProfileCommand::class,
         UpdateProfileCommand::class,
         SwitchProfileInstructionCommand::class,
@@ -85,7 +90,7 @@ use Override;
     ],
     states: [ProfileRootState::class, ValidateChangesState::class],
     pages: [ProfilesIndexPage::class, ProfileShowPage::class, ProfileAgentsPage::class, ProfileToolkitsPage::class],
-    extensions: [
+    extensions: [WriteShippedProfiles::class,
         ProfileBriefSource::class,
         ProfileDockerAccess::class,
         ProfileNamePlaceholder::class,
