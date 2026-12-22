@@ -4,14 +4,15 @@
 set -eu
 
 # Adds what a driver's context reader found to the hook: a number of tokens, or the tokens with the context's window,
-# the limits of the subscription and what the agent wrote.
+# the limits of the subscription, what the agent wrote and the prompts the driver sent itself on a schedule.
 CONTEXT_MERGE='if ($usage | type) == "object"
     then . + ({
         journal_context_tokens: $usage.tokens,
         journal_context_window: $usage.window,
         journal_subscription: $usage.subscription,
         journal_usage_limits: $usage.limits,
-        journal_texts: $usage.texts
+        journal_texts: $usage.texts,
+        journal_scheduled_prompts: $usage.scheduled
     } | with_entries(select(.value)))
     else . + {journal_context_tokens: $usage} end'
 

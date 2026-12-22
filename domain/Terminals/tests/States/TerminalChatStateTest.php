@@ -83,6 +83,24 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->assertCount(0, $this->messagesOf($chat));
     }
 
+    public function test_a_prompt_the_driver_sent_itself_on_a_schedule_is_not_written_and_a_typed_one_still_is(): void
+    {
+        $chat = $this->chat();
+
+        $this->hook($chat, 'UserPromptSubmit', [
+            'prompt' => 'Wake up and go on.',
+            'prompt_id' => 'scheduled-prompt',
+            'journal_scheduled_prompts' => ['scheduled-prompt'],
+        ]);
+        $this->hook($chat, 'UserPromptSubmit', [
+            'prompt' => self::SAMPLE_TYPED,
+            'prompt_id' => 'typed-prompt',
+            'journal_scheduled_prompts' => ['scheduled-prompt'],
+        ]);
+
+        $this->assertSame([self::SAMPLE_TYPED], array_column($this->messagesOf($chat), 'body'));
+    }
+
     public function test_a_typed_prompt_that_quotes_the_journals_line_is_written_as_typed(): void
     {
         $chat = $this->chat();

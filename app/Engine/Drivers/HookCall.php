@@ -69,6 +69,11 @@ final readonly class HookCall
     private const string TEXTS = 'journal_texts';
 
     /**
+     * The payload key of the ids of the prompts the driver sent itself on a schedule.
+     */
+    private const string SCHEDULED_PROMPTS = 'journal_scheduled_prompts';
+
+    /**
      * The payload key and value a session start carries when it follows a compaction.
      */
     private const string SESSION_SOURCE = 'source';
@@ -317,6 +322,16 @@ final readonly class HookCall
     public function promptText(): mixed
     {
         return $this->payload['prompt'] ?? null;
+    }
+
+    /**
+     * Whether the prompt is one the driver sent itself on a schedule, such as a cron job, and nobody typed.
+     */
+    public function isScheduledPrompt(): bool
+    {
+        $scheduled = $this->payload[self::SCHEDULED_PROMPTS] ?? [];
+
+        return is_array($scheduled) && in_array($this->payload['prompt_id'] ?? null, $scheduled, true);
     }
 
     /**

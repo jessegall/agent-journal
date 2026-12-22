@@ -57,7 +57,7 @@ final class TerminalChatState extends ActorState
     {
         $prompt = trim((string) $call->promptText());
 
-        if (! $this->prompts->isTyped($prompt, $this->actorId)) {
+        if ($call->isScheduledPrompt() || ! $this->prompts->isTyped($prompt, $this->actorId)) {
             return;
         }
 
