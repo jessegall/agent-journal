@@ -316,8 +316,8 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     ): Message {
         $uploads = [];
 
-        foreach ($data->files as $file) {
-            $uploads[] = $this->createUpload($actor, CreateUploadData::new($file));
+        foreach ($data->uploads() as $upload) {
+            $uploads[] = $this->createUpload($actor, $upload);
         }
 
         $message = $this->createMessage($actor, $repliesTo, $data, $writtenAt);

@@ -17,6 +17,7 @@ use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Bus\Middleware\RefuseByStackMiddleware;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
+use App\Engine\Bus\Middleware\StageDataMiddleware;
 use App\Engine\Bus\Middleware\ValidateDataMiddleware;
 use App\Engine\Bus\RefusableCommandRegistry;
 use App\Engine\Data\Validation\DataValidator;
@@ -107,6 +108,7 @@ final class EngineServiceProvider extends ServiceProvider
         BindAuthenticatedActorMiddleware::class,
         RefuseByStackMiddleware::class,
         ValidateDataMiddleware::class,
+        StageDataMiddleware::class,
         ResolveBindingsMiddleware::class,
     ];
 
