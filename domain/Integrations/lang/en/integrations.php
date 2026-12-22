@@ -51,6 +51,7 @@ return [
 
     'action_refused.argument' => 'The argument :name is missing, unknown or does not fit. Read what the action takes with integration_actions_read.',
     'action_refused.not_public' => 'The address of the service does not lead to the public internet, so nothing was sent.',
+    'action_refused.sign_in_missing' => 'The service wants a sign-in, and this integration has none. Ask its owner to read the service again and sign in.',
     'action_refused.signed_out' => 'The service no longer accepts the saved sign-in. Ask the owner of the integration to sign in again.',
     'action_refused.throttled' => 'The service wants you to wait. Try again later.',
     'action_refused.unavailable' => 'This action is not offered to you, or it changed. Look for it with integration_actions_index.',
@@ -257,6 +258,14 @@ return [
     'not_ready.missing' => 'Connect :provider first: create an account and send its link to a user.',
     'not_ready.ready' => 'Ready to read.',
     'not_ready.waiting' => 'Open the account link to finish signing in.',
+
+    // ----------[ Own Client ]----------
+
+    'own_client.client' => 'Client ID',
+    'own_client.return' => 'Return address',
+    'own_client.scopes' => 'Scopes',
+    'own_client.scopes_hint' => 'Leave blank for all',
+    'own_client.secret' => 'Client secret',
 
     // ----------[ Pages ]----------
 

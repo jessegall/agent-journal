@@ -91,8 +91,12 @@ final readonly class ActionSender
      */
     private function signInAfter(ActionRefused $refused, OfferedAction $offered): SavedSignInData
     {
-        if (! $refused->isSignedOut() || $offered->signInReference->isEmpty()) {
+        if (! $refused->isSignedOut()) {
             throw $refused;
+        }
+
+        if ($offered->signInReference->isEmpty()) {
+            throw ActionRefused::signInMissing($refused);
         }
 
         return $this->signIns->renewedSignInOf($offered);

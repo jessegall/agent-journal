@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\RemoteMcp;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Domain\Integrations\Data\OwnClientData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Data\SignInCredentialData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\RemoteMcpRefused;
 use Domain\Integrations\Support\InstallationAddress;
+use Laravel\Mcp\Client\OAuth\AuthServerMetadata;
 use Laravel\Mcp\Client\OAuth\OAuthClient;
 use Laravel\Mcp\Client\OAuth\OAuthConfig;
 use Laravel\Mcp\Exceptions\ClientException;
@@ -24,7 +29,40 @@ final readonly class RemoteSignIn
      */
     public const string TOKEN = 'token';
 
+    /**
+     * The host of Google's sign-in page.
+     */
+    private const string GOOGLE_HOST = 'accounts.google.com';
+
+    /**
+     * What Google wants to be asked before it gives a token that can be renewed.
+     */
+    private const string GOOGLE_RENEWAL = '&access_type=offline&prompt=consent';
+
     public function __construct(private InstallationAddress $address) {}
+
+    /**
+     * Where the server's own sign-in sends the browser back to.
+     */
+    public function returnAddress(): string
+    {
+        return $this->address->route('integrations.remote-sign-in.return');
+    }
+
+    /**
+     * What the server says about its own sign-in; none when it names none.
+     *
+     * @param  string  $url
+     * @return Option<AuthServerMetadata>
+     */
+    public function offeredBy(string $url): Option
+    {
+        try {
+            return new Some(new SignInDiscovery()->discover($url)->server);
+        } catch (ClientException) {
+            return new None();
+        }
+    }
 
     /**
      * What a request to a remote server signs in with: a token, pasted or given by the server's own sign-in.
@@ -38,17 +76,20 @@ final readonly class RemoteSignIn
      * The page of the server's sign-in, for the browser of the request; only that browser can finish it.
      *
      * @param  string  $url
+     * @param  Option<OwnClientData>  $ownClient  the client the user made there; none when the journal makes its own
      * @return string
      *
      * @throws RemoteMcpRefused when the server offers no sign-in the journal can use
      */
-    public function pageFor(string $url): string
+    public function pageFor(string $url, Option $ownClient = new None()): string
     {
         try {
-            return $this->clientOf($url)->redirect()->getTargetUrl();
+            $page = $this->clientOf($url, $ownClient)->redirect()->getTargetUrl();
         } catch (ClientException $failed) {
             throw RemoteMcpRefused::signInFailed($failed);
         }
+
+        return parse_url($page, PHP_URL_HOST) === self::GOOGLE_HOST ? $page.self::GOOGLE_RENEWAL : $page;
     }
 
     /**
@@ -100,11 +141,21 @@ final readonly class RemoteSignIn
 
     /**
      * The client that signs in at the server.
+     *
+     * @param  string  $url
+     * @param  Option<OwnClientData>  $ownClient
+     * @return OAuthClient
      */
-    private function clientOf(string $url): OAuthClient
+    private function clientOf(string $url, Option $ownClient = new None()): OAuthClient
     {
-        $config = new OAuthConfig(redirectUri: $this->address->route('integrations.remote-sign-in.return'));
+        $config = new OAuthConfig(
+            clientId: $ownClient->map(static fn (OwnClientData $client): string => $client->name)->getOrElse(null),
+            clientSecret: $ownClient->flatMap(static fn (OwnClientData $client): Option => $client->secret)
+                ->getOrElse(null),
+            scope: $ownClient->flatMap(static fn (OwnClientData $client): Option => $client->scopes)->getOrElse(null),
+            redirectUri: $this->returnAddress(),
+        );
 
-        return new OAuthClient($config, $url);
+        return new OAuthClient($config, $url, discovery: new SignInDiscovery());
     }
 }

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\RemoteMcp;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\OAuthGrantData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Data\ServiceDraftData;
+use Domain\Integrations\Data\ServiceReadingData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -79,6 +81,19 @@ final class RemoteToolCallerTest extends EngineTestCase
         $this->assertCount(1, $renewals);
     }
 
+    public function test_a_service_saved_without_a_sign_in_says_it_wants_one(): void
+    {
+        $this->fakeSecrets();
+
+        $this->playServer(openSignIn: new Some([]));
+
+        $reading = $this->app->make(ServiceReader::class)->readServer(self::SERVER_URL);
+
+        [$agent, $account] = $this->readerOf($this->draftOf($reading));
+
+        $this->forecastFor($agent, $account)->assertHasErrors([__('integrations.action_refused.sign_in_missing')]);
+    }
+
     /**
      * An agent that reads the forecast of a server signed in to with a token that ends in an hour.
      *
@@ -103,19 +118,38 @@ final class RemoteToolCallerTest extends EngineTestCase
         ]);
 
         $reading = $this->app->make(ServiceReader::class)->readServerWith(self::SERVER_URL, $signIn);
+        $draft = $this->draftOf($reading)->withSignIn($reading->signIns[0]->key, $signIn);
+
+        return $this->readerOf($draft);
+    }
+
+    /**
+     * The draft of a new service with what was read.
+     */
+    private function draftOf(ServiceReadingData $reading): ServiceDraftData
+    {
         $id = Str::lower((string) Str::ulid());
 
-        $draft = ServiceDraftData::from([
+        return ServiceDraftData::from([
             'id' => $id,
             'reading' => $reading,
             'accountId' => $id,
-        ])->withSignIn($reading->signIns[0]->key, $signIn);
+        ]);
+    }
 
+    /**
+     * An agent that reads the forecast of the service, saved from its draft.
+     *
+     * @param  ServiceDraftData  $draft
+     * @return array{Actor, IntegrationAccount}
+     */
+    private function readerOf(ServiceDraftData $draft): array
+    {
         $service = $draft->toService('Weather tools', ActionChoiceData::from(['isAll' => true]));
 
         $this->asActor($this->newActor(), fn () => $this->dispatch(new CreateDescribedAccountCommand($service)));
 
-        $account = IntegrationAccount::query()->findOrFail($id);
+        $account = IntegrationAccount::query()->findOrFail($draft->accountId);
         $agent = $this->newActor();
 
         $this->offer($agent, reads: [$this->nameOf($account, 'forecast')]);

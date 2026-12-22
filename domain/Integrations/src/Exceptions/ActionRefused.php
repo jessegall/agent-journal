@@ -87,6 +87,14 @@ final class ActionRefused extends DomainRefusal
     }
 
     /**
+     * A service that wants a sign-in, while none is saved.
+     */
+    public static function signInMissing(Throwable $cause): self
+    {
+        return new self('action.sign_in_missing', __('integrations.action_refused.sign_in_missing'), previous: $cause);
+    }
+
+    /**
      * Whether the service turned the saved sign-in down.
      */
     public function isSignedOut(): bool

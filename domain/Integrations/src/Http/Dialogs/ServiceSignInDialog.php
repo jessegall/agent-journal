@@ -9,6 +9,7 @@ use App\Http\Dialogs\StepDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Data\ServiceSignInFormData;
+use Domain\Integrations\RemoteMcp\RemoteSignIn;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -31,13 +32,19 @@ final class ServiceSignInDialog extends StepDialog
     #[Hidden, FromContainer(ServiceDraftCache::class)]
     public ServiceDraftCache $drafts;
 
+    #[Hidden, FromContainer(RemoteSignIn::class)]
+    public RemoteSignIn $signIn;
+
     /**
      * The ways to sign in.
      */
     #[Computed]
     public ClosureLazy|ServiceSignInFormData $signInForm {
         get => Lazy::closure(
-            fn (): ServiceSignInFormData => ServiceSignInFormData::fromServiceDraft($this->draft()),
+            fn (): ServiceSignInFormData => ServiceSignInFormData::ofDraft(
+                $this->draft(),
+                $this->signIn->returnAddress(),
+            ),
         );
     }
 

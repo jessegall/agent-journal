@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
+use App\Engine\Options\Some;
 use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Http\Controllers\ReadServiceController;
 use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
@@ -107,6 +108,14 @@ final class ReadServiceControllerTest extends EngineTestCase
         $this->actor();
 
         $this->playServer(wantsSignIn: true);
+        $this->assertOpens(ServiceSignInDialog::class, $this->read('mcp', ['spec' => self::SERVER_URL]));
+    }
+
+    public function test_a_server_that_shows_its_tools_to_anyone_still_asks_for_the_sign_in_it_names(): void
+    {
+        $this->actor();
+
+        $this->playServer(openSignIn: new Some([]));
         $this->assertOpens(ServiceSignInDialog::class, $this->read('mcp', ['spec' => self::SERVER_URL]));
     }
 

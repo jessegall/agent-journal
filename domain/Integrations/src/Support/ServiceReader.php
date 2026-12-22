@@ -18,6 +18,7 @@ use Domain\Integrations\Exceptions\SpecificationRefused;
 use Domain\Integrations\OpenApi\OpenApiReader;
 use Domain\Integrations\RemoteMcp\RemoteSignIn;
 use Domain\Integrations\RemoteMcp\RemoteToolReader;
+use Laravel\Mcp\Client\OAuth\AuthServerMetadata;
 use SensitiveParameter;
 
 /**
@@ -30,6 +31,7 @@ final readonly class ServiceReader
         private SpecificationDownloader $downloads,
         private OpenApiReader $specs,
         private RemoteToolReader $tools,
+        private RemoteSignIn $remote,
     ) {}
 
     /**
@@ -55,7 +57,7 @@ final readonly class ServiceReader
 
     /**
      * The service of the MCP server at the address, read without a sign-in. One that wants a sign-in first is given
-     * without its tools.
+     * without its tools, and one that shows its tools to anyone is still signed in to when it names a sign-in.
      *
      * @param  string  $url
      * @return ServiceReadingData
@@ -67,7 +69,7 @@ final readonly class ServiceReader
         $nobody = SavedSignInData::from(['values' => []]);
 
         try {
-            return $this->tools->read($url, [], $nobody);
+            return $this->withNamedSignIn($this->tools->read($url, [], $nobody));
         } catch (RemoteMcpRefused $refused) {
             if ($refused->refusal !== RemoteMcpRefused::SIGN_IN_NEEDED) {
                 throw $refused;
@@ -79,7 +81,31 @@ final readonly class ServiceReader
             'name' => (string) parse_url($url, PHP_URL_HOST),
             'destination' => $url,
             'signIns' => [SignInChoiceData::of([RemoteSignIn::credential()])],
+            'needsOwnClient' => $this->remote->offeredBy($url)->filter(self::makesNoClients(...))->isDefined(),
         ]);
+    }
+
+    /**
+     * The service with the sign-in its server names; as it was read when the server names none.
+     */
+    private function withNamedSignIn(ServiceReadingData $reading): ServiceReadingData
+    {
+        $choice = SignInChoiceData::of([RemoteSignIn::credential()]);
+
+        return $this->remote->offeredBy($reading->destination)
+            ->map(static fn (AuthServerMetadata $server): ServiceReadingData => $reading->signingInWith(
+                $choice,
+                self::makesNoClients($server),
+            ))
+            ->getOrElse($reading);
+    }
+
+    /**
+     * Whether the journal cannot make its own client at the sign-in, so the user has to.
+     */
+    private static function makesNoClients(AuthServerMetadata $server): bool
+    {
+        return $server->registrationEndpoint === null;
     }
 
     /**

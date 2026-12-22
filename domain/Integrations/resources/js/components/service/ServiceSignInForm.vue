@@ -6,6 +6,7 @@ import { computed } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import CopyableText from "@components/display/CopyableText.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import Select from "@components/form/Select.vue";
@@ -32,12 +33,17 @@ const form = useForm({
     values: {} as Record<string, string>,
 }).dontRemember("values");
 
-const page = useForm({});
+const page = useForm({
+    client: "",
+    secret: "",
+    scopes: "",
+}).dontRemember("secret");
 
 // ----------[ Computed ]----------
 
 const ways = computed(() => props.signInForm.ways.map((offered) => ({ value: offered.key, label: offered.label })));
 const way = computed(() => props.signInForm.ways.find((offered) => offered.key === form.choice));
+const isPageReady = computed(() => !props.signInForm.ownClient || page.client.trim() !== "");
 const isFilled = computed(() => way.value?.fields.every((field) => form.values[field.name]) ?? false);
 
 // ----------[ Methods ]----------
@@ -60,14 +66,35 @@ function skip(): void {
 }
 
 function openPage(): void {
-    page.post(props.signInForm.pageHref, { preserveState: true });
+    page.post(props.signInForm.pageHref, {
+        preserveState: true,
+        onFinish: () => page.reset("secret"),
+    });
 }
 </script>
 
 <template>
     <ServiceForm class="p-4" :line="signInForm.line" data-service-sign-in-form @submit="store">
+        <template v-if="signInForm.ownClient">
+            <Field v-slot="{ id }" :label="signInForm.ownClient.returnLabel">
+                <CopyableText :id="id" :text="signInForm.ownClient.returnAddress" />
+            </Field>
+            <Field v-model="page.client" :label="signInForm.ownClient.clientLabel" data-own-client />
+            <Field v-model="page.secret" :label="signInForm.ownClient.secretLabel" secret />
+            <Field
+                v-model="page.scopes"
+                :label="signInForm.ownClient.scopesLabel"
+                :hint="signInForm.ownClient.scopesHint"
+            />
+        </template>
         <template v-if="signInForm.pageLabel">
-            <SecondaryButton class="self-start" :pending="page.processing" data-service-sign-in-page @click="openPage">
+            <SecondaryButton
+                class="self-start"
+                :pending="page.processing"
+                :disabled="!isPageReady"
+                data-service-sign-in-page
+                @click="openPage"
+            >
                 {{ signInForm.pageLabel }}
             </SecondaryButton>
         </template>

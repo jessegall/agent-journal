@@ -44,11 +44,20 @@ final class ReadActionData extends JournalData
      */
     public function offeredWith(Option $choice): Option
     {
-        if ($this->isPublic) {
-            return $this->action;
-        }
+        $signedIn = $choice->filter($this->signsInWith(...))->flatMap($this->signingInWith(...));
 
-        return $choice->filter($this->signsInWith(...))->flatMap($this->signingInWith(...));
+        return $this->isPublic ? $signedIn->orElse($this->action) : $signedIn;
+    }
+
+    /**
+     * The action as one that also accepts the way to sign in.
+     */
+    public function acceptingSignIn(SignInChoiceData $choice): self
+    {
+        return self::from([
+            ...$this->all(),
+            'signIns' => [...$this->signIns, $choice->key],
+        ]);
     }
 
     /**

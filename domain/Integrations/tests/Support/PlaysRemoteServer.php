@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -59,19 +61,28 @@ trait PlaysRemoteServer
 
     /**
      * Answers for the server; with a sign-in, only to who brings a token it gave.
+     *
+     * @param  bool  $wantsSignIn
+     * @param  Option<array<string, mixed>>  $openSignIn  what its sign-in says about itself otherwise, for a server that
+     *                                                    shows its tools to anyone and names a sign-in
      */
-    protected function playServer(bool $wantsSignIn = false): void
+    protected function playServer(bool $wantsSignIn = false, Option $openSignIn = new None()): void
     {
         $login = 'https://login.weather.example';
 
         Http::fake([
-            'tools.weather.example/mcp' => fn (Request $request): PromiseInterface => $wantsSignIn && ! $this->isSigned($request)
+            'tools.weather.example/mcp' => fn (Request $request): PromiseInterface => (
+                $wantsSignIn || ($openSignIn->isDefined() && ($request->data()['method'] ?? '') === 'tools/call')
+            ) && ! $this->isSigned($request)
                 ? Http::response('', 401, ['WWW-Authenticate' => 'Bearer'])
                 : $this->serverResponse($request),
-            'tools.weather.example/.well-known/oauth-protected-resource*' => Http::response([
-                'resource' => self::SERVER_URL,
-                'authorization_servers' => [$login],
-            ]),
+            'tools.weather.example/.well-known/oauth-protected-resource*' => $wantsSignIn || $openSignIn->isDefined()
+                ? Http::response([
+                    'resource' => self::SERVER_URL,
+                    'authorization_servers' => [$openSignIn->isDefined() ? "{$login}/" : $login],
+                ])
+                : Http::response('', 404),
+            'tools.weather.example/.well-known/*' => Http::response('', 404),
             'login.weather.example/.well-known/*' => Http::response([
                 'issuer' => $login,
                 'authorization_endpoint' => "{$login}/authorize",
@@ -80,6 +91,7 @@ trait PlaysRemoteServer
                 'response_types_supported' => ['code'],
                 'code_challenge_methods_supported' => ['S256'],
                 'token_endpoint_auth_methods_supported' => ['none'],
+                ...$openSignIn->getOrElse([]),
             ]),
             'login.weather.example/register' => Http::response([
                 'client_id' => 'journal-of-the-tests',

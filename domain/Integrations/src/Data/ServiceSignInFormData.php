@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,6 +27,7 @@ final class ServiceSignInFormData extends JournalData
      * @param  string  $pageHref  where the browser is sent to that page
      * @param  Option<string>  $skipLabel  none when the service needs a new sign-in
      * @param  Option<string>  $pageLabel  none for a service without a sign-in page
+     * @param  Option<OwnClientFormData>  $ownClient  none when the page needs no client of the user's
      */
     public function __construct(
         public readonly string $line,
@@ -36,12 +39,14 @@ final class ServiceSignInFormData extends JournalData
         public readonly string $pageHref,
         public readonly Option $skipLabel,
         public readonly Option $pageLabel,
+        #[WithCastAndTransformer(OptionCast::class, OwnClientFormData::class)]
+        public readonly Option $ownClient,
     ) {}
 
     /**
-     * The form of the draft.
+     * The form of the draft, with the address its sign-in page sends the browser back to.
      */
-    public static function fromServiceDraft(ServiceDraftData $draft): self
+    public static function ofDraft(ServiceDraftData $draft, string $returnAddress): self
     {
         $host = (string) parse_url($draft->destination(), PHP_URL_HOST);
 
@@ -54,6 +59,10 @@ final class ServiceSignInFormData extends JournalData
             'pageHref' => route('integrations.services.remote-sign-in', $draft->id),
             ...self::skipOf($draft),
             ...self::pageOf($draft, $host),
+            'ownClient' => Option::when(
+                $draft->reading->needsOwnClient,
+                static fn (): OwnClientFormData => OwnClientFormData::returningTo($returnAddress),
+            ),
         ]);
     }
 

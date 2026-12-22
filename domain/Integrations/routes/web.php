@@ -86,6 +86,7 @@ Route::post('/integrations/services/{draft}/sign-in', StoreServiceSignInControll
     ->name('integrations.services.sign-in');
 Route::post('/integrations/services/{draft}/remote-sign-in', StartRemoteSignInController::class)
     ->middleware('throttle:20,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.services.remote-sign-in');
 Route::post('/integrations/services/{draft}/save', SaveServiceController::class)
     ->name('integrations.services.save');

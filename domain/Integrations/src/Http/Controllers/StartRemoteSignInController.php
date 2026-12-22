@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use Domain\Integrations\Http\Requests\StartRemoteSignInRequest;
 use Domain\Integrations\RemoteMcp\RemoteSignIn;
 use Domain\Integrations\Support\ServiceDraftCache;
-use Illuminate\Http\Request;
 use Inertia\ResponseFactory;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -29,9 +29,9 @@ final readonly class StartRemoteSignInController
     /**
      * Leaves for the server's page, to come back to the service of the draft.
      */
-    public function __invoke(Request $request, string $draft): Response
+    public function __invoke(StartRemoteSignInRequest $request, string $draft): Response
     {
-        $page = $this->signIn->pageFor($this->drafts->get($draft)->destination());
+        $page = $this->signIn->pageFor($this->drafts->get($draft)->destination(), $request->ownClient());
 
         $request->session()->put(self::DRAFT, $draft);
 
