@@ -28,6 +28,30 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for switching on a release the owner did not approve.
+     */
+    public static function notApproved(string $version): self
+    {
+        return new self('plugin.not_approved', __('plugins.refused.not_approved', ['version' => $version]));
+    }
+
+    /**
+     * The refusal for a checkout that is not one of the project's.
+     */
+    public static function checkoutElsewhere(): self
+    {
+        return new self('plugin.checkout_elsewhere', __('plugins.refused.checkout_elsewhere'));
+    }
+
+    /**
+     * The refusal for a switch made on an older view of the project's grant.
+     */
+    public static function grantMoved(int $revision): self
+    {
+        return new self('plugin.grant_moved', __('plugins.refused.grant_moved', ['revision' => $revision]));
+    }
+
+    /**
      * The refusal for approving a release a second time.
      */
     public static function alreadyApproved(string $version): self

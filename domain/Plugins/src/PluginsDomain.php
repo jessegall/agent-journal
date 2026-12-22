@@ -9,6 +9,8 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
+use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
+use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -21,7 +23,7 @@ use Override;
  */
 #[Registers(
     models: ['plugin' => Plugin::class, 'plugin-release' => PluginRelease::class, 'project-plugin' => ProjectPlugin::class],
-    commands: [ApprovePluginReleaseCommand::class],
+    commands: [ApprovePluginReleaseCommand::class, SwitchPluginOnCommand::class, SwitchPluginOffCommand::class],
 )]
 final readonly class PluginsDomain implements Domain
 {

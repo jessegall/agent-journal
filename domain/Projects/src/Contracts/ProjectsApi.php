@@ -36,6 +36,11 @@ interface ProjectsApi extends ResourceApi
     public function chooseTransferFile(string $projectId, string $transferId, string $path, bool $isChosen): void;
 
     /**
+     * Whether the checkout is one of the project's own.
+     */
+    public function isCheckoutOf(string $projectId, string $checkoutId): bool;
+
+    /**
      * The id of the project that holds the folder of this one: itself, or the project it joined as that held the folder
      * already; none for a project that is gone.
      *

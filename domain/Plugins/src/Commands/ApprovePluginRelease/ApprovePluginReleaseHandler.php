@@ -7,10 +7,9 @@ namespace Domain\Plugins\Commands\ApprovePluginRelease;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Models\User;
-use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Support\OwnerOnly;
 
 /**
  * Approves the release when an owner asks and its digest is the one they reviewed.
@@ -20,9 +19,7 @@ final readonly class ApprovePluginReleaseHandler extends CommandHandler
 {
     public function handle(ApprovePluginReleaseCommand $command, Plugin $plugin, PluginRelease $release, Actor $actor): PluginRelease
     {
-        if (! User::query()->whereKey($actor->actorId())->where('is_owner', true)->exists()) {
-            throw PluginRefused::notOwner();
-        }
+        OwnerOnly::assert($actor);
 
         $release->approve($command->reviewedDigest);
 

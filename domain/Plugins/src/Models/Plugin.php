@@ -7,6 +7,7 @@ namespace Domain\Plugins\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Domains\RootModel;
 use Domain\Plugins\Enums\PluginStatus;
+use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginRelationApi;
 use Domain\Plugins\Resources\PluginResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -34,6 +35,36 @@ final class Plugin extends RootModel
         return [
             'status' => PluginStatus::class,
         ];
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Switches the plugin on for one project with an approved release of its own, in a checkout of that project; the
+     * grant revision the owner saw must still be the project's.
+     */
+    public function switchOnFor(PluginRelease $release, string $projectId, string $checkoutId, int $seenRevision): ProjectPlugin
+    {
+        if ($release->approved_at === null) {
+            throw PluginRefused::notApproved($release->version);
+        }
+
+        $choice = $this->projectPlugins()->where('project_id', $projectId)->lockForUpdate()->first()
+            ?? ProjectPlugin::chosenFor($this, $projectId);
+
+        $choice->switchOn($release, $checkoutId, $seenRevision);
+
+        return $choice;
+    }
+
+    /**
+     * Switches the plugin off for the project; the grant revision the owner saw must still be the project's.
+     */
+    public function switchOffFor(string $projectId, int $seenRevision): void
+    {
+        foreach ($this->projectPlugins()->where('project_id', $projectId)->lockForUpdate()->get() as $choice) {
+            $choice->switchOff($seenRevision);
+        }
     }
 
     // ----------[ Relations ]----------

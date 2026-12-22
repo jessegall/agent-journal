@@ -6,6 +6,7 @@ namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -34,6 +35,64 @@ final class ProjectPlugin extends ChildModel
             'grant_revision' => 'integer',
             'settings' => 'array',
         ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new choice of the plugin for the project, off, not saved until it is switched.
+     */
+    public static function chosenFor(Plugin $plugin, string $projectId): self
+    {
+        $choice = new self();
+
+        $choice->plugin_id = $plugin->id;
+        $choice->project_id = $projectId;
+        $choice->settings = [];
+
+        return $choice;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Switches it on with the release in the checkout, a new revision of the grant.
+     */
+    public function switchOn(PluginRelease $release, string $checkoutId, int $seenRevision): void
+    {
+        $this->assertRevision($seenRevision);
+
+        $this->release_id = $release->id;
+        $this->checkout_id = $checkoutId;
+        $this->state = ProjectPluginState::On;
+        $this->grant_revision = $seenRevision + 1;
+
+        $this->save();
+    }
+
+    /**
+     * Switches it off, a new revision of the grant.
+     */
+    public function switchOff(int $seenRevision): void
+    {
+        $this->assertRevision($seenRevision);
+
+        $this->state = ProjectPluginState::Off;
+        $this->grant_revision = $seenRevision + 1;
+
+        $this->save();
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a switch made on another revision of the grant than the project's now.
+     */
+    private function assertRevision(int $seenRevision): void
+    {
+        if ($this->grant_revision !== $seenRevision) {
+            throw PluginRefused::grantMoved($this->grant_revision);
+        }
     }
 
     // ----------[ Relations ]----------

@@ -7,6 +7,9 @@ return [
 
     'domain.description' => 'Packages you approve to an exact release, switched on per project.',
     'domain.title' => 'Plugins',
+    'refused.checkout_elsewhere' => 'That checkout is not one of this project\'s.',
+    'refused.grant_moved' => 'The project\'s access changed meanwhile (now :revision). Look again.',
+    'refused.not_approved' => 'Release :version is not approved yet.',
     'refused.already_approved' => 'Release :version is approved already.',
     'refused.digest_changed' => 'Release :version is not the copy you reviewed. Review it again.',
     'refused.not_owner' => 'Only an owner of the journal approves a plugin or switches it on.',
