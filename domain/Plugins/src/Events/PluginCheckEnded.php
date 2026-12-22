@@ -14,13 +14,14 @@ use Domain\Plugins\Enums\CheckRunState;
 final readonly class PluginCheckEnded implements PluginEvent
 {
     /**
+     * @param  Option<string>  $checkoutId  none for the linked folder
      * @param  Option<string>  $snapshotDigest  none for a run that read no snapshot
      */
     public function __construct(
         public string $pluginId,
         public string $runId,
         public string $actorId,
-        public string $checkoutId,
+        public Option $checkoutId,
         public int $grantRevision,
         public CheckRunState $state,
         public int $findings,

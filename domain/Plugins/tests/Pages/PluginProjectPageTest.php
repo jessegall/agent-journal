@@ -26,6 +26,46 @@ final class PluginProjectPageTest extends PluginPageTestCase
                 ->etc());
     }
 
+    public function test_a_project_linked_to_a_folder_is_switched_on_without_a_checkout(): void
+    {
+        $project = $this->linkedProject();
+        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], self::CHECKS);
+        $address = route('plugins.projects.show', [$release->pluginId, $project->id]);
+        $switch = $this->get($address)->inertiaProps('choice.switchHref');
+
+        $this->post($switch)->assertRedirect();
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('choice.isOn', true)
+            ->where('choice.access.checkouts', [['id' => null, 'label' => __('plugins.checkout.linked_folder')]])
+            ->where('choice.access.checkoutId', null)
+            ->whereNot('choice.startHref', null)
+            ->etc());
+    }
+
+    public function test_a_linked_project_with_a_checkout_goes_to_its_checkout_until_another_place_is_picked(): void
+    {
+        $project = $this->linkedProjectWithCheckout();
+        $checkout = $project->workingCheckouts()->firstOrFail();
+        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], self::CHECKS);
+        $address = route('plugins.projects.show', [$release->pluginId, $project->id]);
+
+        $this->post($this->get($address)->inertiaProps('choice.switchHref'))->assertRedirect();
+
+        $page = $this->get($address);
+
+        $page->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('choice.access.checkouts', 2)
+            ->where('choice.access.checkoutId', $checkout->id)
+            ->etc());
+
+        $this->post($page->inertiaProps('choice.access.checkoutHref'), ['checkoutId' => ''])->assertRedirect();
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('choice.access.checkoutId', null)
+            ->etc());
+    }
+
     public function test_it_shows_the_settings_with_their_defaults_the_last_checks_and_the_access(): void
     {
         $project = $this->projectWithCheckout();

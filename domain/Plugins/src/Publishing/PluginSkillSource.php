@@ -10,12 +10,13 @@ use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
+use Domain\Plugins\Dto\WorkingPlace;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\PluginPackage;
 use Domain\Plugins\Support\PluginReleaseDisk;
-use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Plugins\Support\WorkingPlaceReader;
 use Generator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -29,7 +30,7 @@ use Override;
 final readonly class PluginSkillSource implements YieldingFileSource
 {
     public function __construct(
-        private WorkingProjectReader $working,
+        private WorkingPlaceReader $places,
         private PluginReleaseDisk $releases,
         private Filesystem $disk,
     ) {}
@@ -42,23 +43,20 @@ final readonly class PluginSkillSource implements YieldingFileSource
     {
         $actorId = $request->actor->actorId();
 
-        foreach ($this->working->projectOf($actorId) as $projectId) {
-            foreach ($this->working->checkoutOf($actorId) as $checkoutId) {
-                yield from $this->skillsFor($projectId, $checkoutId);
-            }
+        foreach ($this->places->placeOf($actorId) as $place) {
+            yield from $this->skillsFor($place);
         }
     }
 
     /**
-     * The skills of every plugin on for the project in that checkout.
+     * The skills of every plugin on for the project in that place.
      *
      * @return Generator<AgentFile>
      */
-    private function skillsFor(string $projectId, string $checkoutId): Generator
+    private function skillsFor(WorkingPlace $place): Generator
     {
         $choices = ProjectPlugin::queryUnder(Plugin::query())
-            ->where('project_id', $projectId)
-            ->where('checkout_id', $checkoutId)
+            ->forPlace($place)
             ->where('state', ProjectPluginState::On)
             ->with(['release', 'root'])
             ->get();

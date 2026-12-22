@@ -33,19 +33,24 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * Waits for one check of a plugin an agent's edits made due on one checkout, and tells the agent what it found with
+ * Waits for one check of a plugin an agent's edits made due in one place, and tells the agent what it found with
  * the next prompt or tool result. Edits while a run is under way make that run's result stale: one new run follows when
  * it ends, however many edits came. Only the result of the current run, on the checkout and grant it was planned on,
  * is told. It never refuses a stop or a tool.
  */
-#[State(AgentActorType::class, 'plugins.check', uniqueBy: new Some(['pluginId', 'checkKey', 'checkoutId']))]
+#[State(AgentActorType::class, 'plugins.check', uniqueBy: new Some(['pluginId', 'checkKey', 'projectId']))]
 final class PluginCheckState extends ActorState
 {
     public string $pluginId;
 
     public string $projectId;
 
-    public string $checkoutId;
+    /**
+     * The checkout the edits were made in; none for the linked folder.
+     *
+     * @var Option<string>
+     */
+    public Option $checkoutId;
 
     public string $checkKey;
 
@@ -92,6 +97,7 @@ final class PluginCheckState extends ActorState
 
     public function __construct(private readonly ResultRecipients $recipients)
     {
+        $this->checkoutId = new None();
         $this->runId = new None();
         $this->report = new None();
         $this->reportedRunId = new None();
@@ -105,6 +111,7 @@ final class PluginCheckState extends ActorState
     public function combine(ActorState $incoming): void
     {
         if ($incoming instanceof self) {
+            $this->checkoutId = $incoming->checkoutId;
             $this->grantRevision = $incoming->grantRevision;
             $this->isShared = $this->isShared || $incoming->isShared;
         }
@@ -174,7 +181,7 @@ final class PluginCheckState extends ActorState
     #[ForActor('actorId')]
     public function onPluginCheckEnded(PluginCheckEnded $event): Generator
     {
-        $isCurrent = $this->runId->isSameAs(new Some($event->runId)) && $event->checkoutId === $this->checkoutId
+        $isCurrent = $this->runId->isSameAs(new Some($event->runId)) && $event->checkoutId->isSameAs($this->checkoutId)
             && $event->grantRevision === $this->grantRevision;
 
         if (! $isCurrent) {
@@ -292,10 +299,10 @@ final class PluginCheckState extends ActorState
         $data = ScheduleAdvisoryCheckData::new(
             $runId,
             $this->projectId,
-            $this->checkoutId,
             $this->checkKey,
             $this->grantRevision,
             $scope,
+            $this->checkoutId,
         );
 
         return new ScheduleAdvisoryCheckCommand($this->pluginId, $data);

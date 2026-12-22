@@ -41,7 +41,7 @@ final class ProjectPluginRequest extends RecordRequest
     }
 
     /**
-     * The project the address names with its open checkouts, read once for the visit.
+     * The project the address names with the places it can work in, read once for the visit.
      */
     public function project(): ProjectContract
     {
@@ -83,11 +83,13 @@ final class ProjectPluginRequest extends RecordRequest
     }
 
     /**
-     * The project with its open checkouts; not found when it does not exist.
+     * The project with the places it can work in; not found when it does not exist.
      */
     private function findProject(): ProjectContract
     {
-        $filters = ProjectFilters::all()->only($this->recordId())->withOpenCheckouts();
+        $filters = ProjectFilters::all()->only($this->recordId())
+            ->withOpenCheckouts()
+            ->withConnection();
         $project = $this->makeApi(ProjectsApi::class)->findMany($filters)->first();
 
         return Option::fromValue($project)

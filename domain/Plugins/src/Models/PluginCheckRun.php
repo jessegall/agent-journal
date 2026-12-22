@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
@@ -12,12 +13,14 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
+use Domain\Plugins\Enums\CheckWait;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Events\PluginCheckQueued;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Concerns\Api\PluginCheckRunRelationApi;
+use Domain\Plugins\Models\Concerns\WorksInPlace;
 use Domain\Plugins\Resources\PluginCheckRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -27,15 +30,17 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * A manual check of a plugin on one project's checkout. Each change of state is one conditional update, so a job
+ * A manual check of a plugin in one place of a project. Each change of state is one conditional update, so a job
  * delivered twice or a claim that ran out never gives a run a second outcome.
  */
 #[Table('plugin_check_runs')]
 final class PluginCheckRun extends ChildModel
 {
     use PluginCheckRunRelationApi;
+    use WorksInPlace;
 
     protected $attributes = [
+        'checkout_id' => Option::NONE,
         'state' => CheckRunState::Queued,
         'trigger' => CheckTrigger::Manual,
         'check_key' => '',
@@ -50,6 +55,7 @@ final class PluginCheckRun extends ChildModel
     {
         return [
             'state' => CheckRunState::class,
+            'checkout_id' => ClearableOption::class,
             'grant_revision' => 'integer',
             'claimed_until' => 'immutable_datetime',
             'ended_at' => 'immutable_datetime',
@@ -63,7 +69,7 @@ final class PluginCheckRun extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * A queued run of the choice's release on its project and checkout, under its current grant revision.
+     * A queued run of the choice's release in the place it works in, under its current grant revision.
      */
     public static function queuedFor(ProjectPlugin $choice, string $actorId): self
     {
@@ -128,6 +134,7 @@ final class PluginCheckRun extends ChildModel
                     ->where('claimed_until', '<', $now)))
             ->update([
                 'state' => CheckRunState::Running,
+                'reason' => null,
                 'claim' => $claim,
                 'claimed_until' => $now->addSeconds($seconds),
             ]);
@@ -172,6 +179,16 @@ final class PluginCheckRun extends ChildModel
     public function failWith(string $claim, string $reason): bool
     {
         return $this->endHeld($claim, ['state' => CheckRunState::Failed, 'reason' => $reason]);
+    }
+
+    /**
+     * Says what the queued run waits for.
+     */
+    public function waitFor(CheckWait $wait): void
+    {
+        self::queryUnder(Plugin::query())->whereKey($this->id)
+            ->where('state', CheckRunState::Queued)
+            ->update(['reason' => $wait]);
     }
 
     /**
@@ -254,7 +271,26 @@ final class PluginCheckRun extends ChildModel
         $query->where('project_id', $projectId)->latest('id');
     }
 
+    /**
+     * Keeps the queued runs that wait for the files of a linked folder.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingForFolder(Builder $query): void
+    {
+        $query->where('state', CheckRunState::Queued)->whereNull('checkout_id')->whereNotNull('reason');
+    }
+
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the run is queued and reads the linked folder, whose files have to come from a computer.
+     */
+    public function isWaitingForFolder(): bool
+    {
+        return $this->state->is(CheckRunState::Queued) && $this->checkout_id->isEmpty();
+    }
 
     /**
      * Whether the run failed because its checkout could not be read at all, such as one without Git.

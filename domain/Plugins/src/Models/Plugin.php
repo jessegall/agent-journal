@@ -12,6 +12,7 @@ use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Dto\WorkingPlace;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\PluginStatus;
 use Domain\Plugins\Enums\ProjectPluginState;
@@ -92,23 +93,22 @@ final class Plugin extends RootModel
     }
 
     /**
-     * Switches the plugin on for one project with an approved release of its own, in a checkout of that project; the
-     * grant revision the owner saw must still be the project's.
+     * Switches the plugin on for one project with an approved release of its own, in a place of that project; the grant
+     * revision the owner saw must still be the project's.
      */
     public function switchOnFor(
         PluginRelease $release,
-        string $projectId,
-        string $checkoutId,
+        WorkingPlace $place,
         int $seenRevision,
     ): ProjectPlugin {
         if (! $release->isUsable()) {
             throw PluginRefused::notApproved($release->version);
         }
 
-        $choice = $this->projectPlugins()->where('project_id', $projectId)->lockForUpdate()->first()
-            ?? ProjectPlugin::chosenFor($this, $projectId);
+        $choice = $this->projectPlugins()->where('project_id', $place->projectId)->lockForUpdate()->first()
+            ?? ProjectPlugin::chosenFor($this, $place->projectId);
 
-        $choice->switchOn($release, $checkoutId, $seenRevision);
+        $choice->switchOn($release, $place, $seenRevision);
 
         return $choice;
     }
@@ -166,8 +166,7 @@ final class Plugin extends RootModel
     public function scheduleCheck(ScheduleAdvisoryCheckData $data, Actor $actor): PluginCheckRun
     {
         $choice = $this->projectPlugins()
-            ->where('project_id', $data->projectId)
-            ->where('checkout_id', $data->checkoutId)
+            ->forPlace($data->place())
             ->where('state', ProjectPluginState::On)
             ->where('grant_revision', $data->grantRevision)
             ->with('release')
@@ -181,8 +180,7 @@ final class Plugin extends RootModel
         }
 
         $earlier = $this->checkRuns()
-            ->where('project_id', $data->projectId)
-            ->where('checkout_id', $data->checkoutId)
+            ->forPlace($data->place())
             ->where('check_key', $data->checkKey)
             ->where('actor_id', $actor->actorId())
             ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])

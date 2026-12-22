@@ -6,6 +6,7 @@ namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use Domain\Plugins\Data\ProjectPluginAccessData;
 use Domain\Plugins\Data\ReleaseComparisonData;
 use Domain\Plugins\Data\RestoreProjectPluginData;
@@ -13,12 +14,14 @@ use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginSettingField;
+use Domain\Plugins\Dto\WorkingPlace;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
+use Domain\Plugins\Models\Concerns\WorksInPlace;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Support\PathPattern;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -28,15 +31,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Override;
 
 /**
- * A plugin chosen for one project: the checkout it works in, the release, whether it is on, the revision of its grant
+ * A plugin chosen for one project: the place it works in, the release, whether it is on, the revision of its grant
  * and its settings. Reading the release gives no say over it.
  */
 #[Table('project_plugins')]
 final class ProjectPlugin extends ChildModel
 {
     use ProjectPluginRelationApi;
+    use WorksInPlace;
 
     protected $attributes = [
+        'checkout_id' => Option::NONE,
         'state' => ProjectPluginState::Off,
         'grant_revision' => 0,
         'managers_may_update' => false,
@@ -54,6 +59,7 @@ final class ProjectPlugin extends ChildModel
     {
         return [
             'state' => ProjectPluginState::class,
+            'checkout_id' => ClearableOption::class,
             'grant_revision' => 'integer',
             'settings' => 'array',
             'permissions' => 'array',
@@ -86,14 +92,14 @@ final class ProjectPlugin extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Switches it on with the release in the checkout, a new revision of the grant.
+     * Switches it on with the release in the place, a new revision of the grant.
      */
-    public function switchOn(PluginRelease $release, string $checkoutId, int $seenRevision): void
+    public function switchOn(PluginRelease $release, WorkingPlace $place, int $seenRevision): void
     {
         $this->assertRevision($seenRevision);
 
         $this->release_id = $release->id;
-        $this->checkout_id = $checkoutId;
+        $this->checkout_id = $place->checkoutId;
         $this->permissions = $release->capabilities;
         $this->state = ProjectPluginState::On;
         $this->grant_revision = $seenRevision + 1;

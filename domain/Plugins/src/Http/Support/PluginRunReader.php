@@ -67,7 +67,7 @@ final readonly class PluginRunReader
             'details' => [
                 ...PluginFactData::listOf(__('plugins.facts.snapshot'), Option::fromValue($run->snapshot_digest)),
                 ...PluginFactData::listOf(__('plugins.facts.commit'), Option::fromValue($run->head)),
-                ...PluginFactData::listOf(__('plugins.facts.checkout'), [$run->checkout_id]),
+                ...PluginFactData::listOf(__('plugins.facts.checkout'), $run->checkout_id),
                 ...PluginFactData::listOf(__('plugins.facts.check'), [$run->id]),
             ],
             'actions' => $this->actionsOf($run),
@@ -88,7 +88,7 @@ final readonly class PluginRunReader
         $missed = $coverage->map(self::missedOf(...))->getOrElse([]);
 
         $lines = match ($run->state) {
-            CheckRunState::Queued => [__('plugins.outcomes.starts_soon')],
+            CheckRunState::Queued => [$reason->getOrElse(__('plugins.outcomes.starts_soon'))],
             CheckRunState::Passed => [__('plugins.outcomes.no_findings')],
             CheckRunState::Findings => [trans_choice('plugins.outcomes.in_files', count($files)), ...$missed],
             CheckRunState::Incomplete => [...$reason, ...$missed],
@@ -156,7 +156,7 @@ final readonly class PluginRunReader
     }
 
     /**
-     * Whose checkout it was, with what it is called while it is still open.
+     * Whose checkout it was, with what it is called while it is still open, or that it was the project folder.
      */
     private function checkoutOf(PluginCheckRun $run): string
     {
@@ -164,9 +164,17 @@ final readonly class PluginRunReader
             return __('plugins.checkouts.shared');
         }
 
+        if ($run->checkout_id->isEmpty()) {
+            return __('plugins.checkout.linked_folder');
+        }
+
+        $isChecked = static fn (ProjectCheckoutContract $checkout): bool => $run->checkout_id
+            ->select($checkout->id)
+            ->isDefined();
+
         $open = $this->projects->findMany(ProjectFilters::all()->only($run->project_id)->withOpenCheckouts())
             ->flatMap(static fn (ProjectContract $project): array => $project->openCheckouts())
-            ->first(static fn (ProjectCheckoutContract $checkout): bool => $checkout->id === $run->checkout_id);
+            ->first($isChecked);
 
         return Option::fromValue($open)
             ->map(static fn (ProjectCheckoutContract $checkout): string => __('plugins.checkouts.own_named', [

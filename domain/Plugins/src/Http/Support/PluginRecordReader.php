@@ -78,7 +78,9 @@ final readonly class PluginRecordReader
      */
     private function projectsOf(Plugin $plugin, ReleaseStanding $standing): array
     {
-        $filters = ProjectFilters::all()->limit(self::PROJECTS_LIMIT)->withOpenCheckouts();
+        $filters = ProjectFilters::all()->limit(self::PROJECTS_LIMIT)
+            ->withOpenCheckouts()
+            ->withConnection();
         $projects = $this->projects->findMany($filters);
         $choices = $plugin->projectPlugins->keyBy('project_id');
         $runs = self::lastRunsOf($plugin);

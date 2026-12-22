@@ -50,20 +50,27 @@ trait DrivesEditingAgent
     private string $workingProjectId = '';
 
     /**
-     * The checkout the agent works in now.
+     * The checkout the agent works in now; none in the folder the project is linked to.
+     *
+     * @var Option<string>
      */
-    private string $workingCheckoutId = '';
+    private Option $workingCheckoutId;
 
     /**
-     * Lets the agent work in the project's checkout, its run changing the paths the test records; it can move later.
+     * Lets the agent work in the project's checkout, or in its linked folder without one, its run changing the paths
+     * the test records; it can move later.
+     *
+     * @param  string  $projectId
+     * @param  Option<string>  $checkoutId
      */
-    private function workIn(string $projectId, string $checkoutId): void
+    private function workIn(string $projectId, Option $checkoutId): void
     {
         $this->moveTo($projectId, $checkoutId);
 
         $working = $this->createStub(WorkingProjectReader::class);
         $working->method('projectOf')->willReturnCallback(fn (): Option => new Some($this->workingProjectId));
-        $working->method('checkoutOf')->willReturnCallback(fn (): Option => new Some($this->workingCheckoutId));
+        $working->method('checkoutOf')->willReturnCallback(fn (): Option => $this->workingCheckoutId);
+        $working->method('isInLinkedFolder')->willReturnCallback(fn (): bool => $this->workingCheckoutId->isEmpty());
         $this->app->instance(WorkingProjectReader::class, $working);
 
         $runs = $this->createStub(DriverRunStore::class);
@@ -73,8 +80,11 @@ trait DrivesEditingAgent
 
     /**
      * The agent goes on in another project's checkout.
+     *
+     * @param  string  $projectId
+     * @param  Option<string>  $checkoutId
      */
-    private function moveTo(string $projectId, string $checkoutId): void
+    private function moveTo(string $projectId, Option $checkoutId): void
     {
         $this->workingProjectId = $projectId;
         $this->workingCheckoutId = $checkoutId;

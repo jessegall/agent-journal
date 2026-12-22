@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\Option;
 
 /**
  * Whose checkout a run checked: one only its agent works in, or one the agent shares with its native subagents, of
@@ -18,12 +19,16 @@ enum CheckoutScope: string
     case Shared = 'shared';
 
     /**
-     * How the checkout is named on a result: Shared checkout, or the checkout the run verified.
+     * How the checkout is named on a result: Shared checkout, the checkout the run verified, or the project folder.
+     *
+     * @param  Option<string>  $checkoutId  none for the linked folder
      */
-    public function labelFor(string $checkoutId): string
+    public function labelFor(Option $checkoutId): string
     {
         return match ($this) {
-            self::Own => __('plugins.checkout.own', ['checkout' => $checkoutId]),
+            self::Own => $checkoutId
+                ->map(static fn (string $id): string => __('plugins.checkout.own', ['checkout' => $id]))
+                ->getOrElse(__('plugins.checkout.linked_folder')),
             self::Shared => __('plugins.checkout.shared'),
         };
     }

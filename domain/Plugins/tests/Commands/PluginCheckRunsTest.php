@@ -136,7 +136,9 @@ final class PluginCheckRunsTest extends EngineTestCase
         $release = $this->stageShipped();
 
         $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
-        $this->dispatch(new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, self::CHECKOUT, 0));
+        $this->dispatch(
+            new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, 0, new Some(self::CHECKOUT)),
+        );
 
         return $release->pluginId;
     }

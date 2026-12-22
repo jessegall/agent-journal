@@ -13,7 +13,8 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Sends each run whose worker's claim ran out to the queue again, so a lost worker never leaves a run running.
+ * Sends each run whose worker's claim ran out to the queue again, so a lost worker never leaves a run running, and each
+ * that waits for the files of a linked folder, so it starts once a computer is connected.
  */
 #[RunEvery(1)]
 final class RecoverPluginCheckRuns implements ShouldQueue
@@ -26,7 +27,7 @@ final class RecoverPluginCheckRuns implements ShouldQueue
     private const int RUNS_LIMIT = 50;
 
     /**
-     * Sends the runs whose claim ran out again.
+     * Sends the runs whose claim ran out and those that wait again.
      */
     public function handle(): void
     {
@@ -36,7 +37,12 @@ final class RecoverPluginCheckRuns implements ShouldQueue
             ->limit(self::RUNS_LIMIT)
             ->get();
 
-        foreach ($lost as $run) {
+        $waiting = PluginCheckRun::queryUnder(Plugin::query())->waitingForFolder()
+            ->oldest('updated_at')
+            ->limit(self::RUNS_LIMIT)
+            ->get();
+
+        foreach ([...$lost, ...$waiting] as $run) {
             dispatch(new RunPluginCheck($run->plugin_id, $run->id));
         }
     }
