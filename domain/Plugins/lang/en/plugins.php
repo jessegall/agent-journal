@@ -21,7 +21,7 @@ return [
     'refused.unsafe_path' => 'The package names :path, which leads outside its folder.',
     'refused.already_approved' => 'Release :version is approved already.',
     'refused.digest_changed' => 'Release :version is not the copy you reviewed. Review it again.',
-    'refused.not_owner' => 'Only an owner of the journal approves a plugin or switches it on.',
+    'refused.not_owner' => 'Only an owner of the journal manages plugins and their checks.',
 
     // ----------[ Filters ]----------
 
