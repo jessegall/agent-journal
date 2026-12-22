@@ -21,9 +21,9 @@ final readonly class PluginUpdateAccess
     public function __construct(private ProjectsApi $projects) {}
 
     /**
-     * Refuses an actor who may not read the project's comparisons.
+     * Refuses an actor who may not read the project's comparisons or change its settings.
      */
-    public function assertMayCompare(Actor $actor, ProjectPlugin $choice): void
+    public function assertMayManage(Actor $actor, ProjectPlugin $choice): void
     {
         $mayCompare = User::ownsJournal($actor->actorId()) || $this->isAllowedManager($actor, $choice);
 
@@ -42,7 +42,7 @@ final readonly class PluginUpdateAccess
             return;
         }
 
-        $this->assertMayCompare($actor, $choice);
+        $this->assertMayManage($actor, $choice);
 
         if ($choice->comparisonWith($release)->isGrantExpanded()) {
             throw PluginRefused::grantExpanded();

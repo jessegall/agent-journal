@@ -9,6 +9,7 @@ use App\Models\User;
 use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
 use Domain\Plugins\Mcp\Tools\RestoreProjectPluginTool;
 use Domain\Plugins\Mcp\Tools\UpdateProjectPluginAccessTool;
+use Domain\Plugins\Mcp\Tools\UpdateProjectPluginSettingsTool;
 use Domain\Plugins\Mcp\Tools\UpdateProjectPluginTool;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
@@ -20,6 +21,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(UpdateProjectPluginTool::class)]
 #[Tests(UpdateProjectPluginAccessTool::class)]
 #[Tests(RestoreProjectPluginTool::class)]
+#[Tests(UpdateProjectPluginSettingsTool::class)]
 final class ProjectPluginToolsTest extends EngineTestCase
 {
     use SeedsImportedReleases;
@@ -156,5 +158,33 @@ final class ProjectPluginToolsTest extends EngineTestCase
         $stored = Plugin::query()->findOrFail($choice->pluginId)->projectPlugins()->findOrFail($choice->id);
 
         $this->assertSame($first->id, $stored->release_id);
+    }
+
+    public function test_an_owner_sets_the_settings_and_a_value_the_release_does_not_accept_is_refused(): void
+    {
+        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], [
+            'settings' => ['level' => ['type' => 'choice', 'choices' => ['low', 'high'], 'default' => 'low']],
+        ]);
+        $choice = $this->switchedOn($this->owner, $release, self::PROJECT);
+        $settings = [
+            'plugin' => $choice->pluginId,
+            'projectPlugin' => $choice->id,
+            'eligiblePaths' => ['src/**'],
+            'checkRuns' => 'after_edits',
+            'seenRevision' => $choice->grantRevision,
+        ];
+
+        $tooHigh = [...$settings, 'settings' => ['level' => 'max']];
+        $high = [...$settings, 'settings' => ['level' => 'high']];
+
+        $this->asActor($this->owner, static function () use ($tooHigh, $high): void {
+            JournalServer::tool(UpdateProjectPluginSettingsTool::class, $tooHigh)->assertHasErrors();
+            JournalServer::tool(UpdateProjectPluginSettingsTool::class, $high)->assertHasNoErrors();
+        });
+
+        $stored = Plugin::query()->findOrFail($choice->pluginId)->projectPlugins()->findOrFail($choice->id);
+
+        $this->assertSame(['level' => 'high'], $stored->settings);
+        $this->assertSame(['src/**'], $stored->eligible_paths);
     }
 }

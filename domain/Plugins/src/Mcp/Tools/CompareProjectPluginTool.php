@@ -57,7 +57,7 @@ final class CompareProjectPluginTool extends JournalTool
         PluginUpdateAccess $access,
     ): Response {
         try {
-            $access->assertMayCompare($current->actor(), $choice);
+            $access->assertMayManage($current->actor(), $choice);
         } catch (PluginRefused $refused) {
             return Response::error($refused->getMessage());
         }

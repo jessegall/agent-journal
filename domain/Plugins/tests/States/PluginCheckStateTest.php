@@ -8,8 +8,12 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
+use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
+use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Resources\PluginReleaseResource;
+use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\States\PluginCheckState;
 use Domain\Plugins\States\PluginRootState;
 use Domain\Plugins\Tests\Support\DrivesEditingAgent;
@@ -36,6 +40,8 @@ final class PluginCheckStateTest extends EngineTestCase
 
     private PluginReleaseResource $release;
 
+    private ProjectPluginResource $choice;
+
     /**
      * {@inheritDoc}
      */
@@ -54,9 +60,9 @@ final class PluginCheckStateTest extends EngineTestCase
             'checks' => [['id' => 'style', 'paths' => ['src/**/*.php']]],
         ]);
 
-        $choice = $this->switchedOn($this->owner, $this->release, self::PROJECT);
+        $this->choice = $this->switchedOn($this->owner, $this->release, self::PROJECT);
 
-        $this->workIn(self::PROJECT, $choice->checkoutId);
+        $this->workIn(self::PROJECT, $this->choice->checkoutId);
     }
 
     /**
@@ -157,5 +163,36 @@ final class PluginCheckStateTest extends EngineTestCase
         $this->edit('src/Two.php');
 
         $this->assertSame(HookDecision::Deny, $this->stop()->decision);
+    }
+
+    public function test_the_project_narrows_the_files_that_start_a_check_or_lets_checks_run_by_hand_only(): void
+    {
+        $this->changeSettings(['src/Models/**'], CheckRuns::AfterEdits, $this->choice->grantRevision);
+        $this->edit('src/Http/Page.php');
+
+        $this->assertCount(0, $this->scheduledRuns($this->release->pluginId));
+
+        $this->edit('src/Models/Task.php');
+
+        $this->assertCount(1, $this->scheduledRuns($this->release->pluginId));
+
+        $this->changeSettings([], CheckRuns::Manual, $this->choice->grantRevision + 1);
+        $this->edit('src/Models/Project.php');
+
+        $this->assertCount(1, $this->scheduledRuns($this->release->pluginId));
+    }
+
+    /**
+     * The owner narrows the checks to the patterns and sets when they run, on the revision.
+     *
+     * @param  list<string>  $patterns
+     */
+    private function changeSettings(array $patterns, CheckRuns $runs, int $revision): void
+    {
+        $data = UpdateProjectPluginSettingsData::new([], $patterns, $runs, $revision);
+
+        $this->asActor($this->owner, fn () => $this->dispatch(
+            new UpdateProjectPluginSettingsCommand($this->choice->pluginId, $this->choice->id, $data),
+        ));
     }
 }

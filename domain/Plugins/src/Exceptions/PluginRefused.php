@@ -259,4 +259,12 @@ final class PluginRefused extends DomainRefusal
     {
         return new self('plugin.nothing_to_restore', __('plugins.refused.nothing_to_restore'));
     }
+
+    /**
+     * The refusal for a file pattern that leads outside the project, or too many of them.
+     */
+    public static function invalidPaths(): self
+    {
+        return new self('plugin.invalid_paths', __('plugins.refused.invalid_paths'));
+    }
 }

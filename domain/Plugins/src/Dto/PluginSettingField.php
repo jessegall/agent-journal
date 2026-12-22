@@ -79,7 +79,7 @@ final readonly class PluginSettingField
     /**
      * Whether the value is a short list of file patterns that stay inside the project.
      */
-    private static function isPathList(mixed $value): bool
+    public static function isPathList(mixed $value): bool
     {
         if (! is_array($value) || ! array_is_list($value) || count($value) > self::PATHS_LIMIT) {
             return false;

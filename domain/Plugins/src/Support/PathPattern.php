@@ -21,16 +21,6 @@ final readonly class PathPattern
     }
 
     /**
-     * Whether any of the paths fits the pattern.
-     *
-     * @param  list<string>  $paths
-     */
-    public function matchesAny(array $paths): bool
-    {
-        return array_filter($paths, $this->matches(...)) !== [];
-    }
-
-    /**
      * The regular expression of the pattern.
      */
     private function expression(): string

@@ -8,6 +8,34 @@ return [
     'domain.description' => 'Packages you approve to an exact release, switched on per project.',
     'domain.title' => 'Plugins',
 
+    // ----------[ Panels ]----------
+
+    'panels.coverage.empty' => 'Every promised rule checked every file.',
+    'panels.coverage.title' => 'Coverage',
+    'panels.findings.empty' => 'No findings.',
+    'panels.findings.title' => 'Findings',
+
+    // ----------[ Reasons ]----------
+
+    'reasons.changing' => 'Files changed while they were copied',
+    'reasons.checker-missing' => 'No checker yet',
+    'reasons.enqueue-failed' => 'Could not be queued',
+    'reasons.grant-changed' => 'Access changed meanwhile',
+    'reasons.parser_unavailable' => 'File could not be read',
+    'reasons.unavailable' => 'Checkout not available',
+    'reasons.unsupported-source' => 'Not a Git checkout',
+
+    // ----------[ Rules ]----------
+
+    'rules.bounded-reads' => 'Bounded reads',
+    'rules.first-or-throw' => 'First or throw',
+    'rules.limit-constant-name' => 'Limit constant name',
+    'rules.line-width' => 'Line width',
+    'rules.mixed-condition-checks' => 'Mixed condition checks',
+    'rules.model-casts-below-attributes' => 'Model casts below attributes',
+    'rules.name-says-kind' => 'Name says kind',
+    'rules.work-stack-decision' => 'Work stack decision',
+
     // ----------[ Refused ]----------
 
     'refused.already_approved' => 'Release :version is approved already.',
@@ -22,6 +50,7 @@ return [
     'refused.invalid_check' => 'The manifest declares a check without an id or with a path outside the project.',
     'refused.invalid_list' => 'This list is not a list of plugins.',
     'refused.invalid_manifest' => 'The manifest needs a key and a version.',
+    'refused.invalid_paths' => 'Use at most 50 file patterns inside the project.',
     'refused.invalid_setting' => 'The manifest declares the setting :key in a way the journal does not know.',
     'refused.missing_file' => 'The package names :path, but holds no such file.',
     'refused.not_approved' => 'Release :version is not approved yet.',
@@ -99,4 +128,12 @@ return [
     'mcp.tools.update_access.plugin.description' => 'The id of the plugin.',
     'mcp.tools.update_access.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.update_access.seen_revision.description' => 'The revision of the project\'s access you saw.',
+    'mcp.tools.update_settings.check_runs.description' => 'When the checks run.',
+    'mcp.tools.update_settings.description' => 'Sets a project\'s plugin settings: its values, the files its checks '
+        .'read and when they run.',
+    'mcp.tools.update_settings.eligible_paths.description' => 'File patterns the checks are narrowed to.',
+    'mcp.tools.update_settings.plugin.description' => 'The id of the plugin.',
+    'mcp.tools.update_settings.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
+    'mcp.tools.update_settings.seen_revision.description' => 'The revision of the project\'s access you saw.',
+    'mcp.tools.update_settings.settings.description' => 'The value of each setting the release declares, by its key.',
 ];

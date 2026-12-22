@@ -10,13 +10,17 @@ use Domain\Plugins\Data\ProjectPluginAccessData;
 use Domain\Plugins\Data\ReleaseComparisonData;
 use Domain\Plugins\Data\RestoreProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
+use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Dto\PluginSettingField;
+use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
 use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Plugins\Support\PathPattern;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Override;
@@ -36,6 +40,8 @@ final class ProjectPlugin extends ChildModel
         'managers_may_update' => false,
         'previous_settings' => '{}',
         'previous_permissions' => '[]',
+        'eligible_paths' => '[]',
+        'check_runs' => CheckRuns::AfterEdits,
     ];
 
     /**
@@ -53,6 +59,8 @@ final class ProjectPlugin extends ChildModel
             'previous_release_id' => ClearableOption::class,
             'previous_settings' => 'array',
             'previous_permissions' => 'array',
+            'eligible_paths' => 'array',
+            'check_runs' => CheckRuns::class,
         ];
     }
 
@@ -182,6 +190,35 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
+     * Sets the values of the settings the release declares, the file patterns the checks are narrowed to and when they
+     * run, a new revision of the grant; refused for a value the release does not declare or accept, or a pattern that
+     * leads outside the project. A pattern only ever narrows what the release's checks read.
+     */
+    public function changeSettings(UpdateProjectPluginSettingsData $data): void
+    {
+        $this->assertRevision($data->seenRevision);
+
+        $misfits = PluginManifest::of($this->release->manifest)->misfitsOf($data->settings);
+
+        if ($misfits !== []) {
+            throw PluginRefused::incompatible($misfits);
+        }
+
+        if (! PluginSettingField::isPathList($data->eligiblePaths)) {
+            throw PluginRefused::invalidPaths();
+        }
+
+        $this->settings = $data->settings;
+        $this->eligible_paths = $data->eligiblePaths;
+        $this->check_runs = $data->checkRuns;
+        $this->grant_revision = $data->seenRevision + 1;
+
+        $this->save();
+
+        $this->raiseUpdated();
+    }
+
+    /**
      * Sets whether the project's owner may apply a reviewed update within the permissions it holds, a new revision of
      * the grant.
      */
@@ -226,6 +263,22 @@ final class ProjectPlugin extends ChildModel
     public function previousRelease(): BelongsTo
     {
         return $this->belongsTo(PluginRelease::class, 'previous_release_id');
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether a check of the release reads the path in this project: its pattern fits, and so does one of the patterns
+     * the project narrowed it to, when it set any.
+     *
+     * @param  list<string>  $patterns  the patterns of the check
+     */
+    public function isEligible(array $patterns, string $path): bool
+    {
+        $fitsCheck = self::fitsAny($patterns, $path);
+        $fitsProject = $this->eligible_paths === [] || self::fitsAny($this->eligible_paths, $path);
+
+        return $fitsCheck && $fitsProject;
     }
 
     // ----------[ Getters ]----------
@@ -279,5 +332,21 @@ final class ProjectPlugin extends ChildModel
         $this->raise(
             new ProjectPluginUpdated($this->plugin_id, $this->project_id, $this->release_id, $this->grant_revision),
         );
+    }
+
+    /**
+     * Whether the path fits one of the patterns.
+     *
+     * @param  list<string>  $patterns
+     */
+    private static function fitsAny(array $patterns, string $path): bool
+    {
+        foreach ($patterns as $pattern) {
+            if (new PathPattern($pattern)->matches($path)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

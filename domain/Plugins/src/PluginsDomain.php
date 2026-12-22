@@ -22,6 +22,7 @@ use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
 use Domain\Plugins\Commands\UpdateProjectPluginAccess\UpdateProjectPluginAccessCommand;
+use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
@@ -36,6 +37,7 @@ use Domain\Plugins\Mcp\Tools\RestoreProjectPluginTool;
 use Domain\Plugins\Mcp\Tools\StagePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\StartPluginCheckTool;
 use Domain\Plugins\Mcp\Tools\UpdateProjectPluginAccessTool;
+use Domain\Plugins\Mcp\Tools\UpdateProjectPluginSettingsTool;
 use Domain\Plugins\Mcp\Tools\UpdateProjectPluginTool;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -72,6 +74,7 @@ use Override;
         UpdateProjectPluginAccessCommand::class,
         RestoreProjectPluginCommand::class,
         ScheduleAdvisoryCheckCommand::class,
+        UpdateProjectPluginSettingsCommand::class,
     ],
     extensions: [PluginSkillSource::class, RecoverPluginCheckRuns::class],
     states: [PluginRootState::class, PluginCheckState::class],
@@ -87,6 +90,7 @@ use Override;
         UpdateProjectPluginTool::class,
         UpdateProjectPluginAccessTool::class,
         RestoreProjectPluginTool::class,
+        UpdateProjectPluginSettingsTool::class,
     ],
 )]
 final readonly class PluginsDomain implements Domain

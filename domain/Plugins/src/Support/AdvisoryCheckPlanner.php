@@ -9,6 +9,7 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Domain\Plugins\Dto\PlannedCheck;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -17,8 +18,8 @@ use Illuminate\Support\Str;
 
 /**
  * Maps the files an agent's run changed to the checks they make due: those of each plugin on for the project and the
- * checkout the agent works in now whose file patterns fit a changed path. It only reads records: nothing is copied or
- * run here.
+ * checkout the agent works in now, set to check after edits, that read a changed path. It only reads records: nothing
+ * is copied or run here.
  */
 final readonly class AdvisoryCheckPlanner
 {
@@ -73,6 +74,7 @@ final readonly class AdvisoryCheckPlanner
             ->where('project_id', $projectId)
             ->where('checkout_id', $checkoutId)
             ->where('state', ProjectPluginState::On)
+            ->where('check_runs', CheckRuns::AfterEdits)
             ->with('release')
             ->get();
 
@@ -100,7 +102,7 @@ final readonly class AdvisoryCheckPlanner
         $planned = [];
 
         foreach (PluginManifest::of($choice->release->manifest)->checks as $checkKey => $patterns) {
-            if (self::fitsAny($patterns, $paths)) {
+            if (self::isAnyEligible($choice, $patterns, $paths)) {
                 $planned[] = new PlannedCheck(
                     $choice->plugin_id,
                     $choice->project_id,
@@ -115,15 +117,15 @@ final readonly class AdvisoryCheckPlanner
     }
 
     /**
-     * Whether one of the paths fits one of the patterns.
+     * Whether the check reads one of the paths in the choice's project.
      *
      * @param  list<string>  $patterns
      * @param  list<string>  $paths
      */
-    private static function fitsAny(array $patterns, array $paths): bool
+    private static function isAnyEligible(ProjectPlugin $choice, array $patterns, array $paths): bool
     {
-        foreach ($patterns as $pattern) {
-            if (new PathPattern($pattern)->matchesAny($paths)) {
+        foreach ($paths as $path) {
+            if ($choice->isEligible($patterns, $path)) {
                 return true;
             }
         }
