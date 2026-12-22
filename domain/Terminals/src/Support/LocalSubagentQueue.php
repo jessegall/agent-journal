@@ -10,6 +10,7 @@ use App\Engine\Files\JournalFilesystem;
 use Closure;
 use Domain\Terminals\Data\TerminalSubagentStartData;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 
 /**
@@ -38,6 +39,16 @@ final readonly class LocalSubagentQueue
      */
     private const int LOCK_SECONDS_LIMIT = 5;
 
+    /**
+     * How long a subagent given to the terminal waits for the terminal to say it started it before it goes again.
+     */
+    private const int LENT_SECONDS_LIMIT = 30;
+
+    /**
+     * The most times one subagent goes to the terminal.
+     */
+    private const int SENDS_LIMIT = 3;
+
     public function __construct(
         private CacheManager $cache,
         private JournalFilesystem $files,
@@ -53,17 +64,12 @@ final readonly class LocalSubagentQueue
             $this->cache->put($key, [...$this->cache->get($key, []), $subagent->toArray()], self::KEPT_SECONDS_LIMIT);
         });
 
-        $this->processes->addStart($parentActorId, TerminalProcessStartData::from([
-            'process' => (string) Str::ulid(),
-            'command' => $this->files->get(base_path(self::COMMAND_PATH)),
-            'key' => Str::random(self::KEY_LENGTH),
-        ]));
+        $this->tellTerminal($parentActorId);
     }
 
     /**
-     * Takes the subagents that wait for the parent's terminal, each given once.
+     * Gives the subagents that wait for the parent's terminal, each lent until the terminal says it started it.
      *
-     * @param  string  $parentActorId
      * @return list<TerminalSubagentStartData>
      */
     public function take(string $parentActorId): array
@@ -72,9 +78,81 @@ final readonly class LocalSubagentQueue
 
         $this->locked($parentActorId, function (string $key) use (&$waiting): void {
             $waiting = $this->cache->pull($key, []);
+            $lent = $this->cache->get("{$key}:lent", []);
+
+            foreach ($waiting as $values) {
+                $lent[$values['session']] = [
+                    'at' => Date::now()->getTimestamp(),
+                    'times' => ($lent[$values['session']]['times'] ?? 0) + 1,
+                    'values' => $values,
+                ];
+            }
+
+            $this->cache->put("{$key}:lent", $lent, self::KEPT_SECONDS_LIMIT);
         });
 
         return array_map(TerminalSubagentStartData::from(...), $waiting);
+    }
+
+    /**
+     * Lets go of the subagents the terminal says it started.
+     *
+     * @param  list<string>  $sessions
+     */
+    public function acknowledge(string $parentActorId, array $sessions): void
+    {
+        $this->locked($parentActorId, function (string $key) use ($sessions): void {
+            $lent = array_diff_key($this->cache->get("{$key}:lent", []), array_flip($sessions));
+
+            $this->cache->put("{$key}:lent", $lent, self::KEPT_SECONDS_LIMIT);
+        });
+    }
+
+    /**
+     * Has the terminal start again the subagents whose answer was lost, each at most three times in all, and gives those
+     * it gave up on.
+     *
+     * @return list<TerminalSubagentStartData>
+     */
+    public function sendAgainWhenLost(string $parentActorId): array
+    {
+        $again = [];
+        $givenUp = [];
+
+        $this->locked($parentActorId, function (string $key) use (&$again, &$givenUp): void {
+            $lent = $this->cache->get("{$key}:lent", []);
+            $before = Date::now()->getTimestamp() - self::LENT_SECONDS_LIMIT;
+            $lost = array_filter($lent, static fn (array $given): bool => $given['at'] <= $before);
+            $again = array_values(array_filter($lost, static fn (array $given): bool => $given['times'] < self::SENDS_LIMIT));
+            $givenUp = array_values(array_filter($lost, static fn (array $given): bool => $given['times'] >= self::SENDS_LIMIT));
+
+            $kept = array_diff_key($lent, array_flip(array_column(array_column($givenUp, 'values'), 'session')));
+
+            foreach ($again as $given) {
+                $kept[$given['values']['session']]['at'] = Date::now()->getTimestamp();
+            }
+
+            $this->cache->put("{$key}:lent", $kept, self::KEPT_SECONDS_LIMIT);
+            $this->cache->put($key, [...$this->cache->get($key, []), ...array_column($again, 'values')], self::KEPT_SECONDS_LIMIT);
+        });
+
+        if ($again !== []) {
+            $this->tellTerminal($parentActorId);
+        }
+
+        return array_map(TerminalSubagentStartData::from(...), array_column($givenUp, 'values'));
+    }
+
+    /**
+     * Has the parent's terminal run the command that takes its waiting subagents.
+     */
+    private function tellTerminal(string $parentActorId): void
+    {
+        $this->processes->addStart($parentActorId, TerminalProcessStartData::from([
+            'process' => (string) Str::ulid(),
+            'command' => $this->files->get(base_path(self::COMMAND_PATH)),
+            'key' => Str::random(self::KEY_LENGTH),
+        ]));
     }
 
     /**

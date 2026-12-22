@@ -1,13 +1,25 @@
 # Runs the driver of a subagent on the user's machine without a window: one turn for each line the waiter beside it hands
 # over, as it hands a line to a terminal's display, all on one session.
 
-# Starts every subagent that waits for this terminal's agent, each apart from this command, so it stays when this ends.
+# Starts every subagent that waits for this terminal's agent, each apart from this command, so it stays when this ends,
+# and tells the journal which it started. The journal gives one again when that word is lost; it starts once.
 start_waiting_subagents() {
-    local driver values
+    local driver values session started
     driver=$(print_parent_of "$(print_parent_of "$PPID")")
+    started="$JOURNAL_SERVER_FOLDER/subagents-started"
+    mkdir -p "$started"
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" |
         curl -q --config - --silent --fail --max-time 30 --request POST "$1/hooks/journal/terminal-subagents" |
-        jq -c '.subagents[]' | while read -r values; do start_apart "$driver" "$values"; done
+        jq -c '.subagents[]' | while read -r values; do
+            session=$(printf '%s' "$values" | jq -r '.session')
+            [ -e "$started/$session" ] || { : > "$started/$session" && start_apart "$driver" "$values"; }
+            printf '%s\n' "$session"
+        done | paste -sd, - | {
+            read -r sessions || return 0
+            printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" |
+                curl -q --config - --silent --max-time 30 --request POST --data-urlencode "started=$sessions" \
+                    "$1/hooks/journal/terminal-subagents" > /dev/null
+        }
 }
 
 print_parent_of() {

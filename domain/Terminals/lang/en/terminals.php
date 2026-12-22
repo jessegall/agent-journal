@@ -165,6 +165,7 @@ return [
     // ----------[ Subagent ]----------
 
     'subagent.stopped' => 'I had to stop: :reason',
+    'subagent.never_started' => 'the terminal of its parent never said it started it, after three tries.',
     'subagent.terminal_too_old' => 'the journal command on this computer is older than the journal. Run journal in a new terminal and choose Update.',
 
     // ----------[ Terminal Texts ]----------

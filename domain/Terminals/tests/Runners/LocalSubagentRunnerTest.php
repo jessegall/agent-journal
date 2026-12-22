@@ -139,6 +139,47 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertExactJson(['subagents' => []]);
     }
 
+    public function test_a_subagent_whose_answer_was_lost_is_given_again_until_the_terminal_says_it_started_it(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $child = Agent::query()->findOrFail($receipt->agentId);
+        $session = strtolower(TerminalChat::query()->forAgent($child->actor_id)->sole()->driver_run_id);
+
+        $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertOk();
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonPath('subagents.0.session', $session);
+
+        $this->travel(31)->seconds();
+
+        $starts = $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertOk()->json('starts');
+        $this->assertStringContainsString('launcher.sh" subagents', end($starts)['command']);
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonPath('subagents.0.session', $session);
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'), ['started' => $session])->assertOk();
+
+        $this->travel(31)->seconds();
+
+        $this->withToken('a-terminal-token')->post(route('terminals.processes'));
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertExactJson(['subagents' => []]);
+    }
+
+    public function test_a_subagent_the_terminal_never_says_it_started_is_ended_after_three_tries(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+
+        foreach (range(1, 3) as $send) {
+            $this->withToken('a-terminal-token')->post(route('terminals.processes'));
+            $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonCount(1, 'subagents');
+            $this->travel(31)->seconds();
+        }
+
+        $this->withToken('a-terminal-token')->post(route('terminals.processes'));
+
+        $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+
+        $this->assertStringContainsString('three tries', $this->bodiesWrittenBy($receipt->inboxId, $child)[0]);
+    }
+
     public function test_a_terminal_that_cannot_start_a_subagent_says_so_to_the_parent(): void
     {
         $parent = $this->startedParent();

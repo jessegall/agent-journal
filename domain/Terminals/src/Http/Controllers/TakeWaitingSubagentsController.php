@@ -20,7 +20,15 @@ final readonly class TakeWaitingSubagentsController
      */
     public function __invoke(Request $request): JsonResponse
     {
-        $waiting = $this->subagents->take(ActAsDriverRun::runOf($request)->actor_id);
+        $parentActorId = ActAsDriverRun::runOf($request)->actor_id;
+
+        if ($request->filled('started')) {
+            $this->subagents->acknowledge($parentActorId, explode(',', $request->string('started')->value()));
+
+            return new JsonResponse(['subagents' => []]);
+        }
+
+        $waiting = $this->subagents->take($parentActorId);
 
         if (! $request->boolean('unable')) {
             return new JsonResponse(['subagents' => $waiting]);
@@ -29,6 +37,8 @@ final readonly class TakeWaitingSubagentsController
         foreach ($waiting as $subagent) {
             $this->runs->end($subagent->token, __('terminals.subagent.terminal_too_old'));
         }
+
+        $this->subagents->acknowledge($parentActorId, array_map(static fn ($subagent): string => $subagent->session, $waiting));
 
         return new JsonResponse(['subagents' => []]);
     }
