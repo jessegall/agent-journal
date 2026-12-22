@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Events;
 
+use App\Engine\Bus\Contracts\ChoosesItsGroups;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\Data\NativeSubagentMessageData;
@@ -19,7 +20,7 @@ use App\Engine\States\Enums\HookType;
  * shell command when the tool is the shell, the folder the run works in, the id the journal saved the call under and
  * what it decided.
  */
-final readonly class HookCalled implements DriverRunEvent
+final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, DriverRunShownEvent
 {
     /**
      * @param  string  $runId
@@ -72,7 +73,16 @@ final readonly class HookCalled implements DriverRunEvent
         public Option $subagentMessage = new None(),
         public bool $isMovedToBackground = false,
         public array $backgroundEnds = [],
+        public bool $changesWhatShows = false,
     ) {}
+
+    /**
+     * Joins the group of changes that show of the agent only when the call changes what shows; every other group always.
+     */
+    public function isInGroup(string $group): bool
+    {
+        return $group !== DriverRunShownEvent::class || $this->changesWhatShows;
+    }
 
     /**
      * Whether the agent requests to use a tool with this call.

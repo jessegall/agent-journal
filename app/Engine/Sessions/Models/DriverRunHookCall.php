@@ -18,7 +18,6 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCallData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
-use App\Engine\Sessions\Events\DriverRunShownChanged;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunHookCallRelationApi;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
@@ -141,11 +140,8 @@ final class DriverRunHookCall extends ChildModel
             subagentMessage: $run->subagentMessageOf($call->payload),
             isMovedToBackground: $call->isMovedToBackground(),
             backgroundEnds: $call->backgroundEnds(),
+            changesWhatShows: self::changesWhatShows($call),
         ));
-
-        if (self::changesWhatShows($call)) {
-            $hookCall->raise(new DriverRunShownChanged($run->id, $run->actor_id, $run->subject));
-        }
 
         return $hookCall;
     }

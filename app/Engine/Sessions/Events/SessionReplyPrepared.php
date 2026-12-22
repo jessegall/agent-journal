@@ -12,7 +12,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
  * the text of the reply stays with the request that sent it.
  */
 #[DisplayOnly]
-final readonly class SessionReplyPrepared implements DriverRunShownEvent
+final readonly class SessionReplyPrepared implements DriverRunEvent
 {
     public function __construct(public RunOrigin $origin, public string $hookId) {}
 }

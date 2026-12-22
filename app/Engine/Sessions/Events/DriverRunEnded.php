@@ -7,7 +7,8 @@ namespace App\Engine\Sessions\Events;
 /**
  * A driver run's turn ended: its token no longer works, and its hook calls stay.
  */
-final readonly class DriverRunEnded implements DriverRunShownEvent
+
+final readonly class DriverRunEnded implements DriverRunEvent, DriverRunShownEvent
 {
     public function __construct(
         public string $runId,

@@ -7,7 +7,9 @@ namespace Domain\Core\Inboxes\Events;
 /**
  * A message was removed.
  */
-final readonly class MessageDeleted implements MessageContentEvent
+use Domain\Core\Inboxes\Contracts\MessageContentEvent;
+
+final readonly class MessageDeleted implements MessageContentEvent, MessageEvent
 {
     public function __construct(
         public string $inboxId,

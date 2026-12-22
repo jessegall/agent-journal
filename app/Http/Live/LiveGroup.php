@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Live;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\ChoosesItsGroups;
 use App\Engine\Reflection\Reflector;
 
 /**
@@ -38,8 +39,9 @@ final readonly class LiveGroup
 
         foreach (Reflector::of($event)->interfaces() as $interface) {
             $isGroup = $interface->implements(BusMessage::class) && $interface->name() !== BusMessage::class;
+            $isLeftOut = $event instanceof ChoosesItsGroups && ! $event->isInGroup($interface->name());
 
-            if ($isGroup) {
+            if ($isGroup && ! $isLeftOut) {
                 $names[] = self::nameOf($interface->name());
             }
         }

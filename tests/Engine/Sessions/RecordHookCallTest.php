@@ -22,12 +22,14 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunEnded;
-use App\Engine\Sessions\Events\DriverRunShownChanged;
+use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Shell\Models\Process;
+use App\Http\Live\LiveGroup;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -58,7 +60,11 @@ final class RecordHookCallTest extends EngineTestCase
         $this->record($runId, 'UserPromptSubmit');
         $this->record($runId, 'Stop');
 
-        $this->assertRaisedTimes(DriverRunShownChanged::class, 2);
+        $this->assertRaised(
+            HookCalled::class,
+            static fn (HookCalled $called): bool => $called->isStop()
+                && in_array(LiveGroup::nameOf(DriverRunShownEvent::class), LiveGroup::namesOf($called), true),
+        );
     }
 
     public function test_a_plain_tool_use_does_not_change_what_shows_of_the_agent(): void
@@ -78,8 +84,12 @@ final class RecordHookCallTest extends EngineTestCase
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 
-        $this->assertRaisedTimes(HookCalled::class, 1);
-        $this->assertNotRaised(DriverRunShownChanged::class);
+        $this->assertRaised(
+            HookCalled::class,
+            static fn (HookCalled $called): bool => ! $called->changesWhatShows
+                && ! in_array(LiveGroup::nameOf(DriverRunShownEvent::class), LiveGroup::namesOf($called), true)
+                && in_array(LiveGroup::nameOf(DriverRunEvent::class), LiveGroup::namesOf($called), true),
+        );
     }
 
     public function test_the_event_of_a_call_that_may_hold_a_key_carries_nothing_of_it(): void
