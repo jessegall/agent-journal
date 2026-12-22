@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import Popover from "@components/menu/Popover.vue";
-import { isAsked } from "@shared/askedActions";
+import { askedAdditions, isAsked } from "@shared/askedActions";
 import { useHostedActions } from "@shared/usePageActions";
 import { translate } from "@shared/translate";
 import ChatPin from "./ChatPin.vue";
@@ -52,6 +52,9 @@ const { choose } = useHostedActions();
 // ----------[ Computed ]----------
 
 const openPins = computed(() => props.pins.filter((pin) => !isAsked(pin.close)));
+
+/** The pins on their way: shown at once, as the server has not made them yet. */
+const pendingPins = computed(() => askedAdditions(`pins:${props.chatKey}`));
 const shownPins = computed(() => openPins.value.slice(0, capacityFor(openPins.value.length)));
 const hiddenCount = computed(() => openPins.value.length - shownPins.value.length);
 const hasNumber = computed(() => hiddenCount.value > 0 || isListOpen.value);
@@ -149,7 +152,7 @@ function settleAfterClose(position: number): void {
 
 <template>
     <div ref="band" class="flex-none">
-        <template v-if="openPins.length > 0">
+        <template v-if="openPins.length > 0 || pendingPins.length > 0">
             <section
                 class="flex h-7 border-b border-line bg-bg-2 text-small text-text pointer-coarse:h-9"
                 :class="{ 'pointer-events-none': isResting }"
@@ -158,6 +161,16 @@ function settleAfterClose(position: number): void {
             >
                 <template v-for="(pin, position) in shownPins" :key="pin.key">
                     <ChatPin :pin="pin" :has-arrived="arrivedKeys.includes(pin.key)" @close="close(pin, position)" />
+                </template>
+                <template v-for="pending in pendingPins" :key="pending.text">
+                    <span
+                        class="flex min-w-0 max-w-60 items-center gap-1.5 border-r border-line px-3 text-text-3"
+                        aria-busy="true"
+                        data-pin-pending
+                    >
+                        <Icon name="pin" :size="12" class="flex-none" />
+                        <span class="truncate">{{ pending.text }}</span>
+                    </span>
                 </template>
                 <template v-if="hasNumber">
                     <Popover

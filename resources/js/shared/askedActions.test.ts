@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, it } from "vitest";
 import type { PageActionData } from "@/generated/types/core";
-import { chosenAmong, isAsked, isBeingDeleted, rememberAsked } from "./askedActions";
+import { askedAdditions, chosenAmong, isAsked, isBeingDeleted, rememberAsked } from "./askedActions";
 
 function actionTo(href: string): PageActionData {
     return { label: "Go", href, method: "post", only: [], confirm: null, dialog: null } as unknown as PageActionData;
@@ -52,4 +52,16 @@ it("keeps a record whose other action is on its way", () => {
     expect(isBeingDeleted("01ABC")).toBe(false);
 
     onFinish?.({} as never);
+});
+
+it("shows what an action adds to a list while it is on its way, and no more once answered", () => {
+    const pin = { ...actionTo("/commands/pin/chat-1"), adds: { list: "pins:chat-1", text: "Ship it" } };
+    const { onFinish } = rememberAsked(pin);
+
+    expect(askedAdditions("pins:chat-1")).toEqual([{ list: "pins:chat-1", text: "Ship it" }]);
+    expect(askedAdditions("pins:chat-2")).toEqual([]);
+
+    onFinish?.({} as never);
+
+    expect(askedAdditions("pins:chat-1")).toEqual([]);
 });

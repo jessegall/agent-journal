@@ -37,6 +37,7 @@ function action(label: string): DockItemData["pin"] {
         isDownload: false,
         isDangerous: false,
         disabledReason: null,
+        adds: null,
         key: label.toLowerCase(),
     };
 }

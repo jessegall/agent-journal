@@ -32,6 +32,7 @@ function actionOf(dialog: PageActionData["dialog"]): PageActionData {
         isDownload: false,
         isDangerous: true,
         disabledReason: null,
+        adds: null,
         key: null,
     } as PageActionData;
 }

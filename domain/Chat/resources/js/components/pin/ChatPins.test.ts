@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import type { ChatPinData } from "@generated/types/chat";
 import { hosted } from "@shared/testing/pageActionHost";
+import { rememberAsked } from "@shared/askedActions";
+import type { PageActionData } from "@/generated/types/core";
 
 const visit = vi.fn();
 
@@ -41,6 +43,7 @@ function pin(key: string, given: Partial<ChatPinData> = {}): ChatPinData {
             isDownload: false,
             isDangerous: false,
             disabledReason: null,
+            adds: null,
             key: `close-${key}`,
         },
         ...given,
@@ -70,6 +73,26 @@ describe("the pins at the top of a chat", () => {
         vi.restoreAllMocks();
         vi.useRealTimers();
         visit.mockReset();
+    });
+
+    it("shows a pin that is asked for at once, before the server made it", async () => {
+        const pin = {
+            label: "Pin at the top",
+            href: "/commands/pin/chat-1",
+            method: "post",
+            adds: { list: "pins:chat-1", text: "Ship it" },
+        } as unknown as PageActionData;
+        const { onFinish } = rememberAsked(pin);
+        const view = show([]);
+        await nextTick();
+
+        expect(view.get("[data-pin-pending]").text()).toBe("Ship it");
+
+        onFinish?.({} as never);
+        await nextTick();
+
+        expect(view.find("[data-pin-pending]").exists()).toBe(false);
+        view.unmount();
     });
 
     it("shows what fits, and the rest behind a number that opens the list of all of them", async () => {

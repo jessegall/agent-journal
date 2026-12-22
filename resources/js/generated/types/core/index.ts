@@ -57,6 +57,10 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly name: string | null,
 };
+export type AddedItemData = {
+readonly list: string,
+readonly text: string,
+};
 export type AgentActivity = {
 readonly isTurnFree: boolean,
 readonly hasOpenRun: boolean,
@@ -1540,6 +1544,7 @@ readonly isDangerous: boolean,
 readonly disabledReason: string | null,
 readonly confirmLine?: string,
 readonly method: PageActionMethod,
+readonly adds: AddedItemData | null,
 };
 export type PageActionMethod = 'get' | 'post';
 export type PageActionSetData = {

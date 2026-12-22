@@ -98,6 +98,7 @@ describe("ListPageLayout", () => {
                             isDownload: false,
                             isDangerous: false,
                             disabledReason: null,
+                            adds: null,
                             key: null,
                         },
                     ],
@@ -109,6 +110,7 @@ describe("ListPageLayout", () => {
                     isDownload: false,
                     isDangerous: false,
                     disabledReason: null,
+                    adds: null,
                     key: null,
                 },
                 secondary: [],
@@ -129,6 +131,7 @@ describe("ListPageLayout", () => {
                             isDownload: false,
                             isDangerous: false,
                             disabledReason: null,
+                            adds: null,
                             key: null,
                         },
                     ],
@@ -169,6 +172,7 @@ describe("ListPageLayout", () => {
             isDownload: false,
             isDangerous: false,
             disabledReason: null,
+            adds: null,
             key: null,
         };
         const primary = {
@@ -185,6 +189,7 @@ describe("ListPageLayout", () => {
             isDownload: false,
             isDangerous: false,
             disabledReason: null,
+            adds: null,
             key: null,
         };
         const actions = { primary, secondary: [] };
@@ -287,6 +292,7 @@ describe("ListPageLayout", () => {
             isDownload: false,
             isDangerous: false,
             disabledReason: null,
+            adds: null,
             key: null,
         };
         const actions = { primary, secondary: [] };
@@ -344,6 +350,7 @@ describe("ListPageLayout", () => {
             isDownload: false,
             isDangerous: false,
             disabledReason: null,
+            adds: null,
             key: null,
         };
         const form: CreationFormData = {

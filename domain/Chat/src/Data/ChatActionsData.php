@@ -49,10 +49,20 @@ final class ChatActionsData extends RecordActionsData
      */
     public static function pinOf(string $inboxId, string $destination, string $text): PageActionData
     {
+        $words = Str::limit($text, CreateChatPinData::TEXT_LIMIT - 1, '…');
+
         return PageActionData::ofCommand(__('chat.pin.pin_label'), CreateChatPinCommand::class, $inboxId, [
             'destination' => $destination,
-            'text' => Str::limit($text, CreateChatPinData::TEXT_LIMIT - 1, '…'),
-        ])->withIcon(Icon::Pin);
+            'text' => $words,
+        ])->withIcon(Icon::Pin)->adding(self::pinsListOf($inboxId), $words);
+    }
+
+    /**
+     * The key of the list of pins of the chat, where a pin that is asked shows at once.
+     */
+    public static function pinsListOf(string $inboxId): string
+    {
+        return "pins:{$inboxId}";
     }
 
     /**

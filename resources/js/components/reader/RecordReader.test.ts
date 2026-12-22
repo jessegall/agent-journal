@@ -89,6 +89,7 @@ describe("RecordReader", () => {
             isDownload: false,
             isDangerous: false,
             disabledReason: null,
+            adds: null,
             key: null,
         };
         const startAction: PageMenuActionData = { type: "page", page: start };
@@ -121,6 +122,7 @@ describe("RecordReader", () => {
                                         action: startAction,
                                         items: [],
                                         disabledReason: null,
+                                        adds: null,
                                         dangerous: false,
                                         shortcut: null,
                                     },
@@ -158,6 +160,7 @@ describe("RecordReader", () => {
                 isDownload: false,
                 isDangerous,
                 disabledReason: null,
+                adds: null,
                 key: null,
             },
         });
@@ -168,6 +171,7 @@ describe("RecordReader", () => {
             action,
             items: [],
             disabledReason: null,
+            adds: null,
             dangerous: action.page.isDangerous,
             shortcut: null,
         });

@@ -7,6 +7,7 @@ namespace App\Http\Data;
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
@@ -52,6 +53,7 @@ final class PageActionData extends JournalData
      * @param  Option<string>  $disabledReason
      * @param  string|Optional  $confirmLine
      * @param  PageActionMethod  $method
+     * @param  Option<AddedItemData>  $adds  what the action adds to a list of the page, shown there while it is asked
      */
     public function __construct(
         public readonly string $label,
@@ -69,6 +71,7 @@ final class PageActionData extends JournalData
         public readonly Option $disabledReason,
         public readonly string|Optional $confirmLine,
         public readonly PageActionMethod $method = PageActionMethod::Get,
+        public readonly Option $adds = new None(),
     ) {}
 
     /**
@@ -231,5 +234,13 @@ final class PageActionData extends JournalData
     public function withIcon(Icon $icon): self
     {
         return clone ($this, ['icon' => new Some($icon)]);
+    }
+
+    /**
+     * The action, adding an item with the words to the list of the page with the key, shown there while it is asked.
+     */
+    public function adding(string $list, string $text): self
+    {
+        return clone ($this, ['adds' => new Some(AddedItemData::from(['list' => $list, 'text' => $text]))]);
     }
 }

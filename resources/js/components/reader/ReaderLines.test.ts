@@ -27,6 +27,7 @@ const review: PageActionData = {
     isDownload: false,
     isDangerous: false,
     disabledReason: null,
+    adds: null,
     key: "changes",
 };
 

@@ -29,6 +29,7 @@ const pin: PageActionData = {
     isDownload: false,
     isDangerous: false,
     disabledReason: null,
+    adds: null,
     key: "pin",
 };
 

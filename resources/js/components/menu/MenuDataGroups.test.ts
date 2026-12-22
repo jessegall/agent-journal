@@ -33,6 +33,7 @@ function pageAction(label: string, given: Partial<PageActionData> = {}): PageAct
         isDownload: false,
         isDangerous: false,
         disabledReason: null,
+        adds: null,
         key: label.toLowerCase(),
         ...given,
     };
@@ -133,6 +134,7 @@ describe("MenuDataGroups", () => {
             action: null,
             items: [item("Thumbs", {}, {}), item("Heart", {}, {})],
             disabledReason: null,
+            adds: null,
             dangerous: false,
             shortcut: null,
         };
