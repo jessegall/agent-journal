@@ -46,9 +46,10 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
             ->map(static fn (Message $given): TaggedReplyText => $command->taggedText()->inOneReplyTo($given->id))
             ->getOrCall($command->taggedText(...));
 
-        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $inbox, $run, $actor, $repliesToMessage);
+        $named = self::messagesNamedBy($tagged->replies);
+        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $named, $inbox, $run, $actor, $repliesToMessage);
 
-        $body = $this->turnBodyOf($tagged, $writtenReplies);
+        $body = $this->turnBodyOf($tagged, $named, $writtenReplies);
 
         if ($writtenReplies !== [] && self::isBlank($body, $data->files)) {
             yield from self::mentionsOf($writtenReplies);
@@ -95,6 +96,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      * the turn's own inbox the actor settled in an earlier turn, has none.
      *
      * @param  list<TaggedReplyBody>  $replies
+     * @param  array<int|string, Option<Message>>  $named  the message each reply names, by its place
      * @param  Inbox  $inbox
      * @param  DriverRun  $run
      * @param  Actor  $actor
@@ -103,6 +105,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      */
     private function writtenRepliesTo(
         array $replies,
+        array $named,
         Inbox $inbox,
         DriverRun $run,
         Actor $actor,
@@ -111,7 +114,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $writtenReplies = [];
 
         foreach ($replies as $position => $reply) {
-            foreach ($this->writtenReplyOf($reply, $inbox, $run, $actor, $given) as $writtenReply) {
+            foreach ($this->writtenReplyOf($reply, $named[$position], $inbox, $run, $actor, $given) as $writtenReply) {
                 $writtenReplies[$position] = $writtenReply;
             }
         }
@@ -123,26 +126,20 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      * The words of the turn's reply: those before the first command, and those of each command without a reply.
      *
      * @param  TaggedReplyText  $tagged
+     * @param  array<int|string, Option<Message>>  $named
      * @param  array<int, Message>  $writtenReplies
      * @return string
      */
-    private function turnBodyOf(TaggedReplyText $tagged, array $writtenReplies): string
+    private function turnBodyOf(TaggedReplyText $tagged, array $named, array $writtenReplies): string
     {
         $unwritten = array_diff_key($tagged->replies, $writtenReplies);
+        $words = array_map(
+            static fn (TaggedReplyBody $reply, int|string $position): string => $named[$position]->isDefined() ? $reply->body : $reply->written,
+            $unwritten,
+            array_keys($unwritten),
+        );
 
-        return implode([$tagged->lead, ...array_map($this->wordsOf(...), $unwritten)]);
-    }
-
-    /**
-     * The words after the command when the message it names exists, and the command with them when it does not.
-     */
-    private function wordsOf(TaggedReplyBody $words): string
-    {
-        if ($this->messageNamedBy($words)->isDefined()) {
-            return $words->body;
-        }
-
-        return $words->written;
+        return implode([$tagged->lead, ...$words]);
     }
 
     /**
@@ -150,6 +147,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      * is in the turn's own inbox and the actor settled it in an earlier turn.
      *
      * @param  TaggedReplyBody  $words
+     * @param  Option<Message>  $named  the message the reply names, read beforehand
      * @param  Inbox  $inbox
      * @param  DriverRun  $run
      * @param  Actor  $actor
@@ -158,12 +156,13 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      */
     private function writtenReplyOf(
         TaggedReplyBody $words,
+        Option $named,
         Inbox $inbox,
         DriverRun $run,
         Actor $actor,
         Option $given = new None(),
     ): Option {
-        $message = $this->messageNamedBy($words)->filterNot(
+        $message = $named->filterNot(
             static fn (Message $named): bool => $named->root->is($inbox) && $named->isSettledBefore($actor, $given),
         );
 
@@ -175,17 +174,18 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     }
 
     /**
-     * The message the reply command names; none when it does not exist.
+     * The message each tagged reply names, by its place, read with one query for the inboxes they name.
      *
-     * @param  TaggedReplyBody  $words
-     * @return Option<Message>
+     * @param  array<int|string, TaggedReplyBody>  $replies
+     * @return array<int|string, Option<Message>>
      */
-    private function messageNamedBy(TaggedReplyBody $words): Option
+    private static function messagesNamedBy(array $replies): array
     {
-        $inbox = Inbox::query()->whereKey($words->inboxId)->option();
+        $inboxIds = array_values(array_unique(array_map(static fn (TaggedReplyBody $reply): string => $reply->inboxId, $replies)));
+        $inboxes = $inboxIds === [] ? collect() : Inbox::query()->whereKey($inboxIds)->get()->keyBy('id');
 
-        return $inbox->flatMap(
-            static fn (Inbox $found): Option => Option::fromValue($found->getMessages([$words->messageId])->first()),
-        );
+        return array_map(static fn (TaggedReplyBody $reply): Option => Option::fromValue($inboxes->get($reply->inboxId))->flatMap(
+            static fn (Inbox $found): Option => Option::fromValue($found->getMessages([$reply->messageId])->first()),
+        ), $replies);
     }
 }
