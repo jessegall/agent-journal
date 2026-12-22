@@ -31,7 +31,7 @@ final readonly class TaskHolderReader
     public function tasksFor(string $actorId, WhoseTasks $whose): ModelQuery
     {
         return match ($whose) {
-            WhoseTasks::Own => Task::query()->heldBy($actorId),
+            WhoseTasks::Own => Task::query()->heldBy(...$this->actorAndSubagents($actorId)),
             WhoseTasks::Subagents => Task::query()->heldBy(...$this->actorIdsOf(AgentFilters::below($actorId))),
             WhoseTasks::Project => Task::query()->whereIn('project_id', [...$this->projects->projectOf($actorId)]),
             WhoseTasks::Others => Task::query()->notHeldBy(
@@ -39,6 +39,16 @@ final readonly class TaskHolderReader
                 ...$this->actorIdsOf(AgentFilters::below($actorId)),
             ),
         };
+    }
+
+    /**
+     * The actor and every subagent below it, whose tasks all stand in the actor's own list.
+     *
+     * @return list<string>
+     */
+    public function actorAndSubagents(string $actorId): array
+    {
+        return [$actorId, ...$this->actorIdsOf(AgentFilters::below($actorId))];
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
@@ -21,6 +22,7 @@ use Tests\Support\EngineTestCase;
 final class ActorTasksPageTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsAssignments;
 
     public function test_the_page_lists_only_the_tasks_of_the_actor_its_route_names(): void
     {
@@ -34,6 +36,19 @@ final class ActorTasksPageTest extends EngineTestCase
             ->where('breadcrumbs.0.href', route('tasks.index'))
             ->has('results.items', 1)
             ->where('results.items.0.key', $assignedTask->id));
+    }
+
+    public function test_the_page_of_an_agent_lists_the_tasks_its_subagents_hold_too(): void
+    {
+        $this->actor();
+        [$parent, $child] = $this->assignedFamily();
+        $own = $this->taskOf($parent);
+        $held = $this->taskOf($child);
+
+        $this->get("/tasks/actors/{$parent->actorId()}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 2)
+            ->where('results.items.0.key', $held->id)
+            ->where('results.items.1.key', $own->id));
     }
 
     public function test_the_tasks_of_an_agent_lead_back_to_the_agent(): void

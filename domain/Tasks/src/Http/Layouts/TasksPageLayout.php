@@ -34,6 +34,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
 use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Support\TaskChoices;
+use Domain\Tasks\Support\TaskHolderReader;
 use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -72,6 +73,9 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Hidden, FromContainer(TaskChoices::class)]
     public TaskChoices $choices;
 
+    #[Hidden, FromContainer(TaskHolderReader::class)]
+    public TaskHolderReader $holders;
+
     #[Hidden, FromContainer(ActorNameReader::class)]
     public ActorNameReader $names;
 
@@ -90,7 +94,13 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Task::query()->with(['holder', 'project'])->newestNumberFirst());
+        $query = Task::query()->with(['holder', 'project'])->newestNumberFirst();
+
+        foreach ($this->shownHolder() as $holder) {
+            $query->heldBy(...$this->holders->actorAndSubagents($holder));
+        }
+
+        return new ListQuery($query);
     }
 
     /**

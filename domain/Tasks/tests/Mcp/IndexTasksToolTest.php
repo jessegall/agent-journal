@@ -22,7 +22,7 @@ final class IndexTasksToolTest extends EngineTestCase
 {
     use SeedsAssignments;
 
-    public function test_an_agent_lists_its_own_tasks_those_of_its_subagents_or_all_others_and_reads_any_by_number(): void
+    public function test_an_agent_lists_its_own_tasks_with_its_subagents_those_of_its_subagents_or_all_others_and_reads_any(): void
     {
         $user = $this->actor();
         [$parent, $child] = $this->assignedFamily();
@@ -32,7 +32,10 @@ final class IndexTasksToolTest extends EngineTestCase
             $numbers[] = $this->asActor($actor, fn (): int => $this->dispatch($command)->number);
         }
 
-        $this->assertListed($parent, [], 'Of the parent');
+        $this->asActor($parent, fn () => JournalServer::tool(IndexTasksTool::class, []))
+            ->assertHasNoErrors()
+            ->assertSee(['Of the parent', 'Of the child'])
+            ->assertDontSee('Of the user');
         $this->assertListed($parent, ['whose' => 'subagents'], 'Of the child');
         $this->assertListed($parent, ['whose' => 'others'], 'Of the user');
         $this->assertListed($child, ['whose' => 'subagents'], '"total":0');
