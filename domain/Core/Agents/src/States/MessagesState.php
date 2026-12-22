@@ -56,7 +56,8 @@ final class MessagesState extends ActorState
      */
     public function onMessageCreated(MessageCreated $event): Generator
     {
-        if ($event->writerId === $this->actorId) {
+        // Each answer below is for a member of the inbox, so one look at its members spares the rest for every other agent.
+        if ($event->writerId === $this->actorId || ! $this->isMemberOf($event->inboxId)) {
             return;
         }
 
@@ -72,7 +73,7 @@ final class MessagesState extends ActorState
             yield $this->assignmentWith($event, $assignment);
         }
 
-        if ($this->owesReplyTo($event->inboxId, $event->messageId)) {
+        if ($this->triggers->isTrigger($event->messageId, $this->actors->actorOf($this->actorId))) {
             yield $this->replyOwedFor($event);
             yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
         }
@@ -213,9 +214,15 @@ final class MessagesState extends ActorState
      */
     private function owesReplyTo(string $inboxId, string $messageId): bool
     {
-        $isMember = in_array($this->actorId, $this->inboxes->memberActorIds($inboxId), true);
+        return $this->isMemberOf($inboxId) && $this->triggers->isTrigger($messageId, $this->actors->actorOf($this->actorId));
+    }
 
-        return $isMember && $this->triggers->isTrigger($messageId, $this->actors->actorOf($this->actorId));
+    /**
+     * Whether the agent is a member of the inbox.
+     */
+    private function isMemberOf(string $inboxId): bool
+    {
+        return in_array($this->actorId, $this->inboxes->memberActorIds($inboxId), true);
     }
 
     /**

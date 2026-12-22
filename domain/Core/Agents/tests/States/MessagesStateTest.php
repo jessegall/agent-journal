@@ -35,7 +35,9 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Queue\QueueManager;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -103,6 +105,26 @@ final class MessagesStateTest extends EngineTestCase
         $this->write($this->inboxId);
 
         Queue::assertPushed(ReplyToMessage::class, 1);
+    }
+
+    public function test_a_message_in_an_inbox_the_agent_is_not_in_reads_none_of_its_runs_or_assignments(): void
+    {
+        $user = $this->actor();
+        $inboxId = $this->inboxes()->create(label: 'Others', members: [$user, $this->agentActor()])->id;
+        $tables = [];
+        $agentId = $this->agent->actorId();
+
+        DB::listen(static function (QueryExecuted $query) use (&$tables, $agentId): void {
+            preg_match_all('/from "(driver_runs|agent_assignments)"/', $query->sql, $found);
+
+            if (in_array($agentId, $query->bindings, true)) {
+                array_push($tables, ...$found[1]);
+            }
+        });
+
+        $this->write($inboxId);
+
+        $this->assertSame([], $tables);
     }
 
     public function test_an_agents_question_and_its_answer_start_a_turn_and_an_answer_to_the_answer_none(): void
