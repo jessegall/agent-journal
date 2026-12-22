@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins;
+
+use App\Engine\Domains\Attributes\Registers;
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
+use App\Engine\Domains\Navigation;
+use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Models\ProjectPlugin;
+use Domain\Projects\ProjectsDomain;
+use Override;
+
+/**
+ * The Plugins domain: packages the journal owner approves to an exact release, switched on project by project. The
+ * journal works the same with it off.
+ */
+#[Registers(
+    models: ['plugin' => Plugin::class, 'plugin-release' => PluginRelease::class, 'project-plugin' => ProjectPlugin::class],
+)]
+final readonly class PluginsDomain implements Domain
+{
+    #[Override]
+    public function title(): string
+    {
+        return __('plugins.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('plugins.domain.description');
+    }
+
+    #[Override]
+    public function dependencies(): DependencyDeclaration
+    {
+        return new DependencyDeclaration(required: [ProjectsDomain::class]);
+    }
+
+    #[Override]
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    #[Override]
+    public function routes(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function settings(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function navigation(): Navigation
+    {
+        return Navigation::of();
+    }
+}

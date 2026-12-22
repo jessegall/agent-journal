@@ -12,6 +12,7 @@ use Domain\Integrations\IntegrationsDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Plans\PlansDomain;
+use Domain\Plugins\PluginsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Questions\QuestionsDomain;
@@ -96,6 +97,7 @@ return [
         TerminalsDomain::class,
         AutofillDomain::class,
         DelegationDomain::class,
+        PluginsDomain::class,
     ],
 
     'accounts' => [

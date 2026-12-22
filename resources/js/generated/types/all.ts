@@ -11,6 +11,7 @@ export * from "./integrations";
 export * from "./memory";
 export * from "./notifications";
 export * from "./plans";
+export * from "./plugins";
 export * from "./profiles";
 export * from "./projects";
 export * from "./questions";
