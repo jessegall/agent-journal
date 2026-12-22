@@ -8,7 +8,9 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use Domain\Plugins\Data\ProjectPluginAccessData;
 use Domain\Plugins\Data\ReleaseComparisonData;
+use Domain\Plugins\Data\RestoreProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
@@ -139,6 +141,39 @@ final class ProjectPlugin extends ChildModel
         $this->previous_permissions = $this->permissions;
         $this->release_id = $release->id;
         $this->permissions = $release->capabilities;
+        $this->grant_revision = $data->seenRevision + 1;
+
+        $this->save();
+
+        $this->raiseUpdated();
+    }
+
+    /**
+     * Moves the project back to the release, settings and permissions it used before its last update, and keeps no
+     * earlier one; refused when there is none, the owner revoked that release meanwhile, or the settings no longer fit.
+     */
+    public function restorePrevious(RestoreProjectPluginData $data): void
+    {
+        $this->assertRevision($data->seenRevision);
+
+        $previous = $this->previousRelease()->option()->getOrCall(
+            static fn (): never => throw PluginRefused::nothingToRestore(),
+        );
+
+        $this->assertUsable($previous);
+
+        $misfits = PluginManifest::of($previous->manifest)->misfitsOf($this->previous_settings);
+
+        if ($misfits !== []) {
+            throw PluginRefused::incompatible($misfits);
+        }
+
+        $this->release_id = $previous->id;
+        $this->settings = $this->previous_settings;
+        $this->permissions = $this->previous_permissions;
+        $this->previous_release_id->clear();
+        $this->previous_settings = [];
+        $this->previous_permissions = [];
         $this->grant_revision = $data->seenRevision + 1;
 
         $this->save();

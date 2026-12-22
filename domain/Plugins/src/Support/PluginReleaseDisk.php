@@ -78,4 +78,12 @@ final readonly class PluginReleaseDisk
     {
         return $this->disk->isDirectory($this->folderOf($digest));
     }
+
+    /**
+     * Deletes the files of the release with the digest.
+     */
+    public function delete(string $digest): void
+    {
+        $this->disk->deleteDirectory($this->folderOf($digest));
+    }
 }

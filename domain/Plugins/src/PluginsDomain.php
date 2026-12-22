@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Publishing\Attributes\Publishes;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
+use Domain\Plugins\Commands\RestoreProjectPlugin\RestoreProjectPluginCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
@@ -29,6 +30,7 @@ use Domain\Plugins\Mcp\Tools\IndexPluginSourcesTool;
 use Domain\Plugins\Mcp\Tools\IndexPluginsTool;
 use Domain\Plugins\Mcp\Tools\ReadPluginCheckTool;
 use Domain\Plugins\Mcp\Tools\ReadPluginReleaseTool;
+use Domain\Plugins\Mcp\Tools\RestoreProjectPluginTool;
 use Domain\Plugins\Mcp\Tools\StagePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\StartPluginCheckTool;
 use Domain\Plugins\Mcp\Tools\UpdateProjectPluginAccessTool;
@@ -64,6 +66,7 @@ use Override;
         RetryPluginCheckCommand::class,
         UpdateProjectPluginCommand::class,
         UpdateProjectPluginAccessCommand::class,
+        RestoreProjectPluginCommand::class,
     ],
     extensions: [PluginSkillSource::class, RecoverPluginCheckRuns::class],
     tools: [
@@ -77,6 +80,7 @@ use Override;
         CompareProjectPluginTool::class,
         UpdateProjectPluginTool::class,
         UpdateProjectPluginAccessTool::class,
+        RestoreProjectPluginTool::class,
     ],
 )]
 final readonly class PluginsDomain implements Domain

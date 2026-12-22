@@ -14,8 +14,11 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginReleaseRelationApi;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Support\PluginPackage;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Override;
 
 /**
@@ -137,5 +140,20 @@ final class PluginRelease extends ChildModel
     public function asResource(): PluginReleaseResource
     {
         return PluginReleaseResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the revoked releases no project uses or can restore, whose files nothing needs any more.
+     */
+    #[Scope]
+    protected function retired(Builder $query): void
+    {
+        $query->whereNotNull('revoked_at')
+            ->whereNotExists(static fn (QueryBuilder $choices): QueryBuilder => $choices->from('project_plugins')
+                ->whereColumn('project_plugins.release_id', 'plugin_releases.id'))
+            ->whereNotExists(static fn (QueryBuilder $choices): QueryBuilder => $choices->from('project_plugins')
+                ->whereColumn('project_plugins.previous_release_id', 'plugin_releases.id'));
     }
 }

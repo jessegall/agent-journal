@@ -251,4 +251,12 @@ final class PluginRefused extends DomainRefusal
     {
         return new self('plugin.same_release', __('plugins.refused.same_release', ['version' => $version]));
     }
+
+    /**
+     * The refusal for restoring a project that used no other release before.
+     */
+    public static function nothingToRestore(): self
+    {
+        return new self('plugin.nothing_to_restore', __('plugins.refused.nothing_to_restore'));
+    }
 }

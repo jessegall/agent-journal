@@ -29,6 +29,7 @@ return [
     'refused.not_manager' => 'Only an owner of the journal, or of the project when allowed, updates its plugin.',
     'refused.not_owner' => 'Only an owner of the journal manages plugins and their checks.',
     'refused.not_plain_file' => 'The package names :path, which is a link or no plain file.',
+    'refused.nothing_to_restore' => 'This project used no other release before.',
     'refused.redirected' => 'The list moved to another address. Use that address.',
     'refused.revision_moved' => 'That tag or branch points at another commit now. Review the new commit.',
     'refused.run_not_ended' => 'This check is still running; run it again once it ended.',
@@ -71,6 +72,11 @@ return [
     'mcp.tools.read_release.missing' => 'There is no such release of this plugin.',
     'mcp.tools.read_release.plugin.description' => 'The id of the plugin.',
     'mcp.tools.read_release.release.description' => 'The id of the release.',
+    'mcp.tools.restore.description' => 'Moves one project back to the release it used before its last update. '
+        .'Owners only.',
+    'mcp.tools.restore.plugin.description' => 'The id of the plugin.',
+    'mcp.tools.restore.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
+    'mcp.tools.restore.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.stage_release.commit.description' => 'For git: the full commit you approve.',
     'mcp.tools.stage_release.description' => 'Stages a release of a plugin from a shipped package, a folder in the '
         .'imports folder or a Git commit, and gives its preview. Nothing is switched on. Owners only.',

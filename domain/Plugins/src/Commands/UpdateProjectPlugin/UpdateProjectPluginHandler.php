@@ -7,10 +7,12 @@ namespace Domain\Plugins\Commands\UpdateProjectPlugin;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Plugins\Jobs\ForgetRetiredReleases;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\PluginUpdateAccess;
+use Generator;
 
 /**
  * Moves the project to the reviewed release when the actor may update it.
@@ -20,16 +22,21 @@ final readonly class UpdateProjectPluginHandler extends CommandHandler
 {
     public function __construct(private PluginUpdateAccess $access) {}
 
+    /**
+     * @return Generator<int, ForgetRetiredReleases, mixed, ProjectPlugin>
+     */
     public function handle(
         UpdateProjectPluginCommand $command,
         Plugin $plugin,
         ProjectPlugin $choice,
         PluginRelease $release,
         Actor $actor,
-    ): ProjectPlugin {
+    ): Generator {
         $this->access->assertMayApply($actor, $choice, $release);
 
-        $choice->updateTo($release, $command->data);
+        $plugin->updateProject($choice, $release, $command->data);
+
+        yield new ForgetRetiredReleases($plugin->id);
 
         return $choice;
     }

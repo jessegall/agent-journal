@@ -7,7 +7,10 @@ namespace Domain\Plugins\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use Domain\Plugins\Data\RestoreProjectPluginData;
 use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Data\UpdateProjectPluginData;
+use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\PluginStatus;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginRelationApi;
@@ -26,6 +29,11 @@ final class Plugin extends RootModel
 {
     use BelongsToOneActor;
     use PluginRelationApi;
+
+    /**
+     * The most stale checks of one project cancelled at once; a run beyond it still cannot end under the old grant.
+     */
+    private const int STALE_CHECKS_LIMIT = 100;
 
     protected $attributes = ['status' => PluginStatus::Installed];
 
@@ -121,6 +129,27 @@ final class Plugin extends RootModel
         }
     }
 
+    /**
+     * Moves the project to the reviewed release and cancels its checks that run under the grant it had.
+     */
+    public function updateProject(ProjectPlugin $choice, PluginRelease $release, UpdateProjectPluginData $data): void
+    {
+        $choice->updateTo($release, $data);
+
+        $this->cancelChecksBefore($choice);
+    }
+
+    /**
+     * Moves the project back to the release it used before its last update and cancels its checks that run under the
+     * grant it had.
+     */
+    public function restoreProject(ProjectPlugin $choice, RestoreProjectPluginData $data): void
+    {
+        $choice->restorePrevious($data);
+
+        $this->cancelChecksBefore($choice);
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -162,5 +191,25 @@ final class Plugin extends RootModel
     public function asResource(): PluginResource
     {
         return PluginResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Cancels the project's queued and running checks started under an older revision of its grant, so their findings
+     * never arrive.
+     */
+    private function cancelChecksBefore(ProjectPlugin $choice): void
+    {
+        $stale = $this->checkRuns()
+            ->where('project_id', $choice->project_id)
+            ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])
+            ->where('grant_revision', '<', $choice->grant_revision)
+            ->limit(self::STALE_CHECKS_LIMIT)
+            ->get();
+
+        foreach ($stale as $run) {
+            $run->cancel();
+        }
     }
 }
