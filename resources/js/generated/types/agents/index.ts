@@ -401,10 +401,6 @@ readonly line: string,
 export type RenameAccountMenuActionData = {
 type: string,
 };
-export type StartAgentWaitData = {
-readonly command: string,
-readonly title: string,
-};
 export type StartCause = 'first' | 'update' | 'again';
 export type StartConversationData = {
 readonly label: string,

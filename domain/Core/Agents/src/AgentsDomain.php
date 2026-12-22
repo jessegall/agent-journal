@@ -24,6 +24,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
+use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\DismissSubagent\DismissSubagentCommand;
@@ -35,7 +36,6 @@ use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
-use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -71,11 +71,11 @@ use Domain\Core\Agents\Listeners\RecordSubagentJob;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
+use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
-use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Models\Agent;
@@ -113,7 +113,6 @@ use Override;
         StartConversationCommand::class,
         UpdateAgentCommand::class,
         DeleteAgentCommand::class,
-        StartAgentWaitCommand::class,
         MoveAgentsToAccountCommand::class,
         SwitchAgentAccountCommand::class,
         HoldAgentNoticeCommand::class,
@@ -123,14 +122,15 @@ use Override;
         RecordTurnDeliveryCommand::class,
         ResumeTurnDeliveryCommand::class,
         WriteShownTextCommand::class,
+        AwaitProcessCommand::class,
     ],
     tools: [
         IndexAgentsTool::class,
         CreateAgentTool::class,
         UpdateAgentTool::class,
         DeleteAgentTool::class,
-        StartAgentWaitTool::class,
         ReadOverviewTool::class,
+        AwaitProcessTool::class,
     ],
     states: [
         AgentsRootState::class,

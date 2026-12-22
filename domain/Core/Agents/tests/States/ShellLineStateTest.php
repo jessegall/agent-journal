@@ -23,10 +23,12 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\FindsShellSegments;
 
 #[StateTest(ShellLineState::class)]
 final class ShellLineStateTest extends EngineTestCase
 {
+    use FindsShellSegments;
     use SeedsAccounts;
 
     /**
@@ -125,8 +127,8 @@ final class ShellLineStateTest extends EngineTestCase
 
         $this->startSegmentsOf($reply);
 
-        $install = $cache->awaitableSegmentOf($actorId, self::SAMPLE_NPM_CI)->get();
-        $test = $cache->awaitableSegmentOf($actorId, self::SAMPLE_NPM_START)->get();
+        $install = $this->runningSegmentOf($actorId, self::SAMPLE_NPM_CI)->get();
+        $test = $this->runningSegmentOf($actorId, self::SAMPLE_NPM_START)->get();
         $wrapped = $reply->shellCommand->get();
 
         $this->assertLessThan(strpos($wrapped, $test->id), strpos($wrapped, $install->id));
@@ -179,7 +181,7 @@ final class ShellLineStateTest extends EngineTestCase
 
         $this->startSegmentsOf($reply);
 
-        $segment = $this->app->make(ShellSegmentCache::class)->awaitableSegmentOf($actorId, self::SAMPLE_CAT_NOTES);
+        $segment = $this->runningSegmentOf($actorId, self::SAMPLE_CAT_NOTES);
 
         $this->assertSame(self::SAMPLE_CAT_NOTES, $segment->get()->text);
     }
@@ -194,10 +196,8 @@ final class ShellLineStateTest extends EngineTestCase
         $this->startSegmentsOf($this->identifiedRequestOf($actorId, $first, self::SAMPLE_NPM_CI));
         $this->startSegmentsOf($this->identifiedRequestOf($actorId, $second, self::SAMPLE_NPM_START));
 
-        $segments = $this->app->make(ShellSegmentCache::class);
-
-        $this->assertSame($first, $segments->awaitableSegmentOf($actorId, self::SAMPLE_NPM_CI)->get()->callId);
-        $this->assertSame($second, $segments->awaitableSegmentOf($actorId, self::SAMPLE_NPM_START)->get()->callId);
+        $this->assertSame($first, $this->runningSegmentOf($actorId, self::SAMPLE_NPM_CI)->get()->callId);
+        $this->assertSame($second, $this->runningSegmentOf($actorId, self::SAMPLE_NPM_START)->get()->callId);
     }
 
     public function test_a_shell_line_of_a_driver_that_cannot_run_a_rewritten_line_is_left_as_requested(): void

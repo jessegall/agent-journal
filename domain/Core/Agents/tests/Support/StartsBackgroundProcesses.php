@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\FinishProcessData;
+
+/**
+ * Starts background processes of an agent, as processes_start does, on a launcher that runs nothing.
+ */
+trait StartsBackgroundProcesses
+{
+    /**
+     * Has the agent start the command as a named background process while it works in the inbox, and gives back the id
+     * of the process.
+     */
+    private function backgroundProcessOf(Actor $agent, string $inboxId, string $name, string $command): string
+    {
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('start')->andReturnTrue();
+
+        $data = CreateBackgroundProcessData::new($name, $command);
+
+        return $this->asActor($agent, function () use ($agent, $inboxId, $data): string {
+            $this->workInRun($agent, $inboxId);
+
+            return $this->dispatch(new CreateBackgroundProcessCommand($data))->id;
+        });
+    }
+
+    /**
+     * Ends the process with the exit code.
+     */
+    private function finishProcess(string $processId, int $exitCode): void
+    {
+        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::new(exitCode: $exitCode)));
+    }
+}

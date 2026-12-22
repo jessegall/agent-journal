@@ -9,10 +9,13 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\FindsShellSegments;
 
 #[CommandTest(RecordShellSegmentsCommand::class)]
 final class RecordShellSegmentsTest extends EngineTestCase
 {
+    use FindsShellSegments;
+
     private const string FIRST_ID = '01M9MCQ7XKAE84GJKJ86Z3DTC1';
 
     private const string SECOND_ID = '01M9MCQ7XKAE84GJKJ86Z3DTC2';
@@ -40,7 +43,7 @@ final class RecordShellSegmentsTest extends EngineTestCase
 
         $this->assertSame($actorId, $cache->actorOf(self::FIRST_ID)->get());
         $this->assertSame($actorId, $cache->actorOf(self::SECOND_ID)->get());
-        $this->assertTrue($cache->awaitableSegmentOf($actorId, 'npm ci')->isEmpty());
+        $this->assertTrue($this->runningSegmentOf($actorId, 'npm ci')->isEmpty());
         $this->assertSame(self::COMMAND, $cache->lineOf($actorId, self::COMMAND)->get());
         $this->assertTrue($cache->lineOf($actorId, 'ls')->isEmpty());
     }

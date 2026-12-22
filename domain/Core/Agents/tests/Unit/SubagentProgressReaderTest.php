@@ -122,7 +122,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         $progress = $this->progressOf($child);
         $this->assertSame(SubagentStatus::Waiting, $progress->status);
-        $this->assertSame(__('agents.subagent_status.wait.command'), $progress->label());
+        $this->assertSame(__('agents.subagent_status.wait.process'), $progress->label());
     }
 
     public function test_a_child_waiting_for_its_own_subagent_shows_that_agents_name(): void

@@ -1054,7 +1054,7 @@ return [
     'mcp.tools.search.type.description' => 'The one type of record to look in.',
     'mcp.tools.search.words.description' => 'The words to find, as they stand in the text.',
     'mcp.tools.start_process.command.description' => 'The command as you would write it in the shell. It starts in your working folder.',
-    'mcp.tools.start_process.description' => 'Starts a command that keeps running while you go on, such as a server, a build or a long test run. It answers at once with the id of the process: read what it prints with processes_read, wait for its end with agents_await and stop it with processes_stop.',
+    'mcp.tools.start_process.description' => 'Starts a command that keeps running while you go on, such as a server, a build or a long test run. It answers at once with the id of the process: read what it prints with processes_read, wait for its end with processes_await and stop it with processes_stop.',
     'mcp.tools.start_process.name.description' => 'A few words on what it is, such as frontend test suite.',
     'mcp.tools.stop_process.description' => 'Stops a process that was started with processes_start, with everything it started itself.',
     'mcp.tools.stop_process.process.description' => 'The id of the process.',
