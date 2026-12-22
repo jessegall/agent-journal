@@ -7,7 +7,6 @@ namespace Tools\Refactoring\PHP\Support;
 use PhpParser\Error;
 use PhpParser\Parser;
 use PhpParser\ParserFactory;
-use PhpParser\PrettyPrinter\Standard;
 use SebastianBergmann\Diff\Differ;
 use SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder;
 use Tests\Architecture\Support\ShippedMigrationList;
@@ -21,13 +20,13 @@ use Tools\Refactoring\PHP\Support\Exceptions\RefactorStepBroke;
  */
 final readonly class Committer
 {
-    private Standard $printer;
+    private CodePrinter $printer;
 
     private Parser $parser;
 
     public function __construct(private bool $isApplying)
     {
-        $this->printer = new Standard();
+        $this->printer = new CodePrinter();
         $this->parser = new ParserFactory()->createForNewestSupportedVersion();
     }
 
