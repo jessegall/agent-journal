@@ -100,9 +100,9 @@ final class ChatDockDataResolverTest extends EngineTestCase
         $this->dockTask($chatId);
 
         $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('dock.items.0.place')
-            ->where('dock.items.1.place.entryId', $place->id)
-            ->where('dock.items.1.place.position', ChronologicalPosition::of($place)->toText()));
+            ->where('dock.items.0.place.entryId', $place->id)
+            ->where('dock.items.0.place.position', ChronologicalPosition::of($place)->toText())
+            ->missing('dock.items.1.place'));
     }
 
     /**

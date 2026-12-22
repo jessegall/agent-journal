@@ -5,9 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 import type {
     ChatAgentMenuData,
+    ChatDockData,
     ChatEntryChangesData,
     ChatEntryData,
     ChatEntryListData,
+    DockItemData,
+    RecordCardData,
 } from "@generated/types/chat";
 
 const submit = vi.fn();
@@ -49,6 +52,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { useDialog } = await import("@shared/useDialog");
+const { menuHosted } = await import("@shared/testing/pageActionHost");
 const { default: ChatConversation } = await import("./ChatConversation.vue");
 const { dayTime } = await import("@shared/format");
 const { clockTime } = await import("@shared/format");
@@ -59,6 +63,8 @@ const { default: ChatPendingMessage } = await import("../components/list/ChatPen
 const { default: ChatTurn } = await import("../components/conversation/ChatTurn.vue");
 const { default: ChatDivider } = await import("../components/conversation/ChatDivider.vue");
 const { default: RecordCard } = await import("../components/display/RecordCard.vue");
+const { default: CollapsibleRecordCard } = await import("../components/display/CollapsibleRecordCard.vue");
+const { default: ChatDock } = await import("../components/dock/ChatDock.vue");
 
 enableAutoUnmount(afterEach);
 beforeEach(() => window.localStorage.clear());
@@ -936,4 +942,78 @@ describe("arrow up while the newest message has no answer yet", () => {
         expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
         expect(transformed[1]()).toEqual({ ...(transformed[0]() as object), body: "Hello", revision: 1 });
     });
+});
+
+it("shows the card of a process in the chat or in the dock, never in both, and closes a failed one once seen", async () => {
+    vi.useFakeTimers();
+    visit.mockClear();
+
+    let top = -400;
+    const clientHeight = vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
+    const boxes = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+        this: HTMLElement,
+    ) {
+        const [start, height] = this.dataset.cardPlace === undefined ? [0, 600] : [top, 36];
+
+        return { top: start, bottom: start + height } as DOMRect;
+    });
+    const style = document.createElement("style");
+    style.textContent = "[data-card-place] { min-height: 36px; }";
+    document.head.append(style);
+
+    const card = {
+        title: "Tests",
+        status: "ended",
+        iconStatus: "failed",
+        badge: { label: "Failed", tone: "danger" },
+        contextMenu: null,
+        standsInChat: true,
+    } as unknown as RecordCardData;
+    const docked = {
+        key: "d1",
+        card,
+        isPinned: false,
+        isFinished: false,
+        close: { href: "/close/d1", method: "post" },
+        place: { entryId: "c1", position: "c1" },
+    } as DockItemData;
+    const page = shallowMount(menuHosted(ChatConversation), {
+        attachTo: document.body,
+        props: {
+            conversation,
+            entries: list([entry("c1", "card", { card })]),
+            dock: { chatKey: conversation.key, items: [docked] } as unknown as ChatDockData,
+        },
+        global: {
+            ...global,
+            stubs: {
+                ...global.stubs,
+                ChatConversation: false,
+                ChatCardBars: false,
+                ChatCardBar: false,
+                Transition: false,
+            },
+        },
+    });
+    const shownAt = () => [
+        page.find("[data-card-place]").findComponent(CollapsibleRecordCard).exists(),
+        page.findComponent(ChatDock).props("dock")?.items.length === 1,
+    ];
+
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(shownAt()).toEqual([false, true]);
+    expect(visit).not.toHaveBeenCalled();
+
+    top = 100;
+    page.get("[role=log]").element.dispatchEvent(new Event("scroll"));
+    await vi.advanceTimersByTimeAsync(600);
+
+    expect(shownAt()).toEqual([true, false]);
+    expect(visit.mock.calls.map(([href]) => href)).toEqual(["/close/d1"]);
+
+    style.remove();
+    clientHeight.mockRestore();
+    boxes.mockRestore();
+    vi.useRealTimers();
 });

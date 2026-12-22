@@ -73,6 +73,7 @@ function chatOf(cards: Record<string, RecordCardData>) {
         lost,
         docked: () => places.dock.value?.items.map(({ key }) => key),
         async scroll(moved: Record<string, number>, milliseconds = 200) {
+            await nextTick();
             Object.assign(tops, moved);
             view.element.dispatchEvent(new Event("scroll"));
             await vi.advanceTimersByTimeAsync(milliseconds);

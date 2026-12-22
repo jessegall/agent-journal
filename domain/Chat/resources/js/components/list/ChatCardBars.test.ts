@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { ChatEntryData, RecordCardData } from "@generated/types/chat";
+import { menuHosted } from "@shared/testing/pageActionHost";
 import type { CardPlaces } from "../../composables/useCardPlaces";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -35,7 +36,7 @@ function places(given: Partial<CardPlaces> = {}): CardPlaces {
 
 describe("ChatCardBars", () => {
     it("keeps the place of a card that shows elsewhere as an empty frame of the same height", () => {
-        const shown = mount(ChatCardBars, {
+        const shown = mount(menuHosted(ChatCardBars), {
             props: { entries: [entryOf("a"), entryOf("b")], places: places({ emptyIds: new Set(["a"]) }) },
         });
         const [away, here] = shown.findAll("[data-card-place]");
@@ -47,7 +48,7 @@ describe("ChatCardBars", () => {
     });
 
     it("folds the cards that are done into one line, which opens to show them where they stand", async () => {
-        const shown = mount(ChatCardBars, {
+        const shown = mount(menuHosted(ChatCardBars), {
             props: {
                 entries: [entryOf("a", "ended"), entryOf("b"), entryOf("c", "ended")],
                 places: places({ joinedIds: new Set(["a", "c"]) }),
@@ -62,10 +63,10 @@ describe("ChatCardBars", () => {
     });
 
     it("says which card is opened by its line", async () => {
-        const shown = mount(ChatCardBars, { props: { entries: [entryOf("a")], places: places() } });
+        const shown = mount(menuHosted(ChatCardBars), { props: { entries: [entryOf("a")], places: places() } });
 
         await shown.get("[data-record-card-toggle]").trigger("click");
 
-        expect(shown.emitted("toggle")).toEqual([["a"]]);
+        expect(shown.findComponent(ChatCardBars).emitted("toggle")).toEqual([["a"]]);
     });
 });
