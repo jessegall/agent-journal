@@ -22,6 +22,7 @@ return [
     'subagent_stopped_unreported' => ':name stopped without its report in inbox :inbox. Read its chat, then ask it to report or take the work over.',
     'report_before_stop' => 'Report to your parent first: answer message :message in inbox :inbox with messages_create, with what you found or changed. Then stop.',
     'reply_before_stop' => 'Message :number has no answer yet. Answer it with messages_create, repliesToMessage :message; when what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
+    'reply_covered' => 'Your answer also counts for message :number. Did you never see that one? Read it with messages_read, message :message, and answer it.',
     'reply_dropped' => 'You had already answered message :message, so this second answer was not sent.',
     'reply_first' => 'First answer message :number: messages_create, repliesToMessage :message, or a reaction.',
     'reply_uses_left' => 'Message :number still waits: :left tool uses left to answer it.',

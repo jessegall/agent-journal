@@ -40,5 +40,4 @@ final readonly class StartConversationHandler extends CommandHandler
             'inbox' => $this->inboxes->createFor($owner, $data->label, [$actor, $agent]),
         ]);
     }
-
 }

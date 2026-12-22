@@ -85,6 +85,12 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
      */
     public bool $isFollowed = false;
 
+    /**
+     * Whether an answer to a later message covered this one, which the agent still has to be told: a driver can lose the
+     * words of a message, and the agent then never knew of it.
+     */
+    public bool $isCovered = false;
+
     public function __construct(private readonly Settings $settings) {}
 
     /**
@@ -116,13 +122,14 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     #[Override]
     public function isCounting(): bool
     {
-        return $this->isUrgent && $this->isTaken && ! $this->isDone;
+        return $this->isUrgent && $this->isTaken && ! $this->isDone && ! $this->isCovered;
     }
 
     // ----------[ Hooks ]----------
 
     /**
-     * Tells the agent once how to answer, and then only when it has two tool uses or fewer left for it.
+     * Tells the agent once how to answer, and then only when it has two tool uses or fewer left for it. One that a later
+     * answer covered is named once, so an agent that never saw it still answers it.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>
@@ -130,6 +137,17 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): Generator
     {
+        if ($this->isCovered) {
+            $this->isDone = true;
+
+            yield new ContextLine(__('agents.prompts.reply_covered', [
+                'number' => $this->number,
+                'message' => $this->messageId,
+            ]));
+
+            return;
+        }
+
         if (! $this->isUrgent || $this->isFollowed) {
             return;
         }
@@ -189,7 +207,13 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
             $this->isFollowed = true;
         }
 
-        return $this->endWhenAnswered($event);
+        $this->endWhenAnswered($event);
+
+        if ($this->isDone && ! $event->repliesToMessageId->filter($this->isOwedMessage(...))->isDefined()) {
+            $this->cover();
+        }
+
+        return [];
     }
 
     /**
@@ -205,7 +229,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
             && $event->inboxId === $this->inboxId
             && $this->isAnsweredWith($event->messageId)
         ) {
-            $this->isDone = true;
+            $this->isOwedMessage($event->messageId) ? $this->isDone = true : $this->cover();
         }
 
         return [];
@@ -227,6 +251,15 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Leaves the debt open until the agent was told that its answer to a later message covered this one.
+     */
+    private function cover(): void
+    {
+        $this->isDone = false;
+        $this->isCovered = true;
+    }
 
     /**
      * The message the agent owes an answer.
