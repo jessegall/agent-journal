@@ -38,6 +38,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Events\InboxEvent;
+use Domain\Core\Inboxes\Events\MessageContentEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
@@ -108,7 +109,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     public LiveProp|array $pins {
         get => DataResolver::liveReadOf($this->pinsResolver->resolve(...), [
             ChatPinEvent::class,
-            MessageEvent::class,
+            MessageContentEvent::class,
             ...$this->recordCards->eventGroups(),
         ]);
     }

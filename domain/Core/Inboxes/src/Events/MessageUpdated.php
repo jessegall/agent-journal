@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Events;
 /**
  * A message was changed.
  */
-final readonly class MessageUpdated implements MessageEvent
+final readonly class MessageUpdated implements MessageContentEvent
 {
     public function __construct(
         public string $inboxId,
