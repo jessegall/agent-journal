@@ -377,6 +377,18 @@ final class Process extends RootModel
     }
 
     /**
+     * Limits the processes to the run's shell calls that still run in the foreground.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     */
+    #[Scope]
+    protected function runningInForegroundOf(Builder $query, string $runId): void
+    {
+        $query->whereNull('name')->where('run_id', $runId)->where('status', ProcessStatus::Running);
+    }
+
+    /**
      * Limits the processes to the actor's running background processes that began before the moment and are not among
      * the ones still alive on its computer.
      *

@@ -48,6 +48,20 @@ final class RecordShellCallTest extends TestDomainTestCase
         $this->assertTrue($process->exit_code->isEmpty());
     }
 
+    public function test_a_shell_call_whose_end_was_never_reported_is_finished_when_the_turn_stops(): void
+    {
+        $runId = $this->workInRun($this->actor(), 'x')->id;
+        $requestId = $this->request($runId, ['tool_use_id' => 'call-1']);
+
+        $stop = new HookCall('Stop', [], ToolType::Other, toolName: None::create(), shellCall: None::create(), toolSummary: None::create());
+        $this->dispatch(new RecordHookCallCommand($runId, $stop->withHookId((string) Str::ulid()), HookResponse::neutral()));
+
+        $process = $this->processOf($runId, $requestId);
+
+        $this->assertSame(ProcessStatus::Finished, $process->status);
+        $this->assertSame(__('core.engine.shell.unreported_end'), $process->output->get());
+    }
+
     public function test_an_id_the_driver_repeats_in_a_run_gives_two_commands_and_its_finish_changes_neither(): void
     {
         $runId = $this->workInRun($this->actor(), 'x')->id;

@@ -78,6 +78,14 @@ final readonly class HookCalled implements DriverRunEvent
     }
 
     /**
+     * Whether the call reports that the turn stops.
+     */
+    public function isStop(): bool
+    {
+        return HookType::StopRequested->is(HookType::tryFrom($this->event));
+    }
+
+    /**
      * Whether the call reports that a tool finished.
      */
     public function isToolFinish(): bool

@@ -11,6 +11,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Models\Process;
 
 /**
  * Finishes the process of a shell command a run's hooks report done: the one process of the request the finish answers,
@@ -29,6 +30,12 @@ final readonly class RecordShellCall
      */
     public function handle(HookCalled $call): void
     {
+        if ($call->isStop()) {
+            $this->finishUnreported($call->runId);
+
+            return;
+        }
+
         foreach ($call->shell as $shell) {
             if ($call->isToolFinish()) {
                 $this->finish($call, $shell);
@@ -47,6 +54,19 @@ final readonly class RecordShellCall
 
                 $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
             }
+        }
+    }
+
+    /**
+     * Finishes the run's shell calls still running when its turn stops: a turn stops only once its tools are done, so
+     * one left is one whose end the driver never reported.
+     */
+    private function finishUnreported(string $runId): void
+    {
+        foreach (Process::query()->runningInForegroundOf($runId)->pluck('id') as $processId) {
+            $data = FinishProcessData::new(output: __('core.engine.shell.unreported_end'));
+
+            $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
         }
     }
 }
