@@ -78,6 +78,6 @@ final class AccountProviderRegistryTest extends EngineTestCase
     {
         $drivers = [Claude\PrintDriver::class, Claude\PrintDriver::class];
 
-        $this->assertThrows(fn () => new DriverRegistry($this->app, $drivers), DriverKeyTaken::class);
+        $this->assertThrows(fn () => new DriverRegistry($drivers), DriverKeyTaken::class);
     }
 }

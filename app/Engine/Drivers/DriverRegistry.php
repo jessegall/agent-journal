@@ -9,7 +9,7 @@ use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
 use App\Engine\Shell\Contracts\ProcessLauncher;
-use Illuminate\Contracts\Container\Container;
+use Illuminate\Container\Container;
 use Override;
 
 /**
@@ -20,10 +20,9 @@ use Override;
 final readonly class DriverRegistry extends KeyedClassRegistry implements Contracts\DriverRegistry
 {
     /**
-     * @param  Container  $container
      * @param  list<class-string<Driver>>  $drivers
      */
-    public function __construct(private Container $container, array $drivers)
+    public function __construct(array $drivers)
     {
         parent::__construct($drivers);
     }
@@ -34,7 +33,7 @@ final readonly class DriverRegistry extends KeyedClassRegistry implements Contra
     #[Override]
     public function driverFor(string $class): Driver
     {
-        return $this->container->make($class);
+        return self::current()->make($class);
     }
 
     /**
@@ -79,7 +78,7 @@ final readonly class DriverRegistry extends KeyedClassRegistry implements Contra
     #[Override]
     public function processLauncherFor(string $class): ProcessLauncher
     {
-        return $this->container->make($class::processLauncher());
+        return self::current()->make($class::processLauncher());
     }
 
     /**
@@ -120,5 +119,14 @@ final readonly class DriverRegistry extends KeyedClassRegistry implements Contra
     private static function worksOnMachine(string $class): bool
     {
         return ! $class::worksInAgentContainer();
+    }
+
+    /**
+     * The container of the request, job or tick that asks: the registry lives as long as the worker, a driver's services
+     * belong to the one request.
+     */
+    private static function current(): Container
+    {
+        return Container::getInstance();
     }
 }

@@ -120,6 +120,6 @@ final class DriverServiceProvider extends ServiceProvider
      */
     private function registry(Application $app): DriverRegistry
     {
-        return new DriverRegistry($app, $app->make(AccountProviderRegistry::class)->drivers());
+        return new DriverRegistry($app->make(AccountProviderRegistry::class)->drivers());
     }
 }
