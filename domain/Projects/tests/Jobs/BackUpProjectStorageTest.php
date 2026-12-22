@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Jobs;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -414,6 +413,6 @@ final class BackUpProjectStorageTest extends EngineTestCase
     {
         $job = new BackUpProjectStorage($project->id, $backup->operation_id);
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
     }
 }

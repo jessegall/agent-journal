@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\RestartProjectCheckout\RestartProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -105,6 +104,6 @@ final class RestartProjectCheckoutTest extends EngineTestCase
 
         $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
     }
 }

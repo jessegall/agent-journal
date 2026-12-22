@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
@@ -130,6 +129,6 @@ final class ReserveImportDestinationTest extends EngineTestCase
         $storageId = $project->getOperation($fill->id)->storage_id;
         $preparing = $project->firstVolumePreparationOf($storageId)->get();
 
-        new PrepareProjectVolume($project->id, $preparing->id)->handle($this->app->make(CommandBus::class));
+        $this->app->call(new PrepareProjectVolume($project->id, $preparing->id)->handle(...));
     }
 }

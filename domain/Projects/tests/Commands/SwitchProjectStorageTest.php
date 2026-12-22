@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
@@ -124,7 +123,7 @@ final class SwitchProjectStorageTest extends EngineTestCase
 
         $docker->output = 'restore unpacked';
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
 
         $stored = Project::query()->findOrFail($project->id);
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\MountSource;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -244,7 +243,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
     {
         $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
     }
 
     /**

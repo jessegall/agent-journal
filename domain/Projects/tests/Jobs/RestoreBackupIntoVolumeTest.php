@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Jobs;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -145,7 +144,7 @@ final class RestoreBackupIntoVolumeTest extends EngineTestCase
     {
         $job = new RestoreBackupIntoVolume($project->id, $operation->id);
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
     }
 
     /**

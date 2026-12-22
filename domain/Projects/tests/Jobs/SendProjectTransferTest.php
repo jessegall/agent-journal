@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Jobs;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
@@ -138,7 +137,7 @@ final class SendProjectTransferTest extends EngineTestCase
 
         $job = new SendFirstProjectTransfer($project->id, $operation->id);
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
 
         $stored = $project->fresh();
 
@@ -387,7 +386,7 @@ final class SendProjectTransferTest extends EngineTestCase
 
         $job = new SendProjectTransfer($project->id, $transfer->operation_id->get());
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
     }
 
     /**

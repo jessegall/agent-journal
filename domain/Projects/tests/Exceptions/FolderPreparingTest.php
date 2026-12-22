@@ -6,7 +6,6 @@ namespace Domain\Projects\Tests\Exceptions;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -137,7 +136,7 @@ final class FolderPreparingTest extends EngineTestCase
 
         $job = new PrepareProjectCheckout($project->id, $project->getCheckout($this->checkoutId)->operation_id);
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
 
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->isEarly);
     }
@@ -153,7 +152,7 @@ final class FolderPreparingTest extends EngineTestCase
 
         $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
 
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);

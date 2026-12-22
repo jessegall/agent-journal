@@ -76,11 +76,11 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
     /**
      * Does the steps the operation still has; an operation that ended or is gone is left alone.
      */
-    final public function handle(CommandBus $commands): void
+    final public function handle(CommandBus $commands, Container $container): void
     {
         foreach (Project::findById($this->projectId) as $project) {
             foreach ($project->getRunningOperations([$this->operationId]) as $running) {
-                $this->run($commands, $project, $running);
+                $this->run($commands, $container, $project, $running);
             }
         }
     }
@@ -101,17 +101,22 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Runs the steps after the one the operation finished last. Each is saved with what it gave, the last one with the end,
-     * so work that broke off goes on at the step whose result is not saved.
+     * Runs the steps after the one the operation finished last, each given the project, the operation and the services
+     * it names. Each is saved with what it gave, the last one with the end, so work that broke off goes on at the step
+     * whose result is not saved.
      */
-    private function run(CommandBus $commands, Project $project, StorageOperation $operation): void
-    {
+    private function run(
+        CommandBus $commands,
+        Container $container,
+        Project $project,
+        StorageOperation $operation,
+    ): void {
         $steps = $this->steps();
         $progress = min($operation->progress, count($steps) - 1);
 
         try {
             foreach (array_slice($steps, $progress, null, true) as $index => $step) {
-                $result = $step($project, $operation);
+                $result = $container->call($step, ['project' => $project, 'operation' => $operation]);
                 $reached = $index + 1;
                 $status = $reached === count($steps) ? StorageOperationStatus::Done : StorageOperationStatus::Running;
 

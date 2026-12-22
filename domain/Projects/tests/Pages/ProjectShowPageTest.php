@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
@@ -233,7 +232,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $docker->output = 'restore unpacked';
 
-        new RestoreBackupIntoVolume($restored->id, $operation->id)->handle($this->app->make(CommandBus::class));
+        $this->app->call(new RestoreBackupIntoVolume($restored->id, $operation->id)->handle(...));
 
         $this->recordReady(Project::query()->findOrFail($restored->id)->getStorage($operation->storage_id));
 
@@ -407,7 +406,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $docker->output = 'restore unpacked';
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
 
         $stored = Project::query()->findOrFail($project->id);
         $restored = $stored->getStorage($stored->getOperation($operation->id)->storage_id);

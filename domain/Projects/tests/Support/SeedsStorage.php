@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Support;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Options\Option;
@@ -154,7 +153,7 @@ trait SeedsStorage
 
         $docker->output = "commit 0123456789abcdef0123456789abcdef01234567\nbranch journal/copy\n";
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
 
         $docker->output = '';
 

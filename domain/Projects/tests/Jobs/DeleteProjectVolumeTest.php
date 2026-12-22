@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Jobs;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\VolumeInspection;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
@@ -353,6 +352,6 @@ final class DeleteProjectVolumeTest extends EngineTestCase
     {
         $job = new DeleteProjectVolume($project->id, $operation->id);
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
     }
 }

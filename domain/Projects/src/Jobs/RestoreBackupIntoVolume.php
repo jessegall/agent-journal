@@ -18,7 +18,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\ProjectBackupRunner;
-use Illuminate\Container\Container;
 use Override;
 
 /**
@@ -38,15 +37,21 @@ final class RestoreBackupIntoVolume extends StorageJob
     /**
      * Unpacks the backup into the volume, and gives the volume once every file came back.
      */
-    private function restoreBackup(Project $project, StorageOperation $operation): StorageStepResultData
-    {
+    private function restoreBackup(
+        Project $project,
+        StorageOperation $operation,
+        InstallationId $installationId,
+        DockerService $docker,
+        ProjectBackupRunner $backups,
+        SecretStorage $secrets,
+    ): StorageStepResultData {
         $backup = $project->firstBackupsRestoredBy($operation->id)->getOrThrow(ProjectRefused::backupUnsaved());
-        $installation = Installation::of(self::container(InstallationId::class));
+        $installation = Installation::of($installationId);
         $reservation = $project->getStorage($operation->storage_id)->reservation($installation);
-        $volume = self::container(DockerService::class)->ensureVolume($reservation);
-        $key = self::keyOf($project, $backup);
+        $volume = $docker->ensureVolume($reservation);
+        $key = self::keyOf($project, $backup, $secrets);
 
-        $report = self::container(ProjectBackupRunner::class)->restore($volume->name, $backup->asResource(), $key);
+        $report = $backups->restore($volume->name, $backup->asResource(), $key);
 
         $report->assertUnpacked();
 
@@ -56,27 +61,14 @@ final class RestoreBackupIntoVolume extends StorageJob
     /**
      * The key that opens the backup; a refusal when it cannot be read.
      */
-    private static function keyOf(Project $project, ProjectBackup $backup): string
+    private static function keyOf(Project $project, ProjectBackup $backup, SecretStorage $secrets): string
     {
         $reference = $backup->key_reference->getOrThrow(ProjectRefused::backupUnsaved());
 
         try {
-            return self::container(SecretStorage::class)->open($reference, RecordReference::of($project)->toText());
+            return $secrets->open($reference, RecordReference::of($project)->toText());
         } catch (SecretServiceUnreachable|SecretUnreadable $failure) {
             throw ProjectRefused::restoreKeyMissing($failure);
         }
-    }
-
-    /**
-     * The class of the container.
-     *
-     * @template TClass of object
-     *
-     * @param  class-string<TClass>  $class
-     * @return TClass
-     */
-    private static function container(string $class): object
-    {
-        return Container::getInstance()->make($class);
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Jobs;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\ContainerStart;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -40,7 +39,7 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
         $copied = $this->dispatch(new CopyProjectStorageCommand($project->id));
         $job = new CopyFilesIntoVolume($project->id, $copied->id);
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
 
         $stored = Project::query()->findOrFail($project->id);
         $target = $stored->getStorage($stored->getOperation($copied->id)->storage_id);
@@ -70,7 +69,7 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
 
         $docker->exitCode = 1;
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
 
         $operation = Project::query()->findOrFail($project->id)->getOperation($copied->id);
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -36,7 +35,7 @@ final class ProjectCheckoutCardTest extends EngineTestCase
 
         $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);
 
-        $job->handle($this->app->make(CommandBus::class));
+        $this->app->call($job->handle(...));
 
         $reference = RecordReference::to(ProjectCheckout::class, $checkout->id);
         $card = $this->domain(RecordCardRegistry::class)->cardsOf([$reference])[$reference->toText()];

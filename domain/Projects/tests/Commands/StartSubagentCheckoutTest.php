@@ -6,7 +6,6 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
@@ -124,7 +123,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $this->assertSame($parent->storage_id, $copy->source_id);
         $this->assertSame(self::COMMIT, $copy->start_commit->get());
 
-        new PrepareProjectCheckout($project->id, $copy->operation_id)->handle($this->app->make(CommandBus::class));
+        $this->app->call(new PrepareProjectCheckout($project->id, $copy->operation_id)->handle(...));
 
         $added = collect($docker->startedContainers)
             ->first(
