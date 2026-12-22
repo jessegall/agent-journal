@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
-use PhpOption\Option;
 
 /**
  * The person an actor works for: an agent's owner, or the actor itself.

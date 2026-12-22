@@ -30,6 +30,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
 {
     /**
      * @param  string  $id
+     * @param  Option<string>  $ownerActorId
      * @param  string  $label
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
@@ -43,6 +44,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
      */
     public function __construct(
         public readonly string $id,
+        public readonly Option $ownerActorId,
         public readonly string $label,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,

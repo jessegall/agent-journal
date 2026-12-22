@@ -173,16 +173,6 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
     }
 
     /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function holdingIdOf(string $projectId): Option
-    {
-        return Project::findById($projectId)
-            ->map(static fn (Project $project): string => $project->holdingProject()->id);
-    }
-
-    /**
      * Every project.
      *
      * @return ModelQuery<Project>

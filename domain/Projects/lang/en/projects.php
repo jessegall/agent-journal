@@ -262,6 +262,7 @@ return [
     'mcp.tools.checkouts_create.mode.description' => 'project-folder to work in the folder itself, separate-copy for a full copy on a branch of your own that is never merged by itself.',
     'mcp.tools.checkouts_create.project.description' => 'The id of the project.',
     'mcp.tools.docker.action.description' => 'enable lets the project\'s agents use a Docker of their own, apart from everyone else\'s; disable stops it, keeping its data. A running agent gets it in its next session.',
+    'mcp.tools.docker.done' => 'Switched a project\'s Docker',
     'mcp.tools.docker.description' => 'Switches the Docker of a project on or off for its agents. Only the person the project belongs to, or an agent working for them, may.',
     'mcp.tools.docker.project.description' => 'The id of the project.',
     'mcp.tools.create.description' => 'Creates a project with the next project number.',

@@ -38,6 +38,14 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The agents given their work in the inbox, as subagents are.
+     */
+    public static function givenWorkIn(string $inboxId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->givenWorkIn($inboxId));
+    }
+
+    /**
      * The agents no other agent started, the newest first.
      */
     public static function main(): self

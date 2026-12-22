@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Policies;
 
 use App\Engine\Actors\Contracts\Actor;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
@@ -30,7 +32,8 @@ final class IntegrationAccountPolicy
     public function use(Actor $actor, IntegrationAccount $account): bool
     {
         return $this->view($actor, $account)
-            || in_array($account->owner_actor_id, $this->inboxes->ownersOfChatsWith($actor), true);
+            || $this->inboxes->findMany(InboxFilters::forActor($actor))
+                ->contains(static fn (InboxContract $chat): bool => $chat->ownerActorId->getOrElse('') === $account->owner_actor_id);
     }
 
     /**

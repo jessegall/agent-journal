@@ -25,6 +25,13 @@ interface InboxContract extends ApiRecord
     public bool $isArchived { get; }
 
     /**
+     * The person the chat is for, who alone changes its settings; none for a chat made before chats had owners.
+     *
+     * @var Option<string>
+     */
+    public Option $ownerActorId { get; }
+
+    /**
      * How many messages the actor of the filters has not read.
      *
      * @return int

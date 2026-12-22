@@ -6,6 +6,7 @@ namespace Domain\Projects\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Enums\DockerAction;
@@ -17,6 +18,7 @@ use Override;
 
 #[Name('projects_docker')]
 #[Policy(Project::class, Authorize::Update)]
+#[UseWords('projects.mcp.tools.docker.done')]
 #[Description('projects.mcp.tools.docker.description')]
 final class ChangeProjectDockerTool extends CommandTool
 {

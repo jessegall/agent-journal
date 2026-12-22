@@ -50,15 +50,6 @@ interface ProjectsApi extends ResourceApi
     public function checkoutSourceOf(string $projectId, string $checkoutId): Option;
 
     /**
-     * The id of the project that holds the folder of this one: itself, or the project it joined as that held the folder
-     * already; none for a project that is gone.
-     *
-     * @param  string  $projectId
-     * @return Option<string>
-     */
-    public function holdingIdOf(string $projectId): Option;
-
-    /**
      * Changes the Git repository the project is kept at.
      */
     public function changeRemote(string $projectId, string $remote): void;

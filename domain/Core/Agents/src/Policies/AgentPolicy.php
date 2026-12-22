@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Policies;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentOwners;
-use PhpOption\Option;
 
 /**
  * Who may change an agent: its owner, or an agent working for that owner. An agent without an owner keeps the old

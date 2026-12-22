@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Policies;
 
 use App\Engine\Actors\Contracts\Actor;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Models\Project;
 
@@ -20,6 +22,10 @@ final readonly class ProjectPolicy
      */
     public function update(Actor $actor, Project $project): bool
     {
-        return in_array($project->actor_id, [$actor->actorId(), $this->agents->ownerIdOf($actor)], true);
+        $ownerIds = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))
+            ->flatMap(static fn (AgentContract $agent): array => $agent->ownerActorId->getIterator()->getArrayCopy())
+            ->all();
+
+        return in_array($project->actor_id, [$actor->actorId(), ...$ownerIds], true);
     }
 }

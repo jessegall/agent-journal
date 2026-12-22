@@ -36,6 +36,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  string  $actorId
      * @param  string  $accountId
      * @param  Option<string>  $parentId
+     * @param  Option<string>  $ownerActorId
      * @param  int  $number
      * @param  string  $name
      * @param  class-string<Driver>  $driver
@@ -61,6 +62,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly string $actorId,
         public readonly string $accountId,
         public readonly Option $parentId,
+        public readonly Option $ownerActorId,
         public readonly int $number,
         public readonly string $name,
         #[WithTransformer(DriverKeyTransformer::class)]

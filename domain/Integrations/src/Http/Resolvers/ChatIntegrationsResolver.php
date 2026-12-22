@@ -36,7 +36,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
     public function resolve(): ChatIntegrationsData
     {
         $chatId = $this->request->record()->id;
-        $ownerId = $this->inboxes->ownerOf($chatId)->getOrElse('');
+        $ownerId = $this->inboxes->findOrFailById($chatId)->ownerActorId->getOrElse('');
         $accounts = $ownerId === ''
             ? collect()
             : IntegrationAccount::query()->where('owner_actor_id', $ownerId)->orderBy('number')->get();

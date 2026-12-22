@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use Domain\Chat\Commands\CreateSubagentMark\CreateSubagentMarkCommand;
+use Domain\Chat\Support\AgentUserChat;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\SubagentMessageCreated;
 use Domain\Core\Agents\InboxSubject;
@@ -23,6 +26,8 @@ final readonly class ShowSubagentMessage
         private AgentsApi $agents,
         private CurrentActor $current,
         private CommandBus $commands,
+        private ActorResolver $actors,
+        private AgentUserChat $userChat,
     ) {}
 
     /**
@@ -48,7 +53,7 @@ final readonly class ShowSubagentMessage
     {
         return InboxSubject::inboxIdOf($created->subject)
             ->filter($this->inboxes->exists(...))
-            ->filterNot($this->agents->isInboxOfWork(...))
-            ->orElse($this->agents->userChatOf($created->parentActorId));
+            ->filterNot(fn (string $inboxId): bool => $this->agents->findMany(AgentFilters::givenWorkIn($inboxId))->isNotEmpty())
+            ->orElse($this->userChat->of($this->actors->actorOf($created->parentActorId)));
     }
 }

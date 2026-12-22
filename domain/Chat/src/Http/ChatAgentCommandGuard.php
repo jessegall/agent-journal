@@ -9,6 +9,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Contracts\PageCommandGuard;
+use Domain\Chat\Support\AgentUserChat;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -23,7 +24,11 @@ use Override;
  */
 final readonly class ChatAgentCommandGuard implements PageCommandGuard
 {
-    public function __construct(private InboxesApi $inboxes, private AgentsApi $agents) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private AgentsApi $agents,
+        private AgentUserChat $userChat,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -45,14 +50,23 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
             return true;
         }
 
-        if ($command instanceof UpdateAgentCommand && ! $this->agents->mayChange($agentId, $user)) {
+        $agents = $this->agents->findMany(AgentFilters::all()->only($agentId));
+
+        if ($command instanceof UpdateAgentCommand && ! $agents->every($this->isOwnedBy(?, $user))) {
             return false;
         }
 
-        return $this->agents->findMany(AgentFilters::all()->only($agentId))
-            ->every(fn (AgentContract $agent): bool => $this->agents->userChatOf($agent->actorId)
-                ->map(fn (string $inboxId): bool => $this->mayChange($inboxId, $user))
-                ->getOrElse(true));
+        return $agents->every(fn (AgentContract $agent): bool => $this->userChat->of($agent)
+            ->map(fn (string $chatId): bool => $this->mayChange($chatId, $user))
+            ->getOrElse(true));
+    }
+
+    /**
+     * Whether the agent works for the user; an agent made before agents had owners works for anyone.
+     */
+    private function isOwnedBy(AgentContract $agent, Actor $user): bool
+    {
+        return $agent->ownerActorId->map(static fn (string $owner): bool => $owner === $user->actorId())->getOrElse(true);
     }
 
     /**

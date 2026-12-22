@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordTypeRegistry;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Models\Project;
@@ -32,7 +33,8 @@ final readonly class TaskProjects
             return new None();
         }
 
-        $projectId = $this->projects->holdingIdOf($this->types->idOf(Project::class, $name));
+        $projectId = $this->projects->findById($this->types->idOf(Project::class, $name))
+            ->map(static fn (ProjectContract $project): string => $project->joinedProjectId->getOrElse($project->id));
 
         return new Some($projectId->getOrThrow(TaskRefused::projectGone()));
     }

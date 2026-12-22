@@ -46,24 +46,6 @@ interface AgentsApi extends ResourceApi
     public function startsIn(string $inboxId): Option;
 
     /**
-     * The newest active chat of the agent with a user; none for one that only writes with agents, such as a subagent.
-     *
-     * @param  string  $actorId
-     * @return Option<string>
-     */
-    public function userChatOf(string $actorId): Option;
-
-    /**
-     * Whether the actor may change the agent's settings: its owner or an agent working for that owner.
-     */
-    public function mayChange(string $agentId, Actor $actor): bool;
-
-    /**
-     * The actor id of the person the actor works for: an agent's owner, or the actor itself.
-     */
-    public function ownerIdOf(Actor $actor): string;
-
-    /**
      * The accounts of the provider the actor may start an agent on, the newest first: for an agent its own account and
      * those every user in its chat may use.
      *
@@ -195,11 +177,6 @@ interface AgentsApi extends ResourceApi
      * @return array<string, SubagentMessageContent>
      */
     public function conversationWithSubagent(string $agentId): array;
-
-    /**
-     * Whether the inbox is the one an agent gave a subagent its work in.
-     */
-    public function isInboxOfWork(string $inboxId): bool;
 
     /**
      * The newest tools the subagent used and files it changed.

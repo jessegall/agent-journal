@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatOwnerAccounts;
@@ -53,7 +55,9 @@ final readonly class OfferedActionReader
         }
 
         $agent = $this->actors->actorOf($actorId);
-        $chatIds = $this->inboxes->chatIdsWith($agent);
+        $chatIds = $this->inboxes->findMany(InboxFilters::forActor($agent))
+            ->map(static fn (InboxContract $chat): string => $chat->id)
+            ->all();
 
         foreach ($this->ownerAccounts->usableBy($agent) as $account) {
             $helped = $account->allowsAllIn($chatIds) ? $account->offersAllowedOutright() : $account->offersToHelpers();

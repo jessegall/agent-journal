@@ -28,6 +28,13 @@ interface ProjectContract extends ApiRecord
     public string $shortName { get; }
 
     /**
+     * The project it joined, which holds the folder of both; none for a project that holds its own.
+     *
+     * @var Option<string>
+     */
+    public Option $joinedProjectId { get; }
+
+    /**
      * The folder it works in; none while it has none.
      *
      * @var Option<string>

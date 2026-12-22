@@ -818,6 +818,18 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
+     * Limits the query to the agents given their work in the inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function givenWorkIn(Builder $query, string $inboxId): void
+    {
+        $query->whereIn('id', AgentAssignment::query()->forInbox($inboxId)->select('child_id'));
+    }
+
+    /**
      * Limits the query to the agents no other agent started.
      *
      * @param  Builder<self>  $query

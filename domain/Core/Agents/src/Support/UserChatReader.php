@@ -32,10 +32,9 @@ final readonly class UserChatReader
      */
     public function chatOf(string $actorId): Option
     {
-        // Only the inboxes with a user in them, so an agent with many inboxes of its subagents still finds its chat.
         $filters = InboxFilters::forActor($this->actors->actorOf($actorId))
             ->matching(ArchiveFilter::Active)
-            ->withAnyOf(User::query()->pluck('id')->map(strval(...))->values()->all())
+            ->withAUser()
             ->limit(1);
 
         $chat = $this->inboxes->findMany($filters)->first();

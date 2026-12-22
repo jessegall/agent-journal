@@ -143,27 +143,6 @@ interface InboxesApi extends ResourceApi
     public function readEverything(string $inboxId): void;
 
     /**
-     * The owners of the chats the actor is in, other than the actor itself: the people the chats are for.
-     *
-     * @return list<string>
-     */
-    public function ownersOfChatsWith(Actor $actor): array;
-
-    /**
-     * The ids of the chats the actor is in.
-     *
-     * @return list<string>
-     */
-    public function chatIdsWith(Actor $actor): array;
-
-    /**
-     * The person the chat is for; none for a chat nobody owns.
-     *
-     * @return Option<string>
-     */
-    public function ownerOf(string $inboxId): Option;
-
-    /**
      * Writes a message of the acting actor under the key its browser gave it: once, however often it is sent, and with
      * the words of a newer version when the browser sends one; an older copy that arrives late changes nothing.
      *
@@ -222,11 +201,6 @@ interface InboxesApi extends ResourceApi
      * @return MessageHeader
      */
     public function sendWritten(string $inboxId, string $body, Option $writtenAt): MessageHeader;
-
-    /**
-     * Gives a message the acting actor wrote other words.
-     */
-    public function changeMessage(string $inboxId, string $messageId, string $body): MessageHeader;
 
     /**
      * Gives a message the acting actor's reaction.

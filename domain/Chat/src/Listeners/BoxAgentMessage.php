@@ -13,6 +13,8 @@ use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Domain\Chat\Commands\CreateMessageBox\CreateMessageBoxCommand;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\AgentUserChat;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -27,6 +29,7 @@ final readonly class BoxAgentMessage
 {
     public function __construct(
         private InboxesApi $inboxes,
+        private AgentUserChat $userChat,
         private AgentsApi $agents,
         private ActorResolver $actors,
         private CurrentInbox $currentInbox,
@@ -57,7 +60,7 @@ final readonly class BoxAgentMessage
      */
     private function isShownAsSubagent(string $inboxId): bool
     {
-        return $this->agents->isInboxOfWork($inboxId) && ChatMark::query()->messageBoxesOf($inboxId)->doesntExist();
+        return $this->agents->findMany(AgentFilters::givenWorkIn($inboxId))->isNotEmpty() && ChatMark::query()->messageBoxesOf($inboxId)->doesntExist();
     }
 
     /**
@@ -116,7 +119,7 @@ final readonly class BoxAgentMessage
             return $boxed;
         }
 
-        return $this->agents->userChatOf($agent->actorId());
+        return $this->userChat->of($agent);
     }
 
     /**
