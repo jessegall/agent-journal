@@ -164,6 +164,8 @@ async function walk(browser: Browser, isPhone: boolean, taskId: string, errors: 
         console.log(`${isPhone ? "phone" : "computer"}  ${click.name.padEnd(18)} ${changes > 0 ? "at once" : "WAITS"}`);
         if (changes === 0) waiting.push(`${click.name} (${isPhone ? "phone" : "computer"})`);
     }
+    // The last click's answer is held too: wait for it, so the delete reaches the server.
+    await page.waitForTimeout(HELD_MILLISECONDS * 2);
     await page.context().close();
 
     return waiting;
