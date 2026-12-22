@@ -19,8 +19,8 @@ export function haveMoved(now: readonly DockItemData[], before: readonly DockIte
 }
 
 /**
- * Hands the focus on from a part of the dock that goes: to the line that takes its place, else to the one before it. Tells
- * whether there was one to take it, which is so too when the part did not hold the focus.
+ * Hands the focus on from a part of the dock that goes: to the line that takes its place, else to the one before it.
+ * Tells whether there was one to take it, which is so too when the part did not hold the focus.
  */
 export async function moveFocusFrom(leaving: Element, list: Element | null): Promise<boolean> {
     if (!leaving.contains(document.activeElement)) return true;

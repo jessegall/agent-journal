@@ -13,10 +13,9 @@ import FinishedCardsLine from "./FinishedCardsLine.vue";
 import { haveMoved, moveFocusFrom, revealCard, waitsForViewer } from "./dockCards";
 
 /**
- * The cards docked above a chat's message box in one frame, the newest nearest it. Several cards have a line on top that
- * folds the dock to itself; it stays so until a card it was folded without arrives. A new card arrives open and is
- * scrolled to, and cards that are done share one line. A card that has a place in the chat is folded here, stays apart from
- * that line, and comes and goes without moving the others slowly. It is mounted anew for another chat.
+ * The cards docked above a chat's message box in one frame, the newest nearest it, with a line on top of several that
+ * folds the dock until a new card arrives, open and scrolled to. Cards that are done share one line; one that has a
+ * place in the chat is folded, stays apart from that line and moves at once. It is mounted anew for another chat.
  */
 
 // ----------[ Setup ]----------

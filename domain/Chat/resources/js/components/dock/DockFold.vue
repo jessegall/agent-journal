@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * A part of the dock that opens up from no height when it comes and folds shut when it goes, so what stands above the
- * dock moves along; with reduced motion it is there or gone at once. One that moves between the chat and the dock rises into
- * its place and is gone at once instead. What sticks inside it still sticks to its scroller.
+ * dock moves along; with reduced motion it is there or gone at once. One that moves between the chat and the dock
+ * rises into its place and is gone at once instead. What sticks inside it still sticks to its scroller.
  */
 
 // ----------[ Setup ]----------

@@ -26,9 +26,8 @@ type PlacedItem = DockItemData & { place: DockItemPlace };
 
 /**
  * Where each card that stands in the chat shows: at its place, or in the dock while that place is off the screen, never
- * at both. It docks once its whole place was gone for a moment, and is back once a whole bar of it can be seen. One that
- * ended does not dock any more, unless nobody saw yet that it failed: seen says so. Cards that are done join
- * into one line, which only happens off the screen, so nothing moves in front of the reader.
+ * at both. One that ended docks no more, unless nobody saw yet that it failed: seen says so. Cards that are done join
+ * into one line off the screen, so nothing moves in front of the reader.
  */
 export function useCardPlaces(options: {
     list: Ref<HTMLElement | null>;

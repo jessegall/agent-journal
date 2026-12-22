@@ -2,8 +2,8 @@
 import type { DockItemData } from "@generated/types/chat";
 
 /**
- * The cards of the dock one below the other with a thin line between them, each folding open when it comes and shut when
- * it goes. One that moves between the chat and the dock rises into its place and is gone at once instead.
+ * The cards of the dock one below the other with a thin line between them, each folding open when it comes and shut
+ * when it goes. One that moves between the chat and the dock rises into its place and is gone at once instead.
  */
 
 // ----------[ Setup ]----------

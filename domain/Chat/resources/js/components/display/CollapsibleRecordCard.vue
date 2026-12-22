@@ -13,11 +13,9 @@ import type { StateTone } from "@generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 
 /**
- * A record's card that folds to one line: its icon with its state, its kind, its title, one value, what can be done at
- * once and the controls given to it. Its title opens the record, and the rest of the line folds it; open, its body, which
- * brings its own padding, stands under it. The line of a card that stands in the chat itself is its title and value alone,
- * and folds wherever it is pressed.
- * A changed state colours the card once; its parent draws the frame. In a window it fills the height it is given.
+ * A record's card that folds to one line: its icon with its state, its kind, its title, which opens the record or, in
+ * the chat itself, folds the card, one value and what can be done at once. Open, its body stands under it. A changed
+ * state colours the card once; its parent draws the frame. In a window it fills the height it is given.
  */
 
 // ----------[ Setup ]----------

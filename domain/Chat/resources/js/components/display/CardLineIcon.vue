@@ -7,8 +7,8 @@ import type { RecordCardData } from "@generated/types/chat";
 import type { IconStatus } from "@generated/types/core";
 
 /**
- * The icon on the line of a card, with its record's state as the mark on its corner and in words on hover and focus. A card
- * that stands in the chat itself has a mark in every state.
+ * The icon on the line of a card, with its record's state as the mark on its corner and in words on hover and focus. A
+ * card that stands in the chat itself has a mark in every state.
  */
 
 // ----------[ Setup ]----------

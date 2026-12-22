@@ -5,9 +5,9 @@ import type { RecordCardValueData } from "@generated/types/chat";
 import type { StateTone } from "@generated/types/core";
 
 /**
- * A card's one value in even figures: its words, or how long its record ran, counted on each second while it runs; quiet,
- * unless it says that the record is busy, waits for you or failed. On a narrow card the time leaves out the seconds after a
- * minute.
+ * A card's one value in even figures: its words, or how long its record ran, counted on each second while it runs;
+ * quiet, unless it says that the record is busy, waits for you or failed. On a narrow card the time leaves out the
+ * seconds after a minute.
  */
 
 // ----------[ Setup ]----------

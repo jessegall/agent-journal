@@ -4,7 +4,7 @@ import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 
 /**
- * The line in place of several cards that are done, such as "2 finished", which opens to show them and folds them again.
+ * The line in place of several cards that are done, such as "2 finished", which shows them and folds them again.
  */
 
 // ----------[ Setup ]----------

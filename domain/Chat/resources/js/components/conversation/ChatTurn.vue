@@ -17,8 +17,9 @@ import type { CardPlaces } from "../../composables/useCardPlaces";
 import { standsInChat } from "./turnEntries";
 
 /**
- * What one turn of a conversation shows: a card, cards that stand in the chat as bars, records drawn by their own domain, boxes of messages between agents or with subagents, marks, a compaction as a line across the chat, or a message of the viewer, with
- * what it waits for under it while it waits, or of somebody else. A pressed mark is named by its id.
+ * What one turn of a conversation shows: a card, cards that stand in the chat as bars, records drawn by their own
+ * domain, boxes of messages with agents or subagents, marks, a compaction as a line across the chat, or a message, of
+ * the viewer with what it waits for under it, or of somebody else. A pressed mark is named by its id.
  */
 
 // ----------[ Setup ]----------
