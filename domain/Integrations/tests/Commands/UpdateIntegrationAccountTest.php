@@ -7,8 +7,10 @@ namespace Domain\Integrations\Tests\Commands;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Attributes\CommandTest;
@@ -18,6 +20,11 @@ use Tests\Support\EngineTestCase;
 final class UpdateIntegrationAccountTest extends EngineTestCase
 {
     use SeedsIntegrations;
+
+    /**
+     * The migration that approves the reads of the accounts connected from the command line.
+     */
+    private const string MIGRATION = 'domain/Integrations/database/migrations/2027_01_03_110000_approve_the_reads_of_connected_accounts.php';
 
     public function test_the_token_is_sealed_and_the_account_connected(): void
     {
@@ -49,6 +56,36 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
         ]);
 
         $this->assertRaised(IntegrationAccountUpdated::class);
+    }
+
+    public function test_an_account_connected_from_the_command_line_has_its_reads_approved(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $connected = $this->connectedAccount($this->actor());
+        $account = IntegrationAccount::query()->findOrFail($connected->id);
+
+        $this->assertSame(IntegrationReadiness::Ready, $account->readiness());
+    }
+
+    public function test_an_account_connected_before_its_reads_counted_as_approved_becomes_ready(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $connected = $this->accountAwaitingApproval($this->actor());
+        $waiting = $this->waitingAccount($this->newActor());
+
+        $migration = require base_path(self::MIGRATION);
+
+        $migration->up();
+
+        $account = IntegrationAccount::query()->findOrFail($connected->id);
+        $untouched = IntegrationAccount::query()->findOrFail($waiting->id);
+
+        $this->assertSame(IntegrationReadiness::Ready, $account->readiness());
+        $this->assertTrue($untouched->reads_hash->isEmpty());
     }
 
     public function test_a_wrong_code_seals_nothing(): void

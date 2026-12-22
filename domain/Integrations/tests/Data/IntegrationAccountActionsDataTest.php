@@ -25,7 +25,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
         $this->fakeGithub();
 
         $actor = $this->actor();
-        $account = IntegrationAccount::query()->findOrFail($this->connectedAccount($actor)->id);
+        $account = IntegrationAccount::query()->findOrFail($this->accountAwaitingApproval($actor)->id);
         $recipient = $this->app->make(ActorNameReader::class)->nameOf($actor->actorId());
 
         $actions = IntegrationAccountActionsData::from($account);
@@ -61,7 +61,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
         $this->fakeGithub();
 
         $owner = $this->actor();
-        $account = IntegrationAccount::query()->findOrFail($this->connectedAccount($owner)->id);
+        $account = IntegrationAccount::query()->findOrFail($this->accountAwaitingApproval($owner)->id);
         $approve = DialogReferenceData::forRecord(ReadApprovalDialog::class, $account->id);
 
         $this->assertTrue(self::offers(IntegrationAccountActionsData::from($account), $approve));

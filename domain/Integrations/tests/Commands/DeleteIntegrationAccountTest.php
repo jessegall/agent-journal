@@ -6,11 +6,16 @@ namespace Domain\Integrations\Tests\Commands;
 
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\IntegrationAccountRenewed;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
+use Domain\Integrations\IntegrationRegistry;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\StorageOperationStatus;
@@ -49,8 +54,16 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $account = $this->readyAccount($this->actor());
+        $account = $this->accountAwaitingApproval($this->actor());
+        $service = $this->app->make(IntegrationRegistry::class)->get(IntegrationManifestData::GITHUB);
 
+        $approval = RenewIntegrationAccountData::new(
+            self::FAKE_TOKEN,
+            $service->readsHash(),
+            IntegrationAccount::NO_READS,
+        );
+
+        $this->dispatch(new RenewIntegrationAccountCommand($account->id, $approval));
         $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
         $expected = [

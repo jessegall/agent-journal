@@ -43,7 +43,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->agentsDisk();
 
         $actor = $this->actor();
-        $account = $this->connectedAccount($actor);
+        $account = $this->accountAwaitingApproval($actor);
         $data = $this->importData();
 
         $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
@@ -110,7 +110,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->fakeGithub();
 
         $receiver = $this->actor();
-        $account = $this->readyAccount($receiver);
+        $account = $this->connectedAccount($receiver);
         $listed = $this->readerOf($account->id);
 
         $this->actor();

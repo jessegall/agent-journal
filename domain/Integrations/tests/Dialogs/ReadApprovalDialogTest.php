@@ -24,7 +24,7 @@ final class ReadApprovalDialogTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $account = $this->connectedAccount($this->actor());
+        $account = $this->accountAwaitingApproval($this->actor());
         $url = route('integrations.index');
 
         $dialog = DialogReferenceData::forRecord(
@@ -55,7 +55,7 @@ final class ReadApprovalDialogTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $account = $this->connectedAccount($this->actor());
+        $account = $this->accountAwaitingApproval($this->actor());
 
         $address = route('integrations.approve.store', [
             'integration' => $account->id,
@@ -78,7 +78,7 @@ final class ReadApprovalDialogTest extends EngineTestCase
         $this->fakeGithub();
 
         $owner = $this->actor();
-        $account = $this->connectedAccount($owner);
+        $account = $this->accountAwaitingApproval($owner);
         $dialog = DialogReferenceData::forRecord(ReadApprovalDialog::class, $account->id);
 
         $approval = $this->assertDialog(route('integrations.index'), $dialog, static fn (

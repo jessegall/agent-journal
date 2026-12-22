@@ -28,7 +28,7 @@ final class RenewIntegrationAccountTest extends EngineTestCase
 
         $this->fakeGithub();
 
-        $connected = $this->connectedAccount($this->actor());
+        $connected = $this->accountAwaitingApproval($this->actor());
         $before = $this->accountOf($connected);
 
         $this->assertSame(IntegrationReadiness::ApprovalNeeded, $before->readiness());
@@ -62,7 +62,7 @@ final class RenewIntegrationAccountTest extends EngineTestCase
 
         Http::fake(['api.github.com/user' => Http::sequence([$owner, $someoneElse])]);
 
-        $connected = $this->connectedAccount($this->actor());
+        $connected = $this->accountAwaitingApproval($this->actor());
         $data = $this->approvalOf($this->accountOf($connected));
 
         $refusal = $this->assertRefused(new RenewIntegrationAccountCommand($connected->id, $data));
@@ -77,7 +77,7 @@ final class RenewIntegrationAccountTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $connected = $this->connectedAccount($this->actor());
+        $connected = $this->accountAwaitingApproval($this->actor());
 
         $data = RenewIntegrationAccountData::new(
             'fake-token-for-tests',
@@ -99,7 +99,7 @@ final class RenewIntegrationAccountTest extends EngineTestCase
 
         $this->fakeGithub();
 
-        $connected = $this->connectedAccount($this->actor());
+        $connected = $this->accountAwaitingApproval($this->actor());
         $before = $this->accountOf($connected);
 
         IntegrationAccount::saved(static fn () => throw new RuntimeException());

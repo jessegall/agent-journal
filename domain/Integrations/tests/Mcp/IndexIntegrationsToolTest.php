@@ -30,7 +30,7 @@ final class IndexIntegrationsToolTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
 
         JournalServer::tool(IndexIntegrationsTool::class, [])
-            ->assertSee('"state":"approval_needed"')
+            ->assertSee('"state":"ready"')
             ->assertSee("\"account\":\"{$account->id}\"");
     }
 

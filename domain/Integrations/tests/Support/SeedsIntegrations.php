@@ -9,13 +9,11 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
-use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\IntegrationRegistry;
@@ -316,16 +314,13 @@ trait SeedsIntegrations
     }
 
     /**
-     * A new account of the actor, connected with the fake token and with its reads approved.
+     * A connected account of the actor whose reads wait for approval, as after its service declared other reads.
      */
-    protected function readyAccount(Actor $actor): IntegrationAccountResource
+    protected function accountAwaitingApproval(Actor $actor): IntegrationAccountResource
     {
         $connected = $this->connectedAccount($actor);
-        $service = $this->app->make(IntegrationRegistry::class)->get(IntegrationManifestData::GITHUB);
 
-        $data = RenewIntegrationAccountData::new(self::FAKE_TOKEN, $service->readsHash(), IntegrationAccount::NO_READS);
-
-        $this->dispatch(new RenewIntegrationAccountCommand($connected->id, $data));
+        IntegrationAccount::query()->whereKey($connected->id)->update(['reads_hash' => null]);
 
         return $connected;
     }

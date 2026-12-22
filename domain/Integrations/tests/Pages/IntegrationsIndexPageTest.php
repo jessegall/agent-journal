@@ -35,7 +35,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 
         $line = __('integrations.account_list_item.line', [
             'recipient' => $this->app->make(ActorNameReader::class)->nameOf($actor->actorId()),
-            'state' => IntegrationReadiness::ApprovalNeeded->label(),
+            'state' => IntegrationReadiness::Ready->label(),
         ]);
 
         $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page

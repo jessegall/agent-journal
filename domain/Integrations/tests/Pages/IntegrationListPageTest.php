@@ -21,7 +21,7 @@ final class IntegrationListPageTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $account = $this->readyAccount($this->actor());
+        $account = $this->connectedAccount($this->actor());
 
         $address = route('integrations.list', [
             'integration' => $account->id,
@@ -44,7 +44,7 @@ final class IntegrationListPageTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $account = $this->connectedAccount($this->actor());
+        $account = $this->accountAwaitingApproval($this->actor());
 
         Http::fake();
 
@@ -65,7 +65,7 @@ final class IntegrationListPageTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $account = $this->readyAccount($this->newActor());
+        $account = $this->connectedAccount($this->newActor());
 
         $this->actor();
 

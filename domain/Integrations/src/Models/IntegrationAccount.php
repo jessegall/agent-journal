@@ -409,7 +409,8 @@ final class IntegrationAccount extends RootModel implements
 
     /**
      * Connects the account with the identity of its token and the reference of the sealed token, and spends its code; who
-     * gave the token manages the account from then on, when that is known.
+     * gave the token manages the account from then on, when that is known. Connecting it approves the reads the service
+     * declares now, and is refused when a page showed other ones.
      *
      * @param  UpdateIntegrationAccountData  $data
      * @param  SealedIntegrationToken  $sealed
@@ -435,9 +436,9 @@ final class IntegrationAccount extends RootModel implements
 
         foreach ($data->approvedReads() as $approval) {
             $this->assertCurrentReads($approval);
-
-            $this->reads_hash = $approval;
         }
+
+        $this->reads_hash = $this->service()->readsHash();
 
         $this->save();
 

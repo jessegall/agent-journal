@@ -21,7 +21,7 @@ final class ReadIntegrationToolTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $this->readyAccount($this->actor());
+        $this->connectedAccount($this->actor());
 
         JournalServer::tool(ReadIntegrationTool::class, [
             'operation' => 'github.repositories',
@@ -38,7 +38,7 @@ final class ReadIntegrationToolTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $this->connectedAccount($this->actor());
+        $this->accountAwaitingApproval($this->actor());
 
         Http::fake();
 
@@ -53,7 +53,7 @@ final class ReadIntegrationToolTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $this->readyAccount($this->newActor());
+        $this->connectedAccount($this->newActor());
         $this->actor();
 
         JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.delete'])

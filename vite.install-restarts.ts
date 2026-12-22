@@ -34,8 +34,9 @@ export function watchesOnlyInstalls(root: string): (path: string) => boolean {
 }
 
 /**
- * Starts the development server again once an update installed a new commit or hot reload was switched, so the page
- * gets the new code at its next load without the server watching every file meanwhile.
+ * Ends the development server once an update installed a new commit or hot reload was switched, and .docker/dev/vite.sh
+ * starts it anew, so the page gets the new code at its next load without the server watching every file meanwhile. A
+ * restart inside the same process keeps the types the Vue compiler read before, and a page with new ones fails.
  */
 export function installRestarts(): Plugin {
     return {
@@ -47,7 +48,7 @@ export function installRestarts(): Plugin {
             server.watcher.add(files);
             server.watcher.on('all', (_event, path) => {
                 if (files.includes(resolve(server.config.root, path))) {
-                    void server.restart();
+                    void server.close().finally(() => process.exit(0));
                 }
             });
         },

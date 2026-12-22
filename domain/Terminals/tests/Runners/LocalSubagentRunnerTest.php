@@ -222,6 +222,34 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertStringContainsString('three tries', $this->bodiesWrittenBy($receipt->inboxId, $child)[0]);
     }
 
+    public function test_a_subagent_that_works_is_never_ended_for_a_terminal_that_does_not_say_it_started_it(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+
+        $this->withToken('a-terminal-token')->post(route('terminals.processes'));
+
+        $start = $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->json('subagents.0');
+
+        $this->withToken($start['token'])->postJson("/hooks/{$start['driver']}", [
+            'hook_event_name' => 'SessionStart',
+            'session_id' => 'a-session',
+            'source' => 'startup',
+        ])->assertOk();
+
+        foreach (range(1, 4) as $poll) {
+            $this->travel(31)->seconds();
+
+            $this->withToken('a-terminal-token')->post(route('terminals.processes'));
+            $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertExactJson(['subagents' => []]);
+        }
+
+        $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+
+        $this->assertSame([], $this->bodiesWrittenBy($receipt->inboxId, $child));
+        $this->assertFalse(DriverRun::query()->where('actor_id', $child)->sole()->is_ended);
+    }
+
     public function test_a_terminal_that_cannot_start_a_subagent_says_so_to_the_parent(): void
     {
         $parent = $this->startedParent();

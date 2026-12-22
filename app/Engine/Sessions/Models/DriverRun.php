@@ -915,6 +915,14 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Whether the driver of the run has reported anything, so it has started.
+     */
+    public function hasReported(): bool
+    {
+        return $this->hookCalls()->exists();
+    }
+
+    /**
      * The key of the native child that asked for the tool call; none for a call of the agent itself.
      *
      * @param  string  $driverCallId

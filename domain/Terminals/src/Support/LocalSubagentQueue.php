@@ -7,6 +7,8 @@ namespace Domain\Terminals\Support;
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Drivers\Data\TerminalProcessStartData;
 use App\Engine\Files\JournalFilesystem;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
 use Closure;
 use Domain\Terminals\Data\TerminalSubagentStartData;
 use Illuminate\Cache\CacheManager;
@@ -53,6 +55,7 @@ final readonly class LocalSubagentQueue
         private CacheManager $cache,
         private JournalFilesystem $files,
         private TerminalProcessQueue $processes,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -112,7 +115,8 @@ final readonly class LocalSubagentQueue
 
     /**
      * Has the terminal start again the subagents whose answer was lost, each at most three times in all, and gives those
-     * it gave up on.
+     * it gave up on. One whose run reported anything has started, also when
+     * its terminal, such as an older one, never confirms it.
      *
      * @param  string  $parentActorId
      * @return list<TerminalSubagentStartData>
@@ -123,7 +127,7 @@ final readonly class LocalSubagentQueue
         $givenUp = [];
 
         $this->locked($parentActorId, function (string $key) use (&$again, &$givenUp): void {
-            $lent = $this->cache->get("{$key}:lent", []);
+            $lent = array_filter($this->cache->get("{$key}:lent", []), $this->isAwaited(...));
             $before = Date::now()->getTimestamp() - self::LENT_SECONDS_LIMIT;
             $lost = array_filter($lent, static fn (array $given): bool => $given['at'] <= $before);
             $again = array_values(array_filter($lost, static fn (array $given): bool => $given['times'] < self::SENDS_LIMIT));
@@ -144,6 +148,19 @@ final readonly class LocalSubagentQueue
         }
 
         return array_map(TerminalSubagentStartData::from(...), array_column($givenUp, 'values'));
+    }
+
+    /**
+     * Whether the subagent still has to start: its run is open and has reported nothing yet.
+     *
+     * @param  array{values: array{token: string}}  $given
+     * @return bool
+     */
+    private function isAwaited(array $given): bool
+    {
+        $run = $this->runs->openRunWithToken($given['values']['token']);
+
+        return $run->filterNot(static fn (DriverRun $open): bool => $open->hasReported())->isDefined();
     }
 
     /**
