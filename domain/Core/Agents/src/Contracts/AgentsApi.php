@@ -59,6 +59,11 @@ interface AgentsApi extends ResourceApi
     public function mayChange(string $agentId, Actor $actor): bool;
 
     /**
+     * The actor id of the person the actor works for: an agent's owner, or the actor itself.
+     */
+    public function ownerIdOf(Actor $actor): string;
+
+    /**
      * The accounts of the provider the actor may start an agent on, the newest first: for an agent its own account and
      * those every user in its chat may use.
      *

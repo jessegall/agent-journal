@@ -105,6 +105,7 @@ use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Listeners\EndNativeCheckout;
 use Domain\Projects\Listeners\LockFolderOfTerminal;
 use Domain\Projects\Listeners\ShareNativeCheckout;
+use Domain\Projects\Mcp\Tools\ChangeProjectDockerTool;
 use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
@@ -200,6 +201,7 @@ use Override;
         IndexProjectsTool::class,
         CreateProjectTool::class,
         UpdateProjectTool::class,
+        ChangeProjectDockerTool::class,
         DeleteProjectTool::class,
         CreateProjectCheckoutTool::class,
         CreateProjectBackupTool::class,

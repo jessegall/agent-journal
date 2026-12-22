@@ -48,6 +48,7 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentAccountAccess;
+use Domain\Core\Agents\Support\AgentOwners;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\SubagentMessageReader;
@@ -79,6 +80,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         private UserChatReader $userChats,
         private AssignmentReader $assignments,
         private AgentPolicy $policy,
+        private AgentOwners $owners,
         private AgentAccountAccess $access,
         private PresenceReader $presence,
         private Dispatcher $jobs,
@@ -122,6 +124,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     public function startsIn(string $inboxId): Option
     {
         return $this->starts->startsIn($inboxId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function ownerIdOf(Actor $actor): string
+    {
+        return $this->owners->ownerIdOf($actor);
     }
 
     /**
