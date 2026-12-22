@@ -1,13 +1,13 @@
 import { router } from "@inertiajs/vue3";
 import type { PendingVisit } from "@inertiajs/core";
-import { computed, onUnmounted, ref, type Ref } from "vue";
+import { computed, onUnmounted, shallowRef, type Ref } from "vue";
 
 /**
  * The visit to another page that is under way, from its start until it ends: never a partial reload of the page that is
  * open, a prefetch or a visit that keeps its state, such as switching a panel's tab.
  */
 function usePageVisitUnderWay(): Ref<PendingVisit | null> {
-    const underWay = ref<PendingVisit | null>(null);
+    const underWay = shallowRef<PendingVisit | null>(null);
 
     const stopStart = router.on("start", ({ detail: { visit } }) => {
         const isToPage = visit.only.length === 0 && visit.method === "get" && !visit.prefetch;
