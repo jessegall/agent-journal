@@ -17,10 +17,7 @@ defineProps<{
 </script>
 
 <template>
-    <PluginSection
-        :title="translate('plugins.frontend.update.projects')"
-        :count="projects.length"
-    >
+    <PluginSection :title="translate('plugins.frontend.update.projects')" :count="projects.length">
         <ul>
             <template v-for="project in projects" :key="project.href ?? ''">
                 <PluginLine icon="folder" :name="project.name" :line="project.line">

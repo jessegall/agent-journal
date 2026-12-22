@@ -17,10 +17,7 @@ defineProps<{
 </script>
 
 <template>
-    <PluginSection
-        :title="translate('plugins.frontend.plugin_add_frame.to_review')"
-        :count="releases.length"
-    >
+    <PluginSection :title="translate('plugins.frontend.plugin_add_frame.to_review')" :count="releases.length">
         <ul>
             <template v-for="release in releases" :key="release.href">
                 <PluginLine icon="plug" :name="release.name" :line="release.line">
