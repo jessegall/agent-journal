@@ -17,6 +17,7 @@ use Domain\Chat\Data\SubagentActivityData;
 use Domain\Chat\Data\SubagentCallData;
 use Domain\Chat\Data\SubagentNowData;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Illuminate\Support\Str;
 
 /**
  * Says in plain words what a subagent did and does, from the tools it used. Files it read or changed in a row are one
@@ -28,6 +29,11 @@ final readonly class SubagentActivityReader
      * How much of the end of an output is shown.
      */
     private const int OUTPUT_LIMIT = 4000;
+
+    /**
+     * The most characters of its words a line holds, which fill the widest panel, also after the folder a command starts in.
+     */
+    private const int WORDS_LIMIT = 240;
 
     public function __construct(private ToolLabelReader $labels) {}
 
@@ -110,20 +116,18 @@ final readonly class SubagentActivityReader
         $newest = $calls[0];
         $request = $newest->request;
         $names = self::isAboutFile($newest) ? array_values(array_unique(array_map(self::fileOf(...), $calls))) : [];
-
-        $command = Option::when(
-            self::isCommand($newest),
-            static fn (): ChatTerminalLineData => self::commandOf($newest),
-        );
+        $words = $names === [] ? $this->wordsOfOne($newest) : self::wordsOfFiles($newest, $names);
+        $shortWords = Str::limit($words, self::WORDS_LIMIT, '…');
+        $isCommand = self::isCommand($newest);
+        $opensToCall = $isCommand || ($names === [] && $newest->hasInput());
 
         return new SubagentActivityData(
             array_last($calls)->request->id,
             self::iconOf($newest),
-            $names === [] ? $this->wordsOfOne($newest) : self::wordsOfFiles($newest, $names),
-            $command->isDefined() && $newest->purpose->isEmpty(),
+            $shortWords,
+            $isCommand && $newest->purpose->isEmpty(),
             count($names) > 1 ? $names : [],
-            $command,
-            $command->isEmpty() && $names === [] && $newest->hasInput(),
+            $opensToCall,
             self::failureOf($newest),
             CarbonImmutable::parse($request->createdAt),
             $newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String()),
@@ -139,7 +143,7 @@ final readonly class SubagentActivityReader
     }
 
     /**
-     * The command with the end of what it printed, or any other tool with all it was given and answered.
+     * The whole command with the end of what it printed, or any other tool with all it was given and answered.
      */
     private static function openedCallOf(DriverRunToolCall $call): SubagentCallData
     {
@@ -149,7 +153,7 @@ final readonly class SubagentActivityReader
 
         $line = ChatTerminalLineData::fromDriverRunToolCall($call)->withOutputEnd(self::OUTPUT_LIMIT);
 
-        return SubagentCallData::ofCommand($call, $line->output);
+        return SubagentCallData::ofCommand($line);
     }
 
     /**

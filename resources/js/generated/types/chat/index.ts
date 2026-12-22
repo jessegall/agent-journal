@@ -1190,7 +1190,6 @@ readonly icon: Icon,
 readonly words: string,
 readonly isRawCommand: boolean,
 readonly names: string[],
-readonly command: ChatTerminalLineData | null,
 readonly opensToCall: boolean,
 readonly failure: string | null,
 readonly startedAt: string,
@@ -1200,7 +1199,7 @@ export type SubagentCallData = {
 readonly key: string,
 readonly input: string,
 readonly output: string | null,
-readonly printed: string | null,
+readonly command: ChatTerminalLineData | null,
 readonly refusal: string | null,
 };
 export type SubagentLogLine = {

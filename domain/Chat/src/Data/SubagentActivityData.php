@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One thing a subagent did, in words: a command with what it printed, or one or more files it read or changed in a row.
+ * One thing a subagent did, in words that fill one line: a tool it used, or one or more files it read or changed in a row.
  */
 #[TypeScript]
 final class SubagentActivityData extends JournalData
@@ -22,8 +22,7 @@ final class SubagentActivityData extends JournalData
      * @param  string  $words
      * @param  bool  $isRawCommand  whether the words are the command itself, as the agent wrote none for it
      * @param  list<string>  $names  the files of a line that stands for several
-     * @param  Option<ChatTerminalLineData>  $command
-     * @param  bool  $opensToCall  whether it opens to what the tool was given and answered
+     * @param  bool  $opensToCall  whether it opens to the whole command, or to what the tool was given and answered
      * @param  Option<string>  $failure  the word for how it went wrong; none for what went well or still runs
      * @param  CarbonImmutable  $startedAt
      * @param  Option<string>  $finishedAt
@@ -34,7 +33,6 @@ final class SubagentActivityData extends JournalData
         public readonly string $words,
         public readonly bool $isRawCommand,
         public readonly array $names,
-        public readonly Option $command,
         public readonly bool $opensToCall,
         public readonly Option $failure,
         public readonly CarbonImmutable $startedAt,
