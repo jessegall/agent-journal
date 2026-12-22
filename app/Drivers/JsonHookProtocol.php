@@ -205,6 +205,15 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toolCallIdOf(array $meta): Option
+    {
+        return None::create();
+    }
+
+    /**
      * The native child with the id, in the session of the hook; none without an id or a session.
      *
      * @param  HookPayload  $hook

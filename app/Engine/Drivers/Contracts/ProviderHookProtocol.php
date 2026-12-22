@@ -92,6 +92,15 @@ interface ProviderHookProtocol
     public function subagentOfWorktree(string $path): Option;
 
     /**
+     * The id the driver gave the tool call behind a request to the journal's tools, from what the request says about
+     * itself; none for a driver that sends no such id.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return Option<string>
+     */
+    public function toolCallIdOf(array $meta): Option;
+
+    /**
      * What the hook script prints and exits with to give the driver the answer; a stream it prints nothing on is left
      * out.
      *

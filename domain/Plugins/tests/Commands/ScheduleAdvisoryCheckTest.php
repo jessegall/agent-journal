@@ -85,6 +85,10 @@ final class ScheduleAdvisoryCheckTest extends EngineTestCase
         $this->assertSame(CheckTrigger::Edits, $second->trigger);
         $this->assertSame($this->choice->checkoutId, $second->checkout_id);
         Queue::assertPushed(RunPluginCheck::class, 2);
+        Queue::assertPushed(
+            RunPluginCheck::class,
+            static fn (RunPluginCheck $check): bool => $check->connection === 'long',
+        );
     }
 
     public function test_an_unknown_check_an_older_grant_or_a_plugin_switched_off_schedules_nothing(): void

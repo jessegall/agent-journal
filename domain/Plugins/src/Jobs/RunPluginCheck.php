@@ -9,7 +9,6 @@ use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\CheckoutSnapshotter;
-use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -20,12 +19,15 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final class RunPluginCheck implements Job, ShouldQueue
 {
-    use Queueable;
-
     /**
      * The seconds a worker holds a run before another may take it over.
      */
     public const int CLAIM_SECONDS = 900;
+
+    /**
+     * Building the checker and reading a large project can take minutes: it runs on the worker for long jobs.
+     */
+    public string $connection = 'long';
 
     public function __construct(public string $pluginId, public string $runId) {}
 
